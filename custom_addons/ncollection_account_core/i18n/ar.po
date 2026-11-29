@@ -453,6 +453,7 @@ msgstr "الشركات"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__company_id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -483,11 +484,13 @@ msgstr "أنشئ ختم فواتيرك"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__create_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -646,6 +649,7 @@ msgstr "عمود الخصم"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_analytic_account__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_journal__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_move__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_register__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_term__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ir_http__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_mixin__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_amount_words__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_document_type__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__display_name model:ir.model.fields,field_description:ncollection_account_core.field_onboarding_onboarding_step__display_name model:ir.model.fields,field_description:ncollection_account_core.field_product_supplierinfo__display_name model:ir.model.fields,field_description:ncollection_account_core.field_product_template__display_name model:ir.model.fields,field_description:ncollection_account_core.field_res_company__display_name model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__display_name model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -770,6 +774,7 @@ msgstr "كيفية تلوين حركات الأموال في معاملات ال
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_analytic_account__id model:ir.model.fields,field_description:ncollection_account_core.field_account_journal__id model:ir.model.fields,field_description:ncollection_account_core.field_account_move__id model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__id model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_register__id model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_term__id model:ir.model.fields,field_description:ncollection_account_core.field_ir_http__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_mixin__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_amount_words__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_document_type__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__id model:ir.model.fields,field_description:ncollection_account_core.field_onboarding_onboarding_step__id model:ir.model.fields,field_description:ncollection_account_core.field_product_supplierinfo__id model:ir.model.fields,field_description:ncollection_account_core.field_product_template__id model:ir.model.fields,field_description:ncollection_account_core.field_res_company__id model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__id model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -827,11 +832,13 @@ msgstr "أفقي"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__write_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1810,3 +1817,196 @@ msgstr "التحقق من أرقام ضريبة القيمة المضافة ال
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting_apps
 msgid "How bank lines are grouped in the reconciliation workspace."
 msgstr "طريقة تجميع الحركات البنكية في مساحة التسوية."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/financial_appearance.py:0
+msgid ""
+"%(field)s is too light to read (contrast %(ratio).1f:1, at least 4.5:1 is "
+"needed)."
+msgstr ""
+"%(field)s فاتح جدًا للقراءة (التباين %(ratio).1f:1، والمطلوب 4.5:1 على "
+"الأقل)."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/financial_appearance.py:0
+msgid "%(field)s must be a colour like #1f5fae."
+msgstr "يجب أن يكون %(field)s لونًا مثل #1f5fae."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/res_company_default_types.py:0
+msgid ""
+"%(record)s cannot be the %(field)s of %(company)s: choose an account or "
+"journal of the right kind that belongs to this company."
+msgstr ""
+"لا يمكن أن يكون %(record)s هو %(field)s لـ %(company)s: اختر حسابًا أو "
+"دفترًا من النوع الصحيح يتبع لهذه الشركة."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid ""
+".\n"
+"                            Display only: stored amounts, totals, balances, exports and the API never change."
+msgstr ""
+".\n"
+"                            للعرض فقط: لا تتغير المبالغ المخزّنة والمجاميع والأرصدة والتصدير وواجهة البرمجة أبدًا."
+
+#. module: ncollection_account_core
+#: model:ir.model.constraint,message:ncollection_account_core.constraint_ncollection_fin_appearance_company_unique
+msgid "A company has one financial appearance."
+msgstr "للشركة مظهر مالي واحد."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_ncollection_fin_appearance__row_tint
+msgid "A light background on incoming / outgoing rows, in their colour."
+msgstr "خلفية فاتحة لصفوف الوارد / الصادر بلونها."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Amounts and direction"
+msgstr "المبالغ والاتجاه"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Colours"
+msgstr "الألوان"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
+msgid ""
+"Colours of debit / credit, incoming / outgoing, transaction types and "
+"statuses, and how zero amounts are shown."
+msgstr ""
+"ألوان المدين / الدائن والوارد / الصادر وأنواع المعاملات والحالات، وطريقة عرض"
+" المبالغ الصفرية."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__credit_color
+msgid "Credit amounts"
+msgstr "المبالغ الدائنة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__use_custom
+msgid "Custom colours"
+msgstr "ألوان مخصصة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__debit_color
+msgid "Debit amounts"
+msgstr "المبالغ المدينة"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid ""
+"Directions are always labelled too (Incoming / Outgoing, Debit / Credit), so colour is never the\n"
+"                        only signal. Colours must stay readable (contrast at least 4.5:1); the page refuses lighter ones.\n"
+"                        Changes apply after the page is reloaded."
+msgstr ""
+"تُسمّى الاتجاهات دائمًا (وارد / صادر، مدين / دائن)، فلا يكون اللون وحده هو "
+"المؤشر. يجب أن تبقى الألوان مقروءة (تباين 4.5:1 على الأقل)؛ وترفض الصفحة "
+"الألوان الأفتح. تُطبَّق التغييرات بعد إعادة تحميل الصفحة."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_ncollection_fin_appearance__zero_display
+msgid ""
+"Display only: a zero stays zero in totals, balances, exports and the API."
+msgstr ""
+"للعرض فقط: يبقى الصفر صفرًا في المجاميع والأرصدة والتصدير وواجهة البرمجة."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
+msgid "Edit Financial Appearance"
+msgstr "تعديل المظهر المالي"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/financial_appearance.py:0
+#: model:ir.actions.server,name:ncollection_account_core.action_nc_fin_appearance
+#: model:ir.model,name:ncollection_account_core.model_ncollection_fin_appearance
+#: model:ir.ui.menu,name:ncollection_account_core.menu_nc_fin_appearance
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Financial Appearance"
+msgstr "المظهر المالي"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "How amounts, directions and statuses look in the financial tables of"
+msgstr "شكل المبالغ والاتجاهات والحالات في الجداول المالية لـ"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__in_color
+msgid "Incoming"
+msgstr "الوارد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_ncollection_fin_appearance__use_custom
+msgid "Off: the company's Financial Colours palette applies alone."
+msgstr "عند الإيقاف: تُطبَّق لوحة الألوان المالية للشركة وحدها."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__out_color
+msgid "Outgoing"
+msgstr "الصادر"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Reset to Defaults"
+msgstr "استعادة الافتراضي"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Restore the default colours and show zero amounts as 0.00?"
+msgstr "استعادة الألوان الافتراضية وعرض المبالغ الصفرية كـ 0.00؟"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__zero_display
+msgid "Show zero amounts as"
+msgstr "عرض المبالغ الصفرية كـ"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__status_cancel_color
+msgid "Status: cancelled"
+msgstr "الحالة: ملغاة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__status_done_color
+msgid "Status: done / paid"
+msgstr "الحالة: مكتملة / مدفوعة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__status_progress_color
+msgid "Status: in progress"
+msgstr "الحالة: قيد التنفيذ"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__status_pending_color
+msgid "Status: waiting"
+msgstr "الحالة: بانتظار"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__row_tint
+msgid "Tint rows by direction"
+msgstr "تلوين الصفوف حسب الاتجاه"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Transaction type and status"
+msgstr "نوع المعاملة والحالة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__type_in_color
+msgid "Transaction type: incoming"
+msgstr "نوع المعاملة: وارد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__type_out_color
+msgid "Transaction type: outgoing"
+msgstr "نوع المعاملة: صادر"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Zero amounts"
+msgstr "المبالغ الصفرية"

@@ -24,8 +24,19 @@ then Odoo's own sending rules, unchanged: blacklisted, invalid or missing email,
   bring them back (exclusion wins);
 - an included contact who opted out of any list stays opted out (an inclusion never re-subscribes).
 
-The audience panel (from lists / added / excluded / duplicates / suppressed / final) counts with the same rule and
-the same opt-out list; Preview lists exactly the final contacts. Selections are copied with the mailing. A mailing
+**Unsubscribing after an inclusion.** Odoo's unsubscribe link opts the email out of the mailing's lists. A person
+the mailing reached only by inclusion is on none of them, so the same step also records a refusal on every mailing
+contact with that email (`mailing.contact.nc_marketing_refused`, with its date and a note). From then on no
+inclusion sends to that email (checked at send time, so scheduled mailings respect it). No list is joined or left:
+the person's own list subscriptions still decide list mailings, as in Odoo. The blacklist stays global, as in Odoo.
+
+**People picked straight from Contacts** are on no list, so no list records their consent: the dialog requires an
+explicit confirmation that they agreed to receive marketing email.
+
+**Audience on request.** "Calculate audience" counts (from lists / added / excluded / duplicates / suppressed /
+already sent / final, and the A/B sample when the mailing is an A/B test) with the same rule, the same opt-out list
+and the mailing's own exclusion-list setting; Preview lists exactly the final contacts. It is never computed on
+every form load. The audience of a mailing that is sending or sent cannot change (refused on the server). Selections are copied with the mailing. A mailing
 that is sending or sent cannot change its audience. Existing and queued mailings (no inclusion or exclusion) resolve
 exactly as before.
 
@@ -39,7 +50,9 @@ exactly as before.
 - **Import from Contacts** (Mailing List form): pick people (search, filters, select all; people already on the list
   are not offered). Each person is the existing LINKED mailing contact, else an unlinked one with the same email (now
   linked), else a new one. Only a NEW list membership is created; no subscription, opt-out or blacklist entry is
-  changed. A report says: added, new, linked, already on the list, skipped (no email).
+  changed. Consent is per EMAIL in Odoo, so an email that opted out of the target list on any of its rows, or refused
+  marketing, is never added back. A report says: added, new, linked, already on the list, skipped (no email),
+  skipped (unsubscribed).
 - Mailing Contacts list: the default columns are Odoo's; the linked data are optional columns (Odoo remembers each
   user's choice); filters: linked, companies, has a website, has a social profile; group by source / country.
 - `nc_source` records how a mailing contact came in from now on (manual, file import, Contacts, CRM). Rows that
@@ -63,16 +76,18 @@ on the server). Test sends are excluded.
 | Metric | Definition |
 |---|---|
 | Sent | traces handed to the mail server (Sent, Delivered, Opened, Replied, Bounced) |
-| Delivered | Delivered + Opened + Replied (Odoo's "delivered"); rate = Delivered ÷ Sent |
-| Opened | Opened + Replied: a tracking image was loaded, NOT a guaranteed read; rate = Opened ÷ Delivered; "Not tracked" while nothing was ever recorded |
-| Clicked | a tracked link was clicked; rate = Clicked ÷ Delivered |
-| Bounced / Failed | Bounced (rate = Bounced ÷ Sent) / Exception |
+| Delivered | Delivered + Opened + Replied (Odoo's "delivered"); rate = Delivered ÷ (all traces − cancelled), Odoo's own |
+| Opened | Opened + Replied: a tracking image was loaded, NOT a guaranteed read; rate = Opened ÷ (all − cancelled − bounced − failed), Odoo's own; "Not tracked" while nothing was ever recorded |
+| Clicked | a tracked link was clicked; rate as for Opened (Odoo's clicks ratio) |
+| Bounced / Failed | Bounced (rate = Bounced ÷ (all − cancelled − failed), Odoo's own) / Exception |
 | Not sent by rule | Cancelled: blacklisted, opted out, duplicate, invalid email |
 | Unsubscribed | list opt-outs recorded in the period; rate = Unsubscribed ÷ Delivered |
 | Contacted | an email a mailing was actually SENT to (being on a list is not being contacted); people = distinct emails, companies = distinct company of the linked contact or of the mailing contact |
 | Eligible | valid email, not blacklisted, subscribed to at least one list |
 
-A rate whose denominator is 0 is "n/a", never 0. Filters: period presets and custom range, campaign, list, status,
+A rate whose denominator is 0 is "n/a", never 0. So a campaign shows the same rates here and on its own form.
+Periods are the user's own days (their timezone), compared as plain time ranges so the timestamp indexes are used.
+Names and companies of linked contacts are shown only for contacts of the user's own companies. Filters: period presets and custom range, campaign, list, status,
 owner, contact source, tags; active filters are shown as chips; Reset. KPI cards, the campaign table and the lists
 open the real records. Recent activity lists recorded events only (created / scheduled / sent campaigns, contacts
 added by import or from Contacts, opt-outs, bounces, failures).

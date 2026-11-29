@@ -2300,3 +2300,11 @@ msgstr "(غير متاح)"
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "Recorded changes not visible on the printed document"
 msgstr "تغييرات مسجّلة لا تظهر في المستند المطبوع"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_service.py:0
+msgid ""
+"The Undo check failed for this event; the failure was logged for the "
+"administrator."
+msgstr "فشل فحص التراجع لهذا الحدث؛ وسُجّل الخطأ لمسؤول النظام."

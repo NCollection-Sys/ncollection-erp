@@ -964,6 +964,8 @@ msgstr "تحليل الأبعاد"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_premium_dashboard_export__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_service__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_move__display_name
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1371,6 +1373,8 @@ msgstr "كيفية تفصيل الضريبة. تقرأ جميع العروض ن�
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_premium_dashboard_export__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_service__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_move__id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -4055,3 +4059,26 @@ msgstr "tax_ids"
 msgid "zero"
 msgstr "صفر"
 
+#. module: ncollection_account_reports
+#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_move_form_nc_balance
+#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_payment_form_nc_balance
+msgid "<span class=\"o_stat_text\">Balance</span>"
+msgstr "<span class=\"o_stat_text\">الرصيد</span>"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/document_balance.py:0
+msgid "A journal entry has no customer or supplier balance."
+msgstr "لا يوجد لقيد اليومية رصيد عميل أو مورد."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/document_balance.py:0
+msgid "Choose a customer or supplier first."
+msgstr "اختر عميلًا أو موردًا أولًا."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/document_balance.py:0
+msgid "You do not work in the company of this document."
+msgstr "أنت لا تعمل في شركة هذا المستند."

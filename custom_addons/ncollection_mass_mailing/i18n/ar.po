@@ -59,6 +59,7 @@ msgstr "إضافة إلى هذه الحملة"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_aud_added
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__added
 msgid "Added"
 msgstr "المضافة"
 
@@ -130,6 +131,7 @@ msgstr "تطبيق"
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_form_nc_audience
+#: code:addons/ncollection_mass_mailing/models/mailing_mailing.py:0
 msgid "Audience"
 msgstr "الجمهور"
 
@@ -252,6 +254,7 @@ msgstr "النقرات"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_nc_mailing_import_partner_form
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_nc_mailing_audience_count_form
 msgid "Close"
 msgstr "إغلاق"
 
@@ -359,12 +362,14 @@ msgstr "الدولة (جهة الاتصال)"
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__create_uid
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__create_uid
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__create_date
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__create_date
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -422,6 +427,7 @@ msgstr "فشل التسليم"
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -444,6 +450,7 @@ msgstr "مسودة"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_aud_duplicates
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__duplicates
 msgid "Duplicates Removed"
 msgstr "التكرارات المحذوفة"
 
@@ -497,6 +504,7 @@ msgstr "استبعاد من هذه الحملة"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_aud_excluded
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__excluded
 msgid "Excluded"
 msgstr "المستبعدة"
 
@@ -521,6 +529,7 @@ msgstr "عوامل التصفية"
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/models/mailing_mailing.py:0
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_aud_final
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__final
 msgid "Final Recipients"
 msgstr "المستلمون النهائيون"
 
@@ -545,6 +554,7 @@ msgstr "من جهات الاتصال"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_aud_lists
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__from_lists
 msgid "From Lists"
 msgstr "من القوائم"
 
@@ -578,6 +588,7 @@ msgstr "كيف أُضيفت جهة الاتصال هذه. فارغ: أُضيفت
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -654,12 +665,14 @@ msgstr "الشهر الماضي"
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__write_uid
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__write_uid
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__write_date
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__write_date
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -711,6 +724,7 @@ msgstr "جارٍ التحميل…"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__mailing_id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__mailing_id
 msgid "Mailing"
 msgstr "الحملة"
 
@@ -1092,6 +1106,7 @@ msgstr "الشارع 2"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_aud_suppressed
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__suppressed
 msgid "Suppressed"
 msgstr "المحجوبة"
 
@@ -1109,6 +1124,7 @@ msgstr "الوسوم (جهة الاتصال)"
 #. module: ncollection_mass_mailing
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/wizards/audience.py:0
+#: code:addons/ncollection_mass_mailing/models/mailing_mailing.py:0
 msgid "The audience of a mailing that is sending or sent cannot change."
 msgstr "لا يمكن تغيير جمهور حملة قيد الإرسال أو أُرسلت."
 
@@ -1341,3 +1357,121 @@ msgstr "بريد فريد"
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 msgid "unsubscribed"
 msgstr "ألغوا الاشتراك"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_form_nc_audience
+msgid "<span class=\"text-muted\">counted with the same rule the send uses</span>"
+msgstr ""
+"<span class=\"text-muted\">يُحتسب بالقاعدة نفسها التي يستخدمها "
+"الإرسال</span>"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__sample
+msgid "A/B Test Sample"
+msgstr "عينة اختبار A/B"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__already
+msgid "Already Sent"
+msgstr "أُرسلت مسبقًا"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_ncollection_mailing_audience_count__suppressed
+msgid "Blacklisted, opted out, refused, or without a valid email address."
+msgstr ""
+"في القائمة السوداء أو ألغى الاشتراك أو رفض، أو بلا بريد إلكتروني صالح."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_form_nc_audience
+msgid "Calculate audience"
+msgstr "احتساب الجمهور"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/wizards/audience.py:0
+msgid ""
+"Confirm that the people picked from Contacts agreed to receive marketing "
+"email."
+msgstr ""
+"أكّد أن الأشخاص المختارين من جهات الاتصال وافقوا على تلقي البريد التسويقي."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_ncollection_mailing_audience_count
+msgid "Mailing Audience Count"
+msgstr "عدد جمهور الحملة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_ncollection_mailing_audience__consent_confirmed
+msgid ""
+"People picked from Contacts are on no mailing list, so no list records their"
+" consent: confirm it."
+msgstr ""
+"الأشخاص المختارون من جهات الاتصال ليسوا في أي قائمة بريدية، فلا تسجّل أي "
+"قائمة موافقتهم: أكّدها."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_nc_mailing_audience_count_form
+msgid "Preview Recipients"
+msgstr "معاينة المستلمين"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_marketing_refused
+msgid "Refused Marketing by Inclusion"
+msgstr "رفض التسويق عبر التضمين"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_marketing_refused_date
+msgid "Refused On"
+msgstr "تاريخ الرفض"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "Remove filter: %s"
+msgstr "إزالة عامل التصفية: %s"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__result_refused
+msgid "Skipped: Unsubscribed"
+msgstr "تم التخطي: ألغى الاشتراك"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "The custom dates could not be read; showing the last 30 days instead."
+msgstr "تعذّرت قراءة التواريخ المخصصة؛ تُعرض آخر 30 يومًا بدلًا منها."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_ncollection_mailing_import_partner__result_refused
+msgid ""
+"The email opted out of this list, or refused marketing: not re-subscribed."
+msgstr ""
+"ألغى هذا البريد الاشتراك في هذه القائمة أو رفض التسويق: لم يُعَد اشتراكه."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__consent_confirmed
+msgid "These people agreed to receive marketing email"
+msgstr "وافق هؤلاء الأشخاص على تلقي البريد التسويقي"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_ncollection_mailing_audience_count__sample
+msgid "This A/B test mailing goes to a random sample of this size."
+msgstr "تُرسل حملة اختبار A/B هذه إلى عينة عشوائية بهذا الحجم."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_marketing_refused
+msgid ""
+"Unsubscribed through a mailing that reached this email only by inclusion: no"
+" later inclusion sends to it. List subscriptions are not changed by this."
+msgstr ""
+"ألغى الاشتراك عبر حملة وصلت إلى هذا البريد بالتضمين فقط: لن يُرسل إليه عبر "
+"أي تضمين لاحق. لا يغيّر هذا اشتراكات القوائم."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_mailing.py:0
+msgid ""
+"Unsubscribed through the mailing %(mailing)s: no longer sent to by "
+"inclusion."
+msgstr ""
+"ألغى الاشتراك عبر الحملة %(mailing)s: لن يُرسل إليه عبر التضمين بعد الآن."

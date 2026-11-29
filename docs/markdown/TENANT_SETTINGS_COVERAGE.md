@@ -115,3 +115,24 @@ Fixed in this round: the Company form showed the System Branding logo read-only 
 ("Add Languages" lives only on Odoo's own settings page, which the Owner is refused by design). All 17 Settings menu
 entries open without an Access Error for the Owner, on the copy and on production (Balance Cloud `ahmed`,
 read-only check).
+
+
+## Accounting Defaults, Financial Appearance, Balance (2026-11-30)
+
+- **Accounting Defaults** (Settings > Accounting > Edit Accounting Defaults, and Workspace > Accounting Defaults):
+  the Owner / Workspace Administrator opens the current company's form, edits, saves and reloads (browser-tested).
+  Every default account and journal must be of the right KIND and of this company or its parent: income /
+  expense / transfer (current assets) / suspense / cash difference / exchange / early-payment / accrual accounts,
+  general journals - refused at the ORM for every writer, with matching choices in the form. Posted entries are
+  never changed (defaults apply to new records). The page itself is refused to a user below the "view" level of
+  that section (an accounting clerk), instead of opening read-only.
+- **Financial Appearance** (Settings > Accounting, and Accounting > Configuration): per company, edited by an
+  Accounting Manager or the Workspace Administrator, read by every user of that company. Custom colours for debit
+  / credit amounts, incoming / outgoing rows, transaction types and status badges (6-digit hex only, contrast at
+  least 4.5:1), optional row tint, and zero amounts shown as `0.00` or `—`. Presentation only: stored amounts,
+  totals, running balances, conversions, exports and the API never change. With custom colours off, the existing
+  Financial Colours palette applies alone. Reset to Defaults restores everything.
+- **Balance** smart button on customer invoices / credit notes / receipts, vendor bills / refunds / receipts and
+  customer / vendor payments: opens the existing partner Summary (Customer / Supplier Statement engine) for the
+  document's commercial partner, its own company and its side (receivable / payable). No balance is computed
+  elsewhere. Hidden without a partner and on plain journal entries.
