@@ -5,6 +5,7 @@ import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { MonetaryField } from "@web/views/fields/monetary/monetary_field";
+import { registry } from "@web/core/registry";
 
 const root = document.documentElement;
 root.dataset.ncFinPalette = session.nc_fin_palette || "blue_red";
@@ -43,6 +44,9 @@ export function finDirection(data) {
     if (data.payment_type === "outbound" || data.direction === "out" || data.amount_out > 0) {
         return "out";
     }
+    if (typeof data.amount_signed === "number" && data.amount_signed !== 0) {
+        return data.amount_signed > 0 ? "in" : "out"; // a payment's signed amount: positive received, negative paid
+    }
     if (typeof data.debit === "number" && typeof data.credit === "number") {
         return data.debit > 0 ? "debit" : data.credit > 0 ? "credit" : false;
     }
@@ -69,3 +73,13 @@ patch(MonetaryField.prototype, {
         return super.formattedValue;
     },
 });
+
+// read-only list cells and totals format through the shared "monetary" formatter (not the field component)
+const formatters = registry.category("formatters");
+const formatMonetary = formatters.get("monetary");
+formatters.add("monetary", (value, options) => {
+    if (root.dataset.ncFinZero === "dash" && value === 0) {
+        return "—";
+    }
+    return formatMonetary(value, options);
+}, { force: true });

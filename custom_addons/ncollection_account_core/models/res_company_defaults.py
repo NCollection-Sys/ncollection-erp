@@ -80,7 +80,10 @@ class ResCompany(models.Model):
     # ------------------------------------------------------------------ the screen
     @api.model
     def nc_action_accounting_defaults(self):
-        """Settings > Accounting Defaults: the ACTIVE company's form."""
+        """Settings > Accounting Defaults: the ACTIVE company's form, for those who may at least see that section
+        (a clerk is refused here rather than shown a page they cannot use)."""
+        if not (self.env.su or self.env.user.has_group('base.group_system')):
+            self.env['ncollection.settings.policy']._nc_require('accounting_defaults', 'view')
         return {
             'type': 'ir.actions.act_window',
             'name': self.env._("Accounting Defaults"),

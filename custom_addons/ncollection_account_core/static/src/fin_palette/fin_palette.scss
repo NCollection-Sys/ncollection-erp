@@ -79,15 +79,12 @@ td.o_nc_fin_out:has(.o_field_empty) {
 // ---- Financial Appearance (custom colours of the company; models/financial_appearance.py) ----
 // Every rule falls back to the existing look when the company uses no custom colours (the tokens are unset).
 :root[data-nc-fin-custom] {
-    .o_list_renderer td[name="debit"],
-    .o_list_renderer td[name="debit_amount"],
-    .o_list_renderer td[name="balance_debit"] {
-        color: var(--nc-fin-debit, inherit);
+    // a zero cell stays muted (Odoo greys it): only real amounts take the colour
+    .o_list_renderer td:is([name="debit"], [name="debit_amount"], [name="balance_debit"]):not(.text-muted) {
+        color: var(--nc-fin-debit, inherit) !important;
     }
-    .o_list_renderer td[name="credit"],
-    .o_list_renderer td[name="credit_amount"],
-    .o_list_renderer td[name="balance_credit"] {
-        color: var(--nc-fin-credit, inherit);
+    .o_list_renderer td:is([name="credit"], [name="credit_amount"], [name="balance_credit"]):not(.text-muted) {
+        color: var(--nc-fin-credit, inherit) !important;
     }
     .o_nc_fin_row_in td:is([name="payment_type"], [name="move_type"], [name="type"], [name="nc_type"]) {
         color: var(--nc-fin-type-in, inherit);
