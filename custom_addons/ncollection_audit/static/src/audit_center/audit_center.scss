@@ -270,3 +270,14 @@
         .nc-au-vcards { grid-auto-columns: minmax(150px, 72vw); }
     }
 }
+
+// an Undo tab whose action is not available: still openable (it explains why), never looks like an action
+.nc-au .nc-au-tabs .nc-au-tab-off { color: $text-muted; }
+.nc-au .nc-au-tabs .nc-au-tab-note { font-size: .8em; }
+
+// changes the printed document does not show (no highlight is faked; they are listed above the frames)
+.nc-au .nc-au-hidden-changes {
+    border: 1px solid $border-color; border-inline-start: 3px solid #8a5f10; border-radius: 6px;
+    padding: .5rem .75rem; margin-bottom: .75rem; background: $white;
+    .nc-au-hidden-title { font-weight: 600; margin-bottom: .35rem; }
+}

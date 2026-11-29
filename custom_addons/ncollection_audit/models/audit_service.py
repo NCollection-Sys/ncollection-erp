@@ -296,6 +296,13 @@ class AuditService(models.AbstractModel):
             [('original_log_ref', '=', log.id), ('kind', '!=', 'version')], limit=1)
         label = V.doc_label(self.env, log.nc_doc_type or log.model_model, log.model_name)
         technical = self.env.user.has_group('base.group_system')
+        can_undo = self.env.user.has_group('ncollection_audit.group_audit_undo')
+        undo_check = {}
+        if can_undo:
+            try:
+                undo_check = self.env['ncollection.audit.undo']._nc_analyse(log)
+            except (UserError, AccessError) as error:
+                undo_check = {'available': False, 'reason': str(error)}
         return {
             **self._nc_row(log, {log.id} if undo else set()),
             'lines': self._nc_lines(log, record),
@@ -309,7 +316,10 @@ class AuditService(models.AbstractModel):
             'undone_by': {'id': undo.id, 'user': undo.user_id.name, 'date': fields.Datetime.to_string(
                 undo.create_date), 'log_ids': undo.result_log_ids.ids} if undo else False,
             'undo_of': {'id': log.nc_undo_id.original_log_ref} if log.nc_undo_id else False,
-            'can_undo': self.env.user.has_group('ncollection_audit.group_audit_undo'),
+            'can_undo': can_undo,
+            # said BEFORE the user opens the Undo tab: available, or the exact reason it is not (a pure read)
+            'undo_available': bool(undo_check.get('available')),
+            'undo_reason': undo_check.get('reason') or '',
             # where this event's Record History and Compare Versions live: an invoice line's are its invoice's
             'history_model': log.nc_parent_model or log.model_model,
             'history_res_id': log.nc_parent_res_id or log.res_id,

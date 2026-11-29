@@ -274,8 +274,11 @@
                     <i class="fa fa-history" aria-hidden="true"/> Record History</button>
                 <button role="tab" t-att-aria-selected="state.tab === 'compare' ? 'true' : 'false'" t-att-class="state.tab === 'compare' ? 'active' : ''" t-on-click="() => this.setTab('compare')">
                     <i class="fa fa-columns" aria-hidden="true"/> Compare Versions</button>
-                <button t-if="ev.can_undo" role="tab" t-att-aria-selected="state.tab === 'undo' ? 'true' : 'false'" t-att-class="state.tab === 'undo' ? 'active' : ''" t-on-click="() => this.setTab('undo')">
-                    <i class="fa fa-undo" aria-hidden="true"/> Undo</button>
+                <button t-if="ev.can_undo" role="tab" t-att-aria-selected="state.tab === 'undo' ? 'true' : 'false'"
+                        t-att-class="(state.tab === 'undo' ? 'active ' : '') + (ev.undo_available ? '' : 'nc-au-tab-off')"
+                        t-att-title="ev.undo_available ? false : ev.undo_reason" t-on-click="() => this.setTab('undo')">
+                    <i t-att-class="'fa ' + (ev.undo_available ? 'fa-undo' : 'fa-lock')" aria-hidden="true"/> Undo
+                    <span t-if="!ev.undo_available" class="nc-au-tab-note">(unavailable)</span></button>
             </div>
 
             <!-- Changes -->
@@ -298,6 +301,22 @@
                     <ul t-if="d.lost_lines and d.lost_lines.length" class="nc-au-limits">
                         <li t-foreach="d.lost_lines" t-as="ll" t-key="ll_index"><i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-esc="ll"/></li>
                     </ul>
+                    <!-- an update whose changed fields are not printed (status, posted flag...): never a fake highlight;
+                         the recorded changes are listed instead, so the user still sees what changed -->
+                    <section t-if="state.docMode === 'document' and ev.action === 'update' and !d.changed and ev.lines.length"
+                             class="nc-au-hidden-changes" aria-label="Recorded changes not visible on the printed document">
+                        <div class="nc-au-hidden-title"><i class="fa fa-eye-slash" aria-hidden="true"/> Recorded changes not visible on the printed document</div>
+                        <table class="nc-au-table nc-au-diff">
+                            <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="ev.lines" t-as="line" t-key="line_index">
+                                    <td class="nc-au-flabel" t-esc="line.label"/>
+                                    <td t-attf-class="nc-au-old nc-au-k-{{line.before_kind}}"><t t-if="line.before_kind === 'empty'"><span class="nc-au-empty">Empty</span></t><t t-else="" t-esc="line.before"/></td>
+                                    <td t-attf-class="nc-au-new nc-au-k-{{line.after_kind}}"><t t-if="line.after_kind === 'empty'"><span class="nc-au-empty">Empty</span></t><t t-else="" t-esc="line.after"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
                     <div t-if="state.docMode === 'document'" t-attf-class="nc-au-docs {{d.before and d.after ? 'nc-au-docs-2' : ''}}">
                         <figure t-if="d.before" class="nc-au-docframe">
                             <figcaption><t t-if="ev.action === 'delete'">Document before deletion</t><t t-else="">Before</t></figcaption>

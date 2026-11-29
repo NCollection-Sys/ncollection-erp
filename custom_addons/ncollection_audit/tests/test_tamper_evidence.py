@@ -182,6 +182,10 @@ class TestPartialPrune(AuditCommon):
             log.nc_content_hash = log._nc_row_digest()
         return older
 
+    def _findings(self, seal):
+        """The verifier's verdict on THIS test's seal (pre-existing history keeps its own, untouched)."""
+        return [f['kind'] for f in self.Seal._nc_verify() if f.get('seal_id') == seal.id]
+
     def _straddling_seal(self):
         """One seal covering an OLD batch and a NEW batch.
 
@@ -192,9 +196,13 @@ class TestPartialPrune(AuditCommon):
         assumption was caught rather than silently producing a test that could
         never model a straddling prune.
         """
-        self.Log.search([]).unlink()
+        # The database may already hold real, sealed history (a populated tenant): it is never deleted here. It is
+        # sealed as it is first, so the seal built below covers exactly this test's own rows, and every verdict
+        # below is read for THAT seal only (_findings).
+        self.Seal._nc_seal_pending()
+        floor = self.Log.search([], order='id desc', limit=1).id or 0
         self._noise('Old batch')
-        old = self.Log.search([], order='id')
+        old = self.Log.search([('id', '>', floor)], order='id')
         self.assertTrue(old, "the old batch produced no rows")
         cutoff = self._age(old, hours=1)
         self._noise('New batch')
@@ -213,7 +221,7 @@ class TestPartialPrune(AuditCommon):
         self.env.cr.execute("DELETE FROM auditlog_log WHERE id IN %s",
                             (tuple(old.ids),))
         self.env.invalidate_all()
-        self.assertEqual([f['kind'] for f in self.Seal._nc_verify()], ['pruned'])
+        self.assertEqual(self._findings(seal), ['pruned'])
 
     def test_a_PARTIAL_prune_does_not_mask_tampering_of_a_SURVIVOR(self):
         """THE finding from review.
@@ -235,13 +243,13 @@ class TestPartialPrune(AuditCommon):
         self.env.cr.execute("DELETE FROM auditlog_log WHERE id IN %s",
                             (tuple(old.ids),))
         self.env.invalidate_all()
-        self.assertEqual([f['kind'] for f in self.Seal._nc_verify()], ['pruned'],
+        self.assertEqual(self._findings(seal), ['pruned'],
                          "the prune alone should verify as pruned")
 
         self.env.cr.execute("DELETE FROM auditlog_log WHERE id = %s",
                             (new[0].id,))
         self.env.invalidate_all()
-        kinds = [f['kind'] for f in self.Seal._nc_verify()]
+        kinds = self._findings(seal)
         self.assertIn(
             'tampered', kinds,
             "a surviving row was deleted after a partial prune and the "

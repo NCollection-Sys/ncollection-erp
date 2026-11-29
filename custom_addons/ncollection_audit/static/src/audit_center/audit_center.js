@@ -493,7 +493,18 @@ export class NcAuditCenter extends Component {
         for (const a of h.amounts || []) {
             items.push({ key: "a" + a.id, kind: "amount", date: a.tx || a.date, a });
         }
-        return items.sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : (x.kind === y.kind ? 0 : x.kind === "amount" ? -1 : 1)));
+        // newest first; within one second the server's own version order decides (transaction time, the document
+        // before its lines, then the event id): a timestamp rounded to the second is never the only key
+        const rank = (item) => (item.kind === "event" ? item.v.version : -1);
+        return items.sort((x, y) => {
+            if (x.date !== y.date) {
+                return x.date < y.date ? 1 : -1;
+            }
+            if (x.kind !== y.kind) {
+                return x.kind === "amount" ? -1 : 1;
+            }
+            return rank(y) - rank(x) || (x.key < y.key ? 1 : -1);
+        });
     }
     get compareRows() {
         const rows = this.state.compare?.rows || [];
