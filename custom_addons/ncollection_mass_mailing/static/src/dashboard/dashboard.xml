@@ -33,11 +33,11 @@
                 </t>
                 <select class="form-select form-select-sm" aria-label="Campaign" t-on-change="(ev) => this.setMulti('mailing_ids', ev.target.value)">
                     <option value="">All Campaigns</option>
-                    <option t-foreach="state.options.mailings" t-as="m" t-key="m.id" t-att-value="m.id" t-att-selected="state.filters.mailing_ids.includes(String(m.id))" t-esc="m.subject"/>
+                    <option t-foreach="state.options.mailings" t-as="m" t-key="m.id" t-att-value="m.id" t-att-selected="isSel('mailing_ids', m.id)" t-esc="m.subject"/>
                 </select>
                 <select class="form-select form-select-sm" aria-label="Mailing List" t-on-change="(ev) => this.setMulti('list_ids', ev.target.value)">
                     <option value="">All Mailing Lists</option>
-                    <option t-foreach="state.options.lists" t-as="l" t-key="l.id" t-att-value="l.id" t-att-selected="state.filters.list_ids.includes(String(l.id))" t-esc="l.name"/>
+                    <option t-foreach="state.options.lists" t-as="l" t-key="l.id" t-att-value="l.id" t-att-selected="isSel('list_ids', l.id)" t-esc="l.name"/>
                 </select>
                 <select class="form-select form-select-sm" aria-label="Status" t-on-change="(ev) => this.setFilter('state', ev.target.value)">
                     <option t-foreach="states" t-as="s" t-key="s[0]" t-att-value="s[0]" t-att-selected="state.filters.state === s[0]" t-esc="s[1]"/>
@@ -51,11 +51,11 @@
                     </select>
                     <select class="form-select form-select-sm" aria-label="Owner" t-on-change="(ev) => this.setMulti('user_ids', ev.target.value)">
                         <option value="">All Owners</option>
-                        <option t-foreach="state.options.users" t-as="u" t-key="u.id" t-att-value="u.id" t-att-selected="state.filters.user_ids.includes(String(u.id))" t-esc="u.name"/>
+                        <option t-foreach="state.options.users" t-as="u" t-key="u.id" t-att-value="u.id" t-att-selected="isSel('user_ids', u.id)" t-esc="u.name"/>
                     </select>
                     <select class="form-select form-select-sm" aria-label="Tags" t-on-change="(ev) => this.setMulti('tag_ids', ev.target.value)">
                         <option value="">All Tags</option>
-                        <option t-foreach="state.options.tags" t-as="t" t-key="t.id" t-att-value="t.id" t-att-selected="state.filters.tag_ids.includes(String(t.id))" t-esc="t.name"/>
+                        <option t-foreach="state.options.tags" t-as="t" t-key="t.id" t-att-value="t.id" t-att-selected="isSel('tag_ids', t.id)" t-esc="t.name"/>
                     </select>
                 </div>
                 <div t-if="activeChips.length" class="nc-mkt-chips" aria-label="Active filters">

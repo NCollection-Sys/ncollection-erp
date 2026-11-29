@@ -8,6 +8,7 @@ import { loadBundle } from "@web/core/assets";
 import { _t } from "@web/core/l10n/translation";
 import { localization } from "@web/core/l10n/localization";
 import { formatDateTime, deserializeDateTime } from "@web/core/l10n/dates";
+import { formatInteger } from "@web/views/fields/formatters";
 
 const PERIODS = [
     ["today", _t("Today")], ["last_7", _t("Last 7 Days")], ["last_30", _t("Last 30 Days")],
@@ -79,6 +80,9 @@ export class NcMarketingDashboard extends Component {
             this.load();
         }
     }
+    isSel(key, id) {
+        return this.state.filters[key].map(String).includes(String(id));
+    }
     setMulti(key, value) {
         this.state.filters[key] = value ? [value] : [];
         this.load();
@@ -125,7 +129,7 @@ export class NcMarketingDashboard extends Component {
 
     // ---------------------------------------------------------------- formatting
     num(value) {
-        return value === null || value === undefined ? "—" : Number(value).toLocaleString(localization.code);
+        return value === null || value === undefined ? "—" : formatInteger(Number(value));
     }
     rate(value) {
         return value === null || value === undefined ? _t("n/a") : `${value}%`;
