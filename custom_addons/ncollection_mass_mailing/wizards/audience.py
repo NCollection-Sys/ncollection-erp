@@ -136,3 +136,23 @@ class NcMailingImportPartner(models.TransientModel):
                     'result_no_email': stats['no_email'], 'result_refused': stats['refused']})
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form',
                 'target': 'new', 'name': self.env._("Import from Contacts")}
+
+
+class NcMailingAudienceCount(models.TransientModel):
+    _name = 'ncollection.mailing.audience.count'
+    _description = 'Mailing Audience Count'
+
+    mailing_id = fields.Many2one('mailing.mailing', required=True, ondelete='cascade')
+    from_lists = fields.Integer(readonly=True)
+    added = fields.Integer(readonly=True)
+    excluded = fields.Integer(readonly=True)
+    duplicates = fields.Integer('Duplicates Removed', readonly=True)
+    suppressed = fields.Integer(readonly=True,
+                                help="Blacklisted, opted out, refused, or without a valid email address.")
+    already = fields.Integer('Already Sent', readonly=True)
+    final = fields.Integer(string='Final Recipients', readonly=True)
+    sample = fields.Integer('A/B Test Sample', readonly=True,
+                            help="This A/B test mailing goes to a random sample of this size.")
+
+    def action_preview(self):
+        return self.mailing_id.action_nc_preview_audience()

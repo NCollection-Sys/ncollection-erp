@@ -164,23 +164,3 @@ class MailingMailing(models.Model):
             'name': self.env._("Add Existing Contacts") if mode == 'include' else self.env._("Exclude Contacts"),
             'context': {'default_mailing_id': self.id, 'default_mode': mode},
         }
-
-
-class NcMailingAudienceCount(models.TransientModel):
-    _name = 'ncollection.mailing.audience.count'
-    _description = 'Mailing Audience Count'
-
-    mailing_id = fields.Many2one('mailing.mailing', required=True, ondelete='cascade')
-    from_lists = fields.Integer('From Lists', readonly=True)
-    added = fields.Integer('Added', readonly=True)
-    excluded = fields.Integer('Excluded', readonly=True)
-    duplicates = fields.Integer('Duplicates Removed', readonly=True)
-    suppressed = fields.Integer('Suppressed', readonly=True,
-                                help="Blacklisted, opted out, refused, or without a valid email address.")
-    already = fields.Integer('Already Sent', readonly=True)
-    final = fields.Integer('Final Recipients', readonly=True)
-    sample = fields.Integer('A/B Test Sample', readonly=True,
-                            help="This A/B test mailing goes to a random sample of this size.")
-
-    def action_preview(self):
-        return self.mailing_id.action_nc_preview_audience()
