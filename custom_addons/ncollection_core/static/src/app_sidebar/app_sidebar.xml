@@ -20,10 +20,10 @@
     </t>
 
     <t t-name="ncollection_core.AppSidebar">
-        <nav class="nc-sb d-print-none" t-ref="root" t-att-class="{ 'nc-sb-is-collapsed': state.collapsed }" aria-label="Applications">
+        <nav class="nc-sb d-print-none" t-ref="root" t-att-class="{ 'nc-sb-is-collapsed': collapsed }" aria-label="Applications">
             <button type="button" class="nc-sb-toggle" t-ref="toggle" t-on-click="toggle"
                     aria-controls="nc_sb_list"
-                    t-att-aria-expanded="state.collapsed ? 'false' : 'true'"
+                    t-att-aria-expanded="collapsed ? 'false' : 'true'"
                     t-att-title="toggleLabel" t-att-aria-label="toggleLabel">
                 <i t-attf-class="fa {{ chevron }} nc-sb-chev" aria-hidden="true"/>
                 <span class="nc-sb-label" t-esc="toggleLabel"/>
@@ -34,9 +34,9 @@
                        t-att-class="{ 'active': state.current === item.id }"
                        t-att-aria-current="state.current === item.id ? 'page' : false"
                        t-att-data-menu-xmlid="item.xmlid"
-                       t-att-data-tooltip="state.collapsed ? item.name : false"
+                       t-att-data-tooltip="collapsed ? item.name : false"
                        t-att-data-tooltip-position="tooltipPosition"
-                       t-att-aria-label="state.collapsed ? item.name : false"
+                       t-att-aria-label="collapsed ? item.name : false"
                        t-on-click="(ev) => this.open(ev, item)">
                         <img t-if="item.src" class="nc-sb-icon" t-att-src="item.src" alt=""/>
                         <span t-else="" class="nc-sb-icon nc-sb-glyph" t-att-style="item.glyph.style" aria-hidden="true"><i t-att-class="item.glyph.iconClass"/></span>

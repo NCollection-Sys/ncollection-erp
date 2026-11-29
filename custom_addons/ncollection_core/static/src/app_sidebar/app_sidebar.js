@@ -4,7 +4,7 @@
 // menuService.selectMenu (client-side, no page reload). The expanded / collapsed choice is a per-user, per-database
 // browser preference (no server state, never shared between users). The page margin follows the bar through CSS
 // :has(), so no class is left behind when the bar is not rendered (phones, fullscreen).
-import { Component, onWillDestroy, useExternalListener, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, useExternalListener, useRef, useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { useService } from "@web/core/utils/hooks";
 import { session } from "@web/session";
@@ -57,7 +57,20 @@ export class NcAppSidebar extends Component {
         this.menu = useService("menu");
         this.root = useRef("root");
         this.toggleRef = useRef("toggle");
-        this.state = useState({ collapsed: readCollapsed(), current: this.menu.getCurrentApp()?.id || false });
+        // settings: a Settings page (its own app list on the side) is open; the bar then shows compact, and
+        // settingsExpanded is an explicit expand for THIS visit only (never saved, reset when Settings is left)
+        this.state = useState({ collapsed: readCollapsed(), current: this.menu.getCurrentApp()?.id || false,
+                                settings: false, settingsExpanded: false });
+        const onUi = () => {
+            const settings = Boolean(document.querySelector(".o_action_manager .o_form_view .settings"));
+            if (settings !== this.state.settings) {
+                this.state.settings = settings;
+                this.state.settingsExpanded = false;
+            }
+        };
+        this.env.bus.addEventListener("ACTION_MANAGER:UI-UPDATED", onUi);
+        onMounted(onUi);
+        onWillDestroy(() => this.env.bus.removeEventListener("ACTION_MANAGER:UI-UPDATED", onUi));
         const onApp = () => {
             this.state.current = this.menu.getCurrentApp()?.id || false;
         };
@@ -100,8 +113,13 @@ export class NcAppSidebar extends Component {
         });
     }
 
+    // what the bar shows: the saved preference, except on a Settings page (compact unless expanded there)
+    get collapsed() {
+        return this.state.settings ? !this.state.settingsExpanded : this.state.collapsed;
+    }
+
     get overlaid() {
-        return !this.state.collapsed && isOverlay();
+        return !this.collapsed && isOverlay();
     }
 
     get rtl() {
@@ -110,7 +128,7 @@ export class NcAppSidebar extends Component {
 
     // the chevron points where the bar will move (Odoo mirrors directional icons in RTL itself)
     get chevron() {
-        return this.state.collapsed ? "fa-angle-double-right" : "fa-angle-double-left";
+        return this.collapsed ? "fa-angle-double-right" : "fa-angle-double-left";
     }
 
     get tooltipPosition() {
@@ -126,14 +144,22 @@ export class NcAppSidebar extends Component {
     }
 
     get toggleLabel() {
-        return this.state.collapsed ? _t("Expand menu") : _t("Collapse menu");
+        return this.collapsed ? _t("Expand menu") : _t("Collapse menu");
     }
 
     close() {
+        if (this.state.settings) {
+            this.state.settingsExpanded = false;
+            return;
+        }
         this.state.collapsed = true; // not saved: closing a tablet overlay is not a preference
     }
 
     toggle() {
+        if (this.state.settings) {
+            this.state.settingsExpanded = !this.state.settingsExpanded; // this visit only, never saved
+            return;
+        }
         this.state.collapsed = !this.state.collapsed;
         try {
             browser.localStorage.setItem(sidebarKey(), this.state.collapsed ? "collapsed" : "expanded");
