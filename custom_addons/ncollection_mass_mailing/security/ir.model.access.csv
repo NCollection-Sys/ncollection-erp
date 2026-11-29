@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nc_mailing_audience_user,ncollection.mailing.audience.user,model_ncollection_mailing_audience,mass_mailing.group_mass_mailing_user,1,1,1,0
+access_nc_mailing_import_partner_user,ncollection.mailing.import.partner.user,model_ncollection_mailing_import_partner,mass_mailing.group_mass_mailing_user,1,1,1,0

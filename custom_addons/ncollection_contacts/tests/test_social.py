@@ -86,4 +86,3 @@ class TestSocial(TransactionCase):
         self.assertEqual(rows[0], ['Round Trip', 'roundtrip', '', '', 'rt'])
         copy = self.env['res.partner'].create({'name': 'Round Trip 2', 'nc_linkedin': rows[0][1], 'nc_x': rows[0][4]})
         self.assertEqual((copy.nc_linkedin, copy.nc_x), ('roundtrip', 'rt'))
-

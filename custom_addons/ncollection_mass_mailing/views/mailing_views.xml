@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mailing > Recipients: the lists stay as in Odoo; next to them Select Existing Contacts and Import New Contacts
+         (Odoo's own button); below them, for THIS mailing only, the included and excluded contacts and the audience
+         counted by the same rule the send uses. -->
+    <record id="view_mailing_form_nc_audience" model="ir.ui.view">
+        <field name="name">mailing.mailing.form.nc.audience</field>
+        <field name="model">mailing.mailing</field>
+        <field name="inherit_id" ref="mass_mailing.view_mail_mass_mailing_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_mailing_contacts']" position="attributes">
+                <attribute name="title">Import New Contacts</attribute>
+                <attribute name="icon">fa-upload</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_view_mailing_contacts']" position="before">
+                <button icon="fa-user-plus" type="object" class="btn btn-secondary py-0 px-1 ms-1"
+                        name="action_nc_select_contacts" context="{'nc_mode': 'include'}"
+                        title="Select Existing Contacts" aria-label="Select Existing Contacts"
+                        invisible="not id or state in ('sending', 'done')"/>
+            </xpath>
+            <xpath expr="//field[@name='mailing_domain']" position="after">
+                <div class="nc-mm-audience" invisible="not mailing_on_mailing_list">
+                    <div class="nc-mm-audience-row">
+                        <span class="nc-mm-audience-label"><i class="fa fa-user-plus" aria-hidden="true"/> Also include</span>
+                        <field name="nc_include_contact_ids" widget="many2many_tags" nolabel="1"
+                               placeholder="Contacts added to this mailing only..."
+                               options="{'no_create': True}" readonly="state in ('sending', 'done')"/>
+                    </div>
+                    <div class="nc-mm-audience-row">
+                        <span class="nc-mm-audience-label"><i class="fa fa-user-times" aria-hidden="true"/> Exclude</span>
+                        <field name="nc_exclude_contact_ids" widget="many2many_tags" nolabel="1"
+                               placeholder="People left out of this mailing only..."
+                               options="{'no_create': True}" readonly="state in ('sending', 'done')"/>
+                        <button name="action_nc_select_contacts" type="object" context="{'nc_mode': 'exclude'}"
+                                class="btn btn-link btn-sm p-0 ms-2" string="Exclude Contacts" icon="fa-search"
+                                invisible="not id or state in ('sending', 'done')"/>
+                    </div>
+                    <div class="nc-mm-audience-counts" invisible="not id" role="status" aria-label="Audience">
+                        <span><b><field name="nc_aud_lists" class="d-inline"/></b> from lists</span>
+                        <span>+ <b><field name="nc_aud_added" class="d-inline"/></b> added</span>
+                        <span>− <b><field name="nc_aud_excluded" class="d-inline"/></b> excluded</span>
+                        <span>− <b><field name="nc_aud_duplicates" class="d-inline"/></b> duplicates</span>
+                        <span>− <b><field name="nc_aud_suppressed" class="d-inline"/></b> suppressed</span>
+                        <span class="nc-mm-audience-final">= <b><field name="nc_aud_final" class="d-inline"/></b> recipients</span>
+                        <button name="action_nc_preview_audience" type="object" class="btn btn-link btn-sm p-0"
+                                string="Preview" icon="fa-eye"/>
+                    </div>
+                    <div class="text-muted small" invisible="id">Save the mailing to see its audience.</div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add Existing Contacts / Exclude Contacts -->
+    <record id="view_nc_mailing_audience_form" model="ir.ui.view">
+        <field name="name">ncollection.mailing.audience.form</field>
+        <field name="model">ncollection.mailing.audience</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mailing_id" invisible="1"/>
+                <field name="mode" invisible="1"/>
+                <div class="alert alert-info" role="status" invisible="mode != 'include'">
+                    Pick mailing contacts from any list, or people from Contacts. They receive THIS mailing only;
+                    no list changes. Opted-out and blacklisted people are never sent to.
+                </div>
+                <div class="alert alert-info" role="status" invisible="mode != 'exclude'">
+                    Pick the people to leave out of THIS mailing. They stay on their lists and keep their
+                    preferences.
+                </div>
+                <group>
+                    <field name="list_ids" widget="many2many_tags" readonly="1" invisible="mode != 'exclude'"/>
+                    <field name="contact_ids" widget="many2many" nolabel="1" colspan="2"
+                           domain="mode == 'exclude' and [('list_ids', 'in', list_ids)] or []"
+                           context="{'list_view_ref': 'ncollection_mass_mailing.view_mailing_contact_list_nc_pick'}">
+                        <list>
+                            <field name="name"/>
+                            <field name="email"/>
+                            <field name="company_name"/>
+                            <field name="list_ids" widget="many2many_tags"/>
+                        </list>
+                    </field>
+                </group>
+                <group invisible="mode != 'include'" string="From Contacts">
+                    <field name="partner_ids" widget="many2many" nolabel="1" colspan="2">
+                        <list>
+                            <field name="name"/>
+                            <field name="email"/>
+                            <field name="commercial_company_name" string="Company"/>
+                            <field name="city"/>
+                            <field name="country_id"/>
+                        </list>
+                    </field>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" class="btn-primary" data-hotkey="q"
+                            string="Add to this Mailing" invisible="mode != 'include'"/>
+                    <button name="action_apply" type="object" class="btn-primary" data-hotkey="q"
+                            string="Exclude from this Mailing" invisible="mode != 'exclude'"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- the picker list (search by name, email, company, list; phone of the linked contact as an optional column) -->
+    <record id="view_mailing_contact_list_nc_pick" model="ir.ui.view">
+        <field name="name">mailing.contact.list.nc.pick</field>
+        <field name="model">mailing.contact</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="company_name"/>
+                <field name="nc_phone" optional="hide"/>
+                <field name="list_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Import from Contacts (Mailing List) -->
+    <record id="view_nc_mailing_import_partner_form" model="ir.ui.view">
+        <field name="name">ncollection.mailing.import.partner.form</field>
+        <field name="model">ncollection.mailing.import.partner</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="state" invisible="1"/>
+                <group invisible="state != 'select'">
+                    <field name="list_id" readonly="1"/>
+                </group>
+                <div class="alert alert-info" role="status" invisible="state != 'select'">
+                    Choose people from Contacts (search, filters and Select All are in "Add a line"). A person
+                    already a mailing contact is linked, never duplicated; importing changes no subscription,
+                    opt-out or blacklist.
+                </div>
+                <field name="in_list_partner_ids" invisible="1"/>
+                <field name="partner_ids" widget="many2many" invisible="state != 'select'"
+                       domain="[('email', '!=', False), ('id', 'not in', in_list_partner_ids)]">
+                    <list>
+                        <field name="name"/>
+                        <field name="email"/>
+                        <field name="commercial_company_name" string="Company"/>
+                        <field name="city"/>
+                        <field name="country_id"/>
+                        <field name="category_id" widget="many2many_tags"/>
+                    </list>
+                </field>
+                <group invisible="state != 'done'" string="Import result">
+                    <field name="result_added"/>
+                    <field name="result_created"/>
+                    <field name="result_linked"/>
+                    <field name="result_already"/>
+                    <field name="result_no_email"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"
+                            invisible="state != 'select'" data-hotkey="q"/>
+                    <button special="cancel" string="Close" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nc_mailing_import_partner" model="ir.actions.act_window">
+        <field name="name">Import from Contacts</field>
+        <field name="res_model">ncollection.mailing.import.partner</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="mass_mailing.model_mailing_list"/>
+        <field name="binding_view_types">form</field>
+    </record>
+
+    <record id="view_mailing_list_form_nc_import" model="ir.ui.view">
+        <field name="name">mailing.list.form.nc.import</field>
+        <field name="model">mailing.list</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_list_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_open_import']" position="after">
+                <button name="%(action_nc_mailing_import_partner)d" type="action" string="Import from Contacts"
+                        context="{'default_list_id': id}" invisible="not id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Mailing Contacts: the familiar default columns; the linked contact's data as OPTIONAL (hidden) columns
+         (Odoo remembers each user's choice), and filters on it. -->
+    <record id="view_mailing_contact_list_nc_columns" model="ir.ui.view">
+        <field name="name">mailing.contact.list.nc.columns</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="partner_id" optional="hide"/>
+                <field name="nc_partner_company" optional="hide"/>
+                <field name="nc_phone" optional="hide"/>
+                <field name="nc_city" optional="hide"/>
+                <field name="nc_state_id" optional="hide"/>
+                <field name="nc_partner_country_id" optional="hide"/>
+                <field name="nc_website" optional="hide" widget="url"/>
+                <field name="nc_partner_tag_ids" optional="hide" widget="many2many_tags"/>
+                <field name="nc_ref" optional="hide"/>
+                <field name="nc_linkedin" optional="hide"/>
+                <field name="nc_facebook" optional="hide"/>
+                <field name="nc_instagram" optional="hide"/>
+                <field name="nc_x" optional="hide"/>
+                <field name="nc_source" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mailing_contact_search_nc" model="ir.ui.view">
+        <field name="name">mailing.contact.search.nc</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="partner_id"/>
+                <field name="nc_city"/>
+                <field name="nc_partner_company"/>
+                <separator/>
+                <filter string="Linked to a Contact" name="nc_linked" domain="[('partner_id', '!=', False)]"/>
+                <filter string="Companies" name="nc_companies" domain="[('nc_is_company', '=', True)]"/>
+                <filter string="Has a Website" name="nc_website" domain="[('nc_website', '!=', False)]"/>
+                <filter string="Has a Social Profile" name="nc_social" domain="[('nc_has_social', '=', True)]"/>
+                <separator/>
+                <filter string="Source" name="nc_group_source" context="{'group_by': 'nc_source'}"/>
+                <filter string="Country (Contact)" name="nc_group_country" context="{'group_by': 'nc_partner_country_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- the form shows the link and, when linked, the contact's details (read-only, live) -->
+    <record id="view_mailing_contact_form_nc" model="ir.ui.view">
+        <field name="name">mailing.contact.form.nc</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="after">
+                <group string="Contact" name="nc_contact">
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="nc_source"/>
+                        <field name="nc_partner_company" invisible="not partner_id"/>
+                        <field name="nc_phone" invisible="not partner_id" widget="phone"/>
+                        <field name="nc_website" invisible="not partner_id" widget="url"/>
+                        <field name="nc_ref" invisible="not partner_id"/>
+                    </group>
+                    <group invisible="not partner_id">
+                        <field name="nc_street"/>
+                        <field name="nc_street2"/>
+                        <field name="nc_city"/>
+                        <field name="nc_state_id"/>
+                        <field name="nc_zip"/>
+                        <field name="nc_partner_country_id"/>
+                        <field name="nc_partner_tag_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+                <group string="Social Media" name="nc_social" invisible="not nc_has_social">
+                    <field name="nc_has_social" invisible="1"/>
+                    <field name="nc_linkedin"/>
+                    <field name="nc_facebook"/>
+                    <field name="nc_instagram"/>
+                    <field name="nc_x"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

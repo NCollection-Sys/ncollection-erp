@@ -57,7 +57,8 @@ class NcLanguageManage(models.TransientModel):
         if added & removed:
             raise UserError(self.env._("A language cannot be added and removed at the same time."))
         for lang in removed:
-            users = self.env['res.users'].sudo().with_context(active_test=False).search_count([('lang', '=', lang.code)])
+            users = self.env['res.users'].sudo().with_context(active_test=False).search_count(
+                [('lang', '=', lang.code)])
             if users:
                 raise UserError(self.env._(
                     "%(lang)s is still the language of %(count)s user(s). Change their language first.",

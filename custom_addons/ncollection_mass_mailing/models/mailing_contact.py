@@ -1,0 +1,66 @@
+# -*- coding: utf-8 -*-
+"""Mailing contacts linked to Contacts (res.partner).
+
+Policy (TENANT_EMAIL_MARKETING.md):
+  * A mailing contact may point to ONE contact (``partner_id``). The contact's data is READ through it, live
+    (related, read with the user's own rights): never copied, so it cannot drift. Name and email stay the mailing
+    contact's own (what the mailing uses): a later change of the contact's email does not silently re-target mail.
+  * Linking never changes a subscription, an opt-out or the blacklist: consent is not implied by a link.
+  * ``nc_source`` records how the mailing contact came in, from now on. Rows that existed before carry no source
+    ("not recorded"); nothing is guessed.
+"""
+from odoo import api, fields, models
+
+SOURCES = [
+    ('manual', 'Added manually'),
+    ('import', 'Imported from a file'),
+    ('contacts', 'Linked from Contacts'),
+    ('crm', 'From CRM'),
+]
+
+
+# every related field below uses related_sudo=False: the contact's data is read with the user's OWN rights (record
+# rules, allowed companies), never elevated
+
+class MailingContact(models.Model):
+    _inherit = 'mailing.contact'
+
+    partner_id = fields.Many2one('res.partner', string='Contact', index='btree_not_null', ondelete='set null',
+                                 help="The contact (Contacts app) this mailing contact belongs to.")
+    nc_source = fields.Selection(SOURCES, string='Source', readonly=True, index=True,
+                                 help="How this mailing contact was added. Empty: added before sources were "
+                                      "recorded.")
+    # the linked contact's data (live, read-only, never copied)
+    nc_partner_company = fields.Char(related='partner_id.commercial_company_name', string='Company (Contact)',
+                                     readonly=True, related_sudo=False)
+    nc_phone = fields.Char(related='partner_id.phone', string='Phone', readonly=True, related_sudo=False)
+    nc_street = fields.Char(related='partner_id.street', string='Street', readonly=True, related_sudo=False)
+    nc_street2 = fields.Char(related='partner_id.street2', string='Street 2', readonly=True, related_sudo=False)
+    nc_city = fields.Char(related='partner_id.city', string='City', readonly=True, related_sudo=False)
+    nc_state_id = fields.Many2one(related='partner_id.state_id', string='State', readonly=True, related_sudo=False)
+    nc_zip = fields.Char(related='partner_id.zip', string='ZIP', readonly=True, related_sudo=False)
+    nc_partner_country_id = fields.Many2one(related='partner_id.country_id', string='Country (Contact)',
+                                            readonly=True, related_sudo=False)
+    nc_website = fields.Char(related='partner_id.website', string='Website', readonly=True, related_sudo=False)
+    nc_ref = fields.Char(related='partner_id.ref', string='Reference', readonly=True, related_sudo=False)
+    nc_partner_tag_ids = fields.Many2many(related='partner_id.category_id', string='Tags (Contact)', readonly=True,
+                                          related_sudo=False)
+    nc_is_company = fields.Boolean(related='partner_id.is_company', string='Is a Company', readonly=True,
+                                   related_sudo=False)
+    nc_linkedin = fields.Char(related='partner_id.nc_linkedin', string='LinkedIn', readonly=True, related_sudo=False)
+    nc_facebook = fields.Char(related='partner_id.nc_facebook', string='Facebook', readonly=True, related_sudo=False)
+    nc_instagram = fields.Char(related='partner_id.nc_instagram', string='Instagram', readonly=True,
+                               related_sudo=False)
+    nc_x = fields.Char(related='partner_id.nc_x', string='X (Twitter)', readonly=True, related_sudo=False)
+    nc_has_social = fields.Boolean(related='partner_id.nc_has_social', string='Has a Social Profile', readonly=True,
+                                   related_sudo=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        source = self.env.context.get('nc_mailing_source')
+        if not source and self.env.context.get('import_file'):
+            source = 'import'                               # Odoo's own spreadsheet import of mailing contacts
+        for vals in vals_list:
+            if not vals.get('nc_source'):
+                vals['nc_source'] = source if source in dict(SOURCES) else 'manual'
+        return super().create(vals_list)

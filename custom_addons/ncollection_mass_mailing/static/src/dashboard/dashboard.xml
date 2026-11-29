@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_mass_mailing.Dashboard">
+        <div class="nc-mkt o_action" t-att-aria-busy="state.loading ? 'true' : 'false'">
+            <header class="nc-mkt-head">
+                <div>
+                    <h1 class="nc-mkt-title">Email Marketing</h1>
+                    <div class="nc-mkt-sub" t-if="state.data">
+                        <t t-esc="state.data.filters.date_from"/> → <t t-esc="state.data.filters.date_to"/>
+                    </div>
+                </div>
+                <div class="nc-mkt-head-actions">
+                    <button class="btn btn-primary btn-sm" t-on-click="() => this.action.doAction('mass_mailing.mailing_mailing_action_mail')">
+                        <i class="fa fa-envelope-o" aria-hidden="true"/> Mailings</button>
+                    <button class="btn btn-light btn-sm" t-on-click="() => this.action.doAction('mass_mailing.action_view_mass_mailing_lists')">
+                        <i class="fa fa-list-ul" aria-hidden="true"/> Mailing Lists</button>
+                    <button class="btn btn-light btn-sm" t-on-click="() => this.openContacts()">
+                        <i class="fa fa-address-book-o" aria-hidden="true"/> Contacts</button>
+                    <button class="btn btn-light btn-sm" t-on-click="() => this.load()" title="Refresh" aria-label="Refresh">
+                        <i t-att-class="'fa fa-refresh' + (state.loading ? ' fa-spin' : '')" aria-hidden="true"/></button>
+                </div>
+            </header>
+
+            <!-- compact filter bar -->
+            <section class="nc-mkt-filters" aria-label="Filters">
+                <select class="form-select form-select-sm" aria-label="Date range" t-on-change="(ev) => this.setFilter('period', ev.target.value)">
+                    <option t-foreach="periods" t-as="p" t-key="p[0]" t-att-value="p[0]" t-att-selected="state.filters.period === p[0]" t-esc="p[1]"/>
+                </select>
+                <t t-if="state.filters.period === 'custom'">
+                    <input type="date" class="form-control form-control-sm" aria-label="From" t-att-value="state.filters.date_from" t-on-change="(ev) => this.setFilter('date_from', ev.target.value)"/>
+                    <input type="date" class="form-control form-control-sm" aria-label="To" t-att-value="state.filters.date_to" t-on-change="(ev) => this.setFilter('date_to', ev.target.value)"/>
+                    <button class="btn btn-sm btn-secondary" t-on-click="() => this.applyCustom()">Apply</button>
+                </t>
+                <select class="form-select form-select-sm" aria-label="Campaign" t-on-change="(ev) => this.setMulti('mailing_ids', ev.target.value)">
+                    <option value="">All Campaigns</option>
+                    <option t-foreach="state.options.mailings" t-as="m" t-key="m.id" t-att-value="m.id" t-att-selected="state.filters.mailing_ids.includes(String(m.id))" t-esc="m.subject"/>
+                </select>
+                <select class="form-select form-select-sm" aria-label="Mailing List" t-on-change="(ev) => this.setMulti('list_ids', ev.target.value)">
+                    <option value="">All Mailing Lists</option>
+                    <option t-foreach="state.options.lists" t-as="l" t-key="l.id" t-att-value="l.id" t-att-selected="state.filters.list_ids.includes(String(l.id))" t-esc="l.name"/>
+                </select>
+                <select class="form-select form-select-sm" aria-label="Status" t-on-change="(ev) => this.setFilter('state', ev.target.value)">
+                    <option t-foreach="states" t-as="s" t-key="s[0]" t-att-value="s[0]" t-att-selected="state.filters.state === s[0]" t-esc="s[1]"/>
+                </select>
+                <button class="btn btn-sm btn-light" t-on-click="() => { state.more = !state.more; }" t-att-aria-expanded="state.more ? 'true' : 'false'">
+                    <i class="fa fa-sliders" aria-hidden="true"/> More filters</button>
+                <button class="btn btn-sm btn-link" t-on-click="() => this.reset()">Reset</button>
+                <div t-if="state.more" class="nc-mkt-more">
+                    <select class="form-select form-select-sm" aria-label="Contact Source" t-on-change="(ev) => this.setFilter('source', ev.target.value)">
+                        <option t-foreach="sources" t-as="s" t-key="s[0]" t-att-value="s[0]" t-att-selected="state.filters.source === s[0]" t-esc="s[1]"/>
+                    </select>
+                    <select class="form-select form-select-sm" aria-label="Owner" t-on-change="(ev) => this.setMulti('user_ids', ev.target.value)">
+                        <option value="">All Owners</option>
+                        <option t-foreach="state.options.users" t-as="u" t-key="u.id" t-att-value="u.id" t-att-selected="state.filters.user_ids.includes(String(u.id))" t-esc="u.name"/>
+                    </select>
+                    <select class="form-select form-select-sm" aria-label="Tags" t-on-change="(ev) => this.setMulti('tag_ids', ev.target.value)">
+                        <option value="">All Tags</option>
+                        <option t-foreach="state.options.tags" t-as="t" t-key="t.id" t-att-value="t.id" t-att-selected="state.filters.tag_ids.includes(String(t.id))" t-esc="t.name"/>
+                    </select>
+                </div>
+                <div t-if="activeChips.length" class="nc-mkt-chips" aria-label="Active filters">
+                    <span t-foreach="activeChips" t-as="chip" t-key="chip_index" class="nc-mkt-chip">
+                        <t t-esc="chip.label"/>
+                        <button class="btn btn-link p-0" t-on-click="() => this.removeChip(chip)" t-att-aria-label="chip.label"><i class="fa fa-times" aria-hidden="true"/></button>
+                    </span>
+                </div>
+            </section>
+
+            <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+            <div t-if="state.loading and !state.data" class="nc-mkt-state" role="status"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Loading…</div>
+
+            <t t-if="state.data">
+                <t t-set="k" t-value="state.data.kpis"/>
+                <t t-set="a" t-value="state.data.audience"/>
+                <!-- delivery KPIs -->
+                <section class="nc-mkt-kpis" aria-label="Delivery">
+                    <button class="nc-mkt-kpi" t-on-click="() => this.openTraces(['pending', 'sent', 'open', 'reply', 'bounce'])" title="Handed to the mail server in the period">
+                        <span class="nc-mkt-kpi-label">Emails Sent</span><span class="nc-mkt-kpi-value" t-esc="num(k.sent)"/>
+                        <span class="nc-mkt-kpi-foot"><t t-esc="num(k.queued)"/> queued · <t t-esc="num(k.cancelled)"/> not sent by rule</span></button>
+                    <button class="nc-mkt-kpi nc-mkt-accent-teal" t-on-click="() => this.openTraces(['sent', 'open', 'reply'])" title="Delivered ÷ Sent">
+                        <span class="nc-mkt-kpi-label">Delivered</span><span class="nc-mkt-kpi-value" t-esc="num(k.delivered)"/>
+                        <span class="nc-mkt-kpi-foot"><t t-esc="rate(k.delivery_rate)"/> delivery rate</span></button>
+                    <button class="nc-mkt-kpi nc-mkt-accent-violet" t-on-click="() => this.openTraces(['open', 'reply'])" title="Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are never counted.">
+                        <span class="nc-mkt-kpi-label">Opened</span>
+                        <span class="nc-mkt-kpi-value"><t t-if="k.open_tracking" t-esc="num(k.opened)"/><t t-else="">Not tracked</t></span>
+                        <span class="nc-mkt-kpi-foot"><t t-esc="rate(k.open_rate)"/> open rate</span></button>
+                    <button class="nc-mkt-kpi nc-mkt-accent-amber" t-on-click="() => this.openTraces(false, [['links_click_datetime', '!=', false]])" title="A tracked link was clicked ÷ Delivered">
+                        <span class="nc-mkt-kpi-label">Clicked</span><span class="nc-mkt-kpi-value" t-esc="num(k.clicked)"/>
+                        <span class="nc-mkt-kpi-foot"><t t-esc="rate(k.click_rate)"/> click rate</span></button>
+                    <button class="nc-mkt-kpi nc-mkt-accent-red" t-on-click="() => this.openTraces(['bounce'])" title="Bounced ÷ Sent">
+                        <span class="nc-mkt-kpi-label">Bounced</span><span class="nc-mkt-kpi-value" t-esc="num(k.bounced)"/>
+                        <span class="nc-mkt-kpi-foot"><t t-esc="rate(k.bounce_rate)"/> bounce rate · <t t-esc="num(k.failed)"/> failed</span></button>
+                    <button class="nc-mkt-kpi" t-on-click="() => this.action.doAction('mass_mailing.mailing_subscription_action_report_optout')" title="List opt-outs recorded in the period ÷ Delivered">
+                        <span class="nc-mkt-kpi-label">Unsubscribed</span><span class="nc-mkt-kpi-value" t-esc="num(k.unsubscribed)"/>
+                        <span class="nc-mkt-kpi-foot"><t t-esc="rate(k.unsubscribe_rate)"/> · <t t-esc="num(k.blacklisted)"/> blacklisted</span></button>
+                </section>
+
+                <!-- campaigns -->
+                <section class="nc-mkt-strip" aria-label="Campaigns">
+                    <button class="nc-mkt-pill" t-on-click="() => this.openMailings()"><b t-esc="num(k.campaigns)"/> campaigns</button>
+                    <button class="nc-mkt-pill" t-on-click="() => this.openMailings('draft')"><b t-esc="num(k.draft)"/> draft</button>
+                    <button class="nc-mkt-pill" t-on-click="() => this.openMailings('in_queue')"><b t-esc="num(k.in_queue)"/> queued</button>
+                    <button class="nc-mkt-pill" t-on-click="() => this.openMailings('sending')"><b t-esc="num(k.sending)"/> sending</button>
+                    <button class="nc-mkt-pill" t-on-click="() => this.openMailings('done')"><b t-esc="num(k.done)"/> sent</button>
+                </section>
+
+                <!-- charts -->
+                <section class="nc-mkt-grid">
+                    <div class="nc-mkt-card nc-mkt-wide"><h2>Emails sent over time</h2><div class="nc-mkt-chart"><canvas t-ref="sent" aria-label="Emails sent over time" role="img"/></div></div>
+                    <div class="nc-mkt-card"><h2>Campaign status</h2><div class="nc-mkt-chart"><canvas t-ref="status" aria-label="Campaign status" role="img"/></div></div>
+                    <div class="nc-mkt-card"><h2>Delivery and bounces</h2><div class="nc-mkt-chart"><canvas t-ref="delivery" aria-label="Delivery and bounces" role="img"/></div></div>
+                    <div class="nc-mkt-card"><h2>Opens and clicks</h2>
+                        <div t-if="!k.open_tracking" class="nc-mkt-note">Open tracking has recorded nothing yet: opens show as not tracked, not as zero.</div>
+                        <div class="nc-mkt-chart"><canvas t-ref="engagement" aria-label="Opens and clicks" role="img"/></div></div>
+                    <div class="nc-mkt-card"><h2>Audience growth</h2><div class="nc-mkt-chart"><canvas t-ref="growth" aria-label="Audience growth" role="img"/></div></div>
+                </section>
+
+                <!-- audience -->
+                <h2 class="nc-mkt-section">Audience</h2>
+                <section class="nc-mkt-kpis nc-mkt-kpis-sm" aria-label="Audience">
+                    <button class="nc-mkt-kpi" t-on-click="() => this.openContacts()"><span class="nc-mkt-kpi-label">Mailing Contacts</span><span class="nc-mkt-kpi-value" t-esc="num(a.contacts)"/><span class="nc-mkt-kpi-foot"><t t-esc="num(a.emails)"/> unique emails</span></button>
+                    <button class="nc-mkt-kpi" t-on-click="() => this.action.doAction('mass_mailing.action_view_mass_mailing_lists')"><span class="nc-mkt-kpi-label">Mailing Lists</span><span class="nc-mkt-kpi-value" t-esc="num(a.lists)"/></button>
+                    <div class="nc-mkt-kpi"><span class="nc-mkt-kpi-label">New in Period</span><span class="nc-mkt-kpi-value" t-esc="num(a.new_contacts)"/></div>
+                    <div class="nc-mkt-kpi"><span class="nc-mkt-kpi-label">Companies Represented</span><span class="nc-mkt-kpi-value" t-esc="num(a.companies)"/></div>
+                    <div class="nc-mkt-kpi nc-mkt-accent-teal" title="Valid email, not blacklisted, subscribed to at least one list"><span class="nc-mkt-kpi-label">Eligible</span><span class="nc-mkt-kpi-value" t-esc="num(a.eligible)"/><span class="nc-mkt-kpi-foot"><t t-esc="num(a.subscribed)"/> subscribed · <t t-esc="num(a.unsubscribed)"/> unsubscribed</span></div>
+                    <div class="nc-mkt-kpi nc-mkt-accent-red"><span class="nc-mkt-kpi-label">Blacklisted</span><span class="nc-mkt-kpi-value" t-esc="num(a.blacklisted)"/></div>
+                </section>
+                <section class="nc-mkt-grid">
+                    <div class="nc-mkt-card"><h2>Contact sources</h2><div class="nc-mkt-chart"><canvas t-ref="sources" aria-label="Contact sources" role="img"/></div></div>
+                    <div class="nc-mkt-card"><h2>Contacts by country</h2>
+                        <div t-if="!a.countries.length" class="nc-mkt-empty">No country recorded on the contacts.</div>
+                        <div class="nc-mkt-chart"><canvas t-ref="countries" aria-label="Contacts by country" role="img"/></div></div>
+                </section>
+
+                <!-- contacted people and companies -->
+                <h2 class="nc-mkt-section">Contacted people and companies</h2>
+                <section class="nc-mkt-kpis nc-mkt-kpis-sm" aria-label="Contacted">
+                    <div class="nc-mkt-kpi" title="Distinct emails a mailing was actually sent to"><span class="nc-mkt-kpi-label">People Contacted</span><span class="nc-mkt-kpi-value" t-esc="num(k.people)"/></div>
+                    <div class="nc-mkt-kpi"><span class="nc-mkt-kpi-label">Companies Contacted</span><span class="nc-mkt-kpi-value" t-esc="num(k.companies)"/></div>
+                    <div class="nc-mkt-kpi"><span class="nc-mkt-kpi-label">With Recorded Opens</span><span class="nc-mkt-kpi-value" t-esc="num(state.data.engagement.opened_people)"/></div>
+                    <div class="nc-mkt-kpi"><span class="nc-mkt-kpi-label">With Recorded Clicks</span><span class="nc-mkt-kpi-value" t-esc="num(state.data.engagement.clicked_people)"/></div>
+                    <div class="nc-mkt-kpi" title="Replies Odoo matched to a mailing"><span class="nc-mkt-kpi-label">With Replies</span><span class="nc-mkt-kpi-value" t-esc="num(state.data.engagement.replied_people)"/></div>
+                </section>
+                <section class="nc-mkt-grid nc-mkt-grid-4">
+                    <div class="nc-mkt-card"><h2>Recently contacted people</h2>
+                        <div t-if="!state.data.recent_people.length" class="nc-mkt-empty">Nobody contacted in this period.</div>
+                        <ul class="nc-mkt-rank"><li t-foreach="state.data.recent_people" t-as="r" t-key="r_index"><span class="nc-mkt-rank-main"><t t-esc="r.name"/><small t-if="r.company" class="d-block text-muted" t-esc="r.company"/></span><small class="text-muted" t-esc="when(r.last)"/></li></ul></div>
+                    <div class="nc-mkt-card"><h2>Recently contacted companies</h2>
+                        <div t-if="!state.data.recent_companies.length" class="nc-mkt-empty">No company contacted in this period.</div>
+                        <ul class="nc-mkt-rank"><li t-foreach="state.data.recent_companies" t-as="r" t-key="r_index"><span class="nc-mkt-rank-main"><t t-esc="r.company"/><small class="d-block text-muted"><t t-esc="r.people"/> people</small></span><small class="text-muted" t-esc="when(r.last)"/></li></ul></div>
+                    <div class="nc-mkt-card"><h2>Most engaged contacts</h2>
+                        <div t-if="!state.data.engaged_people.length" class="nc-mkt-empty">No recorded opens or clicks yet.</div>
+                        <ul class="nc-mkt-rank"><li t-foreach="state.data.engaged_people" t-as="r" t-key="r_index"><span class="nc-mkt-rank-main"><t t-esc="r.name"/><small t-if="r.company" class="d-block text-muted" t-esc="r.company"/></span><span class="nc-mkt-rank-val"><t t-esc="r.opens"/> <i class="fa fa-eye" title="Opens" aria-label="Opens"/> · <t t-esc="r.clicks"/> <i class="fa fa-mouse-pointer" title="Clicks" aria-label="Clicks"/></span></li></ul></div>
+                    <div class="nc-mkt-card"><h2>Most engaged companies</h2>
+                        <div t-if="!state.data.engaged_companies.length" class="nc-mkt-empty">No recorded opens or clicks yet.</div>
+                        <ul class="nc-mkt-rank"><li t-foreach="state.data.engaged_companies" t-as="r" t-key="r_index"><span class="nc-mkt-rank-main"><t t-esc="r.company"/><small class="d-block text-muted"><t t-esc="r.people"/> people</small></span><span class="nc-mkt-rank-val"><t t-esc="r.opens"/> <i class="fa fa-eye" title="Opens" aria-label="Opens"/> · <t t-esc="r.clicks"/> <i class="fa fa-mouse-pointer" title="Clicks" aria-label="Clicks"/></span></li></ul></div>
+                </section>
+
+                <!-- campaign performance -->
+                <h2 class="nc-mkt-section">Campaign performance</h2>
+                <div class="nc-mkt-card nc-mkt-table-card">
+                    <div t-if="!state.data.campaigns.length" class="nc-mkt-empty">No campaign in this period.</div>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-sm nc-mkt-table">
+                            <thead><tr>
+                                <th t-foreach="[['name', 'Campaign'], ['audience', 'Audience'], ['state', 'Status'], ['schedule_date', 'Scheduled'], ['sent_date', 'Sent On'], ['recipients', 'Recipients'], ['sent', 'Sent'], ['delivered', 'Delivered'], ['opened', 'Opens'], ['clicked', 'Clicks'], ['bounced', 'Bounces'], ['delivery_rate', 'Delivery %'], ['open_rate', 'Open %'], ['click_rate', 'Click %']]" t-as="col" t-key="col[0]"
+                                    tabindex="0" class="nc-mkt-sortable" t-on-click="() => this.sortBy(col[0])" t-on-keydown="(ev) => ev.key === 'Enter' and this.sortBy(col[0])"
+                                    t-att-aria-sort="state.sort === col[0] ? (state.direction === 'asc' ? 'ascending' : 'descending') : 'none'"><t t-esc="col[1]"/></th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="sortedCampaigns" t-as="c" t-key="c.id" class="nc-mkt-row" t-on-click="() => this.openMailing(c.id)">
+                                    <td class="nc-mkt-strong" t-esc="c.name"/><td class="text-muted" t-esc="c.audience or ''"/>
+                                    <td><span t-attf-class="nc-mkt-badge nc-mkt-st-{{c.state}}" t-esc="statusLabel(c.state)"/></td>
+                                    <td t-esc="when(c.schedule_date)"/><td t-esc="when(c.sent_date)"/>
+                                    <td class="text-end" t-esc="num(c.recipients)"/><td class="text-end" t-esc="num(c.sent)"/><td class="text-end" t-esc="num(c.delivered)"/>
+                                    <td class="text-end" t-esc="num(c.opened)"/><td class="text-end" t-esc="num(c.clicked)"/><td class="text-end" t-esc="num(c.bounced)"/>
+                                    <td class="text-end" t-esc="rate(c.delivery_rate)"/><td class="text-end" t-esc="rate(c.open_rate)"/><td class="text-end" t-esc="rate(c.click_rate)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <section class="nc-mkt-grid">
+                    <div class="nc-mkt-card nc-mkt-wide"><h2>Mailing list performance</h2>
+                        <div t-if="!state.data.lists.length" class="nc-mkt-empty">No mailing list.</div>
+                        <table t-else="" class="table table-sm nc-mkt-table">
+                            <thead><tr><th>List</th><th class="text-end">Members</th><th class="text-end">Sent</th><th class="text-end">Delivered</th><th class="text-end">Open %</th><th class="text-end">Click %</th></tr></thead>
+                            <tbody><tr t-foreach="state.data.lists" t-as="l" t-key="l.id" class="nc-mkt-row" t-on-click="() => this.openList(l.id)">
+                                <td class="nc-mkt-strong" t-esc="l.name"/><td class="text-end" t-esc="num(l.members)"/><td class="text-end" t-esc="num(l.sent)"/>
+                                <td class="text-end" t-esc="num(l.delivered)"/><td class="text-end" t-esc="rate(l.open_rate)"/><td class="text-end" t-esc="rate(l.click_rate)"/></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="nc-mkt-card"><h2>Recent activity</h2>
+                        <div t-if="!state.data.activity.length" class="nc-mkt-empty">Nothing recorded in this period.</div>
+                        <ul class="nc-mkt-activity"><li t-foreach="state.data.activity" t-as="ev" t-key="ev_index">
+                            <i t-attf-class="fa {{activityIcon(ev.kind)}} fa-fw" aria-hidden="true"/>
+                            <span class="nc-mkt-rank-main"><t t-esc="activityLabel(ev.kind)"/><small class="d-block text-muted" t-esc="ev.label"/></span>
+                            <small class="text-muted" t-esc="when(ev.at)"/></li></ul></div>
+                </section>
+                <p class="nc-mkt-defs">
+                    Sent = handed to the mail server. Delivered = accepted (not bounced). Delivery rate = Delivered ÷ Sent. Open rate = Opened ÷ Delivered
+                    (a tracking image was loaded: not a guaranteed read). Click rate = Clicked ÷ Delivered. Bounce rate = Bounced ÷ Sent.
+                    "n/a" = no denominator in the period. Contacted = a mailing was actually sent to that email. Test sends are excluded.
+                </p>
+            </t>
+        </div>
+    </t>
+</templates>

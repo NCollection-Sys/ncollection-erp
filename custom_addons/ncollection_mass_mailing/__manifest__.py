@@ -1,0 +1,31 @@
+# pylint: disable=manifest-required-author
+# (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
+{
+    'name': 'NCollection Email Marketing',
+    'version': '19.0.1.0.0',
+    'category': 'Marketing/Email Marketing',
+    'summary': 'Campaign include / exclude, Import from Contacts, linked contact data, and the Email Marketing '
+               'dashboard',
+    'author': 'NCollection',
+    'website': 'https://ncollection.com',
+    'license': 'LGPL-3',
+    # Extends Odoo's own Email Marketing, never replaces it: the recipients of a mailing are still resolved by
+    # mailing.mailing._get_recipients_domain (count, test, schedule and send alike) and sent by Odoo's composer
+    # (blacklist, invalid emails, one copy per email, opt-outs). auto_install: every tenant with Email Marketing.
+    'depends': ['mass_mailing', 'ncollection_contacts'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/mailing_views.xml',
+        'views/dashboard_views.xml',
+    ],
+    'assets': {
+        'web.assets_backend': [
+            'ncollection_mass_mailing/static/src/dashboard/dashboard.js',
+            'ncollection_mass_mailing/static/src/dashboard/dashboard.xml',
+            'ncollection_mass_mailing/static/src/dashboard/dashboard.scss',
+        ],
+    },
+    'installable': True,
+    'application': False,
+    'auto_install': True,
+}
