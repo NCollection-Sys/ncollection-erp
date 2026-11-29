@@ -75,3 +75,40 @@ td.o_nc_fin_out:has(.o_field_empty) {
         }
     }
 }
+
+// ---- Financial Appearance (custom colours of the company; models/financial_appearance.py) ----
+// Every rule falls back to the existing look when the company uses no custom colours (the tokens are unset).
+:root[data-nc-fin-custom] {
+    .o_list_renderer td[name="debit"],
+    .o_list_renderer td[name="debit_amount"],
+    .o_list_renderer td[name="balance_debit"] {
+        color: var(--nc-fin-debit, inherit);
+    }
+    .o_list_renderer td[name="credit"],
+    .o_list_renderer td[name="credit_amount"],
+    .o_list_renderer td[name="balance_credit"] {
+        color: var(--nc-fin-credit, inherit);
+    }
+    .o_nc_fin_row_in td:is([name="payment_type"], [name="move_type"], [name="type"], [name="nc_type"]) {
+        color: var(--nc-fin-type-in, inherit);
+        font-weight: 500;
+    }
+    .o_nc_fin_row_out td:is([name="payment_type"], [name="move_type"], [name="type"], [name="nc_type"]) {
+        color: var(--nc-fin-type-out, inherit);
+        font-weight: 500;
+    }
+    .o_list_renderer td:is([name="state"], [name="payment_state"], [name="status"], [name="nc_status"],
+                           [name="nc_payment_status"]) .badge {
+        &.text-bg-success { background-color: var(--nc-fin-st-done) !important; color: #fff !important; }
+        &.text-bg-info { background-color: var(--nc-fin-st-progress) !important; color: #fff !important; }
+        &.text-bg-warning { background-color: var(--nc-fin-st-pending) !important; color: #fff !important; }
+        &.text-bg-danger,
+        &.text-bg-secondary { background-color: var(--nc-fin-st-cancel) !important; color: #fff !important; }
+    }
+}
+:root[data-nc-fin-tint] {
+    .o_list_renderer .o_data_row.o_nc_fin_row_in > td { background-color: color-mix(in srgb, var(--nc-fin-in) 7%, transparent); }
+    .o_list_renderer .o_data_row.o_nc_fin_row_out > td { background-color: color-mix(in srgb, var(--nc-fin-out) 7%, transparent); }
+    .o_list_renderer .o_data_row.o_nc_fin_row_debit > td { background-color: color-mix(in srgb, var(--nc-fin-debit) 6%, transparent); }
+    .o_list_renderer .o_data_row.o_nc_fin_row_credit > td { background-color: color-mix(in srgb, var(--nc-fin-credit) 6%, transparent); }
+}

@@ -115,6 +115,11 @@
                             <button name="%(action_nc_accounting_defaults)d" icon="oi-arrow-right" type="action"
                                     string="Edit Accounting Defaults" class="btn-link"/>
                         </setting>
+                        <setting id="nc_fin_appearance" string="Financial Appearance"
+                                 help="Colours of debit / credit, incoming / outgoing, transaction types and statuses, and how zero amounts are shown.">
+                            <button name="%(action_nc_fin_appearance)d" icon="oi-arrow-right" type="action"
+                                    string="Edit Financial Appearance" class="btn-link"/>
+                        </setting>
                     </block>
                 </app>
             </xpath>

@@ -41,6 +41,7 @@
         # Files / View / Edit, payment status, payment allocation + Print Receipt (models/account_payment.py).
         'views/payment_workflow_views.xml',
         'views/financial_palette_views.xml',
+        'views/financial_appearance_views.xml',
         'views/move_print_setting_views.xml',
         # Settings > Accounting Defaults: the default accounts Community already has, reachable by the Owner.
         'views/accounting_defaults_views.xml',

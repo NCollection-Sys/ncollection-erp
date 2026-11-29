@@ -1,3 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_nc_move_print_setting_invoice,ncollection.move.print.setting invoicing,model_ncollection_move_print_setting,account.group_account_invoice,1,1,1,1
 access_nc_move_print_setting_readonly,ncollection.move.print.setting readonly,model_ncollection_move_print_setting,account.group_account_readonly,1,0,0,0
+access_nc_fin_appearance_user,ncollection.fin.appearance.user,model_ncollection_fin_appearance,base.group_user,1,0,0,0
+access_nc_fin_appearance_manager,ncollection.fin.appearance.manager,model_ncollection_fin_appearance,account.group_account_manager,1,1,1,0
+access_nc_fin_appearance_admin,ncollection.fin.appearance.admin,model_ncollection_fin_appearance,ncollection_core.group_tenant_admin,1,1,1,0
