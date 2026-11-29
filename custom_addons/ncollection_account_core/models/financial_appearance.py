@@ -91,6 +91,8 @@ class NcFinAppearance(models.Model):
     @api.model
     def nc_action_open(self):
         """Settings > Accounting > Financial Appearance: the CURRENT company's record (as the user)."""
+        # the user's right first: a reader who may not edit never makes the record exist
+        self.check_access('write')
         record = self._nc_for_company()
         record.with_env(self.env).check_access('write')
         return {'type': 'ir.actions.act_window', 'name': self.env._("Financial Appearance"), 'res_model': self._name,

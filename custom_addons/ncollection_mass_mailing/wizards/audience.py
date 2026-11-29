@@ -91,6 +91,9 @@ class NcMailingImportPartner(models.TransientModel):
     result_no_email = fields.Integer('Skipped: no Email', readonly=True)
     result_refused = fields.Integer('Skipped: Unsubscribed', readonly=True,
                                     help="The email opted out of this list, or refused marketing: not re-subscribed.")
+    consent_confirmed = fields.Boolean(
+        string='These people agreed to receive marketing email',
+        help="Adding people to a mailing list subscribes them: confirm they agreed to receive marketing email.")
 
     @api.depends('list_id')
     def _compute_in_list_partner_ids(self):
@@ -107,6 +110,9 @@ class NcMailingImportPartner(models.TransientModel):
 
     def action_import(self):
         self.ensure_one()
+        if self.partner_ids and not self.consent_confirmed:
+            raise UserError(self.env._(
+                "Confirm that the people picked from Contacts agreed to receive marketing email."))
         stats = _stats()
         target = self.list_id
         Subscription = self.env['mailing.subscription']

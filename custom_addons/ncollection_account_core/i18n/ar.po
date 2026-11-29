@@ -1984,7 +1984,7 @@ msgstr "الحالة: قيد التنفيذ"
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__status_pending_color
 msgid "Status: waiting"
-msgstr "الحالة: بانتظار"
+msgstr "الحالة: قيد الانتظار"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__row_tint

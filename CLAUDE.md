@@ -147,7 +147,9 @@ adding a module fails CI until someone updates this list.
 - `ncollection_contacts` — LinkedIn / Facebook / Instagram / X profiles on contacts (people and companies): validated
   server-side (http(s) link or handle; never a script URL or a spreadsheet formula), safe links, searchable; Odoo's contacts
   import template replaced by the same workbook with the four columns right after Website (header-mapped, old files still
-  import). `auto_install` with `contacts`.
+  import). **Delete**: Odoo's own (the Owner implies `base.group_partner_manager`, the only holder of partner unlink); a
+  contact any record still requires (`ondelete='restrict'`: invoices, payments, journal items, users...) is refused with
+  Archive offered, never forced. `auto_install` with `contacts`.
 - `ncollection_mass_mailing` — Email Marketing on top of Odoo's own: campaign **include / exclude** through
   `mailing.mailing._get_recipients_domain` (the one hook count, test, schedule and send all use; exclusion wins; consent is never
   overridden), **Import from Contacts** (mailing contact linked to `res.partner`, never duplicated, consent untouched), the linked

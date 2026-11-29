@@ -132,6 +132,7 @@ msgid "Application"
 msgstr "التطبيق"
 
 #. module: ncollection_core
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/models/launcher_app.py:0 model:ir.actions.server,name:ncollection_core.action_nc_launcher_app_manager model:ir.ui.menu,name:ncollection_core.menu_nc_launcher_apps model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_list model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
 #: code:addons/ncollection_core/static/src/app_sidebar/app_sidebar.xml:0
@@ -4213,7 +4214,7 @@ msgstr "يجب أن تكون قيمة %(setting)s بين 0 و%(maximum)s."
 msgid ""
 "%(lang)s is still the language of %(count)s user(s). Change their language "
 "first."
-msgstr "لا تزال %(lang)s لغة %(count)s مستخدم. غيّر لغتهم أولًا."
+msgstr "لا يزال %(count)s مستخدمًا يستخدمون %(lang)s. غيّر لغتهم أولًا."
 
 #. module: ncollection_core
 #. odoo-python

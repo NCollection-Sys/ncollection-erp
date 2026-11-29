@@ -78,6 +78,8 @@ MATRIX_ALLOWED_DIRECT = {
         'purchase.group_purchase_manager',
         'stock.group_stock_manager',
         'ncollection_uae_einvoicing.group_einvoice_manager',
+        'base.group_partner_manager',
+        'mass_mailing.group_mass_mailing_user',
     },
 }
 

@@ -125,7 +125,7 @@
                     <div class="nc-mkt-kpi"><span class="nc-mkt-kpi-label">New in Period</span><span class="nc-mkt-kpi-value" t-esc="num(a.new_contacts)"/></div>
                     <div class="nc-mkt-kpi"><span class="nc-mkt-kpi-label">Companies Represented</span><span class="nc-mkt-kpi-value" t-esc="num(a.companies)"/></div>
                     <div class="nc-mkt-kpi nc-mkt-accent-teal" title="Valid email, not blacklisted, subscribed to at least one list"><span class="nc-mkt-kpi-label">Eligible</span><span class="nc-mkt-kpi-value" t-esc="num(a.eligible)"/><span class="nc-mkt-kpi-foot"><t t-esc="num(a.subscribed)"/> subscribed · <t t-esc="num(a.unsubscribed)"/> unsubscribed</span></div>
-                    <div class="nc-mkt-kpi nc-mkt-accent-red"><span class="nc-mkt-kpi-label">Blacklisted</span><span class="nc-mkt-kpi-value" t-esc="num(a.blacklisted)"/></div>
+                    <div class="nc-mkt-kpi nc-mkt-accent-red"><span class="nc-mkt-kpi-label">Blacklisted</span><span class="nc-mkt-kpi-value" t-esc="num(a.blacklisted)"/><span class="nc-mkt-kpi-foot" title="Unsubscribed through a mailing that reached them only by inclusion"><t t-esc="num(a.refused)"/> refused marketing</span></div>
                 </section>
                 <section class="nc-mkt-grid">
                     <div class="nc-mkt-card"><h2>Contact sources</h2><div class="nc-mkt-chart"><canvas t-ref="sources" aria-label="Contact sources" role="img"/></div></div>

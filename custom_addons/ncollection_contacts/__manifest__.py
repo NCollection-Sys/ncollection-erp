@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Contacts',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Sales/CRM',
     'summary': 'Social media profiles (LinkedIn, Facebook, Instagram, X) on contacts and in the Excel import template',
     'author': 'NCollection',

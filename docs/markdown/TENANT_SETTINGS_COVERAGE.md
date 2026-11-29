@@ -136,3 +136,20 @@ read-only check).
   customer / vendor payments: opens the existing partner Summary (Customer / Supplier Statement engine) for the
   document's commercial partner, its own company and its side (receivable / payable). No balance is computed
   elsewhere. Hidden without a partner and on plain journal entries.
+
+## Contacts: Delete (2026-11-30)
+
+- **Cause of the missing Delete.** Odoo shows Delete only to a user with `unlink` on `res.partner`, and in Odoo's own
+  ACL the ONLY holder is `base.group_partner_manager` ("Contact Creation"). Before Option A the Owner had it through
+  `base.group_system`; since then nobody below the platform held it, so Odoo hid Delete. No ACL, record rule, view or
+  delegation of ours removed it.
+- **Fix.** The Owner implies `base.group_partner_manager` (`ncollection_core` ROLE_IMPLICATIONS, re-synced on every
+  registry load): Odoo's own Delete, for one or several contacts, with Odoo's own confirmation. Not a technical group.
+- **What may be deleted** (`ncollection_contacts/models/res_partner_delete.py`). A contact that any record still
+  REQUIRES (every stored many2one to `res.partner` with `ondelete='restrict'`: invoices, journal items, payments, bank
+  transactions, orders, users, companies, ...) is refused before the database would refuse it, naming the kind of
+  record and offering Archive. The check counts as superuser (existence only, nothing returned), so a record of a
+  company the user cannot see still blocks. Nothing is forced, no foreign key is bypassed, no linked record changes.
+  A contact of a company the user does not work in is refused by Odoo's own record rule.
+- **Audit.** A deletion is recorded by Audit Log 2.0's native capture of `res.partner` (with the pre-deletion values),
+  where the `res.partner` audit policy is active.

@@ -10,6 +10,7 @@ Policy (TENANT_EMAIL_MARKETING.md):
     ("not recorded"); nothing is guessed.
 """
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 
 SOURCES = [
     ('manual', 'Added manually'),
@@ -68,4 +69,16 @@ class MailingContact(models.Model):
         for vals in vals_list:
             if not vals.get('nc_source'):
                 vals['nc_source'] = source if source in dict(SOURCES) else 'manual'
+        if not self.env.su:
+            for vals in vals_list:
+                vals.pop('nc_marketing_refused', None)       # only the unsubscribe step records a refusal
+                vals.pop('nc_marketing_refused_date', None)
         return super().create(vals_list)
+
+    def write(self, vals):
+        # A refusal is the PERSON's decision, recorded by the unsubscribe step (as superuser): no marketing user can
+        # clear or forge it through the client or RPC (readonly in the view is not a control, Rule 4)
+        if not self.env.su and {'nc_marketing_refused', 'nc_marketing_refused_date'} & set(vals):
+            raise AccessError(self.env._("A refusal of marketing email is recorded only by the person's own "
+                                         "unsubscribe and cannot be changed here."))
+        return super().write(vals)

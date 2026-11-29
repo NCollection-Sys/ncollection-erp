@@ -109,7 +109,7 @@ class TestMarketing(TransactionCase):
             {'name': 'Imp Black', 'email': 'black@nc-test.example'},
         ])
         wizard = self.env['ncollection.mailing.import.partner'].with_user(self.marketer).create({
-            'list_id': self.list_other.id, 'partner_ids': [(6, 0, partners.ids)]})
+            'list_id': self.list_other.id, 'partner_ids': [(6, 0, partners.ids)], 'consent_confirmed': True})
         wizard.action_import()
         self.assertEqual((wizard.result_created, wizard.result_linked, wizard.result_no_email, wizard.result_added),
                          (1, 2, 1, 3))
@@ -120,7 +120,7 @@ class TestMarketing(TransactionCase):
         self.assertEqual(new.nc_city, 'Dubai')
         # again: nothing duplicated
         again = self.env['ncollection.mailing.import.partner'].with_user(self.marketer).create({
-            'list_id': self.list_other.id, 'partner_ids': [(6, 0, partners.ids)]})
+            'list_id': self.list_other.id, 'partner_ids': [(6, 0, partners.ids)], 'consent_confirmed': True})
         again.action_import()
         self.assertEqual((again.result_created, again.result_added, again.result_already), (0, 0, 3))
         self.assertEqual(self.env['mailing.contact'].search_count([('partner_id', '=', partners[0].id)]), 1)

@@ -100,7 +100,10 @@ class NcMarketingDashboard(models.AbstractModel):
             'day' if span <= 45 else 'week' if span <= 200 else 'month')
         # the period is the user's own days: [local midnight of date_from, local midnight after date_to), in UTC
         # (create_date is stored in UTC); plain range comparisons, so the timestamp indexes can be used
-        tz = pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
+        try:
+            tz = pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
+        except pytz.UnknownTimeZoneError:
+            tz = pytz.utc                                    # an unknown zone name never breaks the page
         ts_from = tz.localize(datetime.combine(date_from, time.min)).astimezone(pytz.utc).replace(tzinfo=None)
         ts_to = tz.localize(datetime.combine(date_to + timedelta(days=1), time.min)).astimezone(
             pytz.utc).replace(tzinfo=None)
@@ -212,7 +215,8 @@ class NcMarketingDashboard(models.AbstractModel):
                                     AND NOT EXISTS (SELECT 1 FROM mailing_subscription s
                                                     WHERE s.contact_id = c.id AND NOT s.opt_out)) AS unsubscribed,
                    count(*) FILTER (WHERE c.email_normalized IS NOT NULL AND bl.id IS NULL AND EXISTS (
-                        SELECT 1 FROM mailing_subscription s WHERE s.contact_id = c.id AND NOT s.opt_out)) AS eligible
+                        SELECT 1 FROM mailing_subscription s WHERE s.contact_id = c.id AND NOT s.opt_out)) AS eligible,
+                   count(*) FILTER (WHERE c.nc_marketing_refused) AS refused
               FROM mailing_contact c
               LEFT JOIN res_partner p ON p.id = c.partner_id AND (p.company_id IS NULL OR p.company_id IN %s)
               LEFT JOIN mail_blacklist bl ON bl.email = c.email_normalized AND bl.active
@@ -283,7 +287,11 @@ class NcMarketingDashboard(models.AbstractModel):
                    count(t.id) FILTER (WHERE t.trace_status IN %s) AS sent,
                    count(t.id) FILTER (WHERE t.trace_status IN %s) AS delivered,
                    count(t.id) FILTER (WHERE t.trace_status IN %s) AS opened,
-                   count(t.id) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicked
+                   count(t.id) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicked,
+                   count(t.id) AS expected,
+                   count(t.id) FILTER (WHERE t.trace_status = 'cancel') AS cancelled,
+                   count(t.id) FILTER (WHERE t.trace_status = 'bounce') AS bounced,
+                   count(t.id) FILTER (WHERE t.trace_status = 'error') AS failed
               FROM mailing_list l
               LEFT JOIN mail_mass_mailing_list_rel r ON r.mailing_list_id = l.id
               LEFT JOIN mailing_mailing m ON m.id = r.mailing_mailing_id
@@ -293,8 +301,7 @@ class NcMarketingDashboard(models.AbstractModel):
                             SENT, DELIVERED, OPENED, f['ts_from'], f['ts_to'],
                             SQL("AND l.id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))
         for lst in lists:
-            lst.update(open_rate=_rate(lst['opened'], lst['delivered']),
-                       click_rate=_rate(lst['clicked'], lst['delivered']))
+            lst.update(**_odoo_rates(lst))                  # the same formulas as the campaigns and Odoo's form
         # ---- contacted people and companies (sent only)
         name_expr = SQL("COALESCE(NULLIF(c.name, ''), NULLIF(p.name, ''), t.email)")
         recent_people = self._q(SQL("""

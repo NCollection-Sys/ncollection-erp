@@ -9,7 +9,8 @@ language writes ``res.lang`` (Odoo: Administration / Settings only). This is the
   * Adding runs Odoo's own installer (``base.language.install``) elevated, ONLY after the Workspace Administrator
     check and the platform's level for the Business Settings section, with ``overwrite=False``: existing and
     customised terms are never replaced, nothing is reinstalled.
-  * Removing deactivates (never deletes) a language no user, partner default or website uses; English stays.
+  * Removing deactivates (never deletes) a language no user (active or archived) still uses; English stays, and Odoo's
+    own res.lang checks (the default language, a website's language) still apply.
   * Every change is audited. Users choose their own language in their Preferences, as in Odoo.
 """
 from odoo import api, fields, models

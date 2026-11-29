@@ -36,9 +36,14 @@ explicit confirmation that they agreed to receive marketing email.
 **Audience on request.** "Calculate audience" counts (from lists / added / excluded / duplicates / suppressed /
 already sent / final, and the A/B sample when the mailing is an A/B test) with the same rule, the same opt-out list
 and the mailing's own exclusion-list setting; Preview lists exactly the final contacts. It is never computed on
-every form load. The audience of a mailing that is sending or sent cannot change (refused on the server). Selections are copied with the mailing. A mailing
-that is sending or sent cannot change its audience. Existing and queued mailings (no inclusion or exclusion) resolve
-exactly as before.
+every form load. The audience of a mailing that is sending or sent cannot change (refused on the server). Selections
+are copied with the mailing (so Odoo's A/B winner keeps them). The A/B sample is Odoo's own number: the test share of
+the RAW recipient count, picked among contacts no sibling of the campaign mailed yet; a winner skips every contact a
+sibling already mailed. Existing and queued mailings (no inclusion or exclusion) resolve exactly as before.
+
+**A refusal is the person's.** `nc_marketing_refused` is written only by the unsubscribe step (as superuser, after
+Odoo's token check). A marketing user cannot set, clear or forge it, in the client or over RPC (refused at the ORM).
+Clearing one needs a platform technical administrator, on the person's own request.
 
 ## 2. Contacts in Email Marketing
 
@@ -48,7 +53,7 @@ exactly as before.
 - Name and email stay the mailing contact's own: a later change of the contact's email does not silently re-target
   mail (documented choice; re-link to follow it).
 - **Import from Contacts** (Mailing List form): pick people (search, filters, select all; people already on the list
-  are not offered). Each person is the existing LINKED mailing contact, else an unlinked one with the same email (now
+  are not offered), and confirm they agreed to receive marketing email (required: joining a list subscribes them). Each person is the existing LINKED mailing contact, else an unlinked one with the same email (now
   linked), else a new one. Only a NEW list membership is created; no subscription, opt-out or blacklist entry is
   changed. Consent is per EMAIL in Odoo, so an email that opted out of the target list on any of its rows, or refused
   marketing, is never added back. A report says: added, new, linked, already on the list, skipped (no email),
@@ -82,6 +87,7 @@ on the server). Test sends are excluded.
 | Bounced / Failed | Bounced (rate = Bounced ÷ (all − cancelled − failed), Odoo's own) / Exception |
 | Not sent by rule | Cancelled: blacklisted, opted out, duplicate, invalid email |
 | Unsubscribed | list opt-outs recorded in the period; rate = Unsubscribed ÷ Delivered |
+| Refused marketing | mailing contacts whose email unsubscribed from a mailing that reached them only by inclusion |
 | Contacted | an email a mailing was actually SENT to (being on a list is not being contacted); people = distinct emails, companies = distinct company of the linked contact or of the mailing contact |
 | Eligible | valid email, not blacklisted, subscribed to at least one list |
 
@@ -93,6 +99,13 @@ open the real records. Recent activity lists recorded events only (created / sch
 added by import or from Contacts, opt-outs, bounces, failures).
 
 ## 5. Security
+
+**Who may use it.** Odoo's one marketing group, `mass_mailing.group_mass_mailing_user`, decides everything (mailings,
+lists, contacts, subscriptions, blacklist, templates, A/B, test sends, the dashboard). The tenant Owner implies it
+(`ncollection_core` ROLE_IMPLICATIONS, re-synced on every registry load); before this the Owner, who holds neither
+`base.group_system` nor `erp_manager` (Option A), was refused the whole app. Anyone else gets it through a custom role
+carrying that group (Settings > Roles & Permissions), never through a technical group. The full matrix is in
+`TENANT_SETTINGS_COVERAGE.md`.
 
 One tenant = one database: nothing of another tenant is reachable. The wizards run as the user (their access to
 contacts and mailings decides; partner record rules apply to the linked data). The dashboard's SQL runs only after
@@ -111,3 +124,10 @@ columns and relation tables are dropped by Odoo); Odoo's own Email Marketing is 
 - Opens depend on the recipient loading images; replies only when Odoo matched them to the mailing.
 - "From CRM" is recorded only when a future flow sets it; nothing marks CRM-created contacts today.
 - Social profiles are not shown in outgoing emails unless a template explicitly uses them.
+- Mailing contacts, lists and traces have no company in Odoo: every marketing user of the workspace sees every
+  mailing contact's own name and email on the dashboard and in the lists (as in Odoo). Only the LINKED contact's data
+  is company-scoped (read with the user's rights).
+- Odoo's unsubscribe link also answers a GET; a mail scanner that follows links can trigger it (Odoo's own behaviour;
+  the one-click header is a POST).
+- A refusal is permanent unless a platform technical administrator clears it.
+- Odoo has a single Email Marketing group: there is no separate "manager" level to grant.

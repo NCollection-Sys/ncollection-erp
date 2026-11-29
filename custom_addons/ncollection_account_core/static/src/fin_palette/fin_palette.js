@@ -5,7 +5,6 @@ import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { MonetaryField } from "@web/views/fields/monetary/monetary_field";
-import { registry } from "@web/core/registry";
 
 const root = document.documentElement;
 root.dataset.ncFinPalette = session.nc_fin_palette || "blue_red";
@@ -64,22 +63,35 @@ patch(ListRenderer.prototype, {
     },
 });
 
-// zero amounts: "—" instead of 0.00 when the company chose it, in read-only display only (editing shows the number)
+// zero amounts: "—" instead of 0.00 when the company chose it, ONLY in the cells of the financial tables (never in
+// totals / aggregates, pivots, kanban, reports or while editing: there a zero stays 0.00)
+export const FIN_ZERO_MODELS = new Set([
+    "account.move", "account.move.line", "account.payment", "account.bank.statement.line",
+    "ncollection.journal.transaction",
+]);
+
+function dashZero(resModel, fieldType, value) {
+    return root.dataset.ncFinZero === "dash" && FIN_ZERO_MODELS.has(resModel) && fieldType === "monetary"
+        && value === 0;
+}
+
+patch(ListRenderer.prototype, {
+    getFormattedValue(column, record) {
+        const field = record.fields[column.name];
+        if (field && dashZero(record.resModel, field.type, record.data[column.name])) {
+            return "—";
+        }
+        return super.getFormattedValue(column, record);
+    },
+});
+
 patch(MonetaryField.prototype, {
     get formattedValue() {
-        if (root.dataset.ncFinZero === "dash" && this.props.readonly && this.value === 0) {
+        const record = this.props.record;
+        if (this.props.readonly && record && dashZero(record.resModel, "monetary", this.value)
+                && this.env.config?.viewType === "list") {
             return "—";
         }
         return super.formattedValue;
     },
 });
-
-// read-only list cells and totals format through the shared "monetary" formatter (not the field component)
-const formatters = registry.category("formatters");
-const formatMonetary = formatters.get("monetary");
-formatters.add("monetary", (value, options) => {
-    if (root.dataset.ncFinZero === "dash" && value === 0) {
-        return "—";
-    }
-    return formatMonetary(value, options);
-}, { force: true });

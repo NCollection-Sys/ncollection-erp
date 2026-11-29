@@ -171,6 +171,9 @@
                         <field name="category_id" widget="many2many_tags"/>
                     </list>
                 </field>
+                <group invisible="state != 'select' or not partner_ids">
+                    <field name="consent_confirmed"/>
+                </group>
                 <group invisible="state != 'done'" string="Import result">
                     <field name="result_added"/>
                     <field name="result_created"/>

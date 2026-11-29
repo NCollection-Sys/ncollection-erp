@@ -1,3 +1,4 @@
 # -*- coding: utf-8 -*-
 from . import test_marketing
 from . import test_consent
+from . import test_unsubscribe_http

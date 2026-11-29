@@ -251,7 +251,7 @@ export class NcMarketingDashboard extends Component {
         }
         const labels = d.series.map((r) => r.d);
         const line = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color + "22",
-                                                tension: 0.25, fill: false, pointRadius: 2 });
+                                                tension: 0, fill: false, pointRadius: 2 });
         this.chart("sent", { type: "line", data: { labels, datasets: [
             line(_t("Sent"), d.series.map((r) => r.sent), C.blue),
             line(_t("Delivered"), d.series.map((r) => r.delivered), C.teal)] } });

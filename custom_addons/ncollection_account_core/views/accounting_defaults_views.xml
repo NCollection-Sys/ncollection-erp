@@ -29,7 +29,7 @@
                     <group string="Sales, purchases and products">
                         <group>
                             <!-- Odoo uses these as the starting accounts of every product category -->
-                            <field name="income_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('income', 'income_other'))]"/>
+                            <field name="income_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'income')]"/>
                             <field name="expense_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('expense', 'expense_other', 'expense_direct_cost', 'expense_depreciation'))]"/>
                         </group>
                         <group>
@@ -41,29 +41,29 @@
                     </group>
                     <group string="Bank, cash and transfers">
                         <group>
-                            <field name="transfer_account_id" options="{'no_create': True}" domain="[('account_type', '=', 'asset_current')]"/>
-                            <field name="account_journal_suspense_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('asset_current', 'liability_current'))]"/>
+                            <field name="transfer_account_id" options="{'no_create': True}" domain="[('reconcile', '=', True), ('account_type', '=', 'asset_current')]"/>
+                            <field name="account_journal_suspense_account_id" options="{'no_create': True}" domain="[('internal_group', 'in', ('asset', 'liability')), ('account_type', 'not in', ('asset_receivable', 'liability_payable'))]"/>
                         </group>
                         <group>
-                            <field name="default_cash_difference_income_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('income', 'income_other'))]"/>
-                            <field name="default_cash_difference_expense_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('expense', 'expense_other'))]"/>
+                            <field name="default_cash_difference_income_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'income')]"/>
+                            <field name="default_cash_difference_expense_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'expense')]"/>
                         </group>
                     </group>
                     <group string="Currency differences and early-payment discounts">
                         <group>
                             <field name="currency_exchange_journal_id" options="{'no_create': True}" domain="[('type', '=', 'general')]"/>
-                            <field name="income_currency_exchange_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('income', 'income_other'))]"/>
+                            <field name="income_currency_exchange_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'income')]"/>
                             <field name="expense_currency_exchange_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('expense', 'expense_other'))]"/>
                         </group>
                         <group>
-                            <field name="account_journal_early_pay_discount_gain_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('income', 'income_other'))]"/>
-                            <field name="account_journal_early_pay_discount_loss_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('expense', 'expense_other'))]"/>
+                            <field name="account_journal_early_pay_discount_gain_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'income')]"/>
+                            <field name="account_journal_early_pay_discount_loss_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'expense')]"/>
                         </group>
                     </group>
                     <group string="Deferrals and accruals (Change Period)">
                         <group>
-                            <field name="revenue_accrual_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('asset_current', 'liability_current'))]"/>
-                            <field name="expense_accrual_account_id" options="{'no_create': True}" domain="[('account_type', 'in', ('asset_current', 'liability_current'))]"/>
+                            <field name="revenue_accrual_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'asset'), ('account_type', 'not in', ('asset_receivable', 'liability_payable'))]"/>
+                            <field name="expense_accrual_account_id" options="{'no_create': True}" domain="[('internal_group', '=', 'liability'), ('account_type', 'not in', ('asset_receivable', 'liability_payable'))]"/>
                             <field name="automatic_entry_default_journal_id" options="{'no_create': True}" domain="[('type', '=', 'general')]"/>
                         </group>
                         <group>

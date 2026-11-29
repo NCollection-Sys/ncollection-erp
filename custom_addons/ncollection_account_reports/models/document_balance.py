@@ -17,6 +17,8 @@ SUPPLIER_MOVES = ('in_invoice', 'in_refund', 'in_receipt')
 
 def _open_balance(record, partner, company, scope):
     env = record.env
+    if not env.user.has_group('account.group_account_readonly'):     # the button's groups=, mirrored (Rule 4)
+        raise AccessError(env._("You are not allowed to see customer or supplier balances."))
     if not partner:
         raise UserError(env._("Choose a customer or supplier first."))
     if company not in env.user.company_ids:

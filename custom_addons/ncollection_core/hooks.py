@@ -65,6 +65,14 @@ ROLE_IMPLICATIONS = {
         'stock.group_stock_manager',
         # UAE e-invoicing configuration (provider, write-only credentials, maps): the Owner of an entitled workspace.
         'ncollection_uae_einvoicing.group_einvoice_manager',
+        # Contacts: Odoo's own "Contact Creation" group is the ONLY holder of res.partner unlink (base CSV); without
+        # it the Owner saw no Delete in Contacts. Odoo's own delete safeguards (posted entries, payments, FK RESTRICT)
+        # still refuse unsafe deletions. Not base.group_system / erp_manager.
+        'base.group_partner_manager',
+        # Email Marketing: Odoo's one marketing group (mailings, lists, contacts, blacklist, templates). Before
+        # Option A the Owner had it through base.group_system; without it the whole app was refused. Sending stays
+        # Odoo's queue.
+        'mass_mailing.group_mass_mailing_user',
     ],
 }
 

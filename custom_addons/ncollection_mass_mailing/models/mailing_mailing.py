@@ -113,9 +113,16 @@ class MailingMailing(models.Model):
         candidates = Contact.search_read([('id', 'in', list((from_lists | included) - excluded))],
                                          ['email_normalized', 'is_blacklisted'], order='id')
         opt_out = self._get_opt_out_list() or set()
-        # emails this mailing already reached (a resumed or partly sent mailing never sends twice)
-        done = set(self.env['mailing.trace'].search([('mass_mailing_id', '=', self.id)]).mapped('email')) \
-            if self.id else set()
+        # contacts already mailed, by Odoo's own rule (_get_remaining_recipients): this mailing's traces, or for an
+        # A/B winner every sibling's (a resumed, partly sent or winner mailing never sends twice)
+        done = set()
+        if self.id:
+            trace_domain = [('model', '=', self.mailing_model_real)]
+            if self.ab_testing_enabled and self.ab_testing_is_winner_mailing:
+                trace_domain.append(('mass_mailing_id', 'in', self._get_ab_testing_siblings_mailings().ids))
+            else:
+                trace_domain.append(('mass_mailing_id', '=', self.id))
+            done = {row['res_id'] for row in self.env['mailing.trace'].search_read(trace_domain, ['res_id'])}
         seen = set()
         for row in candidates:
             email = row['email_normalized']
@@ -124,15 +131,22 @@ class MailingMailing(models.Model):
                 result['suppressed'] += 1
             elif email in seen:
                 result['duplicates'] += 1
-            elif email in done:
+            elif row['id'] in done:
                 result['already'] += 1
             else:
                 seen.add(email)
                 result['final_ids'].append(row['id'])
-        if self.ab_testing_enabled and not self.ab_testing_is_winner_mailing and self.ab_testing_pc < 100 \
-                and result['final_ids']:
-            # Odoo sends this A/B mailing to a random sample of that size (mailing.mailing._get_recipients)
-            result['sample'] = max(int(len(result['final_ids']) / 100.0 * self.ab_testing_pc), 1)
+        if self.ab_testing_enabled and not self.ab_testing_is_winner_mailing:
+            # Odoo's own sample (mailing.mailing._get_recipients): a share of the RAW recipient count, picked among
+            # the contacts no sibling of the campaign mailed yet; opt-outs and duplicates are then dropped at send
+            domain = self._get_recipients_domain()
+            contact_nbr = Contact.search_count(domain)
+            topick = max(int(contact_nbr / 100.0 * self.ab_testing_pc), 1) if contact_nbr else 0
+            mailed = self.campaign_id._get_mailing_recipients()[self.campaign_id.id] if self.campaign_id else set()
+            remaining = set(Contact.search(domain).ids) - set(mailed)
+            if topick > len(remaining) or (remaining and topick == 0):
+                topick = len(remaining)
+            result['sample'] = topick
         return result
 
     def action_nc_calculate_audience(self):
