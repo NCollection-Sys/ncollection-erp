@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Social Media (ncollection_contacts): a compact section of its own, after the identity block, for people and
+         companies alike. Each profile is the value typed (link or handle) and, once filled, a safe https link. -->
+    <record id="view_partner_form_nc_social" model="ir.ui.view">
+        <field name="name">res.partner.form.nc.social</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="before">
+                <group string="Social Media" name="nc_social" class="nc-social">
+                    <group>
+                        <label for="nc_linkedin" string="LinkedIn"/>
+                        <div class="o_row">
+                            <i class="fa fa-linkedin-square fa-fw text-muted" aria-hidden="true" title="LinkedIn"/>
+                            <field name="nc_linkedin" placeholder="https://www.linkedin.com/in/... or profile name"/>
+                            <field name="nc_linkedin_url" widget="url" text="Open" invisible="not nc_linkedin_url" nolabel="1"/>
+                        </div>
+                        <label for="nc_facebook" string="Facebook"/>
+                        <div class="o_row">
+                            <i class="fa fa-facebook-square fa-fw text-muted" aria-hidden="true" title="Facebook"/>
+                            <field name="nc_facebook" placeholder="https://www.facebook.com/... or page name"/>
+                            <field name="nc_facebook_url" widget="url" text="Open" invisible="not nc_facebook_url" nolabel="1"/>
+                        </div>
+                    </group>
+                    <group>
+                        <label for="nc_instagram" string="Instagram"/>
+                        <div class="o_row">
+                            <i class="fa fa-instagram fa-fw text-muted" aria-hidden="true" title="Instagram"/>
+                            <field name="nc_instagram" placeholder="https://www.instagram.com/... or @name"/>
+                            <field name="nc_instagram_url" widget="url" text="Open" invisible="not nc_instagram_url" nolabel="1"/>
+                        </div>
+                        <label for="nc_x" string="X (Twitter)"/>
+                        <div class="o_row">
+                            <i class="fa fa-twitter fa-fw text-muted" aria-hidden="true" title="X (Twitter)"/>
+                            <field name="nc_x" placeholder="https://x.com/... or @name"/>
+                            <field name="nc_x_url" widget="url" text="Open" invisible="not nc_x_url" nolabel="1"/>
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_nc_social" model="ir.ui.view">
+        <field name="name">res.partner.search.nc.social</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="nc_linkedin"/>
+                <field name="nc_facebook"/>
+                <field name="nc_instagram"/>
+                <field name="nc_x"/>
+                <filter string="Has a Social Profile" name="nc_has_social" domain="[('nc_has_social', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
