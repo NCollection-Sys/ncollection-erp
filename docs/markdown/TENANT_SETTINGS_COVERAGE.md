@@ -95,3 +95,23 @@ restored the parameters afterwards; that could not undo its other writes).
 - Not mirrored from Odoo, deliberately: switching Work Orders back on does not reactivate
   operations Odoo archived in the past (unarchive them on the bill of materials); the CRM
   auto-assignment scheduler and the contact name split are not touched (not offered here).
+
+## Functional access check (2026-11-29)
+
+Visible is not enough: each tenant-manageable setting was opened, edited, saved, reloaded and refused, in the
+browser, as the Owner (Workspace Administrator, not a system administrator) and as other roles, on a copy of a
+populated tenant.
+
+| Setting | Visible | Opens | Saves | Persists | Applied | Refused for others |
+|---|---|---|---|---|---|---|
+| Company (name, logo, registry, address, contact) | yes | yes | yes | yes | company record (current company only) | delegate, clerk, salesperson |
+| Appearance (colours, login background, stamp) | yes | yes | yes | yes | this workspace only (never System Branding) | as above |
+| Languages (add / remove) | yes | yes | yes | yes | Odoo's installer, existing terms kept; database-wide (all companies) | as above |
+| Accounting: Main Currency, Fiscal Country, Chart | yes | yes | locked with the reason once entries exist | - | - | currency write refused for every role |
+| Sales / Purchase / Inventory / apps | yes | yes | yes | yes | see the table above | section delegates only their section |
+
+Fixed in this round: the Company form showed the System Branding logo read-only instead of the company's own logo
+(now editable through the existing delegation); the Languages block did not exist on the tenant Settings page
+("Add Languages" lives only on Odoo's own settings page, which the Owner is refused by design). All 17 Settings menu
+entries open without an Access Error for the Owner, on the copy and on production (Balance Cloud `ahmed`,
+read-only check).

@@ -25,7 +25,5 @@
             'ncollection_mass_mailing/static/src/dashboard/dashboard.scss',
         ],
     },
-    'installable': True,
-    'application': False,
     'auto_install': True,
 }

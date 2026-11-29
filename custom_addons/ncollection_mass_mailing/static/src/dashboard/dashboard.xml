@@ -6,7 +6,7 @@
                 <div>
                     <h1 class="nc-mkt-title">Email Marketing</h1>
                     <div class="nc-mkt-sub" t-if="state.data">
-                        <t t-esc="state.data.filters.date_from"/> → <t t-esc="state.data.filters.date_to"/>
+                        <span dir="ltr"><t t-esc="state.data.filters.date_from"/> – <t t-esc="state.data.filters.date_to"/></span>
                     </div>
                 </div>
                 <div class="nc-mkt-head-actions">

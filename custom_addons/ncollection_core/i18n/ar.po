@@ -4196,3 +4196,94 @@ msgstr "%(setting)s يسري على جميع الشركات: لا يمكن تغ�
 #: code:addons/ncollection_core/wizards/app_settings.py:0
 msgid "%(setting)s must be between 0 and %(maximum)s."
 msgstr "يجب أن تكون قيمة %(setting)s بين 0 و%(maximum)s."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/language_manage.py:0
+msgid ""
+"%(lang)s is still the language of %(count)s user(s). Change their language "
+"first."
+msgstr "لا تزال %(lang)s لغة %(count)s مستخدم. غيّر لغتهم أولًا."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/language_manage.py:0
+msgid "A language cannot be added and removed at the same time."
+msgstr "لا يمكن إضافة لغة وإزالتها في الوقت نفسه."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_languages
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__active_lang_ids
+msgid "Active Languages"
+msgstr "اللغات النشطة"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form_languages
+msgid "Add / Remove Languages"
+msgstr "إضافة / إزالة لغات"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
+msgid "Apply"
+msgstr "تطبيق"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
+msgid "Choose languages to add"
+msgstr "اختر لغات لإضافتها"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
+msgid "Choose languages to remove"
+msgstr "اختر لغات لإزالتها"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form_languages
+msgid "Languages"
+msgstr "اللغات"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
+msgid ""
+"Languages apply to every company of this workspace. Each user chooses their own language in their\n"
+"                    Preferences. Existing translations are kept."
+msgstr ""
+"تسري اللغات على جميع شركات مساحة العمل هذه. يختار كل مستخدم لغته من "
+"التفضيلات. تبقى الترجمات الحالية كما هي."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__add_lang_ids
+msgid "Languages to Add"
+msgstr "لغات للإضافة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__remove_lang_ids
+msgid "Languages to Remove"
+msgstr "لغات للإزالة"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/language_manage.py:0
+msgid "Only a workspace administrator can manage the workspace languages."
+msgstr "يمكن لمسؤول مساحة العمل فقط إدارة لغات مساحة العمل."
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form_languages
+msgid ""
+"The languages of this workspace (all its companies). Users pick theirs in "
+"Preferences."
+msgstr ""
+"لغات مساحة العمل هذه (لجميع شركاتها). يختار كل مستخدم لغته من التفضيلات."
+
+#. module: ncollection_core
+#: model:ir.actions.act_window,name:ncollection_core.action_nc_language_manage
+#: model:ir.model,name:ncollection_core.model_ncollection_language_manage
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
+msgid "Workspace Languages"
+msgstr "لغات مساحة العمل"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
+msgid "draft"
+msgstr "مسودة"

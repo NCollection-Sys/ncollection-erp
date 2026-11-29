@@ -1,0 +1,190 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ncollection_contacts
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260609\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 16:43+0000\n"
+"PO-Revision-Date: 2026-11-29 16:43+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/res_partner.py:0
+msgid ""
+"%(field)s: enter a profile link starting with https:// or a profile name "
+"(letters, digits, . _ - /)."
+msgstr ""
+"%(field)s: أدخل رابط ملف يبدأ بـ https:// أو اسم ملف (حروف وأرقام و . _ - "
+"/)."
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid ""
+"<i class=\"fa fa-facebook-square fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"Facebook\"/>"
+msgstr ""
+"<i class=\"fa fa-facebook-square fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"Facebook\"/>"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid ""
+"<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"Instagram\"/>"
+msgstr ""
+"<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"Instagram\"/>"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid ""
+"<i class=\"fa fa-linkedin-square fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"LinkedIn\"/>"
+msgstr ""
+"<i class=\"fa fa-linkedin-square fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"LinkedIn\"/>"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid ""
+"<i class=\"fa fa-twitter fa-fw text-muted\" aria-hidden=\"true\" title=\"X "
+"(Twitter)\"/>"
+msgstr ""
+"<i class=\"fa fa-twitter fa-fw text-muted\" aria-hidden=\"true\" title=\"X "
+"(Twitter)\"/>"
+
+#. module: ncollection_contacts
+#: model:ir.model,name:ncollection_contacts.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_facebook
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_facebook
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "Facebook"
+msgstr "فيسبوك"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_facebook_url
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_facebook_url
+msgid "Facebook Link"
+msgstr "رابط فيسبوك"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_has_social
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_has_social
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_res_partner_filter_nc_social
+msgid "Has a Social Profile"
+msgstr "لديه ملف على وسائل التواصل"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/res_partner.py:0
+msgid "Import Template for Contacts"
+msgstr "قالب استيراد جهات الاتصال"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_instagram
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_instagram
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "Instagram"
+msgstr "إنستغرام"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_instagram_url
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_instagram_url
+msgid "Instagram Link"
+msgstr "رابط إنستغرام"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_linkedin
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_linkedin
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "LinkedIn"
+msgstr "لينكدإن"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_linkedin_url
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_linkedin_url
+msgid "LinkedIn Link"
+msgstr "رابط لينكدإن"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "Open"
+msgstr "فتح"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,help:ncollection_contacts.field_res_partner__nc_facebook
+#: model:ir.model.fields,help:ncollection_contacts.field_res_partner__nc_instagram
+#: model:ir.model.fields,help:ncollection_contacts.field_res_partner__nc_linkedin
+#: model:ir.model.fields,help:ncollection_contacts.field_res_partner__nc_x
+#: model:ir.model.fields,help:ncollection_contacts.field_res_users__nc_facebook
+#: model:ir.model.fields,help:ncollection_contacts.field_res_users__nc_instagram
+#: model:ir.model.fields,help:ncollection_contacts.field_res_users__nc_linkedin
+#: model:ir.model.fields,help:ncollection_contacts.field_res_users__nc_x
+msgid "Profile link or handle."
+msgstr "رابط الملف أو اسم المستخدم."
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "Social Media"
+msgstr "وسائل التواصل الاجتماعي"
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/res_partner.py:0
+msgid "Unsupported search on social profiles."
+msgstr "بحث غير مدعوم في ملفات التواصل."
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_x
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_x
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "X (Twitter)"
+msgstr "إكس (تويتر)"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_x_url
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_x_url
+msgid "X (Twitter) Link"
+msgstr "رابط إكس (تويتر)"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "https://www.facebook.com/... or page name"
+msgstr "https://www.facebook.com/... أو اسم الصفحة"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "https://www.instagram.com/... or @name"
+msgstr "https://www.instagram.com/... أو @الاسم"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "https://www.linkedin.com/in/... or profile name"
+msgstr "https://www.linkedin.com/in/... أو اسم الملف"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "https://x.com/... or @name"
+msgstr "https://x.com/... أو @الاسم"

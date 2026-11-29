@@ -30,7 +30,7 @@ class TestSocial(TransactionCase):
 
     def test_unsafe_values_are_refused(self):
         for bad in ('javascript:alert(1)', 'data:text/html,x', 'ftp://x.com/a', '=HYPERLINK("x")', '+cmd', '-1+2',
-                    'has space', '<b>x</b>', 'https://x.com/"><script>'):
+                    'has space', '<b>x</b>', 'https://x.com/"><script>', 'two\nlines', 'https://x.com/a\nb'):
             with self.assertRaises(ValidationError, msg=bad):
                 self.env['res.partner'].create({'name': 'Bad', 'nc_linkedin': bad})
         with self.assertRaises(ValueError):

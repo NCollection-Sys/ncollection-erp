@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **36**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **38**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -144,6 +144,16 @@ adding a module fails CI until someone updates this list.
   and bounds it, reads the dashboard as the user (its access rules decide), and builds BOTH files from that one snapshot: numbers stay
   numbers, text never becomes a formula, RTL for Arabic. No model, no ACL, one authenticated POST route. `auto_install` with
   `spreadsheet_dashboard`. (The workspace dashboard's own Export lives in `ncollection_core`.)
+- `ncollection_contacts` — LinkedIn / Facebook / Instagram / X profiles on contacts (people and companies): validated
+  server-side (http(s) link or handle; never a script URL or a spreadsheet formula), safe links, searchable; Odoo's contacts
+  import template replaced by the same workbook with the four columns right after Website (header-mapped, old files still
+  import). `auto_install` with `contacts`.
+- `ncollection_mass_mailing` — Email Marketing on top of Odoo's own: campaign **include / exclude** through
+  `mailing.mailing._get_recipients_domain` (the one hook count, test, schedule and send all use; exclusion wins; consent is never
+  overridden), **Import from Contacts** (mailing contact linked to `res.partner`, never duplicated, consent untouched), the linked
+  contact's data as optional columns / filters (read live, never copied), the contact source, and the **Email Marketing
+  dashboard** (landing page; server-side aggregation of real traces, "n/a" rather than 0). `auto_install` with `mass_mailing`.
+  Docs: `docs/markdown/TENANT_EMAIL_MARKETING.md`.
 - `ncollection_helpdesk` — SLA response/resolution timers on top of OCA
   `helpdesk_mgmt` (+ `helpdesk_mgmt_rating`), which is what P6-T03 adopts for the
   ticket itself. Also carries the ownership guard on OCA's `/ticket/close`, whose
@@ -440,6 +450,7 @@ So tenant key === subdomain === database name, always.
 - `ARCHITECTURE_DATA_PLATFORM.md` · `ARCHITECTURE_SECURITY.md` — backend & security deep-dives.
 - `TASK_PROMPT_TEMPLATE.md` — canonical Standing Rules + manual issue template.
 - `WORKSPACE_AND_TENANT_ADMINISTRATION.md` — roles = real groups, password reset, the platform's user-administration service, audit, boundaries.
+- `TENANT_EMAIL_MARKETING.md` — campaign include / exclude (the one recipient rule), Import from Contacts, linked contact data, social profiles, the dashboard metric definitions.
 - `TENANT_SETTINGS_COVERAGE.md` — every installed module's native settings vs. what the tenant Settings page offers, why the rest is not offered, role matrix.
 - `UAE_EINVOICING.md` — the UAE e-invoicing engine: scope, identity model, rounding analysis, validator, retention and offboarding, provisioning gate.
 - `DEPLOYMENT_DOMAIN_CONTRACT.md` — the production domain (`balancecloud.ae` + `*.balancecloud.ae`): the one `DOMAIN` setting, the wildcard route, DNS / TLS / forwarded headers / trusted proxy, what is proven where.

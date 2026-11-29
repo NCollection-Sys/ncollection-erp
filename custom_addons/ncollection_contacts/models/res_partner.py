@@ -33,16 +33,16 @@ def normalize_social(value):
     if '://' in value:
         if not value.lower().startswith(('https://', 'http://')):
             raise ValueError('scheme')
-        if not URL.match(value):
+        if not URL.fullmatch(value):
             raise ValueError('url')
         return value
     if DOMAIN_LIKE.match(value):                      # "linkedin.com/in/someone": a link without its scheme
         value = 'https://' + value
-        if not URL.match(value):
+        if not URL.fullmatch(value):
             raise ValueError('url')
         return value
     value = value.lstrip('@')                         # "@someone" -> "someone" (never a formula-leading "@")
-    if not HANDLE.match(value):
+    if not HANDLE.fullmatch(value):
         raise ValueError('handle')
     return value
 
