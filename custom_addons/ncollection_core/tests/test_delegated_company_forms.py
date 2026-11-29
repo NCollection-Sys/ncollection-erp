@@ -55,7 +55,8 @@ class TestDelegatedCompanyForms(TransactionCase):
         node = self._form(self.owner, self.company_form)
         self.assertFalse(self._readonly(node, 'name'))
         self.assertFalse(self._readonly(node, 'vat'))
-        self.assertTrue(self._readonly(node, 'nc_system_logo'), 'System Branding is never the tenant\'s')
+        self.assertFalse(self._readonly(node, 'logo'))                 # the COMPANY's own logo
+        self.assertFalse(node.xpath('//field[@name="nc_system_logo"]'), 'System Branding is never the tenant\'s')
 
     def test_a_user_outside_the_delegation_keeps_odoos_read_only_form(self):
         for view in (self.company_form, self.appearance_form):

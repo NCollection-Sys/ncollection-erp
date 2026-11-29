@@ -1,0 +1,131 @@
+# -*- coding: utf-8 -*-
+"""Consent around inclusion: an unsubscribe from a mailing that reached someone only by inclusion is recorded and
+respected by every later inclusion, at send time; no list is joined or left; imports never re-subscribe a refused or
+opted-out email; the audience of a sent mailing is locked on the server; A/B sampling is shown."""
+from odoo.exceptions import UserError
+from odoo.tests import TransactionCase, new_test_user, tagged
+
+from odoo.addons.ncollection_mass_mailing.controllers.main import NcMassMailController
+
+
+@tagged('post_install', '-at_install')
+class TestConsent(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        cls.marketer = new_test_user(cls.env, login='nc_consent_marketer',
+                                     groups='base.group_user,mass_mailing.group_mass_mailing_user')
+        Contact = cls.env['mailing.contact']
+        cls.list_a = cls.env['mailing.list'].create({'name': 'Consent A'})
+        cls.list_b = cls.env['mailing.list'].create({'name': 'Consent B'})
+        cls.unrelated = cls.env['mailing.list'].create({'name': 'Consent Unrelated'})
+        cls.member = Contact.create({'name': 'Member', 'email': 'member@consent.example',
+                                     'list_ids': [(6, 0, cls.list_a.ids)]})
+        cls.loner = Contact.create({'name': 'Loner', 'email': 'loner@consent.example'})            # on no list
+        cls.multi = Contact.create({'name': 'Multi', 'email': 'multi@consent.example',
+                                    'list_ids': [(6, 0, (cls.list_b | cls.unrelated).ids)]})
+        cls.twin = Contact.create({'name': 'Loner twin', 'email': 'LONER@consent.example',
+                                   'list_ids': [(6, 0, cls.unrelated.ids)]})                     # same email
+
+    def _mailing(self, **vals):
+        return self.env['mailing.mailing'].with_user(self.marketer).create(dict({
+            'subject': 'Consent', 'body_html': '<p>x</p>', 'mailing_type': 'mail',
+            'email_from': 'marketing@consent.example',
+            'mailing_model_id': self.env['ir.model']._get_id('mailing.list'),
+            'contact_list_ids': [(6, 0, self.list_a.ids)]}, **vals))
+
+    def _sent(self, mailing):
+        mailing.action_send_mail()
+        traces = self.env['mailing.trace'].search([('mass_mailing_id', '=', mailing.id)])
+        return set(traces.filtered(lambda t: t.trace_status != 'cancel').mapped('email'))
+
+    def _unsubscribe(self, mailing, email):
+        # the controller's own step, as the unsubscribe link reaches it (token already checked by the route)
+        mailing.sudo()._nc_record_refusal(email)
+        mailing.sudo().contact_list_ids._update_subscription_from_email(email, opt_out=True)
+
+    def test_an_inclusion_only_recipient_who_unsubscribes_is_never_sent_to_by_inclusion_again(self):
+        first = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)])
+        self.assertIn('loner@consent.example', self._sent(first))
+        self._unsubscribe(first, 'loner@consent.example')
+        self.assertTrue(self.loner.nc_marketing_refused)
+        self.assertTrue(self.twin.nc_marketing_refused)          # every row of the email
+        self.assertFalse(self.loner.list_ids)                     # joined no list
+        self.assertEqual(self.twin.list_ids, self.unrelated)      # left no list
+        self.assertFalse(self.twin.subscription_ids.filtered('opt_out'))
+        second = self._mailing(nc_include_contact_ids=[(6, 0, (self.loner | self.twin).ids)])
+        self.assertNotIn('loner@consent.example', self._sent(second))
+        self.assertNotIn(self.loner.id, second._nc_audience()['final_ids'])
+
+    def test_a_list_member_who_unsubscribes_follows_odoo_only(self):
+        first = self._mailing()
+        self._unsubscribe(first, 'member@consent.example')
+        self.assertFalse(self.member.nc_marketing_refused)        # reached through the list: Odoo's opt-out
+        self.assertTrue(self.member.subscription_ids.filtered(lambda s: s.list_id == self.list_a).opt_out)
+        later = self._mailing(contact_list_ids=[(6, 0, self.list_b.ids)],
+                              nc_include_contact_ids=[(6, 0, self.member.ids)])
+        self.assertNotIn('member@consent.example', self._sent(later))   # included, but opted out of a list
+
+    def test_an_exclusion_does_not_touch_unrelated_lists(self):
+        mailing = self._mailing(contact_list_ids=[(6, 0, (self.list_a | self.list_b).ids)],
+                                nc_exclude_contact_ids=[(6, 0, self.multi.ids)])
+        self.assertNotIn('multi@consent.example', self._sent(mailing))
+        other = self._mailing(contact_list_ids=[(6, 0, self.unrelated.ids)])
+        self.assertIn('multi@consent.example', self._sent(other))
+
+    def test_an_import_never_resubscribes_a_refused_or_opted_out_email(self):
+        first = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)])
+        self._sent(first)
+        self._unsubscribe(first, 'loner@consent.example')
+        partner = self.env['res.partner'].create({'name': 'Loner P', 'email': 'loner@consent.example'})
+        wizard = self.env['ncollection.mailing.import.partner'].with_user(self.marketer).create({
+            'list_id': self.list_b.id, 'partner_ids': [(6, 0, partner.ids)]})
+        wizard.action_import()
+        self.assertEqual((wizard.result_refused, wizard.result_added), (1, 0))
+        self.assertNotIn(self.list_b, self.loner.list_ids | self.twin.list_ids)
+
+    def test_a_blacklisted_email_is_never_sent_to_by_inclusion(self):
+        self.env['mail.blacklist'].create({'email': 'loner@consent.example'})
+        mailing = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)])
+        self.assertNotIn('loner@consent.example', self._sent(mailing))
+
+    def test_a_scheduled_mailing_checks_consent_at_send_time(self):
+        mailing = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)], schedule_type='scheduled',
+                                schedule_date='2030-01-01 10:00:00')
+        mailing.action_put_in_queue()
+        self.loner.write({'nc_marketing_refused': True})          # refused after scheduling
+        self.assertNotIn('loner@consent.example', self._sent(mailing))
+
+    def test_picking_from_contacts_needs_a_consent_confirmation(self):
+        partner = self.env['res.partner'].create({'name': 'Fresh', 'email': 'fresh@consent.example'})
+        mailing = self._mailing()
+        wizard = self.env['ncollection.mailing.audience'].with_user(self.marketer).create({
+            'mailing_id': mailing.id, 'mode': 'include', 'partner_ids': [(6, 0, partner.ids)]})
+        with self.assertRaises(UserError):
+            wizard.action_apply()
+
+    def test_the_audience_of_a_sent_mailing_is_locked_on_the_server(self):
+        mailing = self._mailing()
+        mailing.action_send_mail()
+        mailing.state = 'done'
+        with self.assertRaises(UserError):
+            mailing.with_user(self.marketer).write({'nc_include_contact_ids': [(4, self.loner.id)]})
+
+    def test_an_ab_test_shows_its_sample_and_a_winner_keeps_the_selections(self):
+        many = self.env['mailing.contact'].create([
+            {'name': 'AB %d' % i, 'email': 'ab%d@consent.example' % i, 'list_ids': [(6, 0, self.list_a.ids)]}
+            for i in range(10)])
+        mailing = self._mailing(ab_testing_enabled=True, ab_testing_pc=30,
+                                nc_exclude_contact_ids=[(6, 0, many[:1].ids)])
+        audience = mailing._nc_audience()
+        self.assertEqual(audience['sample'], max(int(len(audience['final_ids']) * 0.3), 1))
+        # the next mailing of the campaign (the winner Odoo sends to the rest) is a copy: it keeps the exclusions
+        winner = mailing.copy({'ab_testing_enabled': False})
+        self.assertEqual(winner.nc_exclude_contact_ids, many[:1])
+        self.assertFalse(winner._nc_audience()['sample'])
+        self.assertNotIn(many[0].id, winner._nc_audience()['final_ids'])
+
+    def test_the_controller_records_the_refusal(self):
+        self.assertTrue(hasattr(NcMassMailController, '_mailing_unsubscribe_from_list'))

@@ -29,6 +29,13 @@ export class NcMarketingDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.menu = useService("menu");
+        // the dashboard belongs to Email Marketing, never to Home: however it was opened (a link, a bookmark, a
+        // script), the top bar and the sidebar show Email Marketing as the current application
+        const app = this.menu.getApps().find((a) => a.xmlid === "mass_mailing.mass_mailing_menu_root");
+        if (app && this.menu.getCurrentApp()?.id !== app.id) {
+            this.menu.setCurrentMenu(app);
+        }
         this.refs = {};
         for (const name of ["sent", "delivery", "engagement", "status", "growth", "sources", "countries"]) {
             this.refs[name] = useRef(name);
@@ -54,18 +61,30 @@ export class NcMarketingDashboard extends Component {
 
     // ---------------------------------------------------------------- data
     async load(render = true) {
+        const ticket = (this.ticket = (this.ticket || 0) + 1);
         this.state.loading = true;
         this.state.error = "";
         try {
             const f = this.state.filters;
-            this.state.data = await this.orm.call("ncollection.marketing.dashboard", "nc_dashboard_data", [{
+            const data = await this.orm.call("ncollection.marketing.dashboard", "nc_dashboard_data", [{
                 ...f, mailing_ids: f.mailing_ids.map(Number), list_ids: f.list_ids.map(Number),
                 user_ids: f.user_ids.map(Number), tag_ids: f.tag_ids.map(Number),
             }]);
+            if (ticket !== this.ticket) {
+                return; // an older answer arriving after a newer request is ignored
+            }
+            this.state.data = data;
         } catch (error) {
-            this.state.error = error.data?.message || String(error);
+            if (ticket === this.ticket) {
+                this.state.error = error.data?.message || String(error);
+            }
         } finally {
-            this.state.loading = false;
+            if (ticket === this.ticket) {
+                this.state.loading = false;
+            }
+        }
+        if (ticket !== this.ticket) {
+            return;
         }
         if (render) {
             // after OWL has patched the DOM with the new data
@@ -121,6 +140,9 @@ export class NcMarketingDashboard extends Component {
             chips.push({ key: "tag_ids", label: name(o.tags, id) });
         }
         return chips;
+    }
+    removeLabel(chip) {
+        return _t("Remove filter: %s", chip.label);
     }
     removeChip(chip) {
         this.state.filters[chip.key] = Array.isArray(this.state.filters[chip.key]) ? [] : "";

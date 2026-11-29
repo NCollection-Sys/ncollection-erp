@@ -69,7 +69,6 @@ class TestMarketing(TransactionCase):
         self.assertEqual(self.extra.list_ids, self.list_other)
         self.assertIn(self.list_b, self.cid.list_ids)
         self.assertFalse(self.cid.subscription_ids.filtered('opt_out'))
-        self.assertEqual(mailing.nc_aud_final, 3)
         self.assertEqual(mailing.total, len(self.env['mailing.contact'].search(mailing._get_recipients_domain())))
         self.assertEqual(self._sent_to(mailing), set(audience['final_ids']))
 
@@ -93,7 +92,8 @@ class TestMarketing(TransactionCase):
                                                   'nc_linkedin': 'fromcontacts'})
         mailing = self._mailing()
         wizard = self.env['ncollection.mailing.audience'].with_user(self.marketer).create({
-            'mailing_id': mailing.id, 'mode': 'include', 'partner_ids': [(6, 0, partner.ids)]})
+            'mailing_id': mailing.id, 'mode': 'include', 'partner_ids': [(6, 0, partner.ids)],
+            'consent_confirmed': True})
         wizard.action_apply()
         contact = mailing.nc_include_contact_ids
         self.assertEqual(contact.partner_id, partner)

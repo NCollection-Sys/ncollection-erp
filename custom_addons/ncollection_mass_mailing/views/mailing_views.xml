@@ -35,13 +35,10 @@
                                 class="btn btn-link btn-sm p-0 ms-2" string="Exclude Contacts" icon="fa-search"
                                 invisible="not id or state in ('sending', 'done')"/>
                     </div>
-                    <div class="nc-mm-audience-counts" invisible="not id" role="status" aria-label="Audience">
-                        <span><b><field name="nc_aud_lists" class="d-inline"/></b> from lists</span>
-                        <span>+ <b><field name="nc_aud_added" class="d-inline"/></b> added</span>
-                        <span>− <b><field name="nc_aud_excluded" class="d-inline"/></b> excluded</span>
-                        <span>− <b><field name="nc_aud_duplicates" class="d-inline"/></b> duplicates</span>
-                        <span>− <b><field name="nc_aud_suppressed" class="d-inline"/></b> suppressed</span>
-                        <span class="nc-mm-audience-final">= <b><field name="nc_aud_final" class="d-inline"/></b> recipients</span>
+                    <div class="nc-mm-audience-counts" invisible="not id or state in ('sending', 'done')">
+                        <button name="action_nc_calculate_audience" type="object" class="btn btn-link btn-sm p-0"
+                                string="Calculate audience" icon="fa-calculator"/>
+                        <span class="text-muted">counted with the same rule the send uses</span>
                         <button name="action_nc_preview_audience" type="object" class="btn btn-link btn-sm p-0"
                                 string="Preview" icon="fa-eye"/>
                     </div>
@@ -81,6 +78,7 @@
                     </field>
                 </group>
                 <group invisible="mode != 'include'" string="From Contacts">
+                    <field name="consent_confirmed" invisible="not partner_ids"/>
                     <field name="partner_ids" widget="many2many" nolabel="1" colspan="2">
                         <list>
                             <field name="name"/>
@@ -97,6 +95,34 @@
                     <button name="action_apply" type="object" class="btn-primary" data-hotkey="q"
                             string="Exclude from this Mailing" invisible="mode != 'exclude'"/>
                     <button special="cancel" string="Cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- the audience, counted on request (never on every form load) -->
+    <record id="view_nc_mailing_audience_count_form" model="ir.ui.view">
+        <field name="name">ncollection.mailing.audience.count.form</field>
+        <field name="model">ncollection.mailing.audience.count</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="from_lists"/>
+                        <field name="added"/>
+                        <field name="excluded"/>
+                        <field name="duplicates"/>
+                    </group>
+                    <group>
+                        <field name="suppressed"/>
+                        <field name="already" invisible="not already"/>
+                        <field name="final" class="fw-bold"/>
+                        <field name="sample" invisible="not sample"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview Recipients" class="btn-primary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
                 </footer>
             </form>
         </field>
@@ -151,6 +177,7 @@
                     <field name="result_linked"/>
                     <field name="result_already"/>
                     <field name="result_no_email"/>
+                    <field name="result_refused"/>
                 </group>
                 <footer>
                     <button name="action_import" type="object" string="Import" class="btn-primary"
@@ -240,6 +267,8 @@
                     <group>
                         <field name="partner_id"/>
                         <field name="nc_source"/>
+                        <field name="nc_marketing_refused" invisible="not nc_marketing_refused"/>
+                        <field name="nc_marketing_refused_date" invisible="not nc_marketing_refused"/>
                         <field name="nc_partner_company" invisible="not partner_id"/>
                         <field name="nc_phone" invisible="not partner_id" widget="phone"/>
                         <field name="nc_website" invisible="not partner_id" widget="url"/>

@@ -61,12 +61,14 @@
                 <div t-if="activeChips.length" class="nc-mkt-chips" aria-label="Active filters">
                     <span t-foreach="activeChips" t-as="chip" t-key="chip_index" class="nc-mkt-chip">
                         <t t-esc="chip.label"/>
-                        <button class="btn btn-link p-0" t-on-click="() => this.removeChip(chip)" t-att-aria-label="chip.label"><i class="fa fa-times" aria-hidden="true"/></button>
+                        <button class="btn btn-link p-0" t-on-click="() => this.removeChip(chip)" t-att-aria-label="removeLabel(chip)"><i class="fa fa-times" aria-hidden="true"/></button>
                     </span>
                 </div>
             </section>
 
             <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+            <div t-if="state.data and state.data.filters.date_error" class="alert alert-warning" role="alert">
+                The custom dates could not be read; showing the last 30 days instead.</div>
             <div t-if="state.loading and !state.data" class="nc-mkt-state" role="status"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Loading…</div>
 
             <t t-if="state.data">

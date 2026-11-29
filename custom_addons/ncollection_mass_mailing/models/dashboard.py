@@ -17,7 +17,9 @@ A rate whose denominator is 0 is returned as null ("not available"), never as 0.
 Access: only an Email Marketing user (the menu's own group, checked here again). One tenant = one database, so
 nothing of another tenant is reachable; no result is cached across users or databases. Test traces are excluded.
 """
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+
+import pytz
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
@@ -32,6 +34,17 @@ TOP = 8
 
 def _rate(num, den):
     return round(100.0 * num / den, 1) if den else None
+
+
+def _odoo_rates(row):
+    """The rates exactly as Odoo's own mailing statistics compute them (mailing.mailing._compute_statistics):
+    received = delivered / (expected - cancelled); opened and clicked = x / (expected - cancelled - bounced -
+    failed); bounced = bounced / (expected - cancelled - failed). So a campaign shows the same rate here and on
+    its own form."""
+    base = row['expected'] - row['cancelled']
+    reached = base - row['bounced'] - row['failed']
+    return dict(delivery_rate=_rate(row['delivered'], base), open_rate=_rate(row['opened'], reached),
+                click_rate=_rate(row['clicked'], reached), bounce_rate=_rate(row['bounced'], base - row['failed']))
 
 
 class NcMarketingDashboard(models.AbstractModel):
@@ -49,9 +62,17 @@ class NcMarketingDashboard(models.AbstractModel):
         filters = filters or {}
         today = fields.Date.context_today(self)
         preset = filters.get('period') or 'last_30'
-        if preset == 'custom' and filters.get('date_from') and filters.get('date_to'):
-            date_from = fields.Date.to_date(filters['date_from'])
-            date_to = fields.Date.to_date(filters['date_to'])
+        date_error = False
+        if preset == 'custom':
+            try:
+                date_from = fields.Date.to_date(filters.get('date_from'))
+                date_to = fields.Date.to_date(filters.get('date_to'))
+            except (ValueError, TypeError):
+                date_from = date_to = None
+            if not (date_from and date_to):
+                preset, date_error = 'last_30', bool(filters.get('date_from') or filters.get('date_to'))
+        if preset == 'custom':
+            pass
         elif preset == 'today':
             date_from = date_to = today
         elif preset == 'last_7':
@@ -77,9 +98,16 @@ class NcMarketingDashboard(models.AbstractModel):
         span = (date_to - date_from).days
         group = filters.get('group') if filters.get('group') in GROUPS else (
             'day' if span <= 45 else 'week' if span <= 200 else 'month')
-        return dict(period=preset, date_from=date_from, date_to=date_to, mailing_ids=ints('mailing_ids'),
-                    list_ids=ints('list_ids'), user_ids=ints('user_ids'), tag_ids=ints('tag_ids'), state=state,
-                    source=source, group=group)
+        # the period is the user's own days: [local midnight of date_from, local midnight after date_to), in UTC
+        # (create_date is stored in UTC); plain range comparisons, so the timestamp indexes can be used
+        tz = pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
+        ts_from = tz.localize(datetime.combine(date_from, time.min)).astimezone(pytz.utc).replace(tzinfo=None)
+        ts_to = tz.localize(datetime.combine(date_to + timedelta(days=1), time.min)).astimezone(
+            pytz.utc).replace(tzinfo=None)
+        return dict(period=preset, date_from=date_from, date_to=date_to, ts_from=ts_from, ts_to=ts_to,
+                    tz=tz.zone, date_error=date_error, companies=tuple(self.env.companies.ids) or (0,),
+                    mailing_ids=ints('mailing_ids'), list_ids=ints('list_ids'), user_ids=ints('user_ids'),
+                    tag_ids=ints('tag_ids'), state=state, source=source, group=group)
 
     @api.model
     def _nc_mailing_where(self, f, alias='m'):
@@ -98,8 +126,8 @@ class NcMarketingDashboard(models.AbstractModel):
 
     @api.model
     def _nc_trace_where(self, f):
-        return SQL("t.is_test_trace IS NOT TRUE AND t.create_date::date BETWEEN %s AND %s AND %s",
-                   f['date_from'], f['date_to'], self._nc_mailing_where(f))
+        return SQL("t.is_test_trace IS NOT TRUE AND t.create_date >= %s AND t.create_date < %s AND %s",
+                   f['ts_from'], f['ts_to'], self._nc_mailing_where(f))
 
     @api.model
     def _nc_contact_where(self, f, alias='c'):
@@ -139,22 +167,20 @@ class NcMarketingDashboard(models.AbstractModel):
                    count(*) FILTER (WHERE t.trace_status = 'bounce') AS bounced,
                    count(*) FILTER (WHERE t.trace_status = 'error') AS failed,
                    count(*) FILTER (WHERE t.trace_status = 'cancel') AS cancelled,
+                   count(*) AS expected,
                    count(*) FILTER (WHERE t.trace_status IN ('outgoing', 'process')) AS queued,
                    count(DISTINCT t.email) FILTER (WHERE t.trace_status IN %s) AS people
               FROM mailing_trace t %s WHERE %s""", SENT, DELIVERED, OPENED, SENT, contact_join, tw))[0]
         unsub = self._q(SQL("""
             SELECT count(*) AS n FROM mailing_subscription s
-             WHERE s.opt_out AND s.opt_out_datetime::date BETWEEN %s AND %s %s""",
-                            f['date_from'], f['date_to'],
+             WHERE s.opt_out AND s.opt_out_datetime >= %s AND s.opt_out_datetime < %s %s""",
+                            f['ts_from'], f['ts_to'],
                             SQL("AND s.list_id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))[0]['n']
         blacklisted = self._q(SQL("SELECT count(*) AS n FROM mail_blacklist WHERE active"))[0]['n']
         open_tracked = bool(row['opened']) or bool(self._q(SQL(
             "SELECT 1 AS x FROM mailing_trace WHERE open_datetime IS NOT NULL LIMIT 1")))
         kpis = dict(row, unsubscribed=unsub, blacklisted=blacklisted,
-                    delivery_rate=_rate(row['delivered'], row['sent']),
-                    open_rate=_rate(row['opened'], row['delivered']),
-                    click_rate=_rate(row['clicked'], row['delivered']),
-                    bounce_rate=_rate(row['bounced'], row['sent']),
+                    **_odoo_rates(row),
                     unsubscribe_rate=_rate(unsub, row['delivered']),
                     open_tracking=open_tracked)
         # ---- campaigns by status (campaign filters, created any time)
@@ -168,14 +194,15 @@ class NcMarketingDashboard(models.AbstractModel):
         contact_from = SQL("""mailing_trace t JOIN mailing_mailing m ON m.id = t.mass_mailing_id
             LEFT JOIN mailing_contact c ON t.model = 'mailing.contact' AND c.id = t.res_id
             LEFT JOIN res_partner p ON p.id = COALESCE(c.partner_id, CASE WHEN t.model = 'res.partner'
-                                                                        THEN t.res_id END)""")
+                                                                        THEN t.res_id END)
+                                   AND (p.company_id IS NULL OR p.company_id IN %s)""", f['companies'])
         kpis['companies'] = self._q(SQL("SELECT count(DISTINCT %s) AS n FROM %s WHERE %s AND t.trace_status IN %s",
                                         company_expr, contact_from, tw, SENT))[0]['n']
         # ---- audience
         cw = self._nc_contact_where(f)
         aud = self._q(SQL("""
             SELECT count(*) AS contacts, count(DISTINCT c.email_normalized) AS emails,
-                   count(*) FILTER (WHERE c.create_date::date BETWEEN %s AND %s) AS new_contacts,
+                   count(*) FILTER (WHERE c.create_date >= %s AND c.create_date < %s) AS new_contacts,
                    count(DISTINCT COALESCE(NULLIF(p.commercial_company_name, ''), NULLIF(c.company_name, '')))
                         AS companies,
                    count(*) FILTER (WHERE bl.id IS NOT NULL) AS blacklisted,
@@ -187,9 +214,9 @@ class NcMarketingDashboard(models.AbstractModel):
                    count(*) FILTER (WHERE c.email_normalized IS NOT NULL AND bl.id IS NULL AND EXISTS (
                         SELECT 1 FROM mailing_subscription s WHERE s.contact_id = c.id AND NOT s.opt_out)) AS eligible
               FROM mailing_contact c
-              LEFT JOIN res_partner p ON p.id = c.partner_id
+              LEFT JOIN res_partner p ON p.id = c.partner_id AND (p.company_id IS NULL OR p.company_id IN %s)
               LEFT JOIN mail_blacklist bl ON bl.email = c.email_normalized AND bl.active
-             WHERE %s""", f['date_from'], f['date_to'], cw))[0]
+             WHERE %s""", f['ts_from'], f['ts_to'], f['companies'], cw))[0]
         aud['lists'] = self._q(SQL("SELECT count(*) AS n FROM mailing_list WHERE active"))[0]['n']
         labels = dict(self.env['mailing.contact']._fields['nc_source']._description_selection(self.env))
         aud['sources'] = [{'key': r['k'] or 'none', 'label': labels.get(r['k']) or self.env._("Not recorded"),
@@ -199,13 +226,13 @@ class NcMarketingDashboard(models.AbstractModel):
         country_names = SQL("COALESCE(co.name->>%s, co.name->>'en_US')", self.env.lang or 'en_US')
         aud['countries'] = self._q(SQL("""
             SELECT %s AS label, count(*) AS n FROM mailing_contact c
-              LEFT JOIN res_partner p ON p.id = c.partner_id
+              LEFT JOIN res_partner p ON p.id = c.partner_id AND (p.company_id IS NULL OR p.company_id IN %s)
               JOIN res_country co ON co.id = COALESCE(c.country_id, p.country_id)
-             WHERE %s GROUP BY 1 ORDER BY 2 DESC LIMIT 10""", country_names, cw))
+             WHERE %s GROUP BY 1 ORDER BY 2 DESC LIMIT 10""", country_names, f['companies'], cw))
         # ---- time series (bounded by the period, grouped by day / week / month)
         unit = GROUPS[f['group']]
         series = self._q(SQL("""
-            SELECT to_char(date_trunc(%s, t.create_date), 'YYYY-MM-DD') AS d,
+            SELECT to_char(date_trunc(%s, timezone(%s, t.create_date AT TIME ZONE 'UTC')), 'YYYY-MM-DD') AS d,
                    count(*) FILTER (WHERE t.trace_status IN %s) AS sent,
                    count(*) FILTER (WHERE t.trace_status IN %s) AS delivered,
                    count(*) FILTER (WHERE t.trace_status = 'bounce') AS bounced,
@@ -213,15 +240,17 @@ class NcMarketingDashboard(models.AbstractModel):
                    count(*) FILTER (WHERE t.trace_status IN %s) AS opened,
                    count(*) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicked
               FROM mailing_trace t %s WHERE %s GROUP BY 1 ORDER BY 1""",
-                             unit, SENT, DELIVERED, OPENED, contact_join, tw))
+                             unit, f['tz'], SENT, DELIVERED, OPENED, contact_join, tw))
         growth = self._q(SQL("""
-            SELECT to_char(date_trunc(%s, c.create_date), 'YYYY-MM-DD') AS d, count(*) AS new_contacts
-              FROM mailing_contact c WHERE c.create_date::date BETWEEN %s AND %s AND %s GROUP BY 1 ORDER BY 1""",
-                             unit, f['date_from'], f['date_to'], cw))
+            SELECT to_char(date_trunc(%s, timezone(%s, c.create_date AT TIME ZONE 'UTC')), 'YYYY-MM-DD') AS d,
+                   count(*) AS new_contacts
+              FROM mailing_contact c WHERE c.create_date >= %s AND c.create_date < %s AND %s GROUP BY 1 ORDER BY 1""",
+                             unit, f['tz'], f['ts_from'], f['ts_to'], cw))
         subs = self._q(SQL("""
-            SELECT to_char(date_trunc(%s, s.create_date), 'YYYY-MM-DD') AS d, count(*) AS joined
-              FROM mailing_subscription s WHERE s.create_date::date BETWEEN %s AND %s %s GROUP BY 1 ORDER BY 1""",
-                           unit, f['date_from'], f['date_to'],
+            SELECT to_char(date_trunc(%s, timezone(%s, s.create_date AT TIME ZONE 'UTC')), 'YYYY-MM-DD') AS d,
+                   count(*) AS joined
+              FROM mailing_subscription s WHERE s.create_date >= %s AND s.create_date < %s %s GROUP BY 1 ORDER BY 1""",
+                           unit, f['tz'], f['ts_from'], f['ts_to'],
                            SQL("AND s.list_id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))
         # ---- campaigns (performance table, bounded)
         campaigns = self._q(SQL("""
@@ -233,17 +262,19 @@ class NcMarketingDashboard(models.AbstractModel):
                    count(t.id) FILTER (WHERE t.trace_status IN %s) AS delivered,
                    count(t.id) FILTER (WHERE t.trace_status IN %s) AS opened,
                    count(t.id) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicked,
-                   count(t.id) FILTER (WHERE t.trace_status = 'bounce') AS bounced
+                   count(t.id) FILTER (WHERE t.trace_status = 'bounce') AS bounced,
+                   count(t.id) FILTER (WHERE t.trace_status = 'error') AS failed,
+                   count(t.id) FILTER (WHERE t.trace_status = 'cancel') AS cancelled,
+                   count(t.id) AS expected
               FROM mailing_mailing m
               LEFT JOIN mailing_trace t ON t.mass_mailing_id = m.id AND t.is_test_trace IS NOT TRUE
-             WHERE %s AND (m.sent_date IS NULL OR m.sent_date::date BETWEEN %s AND %s
-                           OR m.create_date::date BETWEEN %s AND %s)
+             WHERE %s AND (m.sent_date IS NULL OR m.sent_date >= %s AND m.sent_date < %s
+                           OR m.create_date >= %s AND m.create_date < %s)
              GROUP BY m.id ORDER BY COALESCE(m.sent_date, m.schedule_date, m.create_date) DESC LIMIT 50""",
                                 SENT, DELIVERED, OPENED, self._nc_mailing_where(f),
-                                f['date_from'], f['date_to'], f['date_from'], f['date_to']))
+                                f['ts_from'], f['ts_to'], f['ts_from'], f['ts_to']))
         for c in campaigns:
-            c.update(delivery_rate=_rate(c['delivered'], c['sent']), open_rate=_rate(c['opened'], c['delivered']),
-                     click_rate=_rate(c['clicked'], c['delivered']),
+            c.update(**_odoo_rates(c),
                      schedule_date=fields.Datetime.to_string(c['schedule_date']) if c['schedule_date'] else False,
                      sent_date=fields.Datetime.to_string(c['sent_date']) if c['sent_date'] else False)
         lists = self._q(SQL("""
@@ -257,9 +288,9 @@ class NcMarketingDashboard(models.AbstractModel):
               LEFT JOIN mail_mass_mailing_list_rel r ON r.mailing_list_id = l.id
               LEFT JOIN mailing_mailing m ON m.id = r.mailing_mailing_id
               LEFT JOIN mailing_trace t ON t.mass_mailing_id = m.id AND t.is_test_trace IS NOT TRUE
-                                       AND t.create_date::date BETWEEN %s AND %s
+                                       AND t.create_date >= %s AND t.create_date < %s
              WHERE l.active %s GROUP BY l.id ORDER BY 4 DESC, l.name LIMIT 20""",
-                            SENT, DELIVERED, OPENED, f['date_from'], f['date_to'],
+                            SENT, DELIVERED, OPENED, f['ts_from'], f['ts_to'],
                             SQL("AND l.id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))
         for lst in lists:
             lst.update(open_rate=_rate(lst['opened'], lst['delivered']),
@@ -302,7 +333,8 @@ class NcMarketingDashboard(models.AbstractModel):
         # ---- recent activity (recorded events only)
         activity = self._nc_activity(f)
         return {
-            'filters': {k: (fields.Date.to_string(v) if k in ('date_from', 'date_to') else v) for k, v in f.items()},
+            'filters': {k: (fields.Date.to_string(v) if k in ('date_from', 'date_to') else v) for k, v in f.items()
+                        if k not in ('ts_from', 'ts_to', 'companies')},
             'kpis': kpis, 'audience': aud, 'engagement': engagement, 'series': series, 'growth': growth,
             'subscriptions': subs, 'campaigns': campaigns, 'lists': lists, 'recent_people': recent_people,
             'recent_companies': recent_companies, 'engaged_people': engaged_people,
@@ -311,33 +343,35 @@ class NcMarketingDashboard(models.AbstractModel):
 
     @api.model
     def _nc_activity(self, f):
+        lists = SQL("AND s.list_id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")
         rows = self._q(SQL("""
             (SELECT 'created' AS kind, m.id AS res_id, m.subject AS label, m.create_date AS at
-               FROM mailing_mailing m WHERE %s AND m.create_date::date BETWEEN %s AND %s)
+               FROM mailing_mailing m WHERE %s AND m.create_date >= %s AND m.create_date < %s)
             UNION ALL
             (SELECT 'scheduled', m.id, m.subject, m.schedule_date FROM mailing_mailing m
-              WHERE %s AND m.schedule_date IS NOT NULL AND m.schedule_date::date BETWEEN %s AND %s)
+              WHERE %s AND m.schedule_date IS NOT NULL AND m.schedule_date >= %s AND m.schedule_date < %s)
             UNION ALL
             (SELECT 'sent', m.id, m.subject, m.sent_date FROM mailing_mailing m
-              WHERE %s AND m.sent_date IS NOT NULL AND m.sent_date::date BETWEEN %s AND %s)
+              WHERE %s AND m.sent_date IS NOT NULL AND m.sent_date >= %s AND m.sent_date < %s)
             UNION ALL
             (SELECT 'unsubscribed', s.contact_id, c.email, s.opt_out_datetime FROM mailing_subscription s
                JOIN mailing_contact c ON c.id = s.contact_id
-              WHERE s.opt_out AND s.opt_out_datetime::date BETWEEN %s AND %s)
+              WHERE s.opt_out AND s.opt_out_datetime >= %s AND s.opt_out_datetime < %s %s)
             UNION ALL
             (SELECT 'imported', c.id, c.email, c.create_date FROM mailing_contact c
-              WHERE c.nc_source IN ('import', 'contacts') AND c.create_date::date BETWEEN %s AND %s)
+              WHERE c.nc_source IN ('import', 'contacts') AND c.create_date >= %s AND c.create_date < %s)
             UNION ALL
             (SELECT CASE WHEN t.trace_status = 'bounce' THEN 'bounced' ELSE 'failed' END, t.mass_mailing_id, t.email,
-                    t.write_date FROM mailing_trace t
-              WHERE t.trace_status IN ('bounce', 'error') AND t.is_test_trace IS NOT TRUE
-                AND t.write_date::date BETWEEN %s AND %s)
+                    t.write_date FROM mailing_trace t JOIN mailing_mailing m ON m.id = t.mass_mailing_id
+              WHERE t.trace_status IN ('bounce', 'error') AND t.is_test_trace IS NOT TRUE AND %s
+                AND t.write_date >= %s AND t.write_date < %s)
             ORDER BY 4 DESC NULLS LAST LIMIT 15""",
-                           self._nc_mailing_where(f), f['date_from'], f['date_to'],
-                           self._nc_mailing_where(f), f['date_from'], f['date_to'],
-                           self._nc_mailing_where(f), f['date_from'], f['date_to'],
-                           f['date_from'], f['date_to'], f['date_from'], f['date_to'],
-                           f['date_from'], f['date_to']))
+                           self._nc_mailing_where(f), f['ts_from'], f['ts_to'],
+                           self._nc_mailing_where(f), f['ts_from'], f['ts_to'],
+                           self._nc_mailing_where(f), f['ts_from'], f['ts_to'],
+                           f['ts_from'], f['ts_to'], lists,
+                           f['ts_from'], f['ts_to'],
+                           self._nc_mailing_where(f), f['ts_from'], f['ts_to']))
         for r in rows:
             r['at'] = fields.Datetime.to_string(r['at']) if r['at'] else False
         return rows

@@ -300,9 +300,14 @@ class AuditService(models.AbstractModel):
         undo_check = {}
         if can_undo:
             try:
-                undo_check = self.env['ncollection.audit.undo']._nc_analyse(log)
+                with self.env.cr.savepoint():
+                    undo_check = self.env['ncollection.audit.undo']._nc_analyse(log)
             except (UserError, AccessError) as error:
                 undo_check = {'available': False, 'reason': str(error)}
+            except Exception:  # noqa: BLE001 - the event must still open; the failure is logged, never hidden
+                _logger.exception("Audit Log: the Undo check of event %s failed", log.id)
+                undo_check = {'available': False, 'reason': self.env._(
+                    "The Undo check failed for this event; the failure was logged for the administrator.")}
         return {
             **self._nc_row(log, {log.id} if undo else set()),
             'lines': self._nc_lines(log, record),

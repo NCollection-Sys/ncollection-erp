@@ -27,6 +27,11 @@ class MailingContact(models.Model):
 
     partner_id = fields.Many2one('res.partner', string='Contact', index='btree_not_null', ondelete='set null',
                                  help="The contact (Contacts app) this mailing contact belongs to.")
+    nc_marketing_refused = fields.Boolean(
+        string='Refused Marketing by Inclusion', readonly=True, index=True, copy=False,
+        help="Unsubscribed through a mailing that reached this email only by inclusion: no later inclusion sends to "
+             "it. List subscriptions are not changed by this.")
+    nc_marketing_refused_date = fields.Datetime(string='Refused On', readonly=True, copy=False)
     nc_source = fields.Selection(SOURCES, string='Source', readonly=True, index=True,
                                  help="How this mailing contact was added. Empty: added before sources were "
                                       "recorded.")

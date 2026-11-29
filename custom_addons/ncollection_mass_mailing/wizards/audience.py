@@ -36,7 +36,7 @@ def _contact_for(env, partner, stats):
 
 
 def _stats():
-    return dict(no_email=0, linked=0, created=0, already=0, added=0)
+    return dict(no_email=0, linked=0, created=0, already=0, added=0, refused=0)
 
 
 class NcMailingAudience(models.TransientModel):
@@ -49,12 +49,18 @@ class NcMailingAudience(models.TransientModel):
     list_ids = fields.Many2many(related='mailing_id.contact_list_ids', string='Selected Lists')
     contact_ids = fields.Many2many('mailing.contact', string='Mailing Contacts')
     partner_ids = fields.Many2many('res.partner', string='From Contacts', domain=[('email', '!=', False)])
+    consent_confirmed = fields.Boolean(
+        string='These people agreed to receive marketing email',
+        help="People picked from Contacts are on no mailing list, so no list records their consent: confirm it.")
 
     def action_apply(self):
         self.ensure_one()
         mailing = self.mailing_id
         if mailing.state in ('sending', 'done'):
             raise UserError(self.env._("The audience of a mailing that is sending or sent cannot change."))
+        if self.mode == 'include' and self.partner_ids and not self.consent_confirmed:
+            raise UserError(self.env._(
+                "Confirm that the people picked from Contacts agreed to receive marketing email."))
         contacts = self.contact_ids
         stats = _stats()
         for partner in self.partner_ids:
@@ -83,6 +89,8 @@ class NcMailingImportPartner(models.TransientModel):
     result_added = fields.Integer('Added to the List', readonly=True)
     result_already = fields.Integer('Already in the List', readonly=True)
     result_no_email = fields.Integer('Skipped: no Email', readonly=True)
+    result_refused = fields.Integer('Skipped: Unsubscribed', readonly=True,
+                                    help="The email opted out of this list, or refused marketing: not re-subscribed.")
 
     @api.depends('list_id')
     def _compute_in_list_partner_ids(self):
@@ -103,6 +111,12 @@ class NcMailingImportPartner(models.TransientModel):
         target = self.list_id
         Subscription = self.env['mailing.subscription']
         member = set(Subscription.search([('list_id', '=', target.id)]).contact_id.ids)   # read from the database
+        # consent is per EMAIL in Odoo (mailing.list._mailing_get_opt_out_list): an email that opted out of this list
+        # on any of its rows, or refused marketing, is never added back by an import
+        refused = set(Subscription.search([('list_id', '=', target.id), ('opt_out', '=', True)])
+                      .contact_id.mapped('email_normalized'))
+        refused |= set(self.env['mailing.contact'].with_context(active_test=False).search(
+            [('nc_marketing_refused', '=', True)]).mapped('email_normalized'))
         for partner in self.partner_ids:
             contact = _contact_for(self.env, partner, stats)
             if not contact:
@@ -110,12 +124,15 @@ class NcMailingImportPartner(models.TransientModel):
             if contact.id in member:
                 stats['already'] += 1
                 continue
+            if contact.email_normalized in refused:
+                stats['refused'] += 1
+                continue
             # a NEW membership only; an existing subscription (and its opt-out) is never touched
             Subscription.create({'contact_id': contact.id, 'list_id': target.id})
             member.add(contact.id)
             stats['added'] += 1
         self.write({'state': 'done', 'result_created': stats['created'], 'result_linked': stats['linked'],
                     'result_added': stats['added'], 'result_already': stats['already'],
-                    'result_no_email': stats['no_email']})
+                    'result_no_email': stats['no_email'], 'result_refused': stats['refused']})
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form',
                 'target': 'new', 'name': self.env._("Import from Contacts")}
