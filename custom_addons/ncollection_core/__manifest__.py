@@ -69,6 +69,7 @@
         'views/workspace_appearance_views.xml',
         'views/business_settings_views.xml',
         'views/app_settings_views.xml',
+        'views/language_views.xml',
         'views/res_config_settings_users.xml',
         'views/res_partner_duplicate_views.xml',
         'views/subscription_blocked_templates.xml',

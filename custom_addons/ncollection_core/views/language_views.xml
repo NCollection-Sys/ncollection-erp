@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Workspace languages (wizards/language_manage.py): a Workspace Administrator adds / removes languages of THIS
+         workspace database with Odoo's own installer, never overwriting existing terms. -->
+    <record id="view_nc_language_manage_form" model="ir.ui.view">
+        <field name="name">ncollection.language.manage.form</field>
+        <field name="model">ncollection.language.manage</field>
+        <field name="arch" type="xml">
+            <form string="Workspace Languages">
+                <div class="alert alert-info mb-3" role="status">
+                    Languages apply to every company of this workspace. Each user chooses their own language in their
+                    Preferences. Existing translations are kept.
+                </div>
+                <group>
+                    <field name="active_lang_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="add_lang_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"
+                           placeholder="Choose languages to add"/>
+                    <field name="remove_lang_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"
+                           placeholder="Choose languages to remove"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nc_language_manage" model="ir.actions.act_window">
+        <field name="name">Workspace Languages</field>
+        <field name="res_model">ncollection.language.manage</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[(4, ref('ncollection_core.group_tenant_admin'))]"/>
+    </record>
+
+    <record id="view_nc_business_settings_form_languages" model="ir.ui.view">
+        <field name="name">ncollection.business.settings.form.languages</field>
+        <field name="model">ncollection.business.settings</field>
+        <field name="inherit_id" ref="view_nc_business_settings_form"/>
+        <field name="priority">31</field>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='nc_general_settings']" position="inside">
+                <block title="Languages" name="nc_languages" groups="ncollection_core.group_tenant_admin"
+                       invisible="nc_level_business == 'hidden'">
+                    <setting id="nc_languages_setting" string="Languages"
+                             help="The languages of this workspace (all its companies). Users pick theirs in Preferences.">
+                        <field name="nc_languages" readonly="1" class="d-block mb-2"/>
+                        <button name="%(action_nc_language_manage)d" icon="oi-arrow-right" type="action"
+                                string="Add / Remove Languages" class="btn-link"
+                                invisible="nc_level_business != 'edit' and nc_level_business != 'administer'"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

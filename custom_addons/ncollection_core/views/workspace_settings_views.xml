@@ -108,9 +108,10 @@
                     </div>
                     <group>
                         <group string="Identity">
-                            <!-- temporary: the System Branding logo, read-only; the company's own logo is untouched -->
-                            <field name="nc_system_logo" widget="image" class="oe_avatar" readonly="1"/>
+                            <!-- the COMPANY's own logo (documents, company switcher); System Branding is separate -->
+                            <field name="logo" widget="image" class="oe_avatar" options="{'size': [0, 90]}"/>
                             <field name="vat" string="TRN"/>
+                            <field name="company_registry"/>
                         </group>
                         <group string="Contact">
                             <field name="email" widget="email"/>
