@@ -208,8 +208,8 @@ class FormLayoutItem(models.Model):
     kind = fields.Selection([('field', 'Field'), ('tab', 'Tab'), ('line_column', 'Invoice line column')],
                             required=True)
     name = fields.Char(string='Technical Name', required=True)
-    original_label = fields.Char(string='Original Label')
-    label = fields.Char(string='Label', help="Empty: the original label.")
+    original_label = fields.Char()
+    label = fields.Char(help="Empty: the original label.")
     hidden = fields.Boolean()
     sequence = fields.Integer(default=10)
     default_value = fields.Char(string='Default for New Documents',
@@ -259,6 +259,8 @@ class FormLayoutItem(models.Model):
         model = self._nc_target_model()
         field = self.env[model]._fields[self.name]
         raw = (self.default_value or '').strip()
+        invalid = ValidationError(self.env._("%(value)s is not a valid default for %(field)s.", value=raw,
+                                             field=self.original_label or self.name))
         try:
             if field.type == 'many2one':
                 record = self.env[field.comodel_name].browse(int(raw)).exists()
@@ -275,9 +277,8 @@ class FormLayoutItem(models.Model):
             if field.type in ('char', 'text', 'html'):
                 return raw
         except (ValueError, TypeError):
-            pass
-        raise ValidationError(self.env._("%(value)s is not a valid default for %(field)s.", value=raw,
-                                         field=self.original_label or self.name))
+            raise invalid from None
+        raise invalid
 
     def write(self, vals):
         result = super().write(vals)
