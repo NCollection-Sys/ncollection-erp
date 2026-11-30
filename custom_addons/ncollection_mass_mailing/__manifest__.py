@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Email Marketing',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Marketing/Email Marketing',
     'summary': 'Campaign include / exclude, Import from Contacts, linked contact data, and the Email Marketing '
                'dashboard',
@@ -23,6 +23,7 @@
             'ncollection_mass_mailing/static/src/dashboard/dashboard.js',
             'ncollection_mass_mailing/static/src/dashboard/dashboard.xml',
             'ncollection_mass_mailing/static/src/dashboard/dashboard.scss',
+            'ncollection_mass_mailing/static/src/select_dialog/select_dialog_search_panel.js',
         ],
     },
     'auto_install': True,

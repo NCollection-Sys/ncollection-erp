@@ -1114,6 +1114,7 @@ msgstr "المحجوبة"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_res_partner_search_nc_pick
 msgid "Tags"
 msgstr "الوسوم"
 
@@ -1528,3 +1529,121 @@ msgid ""
 msgstr ""
 "رفضت جهة الاتصال هذه البريد التسويقي: يُحتفظ بها ليبقى الرفض محترمًا. أرشفها "
 "بدلًا من ذلك."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Sent and delivered per day"
+msgstr "المرسلة والمسلّمة يومياً"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Campaigns in the period, by status"
+msgstr "حملات الفترة حسب الحالة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Delivered, bounced and failed per day"
+msgstr "المسلّمة والمرتدة والفاشلة يومياً"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Recorded opens and link clicks per day"
+msgstr "مرات الفتح والنقر المسجلة يومياً"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "New contacts and list sign-ups"
+msgstr "جهات اتصال جديدة واشتراكات في القوائم"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Where the mailing contacts came from"
+msgstr "مصدر جهات اتصال المراسلات"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Country recorded on the contact"
+msgstr "الدولة المسجلة في جهة الاتصال"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "No email sent in this period"
+msgstr "لم تُرسل أي رسالة في هذه الفترة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "No campaign in this period"
+msgstr "لا توجد حملات في هذه الفترة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Nothing delivered in this period"
+msgstr "لم يُسلَّم شيء في هذه الفترة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "No open or click recorded"
+msgstr "لم يُسجَّل فتح أو نقر"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "No new contact in this period"
+msgstr "لا جهات اتصال جديدة في هذه الفترة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "No mailing contact yet"
+msgstr "لا توجد جهات اتصال للمراسلات بعد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "No country recorded on the contacts"
+msgstr "لا توجد دولة مسجلة في جهات الاتصال"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "The dashboard could not be loaded."
+msgstr "تعذّر تحميل لوحة المعلومات."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "bounce rate"
+msgstr "معدل الارتداد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are never counted."
+msgstr "تحميل صورة التتبع ÷ المسلّمة. ليس دليلاً مؤكداً على القراءة: الصور المحجوبة لا تُحتسب أبداً."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_res_partner_search_nc_pick
+msgid "With Tags"
+msgstr "لها وسوم"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_res_partner_search_nc_pick
+msgid "Without Tags"
+msgstr "بدون وسوم"

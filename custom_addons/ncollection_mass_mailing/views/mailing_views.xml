@@ -48,6 +48,28 @@
         </field>
     </record>
 
+    <!-- Requirement 03: the Contacts picker of Email Marketing (Add Existing Contacts, Import from Contacts). The
+         search view adds Tags as a native search field and a multi-select search panel with counts; the dialog shows
+         the panel only for these fields (static/src/select_dialog). Filtering is server-side, so every page, the
+         count and Select All cover the whole authorised set, never one page of 80. -->
+    <record id="view_res_partner_search_nc_pick" model="ir.ui.view">
+        <field name="name">res.partner.search.nc.mailing.pick</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="category_id" string="Tags" operator="child_of"/>
+                <filter name="nc_has_tags" string="With Tags" domain="[('category_id', '!=', False)]"/>
+                <filter name="nc_no_tags" string="Without Tags" domain="[('category_id', '=', False)]"/>
+                <searchpanel>
+                    <field name="category_id" string="Tags" select="multi" icon="fa-tags" enable_counters="1"/>
+                </searchpanel>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Add Existing Contacts / Exclude Contacts -->
     <record id="view_nc_mailing_audience_form" model="ir.ui.view">
         <field name="name">ncollection.mailing.audience.form</field>
@@ -79,7 +101,8 @@
                 </group>
                 <group invisible="mode != 'include'" string="From Contacts">
                     <field name="consent_confirmed" invisible="not partner_ids" required="mode == 'include' and partner_ids"/>
-                    <field name="partner_ids" widget="many2many" nolabel="1" colspan="2">
+                    <field name="partner_ids" widget="many2many" nolabel="1" colspan="2"
+                           context="{'search_view_ref': 'ncollection_mass_mailing.view_res_partner_search_nc_pick', 'nc_select_search_panel': True}">
                         <list>
                             <field name="name"/>
                             <field name="email"/>
@@ -161,7 +184,8 @@
                 </div>
                 <field name="in_list_partner_ids" invisible="1"/>
                 <field name="partner_ids" widget="many2many" invisible="state != 'select'"
-                       domain="[('email', '!=', False), ('id', 'not in', in_list_partner_ids)]">
+                       domain="[('email', '!=', False), ('id', 'not in', in_list_partner_ids)]"
+                       context="{'search_view_ref': 'ncollection_mass_mailing.view_res_partner_search_nc_pick', 'nc_select_search_panel': True}">
                     <list>
                         <field name="name"/>
                         <field name="email"/>

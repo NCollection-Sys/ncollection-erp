@@ -19,8 +19,19 @@ const STATES = [["", _t("All Statuses")], ["draft", _t("Draft")], ["in_queue", _
     ["sending", _t("Sending")], ["done", _t("Sent")]];
 const SOURCES = [["", _t("All Sources")], ["manual", _t("Added manually")], ["import", _t("Imported from a file")],
     ["contacts", _t("Linked from Contacts")], ["crm", _t("From CRM")], ["none", _t("Not recorded")]];
-// calm palette, readable in both themes
-const C = { blue: "#2f5c9e", teal: "#2a8a7e", amber: "#b07d1a", red: "#a83232", grey: "#8a94a6", violet: "#6b5aa6" };
+// calm palette, readable in both themes (the same tones as the KPI cards, dashboard.scss)
+const C = { blue: "#2f5c9e", teal: "#1f8a7a", amber: "#b5832a", red: "#b04545", grey: "#8a94a6", violet: "#6b5aa6" };
+const LABELS = {
+    sent: _t("Emails Sent"), delivered: _t("Delivered"), opened: _t("Opened"), clicked: _t("Clicked"),
+    bounced: _t("Bounced"), unsubscribed: _t("Unsubscribed"),
+    queued: _t("queued"), byRule: _t("not sent by rule"), deliveryRate: _t("delivery rate"),
+    openRate: _t("open rate"), clickRate: _t("click rate"), bounceRate: _t("bounce rate"), failed: _t("failed"),
+    blacklisted: _t("blacklisted"), notTracked: _t("Not tracked"),
+    sentHint: _t("Handed to the mail server in the period"), deliveredHint: _t("Delivered ÷ Sent"),
+    openedHint: _t("Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are never counted."),
+    clickedHint: _t("A tracked link was clicked ÷ Delivered"), bouncedHint: _t("Bounced ÷ Sent"),
+    unsubscribedHint: _t("List opt-outs recorded in the period ÷ Delivered"),
+};
 
 export class NcMarketingDashboard extends Component {
     static template = "ncollection_mass_mailing.Dashboard";
@@ -44,6 +55,7 @@ export class NcMarketingDashboard extends Component {
         this.periods = PERIODS;
         this.states = STATES;
         this.sources = SOURCES;
+        this.labels = LABELS;
         this.state = useState({
             loading: true, error: "", data: null, options: { mailings: [], lists: [], users: [], tags: [] },
             filters: { period: "last_30", date_from: "", date_to: "", state: "", source: "", mailing_ids: [],
@@ -156,6 +168,27 @@ export class NcMarketingDashboard extends Component {
     rate(value) {
         return value === null || value === undefined ? _t("n/a") : `${value}%`;
     }
+    /** Width of a KPI card's rate meter (0-100), from the server's rate; no rate = an empty meter, never invented. */
+    pct(value) {
+        const n = Number(value);
+        return value === null || value === undefined || Number.isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
+    }
+    /** Which charts have nothing to draw in the period: they show a sentence instead of an empty axis. */
+    get empty() {
+        const d = this.state.data;
+        if (!d) {
+            return {};
+        }
+        const none = (rows, keys) => !rows.some((r) => keys.some((key) => Number(r[key] || 0) > 0));
+        const k = d.kpis;
+        return {
+            sent: none(d.series, ["sent", "delivered", "bounced", "failed"]),
+            engagement: none(d.series, ["opened", "clicked"]),
+            status: !(k.draft || k.in_queue || k.sending || k.done),
+            growth: none(d.growth, ["new_contacts"]) && none(d.subscriptions, ["joined"]),
+            sources: none(d.audience.sources, ["n"]),
+        };
+    }
     when(value) {
         return value ? formatDateTime(deserializeDateTime(value), { format: "dd MMM yyyy HH:mm" }) : "";
     }
@@ -238,9 +271,33 @@ export class NcMarketingDashboard extends Component {
         if (!el || !window.Chart) {
             return;
         }
+        const style = getComputedStyle(el);
+        const text = style.getPropertyValue("--nc-mkt-chart-text").trim() || "#5b6675";
+        const grid = style.getPropertyValue("--nc-mkt-chart-grid").trim() || "rgba(120, 130, 145, .18)";
+        const font = { family: style.fontFamily, size: 11 };
+        const axes = { ticks: { color: text, font }, grid: { color: grid, drawTicks: false }, border: { display: false } };
+        const options = config.options || {};
+        if (config.type !== "doughnut") {
+            options.scales = options.scales || {};
+            for (const axis of ["x", "y"]) {
+                options.scales[axis] = Object.assign({}, axes, options.scales[axis] || {});
+                options.scales[axis].ticks = Object.assign({}, axes.ticks, (options.scales[axis] || {}).ticks || {});
+            }
+            options.scales.x.grid = { display: false };
+        }
         config.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false,
-            plugins: { legend: { position: "bottom", rtl: localization.direction === "rtl",
-                                 labels: { boxWidth: 10, usePointStyle: true } } } }, config.options || {});
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { position: "bottom", rtl: localization.direction === "rtl",
+                          labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 14,
+                                    color: text, font } },
+                tooltip: { rtl: localization.direction === "rtl", backgroundColor: "rgba(20, 28, 40, .92)",
+                           padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: true,
+                           titleFont: { ...font, weight: "600" }, bodyFont: font },
+            } }, options);
+        if (options.plugins && options.plugins.legend && options.plugins.legend.display === false) {
+            config.options.plugins = { ...config.options.plugins, legend: { display: false } };
+        }
         this.charts.push(new window.Chart(el, config));
     }
     renderCharts() {
@@ -250,15 +307,18 @@ export class NcMarketingDashboard extends Component {
             return;
         }
         const labels = d.series.map((r) => r.d);
-        const line = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color + "22",
-                                                tension: 0, fill: false, pointRadius: 2 });
+        const line = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color + "1f",
+                                                tension: 0.3, fill: true, borderWidth: 2, pointRadius: 0,
+                                                pointHoverRadius: 4 });
+        const bar = (label, data, color) => ({ label, data, backgroundColor: color, borderRadius: 4,
+                                               maxBarThickness: 22 });
         this.chart("sent", { type: "line", data: { labels, datasets: [
             line(_t("Sent"), d.series.map((r) => r.sent), C.blue),
             line(_t("Delivered"), d.series.map((r) => r.delivered), C.teal)] } });
         this.chart("delivery", { type: "bar", data: { labels, datasets: [
-            { label: _t("Delivered"), data: d.series.map((r) => r.delivered), backgroundColor: C.teal },
-            { label: _t("Bounced"), data: d.series.map((r) => r.bounced), backgroundColor: C.amber },
-            { label: _t("Failed"), data: d.series.map((r) => r.failed), backgroundColor: C.red }] },
+            bar(_t("Delivered"), d.series.map((r) => r.delivered), C.teal),
+            bar(_t("Bounced"), d.series.map((r) => r.bounced), C.amber),
+            bar(_t("Failed"), d.series.map((r) => r.failed), C.red)] },
             options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } } });
         this.chart("engagement", { type: "line", data: { labels, datasets: [
             line(_t("Opened"), d.series.map((r) => r.opened), C.violet),
@@ -267,20 +327,21 @@ export class NcMarketingDashboard extends Component {
         this.chart("status", { type: "doughnut", data: {
             labels: [_t("Draft"), _t("In Queue"), _t("Sending"), _t("Sent")],
             datasets: [{ data: [k.draft, k.in_queue, k.sending, k.done],
-                         backgroundColor: [C.grey, C.amber, C.blue, C.teal] }] },
-            options: { cutout: "65%" } });
+                         backgroundColor: [C.grey, C.amber, C.blue, C.teal], borderWidth: 0, spacing: 2 }] },
+            options: { cutout: "70%" } });
         const glabels = [...new Set([...d.growth.map((r) => r.d), ...d.subscriptions.map((r) => r.d)])].sort();
         const pick = (rows, key) => glabels.map((l) => (rows.find((r) => r.d === l) || {})[key] || 0);
         this.chart("growth", { type: "bar", data: { labels: glabels, datasets: [
-            { label: _t("New contacts"), data: pick(d.growth, "new_contacts"), backgroundColor: C.blue },
-            { label: _t("List sign-ups"), data: pick(d.subscriptions, "joined"), backgroundColor: C.teal }] },
+            bar(_t("New contacts"), pick(d.growth, "new_contacts"), C.blue),
+            bar(_t("List sign-ups"), pick(d.subscriptions, "joined"), C.teal)] },
             options: { scales: { y: { beginAtZero: true } } } });
         this.chart("sources", { type: "doughnut", data: { labels: d.audience.sources.map((s) => s.label),
             datasets: [{ data: d.audience.sources.map((s) => s.n),
-                         backgroundColor: [C.blue, C.teal, C.violet, C.amber, C.grey] }] },
-            options: { cutout: "65%" } });
+                         backgroundColor: [C.blue, C.teal, C.violet, C.amber, C.grey], borderWidth: 0,
+                         spacing: 2 }] },
+            options: { cutout: "70%" } });
         this.chart("countries", { type: "bar", data: { labels: d.audience.countries.map((s) => s.label),
-            datasets: [{ label: _t("Contacts"), data: d.audience.countries.map((s) => s.n), backgroundColor: C.blue }] },
+            datasets: [bar(_t("Contacts"), d.audience.countries.map((s) => s.n), C.blue)] },
             options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } } });
     }
 }
