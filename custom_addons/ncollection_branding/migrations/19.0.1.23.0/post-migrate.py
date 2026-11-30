@@ -15,7 +15,7 @@ import re
 from odoo import SUPERUSER_ID, api
 
 _logger = logging.getLogger(__name__)
-NOTICE = re.compile(r'^<p>NCollection:? ([^<>]{1,120}) created</p>$')
+NOTICE = re.compile(r'<p>NCollection:? ([^<>]{1,120}) created</p>')
 
 
 def migrate(cr, version):
@@ -26,7 +26,7 @@ def migrate(cr, version):
     messages = env['mail.message'].sudo().search([
         ('message_type', '=', 'notification'), ('body', 'like', 'NCollection%created')])
     for message in messages:
-        match = NOTICE.match(str(message.body or '').strip())
+        match = NOTICE.fullmatch(str(message.body or '').strip())
         if match:
             message.write({'body': '<p>%s created</p>' % match.group(1)})
             changed += 1

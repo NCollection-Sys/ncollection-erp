@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Dashboard Export',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Hidden',
     'summary': 'An Export (Excel / PDF) button beside Share on the Dashboards page (/atlas/dashboards)',
     'author': 'NCollection',

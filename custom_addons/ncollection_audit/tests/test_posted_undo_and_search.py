@@ -28,7 +28,7 @@ class TestPostedUndoAndSearch(AccountTestInvoicingCommon):
             cls.env, 'pu_acct', groups='base.group_user,account.group_account_manager,'
                                        'ncollection_audit.group_audit_undo,auditlog.group_auditlog_user', **common)
         cls.reader = new_test_user(cls.env, 'pu_reader', groups='base.group_user,account.group_account_manager,'
-                                                                  'auditlog.group_auditlog_user', **common)
+                                   'auditlog.group_auditlog_user', **common)
 
     def _invoice(self, amount=1000.0, label='Annual maintenance contract'):
         move = self.env['account.move'].with_user(self.accountant).create({

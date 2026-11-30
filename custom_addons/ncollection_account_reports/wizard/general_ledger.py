@@ -10,11 +10,11 @@ shape than the per-account reports, so it uses its own line model + list view
 """
 from odoo import fields, models
 
+from odoo.exceptions import UserError
 from odoo.addons.ncollection_account_core.models.transaction_descriptor import (
     TRANSACTION_TYPES, line_description, move_type_key)
 
 _TYPE_LABELS = dict(TRANSACTION_TYPES)
-from odoo.exceptions import UserError
 
 
 class NcollectionGLLine(models.TransientModel):

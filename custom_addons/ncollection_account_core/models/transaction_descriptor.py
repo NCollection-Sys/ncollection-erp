@@ -101,7 +101,7 @@ def move_description(move):
         line = move.statement_line_id
         return _join([line.payment_ref, _plain(line.narration) if 'narration' in line._fields else ''])
     if move.move_type in MOVE_TYPES:
-        products = move.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        products = move.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
         return _join(products.mapped('name')) or (move.ref or '').strip()
     return (move.ref or '').strip() or _join(move.line_ids.mapped('name'))
 

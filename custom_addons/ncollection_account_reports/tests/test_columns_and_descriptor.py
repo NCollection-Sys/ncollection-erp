@@ -43,7 +43,7 @@ class TestColumnsAndDescriptor(AccountTestInvoicingCommon):
         pay = self._payment('inbound', 'customer', 'Advance for project X')
         self.assertEqual(pay.nc_description, 'Advance for project X')
         self.assertEqual(pay.move_id.nc_description, 'Advance for project X')
-        receivable = self.inv.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable')
+        receivable = self.inv.line_ids.filtered(lambda line: line.account_id.account_type == 'asset_receivable')
         self.assertNotEqual(receivable.nc_description, self.inv.name)
 
     def test_ledger_rows_carry_type_and_full_description(self):

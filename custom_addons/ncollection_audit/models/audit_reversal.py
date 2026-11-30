@@ -111,14 +111,15 @@ class AuditUndoReversal(models.Model):
         currency = move.currency_id
         amount = abs(move.amount_total_signed) if move.is_invoice(include_receipts=True) else sum(
             move.line_ids.mapped('debit'))
-        rows.append({'field': 'amount', 'label': env._("Amount"), 'current': currency.format(
-            abs(move.amount_total) if move.is_invoice(include_receipts=True) else amount), 'restore': env._("reversed"),
-            'restorable': False, 'conflict': False})
+        shown = abs(move.amount_total) if move.is_invoice(include_receipts=True) else amount
+        rows.append({'field': 'amount', 'label': env._("Amount"), 'current': currency.format(shown),
+                     'restore': env._("reversed"), 'restorable': False, 'conflict': False})
         if record._name == 'account.payment':
             matched = record.sudo().move_id.line_ids.filtered(
-                lambda l: l.account_id.reconcile and (l.matched_debit_ids or l.matched_credit_ids))
+                lambda line: line.account_id.reconcile and (line.matched_debit_ids or line.matched_credit_ids))
             if matched:
-                partners = (matched.matched_debit_ids.debit_move_id | matched.matched_credit_ids.credit_move_id).move_id
+                partners = (matched.matched_debit_ids.debit_move_id |
+                            matched.matched_credit_ids.credit_move_id).move_id
                 return self._nc_refuse(
                     env._("This payment is matched to %(docs)s. Undo never breaks a reconciliation.",
                           docs=', '.join(partners.mapped('display_name'))[:400]),
@@ -128,7 +129,8 @@ class AuditUndoReversal(models.Model):
             created = env._("New reversing journal entry, dated %(date)s.", date=today)
             cancel = True
         else:
-            paid = move.is_invoice(include_receipts=True) and move.payment_state not in ('not_paid', 'invoicing_legacy')
+            paid = (move.is_invoice(include_receipts=True)
+                    and move.payment_state not in ('not_paid', 'invoicing_legacy'))
             kind = {'out_invoice': env._("credit note"), 'out_refund': env._("invoice"),
                     'in_invoice': env._("vendor credit note"), 'in_refund': env._("vendor bill")}.get(
                 move.move_type, env._("reversing journal entry"))
@@ -138,9 +140,9 @@ class AuditUndoReversal(models.Model):
             created = env._("New %(kind)s, dated %(date)s.", kind=kind, date=today)
             if paid:
                 payments = move._get_reconciled_payments() if hasattr(move, '_get_reconciled_payments') else []
-                related.append(env._("%(doc)s is already paid or partly paid (%(state)s): its payments stay where they "
-                                     "are; the new %(kind)s settles what is still open on it, and the part already "
-                                     "paid stays with the partner as a credit to apply or refund.", doc=move.name,
+                related.append(env._("%(doc)s is already paid or partly paid (%(state)s): its payments stay where "
+                                     "they are; the new %(kind)s settles what is still open on it, and the part "
+                                     "already paid stays with the partner as a credit to apply or refund.", doc=move.name,
                                      kind=kind,
                                      state=dict(move._fields['payment_state']._description_selection(env)).get(
                                          move.payment_state, move.payment_state)))

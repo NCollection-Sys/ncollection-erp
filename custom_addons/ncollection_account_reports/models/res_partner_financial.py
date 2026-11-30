@@ -79,7 +79,8 @@ class ResPartner(models.Model):
                      ('payment_state', 'in', ('not_paid', 'partial'))],
                     groupby=['partner_id', 'move_type', 'payment_state'], aggregates=['__count']):
                 open_docs[(partner.id, move_type, state)] = count
-            # open items past their due date, by side: residual still owed TO us (receivable > 0) or BY us (payable < 0)
+            # open items past their due date, by side: residual still owed TO us
+            # (receivable > 0) or BY us (payable < 0)
             today = fields.Date.context_today(self)
             overdue = {}
             for partner, account_type, residual in self.env['account.move.line']._read_group(

@@ -76,7 +76,8 @@ class FormLayout(models.Model):
     item_ids = fields.One2many('ncollection.form.layout.item', 'layout_id', string='Fields, Tabs and Columns',
                                copy=True)
     empty_lines = fields.Integer(string='Default Empty Invoice Lines', default=0, tracking=True,
-                                 help="Empty, clickable lines offered on a NEW invoice. They are not lines: nothing is "
+                                 help="Empty, clickable lines offered on a NEW invoice. They are not lines: nothing "
+                                      "is "
                                       "saved, posted, totalled or printed until you type into one.")
     image_width_mm = fields.Float(string='Product Image Width (mm)', default=30.0, tracking=True)
     image_height_mm = fields.Float(string='Product Image Height (mm)', default=20.0, tracking=True)
@@ -126,7 +127,8 @@ class FormLayout(models.Model):
         model = self._nc_model()
         ctx = {'default_move_type': self.form_type} if model == 'account.move' else {
             'default_partner_type': self.form_type.split('_')[0], 'default_payment_type': self.form_type.split('_')[1]}
-        arch = self.env[model].with_context(ctx, nc_layout_raw=True).get_views([(False, 'form')])['views']['form']['arch']
+        arch = self.env[model].with_context(ctx, nc_layout_raw=True).get_views(
+            [(False, 'form')])['views']['form']['arch']
         return etree.fromstring(arch)
 
     def action_load_items(self):
@@ -262,7 +264,8 @@ class FormLayoutItem(models.Model):
                 record = self.env[field.comodel_name].browse(int(raw)).exists()
                 if not record:
                     raise ValueError
-                if 'company_id' in record._fields and record.company_id and record.company_id != self.layout_id.company_id:
+                company = record.company_id if 'company_id' in record._fields else False
+                if company and company != self.layout_id.company_id:
                     raise ValueError
                 return record.id
             if field.type in ('float', 'monetary'):
@@ -352,7 +355,8 @@ def apply_layout(env, model, arch, layout):
             if line_defaults:
                 context = lines.get('context') or '{}'
                 extra = ', '.join('%r: %s' % (k, json.dumps(v)) for k, v in line_defaults.items())
-                lines.set('context', context.rstrip()[:-1].rstrip().rstrip(',') + (', ' if context.strip() != '{}' else '')
+                head = context.rstrip()[:-1].rstrip().rstrip(',')
+                lines.set('context', head + (', ' if context.strip() != '{}' else '')
                           + extra + '}')
     return arch
 

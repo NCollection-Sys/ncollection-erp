@@ -23,11 +23,11 @@ Odoo owns the numbers — this only reads ``account.move.line``.
 """
 from odoo import fields, models
 
+from odoo.exceptions import UserError
 from odoo.addons.ncollection_account_core.models.transaction_descriptor import (
     TRANSACTION_TYPES, line_description, move_type_key)
 
 _TYPE_LABELS = dict(TRANSACTION_TYPES)
-from odoo.exceptions import UserError
 
 # Odoo core's own selection values — account/models/account_account.py.
 RECEIVABLE = 'asset_receivable'

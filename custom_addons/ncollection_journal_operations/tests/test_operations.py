@@ -944,7 +944,6 @@ class TestSuspenseFallback(JournalOpsCommon):
                 with self.env.cr.savepoint():
                     self.company.nc_payment_suspense_account_id = account
 
-
     # ------------------------------------------------------------ Requirement 07: four suspense accounts
     def _suspense(self, code, name):
         return self.env['account.account'].create({

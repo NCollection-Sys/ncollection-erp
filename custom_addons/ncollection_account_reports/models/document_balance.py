@@ -53,7 +53,8 @@ class AccountMove(models.Model):
     _inherit = 'account.move'
 
     nc_partner_balance = fields.Monetary(
-        string='Partner Balance', compute='_compute_nc_partner_balance', currency_field='nc_partner_balance_currency_id',
+        string='Partner Balance', compute='_compute_nc_partner_balance',
+        currency_field='nc_partner_balance_currency_id',
         groups='account.group_account_readonly',
         help="The partner's posted balance in this company (the Summary's closing balance), in company currency.")
     nc_partner_balance_currency_id = fields.Many2one('res.currency', compute='_compute_nc_partner_balance',
@@ -84,7 +85,8 @@ class AccountPayment(models.Model):
     _inherit = 'account.payment'
 
     nc_partner_balance = fields.Monetary(
-        string='Partner Balance', compute='_compute_nc_partner_balance', currency_field='nc_partner_balance_currency_id',
+        string='Partner Balance', compute='_compute_nc_partner_balance',
+        currency_field='nc_partner_balance_currency_id',
         groups='account.group_account_readonly',
         help="The partner's posted balance in this company (the Summary's closing balance), in company currency.")
     nc_partner_balance_currency_id = fields.Many2one('res.currency', compute='_compute_nc_partner_balance',

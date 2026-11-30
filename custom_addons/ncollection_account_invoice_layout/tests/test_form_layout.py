@@ -37,10 +37,12 @@ class TestFormLayout(AccountTestInvoicingCommon):
 
     def test_rename_hide_and_tab_reach_the_form_and_only_this_type(self):
         self._item('field', 'ref').write({'label': 'Customer PO'})
-        self._item('field', 'invoice_origin').write({'hidden': True}) if self._item('field', 'invoice_origin') else None
+        if self._item('field', 'invoice_origin'):
+            self._item('field', 'invoice_origin').write({'hidden': True})
         tab = self.layout.item_ids.filtered(lambda i: i.kind == 'tab')[:1]
         tab.write({'label': 'More Details'})
-        self._item('line_column', 'discount').write({'label': 'Disc %'}) if self._item('line_column', 'discount') else None
+        if self._item('line_column', 'discount'):
+            self._item('line_column', 'discount').write({'label': 'Disc %'})
         arch = self._arch()
         self.assertTrue(arch.xpath("//field[@name='ref'][@string='Customer PO']"))
         self.assertTrue(arch.xpath("//page[@name='%s'][@string='More Details']" % tab.name))

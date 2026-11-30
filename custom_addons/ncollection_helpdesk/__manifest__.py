@@ -3,7 +3,7 @@
 # same exemption ncollection_billing and ncollection_saas already carry.)
 {
     'name': 'NCollection Helpdesk SLA',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Services/Helpdesk',
     'summary': 'SLA response/resolution timers on top of OCA helpdesk_mgmt (P6-T03)',
     'author': 'NCollection',
