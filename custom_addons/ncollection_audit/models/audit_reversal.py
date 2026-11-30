@@ -142,8 +142,8 @@ class AuditUndoReversal(models.Model):
                 payments = move._get_reconciled_payments() if hasattr(move, '_get_reconciled_payments') else []
                 related.append(env._("%(doc)s is already paid or partly paid (%(state)s): its payments stay where "
                                      "they are; the new %(kind)s settles what is still open on it, and the part "
-                                     "already paid stays with the partner as a credit to apply or refund.", doc=move.name,
-                                     kind=kind,
+                                     "already paid stays with the partner as a credit to apply or refund.",
+                                     doc=move.name, kind=kind,
                                      state=dict(move._fields['payment_state']._description_selection(env)).get(
                                          move.payment_state, move.payment_state)))
                 if payments:
