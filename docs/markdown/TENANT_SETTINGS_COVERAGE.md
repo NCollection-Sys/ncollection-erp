@@ -155,5 +155,6 @@ read-only check).
   where the `res.partner` audit policy is active.
 - **Also refused**: a contact whose child contacts hold invoices (the invoice's commercial entity) or that is the
   delivery address of an invoice: deleting it would silently detach accounting history (Odoo sets those links to
-  null). Records Odoo deletes WITH a contact (`ondelete='cascade'`: its bank accounts, followers) go with it, as in
-  Odoo; a bank account still used by a payment makes the database refuse.
+  null). Also refused: a contact that has a bank account (archived ones too), supplier prices or an analytic
+  distribution model, which Odoo would delete WITH it (`ondelete='cascade'`). Only messaging plumbing (followers,
+  notifications) still goes with a deleted contact. A bulk delete with one such contact deletes nothing.
