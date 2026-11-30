@@ -1451,6 +1451,7 @@ msgstr ""
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__consent_confirmed
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__consent_confirmed
 msgid "These people agreed to receive marketing email"
 msgstr "وافق هؤلاء الأشخاص على تلقي البريد التسويقي"
 
@@ -1476,3 +1477,34 @@ msgid ""
 "inclusion."
 msgstr ""
 "ألغى الاشتراك عبر الحملة %(mailing)s: لن يُرسل إليه عبر التضمين بعد الآن."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact.py:0
+msgid ""
+"A refusal of marketing email is recorded only by the person's own "
+"unsubscribe and cannot be changed here."
+msgstr ""
+"لا يُسجَّل رفض البريد التسويقي إلا بإلغاء الشخص نفسه لاشتراكه، ولا يمكن تغييره "
+"هنا."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_ncollection_mailing_import_partner__consent_confirmed
+msgid ""
+"Adding people to a mailing list subscribes them: confirm they agreed to "
+"receive marketing email."
+msgstr ""
+"إضافة الأشخاص إلى قائمة بريدية تعني اشتراكهم: أكّد أنهم وافقوا على تلقي "
+"البريد التسويقي."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "refused marketing"
+msgstr "رفضوا التسويق"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Unsubscribed through a mailing that reached them only by inclusion"
+msgstr "ألغوا الاشتراك عبر حملة وصلت إليهم بالتضمين فقط"

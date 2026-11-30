@@ -9,7 +9,7 @@ another scheme (``javascript:``, ``data:``...) is refused.
 import re
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 # field: (label, base URL of a handle)
 SOCIAL = {
@@ -111,3 +111,43 @@ class ResPartner(models.Model):
             'label': self.env._('Import Template for Contacts'),
             'template': '/ncollection_contacts/static/xls/contacts_import_template.xlsx',
         }]
+
+    # ------------------------------------------------------------------ deleting (Odoo's own ACL decides WHO)
+    # A contact that any record still REQUIRES (a stored many2one to res.partner with ondelete='restrict': invoices,
+    # journal items, payments, bank transactions, orders, users, companies, ...) is refused before the database would
+    # refuse it, naming the kind of record and offering Archive. Nothing is forced, no foreign key is bypassed, no
+    # linked record changes. The existence check counts as superuser (nothing returned), so a record of a company the
+    # user cannot see still blocks. Runs after Odoo's own unlink ACL and record rules (company) in unlink().
+    def _nc_delete_blockers(self):
+        """Descriptions of the kinds of records that require one of these contacts (empty: deletable)."""
+        blockers = set()
+        if not self.ids:
+            return blockers
+        for model in self.env.values():
+            if model._abstract or model._transient or not model._auto:
+                continue
+            for field in model._fields.values():
+                if (field.type != 'many2one' or field.comodel_name != 'res.partner' or not field.store
+                        or field.ondelete != 'restrict' or field.inherited):
+                    continue
+                if model._name == 'res.partner' and field.name == 'commercial_partner_id':
+                    continue  # self-reference, recomputed by Odoo
+                domain = [(field.name, 'in', self.ids)]
+                if model._name == 'res.partner':
+                    domain.append(('id', 'not in', self.ids))
+                if model.sudo().with_context(active_test=False).search_count(domain, limit=1):
+                    blockers.add(model._description or model._name)
+        return blockers
+
+    @api.ondelete(at_uninstall=False)
+    def _nc_unlink_except_still_required(self):
+        if self.env.su:
+            return
+        blockers = self._nc_delete_blockers()
+        if blockers:
+            raise UserError(self.env._(
+                "These contacts cannot be deleted: they are still used by %(records)s. Records that keep "
+                "accounting or historical links are never removed. Archive the contacts instead (Actions > "
+                "Archive): they disappear from lists and choices, and their history stays intact.",
+                records=', '.join(sorted(blockers)),
+            ))

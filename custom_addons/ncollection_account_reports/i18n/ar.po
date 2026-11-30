@@ -4082,3 +4082,9 @@ msgstr "اختر عميلًا أو موردًا أولًا."
 #: code:addons/ncollection_account_reports/models/document_balance.py:0
 msgid "You do not work in the company of this document."
 msgstr "أنت لا تعمل في شركة هذا المستند."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/document_balance.py:0
+msgid "You are not allowed to see customer or supplier balances."
+msgstr "غير مسموح لك بعرض أرصدة العملاء أو الموردين."

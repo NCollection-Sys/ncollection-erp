@@ -188,3 +188,16 @@ msgstr "https://www.linkedin.com/in/... أو اسم الملف"
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
 msgid "https://x.com/... or @name"
 msgstr "https://x.com/... أو @الاسم"
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/res_partner.py:0
+msgid ""
+"These contacts cannot be deleted: they are still used by %(records)s. "
+"Records that keep accounting or historical links are never removed. Archive "
+"the contacts instead (Actions > Archive): they disappear from lists and "
+"choices, and their history stays intact."
+msgstr ""
+"لا يمكن حذف جهات الاتصال هذه: لا تزال مستخدمة في %(records)s. لا تُحذف أبدًا "
+"السجلات المرتبطة بقيود محاسبية أو تاريخية. أرشف جهات الاتصال بدلًا من ذلك "
+"(إجراءات > أرشفة): تختفي من القوائم والاختيارات ويبقى سجلها كما هو."

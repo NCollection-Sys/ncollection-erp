@@ -145,7 +145,7 @@ read-only check).
   delegation of ours removed it.
 - **Fix.** The Owner implies `base.group_partner_manager` (`ncollection_core` ROLE_IMPLICATIONS, re-synced on every
   registry load): Odoo's own Delete, for one or several contacts, with Odoo's own confirmation. Not a technical group.
-- **What may be deleted** (`ncollection_contacts/models/res_partner_delete.py`). A contact that any record still
+- **What may be deleted** (`ncollection_contacts/models/res_partner.py, `_nc_unlink_except_still_required`, an Odoo `@api.ondelete` hook`). A contact that any record still
   REQUIRES (every stored many2one to `res.partner` with `ondelete='restrict'`: invoices, journal items, payments, bank
   transactions, orders, users, companies, ...) is refused before the database would refuse it, naming the kind of
   record and offering Archive. The check counts as superuser (existence only, nothing returned), so a record of a
