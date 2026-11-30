@@ -71,9 +71,9 @@ class MailingMailing(models.Model):
             # through the unsubscribe link of a mailing it was included in, is not sent to by inclusion
             opted_out = self.env['mailing.subscription'].search([
                 ('contact_id.email_normalized', 'in', list(emails)), ('opt_out', '=', True)]).contact_id
-            refused = self.env['mailing.contact'].with_context(active_test=False).search([
+            refused_rows = self.env['mailing.contact'].with_context(active_test=False).search([
                 ('email_normalized', 'in', list(emails)), ('nc_marketing_refused', '=', True)])
-            opt_out |= {email for email in (opted_out | refused).mapped('email_normalized') if email}
+            opt_out |= {email for email in (opted_out | refused_rows).mapped('email_normalized') if email}
         return opt_out
 
     def _nc_refused_bypass_emails(self):
@@ -83,6 +83,7 @@ class MailingMailing(models.Model):
           * a mailing on lists: a refused email whose subscription to one of these lists was made AFTER the refusal
             (someone added the person to a list later). Lists the person was already on before refusing keep
             Odoo's per-list unsubscribe; no other list is touched."""
+        self.ensure_one()
         Contact = self.env['mailing.contact'].sudo().with_context(active_test=False)
         refused = Contact.search([('nc_marketing_refused', '=', True)])
         if not refused:
@@ -92,7 +93,8 @@ class MailingMailing(models.Model):
         # earliest refusal per email: a NEW contact row with the same address is the same person
         refused_on = {}
         for contact in refused:
-            email, when = contact.email_normalized, contact.nc_marketing_refused_date or contact.write_date
+            # no date recorded: the row's creation, the EARLIEST possible moment (never a later edit: fail closed)
+            email, when = contact.email_normalized, contact.nc_marketing_refused_date or contact.create_date
             if email and (email not in refused_on or when < refused_on[email]):
                 refused_on[email] = when
         if not refused_on:
