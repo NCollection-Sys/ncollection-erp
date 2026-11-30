@@ -707,3 +707,25 @@
     color: var(--nc-color-on-primary, var(--bs-btn-active-color, #fff));
 }
 .o_nc_rep__seg { background: var(--nc-surface, var(--bs-body-bg, #fff)); }
+
+// Requirement 12: the Summary / statement / ledger presentation - quiet hierarchy, aligned figures, clear subtotals.
+.o_nc_rep {
+    .o_nc_rep__table, table {
+        font-variant-numeric: tabular-nums;
+    }
+    tr.o_nc_rep__section > td, tr.o_nc_rep__group > td {
+        background: color-mix(in srgb, var(--nc-color-primary, #1F5F8F) 6%, transparent);
+        font-weight: 600;
+        border-block-start: 1px solid color-mix(in srgb, var(--nc-color-primary, #1F5F8F) 22%, transparent);
+    }
+    tr.is-initial > td, tr.o_nc_rep__opening > td {
+        color: var(--nc-rep-muted, #5f7185);
+        font-style: italic;
+    }
+    tr.is-total > td, tr.o_nc_rep__total > td {
+        font-weight: 650;
+        border-block-start: 1.5px solid currentColor;
+        border-block-end: 3px double color-mix(in srgb, currentColor 35%, transparent);
+    }
+    td.o_nc_fulltext { min-inline-size: 14rem; vertical-align: top; }
+}

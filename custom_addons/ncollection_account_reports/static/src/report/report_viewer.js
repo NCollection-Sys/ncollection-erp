@@ -44,7 +44,7 @@ const URL_KEYS = {
 const M2M = ["journal_ids", "account_ids", "partner_ids"];
 // per-tab memory for breadcrumb "back"; module scope on purpose, never stored
 const LAST = {};
-const PAGE = 400; // rows shown per section before "show more"
+const PAGE = 2000; // rows shown per section before a visible "show more" (Requirement 12: never a silent cut)
 
 const PCT_KEYS = ["variance_pct", "ratio_pct"];
 const DATE_KEYS = ["date"];
@@ -189,14 +189,9 @@ export class NcReportViewer extends Component {
     }
 
     applyDefaultCollapse() {
-        // A large ledger opens collapsed (sections one click away) instead of
-        // rendering thousands of rows nobody scrolls.
-        const rows = this.state.data.rows;
-        if (this.isLedger && rows.length > 600) {
-            for (const key of this.groupKeys) {
-                this.state.collapsed[key] = true;
-            }
-        }
+        // Requirement 12: every group, account and nested level opens EXPANDED - also after a filter change or a
+        // refresh, and also for a large ledger (each section renders up to PAGE rows, then says how many remain).
+        this.state.collapsed = {};
     }
 
     /** Request 09.2: a ledger's Debit / Credit cells in the company's Financial Colours, from the report's own

@@ -143,6 +143,10 @@ class ResPartner(models.Model):
             'date_from': str(self.env.company.compute_fiscalyear_dates(today)['date_from']), 'date_to': str(today),
             'target_move': 'posted',
         }
+        # Requirement 12: the Summary hides partners / accounts with no balance AND no movement in the period
+        # (movement is never hidden, so subtotals and closing balances stay complete)
+        if 'exclude_zero' in self.env['ncollection.account.report.statement']._fields:
+            filters['exclude_zero'] = True
         return {
             'type': 'ir.actions.client', 'tag': 'ncollection_account_reports.report_viewer',
             'name': self.env._("Summary — %s", partner.display_name),
