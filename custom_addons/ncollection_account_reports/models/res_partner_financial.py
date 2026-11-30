@@ -6,20 +6,24 @@ items on receivable (customers) or payable (suppliers) accounts of the companies
 currency: exactly the closing balance of the Customer / Supplier Statement (same engine, ``partner.ledger``) run up to
 today with no date filter. Clicking it, or Summary, opens that statement for the partner, so the two always agree.
 
-STATUS is a classification of that balance and of the partner's open documents, never of the balance alone:
-  * No Activity    - no posted item on the scoped accounts at all (a new partner is NOT "Paid");
-  * Settled        - items exist and the balance is zero;
-  * Outstanding    - the partner owes (customer) / is owed (supplier), and no open document is part-paid;
-  * Partially Paid - an amount is still due and at least one open invoice / bill is partly paid;
-  * Credit Balance - the sign is reversed: an overpayment or unapplied credit, shown apart from any debt.
+STATUS is a classification of that balance and of the partner's open items, never of the sign alone
+(Requirement 05 labels; rules in docs/markdown/PARTNER_ACCOUNT_STATUS.md):
+  * No Activity    - no posted item on the scoped accounts at all (a new partner is NOT "Fully Paid");
+  * Fully Paid     - items exist and the balance is zero (to the currency's rounding);
+  * Over Paid      - the sign is reversed: an overpayment or unapplied credit, shown apart from any debt;
+  * Over Due       - an amount is owed AND at least one open item is past its due date (date_maturity before today,
+                     residual still owed) - also when it is partly paid: the overdue part is the actionable fact;
+  * Partially Paid - an amount is owed, nothing is past due, and an open invoice / bill is partly paid;
+  * Not Yet Due    - an amount is owed and nothing is past due (never labelled Over Due).
+The side is the account's: a customer owes on receivable (residual > 0), we owe a supplier on payable (residual < 0).
 Different currencies are never summed: the figure is company currency, and the column says so.
 """
 from odoo import api, fields, models
 
 RECEIVABLE = 'asset_receivable'
 PAYABLE = 'liability_payable'
-STATUS = [('none', 'No Activity'), ('settled', 'Settled'), ('outstanding', 'Outstanding'),
-          ('partial', 'Partially Paid'), ('credit', 'Credit Balance')]
+STATUS = [('none', 'No Activity'), ('settled', 'Fully Paid'), ('overdue', 'Over Due'),
+          ('partial', 'Partially Paid'), ('outstanding', 'Not Yet Due'), ('credit', 'Over Paid')]
 
 
 class ResPartner(models.Model):
@@ -75,6 +79,16 @@ class ResPartner(models.Model):
                      ('payment_state', 'in', ('not_paid', 'partial'))],
                     groupby=['partner_id', 'move_type', 'payment_state'], aggregates=['__count']):
                 open_docs[(partner.id, move_type, state)] = count
+            # open items past their due date, by side: residual still owed TO us (receivable > 0) or BY us (payable < 0)
+            today = fields.Date.context_today(self)
+            overdue = {}
+            for partner, account_type, residual in self.env['account.move.line']._read_group(
+                    [('partner_id', 'in', ids), ('parent_state', '=', 'posted'),
+                     ('company_id', 'in', companies.ids), ('reconciled', '=', False),
+                     ('account_id.account_type', 'in', (RECEIVABLE, PAYABLE)),
+                     ('date_maturity', '<', today)],
+                    groupby=['partner_id', 'account_id.account_type'], aggregates=['amount_residual:sum']):
+                overdue[(partner.id, account_type)] = residual
         for partner in self:
             cid = own.get(partner.id)
             receivable = currency.round(balances.get((cid, RECEIVABLE), 0.0))
@@ -91,18 +105,24 @@ class ResPartner(models.Model):
             partner.nc_open_invoice_count = inv_partial + open_docs.get((cid, 'out_invoice', 'not_paid'), 0)
             partner.nc_open_bill_count = bill_partial + open_docs.get((cid, 'in_invoice', 'not_paid'), 0)
             partner.nc_customer_status = self._nc_status(
-                currency, receivable, counts.get((cid, RECEIVABLE), 0), inv_partial)
+                currency, receivable, counts.get((cid, RECEIVABLE), 0), inv_partial,
+                overdue.get((cid, RECEIVABLE), 0.0))
             partner.nc_supplier_status = self._nc_status(
-                currency, payable, counts.get((cid, PAYABLE), 0), bill_partial)
+                currency, payable, counts.get((cid, PAYABLE), 0), bill_partial,
+                -overdue.get((cid, PAYABLE), 0.0))
 
     @api.model
-    def _nc_status(self, currency, balance, items, partial_docs):
+    def _nc_status(self, currency, balance, items, partial_docs, overdue_owed=0.0):
+        """``balance`` and ``overdue_owed`` are on the partner's side: positive = owed (by the customer / to the
+        supplier). Order: no activity, settled, credit, overdue, partly paid, not yet due."""
         if not items:
             return 'none'
         if currency.is_zero(balance):
             return 'settled'
         if balance < 0:
             return 'credit'
+        if currency.compare_amounts(overdue_owed, 0.0) > 0:
+            return 'overdue'
         return 'partial' if partial_docs else 'outstanding'
 
     # ------------------------------------------------------------------ Summary (list action + smart button)

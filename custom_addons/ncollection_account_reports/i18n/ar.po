@@ -723,8 +723,8 @@ msgstr "دائن"
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_customer_status__credit
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_supplier_status__credit
-msgid "Credit Balance"
-msgstr "رصيد دائن"
+msgid "Over Paid"
+msgstr "مدفوع بالزيادة"
 
 #. module: ncollection_account_reports
 #. odoo-python
@@ -2276,8 +2276,8 @@ msgstr "خارج نطاق الضريبة (بدون ضريبة)"
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_customer_status__outstanding
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_supplier_status__outstanding
-msgid "Outstanding"
-msgstr "مستحق"
+msgid "Not Yet Due"
+msgstr "غير مستحق بعد"
 
 #. module: ncollection_account_reports
 #. odoo-python
@@ -3065,8 +3065,8 @@ msgstr "إرسال بالبريد الإلكتروني"
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_customer_status__settled
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_supplier_status__settled
-msgid "Settled"
-msgstr "مسدّد"
+msgid "Fully Paid"
+msgstr "مدفوع بالكامل"
 
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__account_account__nc_equity_component__share_premium
@@ -4088,3 +4088,23 @@ msgstr "أنت لا تعمل في شركة هذا المستند."
 #: code:addons/ncollection_account_reports/models/document_balance.py:0
 msgid "You are not allowed to see customer or supplier balances."
 msgstr "غير مسموح لك بعرض أرصدة العملاء أو الموردين."
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_customer_status__overdue
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__res_partner__nc_supplier_status__overdue
+msgid "Over Due"
+msgstr "متأخر السداد"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_bank_statement_line__nc_partner_balance
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_move__nc_partner_balance
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__nc_partner_balance
+msgid "Partner Balance"
+msgstr "رصيد الشريك"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,help:ncollection_account_reports.field_account_bank_statement_line__nc_partner_balance
+#: model:ir.model.fields,help:ncollection_account_reports.field_account_move__nc_partner_balance
+#: model:ir.model.fields,help:ncollection_account_reports.field_account_payment__nc_partner_balance
+msgid "The partner's posted balance in this company (the Summary's closing balance), in company currency."
+msgstr "الرصيد المرحّل للشريك في هذه الشركة (الرصيد الختامي في الملخص)، بعملة الشركة."

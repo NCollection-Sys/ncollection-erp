@@ -26,7 +26,8 @@
                        groups="account.group_account_readonly"
                        decoration-success="nc_customer_status == 'settled'"
                        decoration-warning="nc_customer_status == 'partial'"
-                       decoration-danger="nc_customer_status == 'outstanding'"
+                       decoration-danger="nc_customer_status == 'overdue'"
+                       decoration-primary="nc_customer_status == 'outstanding'"
                        decoration-info="nc_customer_status == 'credit'"
                        decoration-muted="nc_customer_status == 'none'"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -59,7 +60,8 @@
                        groups="account.group_account_readonly"
                        decoration-success="nc_supplier_status == 'settled'"
                        decoration-warning="nc_supplier_status == 'partial'"
-                       decoration-danger="nc_supplier_status == 'outstanding'"
+                       decoration-danger="nc_supplier_status == 'overdue'"
+                       decoration-primary="nc_supplier_status == 'outstanding'"
                        decoration-info="nc_supplier_status == 'credit'"
                        decoration-muted="nc_supplier_status == 'none'"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>

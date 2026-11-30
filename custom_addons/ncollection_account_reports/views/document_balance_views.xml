@@ -13,6 +13,9 @@
                         invisible="not partner_id or move_type == 'entry'">
                     <div class="o_stat_info">
                         <span class="o_stat_text">Balance</span>
+                        <span class="o_stat_value"><field name="nc_partner_balance" widget="monetary"
+                              options="{'currency_field': 'nc_partner_balance_currency_id'}"/></span>
+                        <field name="nc_partner_balance_currency_id" invisible="1"/>
                     </div>
                 </button>
             </xpath>
@@ -29,6 +32,9 @@
                         icon="fa-balance-scale" groups="account.group_account_readonly" invisible="not partner_id">
                     <div class="o_stat_info">
                         <span class="o_stat_text">Balance</span>
+                        <span class="o_stat_value"><field name="nc_partner_balance" widget="monetary"
+                              options="{'currency_field': 'nc_partner_balance_currency_id'}"/></span>
+                        <field name="nc_partner_balance_currency_id" invisible="1"/>
                     </div>
                 </button>
             </xpath>

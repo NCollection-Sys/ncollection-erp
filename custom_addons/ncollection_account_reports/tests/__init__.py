@@ -35,3 +35,4 @@ from . import test_account_balances_ledger
 from . import test_xbrl_entity_identity
 from . import test_partner_financials
 from . import test_document_balance
+from . import test_partner_account_status
