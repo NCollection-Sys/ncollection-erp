@@ -4298,3 +4298,63 @@ msgstr "لغات مساحة العمل"
 #: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
 msgid "draft"
 msgstr "مسودة"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+msgid "Manage Columns"
+msgstr "إدارة الأعمدة"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Manage Columns…"
+msgstr "إدارة الأعمدة…"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Save for me"
+msgstr "حفظ لي"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Set as company default"
+msgstr "تعيين كافتراضي للشركة"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Reset to default"
+msgstr "إعادة إلى الافتراضي"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Reset company default"
+msgstr "إعادة افتراضي الشركة"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Width in pixels"
+msgstr "العرض بالبكسل"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Auto"
+msgstr "تلقائي"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Drag to reorder"
+msgstr "اسحب لإعادة الترتيب"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Move up"
+msgstr "تحريك لأعلى"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Move down"
+msgstr "تحريك لأسفل"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Tick the columns to show, drag them (or use the arrows) to change their order, and give a width in pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen."
+msgstr "حدد الأعمدة المعروضة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إن أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ الترتيب لك على هذه الشاشة."

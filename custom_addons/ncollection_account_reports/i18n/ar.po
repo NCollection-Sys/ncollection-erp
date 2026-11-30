@@ -4108,3 +4108,18 @@ msgstr "رصيد الشريك"
 #: model:ir.model.fields,help:ncollection_account_reports.field_account_payment__nc_partner_balance
 msgid "The partner's posted balance in this company (the Summary's closing balance), in company currency."
 msgstr "الرصيد المرحّل للشريك في هذه الشركة (الرصيد الختامي في الملخص)، بعملة الشركة."
+
+#. module: ncollection_account_reports
+#: code:addons/ncollection_account_reports/wizard/general_ledger.py:0
+msgid "Transaction Type"
+msgstr "نوع المعاملة"
+
+#. module: ncollection_account_reports
+#: code:addons/ncollection_account_reports/wizard/general_ledger.py:0
+msgid "Description / Memo"
+msgstr "الوصف / البيان"
+
+#. module: ncollection_account_reports
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Columns"
+msgstr "الأعمدة"

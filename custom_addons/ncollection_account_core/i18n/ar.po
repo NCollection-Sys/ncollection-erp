@@ -2010,3 +2010,112 @@ msgstr "نوع المعاملة: صادر"
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
 msgid "Zero amounts"
 msgstr "المبالغ الصفرية"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_transaction_type
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_line__nc_transaction_type
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_transaction_type
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_transaction_type
+msgid "Transaction Type"
+msgstr "نوع المعاملة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_description
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_line__nc_description
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_description
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__sales_invoice
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__sales_invoice
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__sales_invoice
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__sales_invoice
+msgid "Sales Invoice"
+msgstr "فاتورة مبيعات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__credit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__credit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__credit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__credit_note
+msgid "Credit Note"
+msgstr "إشعار دائن"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__debit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__debit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__debit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__debit_note
+msgid "Debit Note"
+msgstr "إشعار مدين"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__vendor_bill
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__vendor_bill
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__vendor_bill
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__vendor_bill
+msgid "Vendor Bill"
+msgstr "فاتورة مورد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__vendor_credit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__vendor_credit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__vendor_credit_note
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__vendor_credit_note
+msgid "Vendor Credit Note"
+msgstr "إشعار دائن من المورد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__customer_receipt
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__customer_receipt
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__customer_receipt
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__customer_receipt
+msgid "Customer Receipt"
+msgstr "سند قبض من عميل"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__customer_payment
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__customer_payment
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__customer_payment
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__customer_payment
+msgid "Customer Payment"
+msgstr "دفعة إلى عميل"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__supplier_payment
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__supplier_payment
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__supplier_payment
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__supplier_payment
+msgid "Supplier Payment"
+msgstr "دفعة إلى مورد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__vendor_refund
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__vendor_refund
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__vendor_refund
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__vendor_refund
+msgid "Vendor Receipt / Refund"
+msgstr "قبض / استرداد من مورد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__internal_transfer
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__internal_transfer
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__internal_transfer
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__internal_transfer
+msgid "Internal Transfer"
+msgstr "تحويل داخلي"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__bank_transaction
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__bank_transaction
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__bank_transaction
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__bank_transaction
+msgid "Bank Transaction"
+msgstr "معاملة بنكية"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_descriptor
+msgid "Description / Memo"
+msgstr "الوصف / البيان"

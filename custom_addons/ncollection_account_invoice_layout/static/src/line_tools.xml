@@ -12,16 +12,11 @@
     </t>
 
     <!-- default empty lines: the filler rows of the invoice-lines list become "click to add a line" -->
-    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+    <t t-inherit="web.ListRenderer.Rows" t-inherit-mode="extension">
         <xpath expr="//tr[@t-foreach='getEmptyRowIds']" position="attributes">
             <attribute name="t-on-click">() => this.ncAddFromFiller()</attribute>
             <attribute name="t-att-class">ncEmptyLines ? 'o_nc_empty_line' : ''</attribute>
         </xpath>
     </t>
-    <t t-inherit="account.SectionAndNoteListRenderer" t-inherit-mode="extension">
-        <xpath expr="//tr[@t-foreach='getEmptyRowIds']" position="attributes">
-            <attribute name="t-on-click">() => this.ncAddFromFiller()</attribute>
-            <attribute name="t-att-class">ncEmptyLines ? 'o_nc_empty_line' : ''</attribute>
-        </xpath>
-    </t>
+    <!-- (the invoice lines' own list template is a primary copy of web.ListRenderer: it inherits the hook above) -->
 </templates>

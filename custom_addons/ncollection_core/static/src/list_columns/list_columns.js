@@ -9,6 +9,9 @@
 // One-to-many lists inside forms are left alone (invoice lines have their own arrangement: ncollection_account_
 // invoice_layout); so are dialogs.
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { registry } from "@web/core/registry";
+import { useBus } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { Dialog } from "@web/core/dialog/dialog";
 import { patch } from "@web/core/utils/patch";
@@ -98,6 +101,8 @@ patch(ListRenderer.prototype, {
             onWillStart(async () => {
                 this.ncColPref = await this.ncLoadColPref();
             });
+            // the gear menu of the view (every list screen, whatever its template) asks for the dialog
+            useBus(this.env.bus, "NC:MANAGE_COLUMNS", () => this.ncOpenManageColumns());
         }
     },
 
@@ -201,3 +206,19 @@ patch(ListRenderer.prototype, {
         });
     },
 });
+
+// The entry itself lives in the view's gear (cog) menu: present on every list screen, independent of the list
+// template a module may have copied.
+export class NcManageColumnsCogItem extends Component {
+    static template = "ncollection_core.ManageColumnsCogItem";
+    static components = { DropdownItem };
+    static props = {};
+    open() {
+        this.env.bus.trigger("NC:MANAGE_COLUMNS");
+    }
+}
+registry.category("cogMenu").add("nc-manage-columns", {
+    Component: NcManageColumnsCogItem,
+    groupNumber: 40,
+    isDisplayed: (env) => env.config && env.config.viewType === "list" && !env.inDialog && !!env.config.actionId,
+}, { sequence: 5 });

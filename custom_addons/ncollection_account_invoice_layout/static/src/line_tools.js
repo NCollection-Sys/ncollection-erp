@@ -57,7 +57,7 @@ registry.category("fields").add("nc_line_image", {
     component: NcLineImage,
     displayName: _t("Product image"),
     supportedTypes: ["binary"],
-    listViewWidth: [60, 600],
+    listViewWidth: [120, 600], // room for the default 30 mm box
 });
 
 export class NcDuplicateLine extends Component {
