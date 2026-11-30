@@ -24,7 +24,7 @@ ACCOUNT_RULES = {
     'expense_account_id': (('expense',), EXPENSE_TYPES, (), False),
     # Odoo: [('reconcile', '=', True), ('account_type', '=', 'asset_current')]
     'transfer_account_id': (('asset',), ('asset_current',), (), True),
-    'account_journal_suspense_account_id': (('asset', 'liability'), None, RECEIVABLE_PAYABLE, False),
+    'account_journal_suspense_account_id': (('asset', 'liability'), ('asset_current', 'liability_current'), (), False),
     'default_cash_difference_income_account_id': (('income',), None, (), False),
     'default_cash_difference_expense_account_id': (('expense',), None, (), False),
     # Odoo: [('internal_group', '=', 'income')] / [('account_type', 'in', ('expense', 'expense_other'))]

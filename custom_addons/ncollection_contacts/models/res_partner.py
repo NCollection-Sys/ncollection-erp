@@ -137,6 +137,13 @@ class ResPartner(models.Model):
                     domain.append(('id', 'not in', self.ids))
                 if model.sudo().with_context(active_test=False).search_count(domain, limit=1):
                     blockers.add(model._description or model._name)
+        # set-null links that would silently detach accounting history: an invoice of a child contact (through its
+        # commercial entity) or one delivered to this address
+        if 'account.move' in self.env:
+            Move = self.env['account.move'].sudo().with_context(active_test=False)
+            if Move.search_count(['|', ('commercial_partner_id', 'in', self.ids),
+                                  ('partner_shipping_id', 'in', self.ids)], limit=1):
+                blockers.add(Move._description)
         return blockers
 
     @api.ondelete(at_uninstall=False)

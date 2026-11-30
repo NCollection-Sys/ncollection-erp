@@ -1501,10 +1501,30 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 msgid "refused marketing"
-msgstr "رفضوا التسويق"
+msgstr "رفضوا البريد التسويقي"
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 msgid "Unsubscribed through a mailing that reached them only by inclusion"
 msgstr "ألغوا الاشتراك عبر حملة وصلت إليهم بالتضمين فقط"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact.py:0
+msgid ""
+"This contact refused marketing email: its address cannot be changed. Create "
+"a new contact for a new address."
+msgstr ""
+"رفضت جهة الاتصال هذه البريد التسويقي: لا يمكن تغيير عنوانها. أنشئ جهة اتصال "
+"جديدة لعنوان جديد."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact.py:0
+msgid ""
+"This contact refused marketing email: it is kept so the refusal stays "
+"respected. Archive it instead."
+msgstr ""
+"رفضت جهة الاتصال هذه البريد التسويقي: يُحتفظ بها ليبقى الرفض محترمًا. أرشفها "
+"بدلًا من ذلك."

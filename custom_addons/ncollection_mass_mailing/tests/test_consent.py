@@ -158,3 +158,18 @@ class TestConsent(TransactionCase):
         with self.assertRaises(UserError):
             wizard.action_import()
         self.assertFalse(self.env['mailing.contact'].search_count([('partner_id', '=', partner.id)]))
+
+    def test_a_refusal_cannot_be_escaped_by_deleting_or_readdressing_the_contact(self):
+        self.loner.sudo().write({'nc_marketing_refused': True})
+        mine = self.loner.with_user(self.marketer)
+        with self.assertRaises(AccessError):
+            mine.unlink()
+        with self.assertRaises(AccessError):
+            mine.write({'email': 'other@consent.example'})
+        self.assertTrue(self.loner.exists())
+        # a new row with the same email is still refused by inclusion (matched by email)
+        fresh = self.env['mailing.contact'].with_user(self.marketer).create(
+            {'name': 'Loner again', 'email': 'loner@consent.example'})
+        mailing = self._mailing(nc_include_contact_ids=[(6, 0, fresh.ids)])
+        self.assertNotIn(fresh.id, mailing._nc_audience()['final_ids'])
+        self.assertNotIn('loner@consent.example', self._sent(mailing))

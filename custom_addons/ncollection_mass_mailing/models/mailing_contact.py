@@ -81,4 +81,15 @@ class MailingContact(models.Model):
         if not self.env.su and {'nc_marketing_refused', 'nc_marketing_refused_date'} & set(vals):
             raise AccessError(self.env._("A refusal of marketing email is recorded only by the person's own "
                                          "unsubscribe and cannot be changed here."))
+        if not self.env.su and 'email' in vals and self.filtered('nc_marketing_refused'):
+            # a new address on the same row would let the refusal be lost (the refusal is matched by email)
+            raise AccessError(self.env._("This contact refused marketing email: its address cannot be changed. "
+                                         "Create a new contact for a new address."))
         return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _nc_unlink_except_refused(self):
+        # deleting the row would delete the refusal with it, and the same email could then be included again
+        if not self.env.su and self.filtered('nc_marketing_refused'):
+            raise AccessError(self.env._("This contact refused marketing email: it is kept so the refusal stays "
+                                         "respected. Archive it instead."))

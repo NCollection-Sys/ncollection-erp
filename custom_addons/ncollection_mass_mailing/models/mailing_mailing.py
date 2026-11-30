@@ -143,9 +143,11 @@ class MailingMailing(models.Model):
             contact_nbr = Contact.search_count(domain)
             topick = max(int(contact_nbr / 100.0 * self.ab_testing_pc), 1) if contact_nbr else 0
             mailed = self.campaign_id._get_mailing_recipients()[self.campaign_id.id] if self.campaign_id else set()
-            remaining = set(Contact.search(domain).ids) - set(mailed)
-            if topick > len(remaining) or (remaining and topick == 0):
-                topick = len(remaining)
+            remaining = contact_nbr
+            if mailed:
+                remaining = len(set(Contact.search(domain).ids) - set(mailed))
+            if topick > remaining or (remaining and topick == 0):
+                topick = remaining
             result['sample'] = topick
         return result
 

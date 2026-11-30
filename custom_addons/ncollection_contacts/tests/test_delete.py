@@ -93,3 +93,15 @@ class TestContactDelete(TransactionCase):
         with self.assertRaises(UserError):
             contact.with_user(self.owner).unlink()
         self.assertTrue(contact.exists())
+
+    def test_a_company_whose_child_holds_the_invoice_is_refused(self):
+        """Deleting the company would detach its child's invoice from its commercial entity: refused."""
+        if 'account.move' not in self.env:
+            return
+        company = self._contact(name='Parent Co', is_company=True)
+        child = self._contact(name='Child Person', parent_id=company.id)
+        journal = self.env['account.journal'].create({'name': 'Child J', 'code': 'DELC', 'type': 'general'})
+        self.env['account.move'].create({'move_type': 'entry', 'journal_id': journal.id, 'partner_id': child.id})
+        with self.assertRaises(UserError):
+            company.with_user(self.owner).unlink()
+        self.assertTrue(company.exists())

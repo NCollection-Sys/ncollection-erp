@@ -78,7 +78,7 @@
                     </field>
                 </group>
                 <group invisible="mode != 'include'" string="From Contacts">
-                    <field name="consent_confirmed" invisible="not partner_ids"/>
+                    <field name="consent_confirmed" invisible="not partner_ids" required="mode == 'include' and partner_ids"/>
                     <field name="partner_ids" widget="many2many" nolabel="1" colspan="2">
                         <list>
                             <field name="name"/>
@@ -172,7 +172,7 @@
                     </list>
                 </field>
                 <group invisible="state != 'select' or not partner_ids">
-                    <field name="consent_confirmed"/>
+                    <field name="consent_confirmed" required="state == 'select' and partner_ids"/>
                 </group>
                 <group invisible="state != 'done'" string="Import result">
                     <field name="result_added"/>

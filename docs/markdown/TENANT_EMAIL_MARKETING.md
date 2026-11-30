@@ -131,3 +131,12 @@ columns and relation tables are dropped by Odoo); Odoo's own Email Marketing is 
   the one-click header is a POST).
 - A refusal is permanent unless a platform technical administrator clears it.
 - Odoo has a single Email Marketing group: there is no separate "manager" level to grant.
+- A refused mailing contact cannot be deleted or re-addressed by a marketing user (refused at the ORM): deleting it
+  would delete the refusal, since refusals are matched by email. Archive it instead.
+- A refusal suppresses INCLUSIONS. A refused person whom a marketing user subscribes by hand to a list, or who is
+  already on a list, follows Odoo's per-list consent for that list (Odoo's own model); only Import from Contacts also
+  skips refused emails.
+- The consent tick on Import from Contacts / Select Existing Contacts is a confirmation step, not a consent store:
+  it never overrides an opt-out, a refusal or the blacklist, and Odoo's own list subscription tools do not ask it.
+- A mailing may target another Odoo model (for example Contacts) with a free domain, as in Odoo; such a mailing
+  addresses every matching record of that model. Lists are the supported audience.
