@@ -81,6 +81,9 @@ _PROTECTED_LINE_FIELDS = {
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
 
+    # Requirement 09: the product's picture on the line (the product's own image, its access rules apply)
+    nc_product_image = fields.Image(related='product_id.image_256', string='Product Image', readonly=True)
+
     nc_discount_mode = fields.Selection(
         [('percent', 'Percentage'), ('amount', 'Fixed amount')],
         string='Discount mode',

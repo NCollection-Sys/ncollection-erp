@@ -7,3 +7,9 @@ access_nc_adj_type_readonly,ncollection.invoice.adjustment.type readonly,model_n
 access_nc_colpref_user,ncollection.invoice.column.pref user,model_ncollection_invoice_column_pref,base.group_user,1,1,1,1
 access_nc_colpref_manager,ncollection.invoice.column.pref manager,model_ncollection_invoice_column_pref,account.group_account_manager,1,1,1,1
 access_nc_calc_rules_manager,ncollection.invoice.calculation.rules manager,model_ncollection_invoice_calculation_rules,account.group_account_manager,1,1,1,0
+access_nc_form_layout_read,ncollection.form.layout read,model_ncollection_form_layout,base.group_user,1,0,0,0
+access_nc_form_layout_manager,ncollection.form.layout manager,model_ncollection_form_layout,account.group_account_manager,1,1,1,1
+access_nc_form_layout_admin,ncollection.form.layout admin,model_ncollection_form_layout,ncollection_core.group_tenant_admin,1,1,1,1
+access_nc_form_layout_item_read,ncollection.form.layout.item read,model_ncollection_form_layout_item,base.group_user,1,0,0,0
+access_nc_form_layout_item_manager,ncollection.form.layout.item manager,model_ncollection_form_layout_item,account.group_account_manager,1,1,1,1
+access_nc_form_layout_item_admin,ncollection.form.layout.item admin,model_ncollection_form_layout_item,ncollection_core.group_tenant_admin,1,1,1,1

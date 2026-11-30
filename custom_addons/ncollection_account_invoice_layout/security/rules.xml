@@ -42,4 +42,15 @@
         <field name="groups" eval="[(4, ref('account.group_account_manager'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
+    <!-- Requirement 08: a company's form layout is seen and changed in that company only -->
+    <record id="rule_nc_form_layout_company" model="ir.rule">
+        <field name="name">Form layout: own companies</field>
+        <field name="model_id" ref="model_ncollection_form_layout"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_nc_form_layout_item_company" model="ir.rule">
+        <field name="name">Form layout items: own companies</field>
+        <field name="model_id" ref="model_ncollection_form_layout_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Requirements 08 / 09 / 10: Form Layout & Field Management (one place per document type). -->
+    <record id="view_nc_form_layout_list" model="ir.ui.view">
+        <field name="name">ncollection.form.layout.list</field>
+        <field name="model">ncollection.form.layout</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="form_type"/>
+                <field name="empty_lines" optional="show"/>
+                <field name="image_width_mm" optional="show"/>
+                <field name="image_height_mm" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nc_form_layout_form" model="ir.ui.view">
+        <field name="name">ncollection.form.layout.form</field>
+        <field name="model">ncollection.form.layout</field>
+        <field name="arch" type="xml">
+            <form string="Form Layout &amp; Field Management">
+                <header>
+                    <button name="action_load_items" type="object" string="Load Fields, Tabs and Columns"
+                            class="btn-primary" invisible="not id"/>
+                    <button name="action_preview" type="object" string="Preview" icon="fa-eye" invisible="not id"/>
+                    <button name="action_reset" type="object" string="Reset to Defaults" invisible="not id"
+                            confirm="Back to the document's standard form, default values and line settings?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="form_type" readonly="id"/></h1></div>
+                    <p class="text-muted">
+                        Rename, hide or reorder the fields, tabs and invoice-line columns of this document, and give
+                        NEW documents default values. Hiding only changes what is shown: every accounting rule still
+                        applies. Fields the accounting needs can be renamed or moved, never hidden. Applies to this
+                        company only; use Preview to see a new document with the saved layout.
+                    </p>
+                    <group>
+                        <group string="Invoice lines" invisible="not is_move">
+                            <field name="empty_lines"/>
+                            <field name="image_width_mm"/>
+                            <field name="image_height_mm"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                            <field name="is_move" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fields" name="fields">
+                            <field name="item_ids" domain="[('kind', '=', 'field')]" context="{'default_kind': 'field'}">
+                                <list editable="bottom" decoration-muted="hidden">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="kind" column_invisible="1"/>
+                                    <field name="name" readonly="original_label"/>
+                                    <field name="original_label" readonly="1"/>
+                                    <field name="label" placeholder="Original label"/>
+                                    <field name="hidden" readonly="protected"/>
+                                    <field name="default_value" readonly="not defaultable"/>
+                                    <field name="protected" column_invisible="1"/>
+                                    <field name="defaultable" column_invisible="1"/>
+                                    <field name="restriction" readonly="1" class="text-muted o_nc_wrap"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tabs" name="tabs">
+                            <field name="item_ids" domain="[('kind', '=', 'tab')]" context="{'default_kind': 'tab'}">
+                                <list editable="bottom" decoration-muted="hidden">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="kind" column_invisible="1"/>
+                                    <field name="name" readonly="original_label"/>
+                                    <field name="original_label" readonly="1"/>
+                                    <field name="label" placeholder="Original label"/>
+                                    <field name="hidden"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Invoice Line Columns" name="line_columns" invisible="not is_move">
+                            <p class="text-muted">Column order per user is also available on the invoice itself
+                                (column menu &gt; Arrange columns).</p>
+                            <field name="item_ids" domain="[('kind', '=', 'line_column')]" context="{'default_kind': 'line_column'}">
+                                <list editable="bottom" decoration-muted="hidden">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="kind" column_invisible="1"/>
+                                    <field name="name" readonly="original_label"/>
+                                    <field name="original_label" readonly="1"/>
+                                    <field name="label" placeholder="Original label"/>
+                                    <field name="hidden" readonly="protected"/>
+                                    <field name="default_value" readonly="not defaultable"/>
+                                    <field name="protected" column_invisible="1"/>
+                                    <field name="defaultable" column_invisible="1"/>
+                                    <field name="restriction" readonly="1" class="text-muted o_nc_wrap"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nc_form_layout" model="ir.actions.act_window">
+        <field name="name">Form Layout &amp; Field Management</field>
+        <field name="res_model">ncollection.form.layout</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Customise an invoice, bill, credit note or payment form</p>
+            <p>Create one layout per document type, then Load Fields, Tabs and Columns.</p></field>
+    </record>
+
+    <menuitem id="menu_nc_form_layout" name="Form Layout &amp; Field Management"
+              parent="account.account_invoicing_menu" action="action_nc_form_layout" sequence="90"
+              groups="account.group_account_manager,ncollection_core.group_tenant_admin"/>
+
+    <!-- the Product Image column and Duplicate Line on the invoice lines -->
+    <record id="view_move_form_nc_line_tools" model="ir.ui.view">
+        <field name="name">account.move.form.nc.line.tools</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="before">
+                <field name="nc_product_image" widget="nc_line_image" string="Image" optional="show" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list" position="inside">
+                <widget name="nc_duplicate_line" column_invisible="parent.state != 'draft'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

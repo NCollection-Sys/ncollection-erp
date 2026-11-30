@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_account_invoice_layout.LineImage">
+        <div class="o_nc_line_img" t-att-style="style">
+            <img t-if="hasImage and productId" t-att-src="src" alt="" loading="lazy" decoding="async"/>
+        </div>
+    </t>
+
+    <t t-name="ncollection_account_invoice_layout.DuplicateLine">
+        <button t-if="canDuplicate" type="button" class="btn btn-link p-0 o_nc_dup_line" title="Duplicate Line"
+                aria-label="Duplicate Line" t-on-click="duplicate"><i class="fa fa-clone" aria-hidden="true"/></button>
+    </t>
+
+    <!-- default empty lines: the filler rows of the invoice-lines list become "click to add a line" -->
+    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//tr[@t-foreach='getEmptyRowIds']" position="attributes">
+            <attribute name="t-on-click">() => this.ncAddFromFiller()</attribute>
+            <attribute name="t-att-class">ncEmptyLines ? 'o_nc_empty_line' : ''</attribute>
+        </xpath>
+    </t>
+    <t t-inherit="account.SectionAndNoteListRenderer" t-inherit-mode="extension">
+        <xpath expr="//tr[@t-foreach='getEmptyRowIds']" position="attributes">
+            <attribute name="t-on-click">() => this.ncAddFromFiller()</attribute>
+            <attribute name="t-att-class">ncEmptyLines ? 'o_nc_empty_line' : ''</attribute>
+        </xpath>
+    </t>
+</templates>

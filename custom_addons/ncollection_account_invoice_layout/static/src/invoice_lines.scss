@@ -21,3 +21,14 @@
 @media (max-width: 767.98px) {
     .nc_arrange_list .btn { min-width: 2.5rem; min-height: 2.5rem; }
 }
+
+
+// Requirement 09: the product image box (size from Form Layout & Field Management); the WHOLE picture, never stretched
+.o_nc_line_img {
+    display: flex; align-items: center; justify-content: center; overflow: hidden; margin-inline: auto;
+    max-inline-size: 100%;
+    img { max-inline-size: 100%; max-block-size: 100%; inline-size: auto; block-size: auto; object-fit: contain; }
+}
+// Requirement 10: offered empty lines and Duplicate Line
+tr.o_nc_empty_line { cursor: pointer; &:hover td { background: rgba(0, 0, 0, .025); } }
+.o_nc_dup_line { color: var(--nc-color-primary, #1F5F8F); opacity: .7; &:hover, &:focus-visible { opacity: 1; } }

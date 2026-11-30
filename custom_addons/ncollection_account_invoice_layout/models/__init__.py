@@ -3,3 +3,4 @@ from . import account_move_line
 from . import account_move
 from . import column_preference
 from . import calculation_rules
+from . import form_layout
