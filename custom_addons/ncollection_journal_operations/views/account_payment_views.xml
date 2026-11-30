@@ -67,8 +67,8 @@
                     No payee: the counterpart posts to
                     <field name="nc_suspense_account_id" class="d-inline fw-bold" readonly="1" nolabel="1"
                            invisible="not nc_suspense_account_id"/>
-                    <span invisible="nc_suspense_account_id">the Unidentified Payments (Suspense) account, which is
-                        not configured yet: set it in Accounting Settings before confirming</span>.
+                    <span invisible="nc_suspense_account_id">a suspense account, which is
+                        not configured yet: set it in Settings &gt; Accounting Defaults before confirming</span>.
                     Reclassify it once the payee is known.
                 </div>
             </xpath>

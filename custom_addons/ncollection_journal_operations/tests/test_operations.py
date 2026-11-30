@@ -945,6 +945,67 @@ class TestSuspenseFallback(JournalOpsCommon):
                     self.company.nc_payment_suspense_account_id = account
 
 
+    # ------------------------------------------------------------ Requirement 07: four suspense accounts
+    def _suspense(self, code, name):
+        return self.env['account.account'].create({
+            'code': code, 'name': name, 'account_type': 'liability_current', 'reconcile': True})
+
+    def test_each_type_uses_its_own_suspense_else_the_general_one(self):
+        general = self.suspense
+        customer_s, supplier_s, account_s = (self._suspense('109911', 'Customer suspense'),
+                                             self._suspense('109912', 'Supplier suspense'),
+                                             self._suspense('109913', 'Account suspense'))
+        self.company.write({'nc_payment_suspense_account_id': general.id,
+                            'nc_customer_suspense_account_id': customer_s.id,
+                            'nc_supplier_suspense_account_id': supplier_s.id,
+                            'nc_account_suspense_account_id': account_s.id})
+        expected = {('receipt', 'customer'): customer_s, ('payment', 'supplier'): supplier_s,
+                    ('payment', 'account'): account_s, ('receipt', False): general}
+        for (operation, kind), account in expected.items():
+            with self.subTest(operation=operation, kind=kind):
+                pay = self._op(self.bank, operation, kind, 30.0)
+                self.assertTrue(pay.nc_suspense_fallback)
+                self.assertEqual(pay.destination_account_id, account)
+                self.assertEqual(pay.nc_suspense_account_id, account)
+                lines = pay.move_id.line_ids
+                self.assertAlmostEqual(sum(lines.mapped('debit')), sum(lines.mapped('credit')))
+                self.assertAlmostEqual(self._counterpart(pay).balance, -30.0 if operation == 'receipt' else 30.0)
+        # a Type without its own account falls back to the General one
+        self.company.nc_supplier_suspense_account_id = False
+        self.assertEqual(self._op(self.bank, 'payment', 'supplier', 5.0).destination_account_id, general)
+
+    def test_a_type_account_alone_is_enough_and_nothing_configured_is_refused(self):
+        self.company.nc_payment_suspense_account_id = False
+        self.company.nc_customer_suspense_account_id = self._suspense('109921', 'Customer only')
+        self.assertEqual(self._op(self.bank, 'receipt', 'customer', 9.0).destination_account_id,
+                         self.company.nc_customer_suspense_account_id)
+        supplier = self._op(self.bank, 'payment', 'supplier', 9.0, post=False)
+        with self.assertRaises(UserError):
+            supplier.action_post()                       # no Supplier and no General: never an arbitrary account
+        no_type = self._op(self.bank, 'receipt', False, 9.0, post=False)
+        with self.assertRaises(UserError):
+            no_type.action_post()
+
+    def test_no_type_with_a_partner_still_needs_the_type(self):
+        self.company.nc_payment_suspense_account_id = self.suspense
+        with self.assertRaises(ValidationError):
+            self._op(self.bank, 'receipt', False, 9.0, self.customer, post=False)
+
+    def test_chosen_payee_never_replaced_by_a_type_suspense(self):
+        self.company.nc_customer_suspense_account_id = self._suspense('109931', 'Customer suspense 2')
+        receipt = self._op(self.bank, 'receipt', 'customer', 10.0, self.customer)
+        self.assertEqual(receipt.destination_account_id, self.customer.property_account_receivable_id)
+
+    def test_type_suspense_accounts_are_validated(self):
+        for name in ('nc_customer_suspense_account_id', 'nc_supplier_suspense_account_id',
+                     'nc_account_suspense_account_id'):
+            for account in (self.bank.default_account_id, self.company.account_journal_suspense_account_id,
+                            self.customer.property_account_receivable_id):
+                with self.subTest(field=name, account=account.display_name), self.assertRaises(ValidationError):
+                    with self.env.cr.savepoint():
+                        self.company[name] = account
+
+
 @tagged('post_install', '-at_install')
 class TestTransferFeesAndExchange(JournalOpsCommon):
     """Requests 13 / 14. Company currency is the fixture's (USD). Sent = Bank Fee + value received + exchange loss

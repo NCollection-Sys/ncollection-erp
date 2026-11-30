@@ -104,7 +104,10 @@ COMPANY_FIELD_SECTION = {
                      'expense_currency_exchange_account_id', 'account_journal_early_pay_discount_gain_account_id',
                      'account_journal_early_pay_discount_loss_account_id', 'revenue_accrual_account_id',
                      'expense_accrual_account_id', 'automatic_entry_default_journal_id',
-                     'default_cash_difference_income_account_id', 'default_cash_difference_expense_account_id'),
+                     'default_cash_difference_income_account_id', 'default_cash_difference_expense_account_id',
+                     # the four payment suspense accounts (ncollection_journal_operations, Requirement 07)
+                     'nc_payment_suspense_account_id', 'nc_customer_suspense_account_id',
+                     'nc_supplier_suspense_account_id', 'nc_account_suspense_account_id'),
                     'accounting_defaults'),
     # the company fields of the application sections (Sales / Purchase / Inventory Settings)
     **dict.fromkeys(('quotation_validity_days', 'portal_confirmation_sign', 'portal_confirmation_pay',

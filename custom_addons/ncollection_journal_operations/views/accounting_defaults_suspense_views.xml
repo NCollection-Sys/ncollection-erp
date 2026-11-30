@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Requirement 07: the four suspense accounts of payments / receipts without a payee, on Settings > Accounting
+         Defaults (saved by the Owner through the Workspace Administrator delegation, checked at the ORM). -->
+    <record id="view_nc_accounting_defaults_form_suspense" model="ir.ui.view">
+        <field name="name">ncollection.accounting.defaults.form.suspense</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="ncollection_account_core.view_nc_accounting_defaults_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_journal_suspense_account_id']/../.." position="after">
+                <group string="Payments and receipts without a payee (suspense)" name="nc_payment_suspense">
+                    <group>
+                        <field name="nc_payment_suspense_account_id" options="{'no_create': True}"/>
+                        <field name="nc_customer_suspense_account_id" options="{'no_create': True}"/>
+                        <field name="nc_supplier_suspense_account_id" options="{'no_create': True}"/>
+                        <field name="nc_account_suspense_account_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <div class="text-muted" colspan="2">
+                            A payment or receipt from a bank / cash journal card whose payee is not known yet posts
+                            its counterpart here: the account of its Type (Customer, Supplier or Account) when set,
+                            otherwise the General one. A payee or account chosen on the payment is never replaced.
+                            These are NOT the journal's Suspense account above (Odoo's holding account for unmatched
+                            bank statement lines): use reconcilable current asset / liability accounts of their own,
+                            cleared later by reconciling them.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

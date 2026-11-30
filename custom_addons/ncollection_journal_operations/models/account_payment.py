@@ -47,8 +47,10 @@ class AccountPayment(models.Model):
         string='Posts to Suspense', compute='_compute_nc_suspense_fallback',
         help="No payee yet (no Customer / Supplier, or Type Account with no account): the counterpart posts to the "
              "company's Unidentified Payments (Suspense) account, to be reclassified later.")
-    nc_suspense_account_id = fields.Many2one(related='company_id.nc_payment_suspense_account_id',
-                                             string='Suspense Account')
+    nc_suspense_account_id = fields.Many2one('account.account', string='Suspense Account',
+                                             compute='_compute_nc_suspense_account_id',
+                                             help="The suspense account this payment falls back to: the one of its "
+                                                  "Type (Customer / Supplier / Account), else the General one.")
     nc_settlement_line_ids = fields.One2many('account.bank.statement.line', 'nc_settlement_payment_id',
                                              string='Settlements', readonly=True)
 
@@ -109,10 +111,33 @@ class AccountPayment(models.Model):
             kind = pay.nc_counterpart_type
             pay.nc_suspense_fallback = pay.nc_operation in OPERATION_DIRECTION and (
                 (kind == 'account' and not pay.nc_counterpart_account_id)
-                or (kind in ('customer', 'supplier') and not pay.partner_id))
+                or (kind in ('customer', 'supplier') and not pay.partner_id)
+                or (not kind and not pay.partner_id))
+
+    def _nc_resolve_suspense(self):
+        """Requirement 07: the suspense account of THIS payment's Type, else the General one, else nothing.
+        Customer -> Customer Suspense, Supplier -> Supplier Suspense, Account -> Account Suspense; no Type, or the
+        Type's own account not configured -> General Suspense. Never another account: with none configured, posting
+        is refused with a clear message (action_post)."""
+        self.ensure_one()
+        company = self.company_id
+        specific = {
+            'customer': company.nc_customer_suspense_account_id,
+            'supplier': company.nc_supplier_suspense_account_id,
+            'account': company.nc_account_suspense_account_id,
+        }.get(self.nc_counterpart_type)
+        return specific or company.nc_payment_suspense_account_id
+
+    @api.depends('nc_counterpart_type', 'company_id.nc_payment_suspense_account_id',
+                 'company_id.nc_customer_suspense_account_id', 'company_id.nc_supplier_suspense_account_id',
+                 'company_id.nc_account_suspense_account_id')
+    def _compute_nc_suspense_account_id(self):
+        for pay in self:
+            pay.nc_suspense_account_id = pay._nc_resolve_suspense() if pay.company_id else False
 
     @api.depends('nc_counterpart_type', 'nc_counterpart_account_id', 'nc_operation', 'partner_id',
-                 'company_id.nc_payment_suspense_account_id')
+                 'company_id.nc_payment_suspense_account_id', 'company_id.nc_customer_suspense_account_id',
+                 'company_id.nc_supplier_suspense_account_id', 'company_id.nc_account_suspense_account_id')
     def _compute_destination_account_id(self):
         res = super()._compute_destination_account_id()
         for pay in self:
@@ -120,17 +145,17 @@ class AccountPayment(models.Model):
                 pay.destination_account_id = pay.company_id.transfer_account_id
             elif pay.nc_suspense_fallback:
                 # Only when nothing was chosen: a selected account or payee is never overridden.
-                pay.destination_account_id = pay.company_id.nc_payment_suspense_account_id
+                pay.destination_account_id = pay._nc_resolve_suspense()
             elif pay.nc_counterpart_type == 'account':
                 pay.destination_account_id = pay.nc_counterpart_account_id
         return res
 
     def action_post(self):
         for pay in self.filtered('nc_suspense_fallback'):
-            if not pay.company_id.nc_payment_suspense_account_id:
+            if not pay._nc_resolve_suspense():
                 raise UserError(self.env._(
-                    "%(payment)s has no payee. Choose the Customer, Supplier or Account, or configure the "
-                    "Unidentified Payments (Suspense) account of %(company)s in Accounting Settings.",
+                    "%(payment)s has no payee. Choose the Customer, Supplier or Account, or configure a suspense "
+                    "account of %(company)s in Settings > Accounting Defaults (General, or the one of this Type).",
                     payment=pay.display_name, company=pay.company_id.display_name))
         return super().action_post()
 
@@ -215,9 +240,14 @@ class AccountPayment(models.Model):
                     raise ValidationError(self.env._("An internal transfer payment is created by its transfer only."))
                 continue
             kind = pay.nc_counterpart_type
-            if not kind:
+            if not kind and pay.partner_id:
                 raise ValidationError(self.env._("Choose the Type: Customer, Supplier or Account."))
-            suspense = pay.company_id.nc_payment_suspense_account_id
+            suspense = pay._nc_resolve_suspense()
+            if pay.nc_suspense_fallback and suspense and pay.destination_account_id != suspense:
+                raise ValidationError(self.env._("A payment without a payee must post against %(account)s.",
+                                                 account=suspense.display_name))
+            if not kind:
+                continue  # no Type and no payee: the General suspense fallback
             if pay.nc_suspense_fallback and suspense and pay.destination_account_id != suspense:
                 raise ValidationError(self.env._("A payment without a payee must post against %(account)s.",
                                                  account=suspense.display_name))
@@ -228,8 +258,8 @@ class AccountPayment(models.Model):
                 if not account:
                     if not suspense:
                         raise ValidationError(self.env._(
-                            "Choose the account of this operation, or configure the Unidentified Payments "
-                            "(Suspense) account in Accounting Settings."))
+                            "Choose the account of this operation, or configure the Account or General suspense "
+                            "account in Settings > Accounting Defaults."))
                     continue
                 if (account.account_type in BLOCKED_ACCOUNT_TYPES
                         or account in pay._nc_forbidden_counterpart_accounts()
