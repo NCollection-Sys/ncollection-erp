@@ -23,3 +23,4 @@ from . import test_platform_identity
 from . import test_print_settings
 from . import test_document_layout_preview
 from . import test_footer_zones
+from . import test_system_identity_context

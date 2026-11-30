@@ -10,7 +10,7 @@ from odoo import models
 class NcollectionAccountReportReference(models.TransientModel):
     _name = 'ncollection.account.report.reference'
     _inherit = ['ncollection.account.report.zero', 'ncollection.account.report']
-    _description = 'NCollection Reference Report (Account Balances)'
+    _description = 'Reference Report (Account Balances)'
 
     def _nc_report_title(self):
         return self.env._("Account Balances")

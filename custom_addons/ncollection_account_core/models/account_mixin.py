@@ -27,7 +27,7 @@ from odoo.exceptions import AccessError
 
 class NcollectionAccountMixin(models.AbstractModel):
     _name = 'ncollection.account.mixin'
-    _description = 'NCollection Financial Shared Mixin'
+    _description = 'Financial Shared Mixin'
 
     @api.model
     def _nc_feature_enabled(self, module_name):
@@ -87,5 +87,5 @@ class NcollectionAccountMixin(models.AbstractModel):
         """
         if not self._nc_feature_enabled(module_name):
             raise AccessError(self.env._(
-                "The '%s' feature is not included in your NCollection plan. "
+                "The '%s' feature is not included in your plan. "
                 "Upgrade your subscription to unlock it.", module_name))

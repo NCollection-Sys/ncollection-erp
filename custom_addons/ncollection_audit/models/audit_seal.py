@@ -48,7 +48,7 @@ GENESIS = '0' * 64
 
 class NcollectionAuditSeal(models.Model):
     _name = 'ncollection.audit.seal'
-    _description = 'NCollection Audit Seal'
+    _description = 'Audit Seal'
     _order = 'id'
 
     from_log_id = fields.Integer(required=True, readonly=True, index=True)

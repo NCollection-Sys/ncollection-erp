@@ -999,8 +999,8 @@ msgstr "مزيد من عوامل التصفية"
 
 #. module: ncollection_audit
 #: model:ir.model,name:ncollection_audit.model_ncollection_audit_seal
-msgid "NCollection Audit Seal"
-msgstr "ختم تدقيق NCollection"
+msgid "Audit Seal"
+msgstr "ختم تدقيق"
 
 #. module: ncollection_audit
 #: model:ir.actions.server,name:ncollection_audit.ir_cron_nc_audit_retention_ir_actions_server

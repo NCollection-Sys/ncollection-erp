@@ -28,7 +28,7 @@ _CARD_PATTERN = re.compile(r'\b(?:\d[ -]*?){13,16}\b')
 class NCollectionErrorLog(models.Model):
     """Structured Error and Incident Telemetry Log."""
     _name = 'ncollection.error.log'
-    _description = 'NCollection Error Incident Log'
+    _description = 'Error Incident Log'
     _order = 'create_date desc, id desc'
 
     uuid = fields.Char(

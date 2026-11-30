@@ -2010,23 +2010,23 @@ msgstr "تخصيص الموديولات — موديول واحد"
 
 #. module: ncollection_subscription
 #: model:ir.model,name:ncollection_subscription.model_ncollection_provisioning_job
-msgid "NCollection Provisioning Job"
-msgstr "مهمة تجهيز NCollection"
+msgid "Provisioning Job"
+msgstr "مهمة تجهيز"
 
 #. module: ncollection_subscription
 #: model:ir.model,name:ncollection_subscription.model_ncollection_subscription
-msgid "NCollection Subscription"
-msgstr "اشتراك NCollection"
+msgid "Subscription"
+msgstr "اشتراك"
 
 #. module: ncollection_subscription
 #: model:ir.model,name:ncollection_subscription.model_ncollection_subscription_plan
-msgid "NCollection Subscription Plan"
-msgstr "خطة اشتراك NCollection"
+msgid "Subscription Plan"
+msgstr "خطة اشتراك"
 
 #. module: ncollection_subscription
 #: model:ir.model,name:ncollection_subscription.model_ncollection_tenant
-msgid "NCollection Tenant Company"
-msgstr "شركة مستأجر NCollection"
+msgid "Tenant Company"
+msgstr "شركة مستأجر"
 
 #. module: ncollection_subscription
 #: model:res.groups,comment:ncollection_subscription.group_platform_admin

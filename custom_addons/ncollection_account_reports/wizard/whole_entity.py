@@ -36,7 +36,7 @@ _SUBSETTING_FILTERS = (
 
 class NcollectionAccountReportWholeEntity(models.AbstractModel):
     _name = 'ncollection.account.report.whole.entity'
-    _description = 'NCollection Report Requiring the Complete Books'
+    _description = 'Report Requiring the Complete Books'
 
     def _nc_assert_whole_entity(self):
         """Refuse to render when a subsetting filter is set.

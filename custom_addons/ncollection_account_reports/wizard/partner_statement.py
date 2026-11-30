@@ -34,7 +34,7 @@ class NcollectionPartnerStatement(models.TransientModel):
     _name = 'ncollection.account.report.statement'
     # Prototype inheritance: same fields, same row arithmetic, new model.
     _inherit = ['ncollection.account.report.partner.ledger']
-    _description = 'NCollection Customer / Supplier Statement'
+    _description = 'Customer / Supplier Statement'
 
     def _nc_report_title(self):
         return (self.env._("Customer Statement")

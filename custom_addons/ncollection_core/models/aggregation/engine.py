@@ -67,7 +67,7 @@ class NCollectionAggregationEngine(models.AbstractModel):
     """
 
     _name = 'ncollection.aggregation.engine'
-    _description = 'NCollection Aggregation Engine'
+    _description = 'Aggregation Engine'
 
     # ------------------------------------------------------------------
     # Availability (soft dependencies)

@@ -42,7 +42,7 @@ PLAN_XMLIDS = {
 
 class NcollectionAnalyticsDimension(models.AbstractModel):
     _name = 'ncollection.account.analytics.dimension'
-    _description = 'NCollection Analytic Dimension Service'
+    _description = 'Analytic Dimension Service'
 
     @api.model
     def _nc_plan(self, dimension):

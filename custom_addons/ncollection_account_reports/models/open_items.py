@@ -21,7 +21,7 @@ _RECEIVABLE, _PAYABLE = 'asset_receivable', 'liability_payable'
 
 class NcollectionOpenItems(models.AbstractModel):
     _name = 'ncollection.account.open.items'
-    _description = 'NCollection Open Receivable / Payable Items As Of A Date'
+    _description = 'Open Receivable / Payable Items As Of A Date'
 
     @api.model
     def _residuals(self, account_type, date_to, company, include_draft=False):

@@ -40,7 +40,7 @@ from odoo.exceptions import AccessError
 class NcTrialBalanceOca(models.TransientModel):
     _name = 'ncollection.account.report.tb.oca'
     _inherit = ['ncollection.account.report']
-    _description = 'NCollection Trial Balance (OCA engine)'
+    _description = 'Trial Balance (OCA engine)'
 
     hide_zero = fields.Boolean(
         string='Exclude Zero Balances', default=True,

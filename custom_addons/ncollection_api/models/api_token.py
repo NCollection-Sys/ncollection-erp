@@ -48,7 +48,7 @@ NC_API_SCOPE = 'ncollection_api'
 
 class NcollectionApiToken(models.Model):
     _name = 'ncollection.api.token'
-    _description = 'NCollection API Access Token'
+    _description = 'API Access Token'
     _order = 'id desc'
     _rec_name = 'display_name'
 

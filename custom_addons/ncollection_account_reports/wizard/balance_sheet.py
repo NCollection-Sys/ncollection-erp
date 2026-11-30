@@ -60,7 +60,7 @@ class NcollectionBalanceSheet(models.TransientModel):
     # which the engine declares abstract.
     _inherit = ['ncollection.account.report.comparison', 'ncollection.account.report.zero',
                 'ncollection.account.report']
-    _description = 'NCollection Balance Sheet'
+    _description = 'Balance Sheet'
 
     def _nc_report_title(self):
         return self.env._("Balance Sheet")

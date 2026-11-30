@@ -309,7 +309,7 @@ else:
                         </group>
                     </group>
                     <p class="text-muted">
-                        The plan and the applications it includes are set by NCollection and cannot be changed from inside
+                        The plan and the applications it includes are set by the platform and cannot be changed from inside
                         the workspace.
                     </p>
                 </sheet>

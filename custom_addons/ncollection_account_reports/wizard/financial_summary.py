@@ -49,7 +49,7 @@ class NcollectionFinancialSummary(models.TransientModel):
     _inherit = ['ncollection.account.report.comparison',
                 'ncollection.account.report',
                 'ncollection.account.report.executive']
-    _description = 'NCollection Financial Summary'
+    _description = 'Financial Summary'
 
     def _nc_report_title(self):
         return self.env._("Financial Summary")

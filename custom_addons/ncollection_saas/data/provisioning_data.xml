@@ -43,7 +43,7 @@
             <field name="body_html" type="html">
                 <div style="margin:0;padding:0;">
                     <p>Hi <t t-out="object.contact_name or object.company_name or ''"/>,</p>
-                    <p>Your registration was approved and your NCollection workspace for
+                    <p>Your registration was approved and your <t t-out="object.env['ncollection.product.branding'].nc_brand()['name']"/> workspace for
                         <strong t-out="object.company_name or ''"/> is ready.</p>
                     <p>
                         <a t-att-href="object.portal_url"

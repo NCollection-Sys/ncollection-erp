@@ -20,7 +20,7 @@ from odoo import fields, models
 
 class NcollectionApiRequestLog(models.Model):
     _name = 'ncollection.api.request.log'
-    _description = 'NCollection API Request Log'
+    _description = 'API Request Log'
     _order = 'id desc'
 
     client_id = fields.Many2one(

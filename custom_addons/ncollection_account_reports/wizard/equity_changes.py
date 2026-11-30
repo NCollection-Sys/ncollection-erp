@@ -60,7 +60,7 @@ class NcollectionEquityChanges(models.TransientModel):
     _name = 'ncollection.account.report.equity.changes'
     _inherit = ['ncollection.account.report.whole.entity',
                 'ncollection.account.report']
-    _description = 'NCollection Statement of Changes in Equity'
+    _description = 'Statement of Changes in Equity'
 
     def _nc_report_title(self):
         return self.env._("Statement of Changes in Equity")

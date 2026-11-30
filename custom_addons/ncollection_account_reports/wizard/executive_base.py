@@ -31,7 +31,7 @@ _INHERITED_FILTERS = (
 
 class NcollectionExecutiveReport(models.AbstractModel):
     _name = 'ncollection.account.report.executive'
-    _description = 'NCollection Executive Report Composition'
+    _description = 'Executive Report Composition'
 
     # ---- composing the underlying statements -----------------------------
 

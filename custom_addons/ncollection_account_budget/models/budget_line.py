@@ -35,7 +35,7 @@ class NcollectionAccountBudgetLine(models.Model):
     # not the model has it. Without the mixin, opening the Budget Lines list asks
     # for a field that does not exist.
     _inherit = ['analytic.mixin']
-    _description = 'NCollection Budget Line'
+    _description = 'Budget Line'
     _order = 'budget_id, account_id'
 
     budget_id = fields.Many2one(

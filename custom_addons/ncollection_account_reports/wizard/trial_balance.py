@@ -13,7 +13,7 @@ from odoo import models
 class NcollectionTrialBalance(models.TransientModel):
     _name = 'ncollection.account.report.trial.balance'
     _inherit = ['ncollection.account.report.zero', 'ncollection.account.report']
-    _description = 'NCollection Trial Balance'
+    _description = 'Trial Balance'
 
     def _nc_report_title(self):
         return self.env._("Trial Balance")

@@ -53,7 +53,7 @@ class NcollectionProfitAndLoss(models.TransientModel):
     # Comparison mixin first — it supplies _nc_columns()/_nc_list_view_ref().
     _inherit = ['ncollection.account.report.comparison', 'ncollection.account.report.zero',
                 'ncollection.account.report']
-    _description = 'NCollection Profit and Loss'
+    _description = 'Profit and Loss'
 
     def _nc_report_title(self):
         return self.env._("Profit & Loss")

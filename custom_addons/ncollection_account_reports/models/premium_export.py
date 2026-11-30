@@ -21,7 +21,7 @@ _FILE_UNSAFE = re.compile(r'[^\w-]+')
 
 class NcollectionPremiumExport(models.AbstractModel):
     _name = 'ncollection.premium.dashboard.export'
-    _description = 'NCollection Sales / Invoicing Dashboard Export'
+    _description = 'Sales / Invoicing Dashboard Export'
 
     @api.model
     def _title(self, kind):
@@ -36,7 +36,7 @@ class NcollectionPremiumExport(models.AbstractModel):
     def filename(self, kind, payload, ext):
         meta = payload['meta']
         company = _FILE_UNSAFE.sub('-', meta['company']).strip('-') or 'company'
-        stem = 'NCollection-%s-%s-%s_%s' % (kind.capitalize(), company, meta['period']['from'], meta['period']['to'])
+        stem = '%s-%s-%s_%s' % (kind.capitalize(), company, meta['period']['from'], meta['period']['to'])
         return '%s.%s' % (stem[:120], ext)
 
     @api.model

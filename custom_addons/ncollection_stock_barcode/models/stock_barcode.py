@@ -28,7 +28,7 @@ _OPEN_STATES = ('assigned', 'confirmed', 'waiting')
 
 class NcStockBarcode(models.AbstractModel):
     _name = 'ncollection.stock.barcode'
-    _description = 'NCollection warehouse barcode service'
+    _description = 'Warehouse barcode service'
 
     # ------------------------------------------------------------------ helpers
     @api.model

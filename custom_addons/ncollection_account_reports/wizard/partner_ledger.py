@@ -31,7 +31,7 @@ PAYABLE = 'liability_payable'
 
 class NcollectionPartnerLedgerLine(models.TransientModel):
     _name = 'ncollection.account.report.partner.line'
-    _description = 'NCollection Partner Ledger Line'
+    _description = 'Partner Ledger Line'
     _order = 'id'
 
     report_res_id = fields.Integer(readonly=True)   # producing wizard id (drill-down)
@@ -73,7 +73,7 @@ class NcollectionPartnerLedgerLine(models.TransientModel):
 class NcollectionPartnerLedger(models.TransientModel):
     _name = 'ncollection.account.report.partner.ledger'
     _inherit = ['ncollection.account.report.zero', 'ncollection.account.report']
-    _description = 'NCollection Partner Ledger'
+    _description = 'Partner Ledger'
 
     partner_scope = fields.Selection(
         [('receivable', 'Customers'),

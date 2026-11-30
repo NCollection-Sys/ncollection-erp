@@ -93,7 +93,7 @@ class NCollectionAggregationVersion(models.Model):
     """
 
     _name = 'ncollection.aggregation.version'
-    _description = 'NCollection Aggregation Source Version'
+    _description = 'Aggregation Source Version'
     _rec_name = 'model_name'
 
     model_name = fields.Char(required=True, index=True)

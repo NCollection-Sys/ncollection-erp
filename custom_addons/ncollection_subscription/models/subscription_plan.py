@@ -8,7 +8,7 @@ from .localization import PLAN_EXCLUDED_MODULES
 
 class SubscriptionPlan(models.Model):
     _name = 'ncollection.subscription.plan'
-    _description = 'NCollection Subscription Plan'
+    _description = 'Subscription Plan'
     _order = 'monthly_price asc'
 
     name = fields.Char(required=True)

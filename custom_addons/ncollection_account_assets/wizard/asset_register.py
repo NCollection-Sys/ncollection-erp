@@ -47,7 +47,7 @@ from odoo import fields, models
 class NcollectionAssetRegister(models.TransientModel):
     _name = 'ncollection.account.report.asset.register'
     _inherit = ['ncollection.account.report']
-    _description = 'NCollection Asset Register'
+    _description = 'Asset Register'
 
     profile_ids = fields.Many2many(
         'account.asset.profile', string='Asset Profiles',

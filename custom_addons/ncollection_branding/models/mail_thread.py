@@ -53,11 +53,12 @@ class MailMessage(models.Model):
         root = self.env['ir.model.data']._xmlid_to_res_id('base.partner_root', raise_if_not_found=False)
         system_vals = [vals for vals in vals_list if root and vals.get('author_id') == root and vals.get('body')]
         if system_vals:
-            brand = self.env['ncollection.product.branding'].nc_brand()
-            bot_name = self.env['ncollection.vendor.content']._nc_bot_name(brand['short_name'])
+            Content = self.env['ncollection.vendor.content']
+            identity = Content._nc_identity()
+            bot_name = Content._nc_bot_name(identity['short_name'])
             for vals in system_vals:
                 body = vals['body']             # str or Markup: the same type goes back, so escaping is unchanged
-                vals['body'] = type(body)(system_wording(str(body), brand['name'], bot_name))
+                vals['body'] = type(body)(system_wording(str(body), identity['name'], bot_name))
         return super().create(vals_list)
 
     @api.model
@@ -68,7 +69,7 @@ class MailMessage(models.Model):
         root = self.env.ref('base.partner_root', raise_if_not_found=False)
         if not root:
             return 0
-        brand = self.env['ncollection.product.branding'].nc_brand()
+        brand = self.env['ncollection.vendor.content']._nc_identity()
         bot_name = self.env['ncollection.vendor.content']._nc_bot_name(brand['short_name'])
         terms = [term for term in ('Odoo', old_name, old_bot_name) if term]
         domain = [('author_id', '=', root.id)] + ['|'] * (len(terms) - 1) + [('body', 'ilike', term) for term in terms]

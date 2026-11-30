@@ -39,7 +39,7 @@ def _text(value, limit=_MAX_TEXT):
 
 class SpreadsheetDashboardExport(models.AbstractModel):
     _name = 'ncollection.spreadsheet.dashboard.export'
-    _description = 'NCollection Spreadsheet Dashboard Export'
+    _description = 'Spreadsheet Dashboard Export'
 
     # ------------------------------------------------------------------ validation
     @api.model

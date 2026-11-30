@@ -22,7 +22,7 @@ class NCollectionWebhookDelivery(models.Model):
     exponential backoff schedules for guaranteed at-least-once delivery.
     """
     _name = 'ncollection.webhook.delivery'
-    _description = 'NCollection Webhook Delivery Attempt'
+    _description = 'Webhook Delivery Attempt'
     _order = 'create_date desc, id desc'
 
     uuid = fields.Char(

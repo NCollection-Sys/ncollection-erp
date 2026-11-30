@@ -14,7 +14,7 @@ from odoo.exceptions import UserError
 
 class NcollectionGLLine(models.TransientModel):
     _name = 'ncollection.account.report.gl.line'
-    _description = 'NCollection General Ledger Line'
+    _description = 'General Ledger Line'
     _order = 'id'
 
     report_res_id = fields.Integer(readonly=True)   # producing GL wizard id (drill-down)
@@ -51,7 +51,7 @@ class NcollectionGLLine(models.TransientModel):
 class NcollectionGeneralLedger(models.TransientModel):
     _name = 'ncollection.account.report.general.ledger'
     _inherit = ['ncollection.account.report.zero', 'ncollection.account.report']
-    _description = 'NCollection General Ledger'
+    _description = 'General Ledger'
 
     def _nc_report_title(self):
         return self.env._("General Ledger")

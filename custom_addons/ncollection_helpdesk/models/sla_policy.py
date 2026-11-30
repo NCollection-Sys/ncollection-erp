@@ -36,7 +36,7 @@ PRIORITIES = [
 
 class NcHelpdeskSlaPolicy(models.Model):
     _name = 'ncollection.helpdesk.sla.policy'
-    _description = 'NCollection Helpdesk SLA Policy'
+    _description = 'Helpdesk SLA Policy'
     _inherit = ['mail.thread']
     _order = 'sequence, id'
 

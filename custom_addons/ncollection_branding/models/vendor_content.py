@@ -13,6 +13,8 @@ import re
 
 from odoo import api, models
 
+from .product_branding import DEFAULT_NAME, DEFAULT_SHORT_NAME
+
 _logger = logging.getLogger(__name__)
 
 _BRAND_EMAIL = "{{ object.env['ncollection.product.branding'].nc_brand()['name'] }}"
@@ -34,6 +36,10 @@ MAIL_RULES = (
     (r'Never heard of Odoo\?.*?productivity\.\s*(<br\s*/?>\s*){0,2}', '', re.S),
     (r'Have a look at the\s*' + _ANCHOR + r'to discover the tool\.\s*(<br\s*/?>\s*){0,2}', '', re.S),
     (r'Enjoy Odoo!', 'Enjoy!', 0),
+    # Requirement 02: this product's OWN templates (workspace ready, checkout verification...) named the vendor's
+    # product ("your NCollection workspace", "Thanks for choosing NCollection"): the system's configured name instead.
+    # Capitalised word only - URLs, e-mail addresses and model names are lower-case and never touched.
+    (r'\bNCollection\b(?:\s+ERP\b)?', _BRAND_QWEB, 0),
 )
 SUBJECT_RULES = (
     (r'invites you to connect to Odoo', 'invites you to connect to ' + _BRAND_EMAIL, 0),
@@ -83,32 +89,62 @@ class NcVendorContent(models.AbstractModel):
         return '%s Bot' % short_name
 
     @api.model
+    def _nc_identity(self):
+        """Requirement 02: the identity system-generated messages speak in, by context.
+
+        * System Branding configured (the platform's identity pushed to the tenant, or set on the platform itself):
+          that name and its images;
+        * System Branding still the SHIPPED default (never configured - nothing was pushed): the workspace's own
+          company (its name and logo), never the vendor's product name or mark.
+        Returns ``{'name', 'short_name', 'logo'}`` (logo: base64 or False = use the system icon)."""
+        brand = self.env['ncollection.product.branding'].nc_brand()
+        if brand['name'] != DEFAULT_NAME or brand['short_name'] != DEFAULT_SHORT_NAME:
+            return {'name': brand['name'], 'short_name': brand['short_name'], 'logo': False}
+        company = self.env['res.company'].sudo().search([('parent_id', '=', False)], order='id', limit=1)
+        if not company or not company.name:
+            return {'name': brand['name'], 'short_name': brand['short_name'], 'logo': False}
+        return {'name': company.name, 'short_name': company.name, 'logo': company.logo or False}
+
+    @api.model
+    def _nc_replaceable_bot_names(self, old_short_name=None):
+        """Names the system user may carry that THIS code gave it (the vendor's, the shipped product's, a previous
+        product name): only those are ever replaced, never a name an administrator chose."""
+        names = {'OdooBot', self._nc_bot_name(DEFAULT_SHORT_NAME)}
+        company = self.env['res.company'].sudo().search([('parent_id', '=', False)], order='id', limit=1)
+        if company.name:
+            names.add(self._nc_bot_name(company.name))   # the identity used before System Branding was configured
+        if old_short_name:
+            names.add(self._nc_bot_name(old_short_name))
+        return names
+
+    @api.model
     def _nc_sync_bot(self, old_short_name=None):
-        """The system user that signs automatic messages is named after the product (its short name), not the vendor.
-        It is renamed only while it still carries the vendor's name or the name this product gave it, never a name an
-        administrator chose."""
+        """The system user that signs automatic messages is named after the system identity (see _nc_identity), not
+        the vendor. It is renamed only while it still carries a name this code gave it, never a name an administrator
+        chose."""
         partner = self.env.ref('base.partner_root', raise_if_not_found=False)
         if not partner:
             return 0
-        brand = self.env['ncollection.product.branding'].nc_brand()
+        target = self._nc_bot_name(self._nc_identity()['short_name'])
         current = partner.sudo().name
-        ours = (self._nc_bot_name(old_short_name),) if old_short_name else ()
-        if current in ('OdooBot',) + ours and current != self._nc_bot_name(brand['short_name']):
-            return self._nc_write(partner.sudo(), {'name': self._nc_bot_name(brand['short_name']),
-                                                   'image_1920': self._nc_bot_avatar()})
+        if current != target and current in self._nc_replaceable_bot_names(old_short_name):
+            return self._nc_write(partner.sudo(), {'name': target, 'image_1920': self._nc_bot_avatar()})
         return 0
 
     @api.model
     def _nc_bot_avatar(self):
-        """The system user's picture: the system's app icon (System Branding), not the vendor's robot."""
+        """The system user's picture: the system's app icon (System Branding), or the workspace company's logo while
+        System Branding was never configured - never the vendor's robot or the shipped product mark."""
+        logo = self._nc_identity()['logo']
+        if logo:
+            return logo
         return base64.b64encode(self.env['ncollection.product.branding'].sudo()._nc_app_icon(512))
 
     @api.model
     def _nc_sync_bot_avatar(self):
-        """After the system's images change: the bot that still carries the product's name gets the new icon."""
+        """After the system's images change: the bot that still carries the system's name gets the new icon."""
         partner = self.env.ref('base.partner_root', raise_if_not_found=False)
-        brand = self.env['ncollection.product.branding'].nc_brand()
-        if partner and partner.sudo().name == self._nc_bot_name(brand['short_name']):
+        if partner and partner.sudo().name == self._nc_bot_name(self._nc_identity()['short_name']):
             return self._nc_write(partner.sudo(), {'image_1920': self._nc_bot_avatar()})
         return 0
 
@@ -126,7 +162,7 @@ class NcVendorContent(models.AbstractModel):
         for template in self._nc_module_records('mail.template'):
             vals = {}
             body = template.body_html or ''
-            if body and re.search(r'odoo', body, re.I):
+            if body and re.search(r'odoo|\bNCollection\b', body, re.I):
                 new = _apply(MAIL_RULES, body)
                 if new != body:
                     vals['body_html'] = new

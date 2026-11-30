@@ -1745,168 +1745,168 @@ msgstr "الحركة في رأس المال العامل"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_aged_partner
-msgid "NCollection Aged Partner Balance"
-msgstr "أعمار أرصدة الشركاء — NCollection"
+msgid "Aged Partner Balance"
+msgstr "أعمار أرصدة الشركاء"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_aged_line
-msgid "NCollection Aged Partner Balance Line"
-msgstr "سطر أعمار أرصدة الشركاء — NCollection"
+msgid "Aged Partner Balance Line"
+msgstr "سطر أعمار أرصدة الشركاء"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_dimension_base
-msgid "NCollection Analytic Dimension Analysis Base"
-msgstr "أساس تحليل الأبعاد التحليلية — NCollection"
+msgid "Analytic Dimension Analysis Base"
+msgstr "أساس تحليل الأبعاد التحليلية"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_balance_sheet
-msgid "NCollection Balance Sheet"
-msgstr "الميزانية العمومية — NCollection"
+msgid "Balance Sheet"
+msgstr "الميزانية العمومية"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_cash_flow
-msgid "NCollection Cash Flow Statement"
-msgstr "قائمة التدفقات النقدية — NCollection"
+msgid "Cash Flow Statement"
+msgstr "قائمة التدفقات النقدية"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_cost_center
-msgid "NCollection Cost Center Analysis"
-msgstr "تحليل مراكز التكلفة — NCollection"
+msgid "Cost Center Analysis"
+msgstr "تحليل مراكز التكلفة"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_statement
-msgid "NCollection Customer / Supplier Statement"
-msgstr "كشف حساب العميل / المورّد — NCollection"
+msgid "Customer / Supplier Statement"
+msgstr "كشف حساب العميل / المورّد"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_department
-msgid "NCollection Department Analysis"
-msgstr "تحليل الأقسام — NCollection"
+msgid "Department Analysis"
+msgstr "تحليل الأقسام"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_executive
-msgid "NCollection Executive Report Composition"
-msgstr "تركيب التقرير التنفيذي — NCollection"
+msgid "Executive Report Composition"
+msgstr "تركيب التقرير التنفيذي"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_expense
-msgid "NCollection Expense Analysis"
-msgstr "تحليل المصروفات — NCollection"
+msgid "Expense Analysis"
+msgstr "تحليل المصروفات"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_comparison
-msgid "NCollection Financial Report Comparison Period"
-msgstr "فترة مقارنة التقرير المالي — NCollection"
+msgid "Financial Report Comparison Period"
+msgstr "فترة مقارنة التقرير المالي"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report
-msgid "NCollection Financial Report Engine"
-msgstr "محرّك التقارير المالية — NCollection"
+msgid "Financial Report Engine"
+msgstr "محرّك التقارير المالية"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_line
-msgid "NCollection Financial Report Line"
-msgstr "سطر التقرير المالي — NCollection"
+msgid "Financial Report Line"
+msgstr "سطر التقرير المالي"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_zero
-msgid "NCollection Financial Report Zero-Balance Option"
-msgstr "خيار الأرصدة الصفرية للتقارير المالية NCollection"
+msgid "Financial Report Zero-Balance Option"
+msgstr "خيار الأرصدة الصفرية للتقارير المالية"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_summary
-msgid "NCollection Financial Summary"
-msgstr "الملخّص المالي — NCollection"
+msgid "Financial Summary"
+msgstr "الملخّص المالي"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_general_ledger
-msgid "NCollection General Ledger"
-msgstr "دفتر الأستاذ العام — NCollection"
+msgid "General Ledger"
+msgstr "دفتر الأستاذ العام"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_gl_line
-msgid "NCollection General Ledger Line"
-msgstr "سطر دفتر الأستاذ العام — NCollection"
+msgid "General Ledger Line"
+msgstr "سطر دفتر الأستاذ العام"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_open_items
-msgid "NCollection Open Receivable / Payable Items As Of A Date"
-msgstr "بنود الذمم المدينة / الدائنة المفتوحة في تاريخ معيّن NCollection"
+msgid "Open Receivable / Payable Items As Of A Date"
+msgstr "بنود الذمم المدينة / الدائنة المفتوحة في تاريخ معيّن"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_partner_ledger
-msgid "NCollection Partner Ledger"
-msgstr "دفتر الأستاذ للشركاء — NCollection"
+msgid "Partner Ledger"
+msgstr "دفتر الأستاذ للشركاء"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_partner_line
-msgid "NCollection Partner Ledger Line"
-msgstr "سطر دفتر الأستاذ للشركاء — NCollection"
+msgid "Partner Ledger Line"
+msgstr "سطر دفتر الأستاذ للشركاء"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_profit_center
-msgid "NCollection Profit Center Analysis"
-msgstr "تحليل مراكز الربح — NCollection"
+msgid "Profit Center Analysis"
+msgstr "تحليل مراكز الربح"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_profit_loss
-msgid "NCollection Profit and Loss"
-msgstr "الأرباح والخسائر — NCollection"
+msgid "Profit and Loss"
+msgstr "الأرباح والخسائر"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_profitability
-msgid "NCollection Profitability Report"
-msgstr "تقرير الربحية — NCollection"
+msgid "Profitability Report"
+msgstr "تقرير الربحية"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_reference
-msgid "NCollection Reference Report (Account Balances)"
-msgstr "تقرير مرجعي (أرصدة الحسابات) — NCollection"
+msgid "Reference Report (Account Balances)"
+msgstr "تقرير مرجعي (أرصدة الحسابات)"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_whole_entity
-msgid "NCollection Report Requiring the Complete Books"
-msgstr "تقرير يتطلّب الدفاتر كاملة — NCollection"
+msgid "Report Requiring the Complete Books"
+msgstr "تقرير يتطلّب الدفاتر كاملة"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_revenue
-msgid "NCollection Revenue Analysis"
-msgstr "تحليل الإيرادات — NCollection"
+msgid "Revenue Analysis"
+msgstr "تحليل الإيرادات"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_analysis_base
-msgid "NCollection Revenue/Expense Analysis Base"
-msgstr "أساس تحليل الإيرادات والمصروفات — NCollection"
+msgid "Revenue/Expense Analysis Base"
+msgstr "أساس تحليل الإيرادات والمصروفات"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_premium_dashboard_export
-msgid "NCollection Sales / Invoicing Dashboard Export"
-msgstr "تصدير لوحة المبيعات / الفوترة NCollection"
+msgid "Sales / Invoicing Dashboard Export"
+msgstr "تصدير لوحة المبيعات / الفوترة"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_premium_dashboard
-msgid "NCollection Sales and Invoicing Dashboards"
-msgstr "لوحات المبيعات والفوترة NCollection"
+msgid "Sales and Invoicing Dashboards"
+msgstr "لوحات المبيعات والفوترة"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_equity_changes
-msgid "NCollection Statement of Changes in Equity"
-msgstr "قائمة التغيّرات في حقوق الملكية — NCollection"
+msgid "Statement of Changes in Equity"
+msgstr "قائمة التغيّرات في حقوق الملكية"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_tax_analysis
-msgid "NCollection Tax Analysis"
-msgstr "تحليل الضريبة — NCollection"
+msgid "Tax Analysis"
+msgstr "تحليل الضريبة"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_trial_balance
-msgid "NCollection Trial Balance"
-msgstr "ميزان المراجعة — NCollection"
+msgid "Trial Balance"
+msgstr "ميزان المراجعة"
 
 #. module: ncollection_account_reports
 #: model:ir.model,name:ncollection_account_reports.model_ncollection_report_service
-msgid "NCollection report hub and viewer service"
-msgstr "خدمة مركز التقارير وعارضها — NCollection"
+msgid "Report hub and viewer service"
+msgstr "خدمة مركز التقارير وعارضها"
 
 #. module: ncollection_account_reports
 #. odoo-python

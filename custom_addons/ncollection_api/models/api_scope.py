@@ -11,7 +11,7 @@ from odoo import fields, models
 
 class NcollectionApiScope(models.Model):
     _name = 'ncollection.api.scope'
-    _description = 'NCollection API Scope'
+    _description = 'API Scope'
     _order = 'code'
     _rec_name = 'code'
 

@@ -11,7 +11,7 @@ from odoo.exceptions import UserError
 
 class NcollectionAccountReportLine(models.TransientModel):
     _name = 'ncollection.account.report.line'
-    _description = 'NCollection Financial Report Line'
+    _description = 'Financial Report Line'
     # id order == the order _nc_compute_lines() produced (and PDF/XLSX render) —
     # so all three channels agree. 'level' is for rendering (indent/bold), NEVER
     # a sort key (that would bucket hierarchical reports by level).

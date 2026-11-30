@@ -38,7 +38,7 @@ def safe_text(value):
 
 class DashboardExport(models.AbstractModel):
     _name = 'ncollection.dashboard.export'
-    _description = 'NCollection Dashboard Export'
+    _description = 'Dashboard Export'
 
     # ------------------------------------------------------------------ the payload (the dashboard's own)
     @api.model

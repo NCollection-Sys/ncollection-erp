@@ -37,7 +37,7 @@ PURCHASE_TYPES = ('in_invoice', 'in_refund', 'in_receipt')
 class NcollectionTaxAnalysis(models.TransientModel):
     _name = 'ncollection.account.report.tax.analysis'
     _inherit = ['ncollection.account.report']
-    _description = 'NCollection Tax Analysis'
+    _description = 'Tax Analysis'
 
     group_by = fields.Selection(
         [('tax', 'By tax'),

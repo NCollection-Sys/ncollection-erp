@@ -42,7 +42,7 @@ STATES = [
 
 class NcollectionAccountBudget(models.Model):
     _name = 'ncollection.account.budget'
-    _description = 'NCollection Budget'
+    _description = 'Budget'
     # mail.thread IS the audit history the acceptance asks for. Odoo already
     # records who changed a tracked field, to what, and when — a bespoke
     # revision log would be a second, worse copy of that.

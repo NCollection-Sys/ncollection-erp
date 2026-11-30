@@ -106,8 +106,8 @@ msgstr "استبعاد الحسابات التي لا رصيد افتتاحي ل
 
 #. module: ncollection_account_reports_oca
 #: model:ir.model,name:ncollection_account_reports_oca.model_ncollection_account_report_tb_oca
-msgid "NCollection Trial Balance (OCA engine)"
-msgstr "ميزان المراجعة — NCollection (محرّك OCA)"
+msgid "Trial Balance (OCA engine)"
+msgstr "ميزان المراجعة  (محرّك OCA)"
 
 #. module: ncollection_account_reports_oca
 #. odoo-python

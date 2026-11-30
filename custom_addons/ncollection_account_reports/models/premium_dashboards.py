@@ -39,7 +39,7 @@ _RECENT = 8
 class NcollectionPremiumDashboard(models.AbstractModel):
     _name = 'ncollection.premium.dashboard'
     _inherit = 'ncollection.financial.gate.mixin'
-    _description = 'NCollection Sales and Invoicing Dashboards'
+    _description = 'Sales and Invoicing Dashboards'
 
     # ------------------------------------------------------------------ scope, period, formatting
     def _scoped(self):

@@ -39,7 +39,7 @@ URL_PORT_PARAM = 'ncollection_saas.url_port'
 
 class Tenant(models.Model):
     _name = 'ncollection.tenant'
-    _description = 'NCollection Tenant Company'
+    _description = 'Tenant Company'
     _order = 'company_name asc'
     # The record's human name. Without this Odoo falls back to `_rec_name =
     # 'name'`, finds no such field, and `display_name` becomes the literal

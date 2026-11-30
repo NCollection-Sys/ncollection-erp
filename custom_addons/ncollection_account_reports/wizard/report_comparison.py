@@ -23,7 +23,7 @@ from odoo.exceptions import UserError
 
 class NcollectionAccountReportComparison(models.AbstractModel):
     _name = 'ncollection.account.report.comparison'
-    _description = 'NCollection Financial Report Comparison Period'
+    _description = 'Financial Report Comparison Period'
 
     comparison_type = fields.Selection(
         [('none', 'No Comparison'),

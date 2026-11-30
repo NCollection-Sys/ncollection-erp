@@ -36,7 +36,7 @@ _MIN_PERIODS = 3
 
 class NcollectionAnalyticsForecast(models.AbstractModel):
     _name = 'ncollection.account.analytics.forecast'
-    _description = 'NCollection Financial Variance and Trend Service'
+    _description = 'Financial Variance and Trend Service'
 
     # ---- variance ---------------------------------------------------------
 

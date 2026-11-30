@@ -72,7 +72,7 @@ class AccountDashboardService(models.AbstractModel):
     # _require_any_group / _require_role_or_technical_admin come from here.
     # They were defined below AND re-implemented in ncollection_ai (#374).
     _inherit = 'ncollection.financial.gate.mixin'
-    _description = 'NCollection Account Dashboard Payload Service'
+    _description = 'Account Dashboard Payload Service'
 
     # ---- shared orchestration helpers (reused by #56/#57) ----------------
 

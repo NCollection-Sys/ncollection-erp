@@ -884,8 +884,8 @@ msgstr "تعدد العملات"
 
 #. module: ncollection_account_core
 #: model:ir.model,name:ncollection_account_core.model_ncollection_account_mixin
-msgid "NCollection Financial Shared Mixin"
-msgstr "المزيج المالي المشترك NCollection"
+msgid "Financial Shared Mixin"
+msgstr "المزيج المالي المشترك"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_alloc_seed

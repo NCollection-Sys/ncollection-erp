@@ -108,7 +108,7 @@ class NcollectionCashFlow(models.TransientModel):
     _inherit = ['ncollection.account.report.comparison',
                 'ncollection.account.report.whole.entity',
                 'ncollection.account.report']
-    _description = 'NCollection Cash Flow Statement'
+    _description = 'Cash Flow Statement'
 
     def _nc_report_title(self):
         return self.env._("Cash Flow Statement")

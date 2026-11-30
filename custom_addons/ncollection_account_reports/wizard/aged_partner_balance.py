@@ -32,7 +32,7 @@ PAYABLE = 'liability_payable'
 
 class NcollectionAgedLine(models.TransientModel):
     _name = 'ncollection.account.report.aged.line'
-    _description = 'NCollection Aged Partner Balance Line'
+    _description = 'Aged Partner Balance Line'
     _order = 'id'
 
     report_res_id = fields.Integer(readonly=True)
@@ -69,7 +69,7 @@ class NcollectionAgedLine(models.TransientModel):
 class NcollectionAgedPartnerBalance(models.TransientModel):
     _name = 'ncollection.account.report.aged.partner'
     _inherit = ['ncollection.account.report.zero', 'ncollection.account.report']
-    _description = 'NCollection Aged Partner Balance'
+    _description = 'Aged Partner Balance'
 
     partner_scope = fields.Selection(
         [('receivable', 'Aged Receivable'), ('payable', 'Aged Payable')],

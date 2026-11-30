@@ -8,7 +8,7 @@ _logger = logging.getLogger(__name__)
 class NCollectionWebhookDispatcher(models.AbstractModel):
     """Event dispatcher and cron processor for outgoing webhooks (P8-T03)."""
     _name = 'ncollection.webhook.dispatcher'
-    _description = 'NCollection Webhook Event Dispatcher'
+    _description = 'Webhook Event Dispatcher'
 
     @api.model
     def dispatch_event(self, event_name, payload_dict, sync=True):

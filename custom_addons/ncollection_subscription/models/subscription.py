@@ -6,7 +6,7 @@ from odoo.exceptions import ValidationError
 
 class Subscription(models.Model):
     _name = 'ncollection.subscription'
-    _description = 'NCollection Subscription'
+    _description = 'Subscription'
     _order = 'start_date desc'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

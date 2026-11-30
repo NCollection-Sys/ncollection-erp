@@ -260,7 +260,7 @@ _OCA_REPORT_WIZARDS = (
 
 class NcReportService(models.AbstractModel):
     _name = 'ncollection.report.service'
-    _description = 'NCollection report hub and viewer service'
+    _description = 'Report hub and viewer service'
 
     # ------------------------------------------------------------------
     # The catalog

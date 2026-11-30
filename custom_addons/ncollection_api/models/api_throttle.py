@@ -118,7 +118,7 @@ DEFAULT_COOLDOWN_SECONDS = 300
 
 class NcollectionApiThrottle(models.AbstractModel):
     _name = 'ncollection.api.throttle'
-    _description = 'NCollection API Authentication Throttle'
+    _description = 'API Authentication Throttle'
 
     # ---- state -----------------------------------------------------------
 

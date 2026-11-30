@@ -60,7 +60,7 @@ PERIOD_TYPES = [
 
 class NCollectionKpi(models.Model):
     _name = 'ncollection.kpi'
-    _description = 'NCollection Operational KPI'
+    _description = 'Operational KPI'
     _order = 'sequence, id'
 
     key = fields.Selection(KPI_KEYS, required=True, index=True)

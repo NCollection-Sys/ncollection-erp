@@ -75,7 +75,7 @@ def nc_friendly_error(message):
 
 class NcollectionDataImportOnboarding(models.TransientModel):
     _name = 'ncollection.data.import.onboarding'
-    _description = 'NCollection Tenant Data Import — Onboarding'
+    _description = 'Tenant Data Import — Onboarding'
 
     entity = fields.Selection(
         [('products', 'Products'),

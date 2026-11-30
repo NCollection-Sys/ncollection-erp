@@ -104,7 +104,7 @@ class NCollectionDashboardData(models.AbstractModel):
     """Read-only aggregation service for the customer landing dashboard."""
 
     _name = 'ncollection.dashboard.data'
-    _description = 'NCollection Customer Dashboard Data'
+    _description = 'Customer Dashboard Data'
 
     # -- role resolution ----------------------------------------------------
 

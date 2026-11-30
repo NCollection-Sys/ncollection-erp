@@ -3,7 +3,7 @@ from odoo import fields, models
 
 class ProvisioningJob(models.Model):
     _name = 'ncollection.provisioning.job'
-    _description = 'NCollection Provisioning Job'
+    _description = 'Provisioning Job'
     _order = 'created_at desc'
 
     tenant_id = fields.Many2one('ncollection.tenant', string='Tenant', required=True, ondelete='cascade')

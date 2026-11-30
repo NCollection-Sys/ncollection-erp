@@ -82,7 +82,7 @@ class NcollectionFinancialKpi(models.Model):
     """
 
     _name = 'ncollection.account.analytics.kpi'
-    _description = 'NCollection Financial KPI'
+    _description = 'Financial KPI'
     _order = 'sequence, id'
 
     key = fields.Selection(KPI_KEYS, required=True, index=True)

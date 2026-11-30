@@ -26,7 +26,7 @@ from odoo import models
 class NcollectionRevenueExpenseAnalysisBase(models.AbstractModel):
     """Shared shape: a set of P&L buckets, expanded per account, with a total."""
     _name = 'ncollection.account.report.analysis.base'
-    _description = 'NCollection Revenue/Expense Analysis Base'
+    _description = 'Revenue/Expense Analysis Base'
 
     def _nc_label_column(self):
         return self.env._("Account")
@@ -120,7 +120,7 @@ class NcollectionRevenueAnalysis(models.TransientModel):
                 'ncollection.account.report.zero',
                 'ncollection.account.report',
                 'ncollection.account.report.executive']
-    _description = 'NCollection Revenue Analysis'
+    _description = 'Revenue Analysis'
 
     def _nc_report_title(self):
         return self.env._("Revenue Analysis")
@@ -151,7 +151,7 @@ class NcollectionExpenseAnalysis(models.TransientModel):
                 'ncollection.account.report.zero',
                 'ncollection.account.report',
                 'ncollection.account.report.executive']
-    _description = 'NCollection Expense Analysis'
+    _description = 'Expense Analysis'
 
     def _nc_report_title(self):
         return self.env._("Expense Analysis")

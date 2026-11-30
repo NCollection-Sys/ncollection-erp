@@ -15,7 +15,7 @@ class NCollectionWebhookSubscription(models.Model):
     cryptographically signed events with at-least-once delivery semantics.
     """
     _name = 'ncollection.webhook.subscription'
-    _description = 'NCollection Webhook Subscription'
+    _description = 'Webhook Subscription'
     _order = 'create_date desc, id desc'
 
     name = fields.Char(required=True)

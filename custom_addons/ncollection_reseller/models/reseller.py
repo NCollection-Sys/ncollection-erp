@@ -25,7 +25,7 @@ _BRAND_COLOR_FIELDS = ("brand_primary_color", "brand_secondary_color",
 
 class Reseller(models.Model):
     _name = 'ncollection.reseller'
-    _description = 'NCollection White-Label Reseller'
+    _description = 'White-Label Reseller'
     _inherit = ['mail.thread']
     _order = 'name asc'
 

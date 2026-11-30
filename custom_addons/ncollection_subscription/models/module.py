@@ -32,7 +32,7 @@ class Module(models.Model):
     fails the moment this is loaded, so that becomes a deliberate decision.
     """
     _name = 'ncollection.module'
-    _description = 'NCollection Module Catalog (presentation only — see the plan for licensing)'
+    _description = 'Module Catalog (presentation only — see the plan for licensing)'
     _order = 'sequence, name'
 
     name = fields.Char(required=True)

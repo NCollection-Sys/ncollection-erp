@@ -29,7 +29,7 @@ except ImportError:  # pragma: no cover - xlsxwriter ships with Odoo 19
 
 class NcollectionAccountReport(models.AbstractModel):
     _name = 'ncollection.account.report'
-    _description = 'NCollection Financial Report Engine'
+    _description = 'Financial Report Engine'
 
     # ---- common filters (FPA §10) ---------------------------------------
     company_id = fields.Many2one(

@@ -18,7 +18,7 @@ from odoo.tools import float_is_zero
 
 class NcollectionAccountReportZero(models.AbstractModel):
     _name = 'ncollection.account.report.zero'
-    _description = 'NCollection Financial Report Zero-Balance Option'
+    _description = 'Financial Report Zero-Balance Option'
 
     exclude_zero = fields.Boolean(
         string='Exclude Zero Balances', default=False,

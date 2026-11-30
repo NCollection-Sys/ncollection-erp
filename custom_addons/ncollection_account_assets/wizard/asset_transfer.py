@@ -76,7 +76,7 @@ class NcollectionAssetTransfer(models.TransientModel):
     # renders as a raw dict the user cannot edit. That exact mistake was caught
     # in review on #121 before it shipped, and it is the same field.
     _inherit = ['analytic.mixin']
-    _description = 'NCollection Asset Transfer'
+    _description = 'Asset Transfer'
 
     # No `string=`: pylint-odoo W8113 flags a label Odoo already derives from
     # the field name, and this repo's gate fails on any finding beyond baseline.

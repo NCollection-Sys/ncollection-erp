@@ -39,7 +39,7 @@ SECRET_BYTES = 20
 
 class NcollectionApiClient(models.Model):
     _name = 'ncollection.api.client'
-    _description = 'NCollection API Client'
+    _description = 'API Client'
     _order = 'name'
 
     name = fields.Char(required=True)

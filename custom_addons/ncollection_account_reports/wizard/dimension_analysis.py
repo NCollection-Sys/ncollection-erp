@@ -65,7 +65,7 @@ class NcollectionDimensionAnalysisBase(models.AbstractModel):
     """One row per analytic account, its metrics beneath it, a grand total."""
 
     _name = 'ncollection.account.report.dimension.base'
-    _description = 'NCollection Analytic Dimension Analysis Base'
+    _description = 'Analytic Dimension Analysis Base'
 
     # ---- what a concrete report must say ---------------------------------
 
@@ -269,7 +269,7 @@ class NcollectionCostCenterAnalysis(models.TransientModel):
                 'ncollection.account.report.comparison',
                 'ncollection.account.report.zero',
                 'ncollection.account.report']
-    _description = 'NCollection Cost Center Analysis'
+    _description = 'Cost Center Analysis'
 
     def _nc_dimension(self):
         return 'cost_center'
@@ -292,7 +292,7 @@ class NcollectionProfitCenterAnalysis(models.TransientModel):
                 'ncollection.account.report.comparison',
                 'ncollection.account.report.zero',
                 'ncollection.account.report']
-    _description = 'NCollection Profit Center Analysis'
+    _description = 'Profit Center Analysis'
 
     def _nc_dimension(self):
         return 'profit_center'
@@ -323,7 +323,7 @@ class NcollectionDepartmentAnalysis(models.TransientModel):
                 'ncollection.account.report.comparison',
                 'ncollection.account.report.zero',
                 'ncollection.account.report']
-    _description = 'NCollection Department Analysis'
+    _description = 'Department Analysis'
 
     def _nc_dimension(self):
         return 'department'

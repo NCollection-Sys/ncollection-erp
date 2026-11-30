@@ -53,3 +53,4 @@ from . import test_delegated_company_forms
 from . import test_settings_users_block
 from . import test_app_settings
 from . import test_language_manage
+from . import test_screen_titles

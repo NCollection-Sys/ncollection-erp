@@ -27,7 +27,7 @@ class NcollectionBudgetActualReport(models.TransientModel):
     # which the engine declares abstract.
     _inherit = ['ncollection.account.report.comparison',
                 'ncollection.account.report']
-    _description = 'NCollection Budget vs Actual'
+    _description = 'Budget vs Actual'
 
     budget_ids = fields.Many2many(
         'ncollection.account.budget', string='Budgets',

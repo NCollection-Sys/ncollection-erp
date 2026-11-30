@@ -28,7 +28,7 @@ class NCollectionKpiThreshold(models.Model):
     """One band of a KPI's target range, e.g. "0-5% turnover is good"."""
 
     _name = 'ncollection.kpi.threshold'
-    _description = 'NCollection KPI Threshold Band'
+    _description = 'KPI Threshold Band'
     _order = 'kpi_id, sequence, id'
 
     kpi_id = fields.Many2one(

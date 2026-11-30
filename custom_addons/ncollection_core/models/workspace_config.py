@@ -96,7 +96,7 @@ _BRAND_APPLY_FIELDS = {
 
 class WorkspaceConfig(models.Model):
     _name = 'ncollection.workspace.config'
-    _description = 'NCollection Workspace Configuration'
+    _description = 'Workspace Configuration'
 
     allowed_module_names = fields.Text(
         string='Allowed Modules',
