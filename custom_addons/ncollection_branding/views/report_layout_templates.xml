@@ -91,7 +91,7 @@
             <t t-if="nc_opts['font']">.o_nc_doc, .o_nc_doc table { font-family: <t t-out="nc_opts['font']"/>; }</t>
             <t t-if="nc_opts['font_size']">.o_report_layout_nc { font-size: <t t-out="nc_opts['font_size']"/>pt; }</t>
             <t t-if="nc_opts['text']">.o_report_layout_nc { color: <t t-out="nc_opts['text']"/>; }</t>
-            <t t-foreach="nc_opts['hidden_cells']" t-as="nc_cell">.o_report_layout_nc [name="<t t-out="nc_cell"/>"] { display: none; }
+            <t t-foreach="nc_opts['hidden_cells']" t-as="nc_cell">.o_report_layout_nc [name="<t t-out="nc_cell"/>"], .o_report_layout_nc [name="<t t-out="nc_cell"/>_grouped"] { display: none; }
             </t>
             <t t-if="not nc_opts['show_payment_reference']">.o_report_layout_nc [name^="payment_communication"] { display: none; }</t>
             <t t-if="nc_opts['single_language']">

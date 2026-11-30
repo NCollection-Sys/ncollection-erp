@@ -28,3 +28,4 @@ from . import test_move_print_settings
 from . import test_accounting_default_types
 from . import test_financial_appearance
 from . import test_settings_button_actions
+from . import test_print_settings_any_layout

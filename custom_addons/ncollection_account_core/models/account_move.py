@@ -117,6 +117,22 @@ class AccountMove(models.Model):
         setting = self._nc_print_setting() if self.id else None
         return setting._nc_apply(options) if setting else options
 
+    def _nc_generic_print_options(self):
+        """Requirement 11: the effective print options (document > Print Template > company layout > system default,
+        resolved ONCE by ncollection.document.type._nc_print_options) when the company prints with one of Odoo's own
+        layouts; False under the NCollection layout, which applies them itself (never twice)."""
+        self.ensure_one()
+        company = self.company_id.sudo()
+        if 'external_layout_nc' in (company.external_report_layout_id.key or ''):
+            return False
+        options = self.env['ncollection.document.type']._nc_print_options(self, company)
+        setting = self._nc_print_setting() if self.id else None
+        kind = options.get('kind')
+        # the accent is applied to Odoo's own layout only when someone chose one (document or template): otherwise
+        # the layout keeps the company's Configure Document Layout colours exactly as before
+        options['accent_set'] = bool((setting and setting.primary_color) or (kind and kind.nc_primary_color))
+        return options
+
     def _nc_print_with_payments(self, default):
         """Whether the printed invoice lists its payments ('Paid on ...'): this document's own choice, else the
         report's."""
