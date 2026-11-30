@@ -1,6 +1,8 @@
 /** @odoo-module **/
 // Request 09.2 + Financial Appearance: the company's colours and zero display, from the session, on the document
 // root (CSS custom properties + data attributes); fin_palette.scss does the styling. Presentation only.
+import { markup } from "@odoo/owl";
+import { escape } from "@web/core/utils/strings";
 import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
 import { ListRenderer } from "@web/views/list/list_renderer";
@@ -79,19 +81,19 @@ patch(ListRenderer.prototype, {
     getFormattedValue(column, record) {
         const field = record.fields[column.name];
         if (field && dashZero(record.resModel, field.type, record.data[column.name])) {
-            return "—";
+            // the dash is what is seen; the real value (0.00) is what assistive technology reads
+            const real = super.getFormattedValue(column, record);
+            return markup(`<span aria-hidden="true">—</span><span class="visually-hidden">${escape(real)}</span>`);
         }
         return super.getFormattedValue(column, record);
     },
 });
 
 patch(MonetaryField.prototype, {
-    get formattedValue() {
+    // read by fin_palette.xml: the dash is shown, formattedValue (0.00) stays what is read aloud
+    get ncZeroDash() {
         const record = this.props.record;
-        if (this.props.readonly && record && dashZero(record.resModel, "monetary", this.value)
-                && this.env.config?.viewType === "list") {
-            return "—";
-        }
-        return super.formattedValue;
+        return Boolean(this.props.readonly && record && dashZero(record.resModel, "monetary", this.value)
+            && this.env.config?.viewType === "list");
     },
 });

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'NCollection Account Core',
-    'version': '19.0.1.23.0',
+    'version': '19.0.1.24.0',
     'category': 'Accounting/Accounting',
     'summary': 'Shared financial base: SaaS config surface, subscription '
                'restriction hooks, common mixins and the accounting engine '
@@ -66,6 +66,7 @@
             'ncollection_account_core/static/src/document_lines/product_image.xml',
             'ncollection_account_core/static/src/fin_palette/fin_palette.scss',
             'ncollection_account_core/static/src/fin_palette/fin_palette.js',
+            'ncollection_account_core/static/src/fin_palette/fin_palette.xml',
         ],
     },
     # Scaffold: the load-bearing deliverable is the shared AbstractModel mixin

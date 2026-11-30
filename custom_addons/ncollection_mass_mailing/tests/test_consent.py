@@ -173,3 +173,54 @@ class TestConsent(TransactionCase):
         mailing = self._mailing(nc_include_contact_ids=[(6, 0, fresh.ids)])
         self.assertNotIn(fresh.id, mailing._nc_audience()['final_ids'])
         self.assertNotIn('loner@consent.example', self._sent(mailing))
+
+    # ---------------------------------------------------------------- a refusal is not bypassed through another path
+    def _refuse_in_the_past(self, mailing, email):
+        self._unsubscribe(mailing, email)
+        # in a real run the refusal and a later list addition are separate transactions; inside one test they share
+        # the transaction's clock, so the refusal is dated before the addition explicitly
+        self.env['mailing.contact'].search([('email_normalized', '=', email)]).write(
+            {'nc_marketing_refused_date': '2020-01-01 00:00:00'})
+
+    def test_a_refused_person_added_to_a_list_later_is_not_sent_to(self):
+        first = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)])
+        self._sent(first)
+        self._refuse_in_the_past(first, 'loner@consent.example')
+        self.loner.write({'list_ids': [(4, self.list_b.id)]})               # a marketer adds them to a list
+        later = self._mailing(contact_list_ids=[(6, 0, self.list_b.ids)])
+        self.assertNotIn('loner@consent.example', self._sent(later))
+        self.assertNotIn(self.loner.id, later._nc_audience()['final_ids'])
+
+    def test_a_new_row_with_a_refused_address_is_not_sent_to(self):
+        first = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)])
+        self._sent(first)
+        self._refuse_in_the_past(first, 'loner@consent.example')
+        self.env['mailing.contact'].with_user(self.marketer).create({
+            'name': 'Loner again', 'email': 'loner@consent.example', 'list_ids': [(6, 0, self.list_b.ids)]})
+        later = self._mailing(contact_list_ids=[(6, 0, self.list_b.ids)])
+        self.assertNotIn('loner@consent.example', self._sent(later))
+
+    def test_a_list_the_person_was_on_before_refusing_keeps_odoo_per_list_consent(self):
+        first = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)])
+        self._sent(first)
+        self._refuse_in_the_past(first, 'loner@consent.example')
+        # the twin (same email) was subscribed to the unrelated list BEFORE the refusal: no global opt-out invented
+        self.env.cr.execute("UPDATE mailing_subscription SET create_date = '2019-01-01' WHERE contact_id = %s",
+                            [self.twin.id])
+        self.env['mailing.subscription'].invalidate_model(['create_date'])
+        later = self._mailing(contact_list_ids=[(6, 0, self.unrelated.ids)])
+        self.assertIn('loner@consent.example', self._sent(later))
+
+    def test_a_mailing_on_another_model_leaves_out_every_refused_email(self):
+        first = self._mailing(nc_include_contact_ids=[(6, 0, self.loner.ids)])
+        self._sent(first)
+        self._refuse_in_the_past(first, 'loner@consent.example')
+        partner = self.env['res.partner'].create({'name': 'Loner partner', 'email': 'loner@consent.example'})
+        other = self.env['mailing.mailing'].with_user(self.marketer).create({
+            'subject': 'Partners', 'body_html': '<p>x</p>', 'mailing_type': 'mail',
+            'email_from': 'marketing@consent.example',
+            'mailing_model_id': self.env['ir.model']._get_id('res.partner'),
+            'mailing_domain': repr([('id', '=', partner.id)])})
+        other.action_send_mail()
+        traces = self.env['mailing.trace'].search([('mass_mailing_id', '=', other.id)])
+        self.assertFalse(traces.filtered(lambda t: t.trace_status != 'cancel'))

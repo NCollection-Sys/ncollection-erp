@@ -18,6 +18,8 @@ SOCIAL = {
     'nc_instagram': ('Instagram', 'https://www.instagram.com/'),
     'nc_x': ('X (Twitter)', 'https://x.com/'),
 }
+# records Odoo deletes WITH a contact (ondelete='cascade') that are business data: their presence refuses the delete
+CASCADE_PROTECTED = ('res.partner.bank', 'product.supplierinfo', 'account.analytic.distribution.model')
 HANDLE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$')
 URL = re.compile(r'^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~:/?#@!$&\'()*+,;=%-]*)?$')
 DOMAIN_LIKE = re.compile(r'^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/')
@@ -144,6 +146,14 @@ class ResPartner(models.Model):
             if Move.search_count(['|', ('commercial_partner_id', 'in', self.ids),
                                   ('partner_shipping_id', 'in', self.ids)], limit=1):
                 blockers.add(Move._description)
+        # cascade links that would silently DESTROY business data with the contact (Odoo deletes them along):
+        # bank accounts (archived ones too), supplier prices, analytic distribution models. Messaging plumbing
+        # (followers, notifications, reactions) is not business data and still goes with the contact.
+        for model_name in CASCADE_PROTECTED:
+            if model_name in self.env:
+                Model = self.env[model_name].sudo().with_context(active_test=False)
+                if Model.search_count([('partner_id', 'in', self.ids)], limit=1):
+                    blockers.add(Model._description or model_name)
         return blockers
 
     @api.ondelete(at_uninstall=False)

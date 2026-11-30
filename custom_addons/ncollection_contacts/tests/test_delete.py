@@ -105,3 +105,40 @@ class TestContactDelete(TransactionCase):
         with self.assertRaises(UserError):
             company.with_user(self.owner).unlink()
         self.assertTrue(company.exists())
+
+    def test_a_contact_with_a_bank_account_is_refused_and_the_account_kept(self):
+        """Odoo would delete the bank account with the contact (cascade): refused, Archive offered, nothing lost."""
+        contact = self._contact(name='Has Bank')
+        bank = self.env['res.partner.bank'].create({'acc_number': 'AE070331234567890123456', 'partner_id': contact.id})
+        with self.assertRaisesRegex(UserError, 'Archive'):
+            contact.with_user(self.owner).unlink()
+        self.assertTrue(contact.exists())
+        self.assertTrue(bank.exists())
+        bank.active = False                                   # an archived account still protects
+        with self.assertRaises(UserError):
+            contact.with_user(self.owner).unlink()
+        self.assertTrue(bank.exists())
+
+    def test_bulk_delete_with_one_bank_account_deletes_nothing(self):
+        free = self._contact(name='Free')
+        held = self._contact(name='Held')
+        self.env['res.partner.bank'].create({'acc_number': 'BULK-0001', 'partner_id': held.id})
+        with self.assertRaises(UserError):
+            (free | held).with_user(self.owner).unlink()
+        self.assertTrue(free.exists() and held.exists())
+
+    def test_a_contact_with_supplier_prices_is_refused(self):
+        if 'product.supplierinfo' not in self.env:
+            return
+        contact = self._contact(name='Supplier')
+        product = self.env['product.template'].create({'name': 'Delete Test Product'})
+        self.env['product.supplierinfo'].create({'partner_id': contact.id, 'product_tmpl_id': product.id})
+        with self.assertRaises(UserError):
+            contact.with_user(self.owner).unlink()
+        self.assertTrue(contact.exists())
+
+    def test_archiving_a_contact_with_a_bank_account_works(self):
+        contact = self._contact(name='Archive Bank')
+        self.env['res.partner.bank'].create({'acc_number': 'ARCH-0001', 'partner_id': contact.id})
+        contact.with_user(self.owner).action_archive()
+        self.assertFalse(contact.active)

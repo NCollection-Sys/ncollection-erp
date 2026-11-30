@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- zero shown as a dash (Financial Appearance): the dash is visual only, the real value stays readable to
+         assistive technology -->
+    <t t-inherit="web.MonetaryField" t-inherit-mode="extension">
+        <xpath expr="//span[@t-if='props.readonly']" position="replace">
+            <span t-if="props.readonly and ncZeroDash"><span aria-hidden="true">—</span><span class="visually-hidden" t-esc="formattedValue"/></span>
+            <span t-elif="props.readonly" t-esc="formattedValue"/>
+        </xpath>
+    </t>
+</templates>

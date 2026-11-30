@@ -57,6 +57,9 @@ class MailingMailing(models.Model):
 
     def _get_opt_out_list(self):
         opt_out = super()._get_opt_out_list()
+        refused = self._nc_refused_bypass_emails()
+        if refused:
+            opt_out = set(opt_out or ()) | refused
         if not self._nc_on_lists() or not (self.nc_include_contact_ids or self.nc_exclude_contact_ids):
             return opt_out
         opt_out = set(opt_out or ())
@@ -72,6 +75,37 @@ class MailingMailing(models.Model):
                 ('email_normalized', 'in', list(emails)), ('nc_marketing_refused', '=', True)])
             opt_out |= {email for email in (opted_out | refused).mapped('email_normalized') if email}
         return opt_out
+
+    def _nc_refused_bypass_emails(self):
+        """Recorded refusals this mailing must not reach through ANOTHER path than inclusion:
+          * a mailing on another model (Contacts, leads, ...): it has no lists of its own, so every refused email
+            is left out;
+          * a mailing on lists: a refused email whose subscription to one of these lists was made AFTER the refusal
+            (someone added the person to a list later). Lists the person was already on before refusing keep
+            Odoo's per-list unsubscribe; no other list is touched."""
+        Contact = self.env['mailing.contact'].sudo().with_context(active_test=False)
+        refused = Contact.search([('nc_marketing_refused', '=', True)])
+        if not refused:
+            return set()
+        if not self._nc_on_lists():
+            return {email for email in refused.mapped('email_normalized') if email}
+        # earliest refusal per email: a NEW contact row with the same address is the same person
+        refused_on = {}
+        for contact in refused:
+            email, when = contact.email_normalized, contact.nc_marketing_refused_date or contact.write_date
+            if email and (email not in refused_on or when < refused_on[email]):
+                refused_on[email] = when
+        if not refused_on:
+            return set()
+        emails = set()
+        subscriptions = self.env['mailing.subscription'].sudo().search([
+            ('contact_id.email_normalized', 'in', list(refused_on)), ('list_id', 'in', self.contact_list_ids.ids)])
+        for subscription in subscriptions:
+            email = subscription.contact_id.email_normalized
+            # no create_date yet = made in this very transaction, so after any recorded refusal
+            if not subscription.create_date or subscription.create_date >= refused_on[email]:
+                emails.add(email)
+        return emails
 
     def _nc_record_refusal(self, email):
         """The unsubscribe link of THIS mailing was used. Odoo opts the email out of the mailing's lists; a person
