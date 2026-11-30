@@ -152,9 +152,16 @@ class AuditService(models.AbstractModel):
             domain.append(('res_id', '=', filters['res_id']))
         text = filters.get('search')
         if isinstance(text, str) and text.strip():
+            # Requirement 15: one box searches the WHOLE accessible history on the server (the base domain above keeps
+            # it to what this user may read, so neither rows nor the count reach another company): document
+            # number / reference, document type, the original description, the partner, the user, the changed
+            # field and its old / new value. Paged and counted by the database, never in the browser.
             text = text.strip()[:128]
-            domain += ['|', '|', ('name', 'ilike', text), ('model_name', 'ilike', text),
-                       ('line_ids.field_description', 'ilike', text)]
+            domain += ['|', '|', '|', '|', '|', '|', '|', '|',
+                       ('name', 'ilike', text), ('model_name', 'ilike', text), ('nc_doc_type', 'ilike', text),
+                       ('nc_doc_description', 'ilike', text), ('nc_partner_name', 'ilike', text),
+                       ('user_id.name', 'ilike', text), ('line_ids.field_description', 'ilike', text),
+                       ('line_ids.old_value_text', 'ilike', text), ('line_ids.new_value_text', 'ilike', text)]
         reversed_ = filters.get('reversed')
         undone = self.env['ncollection.audit.undo'].sudo().search(
             [('original_log_ref', '!=', 0), ('kind', '!=', 'version')]).mapped('original_log_ref')
@@ -190,8 +197,28 @@ class AuditService(models.AbstractModel):
         return text
 
     @api.model
+    def _nc_changes(self, log, label):
+        """Requirement 15: WHAT changed, in words ('Status: Draft → Posted; Amount: 1,000.00 → 1,200.00'), apart from
+        the document's own description. Values are shown as the event screen shows them (restricted ones masked)."""
+        if log.nc_action == 'create':
+            text = self.env._("Document created")
+        elif log.nc_action == 'delete':
+            text = self.env._("Record deleted")
+        else:
+            parts = ['%s: %s → %s' % (row['label'], row['before'] or '—', row['after'] or '—')
+                     for row in self._nc_lines(log, None)]
+            text = '; '.join(parts) or self.env._("Updated")
+        if log.nc_undo_id and log.nc_undo_id.sudo().kind == 'version':
+            text = self.env._("Restore to the version of event #%(id)s: %(text)s", id=log.nc_undo_id.original_log_ref,
+                              text=text)
+        elif log.nc_undo_id:
+            text = self.env._("Undo of event #%(id)s: %(text)s", id=log.nc_undo_id.original_log_ref, text=text)
+        return text
+
+    @api.model
     def _nc_row(self, log, undone):
         label = V.doc_label(self.env, log.nc_doc_type or log.model_model, log.model_name)
+        lines = self._nc_lines(log, None) if log.nc_action == 'update' else []
         return {
             'id': log.id,
             'date': fields.Datetime.to_string(log.create_date),
@@ -202,6 +229,11 @@ class AuditService(models.AbstractModel):
             'res_id': log.res_id,
             'type': label,
             'description': self._nc_description(log, label),
+            'doc_description': log.nc_doc_description or '',
+            'changes_text': self._nc_changes(log, label),
+            'before': '; '.join('%s: %s' % (r['label'], r['before'] or '—') for r in lines),
+            'after': '; '.join('%s: %s' % (r['label'], r['after'] or '—') for r in lines),
+            'partner': log.nc_partner_name or '',
             'action': log.nc_action or 'other',
             'company': log.nc_company_id.sudo().name or '',
             'changes': len(log.line_ids),

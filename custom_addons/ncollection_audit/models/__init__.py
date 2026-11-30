@@ -9,3 +9,4 @@ from . import audit_undo
 from . import audit_actions
 from . import audit_document
 from . import audit_restore
+from . import audit_reversal

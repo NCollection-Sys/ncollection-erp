@@ -153,36 +153,29 @@
 
         <section class="nc-au-card">
             <div t-if="state.error" class="alert alert-danger m-3" role="alert" t-esc="state.error"/>
+            <div class="nc-au-columns-bar">
+                <button class="btn btn-sm btn-light nc-au-columns" type="button" t-on-click="openColumns">
+                    <i class="fa fa-columns" aria-hidden="true"/> Columns</button>
+            </div>
             <div class="nc-au-table-wrap" t-att-aria-busy="state.loading ? 'true' : 'false'">
                 <table class="nc-au-table">
                     <thead>
                         <tr>
                             <th class="nc-au-col-view"><span class="visually-hidden">View</span></th>
-                            <th t-att-aria-sort="ariaSort('date')" class="nc-au-sortable" tabindex="0" t-on-click="() => this.sortBy('date')" t-on-keydown="(ev) => this.onSortKey(ev, 'date')">
-                                Timestamp <i t-attf-class="fa fa-sort{{ state.sort === 'date' ? (state.direction === 'asc' ? '-asc' : '-desc') : '' }}" aria-hidden="true"/>
-                            </th>
-                            <th t-att-aria-sort="ariaSort('user')" class="nc-au-sortable" tabindex="0" t-on-click="() => this.sortBy('user')" t-on-keydown="(ev) => this.onSortKey(ev, 'user')">
-                                User <i t-attf-class="fa fa-sort{{ state.sort === 'user' ? (state.direction === 'asc' ? '-asc' : '-desc') : '' }}" aria-hidden="true"/>
-                            </th>
-                            <th t-att-aria-sort="ariaSort('document')" class="nc-au-sortable" tabindex="0" t-on-click="() => this.sortBy('document')" t-on-keydown="(ev) => this.onSortKey(ev, 'document')">
-                                Document <i t-attf-class="fa fa-sort{{ state.sort === 'document' ? (state.direction === 'asc' ? '-asc' : '-desc') : '' }}" aria-hidden="true"/>
-                            </th>
-                            <th t-att-aria-sort="ariaSort('type')" class="nc-au-sortable nc-au-type" tabindex="0" t-on-click="() => this.sortBy('type')" t-on-keydown="(ev) => this.onSortKey(ev, 'type')">
-                                Document Type <i t-attf-class="fa fa-sort{{ state.sort === 'type' ? (state.direction === 'asc' ? '-asc' : '-desc') : '' }}" aria-hidden="true"/>
-                            </th>
-                            <th>Description</th>
-                            <th t-att-aria-sort="ariaSort('action')" class="nc-au-sortable" tabindex="0" t-on-click="() => this.sortBy('action')" t-on-keydown="(ev) => this.onSortKey(ev, 'action')">
-                                Action <i t-attf-class="fa fa-sort{{ state.sort === 'action' ? (state.direction === 'asc' ? '-asc' : '-desc') : '' }}" aria-hidden="true"/>
-                            </th>
-                            <th t-if="showCompany" t-att-aria-sort="ariaSort('company')" class="nc-au-sortable nc-au-company" tabindex="0" t-on-click="() => this.sortBy('company')" t-on-keydown="(ev) => this.onSortKey(ev, 'company')">
-                                Company <i t-attf-class="fa fa-sort{{ state.sort === 'company' ? (state.direction === 'asc' ? '-asc' : '-desc') : '' }}" aria-hidden="true"/>
-                            </th>
+                            <t t-foreach="auditColumns" t-as="col" t-key="col.key">
+                                <th t-if="col.sort" t-att-aria-sort="ariaSort(col.sort)" t-attf-class="nc-au-sortable nc-au-c-{{col.key}}"
+                                    tabindex="0" t-att-style="colStyle(col)" t-on-click="() => this.sortBy(col.sort)"
+                                    t-on-keydown="(ev) => this.onSortKey(ev, col.sort)">
+                                    <t t-esc="col.label"/> <i t-attf-class="fa fa-sort{{ state.sort === col.sort ? (state.direction === 'asc' ? '-asc' : '-desc') : '' }}" aria-hidden="true"/>
+                                </th>
+                                <th t-else="" t-attf-class="nc-au-c-{{col.key}}" t-att-style="colStyle(col)" t-esc="col.label"/>
+                            </t>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr t-if="state.loading and !state.rows.length"><td t-att-colspan="showCompany ? 8 : 7" class="nc-au-state" role="status">
+                        <tr t-if="state.loading and !state.rows.length"><td t-att-colspan="auditColumns.length + 1" class="nc-au-state" role="status">
                             <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Loading…</td></tr>
-                        <tr t-elif="!state.rows.length"><td t-att-colspan="showCompany ? 8 : 7" class="nc-au-state">
+                        <tr t-elif="!state.rows.length"><td t-att-colspan="auditColumns.length + 1" class="nc-au-state">
                             <i class="fa fa-history fa-2x d-block mb-2" aria-hidden="true"/>
                             No audit events match these filters.</td></tr>
                         <tr t-foreach="state.rows" t-as="row" t-key="row.id" tabindex="0" class="nc-au-tr"
@@ -193,17 +186,23 @@
                                     <i class="fa fa-eye" aria-hidden="true"/>
                                 </button>
                             </td>
-                            <td class="nc-au-ts" t-esc="fmtDate(row.date)"/>
-                            <td class="nc-au-user" t-esc="row.user"/>
-                            <td class="nc-au-doc" t-att-title="row.document"><t t-esc="row.document"/></td>
-                            <td class="nc-au-type" t-esc="row.type"/>
-                            <td class="nc-au-desc" t-att-title="row.description">
-                                <t t-esc="row.description"/>
-                                <span t-if="row.reversed" class="nc-au-flag nc-au-flag-undone">Undone</span>
-                                <span t-if="row.undo_event" class="nc-au-flag nc-au-flag-undo">Undo</span>
-                            </td>
-                            <td><t t-call="ncollection_audit.ActionBadge"><t t-set="action" t-value="row.action"/><t t-set="label" t-value="actionLabel(row.action)"/></t></td>
-                            <td t-if="showCompany" class="nc-au-company" t-esc="row.company"/>
+                            <t t-foreach="auditColumns" t-as="col" t-key="col.key">
+                                <td t-if="col.key === 'date'" class="nc-au-ts" t-esc="fmtDate(row.date)"/>
+                                <td t-elif="col.key === 'user'" class="nc-au-user" t-esc="row.user"/>
+                                <td t-elif="col.key === 'company'" class="nc-au-company" t-esc="row.company"/>
+                                <td t-elif="col.key === 'document'" class="nc-au-doc"><t t-esc="row.document"/></td>
+                                <td t-elif="col.key === 'type'" class="nc-au-type" t-esc="row.type"/>
+                                <td t-elif="col.key === 'partner'" class="nc-au-partner" t-esc="row.partner"/>
+                                <td t-elif="col.key === 'action'"><t t-call="ncollection_audit.ActionBadge"><t t-set="action" t-value="row.action"/><t t-set="label" t-value="actionLabel(row.action)"/></t></td>
+                                <td t-elif="col.key === 'description'" class="nc-au-desc o_nc_fulltext" t-esc="row.doc_description"/>
+                                <td t-elif="col.key === 'changes'" class="nc-au-changes o_nc_fulltext" t-esc="row.changes_text"/>
+                                <td t-elif="col.key === 'before'" class="nc-au-before o_nc_fulltext" t-esc="row.before"/>
+                                <td t-elif="col.key === 'after'" class="nc-au-after o_nc_fulltext" t-esc="row.after"/>
+                                <td t-elif="col.key === 'status'" class="nc-au-status">
+                                    <span t-if="row.reversed" class="nc-au-flag nc-au-flag-undone">Undone</span>
+                                    <span t-if="row.undo_event" class="nc-au-flag nc-au-flag-undo">Undo</span>
+                                </td>
+                            </t>
                         </tr>
                     </tbody>
                 </table>
@@ -425,6 +424,7 @@
                     <button class="btn btn-danger" t-att-disabled="state.undoBusy or (u.kind === 'update' and !selectedFields.length)" t-on-click="() => this.confirmUndo()">
                         <i class="fa fa-undo" aria-hidden="true"/>
                         <t t-if="u.kind === 'update'">Restore selected fields</t>
+                        <t t-elif="u.kind === 'reverse'">Post the reversal</t>
                         <t t-elif="u.kind === 'create' and u.modes[0] === 'archive'">Archive document</t>
                         <t t-elif="u.kind === 'create'">Delete document</t>
                         <t t-else="">Recreate document</t>

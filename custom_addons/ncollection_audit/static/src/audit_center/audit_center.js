@@ -16,6 +16,27 @@ import { _t } from "@web/core/l10n/translation";
 import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { NcManageColumnsDialog } from "@ncollection_core/list_columns/list_columns";
+
+// Requirement 15: the history's columns. Description = what the DOCUMENT said (its own description / memo at the
+// time of the event); Changes = what the event changed. Manage Columns shows / hides / reorders them (and sets
+// widths), saved per user like every list (ncollection.list.column.pref); sensitive values stay masked whatever is
+// shown, because the server masks them in every column.
+const AUDIT_COLUMN_KEY = "auditlog.log|audit_center";
+const AUDIT_COLUMNS = [
+    { key: "date", label: _t("Timestamp"), sort: "date" },
+    { key: "user", label: _t("User"), sort: "user" },
+    { key: "company", label: _t("Company"), sort: "company" },
+    { key: "document", label: _t("Document"), sort: "document" },
+    { key: "type", label: _t("Document Type"), sort: "type" },
+    { key: "partner", label: _t("Partner") },
+    { key: "action", label: _t("Action"), sort: "action" },
+    { key: "description", label: _t("Original Description"), wrap: true },
+    { key: "changes", label: _t("Changes"), wrap: true },
+    { key: "before", label: _t("Previous Value"), wrap: true, hidden: true },
+    { key: "after", label: _t("New Value"), wrap: true, hidden: true },
+    { key: "status", label: _t("Status") },
+];
 
 const PAGE_SIZE = 50;
 const PAGE_WIDTH = 960; // a printed page laid out on screen (px)
@@ -157,7 +178,59 @@ export class NcAuditCenter extends Component {
         return out;
     }
 
+    get auditColumns() {
+        const pref = this.state.colPref || { source: "view", order: [], hidden: [] };
+        let cols = AUDIT_COLUMNS.filter((c) => c.key !== "company" || this.showCompany);
+        if (pref.source === "view") {
+            return cols.filter((c) => !c.hidden);
+        }
+        const hidden = new Set(pref.hidden || []);
+        cols = cols.filter((c) => !hidden.has(c.key));
+        const order = pref.order || [];
+        const rank = (c) => (order.includes(c.key) ? order.indexOf(c.key) : 1000 + AUDIT_COLUMNS.indexOf(c));
+        return [...cols].sort((a, b) => rank(a) - rank(b));
+    }
+
+    colStyle(col) {
+        const width = ((this.state.colPref || {}).widths || {})[col.key];
+        return width ? `inline-size: ${width}px; min-inline-size: ${width}px;` : "";
+    }
+
+    async loadColumns() {
+        try {
+            this.state.colPref = await this.orm.call("ncollection.list.column.pref", "nc_get", [AUDIT_COLUMN_KEY]);
+        } catch {
+            this.state.colPref = null;
+        }
+    }
+
+    openColumns() {
+        const shown = new Set(this.auditColumns.map((c) => c.key));
+        const visible = this.auditColumns.map((c) => c.key);
+        const all = AUDIT_COLUMNS.filter((c) => c.key !== "company" || this.showCompany);
+        const rows = [...all]
+            .sort((a, b) => (visible.includes(a.key) ? visible.indexOf(a.key) : 1000) - (visible.includes(b.key) ? visible.indexOf(b.key) : 1000))
+            .map((c) => ({ name: c.key, label: c.label, visible: shown.has(c.key),
+                           width: ((this.state.colPref || {}).widths || {})[c.key] || null }));
+        this.dialog.add(NcManageColumnsDialog, {
+            rows,
+            canCompany: !!(this.state.colPref && this.state.colPref.can_company),
+            source: (this.state.colPref && this.state.colPref.source) || "view",
+            onSave: async (payload, scope) => {
+                this.state.colPref = await this.orm.call("ncollection.list.column.pref", "nc_save",
+                    [AUDIT_COLUMN_KEY, payload.order, payload.hidden, payload.widths, scope]);
+            },
+            onReset: async (scope) => {
+                this.state.colPref = await this.orm.call("ncollection.list.column.pref", "nc_reset", [AUDIT_COLUMN_KEY, scope]);
+            },
+        });
+    }
+
     async load() {
+        if (this.state.colPref === undefined) {
+            this.state.colPref = null;
+            await this.loadColumns();
+        }
         this.state.loading = true;
         this.state.error = "";
         try {

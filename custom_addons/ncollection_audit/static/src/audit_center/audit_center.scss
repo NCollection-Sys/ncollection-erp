@@ -83,8 +83,11 @@
     .nc-au-view:hover, .nc-au-view:focus-visible { border-color: #b8cff0; background: var(--nc-au-info-bg); }
     .nc-au-ts { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .nc-au-user, .nc-au-type, .nc-au-company { white-space: nowrap; }
-    .nc-au-doc { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-    .nc-au-desc { min-width: 220px; max-width: 420px; color: #3b4652; }
+    .nc-au-doc { max-width: 260px; overflow-wrap: anywhere; font-weight: 500; }
+    // Requirement 15 / 13: description and changes shown in FULL - wrapped, the row grows, no ellipsis
+    .nc-au-desc, .nc-au-changes, .nc-au-before, .nc-au-after { min-width: 220px; max-width: 520px; color: #3b4652;
+        white-space: pre-wrap; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; vertical-align: top; }
+    .nc-au-columns-bar { display: flex; justify-content: flex-end; padding: 6px 12px 0; }
     .nc-au-state { text-align: center; color: var(--nc-au-muted); padding: 36px 10px !important; }
     .nc-au-pager { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 8px 12px;
         color: var(--nc-au-muted); }

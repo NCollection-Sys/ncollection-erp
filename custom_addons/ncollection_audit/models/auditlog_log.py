@@ -66,6 +66,7 @@ import json
 import logging
 
 from odoo import api, fields, models
+from odoo.tools import html2plaintext
 
 from .audit_flags import current_undo_id
 
@@ -155,6 +156,11 @@ class AuditlogLog(models.Model):
         [('create', 'Create'), ('update', 'Update'), ('delete', 'Delete'), ('other', 'Other')],
         string='Action', readonly=True, index=True)
     nc_doc_type = fields.Char(string='Document Type Key', readonly=True, index=True)
+    # Requirement 15: what the document SAID when the event happened (its business description / memo) and whom it
+    # concerned, kept with the event: searching and the Description column show the historical text, never a later
+    # rewrite. Metadata for finding and reading events - not part of the tamper digest, which covers what changed.
+    nc_doc_description = fields.Text(string='Original Description', readonly=True)
+    nc_partner_name = fields.Char(string='Partner', readonly=True)
     nc_source = fields.Selection([('oca', 'Rule'), ('native', 'Policy')], string='Recorded By', readonly=True,
                                  default='oca')
     # the document whose history this event belongs to (an invoice line's events -> its invoice)
@@ -202,6 +208,10 @@ class AuditlogLog(models.Model):
                 company, doc_type = self._nc_scope_of(vals['model_id'], vals['res_id'])
                 vals.setdefault('nc_company_id', company)
                 vals.setdefault('nc_doc_type', doc_type)
+            if vals.get('res_id') and vals.get('model_id') and 'nc_doc_description' not in vals:
+                description, partner = self._nc_snapshot_of(vals['model_id'], vals['res_id'])
+                vals.setdefault('nc_doc_description', description)
+                vals.setdefault('nc_partner_name', partner)
         records = super().create(vals_list)
         # Digest AFTER creation, from the record. See the module docstring:
         # symmetry with the verifier is worth one UPDATE.
@@ -252,6 +262,33 @@ class AuditlogLog(models.Model):
             return _company_of(record), _doc_type_of(record)
         except Exception:                                   # pragma: no cover - defensive, see docstring
             _logger.exception("ncollection_audit: could not read the scope of %s,%s", model_id, res_id)
+            return False, False
+
+    @api.model
+    def _nc_snapshot_of(self, model_id, res_id):
+        """(description, partner name) of the recorded document at event time. The description is the one every
+        register shows (``nc_description``: transaction_descriptor.py) when the model has it, else the document's own
+        memo / reference / label / notes. Never raises (same reason as _nc_scope_of)."""
+        try:
+            model = self.env['ir.model'].sudo().browse(model_id).model
+            if not model or model not in self.env:
+                return False, False
+            record = self.env[model].sudo().browse(res_id)
+            if not record.exists():
+                return False, False
+            description = ''
+            for name in ('nc_description', 'memo', 'payment_ref', 'ref', 'description', 'narration'):
+                field = record._fields.get(name)
+                if field and field.type in ('char', 'text', 'html'):
+                    value = record[name]
+                    if value:
+                        description = html2plaintext(value) if field.type == 'html' else str(value)
+                        break
+            partner = record._fields.get('partner_id')
+            partner_name = record.partner_id.display_name if partner and partner.type == 'many2one' else False
+            return (description.strip()[:4000] or False), partner_name or False
+        except Exception:                                   # pragma: no cover - defensive
+            _logger.exception("ncollection_audit: could not read the description of %s,%s", model_id, res_id)
             return False, False
 
     # ---- the digest ------------------------------------------------------
