@@ -14,7 +14,9 @@
                 <field name="direction" column_invisible="1"/>
                 <field name="partner_id" optional="show"/>
                 <field name="account_id" optional="hide"/>
-                <field name="description" optional="show"/>
+                <field name="nc_transaction_type" optional="show"/>
+                <field name="nc_description" optional="show" class="o_nc_wrap"/>
+                <field name="description" string="Label" optional="hide" class="o_nc_wrap"/>
                 <field name="payment_method_line_id" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_currency_id" column_invisible="1"/>

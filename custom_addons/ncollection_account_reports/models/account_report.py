@@ -237,6 +237,27 @@ class NcollectionAccountReport(models.AbstractModel):
         """Ordered column defs: [{'key', 'label', 'type': char|monetary}]."""
         raise NotImplementedError
 
+    def _nc_column_key(self):
+        """Requirement 04: the key of this report's column arrangement (ncollection.list.column.pref)."""
+        return '%s|report' % self._name
+
+    def _nc_columns_effective(self):
+        """Requirement 04: the report's columns as the user arranged them (their own arrangement, else the company
+        default, else the report's): hidden columns left out, the rest in the chosen order. The SAME list feeds the
+        screen, the PDF and the XLSX, so an export always matches what is shown. Only the report's own columns can be
+        shown or hidden - nothing is added - and at least one column always stays."""
+        columns = self._nc_columns()
+        pref = self.env['ncollection.list.column.pref'].nc_get(self._nc_column_key())
+        if pref['source'] == 'view':
+            return columns
+        hidden = set(pref['hidden'])
+        kept = [col for col in columns if col['key'] not in hidden] or columns
+        order = pref['order']
+        if order:
+            rank = {key: i for i, key in enumerate(order)}
+            kept = sorted(kept, key=lambda col: rank.get(col['key'], len(rank) + columns.index(col)))
+        return kept
+
     def _nc_compute_lines(self):
         """Ordered rows: [{'label', 'account_id'(int|False), 'debit', 'credit',
         'balance', 'level'(int)}]. The engine renders these everywhere."""
@@ -403,7 +424,7 @@ class NcollectionAccountReport(models.AbstractModel):
         env = self.env
         currency = self.company_id.currency_id
         columns = []
-        for col in self._nc_columns():
+        for col in self._nc_columns_effective():
             kind = self._nc_export_kind(col)
             columns.append({'key': col['key'], 'label': col['label'], 'kind': kind,
                             'numeric': kind in ('amount', 'percent')})

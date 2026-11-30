@@ -21,6 +21,8 @@
                         </button>
                         <button t-if="showExpand" class="btn btn-secondary" type="button" t-on-click="expandAll">Expand all</button>
                         <button t-if="showExpand" class="btn btn-secondary" type="button" t-on-click="collapseAll">Collapse all</button>
+                        <button t-if="state.data and state.data.column_key" class="btn btn-secondary o_nc_rep__columns" type="button"
+                                t-on-click="openColumns"><i class="fa fa-columns" aria-hidden="true"/> Columns</button>
                         <div class="o_nc_rep__menu" t-ref="exportMenu"
                              t-on-keydown="onExportKeydown" t-on-focusout="onExportFocusout">
                             <button class="btn btn-secondary" type="button" t-ref="exportButton"
@@ -221,7 +223,7 @@
                             </tr>
                             <tr t-elif="item.kind === 'line'" class="o_nc_rep__line">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-att-class="(isMoney(col) ? 'is-num ' : '') + finClass(col, item.row)">
+                                    <td t-att-class="(isMoney(col) ? 'is-num ' : '') + (col.wrap ? 'o_nc_fulltext ' : '') + finClass(col, item.row)">
                                         <t t-if="isMoney(col)">
                                             <span t-if="col.key === 'running_balance' or item.row[col.key]" t-att-class="isNegative(item.row[col.key]) ? 'is-neg' : ''" t-esc="amount(item.row[col.key], col)"/>
                                             <span t-else="" class="o_nc_rep__nil" aria-label="zero">—</span>

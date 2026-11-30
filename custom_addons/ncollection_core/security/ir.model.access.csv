@@ -39,3 +39,4 @@ access_nc_business_settings_sales,ncollection.business.settings.sales,model_ncol
 access_nc_business_settings_purchase,ncollection.business.settings.purchase,model_ncollection_business_settings,ncollection_core.group_settings_purchase,1,1,1,0
 access_nc_business_settings_inventory,ncollection.business.settings.inventory,model_ncollection_business_settings,ncollection_core.group_settings_inventory,1,1,1,0
 access_nc_language_manage_admin,ncollection.language.manage.admin,model_ncollection_language_manage,ncollection_core.group_tenant_admin,1,1,1,0
+access_nc_list_column_pref_user,ncollection.list.column.pref.user,model_ncollection_list_column_pref,base.group_user,1,1,1,1

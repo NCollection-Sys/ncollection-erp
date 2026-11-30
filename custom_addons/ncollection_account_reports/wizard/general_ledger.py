@@ -9,6 +9,11 @@ shape than the per-account reports, so it uses its own line model + list view
 ``account.move.line``.
 """
 from odoo import fields, models
+
+from odoo.addons.ncollection_account_core.models.transaction_descriptor import (
+    TRANSACTION_TYPES, line_description, move_type_key)
+
+_TYPE_LABELS = dict(TRANSACTION_TYPES)
 from odoo.exceptions import UserError
 
 
@@ -64,7 +69,8 @@ class NcollectionGeneralLedger(models.TransientModel):
             {'key': 'date', 'label': self.env._("Date"), 'type': 'char'},
             {'key': 'move_name', 'label': self.env._("Entry"), 'type': 'char'},
             {'key': 'journal_name', 'label': self.env._("Journal"), 'type': 'char'},
-            {'key': 'label', 'label': self.env._("Label"), 'type': 'char'},
+            {'key': 'transaction_type', 'label': self.env._("Transaction Type"), 'type': 'char'},
+            {'key': 'label', 'label': self.env._("Description / Memo"), 'type': 'char', 'wrap': True},
             {'key': 'partner_name', 'label': self.env._("Partner"), 'type': 'char'},
             {'key': 'debit', 'label': self.env._("Debit"), 'type': 'monetary'},
             {'key': 'credit', 'label': self.env._("Credit"), 'type': 'monetary'},
@@ -104,7 +110,8 @@ class NcollectionGeneralLedger(models.TransientModel):
                 running += line.balance
                 rows.append({
                     'is_initial': False, 'account_id': account.id,
-                    'label': line.name or line.move_id.ref or '',
+                    'label': line_description(line),
+                    'transaction_type': line.env._(_TYPE_LABELS.get(move_type_key(line.move_id), '')),
                     'date': line.date, 'move_name': line.move_id.name,
                     'move_id': line.move_id.id, 'move_line_id': line.id,
                     **self._nc_source_ids(line),

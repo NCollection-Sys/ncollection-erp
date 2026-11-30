@@ -56,6 +56,7 @@
         # group the loader has not created yet (#347).
         'security/cron_service_security.xml',
         'security/ir.model.access.csv',
+        'security/list_column_pref_security.xml',
         # P5-T04 follow-up (#346): record rules scoping alerts by role.
         # After ir.model.access.csv, because a rule is meaningless
         # without the ACL that lets the group reach the model at all.
@@ -139,6 +140,9 @@
             'ncollection_core/static/src/app_sidebar/app_sidebar.scss',
             'ncollection_core/static/src/app_sidebar/app_sidebar.js',
             'ncollection_core/static/src/app_sidebar/app_sidebar.xml',
+            'ncollection_core/static/src/list_columns/list_columns.js',
+            'ncollection_core/static/src/list_columns/list_columns.xml',
+            'ncollection_core/static/src/list_columns/list_columns.scss',
         ],
     },
     'post_init_hook': 'post_init_hook',

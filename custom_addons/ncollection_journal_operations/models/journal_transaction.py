@@ -18,6 +18,9 @@ nothing is stored.
 """
 from odoo import fields, models, tools
 
+from odoo.addons.ncollection_account_core.models.transaction_descriptor import (
+    TRANSACTION_TYPES, move_description, move_type_key, payment_type_key)
+
 
 class JournalTransaction(models.Model):
     _name = 'ncollection.journal.transaction'
@@ -69,6 +72,22 @@ class JournalTransaction(models.Model):
     payment_id = fields.Many2one('account.payment', readonly=True)
     statement_line_id = fields.Many2one('account.bank.statement.line', string='Bank Transaction', readonly=True)
     move_id = fields.Many2one('account.move', string='Journal Entry', readonly=True)
+    # Requirements 04 / 13: the same Transaction Type and Description as every register (transaction_descriptor.py)
+    nc_transaction_type = fields.Selection(TRANSACTION_TYPES, string='Transaction Type',
+                                           compute='_compute_nc_descriptor')
+    nc_description = fields.Text(string='Description / Memo', compute='_compute_nc_descriptor')
+
+    def _compute_nc_descriptor(self):
+        for row in self:
+            if row.payment_id:
+                row.nc_transaction_type = payment_type_key(row.payment_id)
+                row.nc_description = (row.payment_id.memo or '').strip() or (row.description or '')
+            elif row.statement_line_id:
+                row.nc_transaction_type = 'bank_transaction'
+                row.nc_description = row.statement_line_id.nc_description or (row.description or '')
+            else:
+                row.nc_transaction_type = move_type_key(row.move_id) or 'journal_entry'
+                row.nc_description = (row.description or '').strip() or move_description(row.move_id)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)

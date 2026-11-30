@@ -17,3 +17,4 @@ from . import financial_palette
 from . import move_print_setting
 from . import res_company_default_types
 from . import financial_appearance
+from . import transaction_descriptor

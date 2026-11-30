@@ -31,6 +31,7 @@ import { _t } from "@web/core/l10n/translation";
 import { formatFloat } from "@web/core/utils/numbers";
 import { formatDate, deserializeDate } from "@web/core/l10n/dates";
 import { user } from "@web/core/user";
+import { NcManageColumnsDialog } from "@ncollection_core/list_columns/list_columns";
 
 const { DateTime } = luxon;
 
@@ -58,6 +59,7 @@ export class NcReportViewer extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.dialog = useService("dialog");
         this.notification = useService("notification");
         this.model = this.props.action.context.nc_report_model;
         this.state = useState({
@@ -342,6 +344,34 @@ export class NcReportViewer extends Component {
         if (btn) {
             btn.focus();
         }
+    }
+
+    // ------------------------------------------------------ Requirement 04: Columns
+    /** The report's own columns, shown / hidden / reordered and saved per user (or as the company default); the server
+     * applies the same arrangement to the screen, the PDF and the XLSX, so the report is simply run again. */
+    async openColumns() {
+        const d = this.state.data;
+        const key = d.column_key;
+        const pref = await this.orm.call("ncollection.list.column.pref", "nc_get", [key]);
+        const shown = new Set(d.columns.map((c) => c.key));
+        const rank = new Map(d.columns.map((c, i) => [c.key, i]));
+        const rows = [...d.all_columns]
+            .sort((a, b) => (rank.has(a.key) ? rank.get(a.key) : 1e6) - (rank.has(b.key) ? rank.get(b.key) : 1e6))
+            .map((c) => ({ name: c.key, label: c.label, visible: shown.has(c.key), width: (pref.widths || {})[c.key] || null }));
+        this.dialog.add(NcManageColumnsDialog, {
+            rows,
+            canCompany: !!pref.can_company,
+            source: pref.source || "view",
+            onSave: async (payload, scope) => {
+                await this.orm.call("ncollection.list.column.pref", "nc_save",
+                                    [key, payload.order, payload.hidden, payload.widths, scope]);
+                await this.apply();
+            },
+            onReset: async (scope) => {
+                await this.orm.call("ncollection.list.column.pref", "nc_reset", [key, scope]);
+                await this.apply();
+            },
+        });
     }
 
     // ------------------------------------------------------ report shape

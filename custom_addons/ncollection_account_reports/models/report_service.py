@@ -740,7 +740,7 @@ class NcReportService(models.AbstractModel):
             wizard = Model.create(vals)
             if wizard.company_id not in self.env.user.company_ids:
                 raise AccessError(self.env._("You are not allowed to report on this company."))
-            columns = wizard._nc_columns()
+            columns = wizard._nc_columns_effective()
             rows = wizard._nc_compute_lines()
         except (UserError, ValidationError) as err:   # AccessError is a UserError
             if isinstance(err, AccessError):
@@ -905,6 +905,9 @@ class NcReportService(models.AbstractModel):
             'target_move': target.get(wizard.target_move, '') if 'target_move' in wizard._fields else '',
             'detail': wizard._nc_has_row_detail(),
             'columns': columns,
+            # Requirement 04: every column the report offers + where its arrangement is saved (Columns dialog)
+            'all_columns': [{'key': c['key'], 'label': c['label']} for c in wizard._nc_columns()],
+            'column_key': wizard._nc_column_key(),
             'rows': [self._nc_row_out(r) for r in rows],
             'accounts': accounts,
             'partners': partners,

@@ -22,6 +22,11 @@ similarity invites exactly that shortcut:
 Odoo owns the numbers — this only reads ``account.move.line``.
 """
 from odoo import fields, models
+
+from odoo.addons.ncollection_account_core.models.transaction_descriptor import (
+    TRANSACTION_TYPES, line_description, move_type_key)
+
+_TYPE_LABELS = dict(TRANSACTION_TYPES)
 from odoo.exceptions import UserError
 
 # Odoo core's own selection values — account/models/account_account.py.
@@ -107,7 +112,8 @@ class NcollectionPartnerLedger(models.TransientModel):
             {'key': 'move_name', 'label': self.env._("Entry"), 'type': 'char'},
             {'key': 'journal_name', 'label': self.env._("Journal"), 'type': 'char'},
             {'key': 'account_name', 'label': self.env._("Account"), 'type': 'char'},
-            {'key': 'label', 'label': self.env._("Label"), 'type': 'char'},
+            {'key': 'transaction_type', 'label': self.env._("Transaction Type"), 'type': 'char'},
+            {'key': 'label', 'label': self.env._("Description / Memo"), 'type': 'char', 'wrap': True},
             {'key': 'debit', 'label': self.env._("Debit"), 'type': 'monetary'},
             {'key': 'credit', 'label': self.env._("Credit"), 'type': 'monetary'},
             {'key': 'running_balance', 'label': self.env._("Balance"), 'type': 'monetary'},
@@ -178,7 +184,8 @@ class NcollectionPartnerLedger(models.TransientModel):
                 running += line.balance
                 rows.append({
                     'is_initial': False, 'partner_id': partner.id,
-                    'label': line.name or line.move_id.ref or '',
+                    'label': line_description(line),
+                    'transaction_type': line.env._(_TYPE_LABELS.get(move_type_key(line.move_id), '')),
                     'date': line.date, 'move_name': line.move_id.name,
                     'move_id': line.move_id.id, 'move_line_id': line.id,
                     **self._nc_source_ids(line),

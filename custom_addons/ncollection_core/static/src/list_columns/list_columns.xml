@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_core.ManageColumnsDialog">
+        <Dialog title="title" size="'md'">
+            <p class="text-muted small mb-2">
+                Tick the columns to show, drag them (or use the arrows) to change their order, and give a width in
+                pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen.
+            </p>
+            <ul class="list-group nc-cols-list">
+                <li t-foreach="state.rows" t-as="row" t-key="row.name"
+                    class="list-group-item d-flex align-items-center gap-2 nc-cols-row" draggable="true"
+                    t-att-data-name="row.name"
+                    t-on-dragstart="(ev) => this.onDragStart(ev, row_index)"
+                    t-on-dragover="(ev) => ev.preventDefault()"
+                    t-on-drop="(ev) => this.onDrop(ev, row_index)">
+                    <i class="fa fa-bars text-muted nc-cols-handle" title="Drag to reorder" aria-hidden="true"/>
+                    <input type="checkbox" class="form-check-input m-0" t-att-checked="row.visible"
+                           t-att-aria-label="row.label" t-on-change="(ev) => { row.visible = ev.target.checked; }"/>
+                    <span class="flex-grow-1 nc-cols-label" t-esc="row.label"/>
+                    <input type="number" min="40" max="1200" step="10" class="form-control form-control-sm nc-cols-width"
+                           placeholder="Auto" t-att-value="row.width or ''" aria-label="Width in pixels"
+                           t-on-change="(ev) => this.onWidth(row, ev)"/>
+                    <button type="button" class="btn btn-sm btn-light" aria-label="Move up"
+                            t-on-click="() => this.move(row_index, -1)"><i class="fa fa-chevron-up" aria-hidden="true"/></button>
+                    <button type="button" class="btn btn-sm btn-light" aria-label="Move down"
+                            t-on-click="() => this.move(row_index, 1)"><i class="fa fa-chevron-down" aria-hidden="true"/></button>
+                </li>
+            </ul>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary nc-cols-save" t-on-click="() => this.save('user')">Save for me</button>
+                <button t-if="props.canCompany" class="btn btn-secondary nc-cols-save-company" t-on-click="() => this.save('company')">Set as company default</button>
+                <button class="btn btn-light nc-cols-reset" t-on-click="() => this.reset('user')">Reset to default</button>
+                <button t-if="props.canCompany" class="btn btn-light nc-cols-reset-company" t-on-click="() => this.reset('company')">Reset company default</button>
+                <button class="btn btn-light" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='optionalFieldGroups']" position="before">
+            <t t-if="ncManagesColumns">
+                <DropdownItem class="'nc-manage-columns'" onSelected="() => this.ncOpenManageColumns()">
+                    <i class="fa fa-columns me-2" aria-hidden="true"/>Manage Columns…
+                </DropdownItem>
+                <div t-if="optionalFieldGroups and optionalFieldGroups.length" role="separator" class="dropdown-divider"/>
+            </t>
+        </xpath>
+    </t>
+</templates>

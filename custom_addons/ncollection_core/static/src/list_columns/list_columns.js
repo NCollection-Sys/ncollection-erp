@@ -1,0 +1,203 @@
+/** @odoo-module **/
+// Requirement 04: Manage Columns on every main list screen (registers, transaction lists, journal items, ...).
+//
+// A patch of Odoo's own ListRenderer, never a fork: it only changes WHICH columns are active, in WHAT order and how
+// WIDE (getActiveColumns: Odoo's width engine honours a column's width attribute), and adds one entry to the
+// existing column menu. Cells, editing, grouping, sorting, export and every other list feature stay Odoo's own.
+// Odoo's Export uses the active columns in their order, so the arrangement carries into the exported spreadsheet.
+// It never adds a column: only the columns the server sent (access rules already applied) can be shown or hidden.
+// One-to-many lists inside forms are left alone (invoice lines have their own arrangement: ncollection_account_
+// invoice_layout); so are dialogs.
+import { Component, onWillStart, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
+import { Dialog } from "@web/core/dialog/dialog";
+import { patch } from "@web/core/utils/patch";
+import { useService } from "@web/core/utils/hooks";
+import { ListRenderer } from "@web/views/list/list_renderer";
+
+const MODEL = "ncollection.list.column.pref";
+
+export class NcManageColumnsDialog extends Component {
+    static template = "ncollection_core.ManageColumnsDialog";
+    static components = { Dialog };
+    static props = {
+        rows: Array,
+        canCompany: Boolean,
+        source: String,
+        onSave: Function,
+        onReset: Function,
+        close: Function,
+    };
+
+    setup() {
+        this.state = useState({ rows: this.props.rows.map((r) => ({ ...r })) });
+        this.dragIndex = null;
+    }
+    get title() {
+        return _t("Manage Columns");
+    }
+    move(index, delta) {
+        const target = index + delta;
+        const rows = this.state.rows;
+        if (target >= 0 && target < rows.length) {
+            [rows[index], rows[target]] = [rows[target], rows[index]];
+        }
+    }
+    onDragStart(ev, index) {
+        this.dragIndex = index;
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", String(index));
+    }
+    onDrop(ev, index) {
+        ev.preventDefault();
+        const from = this.dragIndex;
+        this.dragIndex = null;
+        if (from !== null && from !== index) {
+            const [row] = this.state.rows.splice(from, 1);
+            this.state.rows.splice(index, 0, row);
+        }
+    }
+    onWidth(row, ev) {
+        const value = parseInt(ev.target.value, 10);
+        row.width = Number.isFinite(value) && value >= 40 && value <= 1200 ? value : null;
+    }
+    get payload() {
+        const widths = {};
+        for (const row of this.state.rows) {
+            if (row.width) {
+                widths[row.name] = row.width;
+            }
+        }
+        return {
+            order: this.state.rows.map((r) => r.name),
+            hidden: this.state.rows.filter((r) => !r.visible).map((r) => r.name),
+            widths,
+        };
+    }
+    async save(scope) {
+        if (!this.state.rows.some((r) => r.visible)) {
+            return; // a list keeps at least one column
+        }
+        await this.props.onSave(this.payload, scope);
+        this.props.close();
+    }
+    async reset(scope) {
+        await this.props.onReset(scope);
+        this.props.close();
+    }
+}
+
+const prefCache = new Map(); // list key -> promise; replaced after every save / reset
+
+patch(ListRenderer.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.ncColPref = null;
+        this.ncColDialog = useService("dialog");
+        if (this.ncManagesColumns) {
+            onWillStart(async () => {
+                this.ncColPref = await this.ncLoadColPref();
+            });
+        }
+    },
+
+    get ncManagesColumns() {
+        return !this.isX2Many && !this.env.inDialog && !!this.props.list && !!this.ncColumnKey;
+    },
+
+    get ncColumnKey() {
+        const resModel = this.props.list && this.props.list.resModel;
+        const screen = (this.env.config && (this.env.config.actionId || this.env.config.viewId)) || "";
+        return resModel && screen ? `${resModel}|${screen}` : "";
+    },
+
+    ncLoadColPref() {
+        const key = this.ncColumnKey;
+        if (!prefCache.has(key)) {
+            prefCache.set(key, this.orm.call(MODEL, "nc_get", [key]).catch(() => null));
+        }
+        return prefCache.get(key);
+    },
+
+    getActiveColumns() {
+        const columns = super.getActiveColumns(...arguments);
+        const pref = this.ncManagesColumns && this.ncColPref;
+        if (!pref || pref.source === "view") {
+            return columns;
+        }
+        const hidden = new Set(pref.hidden || []);
+        let result = columns.filter((col) => col.type !== "field" || !hidden.has(col.name));
+        const order = pref.order || [];
+        if (order.length) {
+            const movable = (col) => col.type === "field" && order.includes(col.name);
+            const picked = result.filter(movable).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+            let i = 0;
+            result = result.map((col) => (movable(col) ? picked[i++] : col));
+        }
+        const widths = pref.widths || {};
+        return result.map((col) =>
+            col.type === "field" && widths[col.name]
+                ? { ...col, attrs: { ...(col.attrs || {}), width: `${widths[col.name]}px` } }
+                : col
+        );
+    },
+
+    /** The column menu is always offered on a managed list (it holds "Manage Columns"). */
+    get displayOptionalFields() {
+        return super.displayOptionalFields || this.ncManagesColumns;
+    },
+
+    ncColumnRows() {
+        const pref = this.ncColPref || {};
+        const hidden = new Set(pref.hidden || []);
+        const widths = pref.widths || {};
+        const cols = this.allColumns.filter(
+            (col) => col.type === "field" && col.widget !== "handle" && !this.evalColumnInvisible(col.column_invisible)
+        );
+        const order = pref.order || [];
+        const sorted = order.length
+            ? [...cols].sort((a, b) => {
+                  const ia = order.indexOf(a.name);
+                  const ib = order.indexOf(b.name);
+                  return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib);
+              })
+            : cols;
+        return sorted.map((col) => ({
+            name: col.name,
+            label: col.label || col.name,
+            visible: !hidden.has(col.name) && (!col.optional || !!this.optionalActiveFields[col.name]),
+            width: widths[col.name] || null,
+        }));
+    },
+
+    async ncSaveColumns(payload, scope) {
+        // an optional column the user ticks must also be active in Odoo's own optional-field memory
+        for (const name of Object.keys(this.optionalActiveFields)) {
+            this.optionalActiveFields[name] = !payload.hidden.includes(name);
+        }
+        if (this.saveOptionalActiveFields) {
+            this.saveOptionalActiveFields();
+        }
+        const key = this.ncColumnKey;
+        prefCache.set(key, this.orm.call(MODEL, "nc_save", [key, payload.order, payload.hidden, payload.widths, scope]));
+        this.ncColPref = await prefCache.get(key);
+        this.render(true);
+    },
+
+    async ncResetColumns(scope) {
+        const key = this.ncColumnKey;
+        prefCache.set(key, this.orm.call(MODEL, "nc_reset", [key, scope]));
+        this.ncColPref = await prefCache.get(key);
+        this.render(true);
+    },
+
+    ncOpenManageColumns() {
+        this.ncColDialog.add(NcManageColumnsDialog, {
+            rows: this.ncColumnRows(),
+            canCompany: !!(this.ncColPref && this.ncColPref.can_company),
+            source: (this.ncColPref && this.ncColPref.source) || "view",
+            onSave: (payload, scope) => this.ncSaveColumns(payload, scope),
+            onReset: (scope) => this.ncResetColumns(scope),
+        });
+    },
+});

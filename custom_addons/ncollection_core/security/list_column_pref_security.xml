@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Requirement 04: a user sees and changes only their OWN column arrangements; the company default is read and
+         written by the model's API after its own group check (list_column_pref.py), never by a user directly. -->
+    <record id="rule_nc_list_column_pref_own" model="ir.rule">
+        <field name="name">Column arrangements: own only</field>
+        <field name="model_id" ref="model_ncollection_list_column_pref"/>
+        <field name="domain_force">[('user_id', '=', user.id), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>

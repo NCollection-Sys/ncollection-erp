@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Requirements 04 / 13: Transaction Type and Description / Memo on the registers (invoices, bills, credit notes,
+         receipts, payments, journal entries, journal items). Resolved by models/transaction_descriptor.py; the
+         Description shows its complete text (o_nc_wrap: wrapped, the row grows). Placed at the end of each list:
+         Manage Columns (ncollection_core) moves, shows or hides them per user. -->
+    <record id="view_invoice_tree_nc_descriptor" model="ir.ui.view">
+        <field name="name">account.invoice.list.nc.descriptor</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="nc_transaction_type" optional="show"/>
+                <field name="nc_description" optional="show" class="o_nc_wrap"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_move_tree_nc_descriptor" model="ir.ui.view">
+        <field name="name">account.move.list.nc.descriptor</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="nc_transaction_type" optional="show"/>
+                <field name="nc_description" optional="show" class="o_nc_wrap"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_move_line_tree_nc_descriptor" model="ir.ui.view">
+        <field name="name">account.move.line.list.nc.descriptor</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="nc_transaction_type" optional="show"/>
+                <field name="nc_description" optional="show" class="o_nc_wrap"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_account_payment_tree_nc_descriptor" model="ir.ui.view">
+        <field name="name">account.payment.list.nc.descriptor</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="nc_transaction_type" optional="show"/>
+                <field name="nc_description" string="Description / Memo" optional="show" class="o_nc_wrap"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,28 @@
+// Requirement 04 / 13.
+// Manage Columns dialog.
+.nc-cols-list { max-block-size: 60vh; overflow-y: auto; }
+.nc-cols-row { cursor: grab; }
+.nc-cols-width { inline-size: 6.5rem; flex: none; }
+
+// Requirement 13: a Description / Memo / Changes column shows its COMPLETE text - wrapped, the row grows, meaningful
+// line breaks kept, long words broken - never an ellipsis or a clipped preview. Applied by the column's class
+// (o_nc_wrap) in lists, and by the report viewer and audit log to their own description cells.
+.o_list_renderer .o_list_table {
+    td.o_nc_wrap, th.o_nc_wrap { white-space: normal !important; }
+    td.o_nc_wrap, td.o_nc_wrap > *, td.o_nc_wrap .o_field_widget, td.o_nc_wrap span {
+        white-space: pre-wrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        max-inline-size: none;
+    }
+    td.o_nc_wrap { min-inline-size: 10rem; vertical-align: top; }
+}
+.o_nc_fulltext {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    overflow: visible;
+    unicode-bidi: plaintext;   // mixed Arabic / English text keeps each paragraph's own direction
+}

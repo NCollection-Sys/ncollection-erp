@@ -44,6 +44,7 @@
         'views/financial_appearance_views.xml',
         'views/move_print_setting_views.xml',
         'views/print_settings_any_layout.xml',
+        'views/register_descriptor_views.xml',
         # Settings > Accounting Defaults: the default accounts Community already has, reachable by the Owner.
         'views/accounting_defaults_views.xml',
         'views/business_settings_views.xml',
