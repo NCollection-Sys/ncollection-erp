@@ -24,6 +24,11 @@
             <t t-if="nc_generic_print and nc_generic_print['title']" t-set="layout_document_title"
                t-value="nc_generic_print['title'] + (' ' + o.name if o.name and o.name != '/' else '')"/>
         </xpath>
+        <!-- Requirement 06: the page reads in the DOCUMENT's direction (explicit RTL / LTR of its Print Settings, else
+             its print language's), not the printing user's: Odoo's body direction follows the user. -->
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="t-att-dir">o._nc_print_direction()</attribute>
+        </xpath>
         <xpath expr="//div[hasclass('page')]" position="inside">
             <style t-if="nc_generic_print">
                 <t t-foreach="nc_generic_print['hidden_cells']" t-as="nc_cell">.article [name="<t t-out="nc_cell"/>"], .article [name="<t t-out="nc_cell"/>_grouped"] { display: none !important; }

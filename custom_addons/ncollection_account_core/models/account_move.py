@@ -199,3 +199,13 @@ class AccountMovePrintLanguage(models.Model):
         DocType = self.env['ncollection.document.type']
         options = DocType._nc_print_options(self, self.company_id.sudo())
         return DocType._nc_resolve_print_langs(self, options, self.company_id.sudo())
+
+    def _nc_print_direction(self):
+        """'rtl' or 'ltr' for the printed page: an explicit choice of the Print Settings, else the direction of the
+        language the document prints in (Requirement 06)."""
+        self.ensure_one()
+        options = self.env['ncollection.document.type']._nc_print_options(self, self.company_id.sudo())
+        if options.get('direction') in ('rtl', 'ltr'):
+            return options['direction']
+        lang = self._nc_print_langs()[0]
+        return self.env['res.lang']._get_data(code=lang).direction or 'ltr'
