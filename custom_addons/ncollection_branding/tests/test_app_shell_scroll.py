@@ -99,3 +99,25 @@ class TestAppShellScroll(TransactionCase):
     def test_the_contract_is_in_the_backend_bundle(self):
         manifest = _read(os.path.join(_ADDONS, 'ncollection_branding', '__manifest__.py'))
         self.assertIn('static/src/scss/app_shell.scss', manifest)
+
+    def test_the_contract_outranks_odoo_action_rule(self):
+        """ROOT CAUSE of the Audit Log / Email Marketing scroll defect (Requirement 01/02 after 56b1422e): Odoo 19 gives
+        every client action the class ``o_action`` and styles it with
+        ``html .o_web_client > .o_action_manager > .o_action { overflow: hidden }`` (specificity 0,3,1). A contract
+        selector that does not outrank it computes ``overflow-y: hidden`` in the browser while this file still
+        "looks" right. Measured, not assumed: the first selector of the contract must beat Odoo's."""
+        text = _read(_SHELL)
+        first = re.search(r'^(html[^{]*?:is\()', text, re.MULTILINE)
+        self.assertTrue(first, 'the contract lost its high-specificity selector (html .o_web_client > ... .o_action:is)')
+        head = first.group(1)
+        classes = len(re.findall(r'\.[A-Za-z_][\w-]*', head)) + 1          # + the class inside :is(...)
+        elements = len(re.findall(r'(?:^|\s)html\b', head))
+        self.assertGreater((classes, elements), (3, 1),
+                           'the contract selector %r does not outrank Odoo\'s (0,3,1) .o_action rule' % head)
+
+    def test_both_selectors_list_the_same_roots(self):
+        text = _read(_SHELL)
+        lists = [set(re.findall(r'\.([A-Za-z0-9_-]+)', block))
+                 for block in re.findall(r':is\((.*?)\)', text, re.DOTALL)]
+        self.assertEqual(len(lists), 2)
+        self.assertEqual(lists[0], lists[1], 'the two contract selectors must list the same page roots')
