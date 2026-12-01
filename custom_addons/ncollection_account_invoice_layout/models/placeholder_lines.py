@@ -19,8 +19,6 @@ duplicate, delete, reorder, keyboard navigation are Odoo's):
 from odoo import Command, api, fields, models
 
 
-
-
 class AccountMoveLinePlaceholder(models.Model):
     _inherit = 'account.move.line'
 

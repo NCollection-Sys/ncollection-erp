@@ -99,7 +99,7 @@ class TestPlaceholderLines(AccountTestInvoicingCommon):
         self.assertEqual(len(move.line_ids.filtered(lambda line: line.display_type == 'product')), 1)
 
     def test_a_line_the_user_typed_into_is_kept(self):
-        # the client clears the flag on any edit; even a still-flagged line WITH a product is kept (never silently lost)
+        # the client clears the flag on any edit; even a still-flagged line WITH a product is kept (never lost)
         lines = [Command.create({'display_type': 'product', 'nc_placeholder': True, 'product_id': self.product_a.id,
                                  'price_unit': 10.0}),
                  Command.create({'display_type': 'product', 'name': 'Typed description', 'price_unit': 5.0})]

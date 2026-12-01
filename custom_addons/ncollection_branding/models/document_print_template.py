@@ -97,8 +97,8 @@ class NcDocumentPrintTemplate(models.Model):
     ], string='Labels', default='bilingual', required=True)
     nc_print_lang = fields.Selection(
         selection="_nc_print_lang_selection", string="Print language", default="partner", required=True,
-        help="The language the document's labels print in. Customer's language is Odoo's own rule; a fixed language prints "
-             "every document of this kind in it. User-entered text (descriptions, notes) is never translated.")
+        help="The language the document's labels print in. Customer's language is the standard rule; a fixed language "
+             "prints every document of this kind in it. User-entered text (descriptions, notes) is never translated.")
     nc_direction = fields.Selection([
         ('auto', "Follow the document language"), ('ltr', "Left to right"), ('rtl', "Right to left"),
     ], string='Direction', default='auto', required=True)
@@ -108,7 +108,8 @@ class NcDocumentPrintTemplate(models.Model):
         return super()._nc_print_setting_fields() | {
             'nc_title', 'nc_header_text', 'nc_footer_text', 'nc_logo_source', 'nc_logo', 'nc_show_company_details',
             'nc_primary_color', 'nc_text_color', 'nc_font', 'nc_font_size', 'nc_page_numbers',
-            'nc_show_customer_address', 'nc_show_payment_reference', 'nc_show_stamp', 'nc_language_mode', 'nc_print_lang',
+            'nc_show_customer_address', 'nc_show_payment_reference', 'nc_show_stamp', 'nc_language_mode',
+            'nc_print_lang',
             'nc_direction', *_PAGE_FIELDS, *COLUMNS}
 
     @api.constrains('nc_primary_color', 'nc_text_color', 'nc_font_size', *_PAGE_FIELDS)
