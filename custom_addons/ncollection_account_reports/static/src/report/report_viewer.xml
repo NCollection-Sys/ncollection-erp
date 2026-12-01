@@ -216,9 +216,11 @@
                                 </td>
                             </tr>
                             <tr t-elif="item.kind === 'opening'" class="o_nc_rep__opening">
+                                <!-- one cell per column, whatever the user's column order / visibility (Requirement 04) -->
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-if="col.key === 'label'" t-att-colspan="columns.length - 1 - (columns.some(c => c.key === 'running_balance') ? 0 : 0)">Opening balance</td>
-                                    <td t-elif="col.key === 'running_balance'" class="is-num"><span t-att-class="isNegative(item.row.running_balance) ? 'is-neg' : ''" t-esc="money(item.row.running_balance)"/></td>
+                                    <td t-if="col.key === 'running_balance'" class="is-num"><span t-att-class="isNegative(item.row.running_balance) ? 'is-neg' : ''" t-esc="money(item.row.running_balance)"/></td>
+                                    <td t-elif="col.key === summaryLabelKey">Opening balance</td>
+                                    <td t-else="" t-att-class="isMoney(col) ? 'is-num' : ''"/>
                                 </t>
                             </tr>
                             <tr t-elif="item.kind === 'line'" class="o_nc_rep__line">
@@ -251,10 +253,11 @@
                             </tr>
                             <tr t-elif="item.kind === 'total'" class="o_nc_rep__total">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-if="col.key === 'label'" t-att-colspan="columns.length - 3">Total / closing balance</td>
+                                    <td t-if="col.key === summaryLabelKey and !isMoney(col)">Total / closing balance</td>
                                     <td t-elif="col.key === 'debit'" class="is-num"><span t-esc="money(item.debit)"/></td>
                                     <td t-elif="col.key === 'credit'" class="is-num"><span t-esc="money(item.credit)"/></td>
                                     <td t-elif="col.key === 'running_balance'" class="is-num"><span t-att-class="isNegative(item.closing) ? 'is-neg' : ''" t-esc="money(item.closing)"/></td>
+                                    <td t-else="" t-att-class="isMoney(col) ? 'is-num' : ''"/>
                                 </t>
                             </tr>
 

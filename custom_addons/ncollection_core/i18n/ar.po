@@ -4358,3 +4358,18 @@ msgstr "تحريك لأسفل"
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
 msgid "Tick the columns to show, drag them (or use the arrows) to change their order, and give a width in pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen."
 msgstr "حدد الأعمدة المعروضة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إن أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ الترتيب لك على هذه الشاشة."
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+msgid "Move %s up"
+msgstr "تحريك %s لأعلى"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+msgid "Move %s down"
+msgstr "تحريك %s لأسفل"
+
+#. module: ncollection_core
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+msgid "Width of %s in pixels"
+msgstr "عرض %s بالبكسل"

@@ -157,11 +157,17 @@ class AuditService(models.AbstractModel):
             # number / reference, document type, the original description, the partner, the user, the changed
             # field and its old / new value. Paged and counted by the database, never in the browser.
             text = text.strip()[:128]
+            # fields restricted to a group: read as superuser (the reader may not read field metadata), used only to
+            # EXCLUDE their values from the match
+            restricted = self.env['ir.model.fields'].sudo().search([('groups', '!=', False)]).ids or [0]
             domain += ['|', '|', '|', '|', '|', '|', '|', '|',
                        ('name', 'ilike', text), ('model_name', 'ilike', text), ('nc_doc_type', 'ilike', text),
                        ('nc_doc_description', 'ilike', text), ('nc_partner_name', 'ilike', text),
                        ('user_id.name', 'ilike', text), ('line_ids.field_description', 'ilike', text),
-                       ('line_ids.old_value_text', 'ilike', text), ('line_ids.new_value_text', 'ilike', text)]
+                       # values only of fields every reader may see (a group-restricted field shows "Hidden" in
+                       # the event, so a search on its value would confirm a guess)
+                       ('line_ids', 'any', [('old_value_text', 'ilike', text), ('field_id', 'not in', restricted)]),
+                       ('line_ids', 'any', [('new_value_text', 'ilike', text), ('field_id', 'not in', restricted)])]
         reversed_ = filters.get('reversed')
         undone = self.env['ncollection.audit.undo'].sudo().search(
             [('original_log_ref', '!=', 0), ('kind', '!=', 'version')]).mapped('original_log_ref')
@@ -219,6 +225,10 @@ class AuditService(models.AbstractModel):
     def _nc_row(self, log, undone):
         label = V.doc_label(self.env, log.nc_doc_type or log.model_model, log.model_name)
         lines = self._nc_lines(log, None) if log.nc_action == 'update' else []
+        readable = False
+        if log.model_model in self.env and log.res_id:
+            record = self.env[log.model_model].browse(log.res_id)
+            readable = bool(record.exists()) and record.has_access('read')
         return {
             'id': log.id,
             'date': fields.Datetime.to_string(log.create_date),
@@ -229,11 +239,12 @@ class AuditService(models.AbstractModel):
             'res_id': log.res_id,
             'type': label,
             'description': self._nc_description(log, label),
-            'doc_description': log.nc_doc_description or '',
+            # the document's own text only to a reader of that document (record rules), as the event screen
+            'doc_description': (log.nc_doc_description or '') if readable else '',
             'changes_text': self._nc_changes(log, label),
             'before': '; '.join('%s: %s' % (r['label'], r['before'] or '—') for r in lines),
             'after': '; '.join('%s: %s' % (r['label'], r['after'] or '—') for r in lines),
-            'partner': log.nc_partner_name or '',
+            'partner': (log.nc_partner_name or '') if readable else '',
             'action': log.nc_action or 'other',
             'company': log.nc_company_id.sudo().name or '',
             'changes': len(log.line_ids),

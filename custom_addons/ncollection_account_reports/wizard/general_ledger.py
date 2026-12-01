@@ -12,9 +12,7 @@ from odoo import fields, models
 
 from odoo.exceptions import UserError
 from odoo.addons.ncollection_account_core.models.transaction_descriptor import (
-    TRANSACTION_TYPES, line_description, move_type_key)
-
-_TYPE_LABELS = dict(TRANSACTION_TYPES)
+    line_description, move_type_key)
 
 
 class NcollectionGLLine(models.TransientModel):
@@ -111,7 +109,7 @@ class NcollectionGeneralLedger(models.TransientModel):
                 rows.append({
                     'is_initial': False, 'account_id': account.id,
                     'label': line_description(line),
-                    'transaction_type': line.env._(_TYPE_LABELS.get(move_type_key(line.move_id), '')),
+                    'transaction_type': self._nc_type_labels().get(move_type_key(line.move_id), ''),
                     'date': line.date, 'move_name': line.move_id.name,
                     'move_id': line.move_id.id, 'move_line_id': line.id,
                     **self._nc_source_ids(line),

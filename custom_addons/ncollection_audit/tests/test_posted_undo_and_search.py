@@ -84,6 +84,7 @@ class TestPostedUndoAndSearch(AccountTestInvoicingCommon):
         payment_lines = inv._get_reconciled_payments()
         self.assertTrue(payment_lines, 'the payment stays where it is')
         self.assertAlmostEqual(abs(reversal.amount_residual), 200.0, msg='the paid part stays a customer credit')
+        self.assertTrue(inv.currency_id.is_zero(inv.amount_residual), 'nothing stays open (or ages) on the invoice')
 
     def test_field_change_on_a_posted_document_is_not_reversed(self):
         inv = self._invoice()
@@ -118,6 +119,7 @@ class TestPostedUndoAndSearch(AccountTestInvoicingCommon):
         free.action_post()
         _preview, result = self._apply(self._event(free))
         reversal = self.env['account.move'].browse(result['result_res_id'])
+        self.assertEqual(free.state, 'canceled', 'a reversed payment is no longer a live receipt')
         self.assertAlmostEqual(sum((free.move_id.line_ids | reversal.line_ids).mapped('balance')), 0.0)
 
     def test_a_user_without_undo_rights_is_refused(self):

@@ -16,6 +16,10 @@
         <xpath expr="//tr[@t-foreach='getEmptyRowIds']" position="attributes">
             <attribute name="t-on-click">() => this.ncAddFromFiller()</attribute>
             <attribute name="t-att-class">ncEmptyLines ? 'o_nc_empty_line' : ''</attribute>
+            <attribute name="t-att-tabindex">ncEmptyLines ? '0' : undefined</attribute>
+            <attribute name="t-att-role">ncEmptyLines ? 'button' : undefined</attribute>
+            <attribute name="t-att-aria-label">ncEmptyLines ? ncAddLineLabel : undefined</attribute>
+            <attribute name="t-on-keydown">(ev) => (ev.key === 'Enter' or ev.key === ' ') and this.ncAddFromFiller()</attribute>
         </xpath>
     </t>
     <!-- (the invoice lines' own list template is a primary copy of web.ListRenderer: it inherits the hook above) -->

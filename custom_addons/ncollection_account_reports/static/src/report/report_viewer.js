@@ -374,6 +374,16 @@ export class NcReportViewer extends Component {
         return this.state.data ? this.state.data.columns : [];
     }
 
+    /** The column that carries "Opening balance" / "Total": the description if shown, else the first text column. */
+    get summaryLabelKey() {
+        const cols = this.columns;
+        if (cols.some((c) => c.key === "label")) {
+            return "label";
+        }
+        const text = cols.find((c) => !this.isMoney(c));
+        return text ? text.key : "";
+    }
+
     get isLedger() {
         const d = this.state.data;
         return !!d && d.rows.some((r) => "is_initial" in r);

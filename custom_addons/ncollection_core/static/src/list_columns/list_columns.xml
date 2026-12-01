@@ -18,11 +18,11 @@
                            t-att-aria-label="row.label" t-on-change="(ev) => { row.visible = ev.target.checked; }"/>
                     <span class="flex-grow-1 nc-cols-label" t-esc="row.label"/>
                     <input type="number" min="40" max="1200" step="10" class="form-control form-control-sm nc-cols-width"
-                           placeholder="Auto" t-att-value="row.width or ''" aria-label="Width in pixels"
+                           placeholder="Auto" t-att-value="row.width or ''" t-att-aria-label="widthLabel(row)"
                            t-on-change="(ev) => this.onWidth(row, ev)"/>
-                    <button type="button" class="btn btn-sm btn-light" aria-label="Move up"
+                    <button type="button" class="btn btn-sm btn-light" t-att-aria-label="moveLabel(row, -1)"
                             t-on-click="() => this.move(row_index, -1)"><i class="fa fa-chevron-up" aria-hidden="true"/></button>
-                    <button type="button" class="btn btn-sm btn-light" aria-label="Move down"
+                    <button type="button" class="btn btn-sm btn-light" t-att-aria-label="moveLabel(row, 1)"
                             t-on-click="() => this.move(row_index, 1)"><i class="fa fa-chevron-down" aria-hidden="true"/></button>
                 </li>
             </ul>

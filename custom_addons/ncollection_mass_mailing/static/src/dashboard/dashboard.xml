@@ -234,7 +234,7 @@
                         <table class="table table-sm nc-mkt-table">
                             <thead><tr>
                                 <th t-foreach="[['name', 'Campaign'], ['audience', 'Audience'], ['state', 'Status'], ['schedule_date', 'Scheduled'], ['sent_date', 'Sent On'], ['recipients', 'Recipients'], ['sent', 'Sent'], ['delivered', 'Delivered'], ['opened', 'Opens'], ['clicked', 'Clicks'], ['bounced', 'Bounces'], ['delivery_rate', 'Delivery %'], ['open_rate', 'Open %'], ['click_rate', 'Click %']]" t-as="col" t-key="col[0]"
-                                    tabindex="0" class="nc-mkt-sortable" t-on-click="() => this.sortBy(col[0])" t-on-keydown="(ev) => ev.key === 'Enter' and this.sortBy(col[0])"
+                                    tabindex="0" class="nc-mkt-sortable" t-on-click="() => this.sortBy(col[0])" t-on-keydown="(ev) => (ev.key === 'Enter' or ev.key === ' ') and (ev.preventDefault() or this.sortBy(col[0]))"
                                     t-att-aria-sort="state.sort === col[0] ? (state.direction === 'asc' ? 'ascending' : 'descending') : 'none'"><t t-esc="col[1]"/></th>
                             </tr></thead>
                             <tbody>

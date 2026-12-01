@@ -121,7 +121,9 @@ class AccountMove(models.Model):
     nc_description = fields.Text(string='Description', compute='_compute_nc_descriptor',
                                  search='_search_nc_description')
 
-    @api.depends('move_type', 'origin_payment_id', 'statement_line_id', 'ref', 'invoice_line_ids.name')
+    @api.depends('move_type', 'origin_payment_id.memo', 'origin_payment_id.payment_type',
+                 'origin_payment_id.partner_type', 'statement_line_id.payment_ref', 'ref',
+                 'invoice_line_ids.name', 'invoice_line_ids.display_type', 'line_ids.name')
     def _compute_nc_descriptor(self):
         for move in self:
             move.nc_transaction_type = move_type_key(move)
@@ -179,7 +181,7 @@ class AccountBankStatementLine(models.Model):
                                            compute='_compute_nc_descriptor')
     nc_description = fields.Text(string='Description', compute='_compute_nc_descriptor')
 
-    @api.depends('payment_ref')
+    @api.depends('payment_ref', 'move_id.ref')
     def _compute_nc_descriptor(self):
         for line in self:
             line.nc_transaction_type = 'bank_transaction'

@@ -25,9 +25,8 @@ from odoo import fields, models
 
 from odoo.exceptions import UserError
 from odoo.addons.ncollection_account_core.models.transaction_descriptor import (
-    TRANSACTION_TYPES, line_description, move_type_key)
+    line_description, move_type_key)
 
-_TYPE_LABELS = dict(TRANSACTION_TYPES)
 
 # Odoo core's own selection values — account/models/account_account.py.
 RECEIVABLE = 'asset_receivable'
@@ -185,7 +184,7 @@ class NcollectionPartnerLedger(models.TransientModel):
                 rows.append({
                     'is_initial': False, 'partner_id': partner.id,
                     'label': line_description(line),
-                    'transaction_type': line.env._(_TYPE_LABELS.get(move_type_key(line.move_id), '')),
+                    'transaction_type': self._nc_type_labels().get(move_type_key(line.move_id), ''),
                     'date': line.date, 'move_name': line.move_id.name,
                     'move_id': line.move_id.id, 'move_line_id': line.id,
                     **self._nc_source_ids(line),

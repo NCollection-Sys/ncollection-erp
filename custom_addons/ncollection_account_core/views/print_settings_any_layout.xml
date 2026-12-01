@@ -16,7 +16,7 @@
         The NCollection layout keeps applying them itself (nc_generic_print is False there), so nothing applies twice.
         Every value is validated where it is resolved (hex colours, a fixed font list, known cell names).
     -->
-    <template id="report_invoice_document_nc_any_layout" inherit_id="account.report_invoice_document">
+    <template id="report_invoice_document_nc_any_layout" inherit_id="account.report_invoice_document" priority="99">
         <xpath expr="//t[@t-call='web.external_layout']" position="before">
             <t t-set="nc_generic_print" t-value="o._nc_generic_print_options()"/>
         </xpath>

@@ -17,14 +17,16 @@ import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { ListRenderer } from "@web/views/list/list_renderer";
 
-let settings = null;
+const settings = new Map(); // document type -> promise (per page load; a failure is never cached)
 function lineSettings(orm, moveType) {
-    if (!settings) {
-        settings = orm.call("ncollection.form.layout", "nc_line_settings", [moveType || "out_invoice"]).catch(() => ({
-            empty_lines: 0, image_width_px: 113, image_height_px: 76,
+    const key = moveType || "out_invoice";
+    if (!settings.has(key)) {
+        settings.set(key, orm.call("ncollection.form.layout", "nc_line_settings", [key]).catch(() => {
+            settings.delete(key);
+            return { empty_lines: 0, image_width_px: 113, image_height_px: 76 };
         }));
     }
-    return settings;
+    return settings.get(key);
 }
 
 export class NcLineImage extends Component {
@@ -121,6 +123,9 @@ patch(ListRenderer.prototype, {
         }
         const wanted = Math.max(0, this.ncEmptyLines - this.props.list.records.length);
         return Array.from(Array(Math.max(wanted, base.length)).keys());
+    },
+    get ncAddLineLabel() {
+        return _t("Add a line");
     },
     ncAddFromFiller() {
         if (this.ncIsInvoiceLines && this.ncEmptyLines && this.props.onAdd && !this.props.readonly) {

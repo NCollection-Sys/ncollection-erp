@@ -84,7 +84,7 @@ class AuditUndoReversal(models.Model):
         record = self._nc_reversal_target(log)
         if record is None or not self.env.user.has_group('ncollection_audit.group_audit_undo'):
             return result
-        if self.sudo().search_count([('original_log_ref', '=', log.id)]):
+        if self.sudo().search_count([('original_log_ref', '=', log.id), ('kind', '!=', 'version')]):
             return result                                       # already undone: keep that refusal
         if not self._nc_posting_event(log, record):
             return self._nc_refuse(
@@ -126,7 +126,8 @@ class AuditUndoReversal(models.Model):
                     env._("Unreconcile it first (Accounting, or Bank Transactions & Matching), then Undo again."))
             strategy = env._("A reversing entry of the payment's journal entry %(entry)s is posted today and matched "
                              "to it: the money movement is cancelled in the books.", entry=move.name)
-            created = env._("New reversing journal entry, dated %(date)s.", date=today)
+            created = env._("New reversing journal entry, dated %(date)s; the payment is marked Cancelled.",
+                            date=today)
             cancel = True
         else:
             paid = (move.is_invoice(include_receipts=True)
@@ -197,6 +198,17 @@ class AuditUndoReversal(models.Model):
                 cancel=analysis['strategy'] == 'cancel')
             if reversal.state == 'draft':
                 reversal.action_post()
+            if analysis['strategy'] != 'cancel' and move.is_invoice(include_receipts=True):
+                # a paid / partly paid invoice: the reversal settles what is still OPEN on it (Odoo's own reconcile);
+                # the part already paid stays a partner credit, as the preview said
+                open_lines = (move.line_ids | reversal.line_ids).filtered(
+                    lambda line: line.account_id.account_type in ('asset_receivable', 'liability_payable')
+                    and not line.reconciled and line.account_id.reconcile)
+                if len(open_lines.move_id) == 2:
+                    open_lines.reconcile()
+            if record._name == 'account.payment':
+                # its entry is reversed: the payment itself is no longer a live receipt / payment
+                record.write({'state': 'canceled'})
         undo.sudo().write({'state': 'done', 'mode': 'reverse', 'result_res_id': reversal.id,
                            'details': json.dumps({'reversal': reversal.display_name, 'original': move.display_name,
                                                   'strategy': analysis['strategy']}, default=str)})

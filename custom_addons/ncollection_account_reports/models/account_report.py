@@ -237,6 +237,11 @@ class NcollectionAccountReport(models.AbstractModel):
         """Ordered column defs: [{'key', 'label', 'type': char|monetary}]."""
         raise NotImplementedError
 
+    def _nc_type_labels(self):
+        """Transaction Type labels in the user's language (the field's own translated selection)."""
+        field = self.env['account.move.line']._fields['nc_transaction_type']
+        return dict(field._description_selection(self.env))
+
     def _nc_column_key(self):
         """Requirement 04: the key of this report's column arrangement (ncollection.list.column.pref)."""
         return '%s|report' % self._name

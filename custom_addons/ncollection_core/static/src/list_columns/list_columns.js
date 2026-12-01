@@ -39,6 +39,12 @@ export class NcManageColumnsDialog extends Component {
     get title() {
         return _t("Manage Columns");
     }
+    moveLabel(row, delta) {
+        return delta < 0 ? _t("Move %s up", row.label) : _t("Move %s down", row.label);
+    }
+    widthLabel(row) {
+        return _t("Width of %s in pixels", row.label);
+    }
     move(index, delta) {
         const target = index + delta;
         const rows = this.state.rows;

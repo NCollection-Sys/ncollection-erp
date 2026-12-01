@@ -1032,3 +1032,22 @@ msgstr "لا يمكنك تغيير قواعد هذه الشركة."
 msgid "product_id,name,quantity,price_unit"
 msgstr "product_id,name,quantity,price_unit"
 
+#. module: ncollection_account_invoice_layout
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
+msgid "Duplicate Line"
+msgstr "تكرار السطر"
+
+#. module: ncollection_account_invoice_layout
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
+msgid "Add a line"
+msgstr "إضافة سطر"
+
+#. module: ncollection_account_invoice_layout
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
+msgid "Product image"
+msgstr "صورة المنتج"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_move_form_nc_line_tools
+msgid "Image"
+msgstr "الصورة"

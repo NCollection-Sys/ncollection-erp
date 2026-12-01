@@ -107,3 +107,13 @@ class TestFormLayout(AccountTestInvoicingCommon):
         arch = etree.fromstring(Payment.get_views([(False, 'form')])['views']['form']['arch'])
         self.assertTrue(arch.xpath("//field[@name='memo'][@string='Receipt Description']"))
         self.assertEqual(Payment.default_get(['memo'])['memo'], 'Received with thanks')
+
+    def test_defaults_never_reach_api_or_import_creates(self):
+        item = self._item('field', 'narration') or self.env['ncollection.form.layout.item'].create(
+            {'layout_id': self.layout.id, 'kind': 'field', 'name': 'narration'})
+        item.write({'default_value': 'Layout terms'})
+        Move = self.env['account.move'].with_context(default_move_type='out_invoice')
+        self.assertEqual(Move.default_get(['narration'])['narration'], 'Layout terms', 'a NEW form gets it')
+        created = Move.create({'partner_id': self.partner_a.id})
+        self.assertFalse(created.narration and 'Layout terms' in str(created.narration),
+                         'an API / import create never gets a layout default')

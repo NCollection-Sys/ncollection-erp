@@ -115,10 +115,10 @@ class ListColumnPref(models.Model):
         """Reset: the user's own arrangement (back to the company default / the screen); ``scope=company`` also drops
         the company default (Workspace Administrator)."""
         self._nc_check_key(list_key)
+        if scope == 'company' and not self.env.user.has_group(ADMIN_GROUP):
+            raise AccessError(self.env._("Only a workspace administrator can reset the company's columns."))
         domain = [('company_id', '=', self.env.company.id), ('list_key', '=', list_key)]
         self.search(domain + [('user_id', '=', self.env.uid)]).unlink()
         if scope == 'company':
-            if not self.env.user.has_group(ADMIN_GROUP):
-                raise AccessError(self.env._("Only a workspace administrator can reset the company's columns."))
             self.sudo().search(domain + [('user_id', '=', False)]).unlink()
         return self.nc_get(list_key)
