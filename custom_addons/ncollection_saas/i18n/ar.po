@@ -4455,3 +4455,9 @@ msgstr "erp.customer.com"
 #: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_saas_config_settings
 msgid "example.com"
 msgstr "example.com"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/provisioning_job.py:0
+msgid "localization"
+msgstr "التوطين"

@@ -73,7 +73,7 @@
                                                 <t t-if="item.type === 'many2one'">
                                                     <div class="position-relative">
                                                         <input type="text" class="form-control form-control-sm" t-att-value="item.default_display"
-                                                               placeholder="Odoo's own default" t-on-input="(ev) => this.searchDefault(item, ev)"
+                                                               placeholder="Standard default" t-on-input="(ev) => this.searchDefault(item, ev)"
                                                                t-att-aria-label="'Default ' + item.original_label"/>
                                                         <ul t-if="(state.suggestions[item.key] || []).length" class="o_nc_fm_suggest" role="listbox">
                                                             <li t-foreach="state.suggestions[item.key]" t-as="opt" t-key="opt.id" role="option"
@@ -83,7 +83,7 @@
                                                 </t>
                                                 <input t-else="" t-att-type="['float', 'monetary', 'integer'].includes(item.type) ? 'number' : 'text'"
                                                        class="form-control form-control-sm" t-att-value="item.default_value"
-                                                       placeholder="Odoo's own default" t-on-input="(ev) => this.setDefault(item, ev)"
+                                                       placeholder="Standard default" t-on-input="(ev) => this.setDefault(item, ev)"
                                                        t-att-aria-label="'Default ' + item.original_label"/>
                                             </t>
                                             <span t-else="" class="text-muted small">-</span>

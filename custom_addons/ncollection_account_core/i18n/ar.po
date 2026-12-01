@@ -213,6 +213,7 @@ msgstr "لون التمييز"
 
 #. module: ncollection_account_core
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.res_config_settings_view_form_accounting_name
 msgid "Accounting"
 msgstr "المحاسبة"
 
@@ -608,6 +609,8 @@ msgstr "التاريخ"
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_quantity__default
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_taxes__default
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_unit_price__default
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__direction__default
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__language_mode__default
 msgid "Default"
 msgstr "افتراضي"
 
@@ -724,6 +727,8 @@ msgstr "عمود الخصم"
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_company__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ir_ui_menu__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -903,6 +908,8 @@ msgstr "كيفية تلوين حركات الأموال في معاملات ال
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_company__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ir_module_module__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ir_ui_menu__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -2375,3 +2382,61 @@ msgid ""
 "The '%s' feature is not included in your plan. Upgrade your subscription to "
 "unlock it."
 msgstr "الميزة '%s' غير مشمولة في خطتك. قم بترقية اشتراكك لاستخدامها."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__language_mode
+msgid "Labels"
+msgstr "العناوين"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__print_lang
+msgid "Print language"
+msgstr "لغة الطباعة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__direction__auto
+msgid "Follow the language"
+msgstr "حسب اللغة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__direction__ltr
+msgid "Left to right"
+msgstr "من اليسار إلى اليمين"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__direction__rtl
+msgid "Right to left"
+msgstr "من اليمين إلى اليسار"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__language_mode__bilingual
+msgid "Bilingual (English and Arabic)"
+msgstr "ثنائي اللغة (الإنجليزية والعربية)"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__language_mode__single
+msgid "Document language only"
+msgstr "لغة المستند فقط"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_print_settings_button
+msgid "Print"
+msgstr "طباعة"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_print_setting_form
+msgid ""
+"Labels (Invoice, Due Date, Quantity, Total...) print in the chosen\n"
+"                            language; Bilingual prints each label in English and Arabic. What users typed (product\n"
+"                            descriptions, notes, names) is printed as written."
+msgstr "تُطبع العناوين (فاتورة، تاريخ الاستحقاق، الكمية، الإجمالي...) باللغة المختارة؛ ويطبع خيار ثنائي اللغة كل عنوان بالإنجليزية والعربية. ما كتبه المستخدمون (أوصاف المنتجات والملاحظات والأسماء) يُطبع كما هو."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_print_setting_form
+msgid "Language"
+msgstr "اللغة"

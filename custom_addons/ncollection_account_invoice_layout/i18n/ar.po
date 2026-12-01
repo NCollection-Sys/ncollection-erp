@@ -1168,6 +1168,7 @@ msgstr "الحقول وعلامات التبويب والأعمدة"
 #: model:ir.model,name:ncollection_account_invoice_layout.model_ncollection_form_layout
 #: model:ir.ui.menu,name:ncollection_account_invoice_layout.menu_nc_form_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+#: model:ir.actions.server,name:ncollection_account_invoice_layout.action_nc_form_layout_open
 msgid "Form Layout & Field Management"
 msgstr "تخطيط النماذج وإدارة الحقول"
 
@@ -1391,3 +1392,200 @@ msgstr "حجم الصورة بين 5 و120 مم."
 #: model:ir.model.constraint,message:ncollection_account_invoice_layout.constraint_ncollection_form_layout_unique_layout
 msgid "This document already has a layout in this company."
 msgstr "لهذا المستند تخطيط بالفعل في هذه الشركة."
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.actions.act_window,help:ncollection_account_invoice_layout.action_nc_form_layout
+msgid "Open a document type: its fields, tabs and invoice-line columns are listed, ready to rename, show / hide, reorder and default."
+msgstr "افتح نوع مستند: تظهر حقوله وعلاماته التبويبية وأعمدة بنود الفاتورة جاهزة لإعادة التسمية والإظهار / الإخفاء وإعادة الترتيب وتعيين القيم الافتراضية."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_placeholder
+msgid "Untouched default line"
+msgstr "بند افتراضي لم يُستخدم"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
+msgid "Header"
+msgstr "الترويسة"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
+msgid "Main"
+msgstr "الرئيسي"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
+msgid "Nothing to save."
+msgstr "لا يوجد ما يُحفظ."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
+msgid "Invalid layout."
+msgstr "تخطيط غير صالح."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
+#, python-format
+msgid "%s is not on this form."
+msgstr "%s غير موجود في هذا النموذج."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
+msgid "Layout saved. New and reopened documents use it."
+msgstr "تم حفظ التخطيط. تستخدمه المستندات الجديدة والمستندات التي يُعاد فتحها."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
+msgid "Restore defaults"
+msgstr "استعادة الإعدادات الافتراضية"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
+msgid "Back to the document's standard form: original labels, every field shown, original order, no defaults?"
+msgstr "العودة إلى النموذج القياسي للمستند: العناوين الأصلية، وإظهار كل الحقول، والترتيب الأصلي، ودون قيم افتراضية؟"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
+msgid "The standard layout is back."
+msgstr "تمت استعادة التخطيط القياسي."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Save this layout first."
+msgstr "احفظ هذا التخطيط أولاً."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Reading the form..."
+msgstr "جارٍ قراءة النموذج..."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Search fields..."
+msgstr "ابحث في الحقول..."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Search fields"
+msgstr "البحث في الحقول"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Technical names"
+msgstr "الأسماء التقنية"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Every field of the real form, grouped where it appears. Rename it, show or hide it, move it inside its group, give NEW documents a default."
+msgstr "كل حقل في النموذج الفعلي مجمّعًا حيث يظهر. أعد تسميته أو أظهره أو أخفه أو انقله داخل مجموعته أو حدّد له قيمة افتراضية للمستندات الجديدة."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Every tab of the real form. Rename, show / hide and reorder."
+msgstr "كل علامة تبويب في النموذج الفعلي. إعادة التسمية والإظهار / الإخفاء وإعادة الترتيب."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Every column of the invoice-line editor. Rename, show / hide and reorder; each user can still arrange columns for themselves."
+msgstr "كل عمود في محرر بنود الفاتورة. إعادة التسمية والإظهار / الإخفاء وإعادة الترتيب؛ ويظل بإمكان كل مستخدم ترتيب الأعمدة لنفسه."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "A lock means the accounting needs it shown."
+msgstr "القفل يعني أن المحاسبة تتطلب إظهاره."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "No field matches."
+msgstr "لا يوجد حقل مطابق."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Order"
+msgstr "الترتيب"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Shown"
+msgstr "ظاهر"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Default for new documents"
+msgstr "القيمة الافتراضية للمستندات الجديدة"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Reset"
+msgstr "إعادة تعيين"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Drag to move"
+msgstr "اسحب للنقل"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Original:"
+msgstr "الأصلي:"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Standard default"
+msgstr "القيمة الافتراضية القياسية"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Back to the original"
+msgstr "العودة إلى الأصل"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Unsaved changes"
+msgstr "تغييرات غير محفوظة"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "All changes saved"
+msgstr "تم حفظ كل التغييرات"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Discard"
+msgstr "تجاهل"

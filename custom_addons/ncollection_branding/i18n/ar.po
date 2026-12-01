@@ -117,6 +117,7 @@ msgstr "الاتصال بالدعم"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_res_company__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_users__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_groups__display_name model:ir.model.fields,field_description:ncollection_branding.field_mail_message__display_name model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__display_name model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__display_name model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -138,6 +139,7 @@ msgstr "نسيت كلمة المرور؟"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_res_company__id model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__id model:ir.model.fields,field_description:ncollection_branding.field_res_users__id model:ir.model.fields,field_description:ncollection_branding.field_res_groups__id model:ir.model.fields,field_description:ncollection_branding.field_mail_message__id model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__id model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__id model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -1729,3 +1731,37 @@ msgstr ""
 "سياسة التعامل مع إشعارات تطبيق الدردشة:\n"
 "- التعامل معها عن طريق رسائل البريد الإلكتروني: تُرسل الإشعارات إلى بريدك الإلكتروني\n"
 "- التعامل معها في أودو: تظهر الإشعارات في صندوق الوارد في حسابك على أودو"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_print_lang
+msgid "Print language"
+msgstr "لغة الطباعة"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_document_type__nc_language_mode__bilingual
+msgid "Bilingual (English and Arabic labels)"
+msgstr "ثنائي اللغة (عناوين بالإنجليزية والعربية)"
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/document_print_template.py:0
+msgid "Customer's language"
+msgstr "لغة العميل"
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/document_print_template.py:0
+msgid "Company language"
+msgstr "لغة الشركة"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/components/components.js:0
+msgid "Liabilities"
+msgstr "الالتزامات"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/components/components.js:0
+msgid "Equity"
+msgstr "حقوق الملكية"

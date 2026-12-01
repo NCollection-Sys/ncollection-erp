@@ -116,7 +116,7 @@ class TestAppShellScroll(TransactionCase):
                            'the contract selector %r does not outrank Odoo\'s (0,3,1) .o_action rule' % head)
 
     def test_both_selectors_list_the_same_roots(self):
-        text = _read(_SHELL)
+        text = re.sub(r'//[^\n]*', '', _read(_SHELL))      # a comment may quote a selector
         lists = [set(re.findall(r'\.([A-Za-z0-9_-]+)', block))
                  for block in re.findall(r':is\((.*?)\)', text, re.DOTALL)]
         self.assertEqual(len(lists), 2)
