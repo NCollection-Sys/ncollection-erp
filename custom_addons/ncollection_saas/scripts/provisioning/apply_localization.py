@@ -86,7 +86,10 @@ if currency and company.currency_id.name != currency:
 if country:
     # address data only (also on an already-localized company): the fiscal country is the chart's own
     target = env['res.country'].search([('code', '=', country)], limit=1)  # noqa: F821
-    if target and company.country_id != target:
+    # never on a live company with books (fiscal positions / reports follow the country): only an empty database or a
+    # company with no country yet
+    has_books = bool(env['account.move'].search_count([('company_id', '=', company.id)], limit=1))  # noqa: F821
+    if target and company.country_id != target and (not has_books or not company.country_id):
         company.country_id = target
         env.cr.commit()  # noqa: F821
 if country and (company.country_id.code or '') != country:

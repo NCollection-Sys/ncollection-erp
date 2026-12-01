@@ -27,7 +27,7 @@ export class NcFieldManager extends Component {
         this.dialog = useService("dialog");
         this.state = useState({
             loading: true, items: [], kind: "field", search: "", dirty: false, saving: false,
-            advanced: false, error: "", dragKey: null, suggestions: {}, title: "", isMove: false,
+            advanced: false, error: "", dragKey: null, suggestions: {}, active: {}, title: "", isMove: false,
         });
         onWillStart(() => this.load());
     }
@@ -161,7 +161,26 @@ export class NcFieldManager extends Component {
         const res = await this.orm.call(item.relation, "name_search", [], { name: term, limit: 8 });
         this.state.suggestions[item.key] = res.map(([id, name]) => ({ id, name }));
     }
+    onDefaultKey(item, ev) {
+        const list = this.state.suggestions[item.key] || [];
+        if (!list.length) {
+            return;
+        }
+        const cur = this.state.active[item.key];
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+            ev.preventDefault();
+            const step = ev.key === "ArrowDown" ? 1 : -1;
+            this.state.active[item.key] = cur === undefined ? (step > 0 ? 0 : list.length - 1) : (cur + step + list.length) % list.length;
+        } else if (ev.key === "Enter" && cur !== undefined) {
+            ev.preventDefault();
+            this.pickDefault(item, list[cur]);
+        } else if (ev.key === "Escape") {
+            this.state.suggestions[item.key] = [];
+            delete this.state.active[item.key];
+        }
+    }
     pickDefault(item, option) {
+        delete this.state.active[item.key];
         item.default_value = String(option.id);
         item.default_display = option.name;
         this.state.suggestions[item.key] = [];

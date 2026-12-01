@@ -232,3 +232,14 @@ class FormLayoutManager(models.Model):
         if missing:
             self.create([{'company_id': self.env.company.id, 'form_type': code} for code in missing])
         return True
+
+
+class FormLayoutDisplayName(models.Model):
+    _inherit = 'ncollection.form.layout'
+
+    @api.depends('form_type')
+    def _compute_display_name(self):
+        """The breadcrumb reads "Customer Invoice", never the technical code."""
+        labels = dict(self._fields['form_type']._description_selection(self.env))
+        for layout in self:
+            layout.display_name = labels.get(layout.form_type) or ''

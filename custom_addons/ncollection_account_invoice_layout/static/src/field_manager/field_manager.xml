@@ -6,9 +6,9 @@
             <t t-elif="state.loading"><div class="o_nc_fm_loading" role="status">Reading the form...</div></t>
             <t t-else="">
                 <div class="o_nc_fm_bar">
-                    <div class="o_nc_fm_tabs" role="tablist">
+                    <div class="o_nc_fm_tabs" role="group" aria-label="Sections">
                         <t t-foreach="kinds" t-as="k" t-key="k.key">
-                            <button type="button" role="tab" t-att-aria-selected="state.kind === k.key ? 'true' : 'false'"
+                            <button type="button" t-att-aria-pressed="state.kind === k.key ? 'true' : 'false'"
                                     t-attf-class="o_nc_fm_tab #{state.kind === k.key ? 'active' : ''}"
                                     t-on-click="() => this.state.kind = k.key">
                                 <t t-esc="k.label"/> <span class="o_nc_fm_count" t-esc="k.count"/>
@@ -44,14 +44,14 @@
                             <tbody>
                                 <t t-foreach="group.items" t-as="item" t-key="item.key">
                                     <tr t-attf-class="o_nc_fm_row #{item.hidden ? 'o_nc_fm_off' : ''} #{state.dragKey === item.key ? 'o_nc_fm_drag' : ''}"
-                                        draggable="true" t-on-dragstart="(ev) => this.onDragStart(item, ev)"
-                                        t-on-dragover="(ev) => ev.preventDefault()" t-on-drop="(ev) => this.onDrop(item, ev)">
+                                        t-on-dragover="(ev) => ev.preventDefault()"
+                                        t-on-drop="(ev) => this.onDrop(item, ev)">
                                         <td class="o_nc_fm_c_move">
-                                            <span class="o_nc_fm_handle fa fa-bars" aria-hidden="true" title="Drag to move"/>
+                                            <span class="o_nc_fm_handle fa fa-bars" aria-hidden="true" title="Drag to move" draggable="true" t-on-dragstart="(ev) => this.onDragStart(item, ev)"/>
                                             <button type="button" class="btn btn-link btn-sm p-0" t-att-disabled="!canMove(item, -1)"
-                                                    t-on-click="() => this.move(item, -1)" title="Move up" aria-label="Move up"><i class="fa fa-arrow-up" aria-hidden="true"/></button>
+                                                    t-on-click="() => this.move(item, -1)" title="Move up" t-att-aria-label="(item.label or item.original_label) + ': move up'"><i class="fa fa-arrow-up" aria-hidden="true"/></button>
                                             <button type="button" class="btn btn-link btn-sm p-0" t-att-disabled="!canMove(item, 1)"
-                                                    t-on-click="() => this.move(item, 1)" title="Move down" aria-label="Move down"><i class="fa fa-arrow-down" aria-hidden="true"/></button>
+                                                    t-on-click="() => this.move(item, 1)" title="Move down" t-att-aria-label="(item.label or item.original_label) + ': move down'"><i class="fa fa-arrow-down" aria-hidden="true"/></button>
                                         </td>
                                         <td>
                                             <input type="text" class="form-control form-control-sm o_nc_fm_label" t-att-value="item.label"
@@ -73,10 +73,10 @@
                                                 <t t-if="item.type === 'many2one'">
                                                     <div class="position-relative">
                                                         <input type="text" class="form-control form-control-sm" t-att-value="item.default_display"
-                                                               placeholder="Standard default" t-on-input="(ev) => this.searchDefault(item, ev)"
+                                                               placeholder="Standard default" t-on-input="(ev) => this.searchDefault(item, ev)" role="combobox" aria-autocomplete="list" t-att-aria-expanded="(state.suggestions[item.key] || []).length ? 'true' : 'false'" t-att-aria-controls="'nc_fm_sug_' + item.name" t-att-aria-activedescendant="state.active[item.key] !== undefined ? 'nc_fm_opt_' + item.name + '_' + state.active[item.key] : undefined" t-on-keydown="(ev) => this.onDefaultKey(item, ev)"
                                                                t-att-aria-label="'Default ' + item.original_label"/>
-                                                        <ul t-if="(state.suggestions[item.key] || []).length" class="o_nc_fm_suggest" role="listbox">
-                                                            <li t-foreach="state.suggestions[item.key]" t-as="opt" t-key="opt.id" role="option"
+                                                        <ul t-if="(state.suggestions[item.key] || []).length" class="o_nc_fm_suggest" role="listbox" t-att-id="'nc_fm_sug_' + item.name">
+                                                            <li t-foreach="state.suggestions[item.key]" t-as="opt" t-key="opt.id" role="option" t-att-id="'nc_fm_opt_' + item.name + '_' + opt_index" t-att-aria-selected="state.active[item.key] === opt_index ? 'true' : 'false'" t-att-class="state.active[item.key] === opt_index ? 'active' : ''"
                                                                 t-on-mousedown.prevent="() => this.pickDefault(item, opt)" t-esc="opt.name"/>
                                                         </ul>
                                                     </div>
@@ -91,7 +91,7 @@
                                         <td class="o_nc_fm_c_note"><span class="text-muted small" t-esc="item.restriction or item.help"/></td>
                                         <td class="o_nc_fm_c_reset">
                                             <button type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.resetRow(item)"
-                                                    title="Back to the original" aria-label="Back to the original"><i class="fa fa-undo" aria-hidden="true"/></button>
+                                                    title="Back to the original" t-att-aria-label="(item.label or item.original_label) + ': back to the original'"><i class="fa fa-undo" aria-hidden="true"/></button>
                                         </td>
                                     </tr>
                                 </t>

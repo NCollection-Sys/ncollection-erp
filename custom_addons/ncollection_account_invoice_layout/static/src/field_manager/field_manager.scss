@@ -3,14 +3,14 @@
     --nc-fm-line: #{rgba($border-color, .9)};
     .o_nc_fm_bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-block-end: .5rem; }
     .o_nc_fm_tabs { display: flex; gap: .25rem; flex-wrap: wrap; }
-    .o_nc_fm_tab { border: 1px solid var(--nc-fm-line); background: $white; border-radius: 999px; padding: .3rem .85rem; font-weight: 500;
-        &.active { background: $primary; border-color: $primary; color: $white; }
+    .o_nc_fm_tab { border: 1px solid var(--nc-fm-line); background: $o-view-background-color; border-radius: 999px; padding: .3rem .85rem; font-weight: 500;
+        &.active { background: $primary; border-color: $primary; color: $o-view-background-color; }
         &:focus-visible { outline: 2px solid $primary; outline-offset: 2px; } }
     .o_nc_fm_count { opacity: .75; font-size: .85em; margin-inline-start: .25rem; }
     .o_nc_fm_tools { display: flex; gap: .75rem; align-items: center; }
     .o_nc_fm_search { min-inline-size: 14rem; }
     .o_nc_fm_adv { font-size: .85rem; white-space: nowrap; margin: 0; }
-    .o_nc_fm_group { border: 1px solid var(--nc-fm-line); border-radius: 10px; background: $white; margin-block-end: .75rem; overflow-x: auto; }
+    .o_nc_fm_group { border: 1px solid var(--nc-fm-line); border-radius: 10px; background: $o-view-background-color; margin-block-end: .75rem; overflow-x: auto; }
     .o_nc_fm_section { padding: .5rem .75rem; font-weight: 600; background: rgba($gray-500, .08); border-block-end: 1px solid var(--nc-fm-line); }
     .o_nc_fm_table { inline-size: 100%; border-collapse: collapse;
         th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: $text-muted; padding: .4rem .6rem; text-align: start; border-block-end: 1px solid var(--nc-fm-line); }
@@ -22,12 +22,13 @@
     .o_nc_fm_handle { cursor: grab; color: $text-muted; margin-inline-end: .35rem; }
     .o_nc_fm_c_show { inline-size: 5.5rem; }
     .o_nc_fm_c_default { min-inline-size: 12rem; }
-    .o_nc_fm_c_note { max-inline-size: 22rem; }
+    .o_nc_fm_c_note { max-inline-size: 14rem; font-size: .8rem; }
+    .o_nc_fm_label { min-inline-size: 12rem; }
     .o_nc_fm_c_reset { inline-size: 2rem; }
     .o_nc_fm_orig, .o_nc_fm_tech { font-size: .75rem; color: $text-muted; margin-block-start: .15rem; }
-    .o_nc_fm_suggest { position: absolute; z-index: 10; inset-inline: 0; list-style: none; margin: 2px 0 0; padding: .25rem 0; background: $white;
+    .o_nc_fm_suggest { position: absolute; z-index: 10; inset-inline: 0; list-style: none; margin: 2px 0 0; padding: .25rem 0; background: $o-view-background-color;
         border: 1px solid var(--nc-fm-line); border-radius: 6px; box-shadow: 0 6px 18px -6px rgba(16, 24, 40, .2);
-        li { padding: .3rem .6rem; cursor: pointer; &:hover { background: rgba($primary, .08); } } }
+        li { padding: .3rem .6rem; cursor: pointer; &:hover, &.active { background: rgba($primary, .1); } } }
     .o_nc_fm_footer { position: sticky; inset-block-end: 0; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
         padding: .6rem .25rem; background: $o-view-background-color; border-block-start: 1px solid var(--nc-fm-line); }
     .o_nc_fm_unsaved { color: #8a5a00; font-weight: 600; .fa { font-size: .6rem; vertical-align: middle; } }
