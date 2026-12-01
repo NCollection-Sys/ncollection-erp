@@ -86,7 +86,7 @@ class MovePrintSetting(models.Model):
                                       ('bilingual', 'Bilingual (English and Arabic)')],
                                      string='Labels', default='default', required=True)
     direction = fields.Selection([('default', 'Default'), ('auto', 'Follow the language'), ('ltr', 'Left to right'),
-                                  ('rtl', 'Right to left')], string='Direction', default='default', required=True)
+                                  ('rtl', 'Right to left')], default='default', required=True)
 
     @api.model
     def _nc_print_lang_selection(self):
