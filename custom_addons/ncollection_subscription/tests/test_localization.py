@@ -153,3 +153,14 @@ class TestLocalizationIsNotPlanSelectable(TransactionCase):
         assertion above would pass while proving nothing."""
         self.assertTrue(self.env['ir.module.module'].sudo().search_count(
             [('name', '=', 'ncollection_account_localization_uae')]))
+
+    def test_egypt_has_odoo_s_official_package(self):
+        """Requirement 04: an Egyptian tenant read "No localization package for EG". The package is Odoo's own
+        l10n_eg (chart 'eg', EGP) - never the separate ETA e-invoicing integration - and the module must exist on
+        this platform, or provisioning would install a name that is not there."""
+        package = localization_package('EG')
+        self.assertEqual(package['modules'], ('l10n_eg',))
+        self.assertEqual((package['chart_template'], package['currency']), ('eg', 'EGP'))
+        self.assertNotIn('l10n_eg_edi_eta', PLAN_EXCLUDED_MODULES)
+        self.assertTrue(self.env['ir.module.module'].sudo().search_count([('name', '=', 'l10n_eg')]))
+        self.assertNotIn('l10n_eg', self.optional_names)

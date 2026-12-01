@@ -68,6 +68,10 @@ VERIFY_LOCALIZATION_SCRIPT = os.path.join(
     os.path.dirname(__file__), '..', 'scripts', 'provisioning',
     'verify_localization.py'
 )
+# Requirement 04: loads the country chart on the still-empty database (the same script as "Apply localization").
+APPLY_LOCALIZATION_SCRIPT = os.path.join(
+    os.path.dirname(__file__), '..', 'scripts', 'provisioning', 'apply_localization.py'
+)
 # Feature parity: proves every provisioned module is installed, current and has its views active.
 VERIFY_MODULES_SCRIPT = os.path.join(
     os.path.dirname(__file__), '..', 'scripts', 'provisioning', 'verify_modules.py'
@@ -216,6 +220,11 @@ class ProvisioningJob(models.Model):
             # the database back and leaves the job retryable, rather than
             # delivering books that are wrong for the country.
             step = time.monotonic()
+            # Requirement 04 (Egypt): a country whose l10n module has no hook of its own (only the UAE has one)
+            # stayed on Odoo's generic fallback chart. The database is still EMPTY here - the one safe moment -
+            # so the same script the "Apply localization" button runs loads the country's chart, currency and
+            # company country (a no-op on a company already on it, e.g. a UAE tenant after its own hook).
+            self._apply_localization_at_creation(db)
             self._verify_localization(db)
             timings.append(('localization check', time.monotonic() - step))
 
@@ -357,6 +366,25 @@ class ProvisioningJob(models.Model):
         if not detail:
             raise UserError(self.env._("Module check printed no result for '%s'.", db))
         self._append_log(self.env._("Modules verified: %s", detail[len('MODULES_OK='):]))
+
+    def _apply_localization_at_creation(self, db):
+        """Load the tenant's country chart on its NEW, empty database (the apply script refuses a database holding
+        entries, and is idempotent). No-op without a localization package."""
+        package = self.tenant_id._nc_localization_package()
+        if not package:
+            return
+        with open(APPLY_LOCALIZATION_SCRIPT, encoding='utf-8') as fh:
+            script = fh.read()
+        env_vars = os.environ.copy()
+        env_vars.pop(_SYNC_KEY_ENV, None)
+        env_vars.update({
+            'NC_LOC_CHART': package['chart_template'],
+            'NC_LOC_CURRENCY': package['currency'],
+            'NC_LOC_COUNTRY': self.tenant_id.country_id.code or '',
+            'NC_LOC_FORCE': '',
+        })
+        cmd = ['odoo', 'shell'] + self._odoo_conn_args(db) + ['--no-http', '--log-level=error']
+        self._run_odoo_subprocess(cmd, self.env._("localization"), stdin=script, env=env_vars)
 
     def _verify_localization(self, db):
         """Assert the tenant really ended up on its country's chart + currency.

@@ -94,6 +94,7 @@ class TenantLocalization(models.Model):
         env_vars.update({
             'NC_LOC_CHART': package['chart_template'],
             'NC_LOC_CURRENCY': package['currency'],
+            'NC_LOC_COUNTRY': self.country_id.code or '',
             'NC_LOC_FORCE': '1' if force else '',
         })
         with open(APPLY_LOCALIZATION_SCRIPT, encoding='utf-8') as fh:

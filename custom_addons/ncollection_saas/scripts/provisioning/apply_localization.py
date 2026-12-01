@@ -32,6 +32,9 @@ import os
 chart = (os.environ.get('NC_LOC_CHART') or '').strip()
 currency = (os.environ.get('NC_LOC_CURRENCY') or '').strip()
 force = (os.environ.get('NC_LOC_FORCE') or '').strip() == '1'
+# The tenant's country (ISO code). Odoo's base company starts as the United States and a chart load only fills an
+# EMPTY country, so an Egyptian tenant kept "United States" as its address country on an Egyptian chart.
+country = (os.environ.get('NC_LOC_COUNTRY') or '').strip().upper()
 
 if not chart:
     raise AssertionError('apply localization: NC_LOC_CHART is required')
@@ -80,5 +83,13 @@ if company.chart_template != chart:
 if currency and company.currency_id.name != currency:
     problems.append('currency is %r, expected %r'
                     % (company.currency_id.name, currency))
+if country:
+    # address data only (also on an already-localized company): the fiscal country is the chart's own
+    target = env['res.country'].search([('code', '=', country)], limit=1)  # noqa: F821
+    if target and company.country_id != target:
+        company.country_id = target
+        env.cr.commit()  # noqa: F821
+if country and (company.country_id.code or '') != country:
+    problems.append('country is %r, expected %r' % (company.country_id.code, country))
 if problems:
     raise AssertionError('localization did not take: %s' % '; '.join(problems))

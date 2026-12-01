@@ -53,6 +53,16 @@ LOCALIZATION_PACKAGES = {
         'chart_template': 'ae',
         'currency': 'AED',
     },
+    # Egypt: Odoo's official l10n_eg (chart 'eg': the Egyptian chart of accounts, 14 % VAT, the VAT / withholding /
+    # schedule / other-tax reports, fiscal positions, fiscal country base.eg) on EGP. The Egyptian Tax Authority
+    # e-invoicing integration (l10n_eg_edi_eta) is a separate legal integration with its own credentials: NOT part of
+    # this package, never installed by it.
+    'EG': {
+        'name': 'Egypt',
+        'modules': ('l10n_eg',),
+        'chart_template': 'eg',
+        'currency': 'EGP',
+    },
 }
 
 # Every module named by any package. The plan module picker refuses to offer
