@@ -127,7 +127,9 @@ class NcVendorContent(models.AbstractModel):
             return 0
         target = self._nc_bot_name(self._nc_identity()['short_name'])
         current = partner.sudo().name
-        if current != target and current in self._nc_replaceable_bot_names(old_short_name):
+        # a name carrying the vendor's product name is never a tenant's own choice (Requirement 02)
+        vendor = bool(re.search(r'\bNCollection\b', current or '')) and DEFAULT_SHORT_NAME not in target
+        if current != target and (current in self._nc_replaceable_bot_names(old_short_name) or vendor):
             return self._nc_write(partner.sudo(), {'name': target, 'image_1920': self._nc_bot_avatar()})
         return 0
 

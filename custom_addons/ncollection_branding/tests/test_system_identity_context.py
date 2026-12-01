@@ -65,3 +65,8 @@ class TestSystemIdentityContext(TransactionCase):
         self.assertFalse(re.search(r'\bNCollection\b', new), new)
         self.assertIn('https://ncollection.com', new, 'URLs are never touched')
         self.assertIn('ncollection.tenant', new, 'technical names are never touched')
+
+    def test_a_bot_name_carrying_the_vendor_name_is_replaced(self):
+        self.root.name = 'NCollection Assistant'
+        self.Content._nc_sync_bot()
+        self.assertNotIn('NCollection', self.root.name)
