@@ -22,6 +22,7 @@ from lxml import etree
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.safe_eval import safe_eval
 
 FORM_TYPES = [
     ('out_invoice', 'Customer Invoice'), ('in_invoice', 'Vendor Bill'),
@@ -366,6 +367,16 @@ def apply_layout(env, model, arch, layout):
                     node.set('string', item.label)
                 if item.hidden and not item.protected:
                     node.set('column_invisible', '1')
+            # Requirement 08: the configured column order (a user's own Arrange columns still applies on top)
+            for line_list in lines.xpath('./list'):
+                named = [c for c in line_list if c.tag == 'field' and c.get('name') in cols]
+                ordered = sorted(named, key=lambda c: (cols[c.get('name')].sequence, named.index(c)))
+                if ordered != named:
+                    positions = [list(line_list).index(c) for c in named]
+                    for c in named:
+                        line_list.remove(c)
+                    for pos, c in sorted(zip(positions, ordered), key=lambda pc: pc[0]):
+                        line_list.insert(pos, c)
             line_defaults = {'default_%s' % i.name: i._nc_default_python() for i in cols.values() if i.default_value}
             if line_defaults:
                 context = lines.get('context') or '{}'
@@ -382,9 +393,36 @@ def _layout_of(records):
     return records.env['ncollection.form.layout']._nc_for(form_type_of(records._name, records.env.context))
 
 
-def _cache_key(records, key, view_type):
+def _view_records(records, options):
+    """The records to look the layout up with, for a form requested by the WEB CLIENT.
+
+    Odoo 19's web client strips every ``default_*`` key from the context it sends to ``get_views`` (view_service.js
+    filteredContext), so ``default_move_type`` never reached this lookup from the browser: the layout was applied in
+    tests and server calls but NOT on the real invoice screen. The request carries the ``action_id``; the document type
+    is read from that action's own context (same model only, evaluated safely, only the three type keys)."""
+    if form_type_of(records._name, records.env.context) or not (options or {}).get('action_id'):
+        return records
+    try:
+        action = records.env['ir.actions.act_window'].sudo().browse(int(options['action_id'])).exists()
+    except (TypeError, ValueError):
+        return records
+    if not action or action.res_model != records._name or not action.context:
+        return records
+    try:
+        extra = safe_eval(action.context, {
+            'uid': records.env.uid, 'context': {}, 'active_id': False, 'active_ids': [], 'active_model': False,
+            'allowed_company_ids': records.env.companies.ids, 'current_company_id': records.env.company.id})
+    except Exception:  # noqa: BLE001 - an action context we cannot read gives no type, never an error
+        return records
+    keys = ('default_move_type', 'default_partner_type', 'default_payment_type')
+    found = {k: extra[k] for k in keys if isinstance(extra, dict) and k in extra}
+    return records.with_context(**found) if found else records
+
+
+def _cache_key(records, key, view_type, options=None):
     if view_type != 'form':
         return key
+    records = _view_records(records, options)
     layout = _layout_of(records)
     return key + (records.env.company.id, form_type_of(records._name, records.env.context),
                   str(layout.write_date) if layout else '', bool(records.env.context.get('nc_layout_raw')))
@@ -412,13 +450,13 @@ class AccountMove(models.Model):
 
     @api.model
     def _get_view_cache_key(self, view_id=None, view_type='form', **options):
-        return _cache_key(self, super()._get_view_cache_key(view_id, view_type, **options), view_type)
+        return _cache_key(self, super()._get_view_cache_key(view_id, view_type, **options), view_type, options)
 
     @api.model
     def _get_view(self, view_id=None, view_type='form', **options):
         arch, view = super()._get_view(view_id, view_type, **options)
         if view_type == 'form':
-            layout = _layout_of(self)
+            layout = _layout_of(_view_records(self, options))
             if layout:
                 arch = apply_layout(self.env, self._name, arch, layout)
         return arch, view
@@ -438,13 +476,13 @@ class AccountPayment(models.Model):
 
     @api.model
     def _get_view_cache_key(self, view_id=None, view_type='form', **options):
-        return _cache_key(self, super()._get_view_cache_key(view_id, view_type, **options), view_type)
+        return _cache_key(self, super()._get_view_cache_key(view_id, view_type, **options), view_type, options)
 
     @api.model
     def _get_view(self, view_id=None, view_type='form', **options):
         arch, view = super()._get_view(view_id, view_type, **options)
         if view_type == 'form':
-            layout = _layout_of(self)
+            layout = _layout_of(_view_records(self, options))
             if layout:
                 arch = apply_layout(self.env, self._name, arch, layout)
         return arch, view

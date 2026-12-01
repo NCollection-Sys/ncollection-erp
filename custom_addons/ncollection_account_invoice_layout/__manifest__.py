@@ -32,6 +32,9 @@
             'ncollection_account_invoice_layout/static/src/line_tools.xml',
             'ncollection_account_invoice_layout/static/src/column_arrange.xml',
             'ncollection_account_invoice_layout/static/src/commercial_lines.js',
+            'ncollection_account_invoice_layout/static/src/field_manager/field_manager.js',
+            'ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml',
+            'ncollection_account_invoice_layout/static/src/field_manager/field_manager.scss',
         ],
     },
 }

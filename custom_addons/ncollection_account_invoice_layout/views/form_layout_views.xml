@@ -20,13 +20,6 @@
         <field name="model">ncollection.form.layout</field>
         <field name="arch" type="xml">
             <form string="Form Layout &amp; Field Management">
-                <header>
-                    <button name="action_load_items" type="object" string="Load Fields, Tabs and Columns"
-                            class="btn-primary" invisible="not id"/>
-                    <button name="action_preview" type="object" string="Preview" icon="fa-eye" invisible="not id"/>
-                    <button name="action_reset" type="object" string="Reset to Defaults" invisible="not id"
-                            confirm="Back to the document's standard form, default values and line settings?"/>
-                </header>
                 <sheet>
                     <div class="oe_title"><h1><field name="form_type" readonly="id"/></h1></div>
                     <p class="text-muted">
@@ -46,54 +39,8 @@
                             <field name="is_move" invisible="1"/>
                         </group>
                     </group>
-                    <notebook>
-                        <page string="Fields" name="fields">
-                            <field name="item_ids" domain="[('kind', '=', 'field')]" context="{'default_kind': 'field'}">
-                                <list editable="bottom" decoration-muted="hidden">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="kind" column_invisible="1"/>
-                                    <field name="name" readonly="original_label"/>
-                                    <field name="original_label" readonly="1"/>
-                                    <field name="label" placeholder="Original label"/>
-                                    <field name="hidden" readonly="protected"/>
-                                    <field name="default_value" readonly="not defaultable"/>
-                                    <field name="protected" column_invisible="1"/>
-                                    <field name="defaultable" column_invisible="1"/>
-                                    <field name="restriction" readonly="1" class="text-muted o_nc_wrap"/>
-                                </list>
-                            </field>
-                        </page>
-                        <page string="Tabs" name="tabs">
-                            <field name="item_ids" domain="[('kind', '=', 'tab')]" context="{'default_kind': 'tab'}">
-                                <list editable="bottom" decoration-muted="hidden">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="kind" column_invisible="1"/>
-                                    <field name="name" readonly="original_label"/>
-                                    <field name="original_label" readonly="1"/>
-                                    <field name="label" placeholder="Original label"/>
-                                    <field name="hidden"/>
-                                </list>
-                            </field>
-                        </page>
-                        <page string="Invoice Line Columns" name="line_columns" invisible="not is_move">
-                            <p class="text-muted">Column order per user is also available on the invoice itself
-                                (column menu &gt; Arrange columns).</p>
-                            <field name="item_ids" domain="[('kind', '=', 'line_column')]" context="{'default_kind': 'line_column'}">
-                                <list editable="bottom" decoration-muted="hidden">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="kind" column_invisible="1"/>
-                                    <field name="name" readonly="original_label"/>
-                                    <field name="original_label" readonly="1"/>
-                                    <field name="label" placeholder="Original label"/>
-                                    <field name="hidden" readonly="protected"/>
-                                    <field name="default_value" readonly="not defaultable"/>
-                                    <field name="protected" column_invisible="1"/>
-                                    <field name="defaultable" column_invisible="1"/>
-                                    <field name="restriction" readonly="1" class="text-muted o_nc_wrap"/>
-                                </list>
-                            </field>
-                        </page>
-                    </notebook>
+                    <!-- Requirement 08: the Field Manager, populated from the real form on open (no Load step). -->
+                    <widget name="nc_field_manager"/>
                 </sheet>
                 <chatter/>
             </form>
@@ -105,11 +52,22 @@
         <field name="res_model">ncollection.form.layout</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Customise an invoice, bill, credit note or payment form</p>
-            <p>Create one layout per document type, then Load Fields, Tabs and Columns.</p></field>
+            <p>Open a document type: its fields, tabs and invoice-line columns are listed, ready to rename, show / hide, reorder and default.</p></field>
+    </record>
+
+    <!-- Requirement 08: opening the menu never shows an empty list: one layout per document type in the current
+         company is created on first open (create access checked), then the list opens. -->
+    <record id="action_nc_form_layout_open" model="ir.actions.server">
+        <field name="name">Form Layout &amp; Field Management</field>
+        <field name="model_id" ref="model_ncollection_form_layout"/>
+        <field name="group_ids" eval="[(4, ref('account.group_account_manager')), (4, ref('ncollection_core.group_tenant_admin'))]"/>
+        <field name="state">code</field>
+        <field name="code">model.nc_ensure_layouts()
+action = env["ir.actions.act_window"]._for_xml_id("ncollection_account_invoice_layout.action_nc_form_layout")</field>
     </record>
 
     <menuitem id="menu_nc_form_layout" name="Form Layout &amp; Field Management"
-              parent="account.account_invoicing_menu" action="action_nc_form_layout" sequence="90"
+              parent="account.account_invoicing_menu" action="action_nc_form_layout_open" sequence="90"
               groups="account.group_account_manager,ncollection_core.group_tenant_admin"/>
 
     <!-- the Product Image column and Duplicate Line on the invoice lines -->

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_account_invoice_layout.FieldManager">
+        <div class="o_nc_fm">
+            <div t-if="!resId" class="alert alert-info" role="status">Save this layout first.</div>
+            <t t-elif="state.loading"><div class="o_nc_fm_loading" role="status">Reading the form...</div></t>
+            <t t-else="">
+                <div class="o_nc_fm_bar">
+                    <div class="o_nc_fm_tabs" role="tablist">
+                        <t t-foreach="kinds" t-as="k" t-key="k.key">
+                            <button type="button" role="tab" t-att-aria-selected="state.kind === k.key ? 'true' : 'false'"
+                                    t-attf-class="o_nc_fm_tab #{state.kind === k.key ? 'active' : ''}"
+                                    t-on-click="() => this.state.kind = k.key">
+                                <t t-esc="k.label"/> <span class="o_nc_fm_count" t-esc="k.count"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="o_nc_fm_tools">
+                        <input type="search" class="form-control o_nc_fm_search" placeholder="Search fields..."
+                               aria-label="Search fields" t-model="state.search"/>
+                        <label class="o_nc_fm_adv"><input type="checkbox" t-model="state.advanced"/> Technical names</label>
+                    </div>
+                </div>
+                <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+                <p class="text-muted small mb-2">
+                    <t t-if="state.kind === 'field'">Every field of the real form, grouped where it appears. Rename it, show or hide it, move it inside its group, give NEW documents a default.</t>
+                    <t t-elif="state.kind === 'tab'">Every tab of the real form. Rename, show / hide and reorder.</t>
+                    <t t-else="">Every column of the invoice-line editor. Rename, show / hide and reorder; each user can still arrange columns for themselves.</t>
+                    A lock means the accounting needs it shown.
+                </p>
+                <div t-if="!visibleItems.length" class="o_nc_fm_empty">No field matches.</div>
+                <t t-foreach="groups" t-as="group" t-key="group.section or 'all'">
+                    <div class="o_nc_fm_group">
+                        <div t-if="group.section" class="o_nc_fm_section" t-esc="group.section"/>
+                        <table class="o_nc_fm_table">
+                            <thead><tr>
+                                <th class="o_nc_fm_c_move"><span class="visually-hidden">Order</span></th>
+                                <th>Label</th>
+                                <th class="o_nc_fm_c_show">Shown</th>
+                                <th t-if="state.kind !== 'tab'">Default for new documents</th>
+                                <th class="o_nc_fm_c_note">Notes</th>
+                                <th class="o_nc_fm_c_reset"><span class="visually-hidden">Reset</span></th>
+                            </tr></thead>
+                            <tbody>
+                                <t t-foreach="group.items" t-as="item" t-key="item.key">
+                                    <tr t-attf-class="o_nc_fm_row #{item.hidden ? 'o_nc_fm_off' : ''} #{state.dragKey === item.key ? 'o_nc_fm_drag' : ''}"
+                                        draggable="true" t-on-dragstart="(ev) => this.onDragStart(item, ev)"
+                                        t-on-dragover="(ev) => ev.preventDefault()" t-on-drop="(ev) => this.onDrop(item, ev)">
+                                        <td class="o_nc_fm_c_move">
+                                            <span class="o_nc_fm_handle fa fa-bars" aria-hidden="true" title="Drag to move"/>
+                                            <button type="button" class="btn btn-link btn-sm p-0" t-att-disabled="!canMove(item, -1)"
+                                                    t-on-click="() => this.move(item, -1)" title="Move up" aria-label="Move up"><i class="fa fa-arrow-up" aria-hidden="true"/></button>
+                                            <button type="button" class="btn btn-link btn-sm p-0" t-att-disabled="!canMove(item, 1)"
+                                                    t-on-click="() => this.move(item, 1)" title="Move down" aria-label="Move down"><i class="fa fa-arrow-down" aria-hidden="true"/></button>
+                                        </td>
+                                        <td>
+                                            <input type="text" class="form-control form-control-sm o_nc_fm_label" t-att-value="item.label"
+                                                   t-att-placeholder="item.original_label" t-att-aria-label="item.original_label"
+                                                   t-on-input="(ev) => this.setLabel(item, ev)"/>
+                                            <div class="o_nc_fm_orig" t-if="item.label and item.label !== item.original_label">Original: <t t-esc="item.original_label"/></div>
+                                            <div class="o_nc_fm_tech" t-if="state.advanced"><code t-esc="item.name"/></div>
+                                        </td>
+                                        <td class="o_nc_fm_c_show">
+                                            <div class="form-check form-switch m-0" t-att-title="item.protected ? item.restriction : ''">
+                                                <input class="form-check-input" type="checkbox" role="switch" t-att-checked="!item.hidden"
+                                                       t-att-disabled="item.protected" t-on-change="() => this.toggle(item)"
+                                                       t-att-aria-label="(item.label || item.original_label) + ' shown'"/>
+                                                <i t-if="item.protected" class="fa fa-lock text-muted ms-1" aria-hidden="true"/>
+                                            </div>
+                                        </td>
+                                        <td t-if="state.kind !== 'tab'" class="o_nc_fm_c_default">
+                                            <t t-if="item.defaultable">
+                                                <t t-if="item.type === 'many2one'">
+                                                    <div class="position-relative">
+                                                        <input type="text" class="form-control form-control-sm" t-att-value="item.default_display"
+                                                               placeholder="Odoo's own default" t-on-input="(ev) => this.searchDefault(item, ev)"
+                                                               t-att-aria-label="'Default ' + item.original_label"/>
+                                                        <ul t-if="(state.suggestions[item.key] || []).length" class="o_nc_fm_suggest" role="listbox">
+                                                            <li t-foreach="state.suggestions[item.key]" t-as="opt" t-key="opt.id" role="option"
+                                                                t-on-mousedown.prevent="() => this.pickDefault(item, opt)" t-esc="opt.name"/>
+                                                        </ul>
+                                                    </div>
+                                                </t>
+                                                <input t-else="" t-att-type="['float', 'monetary', 'integer'].includes(item.type) ? 'number' : 'text'"
+                                                       class="form-control form-control-sm" t-att-value="item.default_value"
+                                                       placeholder="Odoo's own default" t-on-input="(ev) => this.setDefault(item, ev)"
+                                                       t-att-aria-label="'Default ' + item.original_label"/>
+                                            </t>
+                                            <span t-else="" class="text-muted small">-</span>
+                                        </td>
+                                        <td class="o_nc_fm_c_note"><span class="text-muted small" t-esc="item.restriction or item.help"/></td>
+                                        <td class="o_nc_fm_c_reset">
+                                            <button type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.resetRow(item)"
+                                                    title="Back to the original" aria-label="Back to the original"><i class="fa fa-undo" aria-hidden="true"/></button>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+                <div class="o_nc_fm_footer">
+                    <span t-if="state.dirty" class="o_nc_fm_unsaved" role="status"><i class="fa fa-circle" aria-hidden="true"/> Unsaved changes</span>
+                    <span t-else="" class="text-muted small">All changes saved</span>
+                    <div class="ms-auto d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-secondary" t-on-click="preview">Preview</button>
+                        <button type="button" class="btn btn-secondary" t-on-click="resetAll">Restore defaults</button>
+                        <button type="button" class="btn btn-secondary" t-att-disabled="!state.dirty" t-on-click="discard">Discard</button>
+                        <button type="button" class="btn btn-primary" t-att-disabled="!state.dirty or state.saving" t-on-click="save">Save</button>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
