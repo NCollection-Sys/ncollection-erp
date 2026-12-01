@@ -1,18 +1,30 @@
 // Shared scroll contract for NCollection client actions (the app shell).
 //
-// ROOT CAUSE this fixes. Odoo's `.o_action_manager` is a fixed-height box with
-// `overflow: hidden`. A native view scrolls because Odoo wraps it in `.o_action`
-// / `.o_content` (flex children that own the overflow). Our OWL client actions
-// are mounted DIRECTLY in `.o_action_manager` and each declared
-// `overflow-y: auto` with `min-height: 100%` but no height: the component grew to
-// its content (clientHeight == scrollHeight), so its own overflow never engaged
-// while the parent silently clipped it. On Home, the Reports hub, every report and
-// the dashboards the bottom of the page was unreachable.
+// ROOT CAUSE (measured in a real browser, Odoo 19): the web client mounts a client action with the class
+// `o_action`, and `webclient_layout.scss` styles it with
+//     html .o_web_client > .o_action_manager > .o_action { height: 100%; display: flex; overflow: hidden; }
+// plus a HIDDEN scrollbar on large screens. That selector (0,3,1) outranked the old contract
+// `.o_action_manager > :is(...)` (0,2,0), so every listed page computed `overflow-y: hidden`: the bottom of the
+// Audit Log, the Email Marketing dashboard, Home, the Reports hub and every report was unreachable, and the
+// earlier fix only looked right while the content happened to fit the window.
 //
-// The contract: a client action root fills the action manager and owns the
-// vertical scroll. Every root MUST be listed here; test_app_shell_scroll.py walks
-// the registered client actions and fails when one is missing, so a new page
-// cannot ship with the same bug.
+// The contract: a client action root fills the action manager, is a plain block (no flex shrinking of its
+// sections), owns the ONE vertical scroll with a visible scrollbar, and never scrolls sideways itself (wide
+// tables scroll inside their own wrapper). Selector specificity is (0,4,1), above Odoo's, without !important.
+// Every root MUST be listed here; test_app_shell_scroll.py checks the list, and the browser test
+// test_app_shell_scroll_browser.py MEASURES that the last element of each page can be scrolled into view.
+html .o_web_client > .o_action_manager > .o_action:is(
+    .o_nc_home,
+    .o_nc_hub,
+    .o_nc_rep,
+    .nc-dashboard,
+    .nc-fin-dashboard,
+    .nc-playground,
+    .nc-barcode,
+    .o_nc_prem,
+    .nc-au,
+    .nc-mkt
+),
 .o_action_manager > :is(
     .o_nc_home,
     .o_nc_hub,
@@ -25,8 +37,14 @@
     .nc-au,
     .nc-mkt
 ) {
+    display: block;
     block-size: 100%;
     min-block-size: 0;
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-width: auto;
+    -ms-overflow-style: auto;
+
+    &::-webkit-scrollbar { display: block; }
 }

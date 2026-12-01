@@ -78,6 +78,16 @@
                             payments actually reconciled with this document (partial payments, reversals and refunds
                             included). It never changes the payment state or any accounting.</p>
                     </page>
+                    <page string="Language" name="language">
+                        <group>
+                            <field name="print_lang"/>
+                            <field name="language_mode" widget="radio" options="{'horizontal': true}"/>
+                            <field name="direction" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <p class="text-muted small">Labels (Invoice, Due Date, Quantity, Total...) print in the chosen
+                            language; Bilingual prints each label in English and Arabic. What users typed (product
+                            descriptions, notes, names) is printed as written.</p>
+                    </page>
                 </notebook>
                 <footer>
                     <button name="action_save" type="object" string="Save" class="btn-primary" data-hotkey="q"/>
@@ -108,6 +118,13 @@
             <xpath expr="//header" position="inside">
                 <button name="action_nc_print_settings" type="object" string="Print Settings" icon="fa-sliders"
                         invisible="move_type == 'entry' or not id" groups="account.group_account_invoice"/>
+                <!-- Requirement 05: Odoo Community's own Print is `invisible` for in_invoice / in_refund / in_receipt
+                     by design, so a Vendor Bill had Print Settings but nothing to print with. Same method, same report
+                     and the same Print Settings context as the customer-side Print (action_print_pdf) - no second
+                     report action. Draft prints carry Odoo's own "Draft" title; a cancelled bill is not printed. -->
+                <button name="action_print_pdf" type="object" string="Print" icon="fa-print"
+                        invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or not id or state == 'cancel'"
+                        groups="account.group_account_invoice,account.group_account_readonly"/>
             </xpath>
         </field>
     </record>
@@ -140,6 +157,14 @@
         </xpath>
         <xpath expr="//div[@name='comment']" position="attributes">
             <attribute name="t-if">not is_html_empty(o.narration) and nc_sections['show_notes']</attribute>
+        </xpath>
+    </template>
+
+    <!-- Requirement 06: the language the document prints in is its Print Settings' choice (document > Print Template >
+         customer's language > company), not ONLY the customer's language Odoo hard-wires here. -->
+    <template id="report_invoice_nc_print_lang" inherit_id="account.report_invoice">
+        <xpath expr="//t[@t-set='lang']" position="attributes">
+            <attribute name="t-value">o._nc_print_langs()[0]</attribute>
         </xpath>
     </template>
 </odoo>

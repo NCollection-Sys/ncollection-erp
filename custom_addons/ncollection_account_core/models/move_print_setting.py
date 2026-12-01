@@ -79,6 +79,19 @@ class MovePrintSetting(models.Model):
         help="'Paid on <date> - <amount>' lines from the invoice's reconciled payments (Odoo's own). Default: as "
              "the report prints them. Hiding them changes nothing in the accounting.")
 
+    # ---- language (Requirement 06): Default = the Print Template's choice
+    print_lang = fields.Selection(selection='_nc_print_lang_selection', string='Print language', default='default',
+                                  required=True)
+    language_mode = fields.Selection([('default', 'Default'), ('single', 'Document language only'),
+                                      ('bilingual', 'Bilingual (English and Arabic)')],
+                                     string='Labels', default='default', required=True)
+    direction = fields.Selection([('default', 'Default'), ('auto', 'Follow the language'), ('ltr', 'Left to right'),
+                                  ('rtl', 'Right to left')], string='Direction', default='default', required=True)
+
+    @api.model
+    def _nc_print_lang_selection(self):
+        return [('default', self.env._("Default"))] + self.env['ncollection.document.type']._nc_print_lang_selection()
+
     _move_unique = models.Constraint('UNIQUE(move_id)', 'An accounting document has one set of Print Settings.')
 
     @api.constrains('template_id')
@@ -148,6 +161,13 @@ class MovePrintSetting(models.Model):
             elif self[name] == 'show':
                 hidden = [cell for cell in hidden if cell not in cells]
         opts['hidden_cells'] = hidden
+        if self.print_lang != 'default':
+            opts['print_lang'] = self.print_lang
+        if self.language_mode != 'default':
+            opts['language_mode'] = self.language_mode
+            opts['single_language'] = self.language_mode == 'single'
+        if self.direction != 'default':
+            opts['direction'] = self.direction
         return opts
 
     def _nc_paperformat(self):

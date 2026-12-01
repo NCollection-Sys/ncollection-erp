@@ -32,6 +32,22 @@
          is already there. So the Arabic name is written alongside the rename, on every load, through Odoo's own
          translation API (idempotent; a language that is not installed is simply not touched). -->
     <function model="ir.ui.menu" name="_nc_set_menu_translation"
-              eval="('account.menu_finance', 'ar_001', 'المحاسبة')"/>
+              eval="('account.menu_finance', 'ar', 'المحاسبة')"/>
+
+
+    <!-- The Settings page calls the same application "Invoicing" (Odoo Community's <app> block). One product, one
+         name: the block is relabelled "Accounting" (Arabic المحاسبة from this module's catalogue). Invoicing-only
+         features inside it keep their own names. -->
+    <record id="res_config_settings_view_form_accounting_name" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.nc.accounting.name</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="attributes">
+                <attribute name="string">Accounting</attribute>
+                <attribute name="data-string">Accounting</attribute>
+            </xpath>
+        </field>
+    </record>
 
 </odoo>

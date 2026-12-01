@@ -16,3 +16,4 @@ from . import ir_actions_report
 from . import mail_thread
 from . import dashboard_pdf
 from . import footer_zones
+from . import ir_ui_view

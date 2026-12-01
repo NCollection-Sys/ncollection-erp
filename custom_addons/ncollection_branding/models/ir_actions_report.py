@@ -73,3 +73,22 @@ class IrActionsReport(models.Model):
             if stamped is not pdf:
                 entry['stream'] = io.BytesIO(stamped)
         return collected
+
+
+class IrActionsReportBilingual(models.Model):
+    """Requirement 06: a document whose Print Settings say Bilingual renders its template terms in two languages.
+
+    The second language is decided by the printed records' own Print Settings (``_nc_print_langs``), never by the
+    caller: a client-sent ``nc_bilingual`` is dropped. A batch prints bilingual only when every record asks for the
+    same second language (one HTML render serves the batch)."""
+    _inherit = 'ir.actions.report'
+
+    def _render_qweb_html(self, report_ref, docids, data=None):
+        report = self._get_report(report_ref)
+        second = False
+        Model = self.env[report.model] if report.model in self.env else None
+        if Model is not None and docids and hasattr(Model, '_nc_print_langs'):
+            seconds = {record._nc_print_langs()[1] for record in Model.browse(docids).exists()}
+            second = seconds.pop() if len(seconds) == 1 else False
+        return super(IrActionsReportBilingual, self.with_context(nc_bilingual=second))._render_qweb_html(
+            report_ref, docids, data=data)

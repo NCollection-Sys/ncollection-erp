@@ -92,9 +92,13 @@ class NcDocumentPrintTemplate(models.Model):
     nc_show_taxes = fields.Boolean(string='Taxes column', default=True)
     # ---- language & direction
     nc_language_mode = fields.Selection([
-        ('bilingual', "Bilingual where the template provides it (English and Arabic)"),
+        ('bilingual', "Bilingual (English and Arabic labels)"),
         ('single', "Document language only"),
     ], string='Labels', default='bilingual', required=True)
+    nc_print_lang = fields.Selection(
+        selection="_nc_print_lang_selection", string="Print language", default="partner", required=True,
+        help="The language the document's labels print in. Customer's language is Odoo's own rule; a fixed language prints "
+             "every document of this kind in it. User-entered text (descriptions, notes) is never translated.")
     nc_direction = fields.Selection([
         ('auto', "Follow the document language"), ('ltr', "Left to right"), ('rtl', "Right to left"),
     ], string='Direction', default='auto', required=True)
@@ -104,7 +108,7 @@ class NcDocumentPrintTemplate(models.Model):
         return super()._nc_print_setting_fields() | {
             'nc_title', 'nc_header_text', 'nc_footer_text', 'nc_logo_source', 'nc_logo', 'nc_show_company_details',
             'nc_primary_color', 'nc_text_color', 'nc_font', 'nc_font_size', 'nc_page_numbers',
-            'nc_show_customer_address', 'nc_show_payment_reference', 'nc_show_stamp', 'nc_language_mode',
+            'nc_show_customer_address', 'nc_show_payment_reference', 'nc_show_stamp', 'nc_language_mode', 'nc_print_lang',
             'nc_direction', *_PAGE_FIELDS, *COLUMNS}
 
     @api.constrains('nc_primary_color', 'nc_text_color', 'nc_font_size', *_PAGE_FIELDS)
@@ -217,6 +221,8 @@ class NcDocumentPrintTemplate(models.Model):
             'show_payment_reference': kind.nc_show_payment_reference if kind else True,
             'single_language': bool(kind and kind.nc_language_mode == 'single'),
             'direction': kind.nc_direction if kind else 'auto',
+            'print_lang': kind.nc_print_lang if kind else 'partner',
+            'language_mode': kind.nc_language_mode if kind else 'single',
             'hidden_cells': hidden,
             'company_lines': company_lines,
         }
@@ -244,3 +250,45 @@ class NcDocumentPrintTemplate(models.Model):
             report = sample._nc_print_report() or report
         return {'type': 'ir.actions.act_url', 'target': 'new',
                 'url': '/report/pdf/%s/%s' % (report.report_name, sample.id)}
+
+
+class DocumentTypePrintLanguage(models.Model):
+    """Requirement 06: the language a printed document's labels are rendered in, and the bilingual second language.
+
+    Before this, a document's labels followed ONLY its partner's language (Odoo's ``report_invoice``: ``t-lang`` =
+    ``o.partner_id.lang``), and "Bilingual" was a CSS rule for Arabic label spans no template carried: a workspace
+    printing for an English-speaking customer always got an English PDF, whatever its Print Settings said.
+    """
+    _inherit = 'ncollection.document.type'
+
+    @api.model
+    def _nc_print_lang_selection(self):
+        return [('partner', self.env._("Customer's language")), ('company', self.env._("Company language"))] + [
+            (code, name) for code, name in self.env['res.lang'].get_installed()]
+
+    @api.model
+    def _nc_resolve_print_langs(self, record, options, company=None):
+        """``(language, second language or False)`` for ``record`` from the resolved print ``options``.
+
+        Precedence is the one ``options`` already carries (document > Print Template > company > system). A language
+        that is not installed falls back to the next rule, never to an error. The second language is the other one of
+        English / Arabic, only when bilingual is chosen and that language is installed."""
+        installed = [code for code, _name in self.env['res.lang'].get_installed()]
+        company = company or (record.company_id if record and 'company_id' in record._fields else self.env.company)
+        choice = options.get('print_lang') or 'partner'
+        partner = record.partner_id if record and 'partner_id' in record._fields else False
+        candidates = []
+        if choice not in ('partner', 'company'):
+            candidates.append(choice)
+        if choice == 'partner' and partner:
+            candidates.append(partner.lang)
+        candidates += [company.partner_id.lang, self.env.lang, 'en_US']
+        lang = next((code for code in candidates if code in installed), installed[0] if installed else 'en_US')
+        second = False
+        if options.get('language_mode') == 'bilingual':
+            if lang.split('_')[0] == 'ar':
+                second = 'en_US' if 'en_US' in installed else False
+            else:
+                second = next((code for code in ['ar_001'] + installed if code in installed and code.startswith('ar')),
+                              False)
+        return lang, second

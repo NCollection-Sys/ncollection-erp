@@ -97,6 +97,7 @@
                         <page string="Language" name="language">
                             <group>
                                 <field name="nc_language_mode" widget="radio"/>
+                                <field name="nc_print_lang"/>
                                 <field name="nc_direction" widget="radio"/>
                             </group>
                         </page>

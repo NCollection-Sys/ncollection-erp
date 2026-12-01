@@ -184,3 +184,18 @@ class AccountMove(models.Model):
     # ------------------------------------------------------------------ Customer / Vendor tags beside the partner
     nc_partner_is_customer = fields.Boolean(related='partner_id.nc_is_customer', string='Partner is a customer')
     nc_partner_is_vendor = fields.Boolean(related='partner_id.nc_is_vendor', string='Partner is a supplier')
+
+
+class AccountMovePrintLanguage(models.Model):
+    """Requirement 06: the language (and bilingual second language) an invoice / bill / credit note prints in.
+
+    Precedence: this document's Print Settings > its Print Template > the customer's language (Odoo's rule) > the
+    company's language. ``account.report_invoice`` reads the first; the report engine reads the second
+    (ncollection_branding ``IrActionsReportBilingual``)."""
+    _inherit = 'account.move'
+
+    def _nc_print_langs(self):
+        self.ensure_one()
+        DocType = self.env['ncollection.document.type']
+        options = DocType._nc_print_options(self, self.company_id.sudo())
+        return DocType._nc_resolve_print_langs(self, options, self.company_id.sudo())
