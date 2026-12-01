@@ -36,7 +36,8 @@ class TestNinePrintAndName(AccountTestInvoicingCommon):
         buttons = arch.xpath("//header/button[@name='action_print_pdf']")
         self.assertTrue(any('in_invoice' in (b.get('invisible') or '') for b in buttons))
         action = self.bill.action_print_pdf()
-        self.assertEqual(action.get('type'), 'ir.actions.report')
+        # the report itself, or Odoo's one-time document-layout chooser that then prints it
+        self.assertIn(action.get('type'), ('ir.actions.report', 'ir.actions.act_window'))
 
     def test_language_bilingual_and_direction_follow_the_print_settings(self):
         self._setting(self.invoice, print_lang='en_US', language_mode='single')

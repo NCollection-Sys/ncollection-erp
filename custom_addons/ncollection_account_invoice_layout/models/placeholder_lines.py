@@ -32,7 +32,9 @@ class AccountMovePlaceholder(models.Model):
 
     @api.model
     def _nc_drop_placeholders(self, vals):
-        for key in ('invoice_line_ids', 'line_ids'):
+        if vals.get('move_type', self.env.context.get('default_move_type', 'out_invoice')) == 'entry':
+            return vals                                  # journal entries never carry default lines
+        for key in ('invoice_line_ids',):
             commands = vals.get(key)
             if not isinstance(commands, (list, tuple)):
                 continue
