@@ -369,6 +369,12 @@ class ProductBranding(models.Model):
         old_name = self[:1].name if 'name' in vals else None
         Content = self.env['ncollection.vendor.content']
         old_bot_name = Content._nc_bot_name(old_short_name) if old_short_name else None
+        if old_name or old_short_name:
+            # the name the system actually spoke in until now (Requirement 02: the workspace company's while the
+            # branding was never configured), so the messages it wrote follow the rename
+            identity = Content._nc_identity()
+            old_name = identity['name'] if old_name else None
+            old_bot_name = Content._nc_bot_name(identity['short_name']) if old_short_name else old_bot_name
         result = super(ProductBranding, self.with_context(nc_images=images)).write(vals)
         self.env.registry.clear_cache()
         if 'short_name' in vals:
