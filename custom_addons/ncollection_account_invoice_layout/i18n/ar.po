@@ -88,6 +88,7 @@ msgstr "المحاسبة"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_needaction
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_needaction
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_needaction
 msgid "Action Needed"
 msgstr "يتطلب إجراءً"
 
@@ -183,6 +184,7 @@ msgstr "ترتيب أعمدة الفاتورة"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_attachment_count
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_attachment_count
 msgid "Attachment Count"
 msgstr "عدد المرفقات"
 
@@ -308,6 +310,8 @@ msgstr "الشركات"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__company_id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__company_id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__company_id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__company_id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -321,6 +325,8 @@ msgstr "افتراضي الشركة"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__create_uid
 msgid "Created by"
 msgstr "أنشأه"
 
@@ -329,6 +335,8 @@ msgstr "أنشأه"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__create_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__create_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__create_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__create_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__create_date
 msgid "Created on"
 msgstr "أُنشئ في"
 
@@ -432,6 +440,9 @@ msgstr "إجمالي البند بعد الخصم وبدون الضريبة. إ�
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__display_name
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__display_name
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_payment__display_name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__display_name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -485,18 +496,21 @@ msgstr "خصم ثابت"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_follower_ids
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_follower_ids
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_follower_ids
 msgid "Followers"
 msgstr "المتابعون"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_partner_ids
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "المتابعون (الشركاء)"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__has_message
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__has_message
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__has_message
 msgid "Has Message"
 msgstr "لديه رسالة"
 
@@ -513,12 +527,16 @@ msgstr "الأعمدة المخفية"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_payment__id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__id
 msgid "ID"
 msgstr "المُعرف"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_needaction
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_needaction
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "إذا تم التحديد، فهناك رسائل جديدة تتطلب انتباهك."
 
@@ -527,6 +545,8 @@ msgstr "إذا تم التحديد، فهناك رسائل جديدة تتطلب
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_has_sms_error
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_has_error
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_has_sms_error
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__message_has_error
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "إذا تم التحديد، فإن بعض الرسائل بها خطأ في التسليم."
 
@@ -585,6 +605,7 @@ msgstr "بنود الفاتورة بعد خصومات الفاتورة"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_is_follower
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_is_follower
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_is_follower
 msgid "Is Follower"
 msgstr "متابع"
 
@@ -606,11 +627,13 @@ msgstr "عنصر اليومية"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment__kind
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__kind
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__kind
 msgid "Kind"
 msgstr "النوع"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__label
 msgid "Label"
 msgstr "التسمية"
 
@@ -619,6 +642,8 @@ msgstr "التسمية"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -627,6 +652,8 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__write_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__write_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__write_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__write_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -649,12 +676,14 @@ msgstr "معاينة مباشرة: بنود المنتجات + الرسوم - ا
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_has_error
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_has_error
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_has_error
 msgid "Message Delivery error"
 msgstr "خطأ في تسليم الرسالة"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_ids
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_ids
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_ids
 msgid "Messages"
 msgstr "الرسائل"
 
@@ -690,24 +719,28 @@ msgstr "لا يوجد سعر وحدة بدقة السعر الحالية يعط�
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_needaction_counter
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_needaction_counter
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_needaction_counter
 msgid "Number of Actions"
 msgstr "عدد الإجراءات"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_has_error_counter
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_has_error_counter
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_has_error_counter
 msgid "Number of errors"
 msgstr "عدد الأخطاء"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_needaction_counter
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_needaction_counter
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "عدد الرسائل التي تتطلب إجراءً"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_has_error_counter
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_has_error_counter
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "عدد الرسائل التي بها خطأ في التسليم"
 
@@ -761,18 +794,21 @@ msgstr "لا يمكن إعادة تسعير بنود فاتورة مرحّلة �
 
 #. module: ncollection_account_invoice_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_invoice_calculation_rules_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
 msgid "Preview"
 msgstr "معاينة"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__rating_ids
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__rating_ids
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__rating_ids
 msgid "Ratings"
 msgstr "التقييمات"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__message_has_sms_error
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__message_has_sms_error
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "خطأ في تسليم الرسائل النصية"
 
@@ -806,6 +842,7 @@ msgstr "النطاق"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment__sequence
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__sequence
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__sequence
 msgid "Sequence"
 msgstr "التسلسل"
 
@@ -1002,12 +1039,14 @@ msgstr "القيمة"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__website_message_ids
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__website_message_ids
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__website_message_ids
 msgid "Website Messages"
 msgstr "رسائل الموقع"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__website_message_ids
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__website_message_ids
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__website_message_ids
 msgid "Website communication history"
 msgstr "سجل التواصل عبر الموقع"
 
@@ -1034,16 +1073,21 @@ msgstr "product_id,name,quantity,price_unit"
 
 #. module: ncollection_account_invoice_layout
 #: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
+#. odoo-javascript
 msgid "Duplicate Line"
 msgstr "تكرار السطر"
 
 #. module: ncollection_account_invoice_layout
 #: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.js:0
 msgid "Add a line"
 msgstr "إضافة سطر"
 
 #. module: ncollection_account_invoice_layout
 #: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.js:0
 msgid "Product image"
 msgstr "صورة المنتج"
 
@@ -1051,3 +1095,299 @@ msgstr "صورة المنتج"
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_move_form_nc_line_tools
 msgid "Image"
 msgstr "الصورة"
+
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.actions.act_window,help:ncollection_account_invoice_layout.action_nc_form_layout
+msgid ""
+"Create one layout per document type, then Load Fields, Tabs and Columns."
+msgstr "أنشئ تخطيطاً واحداً لكل نوع مستند، ثم حمّل الحقول وعلامات التبويب والأعمدة."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__out_refund
+msgid "Customer Credit Note"
+msgstr "إشعار دائن لعميل"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__out_invoice
+msgid "Customer Invoice"
+msgstr "فاتورة عميل"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__customer_inbound
+msgid "Customer Payment / Receipt"
+msgstr "دفعة / سند قبض من عميل"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__customer_outbound
+msgid "Customer Refund Payment"
+msgstr "دفعة استرداد لعميل"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.actions.act_window,help:ncollection_account_invoice_layout.action_nc_form_layout
+msgid "Customise an invoice, bill, credit note or payment form"
+msgstr "خصّص نموذج فاتورة أو فاتورة مورد أو إشعار دائن أو دفعة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__empty_lines
+msgid "Default Empty Invoice Lines"
+msgstr "عدد الأسطر الفارغة الافتراضي"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__default_value
+msgid "Default for New Documents"
+msgstr "الافتراضي للمستندات الجديدة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__defaultable
+msgid "Defaultable"
+msgstr "يقبل قيمة افتراضية"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__form_type
+msgid "Document"
+msgstr "المستند"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout_item__kind__field
+msgid "Field"
+msgstr "حقل"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Fields"
+msgstr "الحقول"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__item_ids
+msgid "Fields, Tabs and Columns"
+msgstr "الحقول وعلامات التبويب والأعمدة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.actions.act_window,name:ncollection_account_invoice_layout.action_nc_form_layout
+#: model:ir.model,name:ncollection_account_invoice_layout.model_ncollection_form_layout
+#: model:ir.ui.menu,name:ncollection_account_invoice_layout.menu_nc_form_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Form Layout & Field Management"
+msgstr "تخطيط النماذج وإدارة الحقول"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model,name:ncollection_account_invoice_layout.model_ncollection_form_layout_item
+msgid "Form Layout field, tab or column"
+msgstr "حقل أو علامة تبويب أو عمود في تخطيط النموذج"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__hidden
+msgid "Hidden"
+msgstr "مخفي"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Invoice Line Columns"
+msgstr "أعمدة أسطر الفاتورة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout_item__kind__line_column
+msgid "Invoice line column"
+msgstr "عمود سطر الفاتورة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Invoice lines"
+msgstr "أسطر الفاتورة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__is_move
+msgid "Is Move"
+msgstr "مستند محاسبي"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__layout_id
+msgid "Layout"
+msgstr "التخطيط"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Load Fields, Tabs and Columns"
+msgstr "تحميل الحقول وعلامات التبويب والأعمدة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__original_label
+msgid "Original Label"
+msgstr "التسمية الأصلية"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Original label"
+msgstr "التسمية الأصلية"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model,name:ncollection_account_invoice_layout.model_account_payment
+msgid "Payments"
+msgstr "الدفعات"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_product_image
+msgid "Product Image"
+msgstr "صورة المنتج"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__image_height_mm
+msgid "Product Image Height (mm)"
+msgstr "ارتفاع صورة المنتج (مم)"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__image_width_mm
+msgid "Product Image Width (mm)"
+msgstr "عرض صورة المنتج (مم)"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__protected
+msgid "Protected"
+msgstr "محمي"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Reset to Defaults"
+msgstr "إعادة إلى الافتراضي"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__restriction
+msgid "Restriction"
+msgstr "القيد"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__in_invoice
+msgid "Supplier Bill"
+msgstr "فاتورة مورد"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__in_refund
+msgid "Supplier Credit Note"
+msgstr "إشعار دائن من المورد"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__supplier_outbound
+msgid "Supplier Payment"
+msgstr "دفعة إلى مورد"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__supplier_inbound
+msgid "Supplier Receipt / Refund"
+msgstr "قبض / استرداد من مورد"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout_item__kind__tab
+msgid "Tab"
+msgstr "علامة تبويب"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Tabs"
+msgstr "علامات التبويب"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__name
+msgid "Technical Name"
+msgstr "الاسم التقني"
+
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "%(field)s cannot have a default."
+msgstr "لا يمكن تعيين قيمة افتراضية للحقل %(field)s."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "%(field)s is required for the accounting and cannot be hidden."
+msgstr "الحقل %(field)s مطلوب للمحاسبة ولا يمكن إخفاؤه."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "%(value)s is not a valid default for %(field)s."
+msgstr "القيمة %(value)s ليست قيمة افتراضية صالحة للحقل %(field)s."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "%s is not a field of this document."
+msgstr "%s ليس حقلاً في هذا المستند."
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid ""
+"Back to the document's standard form, default values and line settings?"
+msgstr "العودة إلى النموذج القياسي للمستند وقيمه الافتراضية وإعدادات الأسطر؟"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid ""
+"Column order per user is also available on the invoice itself\n"
+"                                (column menu &gt; Arrange columns)."
+msgstr "ترتيب الأعمدة لكل مستخدم متاح أيضاً في الفاتورة نفسها (قائمة الأعمدة > ترتيب الأعمدة)."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "Default empty lines: between 0 and 30."
+msgstr "الأسطر الفارغة الافتراضية: بين 0 و30."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__empty_lines
+msgid ""
+"Empty, clickable lines offered on a NEW invoice. They are not lines: nothing"
+" is saved, posted, totalled or printed until you type into one."
+msgstr "أسطر فارغة قابلة للنقر تُعرض في فاتورة جديدة. ليست أسطراً: لا يُحفظ أو يُرحَّل أو يُجمع أو يُطبع شيء حتى تكتب في أحدها."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout_item__label
+msgid "Empty: the original label."
+msgstr "فارغ: التسمية الأصلية."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "No default: it would decide a tax, an account or a posting."
+msgstr "لا قيمة افتراضية: فهي قد تحدد ضريبة أو حساباً أو ترحيلاً."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "Preview: %s"
+msgstr "معاينة: %s"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid ""
+"Rename, hide or reorder the fields, tabs and invoice-line columns of this document, and give\n"
+"                        NEW documents default values. Hiding only changes what is shown: every accounting rule still\n"
+"                        applies. Fields the accounting needs can be renamed or moved, never hidden. Applies to this\n"
+"                        company only; use Preview to see a new document with the saved layout."
+msgstr "أعد تسمية حقول هذا المستند وعلامات التبويب وأعمدة أسطر الفاتورة أو أخفها أو أعد ترتيبها، وامنح المستندات الجديدة قيماً افتراضية. الإخفاء يغيّر العرض فقط: تبقى كل القواعد المحاسبية سارية. يمكن إعادة تسمية الحقول التي تحتاجها المحاسبة أو نقلها، ولا يمكن إخفاؤها أبداً. ينطبق على هذه الشركة فقط؛ استخدم المعاينة لرؤية مستند جديد بالتخطيط المحفوظ."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "Required for the accounting: it can be renamed or moved, never hidden."
+msgstr "مطلوب للمحاسبة: يمكن إعادة تسميته أو نقله، ولا يمكن إخفاؤه أبداً."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout_item__default_value
+msgid ""
+"Text or number; for a link (customer, payment terms...) the record's ID. "
+"Empty: Odoo's own default."
+msgstr "نص أو رقم؛ للرابط (عميل، شروط دفع...) معرّف السجل. فارغ: القيمة الافتراضية لـ Odoo."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "The image size is between 5 and 120 mm."
+msgstr "حجم الصورة بين 5 و120 مم."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.constraint,message:ncollection_account_invoice_layout.constraint_ncollection_form_layout_unique_layout
+msgid "This document already has a layout in this company."
+msgstr "لهذا المستند تخطيط بالفعل في هذه الشركة."

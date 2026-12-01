@@ -75,12 +75,15 @@ class TestVendorWording(TransactionCase):
     def test_the_system_user_is_named_after_the_product_and_follows_it(self):
         partner = self.env.ref('base.partner_root')
         brand = self.env['ncollection.product.branding']._nc_record()
-        self.assertEqual(partner.name, '%s Bot' % brand.short_name)
+        Content = self.env['ncollection.vendor.content']
+        # Requirement 02: named after the system's identity (configured branding, else the workspace company)
+        self.assertEqual(partner.name, '%s Bot' % Content._nc_identity()['short_name'])
         old = brand.short_name
         brand.write({'short_name': 'Acme'})
         self.assertEqual(partner.name, 'Acme Bot')
         brand.write({'short_name': old})
-        self.assertEqual(partner.name, '%s Bot' % old)
+        self.assertEqual(partner.name, '%s Bot' % Content._nc_identity()['short_name'])
+        self.assertNotEqual(partner.name, 'NCollection Bot')
 
     def test_a_name_an_administrator_chose_for_it_is_kept(self):
         partner = self.env.ref('base.partner_root')

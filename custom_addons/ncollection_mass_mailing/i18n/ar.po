@@ -1647,3 +1647,15 @@ msgstr "لها وسوم"
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_res_partner_search_nc_pick
 msgid "Without Tags"
 msgstr "بدون وسوم"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Loading"
+msgstr "جارٍ التحميل"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Campaigns by status"
+msgstr "الحملات حسب الحالة"

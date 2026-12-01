@@ -143,6 +143,9 @@ msgstr "حساب"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_action
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_action
 msgid "Action"
 msgstr "الإجراء"
 
@@ -253,6 +256,8 @@ msgstr "يلزم إصداران مُسجَّلان على الأقل للمقا�
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_actions.py:0 code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/models/audit_actions.py:0
+#: code:addons/ncollection_audit/models/audit_service.py:0
 msgid "Audit History"
 msgstr "سجل التدقيق للمستند"
 
@@ -264,6 +269,9 @@ msgstr "إجراءات سجل التدقيق على المستندات"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.actions.client,name:ncollection_audit.action_nc_audit_center model:ir.ui.menu,name:ncollection_audit.menu_nc_audit_root
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.actions.client,name:ncollection_audit.action_nc_audit_center
+#: model:ir.ui.menu,name:ncollection_audit.menu_nc_audit_root
 msgid "Audit Log"
 msgstr "سجل التدقيق"
 
@@ -294,6 +302,9 @@ msgstr "سجل التدقيق: التراجع عن التغييرات"
 
 #. module: ncollection_audit
 #: model:ir.actions.act_window,name:ncollection_audit.action_nc_audit_seal model:ir.ui.menu,name:ncollection_audit.menu_nc_audit_seal model_terms:ir.ui.view,arch_db:ncollection_audit.view_nc_audit_seal_list
+#: model:ir.actions.act_window,name:ncollection_audit.action_nc_audit_seal
+#: model:ir.ui.menu,name:ncollection_audit.menu_nc_audit_seal
+#: model_terms:ir.ui.view,arch_db:ncollection_audit.view_nc_audit_seal_list
 msgid "Audit Seals"
 msgstr "أختام التدقيق"
 
@@ -422,6 +433,7 @@ msgstr "يُغيَّر فقط من شاشة إعداداته (فاستعادته
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
 msgid "Changes"
 msgstr "التغييرات"
 
@@ -435,6 +447,8 @@ msgstr "اختر إصدارًا ثانيًا للمقارنة مع الإصدا�
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_undo.py:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/models/audit_undo.py:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
 msgid "Choose at least one field to restore."
 msgstr "اختر حقلاً واحدًا على الأقل لاستعادته."
 
@@ -447,6 +461,8 @@ msgstr "مسح"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_remote_addr
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_remote_addr
 msgid "Client IP"
 msgstr "عنوان IP للعميل"
 
@@ -458,6 +474,10 @@ msgstr "عنوان العميل للطلب الذي تسبب في هذا الإ�
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_company_id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__company_id
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_company_id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -524,6 +544,10 @@ msgstr "مركز تكلفة / ربح"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_service.py:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__create
+#: code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__create
 msgid "Create"
 msgstr "إنشاء"
 
@@ -535,11 +559,17 @@ msgstr "إنشاء %(type)s %(name)s"
 
 #. module: ncollection_audit
 #: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__create_uid model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__create_uid model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__create_uid
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__create_uid
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__create_uid
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_audit
 #: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__create_date model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__create_date model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__create_date
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__create_date
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__create_date
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -583,6 +613,10 @@ msgstr "التاريخ والوقت"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_service.py:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__delete
+#: code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__delete
 msgid "Delete"
 msgstr "حذف"
 
@@ -624,6 +658,8 @@ msgstr "الوصف"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__details
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__details
 msgid "Details"
 msgstr "التفاصيل"
 
@@ -634,12 +670,23 @@ msgstr "التجزئة"
 
 #. module: ncollection_audit
 #: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_autovacuum__display_name model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__display_name model:ir.model.fields,field_description:ncollection_audit.field_auditlog_rule__display_name model:ir.model.fields,field_description:ncollection_audit.field_ncollection_admin_service__display_name model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_actions__display_name model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_document__display_name model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__display_name model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__display_name model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_service__display_name model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_autovacuum__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_rule__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_admin_service__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_actions__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_document__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_service__display_name
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
 msgid "Document"
 msgstr "المستند"
 
@@ -652,6 +699,9 @@ msgstr "مرجع المستند"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__model_id
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__model_id
 msgid "Document Type"
 msgstr "نوع المستند"
 
@@ -817,6 +867,8 @@ msgstr "مخفي"
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_service.py:0 code:addons/ncollection_audit/models/audit_values.py:0
+#: code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/models/audit_values.py:0
 msgid "Hidden (restricted field)"
 msgstr "مخفي (حقل مقيَّد)"
 
@@ -827,6 +879,16 @@ msgstr "السجل"
 
 #. module: ncollection_audit
 #: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_autovacuum__id model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__id model:ir.model.fields,field_description:ncollection_audit.field_auditlog_rule__id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_admin_service__id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_actions__id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_document__id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_service__id model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_autovacuum__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_rule__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_admin_service__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_actions__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_document__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_service__id
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__id
 msgid "ID"
 msgstr "المعرف"
 
@@ -920,11 +982,17 @@ msgstr "النوع"
 
 #. module: ncollection_audit
 #: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__write_uid model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__write_uid model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__write_uid
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__write_uid
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__write_uid
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_audit
 #: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__write_date model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__write_date model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__write_date
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_policy__write_date
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_seal__write_date
+#: model:ir.model.fields,field_description:ncollection_audit.field_ncollection_audit_undo__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -943,6 +1011,8 @@ msgstr "السطر %(line)s"
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_restore.py:0 code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/models/audit_restore.py:0
+#: code:addons/ncollection_audit/models/audit_service.py:0
 msgid "Line %(line)s · %(field)s"
 msgstr "السطر %(line)s · %(field)s"
 
@@ -978,6 +1048,12 @@ msgstr "عدد السجلات"
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/admin_service.py:0 code:addons/ncollection_audit/models/audit_document.py:0 code:addons/ncollection_audit/models/audit_restore.py:0 code:addons/ncollection_audit/models/audit_service.py:0 code:addons/ncollection_audit/models/audit_undo.py:0
+#: code:addons/ncollection_audit/models/admin_service.py:0
+#: code:addons/ncollection_audit/models/audit_document.py:0
+#: code:addons/ncollection_audit/models/audit_restore.py:0
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+#: code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/models/audit_undo.py:0
 msgid "Malformed request."
 msgstr "طلب غير صالح."
 
@@ -1087,6 +1163,8 @@ msgstr "لا يوجد مستخدمون"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_service.py:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
 msgid "Not recorded"
 msgstr "غير مُسجَّل"
 
@@ -1099,6 +1177,8 @@ msgstr "غير قابلة للاستعادة"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "Not undone"
 msgstr "لم يُتراجع عنه"
 
@@ -1147,6 +1227,9 @@ msgstr "السجل الأصلي"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_service.py:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__other
+#: code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__other
 msgid "Other"
 msgstr "أخرى"
 
@@ -1286,6 +1369,9 @@ msgstr "سُجِّل بواسطة"
 
 #. module: ncollection_audit
 #: model:ir.actions.act_window,name:ncollection_audit.action_nc_audit_policy model:ir.ui.menu,name:ncollection_audit.menu_nc_audit_policies model_terms:ir.ui.view,arch_db:ncollection_audit.view_nc_audit_policy_list
+#: model:ir.actions.act_window,name:ncollection_audit.action_nc_audit_policy
+#: model:ir.ui.menu,name:ncollection_audit.menu_nc_audit_policies
+#: model_terms:ir.ui.view,arch_db:ncollection_audit.view_nc_audit_policy_list
 msgid "Recorded Document Types"
 msgstr "أنواع المستندات المُسجَّلة"
 
@@ -1362,6 +1448,8 @@ msgstr "إعادة تعيين"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "Restore"
 msgstr "استعادة"
 
@@ -1374,6 +1462,8 @@ msgstr "استعادة %s من حقول هذا المستند إلى قيمها 
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields.selection,name:ncollection_audit.selection__ncollection_audit_undo__kind__version
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields.selection,name:ncollection_audit.selection__ncollection_audit_undo__kind__version
 msgid "Restore a version"
 msgstr "استعادة إصدار"
 
@@ -1576,6 +1666,7 @@ msgstr "الحالة"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
 msgid "Status"
 msgstr "الحالة"
 
@@ -1607,6 +1698,8 @@ msgstr "إشعار دائن من مورد"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_values.py:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/models/audit_values.py:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "Tax"
 msgstr "ضريبة"
 
@@ -1653,6 +1746,7 @@ msgstr "المستند مطابق لهذا الإصدار بالفعل."
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_undo.py:0
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
 msgid "The document changed since the preview. Review the Undo again."
 msgstr "تغيَّر المستند منذ المعاينة. راجع التراجع مرة أخرى."
 
@@ -1677,6 +1771,8 @@ msgstr "يُحذف المستند. ويُسجَّل الحذف نفسه ويمك
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_restore.py:0 code:addons/ncollection_audit/models/audit_undo.py:0
+#: code:addons/ncollection_audit/models/audit_restore.py:0
+#: code:addons/ncollection_audit/models/audit_undo.py:0
 msgid "The document no longer exists."
 msgstr "المستند لم يعد موجودًا."
 
@@ -1751,6 +1847,8 @@ msgstr "لم تُسجَّل القيم السابقة للحذف في هذا ا�
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_document.py:0 code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/models/audit_document.py:0
+#: code:addons/ncollection_audit/models/audit_service.py:0
 msgid "These versions are not part of this document's visible history."
 msgstr "هذان الإصداران ليسا جزءًا من السجل المرئي لهذا المستند."
 
@@ -1781,6 +1879,9 @@ msgstr "يجري شخص آخر تعديل هذا المستند الآن. حاو
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_restore.py:0 code:addons/ncollection_audit/models/audit_undo.py:0
+#: code:addons/ncollection_audit/models/audit_restore.py:0
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+#: code:addons/ncollection_audit/models/audit_undo.py:0
 msgid "This document is being changed by someone else right now. Try again."
 msgstr "يقوم شخص آخر بتغيير هذا المستند الآن. حاول مرة أخرى."
 
@@ -1799,6 +1900,9 @@ msgstr "نوع المستند هذا لم يعد مُثبَّتًا."
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_undo.py:0 model:ir.model.constraint,message:ncollection_audit.constraint_ncollection_audit_undo_original_unique_idx
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+#: code:addons/ncollection_audit/models/audit_undo.py:0
+#: model:ir.model.constraint,message:ncollection_audit.constraint_ncollection_audit_undo_original_unique_idx
 msgid "This event has already been undone."
 msgstr "تم التراجع عن هذا الحدث من قبل."
 
@@ -1835,6 +1939,7 @@ msgstr "لا يمكن استعادة هذا الإصدار."
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
 msgid "Timestamp"
 msgstr "الوقت والتاريخ"
 
@@ -1870,6 +1975,8 @@ msgstr "غير متغير"
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "Undo"
 msgstr "تراجع"
 
@@ -1936,6 +2043,8 @@ msgstr "التراجع غير متاح."
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "Undone"
 msgstr "تم التراجع عنه"
 
@@ -1966,6 +2075,10 @@ msgstr "المبلغ غير الخاضع للضريبة"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_service.py:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0 code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0 model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__update
+#: code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: model:ir.model.fields.selection,name:ncollection_audit.selection__auditlog_log__nc_action__update
 msgid "Update"
 msgstr "تعديل"
 
@@ -2014,6 +2127,7 @@ msgstr "استخدم إجراءات السند نفسه: إعادة إلى مس�
 #. module: ncollection_audit
 #. odoo-javascript
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
 msgid "User"
 msgstr "المستخدم"
 
@@ -2124,6 +2238,9 @@ msgstr "نعم"
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_restore.py:0 code:addons/ncollection_audit/models/audit_undo.py:0
+#: code:addons/ncollection_audit/models/audit_restore.py:0
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+#: code:addons/ncollection_audit/models/audit_undo.py:0
 msgid "You are not allowed to change this document."
 msgstr "غير مسموح لك بتغيير هذا المستند."
 
@@ -2154,6 +2271,8 @@ msgstr "غير مسموح لك باستعادة المستندات الخاضع�
 #. module: ncollection_audit
 #. odoo-python
 #: code:addons/ncollection_audit/models/audit_document.py:0 code:addons/ncollection_audit/models/audit_service.py:0
+#: code:addons/ncollection_audit/models/audit_document.py:0
+#: code:addons/ncollection_audit/models/audit_service.py:0
 msgid "You are not allowed to see this document's history."
 msgstr "غير مسموح لك برؤية سجل هذا المستند."
 
@@ -2308,3 +2427,224 @@ msgid ""
 "The Undo check failed for this event; the failure was logged for the "
 "administrator."
 msgstr "فشل فحص التراجع لهذا الحدث؛ وسُجّل الخطأ لمسؤول النظام."
+
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"%(doc)s is already paid or partly paid (%(state)s): its payments stay where "
+"they are; the new %(kind)s settles what is still open on it, and the part "
+"already paid stays with the partner as a credit to apply or refund."
+msgstr "%(doc)s مدفوع أو مدفوع جزئياً (%(state)s): تبقى دفعاته كما هي؛ ويسدّد %(kind)s الجديد ما تبقى مفتوحاً عليه، ويبقى الجزء المدفوع رصيداً دائناً للشريك يمكن تطبيقه أو رده."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "%(doc)s is matched to the reversal and shows as Reversed."
+msgstr "تمت مطابقة %(doc)s مع العكس ويظهر كمعكوس."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"A %(kind)s reversing %(doc)s in full is posted today (same lines, taxes, "
+"accounts and currency)."
+msgstr "يُرحَّل اليوم %(kind)s يعكس %(doc)s بالكامل (نفس الأسطر والضرائب والحسابات والعملة)."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"A reversing entry of the payment's journal entry %(entry)s is posted today "
+"and matched to it: the money movement is cancelled in the books."
+msgstr "يُرحَّل اليوم قيد عكسي لقيد اليومية %(entry)s الخاص بالدفعة ويُطابق معه: تُلغى حركة الأموال في الدفاتر."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "Ask an accounting manager about the lock dates."
+msgstr "راجع مدير المحاسبة بشأن تواريخ الإقفال."
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+msgid "Columns"
+msgstr "الأعمدة"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_service.py:0
+msgid "Document created"
+msgstr "تم إنشاء المستند"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "Linked payments: %(p)s"
+msgstr "الدفعات المرتبطة: %(p)s"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "New %(kind)s, dated %(date)s."
+msgstr "%(kind)s جديد، بتاريخ %(date)s."
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+msgid "New Value"
+msgstr "القيمة الجديدة"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"New reversing journal entry, dated %(date)s; the payment is marked "
+"Cancelled."
+msgstr "قيد يومية عكسي جديد بتاريخ %(date)s؛ تُعلَّم الدفعة كملغاة."
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_doc_description
+msgid "Original Description"
+msgstr "الوصف الأصلي"
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_partner_name
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+msgid "Post the reversal"
+msgstr "ترحيل العكس"
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.js:0
+msgid "Previous Value"
+msgstr "القيمة السابقة"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_service.py:0
+msgid "Record deleted"
+msgstr "تم حذف السجل"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "Reversal of %(doc)s (Audit Log Undo of event #%(id)s)"
+msgstr "عكس %(doc)s (تراجع سجل التدقيق عن الحدث رقم %(id)s)"
+
+#. module: ncollection_audit
+#: model:ir.model.fields.selection,name:ncollection_audit.selection__ncollection_audit_undo__kind__reverse
+msgid "Reverse posted document"
+msgstr "عكس مستند مرحّل"
+
+#. module: ncollection_audit
+#: model:ir.model.fields.selection,name:ncollection_audit.selection__ncollection_audit_undo__mode__reverse
+msgid "Reversed by a compensating entry"
+msgstr "عُكس بقيد معاكس"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"The original event stays in the Audit Log unchanged; the reversal is "
+"recorded as new, linked events."
+msgstr "يبقى الحدث الأصلي في سجل التدقيق دون تغيير؛ ويُسجَّل العكس كأحداث جديدة مرتبطة."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"This change was made to a document that is now posted. Undo does not rewrite"
+" a posted document, and reversing the whole document would undo more than "
+"this change."
+msgstr "أُجري هذا التغيير على مستند مرحّل الآن. لا يعيد التراجع كتابة مستند مرحّل، وعكس المستند بالكامل سيتراجع عن أكثر من هذا التغيير."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"This invoice has an e-invoice: the reversal is a regular credit note and "
+"follows the e-invoicing workflow."
+msgstr "لهذه الفاتورة فاتورة إلكترونية: العكس إشعار دائن عادي ويتبع مسار الفوترة الإلكترونية."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"This payment is matched to %(docs)s. Undo never breaks a reconciliation."
+msgstr "هذه الدفعة مطابقة مع %(docs)s. لا يكسر التراجع أي مطابقة أبداً."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"To correct it: Reset to Draft from the document (when the period and the "
+"document allow it), or issue a Credit Note / reversing entry. To cancel the "
+"whole document, Undo the event that created or posted it."
+msgstr "لتصحيحه: أعده إلى المسودة من المستند (إن سمحت الفترة والمستند بذلك)، أو أصدر إشعاراً دائناً / قيداً عكسياً. لإلغاء المستند كله، تراجع عن الحدث الذي أنشأه أو رحّله."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "Today's date is in a locked period, so no reversal can be posted."
+msgstr "تاريخ اليوم ضمن فترة مقفلة، لذا لا يمكن ترحيل أي عكس."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid ""
+"Unreconcile it first (Accounting, or Bank Transactions & Matching), then "
+"Undo again."
+msgstr "ألغِ المطابقة أولاً (من المحاسبة أو من المعاملات البنكية والمطابقة)، ثم تراجع مجدداً."
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "credit note"
+msgstr "إشعار دائن"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "invoice"
+msgstr "فاتورة"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "reversed"
+msgstr "معكوس"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "reversing journal entry"
+msgstr "قيد يومية عكسي"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "vendor bill"
+msgstr "فاتورة مورد"
+
+#. module: ncollection_audit
+#. odoo-python
+#: code:addons/ncollection_audit/models/audit_reversal.py:0
+msgid "vendor credit note"
+msgstr "إشعار دائن من مورد"

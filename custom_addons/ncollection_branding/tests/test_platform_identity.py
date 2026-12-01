@@ -129,7 +129,8 @@ class TestSystemWording(TransactionCase):
         partner = self.env['res.partner'].create({'name': 'Wording'})
         message = partner.message_post(body="Odoo's chat helps employees", author_id=root.id,
                                        message_type='comment')
-        name = self.env['ncollection.product.branding'].nc_brand()['name']
+        # Requirement 02: the system's identity (configured branding, else the workspace company - never the vendor)
+        name = self.env['ncollection.vendor.content']._nc_identity()['name']
         self.assertIn(name, str(message.body))
         self.assertNotIn('Odoo', str(message.body))
         person = self.env['res.users'].create({'name': 'A Person', 'login': 'pi_person',

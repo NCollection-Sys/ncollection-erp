@@ -55,6 +55,8 @@ msgstr "الوصول إلى"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__accountant model:res.groups,name:ncollection_core.group_role_accountant model:ncollection.role,name:ncollection_core.nc_role_accountant
+#: model:ncollection.role,name:ncollection_core.nc_role_accountant
+#: model:res.groups,name:ncollection_core.group_role_accountant
 msgid "Accountant"
 msgstr "محاسب"
 
@@ -76,6 +78,12 @@ msgstr "عبر حسابات النقد والبنك"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__active model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_launcher_app__state__active model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__active model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__active model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__active
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__active
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__active
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__active
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__active
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_launcher_app__state__active
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
 msgid "Active"
 msgstr "نشط"
 
@@ -123,11 +131,17 @@ msgstr "تنبيهات الشذوذ"
 
 #. module: ncollection_core
 #: model:ir.actions.server,name:ncollection_core.action_workspace_appearance model:ir.ui.menu,name:ncollection_core.menu_workspace_appearance model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__appearance model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.server,name:ncollection_core.action_workspace_appearance
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__appearance
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_appearance
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Appearance"
 msgstr "المظهر"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__name model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__name
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
 msgid "Application"
 msgstr "التطبيق"
 
@@ -136,6 +150,11 @@ msgstr "التطبيق"
 #. odoo-python
 #: code:addons/ncollection_core/models/launcher_app.py:0 model:ir.actions.server,name:ncollection_core.action_nc_launcher_app_manager model:ir.ui.menu,name:ncollection_core.menu_nc_launcher_apps model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_list model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
 #: code:addons/ncollection_core/static/src/app_sidebar/app_sidebar.xml:0
+#: code:addons/ncollection_core/models/launcher_app.py:0
+#: model:ir.actions.server,name:ncollection_core.action_nc_launcher_app_manager
+#: model:ir.ui.menu,name:ncollection_core.menu_nc_launcher_apps
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
 msgid "Applications"
 msgstr "التطبيقات"
 
@@ -159,6 +178,8 @@ msgstr "المسندة إليك"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__key__avg_deal_size model:ncollection.kpi,name:ncollection_core.kpi_avg_deal_size
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__key__avg_deal_size
+#: model:ncollection.kpi,name:ncollection_core.kpi_avg_deal_size
 msgid "Average Deal Size"
 msgstr "متوسط حجم الصفقة"
 
@@ -208,6 +229,7 @@ msgstr "ألوان العلامة التجارية"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__ceo model:res.groups,name:ncollection_core.group_role_ceo
+#: model:res.groups,name:ncollection_core.group_role_ceo
 msgid "CEO"
 msgstr "الرئيس التنفيذي"
 
@@ -215,6 +237,10 @@ msgstr "الرئيس التنفيذي"
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form model_terms:ir.ui.view,arch_db:ncollection_core.view_user_reset_password_form code:addons/ncollection_core/static/src/label_editor/label_editor.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
+#: code:addons/ncollection_core/static/src/label_editor/label_editor.xml:0
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_reset_password_form
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -251,6 +277,15 @@ msgstr "تستخدم الألوان رمزًا سداسيًا من 6 خانات 
 #. module: ncollection_core
 #. odoo-python
 #: model:ir.actions.server,name:ncollection_core.action_workspace_company model:ir.ui.menu,name:ncollection_core.menu_workspace_company model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__company_id model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__company_id code:addons/ncollection_core/models/dashboard/dashboard_export.py:0 model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__company model:ir.ui.menu,name:ncollection_core.menu_ws_company model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: model:ir.actions.server,name:ncollection_core.action_workspace_company
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__company_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__company_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__company_id
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__company
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_company
+#: model:ir.ui.menu,name:ncollection_core.menu_ws_company
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Company"
 msgstr "الشركة"
 
@@ -266,6 +301,8 @@ msgstr "اسم الشركة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_company_form model:ir.model,name:ncollection_core.model_res_partner
+#: model:ir.model,name:ncollection_core.model_res_partner
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_company_form
 msgid "Contact"
 msgstr "جهة الاتصال"
 
@@ -282,33 +319,78 @@ msgstr "الدولة"
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__create_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__create_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_alert__severity__critical model:ncollection.kpi.threshold,name:ncollection_core.kpi_turnover_band_bad model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_alert_search
+#: model:ncollection.kpi.threshold,name:ncollection_core.kpi_turnover_band_bad
 msgid "Critical"
 msgstr "حرج"
 
 #. module: ncollection_core
 #. odoo-python
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__unit__currency code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__unit__currency
 msgid "Currency"
 msgstr "العملة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Deactivate"
 msgstr "إلغاء التفعيل"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Deactivate this user? They will no longer be able to log in."
 msgstr "هل تريد إلغاء تفعيل هذا المستخدم؟ لن يتمكن بعد ذلك من تسجيل الدخول."
 
@@ -331,6 +413,52 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_http__display_name model:ir.model.fields,field_description:ncollection_core.field_ir_module_module__display_name model:ir.model.fields,field_description:ncollection_core.field_ir_ui_menu__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_engine__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_anomaly_detector__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_config_sync_key__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_data__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_financial_gate_mixin__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__display_name model:ir.model.fields,field_description:ncollection_core.field_res_groups__display_name model:ir.model.fields,field_description:ncollection_core.field_res_users__display_name model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__display_name model:ir.model.fields,field_description:ncollection_core.field_res_partner__display_name model:ir.model.fields,field_description:ncollection_core.field_base_module_update__display_name model:ir.model.fields,field_description:ncollection_core.field_base_module_upgrade__display_name model:ir.model.fields,field_description:ncollection_core.field_base_module_update__display_name model:ir.model.fields,field_description:ncollection_core.field_base_module_upgrade__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__display_name model:ir.model.fields,field_description:ncollection_core.field_res_company__display_name model:ir.model.fields,field_description:ncollection_core.field_res_partner__display_name model:ir.model.fields,field_description:ncollection_core.field_base_document_layout__display_name model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_export__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_base_document_layout__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_base_module_update__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_base_module_upgrade__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_http__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_model_fields__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_attachment_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_document_print_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_duplicate_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_partner_roles_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_admin_service__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_engine__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_config_sync_key__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_data__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_export__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_document_stamp__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_document_type__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_financial_gate_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_engine__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_guarded__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_policy__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_res_groups__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -351,11 +479,14 @@ msgstr "الإمارة / الولاية"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__employee model:res.groups,name:ncollection_core.group_role_employee
+#: model:res.groups,name:ncollection_core.group_role_employee
 msgid "Employee"
 msgstr "موظف"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__key__employee_turnover model:ncollection.kpi,name:ncollection_core.kpi_employee_turnover
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__key__employee_turnover
+#: model:ncollection.kpi,name:ncollection_core.kpi_employee_turnover
 msgid "Employee Turnover"
 msgstr "معدل دوران الموظفين"
 
@@ -444,6 +575,7 @@ msgstr "تجميع حسب الخطورة"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__hr model:res.groups,name:ncollection_core.group_role_hr
+#: model:res.groups,name:ncollection_core.group_role_hr
 msgid "HR"
 msgstr "الموارد البشرية"
 
@@ -474,6 +606,8 @@ msgstr "مخفي من الرئيسية"
 
 #. module: ncollection_core
 #: model:ir.actions.client,name:ncollection_core.action_ncollection_home model:ir.ui.menu,name:ncollection_core.menu_ncollection_home_root
+#: model:ir.actions.client,name:ncollection_core.action_ncollection_home
+#: model:ir.ui.menu,name:ncollection_core.menu_ncollection_home_root
 msgid "Home"
 msgstr "الرئيسية"
 
@@ -491,6 +625,52 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_http__id model:ir.model.fields,field_description:ncollection_core.field_ir_module_module__id model:ir.model.fields,field_description:ncollection_core.field_ir_ui_menu__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_engine__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_anomaly_detector__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_config_sync_key__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_data__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_financial_gate_mixin__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__id model:ir.model.fields,field_description:ncollection_core.field_res_groups__id model:ir.model.fields,field_description:ncollection_core.field_res_users__id model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__id model:ir.model.fields,field_description:ncollection_core.field_res_partner__id model:ir.model.fields,field_description:ncollection_core.field_base_module_update__id model:ir.model.fields,field_description:ncollection_core.field_base_module_upgrade__id model:ir.model.fields,field_description:ncollection_core.field_base_module_update__id model:ir.model.fields,field_description:ncollection_core.field_base_module_upgrade__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__id model:ir.model.fields,field_description:ncollection_core.field_res_company__id model:ir.model.fields,field_description:ncollection_core.field_res_partner__id model:ir.model.fields,field_description:ncollection_core.field_base_document_layout__id model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_export__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__id
+#: model:ir.model.fields,field_description:ncollection_core.field_base_document_layout__id
+#: model:ir.model.fields,field_description:ncollection_core.field_base_module_update__id
+#: model:ir.model.fields,field_description:ncollection_core.field_base_module_upgrade__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_http__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_model_fields__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_module_module__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_attachment_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_document_print_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_duplicate_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_partner_roles_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_admin_service__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_engine__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_config_sync_key__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_data__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_dashboard_export__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_document_stamp__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_document_type__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_financial_gate_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_engine__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_guarded__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_policy__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__id
+#: model:ir.model.fields,field_description:ncollection_core.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_core.field_res_groups__id
+#: model:ir.model.fields,field_description:ncollection_core.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users__id
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -521,6 +701,8 @@ msgstr "معرّف ارتباط الحادثة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_error_log_list model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_error_log_search
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_error_log_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_error_log_search
 msgid "Incident ID"
 msgstr "معرّف الحادثة"
 
@@ -531,6 +713,8 @@ msgstr "معلومة"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__key__inventory_turnover model:ncollection.kpi,name:ncollection_core.kpi_inventory_turnover
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi__key__inventory_turnover
+#: model:ncollection.kpi,name:ncollection_core.kpi_inventory_turnover
 msgid "Inventory Turnover"
 msgstr "معدل دوران المخزون"
 
@@ -553,6 +737,8 @@ msgstr "المفتاح"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0 code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0
 msgid "Key figures"
 msgstr "الأرقام الرئيسية"
 
@@ -564,12 +750,50 @@ msgstr "مؤشر الأداء"
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__write_uid model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__write_date model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_aggregation_version__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_config__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -602,6 +826,7 @@ msgstr "طلب دخول غير صالح."
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__manager model:res.groups,name:ncollection_core.group_role_manager
+#: model:res.groups,name:ncollection_core.group_role_manager
 msgid "Manager"
 msgstr "مدير"
 
@@ -623,6 +848,10 @@ msgstr "القياس"
 #. module: ncollection_core
 #. odoo-javascript
 #: model:ir.model,name:ncollection_core.model_ir_ui_menu code:addons/ncollection_core/static/src/label_editor/label_editor.js:0 model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__menu_id model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_label_override__target_type__menu
+#: code:addons/ncollection_core/static/src/label_editor/label_editor.js:0
+#: model:ir.model,name:ncollection_core.model_ir_ui_menu
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__menu_id
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_label_override__target_type__menu
 msgid "Menu"
 msgstr "القائمة"
 
@@ -674,6 +903,8 @@ msgstr "NCollection"
 
 #. module: ncollection_core
 #: model:ir.module.category,name:ncollection_core.module_category_ncollection_roles model:res.groups.privilege,name:ncollection_core.privilege_ncollection_roles
+#: model:ir.module.category,name:ncollection_core.module_category_ncollection_roles
+#: model:res.groups.privilege,name:ncollection_core.privilege_ncollection_roles
 msgid "Workspace Roles"
 msgstr "أدوار مساحة العمل"
 
@@ -689,6 +920,10 @@ msgstr "NCollection: إرسال ملخص تنبيهات الشذوذ بالبر�
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__name model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__name model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__name model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__name model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__name
 msgid "Name"
 msgstr "الاسم"
 
@@ -841,6 +1076,7 @@ msgstr "الذمم المدينة المفتوحة"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__owner model:res.groups,name:ncollection_core.group_role_owner
+#: model:res.groups,name:ncollection_core.group_role_owner
 msgid "Owner"
 msgstr "المالك"
 
@@ -935,6 +1171,8 @@ msgstr "صيانة المنصة (النظام)"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/user_invite.py:0 code:addons/ncollection_core/models/res_users_admin.py:0
+#: code:addons/ncollection_core/models/res_users_admin.py:0
+#: code:addons/ncollection_core/wizards/user_invite.py:0
 msgid "Please enter a valid email address."
 msgstr "يُرجى إدخال عنوان بريد إلكتروني صالح."
 
@@ -1010,6 +1248,12 @@ msgstr "الإيرادات (آخر 6 أشهر)"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__role model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__role_id model:ir.model.fields,field_description:ncollection_core.field_res_users__nc_role_summary model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__role_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__role_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__role_id
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users__nc_role_summary
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search
 msgid "Role"
 msgstr "الدور"
 
@@ -1020,6 +1264,7 @@ msgstr "المسار"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__sales model:res.groups,name:ncollection_core.group_role_sales
+#: model:res.groups,name:ncollection_core.group_role_sales
 msgid "Sales"
 msgstr "المبيعات"
 
@@ -1047,6 +1292,10 @@ msgstr "إرسال الدعوة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__sequence model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__sequence model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__sequence model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__sequence
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi__sequence
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__sequence
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__sequence
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__sequence
 msgid "Sequence"
 msgstr "التسلسل"
 
@@ -1093,6 +1342,8 @@ msgstr "أدوار مساحة العمل القياسية."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_alert__state model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__state model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__state
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__state
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_platform_entry__state
 msgid "State"
 msgstr "الحالة"
 
@@ -1142,6 +1393,10 @@ msgstr "الإجراء المقترح"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0 model:ir.actions.client,name:ncollection_core.action_ncollection_dashboard model:ir.ui.menu,name:ncollection_core.menu_ncollection_dashboard_root code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0
+#: model:ir.actions.client,name:ncollection_core.action_ncollection_dashboard
+#: model:ir.ui.menu,name:ncollection_core.menu_ncollection_dashboard_root
 msgid "Summary"
 msgstr "الملخّص"
 
@@ -1188,12 +1443,15 @@ msgstr "تعذّر تحميل الملخّص. يُرجى تحديث الصفحة
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/user_invite.py:0 code:addons/ncollection_core/models/res_users_admin.py:0
+#: code:addons/ncollection_core/models/res_users_admin.py:0
 msgid "The username '%s' is already taken."
 msgstr "اسم المستخدم '%s' مستخدم بالفعل."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/user_invite.py:0 code:addons/ncollection_core/models/res_users_admin.py:0
+#: code:addons/ncollection_core/models/res_users_admin.py:0
+#: code:addons/ncollection_core/wizards/user_invite.py:0
 msgid "The username cannot be an email address. Use 3-64 letters, digits, dots, dashes or underscores, such as sara.m."
 msgstr "لا يمكن أن يكون اسم المستخدم عنوان بريد إلكتروني. استخدم من 3 إلى 64 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية، مثل sara.m."
 
@@ -1297,6 +1555,14 @@ msgstr "استُخدم في"
 
 #. module: ncollection_core
 #: model:ir.model,name:ncollection_core.model_res_users model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__user_id model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__user_id model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__user_id
+#: model:ir.model,name:ncollection_core.model_res_users
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_error_log__user_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__user_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__user_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__user_id
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search
 msgid "User"
 msgstr "المستخدم"
 
@@ -1313,11 +1579,19 @@ msgstr "تمت دعوة المستخدم"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__username model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__username
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Username"
 msgstr "اسم المستخدم"
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_workspace_users model:ir.ui.menu,name:ncollection_core.menu_workspace_users model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__user_count model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.act_window,name:ncollection_core.action_workspace_users
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__user_count
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_users
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search
 msgid "Users"
 msgstr "المستخدمون"
 
@@ -1343,11 +1617,13 @@ msgstr "الإصدار"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__warehouse model:res.groups,name:ncollection_core.group_role_warehouse
+#: model:res.groups,name:ncollection_core.group_role_warehouse
 msgid "Warehouse"
 msgstr "المستودع"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_alert__severity__warning model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi_threshold__state__warning
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_kpi_threshold__state__warning
 msgid "Warning"
 msgstr "تحذير"
 
@@ -1549,6 +1825,8 @@ msgstr "جارٍ تحميل الملخّص…"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0 code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0
 msgid "From"
 msgstr "من"
 
@@ -1556,6 +1834,8 @@ msgstr "من"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0 code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: code:addons/ncollection_core/static/src/dashboard/dashboard.xml:0
 msgid "To"
 msgstr "إلى"
 
@@ -1569,6 +1849,8 @@ msgstr "السنة الحالية"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0 code:addons/ncollection_core/static/src/dashboard/dashboard.js:0
+#: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
+#: code:addons/ncollection_core/static/src/dashboard/dashboard.js:0
 msgid "Choose both the From date and the To date."
 msgstr "اختر تاريخ البداية وتاريخ النهاية معًا."
 
@@ -1576,6 +1858,8 @@ msgstr "اختر تاريخ البداية وتاريخ النهاية معًا.
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0 code:addons/ncollection_core/static/src/dashboard/dashboard.js:0
+#: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
+#: code:addons/ncollection_core/static/src/dashboard/dashboard.js:0
 msgid "The From date cannot be after the To date."
 msgstr "لا يمكن أن يكون تاريخ البداية بعد تاريخ النهاية."
 
@@ -1742,6 +2026,10 @@ msgstr "يحتاج المستخدم إلى اسم واسم مستخدم."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_overview_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_role_access_line_search model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_access_line_search
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_overview_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
 msgid "Access"
 msgstr "الصلاحيات"
 
@@ -1758,6 +2046,8 @@ msgstr "الحساب"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Activate"
 msgstr "تفعيل"
 
@@ -1773,6 +2063,9 @@ msgstr "مسؤول"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__grants_administration model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form model_terms:ir.ui.view,arch_db:ncollection_core.view_role_list
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__grants_administration
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_list
 msgid "Administrator level"
 msgstr "مستوى مسؤول"
 
@@ -1803,6 +2096,8 @@ msgstr "مؤرشف"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__available model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__available
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
 msgid "Available in this workspace"
 msgstr "متاح في مساحة العمل هذه"
 
@@ -1844,6 +2139,8 @@ msgstr "تأكيد كلمة المرور الجديدة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Contact email"
 msgstr "البريد الإلكتروني للتواصل"
 
@@ -1859,6 +2156,8 @@ msgstr "ينشئ طلبات عروض الأسعار وأوامر الشراء."
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_role__kind__custom model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_role__kind__custom
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search
 msgid "Custom"
 msgstr "مخصَّص"
 
@@ -1874,6 +2173,8 @@ msgstr "الأدوار المخصَّصة: مجموعات الصلاحيات ا�
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__model_label model_terms:ir.ui.view,arch_db:ncollection_core.view_role_access_line_search
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__model_label
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_access_line_search
 msgid "Data"
 msgstr "البيانات"
 
@@ -1884,6 +2185,8 @@ msgstr "المحاسبة اليومية: الفواتير وفواتير الم�
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search
 msgid "Deactivated"
 msgstr "مُعطَّل"
 
@@ -1909,6 +2212,9 @@ msgstr "الوصف"
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_document_stamps model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__document_stamps model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__document_stamps
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_document_stamps
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Document Stamps"
 msgstr "أختام المستندات"
 
@@ -1955,6 +2261,8 @@ msgstr "الاسم الكامل"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_reset_password__mode__temporary model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__mode__temporary
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__mode__temporary
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_reset_password__mode__temporary
 msgid "Generate a temporary password"
 msgstr "إنشاء كلمة مرور مؤقتة"
 
@@ -2000,12 +2308,17 @@ msgstr "النوع"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Last sign-in"
 msgstr "آخر تسجيل دخول"
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/admin_service.py:0 code:addons/ncollection_core/models/res_users_admin.py:0 code:addons/ncollection_core/models/label_override.py:0
+#: code:addons/ncollection_core/models/admin_service.py:0
+#: code:addons/ncollection_core/models/label_override.py:0
+#: code:addons/ncollection_core/models/res_users_admin.py:0
 msgid "Malformed request."
 msgstr "طلب غير صالح."
 
@@ -2033,6 +2346,7 @@ msgstr "النموذج"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__role_ids model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__role_ids
 msgid "More roles"
 msgstr "أدوار إضافية"
 
@@ -2043,6 +2357,8 @@ msgstr "يجب تغييرها عند تسجيل الدخول التالي"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users__nc_must_change_password model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users__nc_must_change_password
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Must change password"
 msgstr "يجب تغيير كلمة المرور"
 
@@ -2053,11 +2369,17 @@ msgstr "يجب اختيار كلمة مرور جديدة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__missing_apps model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form model_terms:ir.ui.view,arch_db:ncollection_core.view_role_list
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__missing_apps
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_list
 msgid "Needs"
 msgstr "يتطلب"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__new_password model_terms:ir.ui.view,arch_db:ncollection_core.password_change_page model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__new_password
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__new_password
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_reset_password__new_password
+#: model_terms:ir.ui.view,arch_db:ncollection_core.password_change_page
 msgid "New password"
 msgstr "كلمة المرور الجديدة"
 
@@ -2094,6 +2416,11 @@ msgstr "يمكن هنا تفعيل أو تعطيل مستخدمي مساحة ا�
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/workspace_overview.py:0 model:ir.actions.server,name:ncollection_core.action_workspace_overview model:ir.ui.menu,name:ncollection_core.menu_workspace_overview model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_overview_form code:addons/ncollection_core/wizards/workspace_overview.py:0 model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: code:addons/ncollection_core/wizards/workspace_overview.py:0
+#: model:ir.actions.server,name:ncollection_core.action_workspace_overview
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_overview
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_overview_form
 msgid "Overview"
 msgstr "نظرة عامة"
 
@@ -2162,16 +2489,27 @@ msgstr "عارض التقارير"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/res_users_admin.py:0 model_terms:ir.ui.view,arch_db:ncollection_core.view_user_reset_password_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: code:addons/ncollection_core/models/res_users_admin.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_reset_password_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Reset password"
 msgstr "إعادة تعيين كلمة المرور"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users__nc_role_ids model_terms:ir.ui.view,arch_db:ncollection_core.view_role_list model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users__nc_role_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
 msgid "Roles"
 msgstr "الأدوار"
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_role model:ir.ui.menu,name:ncollection_core.menu_workspace_roles model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.act_window,name:ncollection_core.action_role
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_roles
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Roles & Permissions"
 msgstr "الأدوار والصلاحيات"
 
@@ -2206,6 +2544,9 @@ msgstr "مستخدم المبيعات"
 
 #. module: ncollection_core
 #: model:ir.actions.server,name:ncollection_core.action_workspace_security model:ir.ui.menu,name:ncollection_core.menu_workspace_security model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.server,name:ncollection_core.action_workspace_security
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_security
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Security"
 msgstr "الأمان"
 
@@ -2216,6 +2557,8 @@ msgstr "يرى كل عروض الأسعار والطلبات، ويدير الف
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_reset_password__mode__explicit model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__mode__explicit
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__mode__explicit
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_reset_password__mode__explicit
 msgid "Set a password myself"
 msgstr "سأحدد كلمة المرور بنفسي"
 
@@ -2236,6 +2579,8 @@ msgstr "المعرّف الثابت للدور. تحتفظ الأدوار الق
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_role__kind__standard model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_role__kind__standard
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search
 msgid "Standard"
 msgstr "قياسي"
 
@@ -2257,17 +2602,27 @@ msgstr "الأدوار القياسية: المعرّفات الخارجية ل�
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__subscription_status model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_system_form
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__subscription_status
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_system_form
 msgid "Subscription"
 msgstr "الاشتراك"
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/workspace_config.py:0 model:ir.actions.server,name:ncollection_core.action_workspace_system model:ir.ui.menu,name:ncollection_core.menu_workspace_system model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_system_form model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: code:addons/ncollection_core/models/workspace_config.py:0
+#: model:ir.actions.server,name:ncollection_core.action_workspace_system
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_system
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_system_form
 msgid "System"
 msgstr "النظام"
 
 #. module: ncollection_core
 #: model:ir.actions.server,name:ncollection_core.action_workspace_teams model:ir.ui.menu,name:ncollection_core.menu_workspace_teams model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.server,name:ncollection_core.action_workspace_teams
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_teams
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Teams & Departments"
 msgstr "الفرق والأقسام"
 
@@ -2280,6 +2635,8 @@ msgstr "كلمة المرور المؤقتة للمستخدم %(user)s: %(passwo
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/admin_service.py:0 code:addons/ncollection_core/models/res_users_admin.py:0
+#: code:addons/ncollection_core/models/admin_service.py:0
+#: code:addons/ncollection_core/models/res_users_admin.py:0
 msgid "That account is not managed here."
 msgstr "هذا الحساب لا يُدار من هنا."
 
@@ -2395,6 +2752,8 @@ msgstr "ما يمنحه"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_access_line_list model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_access_line_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
 msgid "What this role allows"
 msgstr "ما يسمح به هذا الدور"
 
@@ -2532,6 +2891,9 @@ msgstr "يجب تغييرها عند أول تسجيل دخول"
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_user_invite model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model:ir.actions.act_window,name:ncollection_core.action_user_invite
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 msgid "Add User"
 msgstr "إضافة مستخدم"
 
@@ -2560,6 +2922,9 @@ msgstr "تم إنشاء المستخدم"
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_print_settings model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__print_settings model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__print_settings
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_print_settings
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Print Settings"
 msgstr "إعدادات الطباعة"
 
@@ -2648,11 +3013,15 @@ msgstr "يجب أن يكون %(setting)s مفعّلًا أو معطّلًا."
 
 #. module: ncollection_core
 #: model:ir.actions.act_url,name:ncollection_core.action_nc_activate_developer_mode model:ir.ui.menu,name:ncollection_core.menu_workspace_developer_mode
+#: model:ir.actions.act_url,name:ncollection_core.action_nc_activate_developer_mode
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_developer_mode
 msgid "Activate Developer Mode"
 msgstr "تفعيل وضع المطوّر"
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_nc_business_settings model:ir.model,name:ncollection_core.model_ncollection_business_settings model:ir.ui.menu,name:ncollection_core.menu_workspace_business_settings model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__business
+#: model:ir.model,name:ncollection_core.model_ncollection_business_settings
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__business
 msgid "Business Settings"
 msgstr "إعدادات الأعمال"
 
@@ -2675,6 +3044,8 @@ msgstr "لا يمكن تغيير إعدادات الأعمال إلا لمسؤو
 #. module: ncollection_core
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form code:addons/ncollection_core/static/src/label_editor/label_editor.xml:0 model_terms:ir.ui.view,arch_db:ncollection_core.view_settings_delegation_form
+#: code:addons/ncollection_core/static/src/label_editor/label_editor.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_settings_delegation_form
 msgid "Save"
 msgstr "حفظ"
 
@@ -2791,6 +3162,8 @@ msgstr "البند"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0 model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__line_ids
+#: code:addons/ncollection_core/models/dashboard/dashboard_export.py:0
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation__line_ids
 msgid "Line"
 msgstr "السطر"
 
@@ -2855,6 +3228,9 @@ msgstr "يمكنك فقط ضبط مخطط مستندات شركتك."
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_document_layout model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__document_layout model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__document_layout
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_document_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Document Layout"
 msgstr "مخطط المستند"
 
@@ -2931,6 +3307,10 @@ msgstr "النص الخاص بشركة واحدة متاح لتسميات الح
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/settings_policy.py:0 model:ir.actions.server,name:ncollection_core.action_settings_delegation model:ir.ui.menu,name:ncollection_core.menu_workspace_delegation model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: code:addons/ncollection_core/models/settings_policy.py:0
+#: model:ir.actions.server,name:ncollection_core.action_settings_delegation
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_delegation
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Delegated Settings"
 msgstr "الإعدادات المفوَّضة"
 
@@ -2963,6 +3343,9 @@ msgstr "تعديل التسميات"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__element model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__target_type model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_search
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__element
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__target_type
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_search
 msgid "Element"
 msgstr "العنصر"
 
@@ -3010,11 +3393,17 @@ msgstr "السجل"
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_label_override model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__interface_text model:ir.ui.menu,name:ncollection_core.menu_workspace_interface_text model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.act_window,name:ncollection_core.action_label_override
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__interface_text
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_interface_text
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Interface Text"
 msgstr "نصوص الواجهة"
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_label_audit model:ir.model,name:ncollection_core.model_ncollection_label_audit
+#: model:ir.actions.act_window,name:ncollection_core.action_label_audit
+#: model:ir.model,name:ncollection_core.model_ncollection_label_audit
 msgid "Interface Text History"
 msgstr "سجل نصوص الواجهة"
 
@@ -3035,6 +3424,10 @@ msgstr "التسميات"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__lang model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__lang model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__lang model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_search
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__lang
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__lang
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__lang
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_search
 msgid "Language"
 msgstr "اللغة"
 
@@ -3140,6 +3533,10 @@ msgstr "الاستبدالات"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_label_audit__event__reset model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_form model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_list model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_search
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_label_audit__event__reset
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_search
 msgid "Reset"
 msgstr "استعادة"
 
@@ -3245,11 +3642,16 @@ msgstr "لا يمكن إعادة تسمية القوائم التقنية."
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_label_rule model:ir.ui.menu,name:ncollection_core.menu_workspace_label_rules model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.act_window,name:ncollection_core.action_label_rule
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_label_rules
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Terminology"
 msgstr "المصطلحات"
 
 #. module: ncollection_core
 #: model:ir.model,name:ncollection_core.model_ncollection_label_rule model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_label_audit__event__rule
+#: model:ir.model,name:ncollection_core.model_ncollection_label_rule
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_label_audit__event__rule
 msgid "Terminology Rule"
 msgstr "قاعدة مصطلحات"
 
@@ -3296,6 +3698,8 @@ msgstr "المنصة لا تسمح بتفويض %s."
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_core/models/label_override.py:0 code:addons/ncollection_core/static/src/label_editor/label_editor.js:0
+#: code:addons/ncollection_core/models/label_override.py:0
+#: code:addons/ncollection_core/static/src/label_editor/label_editor.js:0
 msgid "The text cannot be empty."
 msgstr "لا يمكن أن يكون النص فارغًا."
 
@@ -3401,16 +3805,19 @@ msgstr "النص الخاص بشركة واحدة متاح لتسميات الح
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__inventory model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__inventory
 msgid "Inventory Settings"
 msgstr "إعدادات المخزون"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__purchase model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__purchase
 msgid "Purchase Settings"
 msgstr "إعدادات المشتريات"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__sales model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__sales
 msgid "Sales Settings"
 msgstr "إعدادات المبيعات"
 
@@ -3562,6 +3969,8 @@ msgstr "ألوان مساحة العمل وصفحة تسجيل الدخول."
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_ws_access model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.ui.menu,name:ncollection_core.menu_ws_access
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Users & Access"
 msgstr "المستخدمون والوصول"
 
@@ -3572,6 +3981,8 @@ msgstr "ما يحق لكل دور القيام به."
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_ws_workspace model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.ui.menu,name:ncollection_core.menu_ws_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Workspace"
 msgstr "مساحة العمل"
 
@@ -3582,6 +3993,9 @@ msgstr "معلومات مساحة العمل وأدوات المطوّر."
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_settings_root model:ir.actions.act_window,name:ncollection_core.action_nc_business_settings model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.act_window,name:ncollection_core.action_nc_business_settings
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_settings_root
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Settings"
 msgstr "الإعدادات"
 
@@ -3597,6 +4011,8 @@ msgstr "الحقول"
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_business_settings model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_business_settings
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "General Settings"
 msgstr "الإعدادات العامة"
 
@@ -3804,6 +4220,7 @@ msgstr "تسجيل الدخول / الخروج"
 #. module: ncollection_core
 #. odoo-javascript
 #: code:addons/ncollection_core/static/src/app_sidebar/app_sidebar.js:0 code:addons/ncollection_core/static/src/app_sidebar/app_sidebar.xml:0
+#: code:addons/ncollection_core/static/src/app_sidebar/app_sidebar.js:0
 msgid "Collapse menu"
 msgstr "طي القائمة"
 
@@ -4301,75 +4718,169 @@ msgstr "مسودة"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+#. odoo-javascript
 msgid "Manage Columns"
 msgstr "إدارة الأعمدة"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#. odoo-javascript
 msgid "Manage Columns…"
 msgstr "إدارة الأعمدة…"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#. odoo-javascript
 msgid "Save for me"
 msgstr "حفظ لي"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#. odoo-javascript
 msgid "Set as company default"
 msgstr "تعيين كافتراضي للشركة"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#. odoo-javascript
 msgid "Reset to default"
 msgstr "إعادة إلى الافتراضي"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#. odoo-javascript
 msgid "Reset company default"
 msgstr "إعادة افتراضي الشركة"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
-msgid "Width in pixels"
-msgstr "العرض بالبكسل"
-
-#. module: ncollection_core
-#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#. odoo-javascript
 msgid "Auto"
 msgstr "تلقائي"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#. odoo-javascript
 msgid "Drag to reorder"
 msgstr "اسحب لإعادة الترتيب"
 
 #. module: ncollection_core
-#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
-msgid "Move up"
-msgstr "تحريك لأعلى"
-
-#. module: ncollection_core
-#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
-msgid "Move down"
-msgstr "تحريك لأسفل"
-
-#. module: ncollection_core
-#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
-msgid "Tick the columns to show, drag them (or use the arrows) to change their order, and give a width in pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen."
-msgstr "حدد الأعمدة المعروضة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إن أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ الترتيب لك على هذه الشاشة."
-
-#. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+#. odoo-javascript
 msgid "Move %s up"
 msgstr "تحريك %s لأعلى"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+#. odoo-javascript
 msgid "Move %s down"
 msgstr "تحريك %s لأسفل"
 
 #. module: ncollection_core
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+#. odoo-javascript
 msgid "Width of %s in pixels"
 msgstr "عرض %s بالبكسل"
+
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_appearance_form
+msgid ""
+"Colours use 6-digit hex (for example #1F5F8F). Changes apply\n"
+"                        on the next page reload. Leave a colour empty to use the\n"
+"                        system default."
+msgstr "تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق التغييرات عند إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الافتراضي من NCollection."
+"تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق التغييرات عند"
+" إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الافتراضي من "
+"NCollection."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_list_column_pref
+msgid "Column arrangement of a list"
+msgstr "ترتيب أعمدة القائمة"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_system_form
+msgid ""
+"The plan and the applications it includes are set by the platform and cannot be changed from inside\n"
+"                        the workspace."
+msgstr "تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها من داخل مساحة العمل."
+"تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها من داخل "
+"مساحة العمل."
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid ""
+"Tick the columns to show, drag them (or use the arrows) to change their order, and give a width in\n"
+"                pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen."
+msgstr "حدد الأعمدة المعروضة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إن أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ الترتيب لك على هذه الشاشة."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_admin_service
+msgid "Workspace user administration for the platform"
+msgstr "إدارة مستخدمي مساحة العمل للمنصة"
+
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__column_hidden
+msgid "Column Hidden"
+msgstr "الأعمدة المخفية"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__column_order
+msgid "Column Order"
+msgstr "ترتيب الأعمدة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__column_widths
+msgid "Column Widths"
+msgstr "عرض الأعمدة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_list_column_pref__column_hidden
+msgid "Comma-separated column names to hide."
+msgstr "أسماء الأعمدة المخفية مفصولة بفواصل."
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_list_column_pref__column_order
+msgid "Comma-separated column names, start to end."
+msgstr "أسماء الأعمدة مفصولة بفواصل، من البداية إلى النهاية."
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_list_column_pref__user_id
+msgid "Empty = the company default."
+msgstr "فارغ = الافتراضي للشركة."
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_list_column_pref__column_widths
+msgid "JSON {column: width in px}."
+msgstr "JSON {العمود: العرض بالبكسل}."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__list_key
+msgid "List Key"
+msgstr "مفتاح القائمة"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/list_column_pref.py:0
+msgid "Only a workspace administrator can reset the company's columns."
+msgstr "يمكن لمسؤول مساحة العمل فقط إعادة تعيين أعمدة الشركة."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/list_column_pref.py:0
+msgid "Only a workspace administrator can set the company's columns."
+msgstr "يمكن لمسؤول مساحة العمل فقط تعيين أعمدة الشركة."
+
+#. module: ncollection_core
+#: model:ir.model.constraint,message:ncollection_core.constraint_ncollection_list_column_pref_unique_pref
+msgid "There is already an arrangement for this company, user and list."
+msgstr "يوجد ترتيب بالفعل لهذه الشركة والمستخدم والقائمة."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/list_column_pref.py:0
+msgid "Unknown list."
+msgstr "قائمة غير معروفة."

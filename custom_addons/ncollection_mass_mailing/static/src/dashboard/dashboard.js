@@ -217,6 +217,12 @@ export class NcMarketingDashboard extends Component {
             return (x > y ? 1 : x < y ? -1 : 0) * dir;
         });
     }
+    onSortKey(ev, key) {
+        if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            this.sortBy(key);
+        }
+    }
     sortBy(key) {
         if (this.state.sort === key) {
             this.state.direction = this.state.direction === "asc" ? "desc" : "asc";
