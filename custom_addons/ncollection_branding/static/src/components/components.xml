@@ -54,7 +54,8 @@
         </span>
     </t>
 
-    <!-- A financial statement as a card: bold sections, indented groups, collapsible accounts, clickable amounts. -->
+    <!-- A financial statement as category cards: each category its own card with its amount, groups and their accounts
+         always expanded (Requirement 03), clickable amounts, result lines between the cards. -->
     <t t-name="ncollection_branding.NcStatementCard">
         <section class="nc-statement-card nc-card">
             <header class="nc-statement-card__head">
@@ -68,29 +69,52 @@
                 </button>
             </header>
             <div t-if="props.empty" class="nc-statement-card__empty"><t t-esc="props.emptyText"/></div>
-            <table t-else="" class="nc-statement-table">
-                <tbody>
-                    <tr t-foreach="visibleRows" t-as="item" t-key="item.index" t-att-class="rowClass(item)">
-                        <td class="nc-statement-row__label">
-                            <button t-if="item.hasKids" type="button" class="nc-statement-row__toggle"
-                                    t-att-aria-expanded="item.expanded ? 'true' : 'false'"
-                                    t-att-title="expandLabelText"
-                                    t-on-click="() => this.toggle(item.index)">
-                                <i class="fa" t-att-class="item.expanded ? 'fa-chevron-down' : 'fa-chevron-right'"
-                                   role="img" aria-hidden="true"/>
-                            </button>
-                            <span dir="auto"><t t-esc="item.row.label"/></span>
-                        </td>
-                        <td class="nc-statement-row__value" dir="ltr">
-                            <button t-if="item.row.drill" type="button" class="nc-statement-row__amount"
-                                    t-on-click="() => this.onRowClick(item.row)">
-                                <t t-esc="item.row.display"/>
-                            </button>
-                            <t t-else=""><t t-esc="item.row.display"/></t>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <!-- Requirement 03: one card per financial category, every group and account expanded. -->
+            <div t-else="" class="nc-fs">
+                <t t-foreach="blocks" t-as="block" t-key="block.key">
+                    <article t-if="block.type === 'card'" t-attf-class="nc-fs-card nc-fs-card--#{block.key}"
+                             t-att-aria-label="block.card.label">
+                        <header class="nc-fs-card__head">
+                            <h4 class="nc-fs-card__title" dir="auto" t-esc="block.card.label"/>
+                            <span t-attf-class="nc-fs-card__amount #{block.card.amount &lt; 0 ? 'nc-fs--negative' : ''}" dir="ltr"
+                                  t-esc="block.card.display"/>
+                        </header>
+                        <div class="nc-fs-card__body">
+                            <t t-foreach="block.card.groups" t-as="group" t-key="group_index">
+                                <div class="nc-fs-group">
+                                    <div class="nc-fs-line nc-fs-line--group">
+                                        <span class="nc-fs-line__label" dir="auto" t-esc="group.row.label"/>
+                                        <span class="nc-fs-line__value" dir="ltr">
+                                            <button t-if="group.row.drill" type="button" t-attf-class="nc-fs-amount #{group.row.amount &lt; 0 ? 'nc-fs--negative' : ''}"
+                                                    t-on-click="() => this.onRowClick(group.row)" t-esc="group.row.display"/>
+                                            <t t-else=""><span t-attf-class="#{group.row.amount &lt; 0 ? 'nc-fs--negative' : ''}" t-esc="group.row.display"/></t>
+                                        </span>
+                                    </div>
+                                    <div t-foreach="group.accounts" t-as="account" t-key="account_index" class="nc-fs-line nc-fs-line--account">
+                                        <span class="nc-fs-line__label" dir="auto" t-esc="account.label"/>
+                                        <span class="nc-fs-line__value" dir="ltr">
+                                            <button t-if="account.drill" type="button" t-attf-class="nc-fs-amount #{account.amount &lt; 0 ? 'nc-fs--negative' : ''}"
+                                                    t-on-click="() => this.onRowClick(account)" t-esc="account.display"/>
+                                            <t t-else=""><span t-esc="account.display"/></t>
+                                        </span>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-if="!block.card.groups.length" class="nc-fs-line nc-fs-line--none">-</div>
+                        </div>
+                        <footer t-if="block.card.total" class="nc-fs-card__total">
+                            <span dir="auto" t-esc="block.card.total.label"/>
+                            <span dir="ltr" t-esc="block.card.total.display"/>
+                        </footer>
+                    </article>
+                    <div t-else="" t-attf-class="nc-fs-result #{block.row.amount &lt; 0 ? 'nc-fs-result--negative' : ''}">
+                        <span class="nc-fs-result__label" dir="auto" t-esc="block.row.label"/>
+                        <button t-if="block.row.drill" type="button" class="nc-fs-amount nc-fs-result__value" dir="ltr"
+                                t-on-click="() => this.onRowClick(block.row)" t-esc="block.row.display"/>
+                        <span t-else="" class="nc-fs-result__value" dir="ltr" t-esc="block.row.display"/>
+                    </div>
+                </t>
+            </div>
         </section>
     </t>
 

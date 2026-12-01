@@ -103,6 +103,7 @@
                                              rows="statementRows(widget)" empty="widget.empty"
                                              emptyText="texts.statementEmpty" openLabel="texts.openReport"
                                              expandLabel="texts.showAccounts"
+                                             format="(value) => this.formatMoney(value)"
                                              onOpen="widget.action_id ? () => this.onQuickAction(widget.action_id) : undefined"
                                              onRowClick="(row) => this.drillStatement(widget, row)"/>
                         </div>

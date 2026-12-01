@@ -125,6 +125,7 @@ export class NcStatementCard extends Component {
         onOpen: { type: Function, optional: true },
         onRowClick: { type: Function, optional: true },
         expandLabel: { type: String, optional: true },
+        format: { type: Function, optional: true },
     };
 
     setup() {
@@ -139,24 +140,80 @@ export class NcStatementCard extends Component {
         return this.props.expandLabel || _t("Show accounts");
     }
 
-    /** The rows to draw: levels 0 and 1 always, level-2 rows only under an expanded group (the nearest
-     *  preceding level-1 row). */
-    get visibleRows() {
-        const out = [];
-        let group = -1;
-        this.props.rows.forEach((row, index) => {
+    /**
+     * Requirement 03: the statement as CATEGORY CARDS (Assets, Liabilities, Equity, Income, Cost of Sales,
+     * Expenses), every group and account shown expanded, nothing folded. Presentation only: every figure is the
+     * report engine's own row; a category amount is the engine's TOTAL row when it has one, else the sum of the
+     * engine's own group figures (Liabilities and Equity, which the engine totals together - that combined total
+     * stays visible as the closing result line). Rows with a zero figure and nothing under them are not drawn.
+     */
+    get blocks() {
+        const blocks = [];
+        let card = null;
+        const open = (key, label) => {
+            card = { key, label, groups: [], total: null };
+            blocks.push({ type: "card", key, card });
+            return card;
+        };
+        for (const row of this.props.rows) {
+            const key = row.key || "";
+            if (row.level === 0 && key.startsWith("section_")) {
+                open(key === "section_liabilities_equity" ? "liabilities" : key.slice(8),
+                    key === "section_liabilities_equity" ? _t("Liabilities") : row.label);
+                continue;
+            }
+            if (row.level === 0) {
+                // a closing line: the open card's own TOTAL becomes its header amount; anything else (Gross Profit,
+                // Net Profit, Total Liabilities & Equity) is a result line between the cards
+                const ownTotal = card && !card.total && /total/i.test(key) && key !== "liabilities_equity_total";
+                if (ownTotal) {
+                    card.total = row;
+                } else {
+                    blocks.push({ type: "result", key: `result_${key || blocks.length}`, row });
+                }
+                card = null;
+                continue;
+            }
             if (row.level === 1) {
-                group = index;
-            } else if (row.level === 0) {
-                group = -1;
+                if (["equity", "accumulated_earnings"].includes(key) && card && card.key === "liabilities") {
+                    open("equity", _t("Equity"));
+                } else if (["equity", "accumulated_earnings"].includes(key) && !card) {
+                    const equity = blocks.find((b) => b.key === "equity");
+                    card = equity ? equity.card : open("equity", _t("Equity"));
+                }
+                if (!card) {
+                    open(`group_${blocks.length}`, "");
+                }
+                card.groups.push({ row, accounts: [] });
+                continue;
             }
-            const hasKids = row.level === 1 && this.props.rows[index + 1]?.level === 2;
-            if (row.level >= 2 && !this.state.open[group]) {
-                return;
+            const group = card && card.groups[card.groups.length - 1];
+            if (group) {
+                group.accounts.push(row);
             }
-            out.push({ row, index, hasKids, expanded: !!this.state.open[index] });
+        }
+        const isZero = (value) => Math.abs(value || 0) < 0.005;
+        return blocks.filter((block) => {
+            if (block.type !== "card") {
+                return true;
+            }
+            const c = block.card;
+            for (const g of c.groups) {
+                g.accounts = g.accounts.filter((a) => !isZero(a.amount));
+            }
+            c.groups = c.groups.filter((g) => !isZero(g.row.amount) || g.accounts.length);
+            c.amount = c.total ? c.total.amount : c.groups.reduce((sum, g) => sum + (g.row.amount || 0), 0);
+            c.display = c.total ? c.total.display : this.format(c.amount);
+            return c.groups.length || !isZero(c.amount);
         });
-        return out;
+    }
+
+    format(value) {
+        return this.props.format ? this.props.format(value) : (Math.round((value || 0) * 100) / 100).toFixed(2);
+    }
+
+    toneOf(value) {
+        return value < 0 ? "nc-statement--negative" : "";
     }
 
     toggle(index) {

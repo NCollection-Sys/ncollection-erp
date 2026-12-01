@@ -512,3 +512,121 @@
 @media (prefers-reduced-motion: reduce) {
     .nc-skeleton__block { animation: none; }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Requirement 03: financial statements as CATEGORY CARDS (Assets, Liabilities, Equity, Income, Cost of Sales,
+// Expenses). Each card: a tinted category band with its amount, the groups in semibold, their accounts indented
+// beneath, money right-aligned in tabular figures; result lines (Gross / Net Profit, Total Liabilities & Equity)
+// between the cards. Logical properties only, so Arabic mirrors; the accent follows the workspace colour.
+// ---------------------------------------------------------------------------------------------------------------
+.nc-fs {
+    --nc-fs-line: rgba(16, 24, 40, .08);
+    --nc-fs-muted: #5f6b7a;
+    --nc-fs-ink: #1f2933;
+    --nc-fs-neg: #b42318;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding-block-start: .25rem;
+    font-variant-numeric: tabular-nums;
+}
+.nc-fs-card {
+    --nc-fs-accent: var(--nc-color-primary, #1f5f8f);
+    border: 1px solid var(--nc-fs-line);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+    &--assets { --nc-fs-accent: #1d4f91; }
+    &--liabilities { --nc-fs-accent: #9a5b00; }
+    &--equity { --nc-fs-accent: #5b3fa3; }
+    &--income { --nc-fs-accent: #17663f; }
+    &--cost_of_sales, &--operating_expenses { --nc-fs-accent: #9b1c1c; }
+}
+.nc-fs-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem 1rem;
+    background: color-mix(in srgb, var(--nc-fs-accent) 7%, #fff);
+    border-block-end: 1px solid var(--nc-fs-line);
+    border-inline-start: 4px solid var(--nc-fs-accent);
+}
+.nc-fs-card__title {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--nc-fs-accent);
+}
+.nc-fs-card__amount {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--nc-fs-ink);
+    white-space: nowrap;
+}
+.nc-fs-card__body { padding: .25rem 0 .35rem; }
+.nc-fs-group + .nc-fs-group { border-block-start: 1px dashed var(--nc-fs-line); margin-block-start: .15rem; padding-block-start: .15rem; }
+.nc-fs-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: .28rem 1rem;
+    &--group {
+        font-weight: 600;
+        color: var(--nc-fs-ink);
+        padding-inline-start: 1.25rem;
+    }
+    &--account {
+        font-size: .86rem;
+        color: var(--nc-fs-muted);
+        padding-inline-start: 2.5rem;
+        &:hover { background: rgba(16, 24, 40, .025); }
+    }
+    &--none { color: var(--nc-fs-muted); }
+}
+.nc-fs-line__label { min-inline-size: 0; overflow-wrap: anywhere; }
+.nc-fs-line__value { white-space: nowrap; }
+.nc-fs-amount {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline dotted rgba(16, 24, 40, .25);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    &:hover { color: var(--nc-fs-accent, var(--nc-color-primary, #1f5f8f)); text-decoration-color: currentColor; }
+    &:focus-visible { outline: 2px solid var(--nc-color-primary, #1f5f8f); outline-offset: 2px; border-radius: 3px; }
+}
+.nc-fs--negative { color: var(--nc-fs-neg); }
+.nc-fs-card__total {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .55rem 1rem;
+    border-block-start: 1px solid var(--nc-fs-line);
+    font-weight: 700;
+    color: var(--nc-fs-ink);
+    background: rgba(16, 24, 40, .02);
+}
+.nc-fs-result {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: .65rem 1rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--nc-color-primary, #1f5f8f) 8%, #fff);
+    border: 1px solid color-mix(in srgb, var(--nc-color-primary, #1f5f8f) 22%, #fff);
+    font-weight: 700;
+    color: var(--nc-fs-ink);
+    &--negative .nc-fs-result__value { color: var(--nc-fs-neg); }
+}
+.nc-fs-result__value { font-size: 1.05rem; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+    .nc-fs-amount { transition: color .12s ease; }
+}
