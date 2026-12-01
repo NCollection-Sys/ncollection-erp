@@ -521,9 +521,9 @@
 // ---------------------------------------------------------------------------------------------------------------
 .nc-fs {
     --nc-fs-line: rgba(16, 24, 40, .08);
-    --nc-fs-muted: #5f6b7a;
-    --nc-fs-ink: #1f2933;
-    --nc-fs-neg: #b42318;
+    --nc-fs-muted: #{$text-muted};
+    --nc-fs-ink: #{$body-color};
+    --nc-fs-neg: #{$danger};
     display: flex;
     flex-direction: column;
     gap: .75rem;
@@ -531,17 +531,17 @@
     font-variant-numeric: tabular-nums;
 }
 .nc-fs-card {
-    --nc-fs-accent: var(--nc-color-primary, #1f5f8f);
+    --nc-fs-accent: var(--nc-color-primary, #{$primary});
     border: 1px solid var(--nc-fs-line);
     border-radius: 12px;
-    background: #fff;
+    background: #{$o-view-background-color};
     overflow: hidden;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
-    &--assets { --nc-fs-accent: #1d4f91; }
-    &--liabilities { --nc-fs-accent: #9a5b00; }
-    &--equity { --nc-fs-accent: #5b3fa3; }
-    &--income { --nc-fs-accent: #17663f; }
-    &--cost_of_sales, &--operating_expenses { --nc-fs-accent: #9b1c1c; }
+    &--assets { --nc-fs-accent: #{$info}; }
+    &--liabilities { --nc-fs-accent: #{$warning}; }
+    &--equity { --nc-fs-accent: #{$purple}; }
+    &--income { --nc-fs-accent: #{$success}; }
+    &--cost_of_sales, &--operating_expenses { --nc-fs-accent: #{$danger}; }
 }
 .nc-fs-card__head {
     display: flex;
@@ -549,7 +549,7 @@
     justify-content: space-between;
     gap: 1rem;
     padding: .7rem 1rem;
-    background: color-mix(in srgb, var(--nc-fs-accent) 7%, #fff);
+    background: color-mix(in srgb, var(--nc-fs-accent) 7%, #{$o-view-background-color});
     border-block-end: 1px solid var(--nc-fs-line);
     border-inline-start: 4px solid var(--nc-fs-accent);
 }
@@ -599,8 +599,8 @@
     text-decoration: underline dotted rgba(16, 24, 40, .25);
     text-underline-offset: 3px;
     cursor: pointer;
-    &:hover { color: var(--nc-fs-accent, var(--nc-color-primary, #1f5f8f)); text-decoration-color: currentColor; }
-    &:focus-visible { outline: 2px solid var(--nc-color-primary, #1f5f8f); outline-offset: 2px; border-radius: 3px; }
+    &:hover { color: var(--nc-fs-accent, var(--nc-color-primary, #{$primary})); text-decoration-color: currentColor; }
+    &:focus-visible { outline: 2px solid var(--nc-color-primary, #{$primary}); outline-offset: 2px; border-radius: 3px; }
 }
 .nc-fs--negative { color: var(--nc-fs-neg); }
 .nc-fs-card__total {
@@ -620,8 +620,8 @@
     gap: 1rem;
     padding: .65rem 1rem;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--nc-color-primary, #1f5f8f) 8%, #fff);
-    border: 1px solid color-mix(in srgb, var(--nc-color-primary, #1f5f8f) 22%, #fff);
+    background: color-mix(in srgb, var(--nc-color-primary, #{$primary}) 8%, #{$o-view-background-color});
+    border: 1px solid color-mix(in srgb, var(--nc-color-primary, #{$primary}) 22%, #{$o-view-background-color});
     font-weight: 700;
     color: var(--nc-fs-ink);
     &--negative .nc-fs-result__value { color: var(--nc-fs-neg); }

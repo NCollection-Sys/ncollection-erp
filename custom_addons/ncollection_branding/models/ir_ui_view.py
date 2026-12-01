@@ -11,8 +11,19 @@ render never reaches a monolingual one.
 from odoo import api, models
 
 
+BILINGUAL_DOCUMENTS = ('account.report_invoice_document',)
+
+
 class IrUiView(models.Model):
     _inherit = 'ir.ui.view'
+
+    def _nc_bilingual_root(self):
+        """The template a view extends (itself when primary). Only the DOCUMENT body is bilingual: the company
+        layouts (header, footer, page numbers) stay in the document's language, so View and Print cannot differ."""
+        view = self
+        while view.inherit_id and view.mode == 'extension':
+            view = view.inherit_id
+        return view.key or ''
 
     @api.depends('arch_db', 'arch_fs', 'arch_updated')
     @api.depends_context('read_arch_from_file', 'lang', 'edit_translations', 'check_translations', 'nc_bilingual')
@@ -26,7 +37,7 @@ class IrUiView(models.Model):
             return
         field = self._fields['arch_db']
         for view in self:
-            if view.type != 'qweb' or not view.arch_db:
+            if view.type != 'qweb' or not view.arch_db or view._nc_bilingual_root() not in BILINGUAL_DOCUMENTS:
                 continue
             source = view.with_context(lang='en_US', nc_bilingual=False, check_translations=True).arch_db
             first = view.with_context(lang=lang, nc_bilingual=False, check_translations=True).arch_db
