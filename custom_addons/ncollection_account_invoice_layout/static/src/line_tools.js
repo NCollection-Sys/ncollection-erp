@@ -144,12 +144,15 @@ patch(ListRenderer.prototype, {
             return;
         }
         const wasDirty = root.dirty;
-        for (let i = 0; i < count; i++) {
-            await list.addNewRecordAtIndex(list.records.length, {
-                context: { default_nc_placeholder: true },
-                mode: "readonly",
-            });
+        try {
+            for (let i = 0; i < count; i++) {
+                await list.addNewRecordAtIndex(list.records.length, {
+                    context: { default_nc_placeholder: true },
+                    mode: "readonly",
+                });
+            }
+        } finally {
+            root.dirty = wasDirty;
         }
-        root.dirty = wasDirty;
     },
 });

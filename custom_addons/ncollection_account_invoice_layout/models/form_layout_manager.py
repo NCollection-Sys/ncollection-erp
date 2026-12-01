@@ -14,6 +14,8 @@ is not on the form refused). The stored model, ``apply_layout`` and its view cac
 Access: reading and saving both require WRITE access to the layout (Accounting Manager / workspace administrator, the
 layout's own ACL and company rule); the discovery runs on the user's own view, never sudo.
 """
+from psycopg2 import IntegrityError
+
 from odoo import Command, api, models
 from odoo.exceptions import ValidationError
 from odoo.tools.safe_eval import safe_eval
@@ -229,8 +231,12 @@ class FormLayoutManager(models.Model):
         self.check_access('create')
         have = set(self.search([('company_id', '=', self.env.company.id)]).mapped('form_type'))
         missing = [code for code, _label in self._fields['form_type'].selection if code not in have]
-        if missing:
-            self.create([{'company_id': self.env.company.id, 'form_type': code} for code in missing])
+        for code in missing:
+            try:
+                with self.env.cr.savepoint():
+                    self.create({'company_id': self.env.company.id, 'form_type': code})
+            except IntegrityError:
+                pass                                     # created meanwhile by a concurrent open
         return True
 
 
