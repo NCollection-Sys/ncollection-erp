@@ -76,9 +76,9 @@ class FormLayout(models.Model):
     item_ids = fields.One2many('ncollection.form.layout.item', 'layout_id', string='Fields, Tabs and Columns',
                                copy=True)
     empty_lines = fields.Integer(string='Default Empty Invoice Lines', default=0, tracking=True,
-                                 help="Empty, clickable lines offered on a NEW invoice. They are not lines: nothing "
-                                      "is "
-                                      "saved, posted, totalled or printed until you type into one.")
+                                 help="Real, editable lines a NEW document opens with. A line nobody typed into is "
+                                      "discarded when the document is saved: never stored, posted, totalled or "
+                                      "printed.")
     image_width_mm = fields.Float(string='Product Image Width (mm)', default=30.0, tracking=True)
     image_height_mm = fields.Float(string='Product Image Height (mm)', default=20.0, tracking=True)
     is_move = fields.Boolean(compute='_compute_is_move')

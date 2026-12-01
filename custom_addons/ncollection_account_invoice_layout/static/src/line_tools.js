@@ -3,18 +3,18 @@
 // * Product Image column: the product's picture in a box of the configured size (Form Layout & Field Management,
 //   default 30 x 20 mm), the WHOLE image fitted without distortion (object-fit: contain), centred, lazy-loaded; no
 //   image = an empty cell, never a broken placeholder.
-// * Default empty lines: a NEW draft invoice offers N empty, clickable rows. They are not records - nothing is saved,
-//   posted, totalled or printed - until a row is clicked, which adds a real line through Odoo's own "Add a line".
+// * Default lines: a NEW invoice opens with N REAL editable lines (see the patch at the end of this file).
 // * Duplicate Line: copies the line's editable values (product, description, quantity, unit, unit price, discount,
 //   taxes, analytic) into a NEW line right below it, on a draft invoice only; no id, journal or reconciliation link
 //   is copied, and taxes / totals are recomputed by Odoo.
-import { Component, onWillStart } from "@odoo/owl";
+import { Component, onMounted, onWillStart } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
+import { Record } from "@web/model/relational_model/record";
 import { ListRenderer } from "@web/views/list/list_renderer";
 
 const settings = new Map(); // document type -> promise (per page load; a failure is never cached)
@@ -103,33 +103,53 @@ registry.category("view_widgets").add("nc_duplicate_line", {
     listViewWidth: 32,
 });
 
-// default empty lines on a NEW draft invoice: clickable filler rows, never records
+// Requirement 09: the default lines of a NEW invoice are REAL lines (models/placeholder_lines.py) flagged
+// nc_placeholder. Any edit the user makes to one clears its flag, so the server keeps it; a line still flagged when
+// the invoice is saved is discarded there. Reordering alone (sequence) is not an edit.
+patch(Record.prototype, {
+    async update(changes, options) {
+        if (
+            this.resModel === "account.move.line" &&
+            this.data.nc_placeholder &&
+            !("nc_placeholder" in changes) &&
+            Object.keys(changes).some((name) => name !== "sequence")
+        ) {
+            changes = { ...changes, nc_placeholder: false };
+        }
+        return super.update(changes, options);
+    },
+});
+
+// Requirement 09: a NEW draft invoice / bill / credit note opens with the configured number of REAL lines, added
+// through the list's own addNewRecordAtIndex (exactly what "Add a line" does: one onchange per line, with the
+// parent's values), each flagged nc_placeholder through its default. Adding them does not make the document dirty:
+// leaving an untouched new document saves nothing, exactly as without them.
 patch(ListRenderer.prototype, {
     setup() {
         super.setup(...arguments);
-        this.ncEmptyLines = 0;
         if (this.ncIsInvoiceLines) {
-            onWillStart(async () => {
-                const parent = this.props.list.model.root;
-                const s = await lineSettings(this.orm, parent && parent.data && parent.data.move_type);
-                this.ncEmptyLines = (parent && parent.isNew && parent.data.state === "draft" && s.empty_lines) || 0;
+            onMounted(() => this.ncAddPlaceholderLines());
+        }
+    },
+    async ncAddPlaceholderLines() {
+        const list = this.props.list;
+        const root = list.model.root;
+        if (!root || !root.isNew || root._ncPlaceholdersDone || root.data.state !== "draft" || list.records.length) {
+            return;
+        }
+        root._ncPlaceholdersDone = true;
+        const s = await lineSettings(this.orm || this.env.services.orm, root.data.move_type);
+        const count = Math.min(s.empty_lines || 0, 30);
+        if (!count || list.records.length || this.props.readonly) {
+            return;
+        }
+        const wasDirty = root.dirty;
+        for (let i = 0; i < count; i++) {
+            await list.addNewRecordAtIndex(list.records.length, {
+                context: { default_nc_placeholder: true },
+                mode: "readonly",
             });
         }
-    },
-    get getEmptyRowIds() {
-        const base = super.getEmptyRowIds;
-        if (!this.ncIsInvoiceLines || !this.ncEmptyLines) {
-            return base;
-        }
-        const wanted = Math.max(0, this.ncEmptyLines - this.props.list.records.length);
-        return Array.from(Array(Math.max(wanted, base.length)).keys());
-    },
-    get ncAddLineLabel() {
-        return _t("Add a line");
-    },
-    ncAddFromFiller() {
-        if (this.ncIsInvoiceLines && this.ncEmptyLines && this.props.onAdd && !this.props.readonly) {
-            this.props.onAdd({ context: {} });
-        }
+        root.dirty = wasDirty;
     },
 });

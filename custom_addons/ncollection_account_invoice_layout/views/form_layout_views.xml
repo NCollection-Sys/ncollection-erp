@@ -123,6 +123,8 @@
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list" position="inside">
                 <widget name="nc_duplicate_line" column_invisible="parent.state != 'draft'"/>
+                <!-- Requirement 09: an untouched default line (discarded on save) -->
+                <field name="nc_placeholder" column_invisible="1"/>
             </xpath>
         </field>
     </record>
