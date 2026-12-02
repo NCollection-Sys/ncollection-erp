@@ -164,9 +164,8 @@
 
                 <section class="nc-mkt-grid">
                     <article class="nc-mkt-card nc-mkt-wide">
-                        <header><h2>Emails sent over time</h2><p>Sent and delivered per day</p></header>
-                        <div class="nc-mkt-chart"><canvas t-ref="sent" aria-label="Emails sent over time" role="img"/>
-                            <div t-if="empty.sent" class="nc-mkt-chart-empty">No email sent in this period</div></div></article>
+                        <header><h2>Recent Incoming Emails &amp; Replies</h2><p>Newest first, with the mailbox that received each one</p></header>
+                        <NcInboxFeed/></article>
                     <article class="nc-mkt-card">
                         <header><h2>Campaign status</h2><p>Campaigns in the period, by status</p></header>
                         <div class="nc-mkt-chart"><canvas t-ref="status" aria-label="Campaign status" role="img"/>

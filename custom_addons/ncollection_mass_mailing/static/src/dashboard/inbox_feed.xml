@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_mass_mailing.InboxFeed">
+        <div class="nc-inbox">
+            <div class="nc-inbox-filters" role="group" aria-label="Filter incoming emails">
+                <select class="form-select form-select-sm" aria-label="Show" t-on-change="(ev) => this.setFilter('kind', ev.target.value)">
+                    <option value="">All incoming</option>
+                    <option value="reply">Replies only</option>
+                    <option value="new">New emails</option>
+                    <option value="unread">Unread</option>
+                </select>
+                <select class="form-select form-select-sm" aria-label="Mailbox" t-on-change="(ev) => this.setFilter('mailbox', ev.target.value)">
+                    <option value="">All mailboxes</option>
+                    <option t-foreach="state.mailboxes" t-as="box" t-key="box" t-att-value="box" t-esc="box"/>
+                </select>
+                <input type="date" class="form-control form-control-sm" aria-label="From date"
+                       t-on-change="(ev) => this.setFilter('date_from', ev.target.value)"/>
+                <input type="date" class="form-control form-control-sm" aria-label="To date"
+                       t-on-change="(ev) => this.setFilter('date_to', ev.target.value)"/>
+            </div>
+            <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+            <div t-elif="!state.configured and !state.rows.length" class="nc-inbox-empty" role="status">
+                <i class="fa fa-plug" aria-hidden="true"/>
+                <div><b>Incoming mail is not connected yet.</b>
+                    Replies appear here once an incoming mailbox (IMAP / POP) is set up for this workspace.</div>
+            </div>
+            <div t-elif="!state.loading and !state.rows.length" class="nc-inbox-empty" role="status">
+                <i class="fa fa-inbox" aria-hidden="true"/><div>No incoming email for these filters.</div>
+            </div>
+            <ul class="nc-inbox-list" t-else="">
+                <li t-foreach="state.rows" t-as="row" t-key="row.id">
+                    <button type="button" t-attf-class="nc-inbox-row #{row.unread ? 'nc-inbox-unread' : ''}"
+                            t-on-click="() => this.open(row)">
+                        <span t-attf-class="nc-inbox-kind #{row.is_reply ? 'is-reply' : 'is-new'}" t-esc="kindLabel(row)"/>
+                        <span class="nc-inbox-main">
+                            <span class="nc-inbox-subject" dir="auto" t-esc="row.subject or '(no subject)'"/>
+                            <span class="nc-inbox-from" dir="auto"><t t-esc="row.sender_name"/> <span class="text-muted" dir="ltr">&lt;<t t-esc="row.sender_email"/>&gt;</span></span>
+                            <span t-if="row.preview" class="nc-inbox-preview" dir="auto" t-esc="row.preview"/>
+                        </span>
+                        <span class="nc-inbox-meta">
+                            <span class="nc-inbox-box" dir="ltr" title="Receiving mailbox"><i class="fa fa-inbox" aria-hidden="true"/> <t t-esc="row.mailbox"/></span>
+                            <span class="nc-inbox-date" dir="ltr" t-esc="when(row)"/>
+                            <span t-if="row.read_known" class="nc-inbox-read" t-esc="row.unread ? 'Unread' : 'Read'"/>
+                        </span>
+                    </button>
+                </li>
+            </ul>
+            <button t-if="state.hasMore and state.rows.length" type="button" class="btn btn-link btn-sm" t-on-click="more">Show more</button>
+        </div>
+    </t>
+</templates>

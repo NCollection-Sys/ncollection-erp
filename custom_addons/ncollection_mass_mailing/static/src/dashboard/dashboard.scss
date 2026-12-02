@@ -222,3 +222,26 @@ html.o_dark .nc-mkt, .o_dark .nc-mkt {
         align-items: center; padding: .35rem .6rem; border: 1px solid $border-color; border-radius: 6px; background: rgba($primary, .03); }
     .nc-mm-audience-final { color: $body-color; }
 }
+
+// Requirement 08: Recent Incoming Emails & Replies (logical properties: Arabic mirrors).
+.nc-mkt .nc-inbox {
+    .nc-inbox-filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-end: .6rem;
+        select, input { inline-size: auto; min-inline-size: 9rem; } }
+    .nc-inbox-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+    .nc-inbox-row { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: start; inline-size: 100%;
+        text-align: start; padding: .55rem .7rem; border: 1px solid var(--nc-mkt-line); border-radius: 10px;
+        background: var(--nc-mkt-surface); color: inherit;
+        &:hover { border-color: var(--nc-mkt-accent); }
+        &:focus-visible { outline: 2px solid var(--nc-mkt-accent); outline-offset: 2px; } }
+    .nc-inbox-unread .nc-inbox-subject { font-weight: 700; }
+    .nc-inbox-kind { font-size: .72rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; white-space: nowrap;
+        &.is-reply { background: rgba($success, .12); color: darken($success, 10%); }
+        &.is-new { background: rgba($info, .12); color: darken($info, 15%); } }
+    .nc-inbox-main { display: flex; flex-direction: column; min-inline-size: 0; gap: .1rem; }
+    .nc-inbox-subject { overflow-wrap: anywhere; }
+    .nc-inbox-from, .nc-inbox-preview { font-size: .82rem; color: var(--nc-mkt-muted); overflow-wrap: anywhere; }
+    .nc-inbox-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .1rem; font-size: .78rem;
+        color: var(--nc-mkt-muted); white-space: nowrap; }
+    .nc-inbox-empty { display: flex; gap: .6rem; align-items: center; padding: 1rem; color: var(--nc-mkt-muted); }
+    @media (max-width: 575.98px) { .nc-inbox-row { grid-template-columns: 1fr; } .nc-inbox-meta { align-items: flex-start; } }
+}

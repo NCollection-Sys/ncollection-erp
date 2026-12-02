@@ -9,6 +9,7 @@ import { _t } from "@web/core/l10n/translation";
 import { localization } from "@web/core/l10n/localization";
 import { formatDateTime, deserializeDateTime } from "@web/core/l10n/dates";
 import { formatInteger } from "@web/views/fields/formatters";
+import { NcInboxFeed } from "./inbox_feed";
 
 const PERIODS = [
     ["today", _t("Today")], ["last_7", _t("Last 7 Days")], ["last_30", _t("Last 30 Days")],
@@ -35,6 +36,7 @@ const LABELS = {
 
 export class NcMarketingDashboard extends Component {
     static template = "ncollection_mass_mailing.Dashboard";
+    static components = { NcInboxFeed };
     static props = ["*"];
 
     setup() {
@@ -48,7 +50,7 @@ export class NcMarketingDashboard extends Component {
             this.menu.setCurrentMenu(app);
         }
         this.refs = {};
-        for (const name of ["sent", "delivery", "engagement", "status", "growth", "sources", "countries"]) {
+        for (const name of ["delivery", "engagement", "status", "growth", "sources", "countries"]) {
             this.refs[name] = useRef(name);
         }
         this.charts = [];
@@ -318,9 +320,6 @@ export class NcMarketingDashboard extends Component {
                                                 pointHoverRadius: 4 });
         const bar = (label, data, color) => ({ label, data, backgroundColor: color, borderRadius: 4,
                                                maxBarThickness: 22 });
-        this.chart("sent", { type: "line", data: { labels, datasets: [
-            line(_t("Sent"), d.series.map((r) => r.sent), C.blue),
-            line(_t("Delivered"), d.series.map((r) => r.delivered), C.teal)] } });
         this.chart("delivery", { type: "bar", data: { labels, datasets: [
             bar(_t("Delivered"), d.series.map((r) => r.delivered), C.teal),
             bar(_t("Bounced"), d.series.map((r) => r.bounced), C.amber),

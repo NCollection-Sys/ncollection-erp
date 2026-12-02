@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Requirement 05: the linked Contact's social profiles on the mailing contact (editable, safe links). -->
+    <record id="mailing_contact_view_form_nc_workflow" model="ir.ui.view">
+        <field name="name">mailing.contact.form.nc.workflow</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Social Profiles" name="nc_social">
+                    <p class="text-muted" colspan="2" invisible="partner_id">
+                        Link this contact to a Contact to keep its social profiles (the Contact holds them).
+                    </p>
+                    <label for="nc_linkedin" string="LinkedIn" invisible="not partner_id"/>
+                    <div class="o_row" invisible="not partner_id">
+                        <i class="fa fa-linkedin fa-fw text-muted" aria-hidden="true" title="LinkedIn"/>
+                        <field name="nc_linkedin" placeholder="https://www.linkedin.com/in/... or name"/>
+                        <field name="nc_linkedin_url" widget="url" text="Open" invisible="not nc_linkedin_url" nolabel="1"/>
+                    </div>
+                    <label for="nc_facebook" string="Facebook" invisible="not partner_id"/>
+                    <div class="o_row" invisible="not partner_id">
+                        <i class="fa fa-facebook fa-fw text-muted" aria-hidden="true" title="Facebook"/>
+                        <field name="nc_facebook" placeholder="https://www.facebook.com/... or name"/>
+                        <field name="nc_facebook_url" widget="url" text="Open" invisible="not nc_facebook_url" nolabel="1"/>
+                    </div>
+                    <label for="nc_instagram" string="Instagram" invisible="not partner_id"/>
+                    <div class="o_row" invisible="not partner_id">
+                        <i class="fa fa-instagram fa-fw text-muted" aria-hidden="true" title="Instagram"/>
+                        <field name="nc_instagram" placeholder="https://www.instagram.com/... or @name"/>
+                        <field name="nc_instagram_url" widget="url" text="Open" invisible="not nc_instagram_url" nolabel="1"/>
+                    </div>
+                    <label for="nc_tiktok" string="TikTok" invisible="not partner_id"/>
+                    <div class="o_row" invisible="not partner_id">
+                        <i class="fa fa-music fa-fw text-muted" aria-hidden="true" title="TikTok"/>
+                        <field name="nc_tiktok" placeholder="https://www.tiktok.com/@... or @name"/>
+                        <field name="nc_tiktok_url" widget="url" text="Open" invisible="not nc_tiktok_url" nolabel="1"/>
+                    </div>
+                    <field name="partner_id" invisible="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Requirement 09: Last Activity in the list (stored: sortable, filterable on the server). -->
+    <record id="mailing_contact_view_tree_nc_last_activity" model="ir.ui.view">
+        <field name="name">mailing.contact.list.nc.last.activity</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="nc_last_activity_date" optional="show" widget="datetime"/>
+                <field name="nc_last_activity_type" optional="show"/>
+                <field name="nc_last_activity_summary" optional="show" class="o_nc_wrap"/>
+                <button name="action_nc_open_last_activity" type="object" icon="fa-external-link"
+                        title="Open the last activity" invisible="not nc_last_activity_date"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mailing_contact_view_search_nc_last_activity" model="ir.ui.view">
+        <field name="name">mailing.contact.search.nc.last.activity</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="nc_last_activity_summary"/>
+                <separator/>
+                <filter string="Activity in the last 7 days" name="nc_active_7"
+                        domain="[('nc_last_activity_date', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Activity in the last 30 days" name="nc_active_30"
+                        domain="[('nc_last_activity_date', '&gt;=', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter string="No activity for 30 days" name="nc_inactive_30"
+                        domain="['|', ('nc_last_activity_date', '=', False), ('nc_last_activity_date', '&lt;', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter string="No activity for 90 days" name="nc_inactive_90"
+                        domain="['|', ('nc_last_activity_date', '=', False), ('nc_last_activity_date', '&lt;', (context_today() - relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Last Activity" name="nc_last_activity_date" date="nc_last_activity_date"/>
+                <separator/>
+                <filter string="Last: e-mail received" name="nc_last_email_in" domain="[('nc_last_activity_type', '=', 'email_in')]"/>
+                <filter string="Last: e-mail sent" name="nc_last_email_out" domain="[('nc_last_activity_type', '=', 'email_out')]"/>
+                <filter string="Last: activity done" name="nc_last_activity_done" domain="[('nc_last_activity_type', '=', 'activity')]"/>
+                <filter string="Last: note" name="nc_last_note" domain="[('nc_last_activity_type', '=', 'note')]"/>
+                <filter string="Last Activity Type" name="nc_group_last_type" context="{'group_by': 'nc_last_activity_type'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Requirement 07: Send From directly below Recipients. -->
+    <record id="view_mail_mass_mailing_form_nc_sender" model="ir.ui.view">
+        <field name="name">mailing.mailing.form.nc.sender</field>
+        <field name="model">mailing.mailing</field>
+        <field name="inherit_id" ref="mass_mailing.view_mail_mass_mailing_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='mailing_model_id_container']" position="after">
+                <field name="nc_sender" readonly="state in ('sending', 'done')"
+                       placeholder="Default sending address"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Requirement 04 / 07: the individual composer offers the same mailboxes. -->
+    <record id="mail_compose_message_form_nc_sender" model="ir.ui.view">
+        <field name="name">mail.compose.message.form.nc.sender</field>
+        <field name="model">mail.compose.message</field>
+        <field name="inherit_id" ref="mail.email_compose_message_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subject']" position="before">
+                <field name="nc_sender" invisible="composition_mode != 'comment'" placeholder="Default sending address"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- Requirement 07.3: Default Sending Email, in the Email Marketing settings (Odoo's own page, also the tenant's). -->
+    <record id="res_config_settings_view_form_nc_default_sender" model="ir.ui.view">
+        <field name="name">res.config.settings.form.nc.default.sender</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mass_mailing.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@name='dedicated_server_setting_container']" position="after">
+                <setting id="nc_default_sender_setting" string="Default Sending Email"
+                         help="The mailbox a new mailing is sent from (it can be changed on each mailing). Only the workspace's own outgoing mailboxes are offered.">
+                    <field name="nc_default_sender" placeholder="Default sending address"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

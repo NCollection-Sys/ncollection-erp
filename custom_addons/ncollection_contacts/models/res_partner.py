@@ -17,6 +17,7 @@ SOCIAL = {
     'nc_facebook': ('Facebook', 'https://www.facebook.com/'),
     'nc_instagram': ('Instagram', 'https://www.instagram.com/'),
     'nc_x': ('X (Twitter)', 'https://x.com/'),
+    'nc_tiktok': ('TikTok', 'https://www.tiktok.com/@'),
 }
 # records Odoo deletes WITH a contact (ondelete='cascade') that are business data: their presence refuses the delete
 CASCADE_PROTECTED = ('res.partner.bank', 'product.supplierinfo', 'account.analytic.distribution.model')
@@ -64,10 +65,12 @@ class ResPartner(models.Model):
     nc_facebook = fields.Char(string='Facebook', help="Profile link or handle.")
     nc_instagram = fields.Char(string='Instagram', help="Profile link or handle.")
     nc_x = fields.Char(string='X (Twitter)', help="Profile link or handle.")
+    nc_tiktok = fields.Char(string='TikTok', help="Profile link or handle.")
     nc_linkedin_url = fields.Char(string='LinkedIn Link', compute='_compute_nc_social_urls')
     nc_facebook_url = fields.Char(string='Facebook Link', compute='_compute_nc_social_urls')
     nc_instagram_url = fields.Char(string='Instagram Link', compute='_compute_nc_social_urls')
     nc_x_url = fields.Char(string='X (Twitter) Link', compute='_compute_nc_social_urls')
+    nc_tiktok_url = fields.Char(string='TikTok Link', compute='_compute_nc_social_urls')
     nc_has_social = fields.Boolean(string='Has a Social Profile', compute='_compute_nc_social_urls',
                                    search='_search_nc_has_social')
 
@@ -83,9 +86,9 @@ class ResPartner(models.Model):
     def _search_nc_has_social(self, operator, value):
         if operator not in ('=', '!=') or not isinstance(value, bool):
             raise ValidationError(self.env._("Unsupported search on social profiles."))
-        has = ['|', '|', '|'] + [(field, '!=', False) for field in SOCIAL]
+        has = ['|'] * (len(SOCIAL) - 1) + [(field, '!=', False) for field in SOCIAL]
         positive = (operator == '=') == value
-        return has if positive else ['&', '&', '&'] + [(field, '=', False) for field in SOCIAL]
+        return has if positive else ['&'] * (len(SOCIAL) - 1) + [(field, '=', False) for field in SOCIAL]
 
     @api.model
     def _nc_normalize_social_vals(self, vals):

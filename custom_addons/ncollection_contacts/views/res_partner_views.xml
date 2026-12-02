@@ -36,6 +36,12 @@
                             <field name="nc_x" placeholder="https://x.com/... or @name"/>
                             <field name="nc_x_url" widget="url" text="Open" invisible="not nc_x_url" nolabel="1"/>
                         </div>
+                        <label for="nc_tiktok" string="TikTok"/>
+                        <div class="o_row">
+                            <i class="fa fa-music fa-fw text-muted" aria-hidden="true" title="TikTok"/>
+                            <field name="nc_tiktok" placeholder="https://www.tiktok.com/@... or @name"/>
+                            <field name="nc_tiktok_url" widget="url" text="Open" invisible="not nc_tiktok_url" nolabel="1"/>
+                        </div>
                     </group>
                 </group>
             </xpath>
@@ -52,6 +58,7 @@
                 <field name="nc_facebook"/>
                 <field name="nc_instagram"/>
                 <field name="nc_x"/>
+                <field name="nc_tiktok"/>
                 <filter string="Has a Social Profile" name="nc_has_social" domain="[('nc_has_social', '=', True)]"/>
             </xpath>
         </field>
