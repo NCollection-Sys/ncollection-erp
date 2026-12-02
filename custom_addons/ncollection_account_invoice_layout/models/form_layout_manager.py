@@ -14,6 +14,8 @@ is not on the form refused). The stored model, ``apply_layout`` and its view cac
 Access: reading and saving both require WRITE access to the layout (Accounting Manager / workspace administrator, the
 layout's own ACL and company rule); the discovery runs on the user's own view, never sudo.
 """
+import logging
+
 from psycopg2 import IntegrityError
 
 from odoo import Command, api, models
@@ -22,6 +24,7 @@ from odoo.tools.safe_eval import safe_eval
 
 from .form_layout import DEFAULTABLE, PROTECTED
 
+_logger = logging.getLogger(__name__)
 HIDDEN_CONTAINERS = ('button_box',)
 NOISE_CLASSES = ('alert', 'text-warning', 'oe_button_box', 'o_attachment_preview')
 NOISE_WIDGETS = ('statinfo', 'statusbar', 'x2many_buttons', 'actionable_errors', 'payment',
@@ -236,7 +239,7 @@ class FormLayoutManager(models.Model):
                 with self.env.cr.savepoint():
                     self.create({'company_id': self.env.company.id, 'form_type': code})
             except IntegrityError:
-                pass                                     # created meanwhile by a concurrent open
+                _logger.info("Form layout %s already created by a concurrent request", code)
         return True
 
 

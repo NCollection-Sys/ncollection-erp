@@ -80,7 +80,7 @@ class ResConfigSettingsDelegated(models.TransientModel):
         names = [n for n in vals if n.startswith('module_') or n in PROTECTED]
         if not names:
             return
-        current = super(ResConfigSettingsDelegated, self.sudo()).default_get(names)
+        current = self.sudo().default_get(names)          # not delegated under sudo: Odoo's own values
         refused = [self._fields[n].string or n for n in names
                    if n in self._fields and (vals[n] or False) != (current.get(n) or False)]
         if refused:

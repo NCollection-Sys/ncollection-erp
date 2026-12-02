@@ -5,6 +5,7 @@ anything outside the list stay refused."""
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+
 def _assert_settings_guarded(case, user):
     """Requirement 03 (approved by both owners): a workspace administrator opens Odoo's own settings (guarded,
     never base.group_system) and any app switch is refused at the server."""
