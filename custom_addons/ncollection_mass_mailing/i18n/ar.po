@@ -36,6 +36,7 @@ msgstr ""
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "A tracked link was clicked ÷ Delivered"
 msgstr "تم النقر على رابط متتبَّع ÷ المُسلَّمة"
 
@@ -163,6 +164,7 @@ msgstr "المرتدة"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "Bounced ÷ Sent"
 msgstr "المرتدة ÷ المرسلة"
 
@@ -401,6 +403,7 @@ msgstr "المُسلَّمة"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "Delivered ÷ Sent"
 msgstr "المُسلَّمة ÷ المرسلة"
 
@@ -429,6 +432,11 @@ msgstr "فشل التسليم"
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_fetchmail_server__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_compose_message__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -476,6 +484,7 @@ msgstr "لوحة التسويق عبر البريد الإلكتروني"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "Emails Sent"
 msgstr "الرسائل المرسلة"
 
@@ -511,6 +520,7 @@ msgstr "المستبعدة"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_facebook
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
 msgid "Facebook"
 msgstr "فيسبوك"
 
@@ -562,6 +572,7 @@ msgstr "من القوائم"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "Handed to the mail server in the period"
 msgstr "سُلّمت إلى خادم البريد خلال الفترة"
 
@@ -590,6 +601,11 @@ msgstr "كيف أُضيفت جهة الاتصال هذه. فارغ: أُضيفت
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_fetchmail_server__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_compose_message__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -637,6 +653,7 @@ msgstr "في قائمة الانتظار"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_instagram
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
 msgid "Instagram"
 msgstr "إنستغرام"
 
@@ -696,6 +713,7 @@ msgstr "مرتبطة بجهة اتصال"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_linkedin
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
 msgid "LinkedIn"
 msgstr "لينكدإن"
 
@@ -708,6 +726,7 @@ msgstr "القائمة"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "List opt-outs recorded in the period ÷ Delivered"
 msgstr "إلغاءات الاشتراك المسجلة خلال الفترة ÷ المُسلَّمة"
 
@@ -877,6 +896,7 @@ msgstr "غير مسجل"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "Not tracked"
 msgstr "غير متتبَّع"
 
@@ -1163,6 +1183,7 @@ msgstr "اليوم"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid ""
 "Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are"
 " never counted."
@@ -1242,12 +1263,14 @@ msgstr "حملات"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "click rate"
 msgstr "معدل النقر"
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "delivery rate"
 msgstr "معدل التسليم"
 
@@ -1293,12 +1316,14 @@ msgstr "غير متاح"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "not sent by rule"
 msgstr "لم تُرسل بحكم القواعد"
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "open rate"
 msgstr "معدل الفتح"
 
@@ -1629,6 +1654,7 @@ msgstr "إعادة المحاولة"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "bounce rate"
 msgstr "معدل الارتداد"
 
@@ -1659,3 +1685,390 @@ msgstr "جارٍ التحميل"
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 msgid "Campaigns by status"
 msgstr "الحملات حسب الحالة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_compose_message__nc_sender
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_sender
+msgid "Send From"
+msgstr "الإرسال من"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث التقويم للنشاط التالي"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "موعد النشاط التالي"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "تمييز استثناء النشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "موعد نشاطي"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_facebook_url
+msgid "Facebook Link"
+msgstr "رابط فيسبوك"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_instagram_url
+msgid "Instagram Link"
+msgstr "رابط إنستغرام"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_last_activity_date
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
+msgid "Last Activity"
+msgstr "آخر نشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_last_activity_summary
+msgid "Last Activity Summary"
+msgstr "ملخص آخر نشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_last_activity_type
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Last Activity Type"
+msgstr "نوع آخر نشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_last_message_id
+msgid "Last Activity Message"
+msgstr "رسالة آخر نشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_linkedin_url
+msgid "LinkedIn Link"
+msgstr "رابط لينكدإن"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_tiktok
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "TikTok"
+msgstr "تيك توك"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_tiktok_url
+msgid "TikTok Link"
+msgstr "رابط تيك توك"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_x_url
+msgid "X (Twitter) Link"
+msgstr "رابط إكس (تويتر)"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__nc_default_sender
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Default Sending Email"
+msgstr "البريد الإلكتروني الافتراضي للإرسال"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__activity
+msgid "Activity done"
+msgstr "نشاط منجز"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__created
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
+msgid "Created"
+msgstr "تم الإنشاء"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__email_in
+msgid "E-mail received"
+msgstr "بريد مستلم"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__email_out
+msgid "E-mail sent"
+msgstr "بريد مُرسل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__message
+msgid "Message"
+msgstr "رسالة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__note
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mail_compose_message_form_nc_sender
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mail_mass_mailing_form_nc_sender
+msgid "Default sending address"
+msgstr "عنوان الإرسال الافتراضي"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "Link this contact to a Contact to keep its social profiles (the Contact holds them)."
+msgstr "اربط جهة الاتصال هذه بجهة اتصال في دليل جهات الاتصال لحفظ حساباتها الاجتماعية (جهة الاتصال هي التي تحفظها)."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "<i class=\"fa fa-linkedin fa-fw text-muted\" aria-hidden=\"true\" title=\"LinkedIn\"/>"
+msgstr "<i class=\"fa fa-linkedin fa-fw text-muted\" aria-hidden=\"true\" title=\"لينكدإن\"/>"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "Open"
+msgstr "فتح"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "<i class=\"fa fa-facebook fa-fw text-muted\" aria-hidden=\"true\" title=\"Facebook\"/>"
+msgstr "<i class=\"fa fa-facebook fa-fw text-muted\" aria-hidden=\"true\" title=\"فيسبوك\"/>"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" title=\"Instagram\"/>"
+msgstr "<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" title=\"إنستغرام\"/>"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"TikTok\"/>"
+msgstr "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"تيك توك\"/>"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "Social Profiles"
+msgstr "الحسابات الاجتماعية"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Activity in the last 7 days"
+msgstr "نشاط خلال آخر 7 أيام"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Activity in the last 30 days"
+msgstr "نشاط خلال آخر 30 يومًا"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "No activity for 30 days"
+msgstr "بلا نشاط منذ 30 يومًا"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "No activity for 90 days"
+msgstr "بلا نشاط منذ 90 يومًا"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Last: e-mail received"
+msgstr "الأخير: بريد مستلم"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Last: e-mail sent"
+msgstr "الأخير: بريد مُرسل"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Last: activity done"
+msgstr "الأخير: نشاط منجز"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Last: note"
+msgstr "الأخير: ملاحظة"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_tree_nc_last_activity
+msgid "Open the last activity"
+msgstr "فتح آخر نشاط"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "The mailbox a new mailing is sent from (it can be changed on each mailing). Only the workspace's own outgoing mailboxes are offered."
+msgstr "صندوق البريد الذي تُرسل منه الحملة الجديدة (يمكن تغييره في كل حملة). لا تُعرض إلا صناديق البريد الصادرة الخاصة بمساحة العمل."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
+msgid "This contact has no valid e-mail address."
+msgstr "ليس لجهة الاتصال هذه عنوان بريد إلكتروني صالح."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
+#, python-format
+msgid "%s is blacklisted (the person asked to receive no e-mail). Remove it from the blacklist first."
+msgstr "%s في القائمة السوداء (طلب صاحبه عدم استلام أي بريد). أزله من القائمة السوداء أولًا."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
+#: code:addons/ncollection_mass_mailing/static/src/contact/send_email.xml:0
+msgid "Send Email"
+msgstr "إرسال بريد إلكتروني"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "This sender is not one of the workspace's outgoing mailboxes."
+msgstr "هذا المُرسل ليس من صناديق البريد الصادرة لمساحة العمل."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.js:0
+msgid "Reply"
+msgstr "رد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.js:0
+msgid "New"
+msgstr "جديد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Recent Incoming Emails & Replies"
+msgstr "البريد الوارد والردود الأخيرة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Newest first, with the mailbox that received each one"
+msgstr "الأحدث أولًا، مع صندوق البريد الذي استلم كل رسالة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Filter incoming emails"
+msgstr "تصفية البريد الوارد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Show"
+msgstr "عرض"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "All incoming"
+msgstr "كل الوارد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Replies only"
+msgstr "الردود فقط"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "New emails"
+msgstr "رسائل جديدة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Unread"
+msgstr "غير مقروء"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Mailbox"
+msgstr "صندوق البريد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "All mailboxes"
+msgstr "كل صناديق البريد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "From date"
+msgstr "من تاريخ"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "To date"
+msgstr "إلى تاريخ"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Incoming mail is not connected yet."
+msgstr "البريد الوارد غير مربوط بعد."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Replies appear here once an incoming mailbox (IMAP / POP) is set up for this workspace."
+msgstr "تظهر الردود هنا بعد إعداد صندوق بريد وارد (IMAP / POP) لمساحة العمل هذه."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "No incoming email for these filters."
+msgstr "لا يوجد بريد وارد لهذه التصفية."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Receiving mailbox"
+msgstr "صندوق البريد المستلم"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Show more"
+msgstr "عرض المزيد"

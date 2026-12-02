@@ -79,8 +79,9 @@ class MarketingDashboardInbox(models.AbstractModel):
             notif = message.notification_ids.filtered(lambda n: n.res_partner_id == uid_partner)[:1]
             rows.append({
                 'id': message.id,
-                'sender_name': message.author_id.display_name or (email_split_tuples(message.email_from or '')
-                                                                   or [('', '')])[0][0] or message.email_from,
+                'sender_name': (message.author_id.display_name
+                                or (email_split_tuples(message.email_from or '') or [('', '')])[0][0]
+                                or message.email_from),
                 'sender_email': email_normalize(message.email_from or '') or message.email_from or '',
                 'subject': message.subject or message.record_name or '',
                 'mailbox': self._nc_mailbox_of(message, boxes),

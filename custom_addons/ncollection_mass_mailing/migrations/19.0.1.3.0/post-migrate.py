@@ -33,3 +33,8 @@ def migrate(cr, version):
                nc_last_activity_summary = 'Created'
          WHERE nc_last_activity_date IS NULL
     """)
+    from odoo import SUPERUSER_ID, api
+    env = api.Environment(cr, SUPERUSER_ID, {})
+    langs = [code for code, _name in env['res.lang'].get_installed() if code != 'en_US']
+    if langs:
+        env['ir.module.module']._load_module_terms(['ncollection_mass_mailing'], langs, overwrite=False)

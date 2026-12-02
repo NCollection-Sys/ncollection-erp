@@ -201,3 +201,21 @@ msgstr ""
 "لا يمكن حذف جهات الاتصال هذه: لا تزال مستخدمة في %(records)s. لا تُحذف أبدًا "
 "السجلات المرتبطة بقيود محاسبية أو تاريخية. أرشف جهات الاتصال بدلًا من ذلك "
 "(إجراءات > أرشفة): تختفي من القوائم والاختيارات ويبقى سجلها كما هو."
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_tiktok
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_tiktok
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "TikTok"
+msgstr "تيك توك"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_tiktok_url
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_tiktok_url
+msgid "TikTok Link"
+msgstr "رابط تيك توك"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"TikTok\"/>"
+msgstr "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"تيك توك\"/>"

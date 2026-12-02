@@ -14,7 +14,8 @@ class TestContactWorkflow(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.Server = cls.env['ir.mail_server']
-        cls.sales = cls.Server.create({'name': 'Sales test', 'smtp_host': 'smtp.invalid', 'from_filter': 'sales@ex.test'})
+        cls.sales = cls.Server.create({'name': 'Sales test', 'smtp_host': 'smtp.invalid',
+                                       'from_filter': 'sales@ex.test'})
         cls.support = cls.Server.create({'name': 'Support test', 'smtp_host': 'smtp.invalid',
                                          'from_filter': 'support@ex.test'})
         cls.contact = cls.env['mailing.contact'].create({'name': 'Wf Contact', 'email': 'wf.contact@ex.test'})

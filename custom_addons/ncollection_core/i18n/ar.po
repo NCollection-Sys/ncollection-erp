@@ -459,6 +459,8 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_partner__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -605,9 +607,11 @@ msgid "Hidden on Home"
 msgstr "مخفي من الرئيسية"
 
 #. module: ncollection_core
+#. odoo-javascript
 #: model:ir.actions.client,name:ncollection_core.action_ncollection_home model:ir.ui.menu,name:ncollection_core.menu_ncollection_home_root
 #: model:ir.actions.client,name:ncollection_core.action_ncollection_home
 #: model:ir.ui.menu,name:ncollection_core.menu_ncollection_home_root
+#: code:addons/ncollection_core/static/src/home_button/home_button.xml:0
 msgid "Home"
 msgstr "الرئيسية"
 
@@ -671,6 +675,8 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_partner__id
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users__id
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__id
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -4884,3 +4890,42 @@ msgstr "يوجد ترتيب بالفعل لهذه الشركة والمستخد�
 #: code:addons/ncollection_core/models/list_column_pref.py:0
 msgid "Unknown list."
 msgstr "قائمة غير معروفة."
+
+#. module: ncollection_core
+#: model:ir.actions.act_window,name:ncollection_core.action_nc_all_app_settings
+#: model:ir.ui.menu,name:ncollection_core.menu_nc_all_app_settings
+msgid "All App Settings"
+msgstr "إعدادات كل التطبيقات"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/module_settings.py:0
+msgid "Use the public host name of your mail provider."
+msgstr "استخدم اسم الخادم العام لمزوّد البريد لديك."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/module_settings.py:0
+#, python-format
+msgid "The host %s cannot be found."
+msgstr "تعذّر العثور على الخادم %s."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/module_settings.py:0
+#, python-format
+msgid "The host %s is not a public mail server."
+msgstr "الخادم %s ليس خادم بريد عامًا."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/module_settings.py:0
+#, python-format
+msgid "These settings are managed by the platform and were not changed: %s. Apps are added or removed with your subscription."
+msgstr "هذه الإعدادات تديرها المنصة ولم تُغيَّر: %s. تُضاف التطبيقات أو تُزال عبر اشتراكك."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/module_settings.py:0
+msgid "Apps are added with your subscription."
+msgstr "تُضاف التطبيقات عبر اشتراكك."

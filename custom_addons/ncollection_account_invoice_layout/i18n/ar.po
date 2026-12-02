@@ -632,8 +632,10 @@ msgid "Kind"
 msgstr "النوع"
 
 #. module: ncollection_account_invoice_layout
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__name
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__label
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Label"
 msgstr "التسمية"
 
@@ -695,12 +697,14 @@ msgstr "القيد"
 #. module: ncollection_account_invoice_layout
 #. odoo-javascript
 #: code:addons/ncollection_account_invoice_layout/static/src/column_arrange.xml:0
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Move down"
 msgstr "تحريك لأسفل"
 
 #. module: ncollection_account_invoice_layout
 #. odoo-javascript
 #: code:addons/ncollection_account_invoice_layout/static/src/column_arrange.xml:0
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Move up"
 msgstr "تحريك لأعلى"
 
@@ -793,8 +797,10 @@ msgid "Posted invoice lines cannot be re-priced here. Reset the invoice to draft
 msgstr "لا يمكن إعادة تسعير بنود فاتورة مرحّلة من هنا. أعد الفاتورة إلى مسودة أولاً، أو أصدر إشعاراً دائناً."
 
 #. module: ncollection_account_invoice_layout
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_invoice_calculation_rules_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Preview"
 msgstr "معاينة"
 
@@ -824,7 +830,9 @@ msgid "Same taxes as the invoice lines: the amount is split over the VAT groups 
 msgstr "نفس ضرائب بنود الفاتورة: يُوزَّع المبلغ على مجموعات ضريبة القيمة المضافة في بنود الفاتورة بالتناسب، فينقص (أو يزيد) كل وعاء ضريبي بحصته؛ استخدمه للخصم الإجمالي على عدة نسب ضريبية. الضرائب أدناه: قيد واحد بهذه الضرائب تحديدًا؛ استخدمه لرسوم الشحن أو الخدمة."
 
 #. module: ncollection_account_invoice_layout
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_invoice_calculation_rules_form
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Save"
 msgstr "حفظ"
 
@@ -1154,7 +1162,9 @@ msgid "Field"
 msgstr "حقل"
 
 #. module: ncollection_account_invoice_layout
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
 msgid "Fields"
 msgstr "الحقول"
 
@@ -1183,7 +1193,9 @@ msgid "Hidden"
 msgstr "مخفي"
 
 #. module: ncollection_account_invoice_layout
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
 msgid "Invoice Line Columns"
 msgstr "أعمدة أسطر الفاتورة"
 
@@ -1283,7 +1295,9 @@ msgid "Tab"
 msgstr "علامة تبويب"
 
 #. module: ncollection_account_invoice_layout
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
 msgid "Tabs"
 msgstr "علامات التبويب"
 
@@ -1351,6 +1365,7 @@ msgstr "فارغ: التسمية الأصلية."
 #. module: ncollection_account_invoice_layout
 #. odoo-python
 #: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+#: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
 msgid "No default: it would decide a tax, an account or a posting."
 msgstr "لا قيمة افتراضية: فهي قد تحدد ضريبة أو حساباً أو ترحيلاً."
 
@@ -1372,6 +1387,7 @@ msgstr "أعد تسمية حقول هذا المستند وعلامات التب
 #. module: ncollection_account_invoice_layout
 #. odoo-python
 #: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+#: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
 msgid "Required for the accounting: it can be renamed or moved, never hidden."
 msgstr "مطلوب للمحاسبة: يمكن إعادة تسميته أو نقله، ولا يمكن إخفاؤه أبداً."
 
@@ -1410,8 +1426,10 @@ msgid "Header"
 msgstr "الترويسة"
 
 #. module: ncollection_account_invoice_layout
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_account_invoice_layout/models/form_layout_manager.py:0
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
 msgid "Main"
 msgstr "الرئيسي"
 
@@ -1443,6 +1461,7 @@ msgstr "تم حفظ التخطيط. تستخدمه المستندات الجدي
 #. module: ncollection_account_invoice_layout
 #. odoo-javascript
 #: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Restore defaults"
 msgstr "استعادة الإعدادات الافتراضية"
 
@@ -1589,3 +1608,9 @@ msgstr "تم حفظ كل التغييرات"
 #: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Discard"
 msgstr "تجاهل"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+msgid "Sections"
+msgstr "الأقسام"

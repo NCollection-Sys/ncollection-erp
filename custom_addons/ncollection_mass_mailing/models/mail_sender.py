@@ -54,7 +54,6 @@ class MailSender(models.AbstractModel):
         return False
 
 
-
 class ResConfigSettingsDefaultSender(models.TransientModel):
     _inherit = 'res.config.settings'
 
