@@ -103,4 +103,3 @@ class MailingSender(models.Model):
 
     def write(self, vals):
         return super().write(self._nc_apply_sender(vals))
-
