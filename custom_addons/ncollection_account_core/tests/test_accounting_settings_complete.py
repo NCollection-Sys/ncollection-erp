@@ -11,6 +11,17 @@ from odoo.tests import new_test_user, tagged
 from odoo.addons.ncollection_account_core.wizards.business_settings import (
     IDENTITY_SETTINGS, NATIVE_ACCOUNTING_SETTINGS)
 
+def _assert_settings_guarded(case, user):
+    """Requirement 03 (approved by both owners): a workspace administrator opens Odoo's own settings (guarded,
+    never base.group_system) and any app switch is refused at the server."""
+    from odoo.exceptions import UserError
+    settings = case.env['res.config.settings'].with_user(user)
+    settings.create({})
+    switch = next(name for name in settings._fields if name.startswith('module_'))
+    current = settings.sudo().default_get([switch]).get(switch)
+    with case.assertRaises(UserError):
+        settings.create({switch: not current})
+
 
 @tagged('post_install', '-at_install')
 class TestAccountingSettingsComplete(AccountTestInvoicingCommon):
@@ -365,7 +376,7 @@ class TestAccountingSettingsComplete(AccountTestInvoicingCommon):
     def test_the_owner_is_still_not_a_system_administrator(self):
         self.assertFalse(self.owner.has_group('base.group_system'))
         self.assertFalse(self.owner.has_group('base.group_erp_manager'))
-        self.assertFalse(self.env['res.config.settings'].with_user(self.owner).has_access('create'))
+        _assert_settings_guarded(self, self.owner)       # guarded settings, never an administrator
         with self.assertRaises(AccessError):
             self.env.company.with_user(self.owner).write({'currency_id': self.env.ref('base.EUR').id})
 

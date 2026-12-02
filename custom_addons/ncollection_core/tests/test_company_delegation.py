@@ -5,6 +5,17 @@ anything outside the list stay refused."""
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+def _assert_settings_guarded(case, user):
+    """Requirement 03 (approved by both owners): a workspace administrator opens Odoo's own settings (guarded,
+    never base.group_system) and any app switch is refused at the server."""
+    from odoo.exceptions import UserError
+    settings = case.env['res.config.settings'].with_user(user)
+    settings.create({})
+    switch = next(name for name in settings._fields if name.startswith('module_'))
+    current = settings.sudo().default_get([switch]).get(switch)
+    with case.assertRaises(UserError):
+        settings.create({switch: not current})
+
 
 @tagged('post_install', '-at_install')
 class TestCompanyDelegation(TransactionCase):
@@ -48,8 +59,8 @@ class TestCompanyDelegation(TransactionCase):
             self.company.with_user(self.clerk).write({'name': 'Clerk Renamed'})
 
     def test_the_owner_still_cannot_reach_native_general_settings(self):
-        with self.assertRaises(AccessError):
-            self.env['res.config.settings'].with_user(self.owner).create({})
+        self.assertFalse(self.owner.has_group('base.group_system'))
+        _assert_settings_guarded(self, self.owner)
 
     def test_the_change_is_audited_when_the_audit_log_is_installed(self):
         log = self.env.get('ncollection.auth.log')

@@ -7,6 +7,17 @@ import json
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+def _assert_settings_guarded(case, user):
+    """Requirement 03 (approved by both owners): a workspace administrator opens Odoo's own settings (guarded,
+    never base.group_system) and any app switch is refused at the server."""
+    from odoo.exceptions import UserError
+    settings = case.env['res.config.settings'].with_user(user)
+    settings.create({})
+    switch = next(name for name in settings._fields if name.startswith('module_'))
+    current = settings.sudo().default_get([switch]).get(switch)
+    with case.assertRaises(UserError):
+        settings.create({switch: not current})
+
 
 @tagged('post_install', '-at_install')
 class TestSettingsSections(TransactionCase):
@@ -33,8 +44,7 @@ class TestSettingsSections(TransactionCase):
 
     def test_admin_saves_and_reload_shows_it(self):
         self.assertFalse(self.admin.has_group('base.group_system'))
-        with self.assertRaises(AccessError):
-            self.env['res.config.settings'].with_user(self.admin).create({})
+        _assert_settings_guarded(self, self.admin)
         self._page(self.admin, 'sales', quotation_validity_days=17, group_warning_sale=True,
                    default_invoice_policy='delivery').action_nc_save()
         again = self._page(self.admin, 'sales')

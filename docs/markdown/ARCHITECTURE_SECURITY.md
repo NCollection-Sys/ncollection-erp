@@ -130,6 +130,15 @@ Provisioning installs **only** the plan's modules. What isn't installed cannot b
 
 ### 4.4 Settings access model
 
+> **Change 2026-12-02 (Requirement 03 after cc4d89f0, signed off by both owners).** The Owner / workspace
+> administrator (`ncollection_core.group_tenant_admin`, NOT `base.group_system`) opens Odoo's own settings form
+> ("All App Settings") so every installed app's settings are reachable. Controls (`ncollection_core/models/module_settings.py`):
+> values are read elevated (values only); on create / write the server REFUSES any change to an app switch
+> (`module_*`: installs belong to the subscription) or a platform-protected setting (base URL, open sign-up, password
+> reset policy, multi-company, profiling); the save then runs Odoo's own `execute`. The workspace's own outgoing /
+> incoming mail servers may be managed, never on a loopback / private / internal host (no platform network reach).
+> Tests: `test_eleven_settings_and_home.py` and the five Option A tests, now asserting the guarded rule.
+
 Settings (`base.menu_administration`) is the one Odoo app a customer's owner reaches to
 configure the workspace, and it is also the surface that can grant rights. Its card on
 the Home launcher follows the same rule as the menu: it is shown only to a user the
@@ -137,7 +146,7 @@ Ring 1 filter already lets see it.
 
 | Who | Settings card / menu | Direct URL or RPC |
 |---|---|---|
-| Tenant Owner | shown | allowed (`base.group_system`, implied by the Owner role) |
+| Tenant Owner | shown | allowed through the GUARDED path below (never `base.group_system`) |
 | Platform administrator (system admin **and** `ncollection_subscription.group_platform_admin`) | shown | allowed |
 | Every other tenant role (Sales, Employee, ...) | hidden | `AccessError` from the ORM, whatever the menu does |
 
