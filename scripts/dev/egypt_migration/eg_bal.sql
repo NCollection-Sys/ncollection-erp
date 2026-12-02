@@ -1,0 +1,5 @@
+select 'TYPE '||a.account_type||' '||round(sum(l.balance)::numeric,2) from account_move_line l join account_account a on a.id=l.account_id where l.parent_state='posted' group by a.account_type
+union all select 'PARTNER '||coalesce(p.name,'-')||' '||a.account_type||' bal='||round(sum(l.balance)::numeric,2)||' open='||round(sum(l.amount_residual)::numeric,2) from account_move_line l join account_account a on a.id=l.account_id left join res_partner p on p.id=l.partner_id where l.parent_state='posted' and a.account_type in ('asset_receivable','liability_payable') group by p.name,a.account_type
+union all select 'TAX '||coalesce(t.name->>'en_US','')||' '||round(sum(l.balance)::numeric,2) from account_move_line l join account_tax t on t.id=l.tax_line_id where l.parent_state='posted' group by t.name
+union all select 'COUNT moves='||(select count(*) from account_move where state='posted')||' draft='||(select count(*) from account_move where state='draft')||' payments='||(select count(*) from account_payment)||' partials='||(select count(*) from account_partial_reconcile)
+order by 1;

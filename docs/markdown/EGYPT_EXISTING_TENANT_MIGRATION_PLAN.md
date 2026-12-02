@@ -1,6 +1,6 @@
 # Egypt localization of the two existing tenants WITH posted entries — migration plan
 
-Status: **PROPOSAL — nothing has been changed.** Each tenant needs its own written approval (section 6) before any step
+Status: **andalus EXECUTED 2026-12-03; hasan BLOCKED on the exchange-rate decision** (section 8). Each tenant needs its own written approval (section 6) before any step
 runs. Release `a7e9d74d` already localized the Egyptian tenants with empty books (BC `fresh`, Atlas `ahmed`, `andalus`,
 `fresh`; Atlas `sys` was provisioned correct). Facts below were read on 2026-12-03, read-only.
 
@@ -100,3 +100,30 @@ Expected downtime: about 1 hour (`andalus`, B) and about 2 hours (`hasan`, C), m
 
 Egyptian Tax Authority e-invoicing (`l10n_eg_edi_eta`) is a separate legal integration with its own credentials and
 is not installed by this plan. Statutory sign-off of the opening balances is the customer's accountant's decision.
+
+## 8. Execution record (2026-12-03, owner's final directive)
+
+**Archive (both tenants).** `/root/nc-backups/egypt-archive-20261203/` (read-only, `SHA256SUMS`): pg dump, filestore, and
+the full document / payment / reconciliation extract (JSON). Restored as the READ-ONLY databases `andalus_archive_20261203`
+(Balance Cloud) and `hasan_archive_20261203` (Atlas Core), `default_transaction_read_only=on`; restore proven (line count
+and debit total equal: andalus 34 / 20,373.00, hasan 25 / 6,960.00). Underscored names are not routable as subdomains.
+
+**`andalus` — DONE (option C, re-key with the original amounts).** Rehearsed on a private Postgres, then applied in
+production 23:13:41–23:14:11Z (Balance Cloud odoo stopped 30 s). Steps: one empty POS session (0 orders, no entry) removed;
+accounting cleared; `l10n_eg` + chart `eg`; cash journal CSH1 and the POS shop re-created with their original names;
+16 documents and 6 payments re-created with their ORIGINAL numbers, dates, partners, amounts and states; 7 reconciliations
+re-applied with the original amounts. The 15 % VAT was NOT changed to 14 %: it is kept as the archived tax
+"VAT 15% (historical, as issued)" on the Egyptian VAT accounts (no new document can select it). Account mapping:
+400000 → 500001 Sales, 600000 → 400028 Others, 500000 → 400001 COGS; receivable / payable / outstanding / VAT to the
+Egyptian equivalents. Verification: zero mismatches on name, total, residual and payment state per document; trial balance by
+account type and every partner's balance identical to the archive. Platform record: `localization_applied_state = done`.
+
+**`hasan` — BLOCKED (live untouched).** Base currency USD; no `res.currency.rate` exists in the database and the one EGP bill
+(BILL/2026/12/0002, 400 EGP) was booked as 400.00 USD, i.e. at an implicit 1:1. No authoritative USD→EGP rate exists, so no
+conversion was made. Decision needed from the customer: (a) the amounts were always EGP (re-key at face value), or (b) the
+official rate and date to use. Second prerequisite found in rehearsal: an invoice-layout charge type
+(`ncollection_invoice_adjustment_type`) references a hasan account, which stops Odoo deleting the old chart; the charge types
+must be re-pointed to Egyptian accounts in the clear step before the apply.
+
+Scripts (operator copies on the VPS `/root/`): `eg_extract.py`, `eg_clear.py` (guard: `NC_EG_CLEAR_CONFIRM=<db>`),
+`eg_rebuild.py`, `eg_reh.sh` (private rehearsal), `eg_apply.sh` (refuses unless the live books equal the archive).
