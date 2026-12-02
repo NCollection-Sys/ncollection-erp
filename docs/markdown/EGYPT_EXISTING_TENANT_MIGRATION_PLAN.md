@@ -1,6 +1,6 @@
 # Egypt localization of the two existing tenants WITH posted entries — migration plan
 
-Status: **andalus EXECUTED 2026-12-03; hasan BLOCKED on the exchange-rate decision** (section 8). Each tenant needs its own written approval (section 6) before any step
+Status: **andalus EXECUTED (re-key) and hasan EXECUTED (clean accounting reset) on 2026-12-03** (sections 8–9).
 runs. Release `a7e9d74d` already localized the Egyptian tenants with empty books (BC `fresh`, Atlas `ahmed`, `andalus`,
 `fresh`; Atlas `sys` was provisioned correct). Facts below were read on 2026-12-03, read-only.
 
@@ -127,3 +127,25 @@ must be re-pointed to Egyptian accounts in the clear step before the apply.
 
 Scripts (operator copies on the VPS `/root/`): `eg_extract.py`, `eg_clear.py` (guard: `NC_EG_CLEAR_CONFIRM=<db>`),
 `eg_rebuild.py`, `eg_reh.sh` (private rehearsal), `eg_apply.sh` (refuses unless the live books equal the archive).
+
+## 9. hasan — clean accounting reset (owner decision 2026-12-03)
+
+Decision: no USD→EGP conversion, no re-entry of the old amounts, no opening balances; an accounting-only reset to the
+same configuration as a new Egyptian company, the history preserved in the archive.
+
+- Before: live books proven equal to `hasan_archive_20261203` (balance hash, 13 moves, last write 2026-12-02 18:07).
+- Exports (both tenants, from the archive dumps, read-only + `SHA256SUMS`): `/root/nc-backups/<db>-exports-20261203/` —
+  chart of accounts, trial balance, general ledger, partner balances, open items, invoices and bills (+ lines), payments,
+  reconciliations, journals, taxes, attachments list: CSV and PDF each; plus the invoice / bill and payment documents as
+  PDF (rendered without the letterhead stylesheet: content complete, layout plain).
+- Open items carried only in the archive (business meaning NOT erased, listed in `open_items.csv`): supplier احمد حبيب
+  payable 3,260.00 USD (BILL/2026/12/0001 2,760 open, BILL/2026/12/0002 400 EGP booked 1:1, plus payment residuals);
+  customer حسن credit 1,600.00 USD (advance / over-payment). Re-entering them needs, per item, the confirmed EGP amount.
+- Production 23:54:56–23:55:24Z (Atlas odoo stopped 28 s): accounting cleared; the invoice charge type "خدمة نقل" captured,
+  removed, then re-created on its own account 630001 "مصروف نقل" (custom account re-created, same code / name / type);
+  `l10n_eg` + chart `eg`; bank / cash journals BNK2 "بنك كريدي اجريكول" and CSH1 "الخزينة الرئيسية" re-created EMPTY.
+- Verified: EGP / eg / country EG / fiscal EG, l10n_eg installed, 0 pending modules, sales and purchase tax 14 %,
+  receivable 102011, payable 201002, 0 broken journal / partner account references, 0 moves; invoice → post → register
+  payment workflow proven (INV/2026/00001, 114.00 incl. 14 %, paid) inside a transaction that was rolled back (0 moves after);
+  users, groups, partners, products, CRM, attachments, company identity, branding, installed modules and settings unchanged
+  (only the derived interface-text cache keys were rebuilt). Platform registry: `localization_applied_state = done`.

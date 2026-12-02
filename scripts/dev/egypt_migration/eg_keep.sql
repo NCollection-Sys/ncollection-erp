@@ -1,0 +1,12 @@
+select 'users='||(select count(*) from res_users)||' active_internal='||(select count(*) from res_users where active and not share)
+ ||' user_groups='||(select md5(coalesce(string_agg(uid||':'||gid,',' order by uid,gid),'')) from res_groups_users_rel)
+ ||' partners='||(select count(*) from res_partner)||' partners_md5='||(select md5(coalesce(string_agg(id||':'||coalesce(name,'')||':'||coalesce(email,''),',' order by id),'')) from res_partner)
+ ||' products='||(select count(*) from product_template)
+ ||' crm='||(case when to_regclass('crm_lead') is null then 'absent' else (xpath('/row/c/text()', query_to_xml('select count(*) c from crm_lead', false, true, '')))[1]::text end)
+ ||' mailing_contacts='||(case when to_regclass('mailing_contact') is null then 'absent' else (xpath('/row/c/text()', query_to_xml('select count(*) c from mailing_contact', false, true, '')))[1]::text end)||' mailings='||(case when to_regclass('mailing_mailing') is null then 'absent' else (xpath('/row/c/text()', query_to_xml('select count(*) c from mailing_mailing', false, true, '')))[1]::text end)||' mailing_lists='||(case when to_regclass('mailing_list') is null then 'absent' else (xpath('/row/c/text()', query_to_xml('select count(*) c from mailing_list', false, true, '')))[1]::text end)
+ ||' attachments='||(select count(*) from ir_attachment where res_model is not null and res_model not in ('ir.ui.view','ir.ui.menu') and coalesce(url,'') not like '/web/%' and res_model not like 'account.%')
+ ||' company='||(select md5(coalesce(p.name,'')||coalesce(p.email,'')||coalesce(p.phone,'')||coalesce(p.vat,'')||coalesce(p.street,'')||coalesce(p.city,'')) from res_company c join res_partner p on p.id=c.partner_id order by c.id limit 1)
+ ||' logo='||(select coalesce(max(checksum),'-') from ir_attachment where res_model='res.company' and res_field='logo')
+ ||' branding='||(case when to_regclass('ncollection_product_branding') is null then 'absent' else (xpath('/row/c/text()', query_to_xml('select count(*) c from ncollection_product_branding', false, true, '')))[1]::text end)
+ ||' params='||(select md5(coalesce(string_agg(key||'='||value,',' order by key),'')) from ir_config_parameter where key not like 'database.%' and key not like '%.last_%' and key not like 'base.%' and key not like 'web%asset%' and key not like 'ncollection_core.label_%')
+ ||' modules='||(select md5(string_agg(name||':'||state,',' order by name)) from ir_module_module where name<>'l10n_eg' and state='installed');
