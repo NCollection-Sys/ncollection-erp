@@ -94,7 +94,7 @@ class NcDocumentPrintTemplate(models.Model):
     nc_language_mode = fields.Selection([
         ('bilingual', "Bilingual (English and Arabic labels)"),
         ('single', "Document language only"),
-    ], string='Labels', default='bilingual', required=True)
+    ], string='Labels', default='single', required=True)
     nc_print_lang = fields.Selection(
         selection="_nc_print_lang_selection", string="Print language", default="partner", required=True,
         help="The language the document's labels print in. Customer's language is the standard rule; a fixed language "
