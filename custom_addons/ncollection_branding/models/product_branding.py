@@ -298,8 +298,12 @@ class ProductBranding(models.Model):
             'copyright': copyright_text or '© %d %s. All rights reserved.' % (year, name),
             'primary_color': primary,
             'secondary_color': secondary,
-            'short_name': (record.short_name or record.name or DEFAULT_SHORT_NAME) if exists
-            else DEFAULT_SHORT_NAME,
+            # Requirement 02A (after cc4d89f0): a short name still at the SHIPPED default never wins over a configured
+            # system name. Atlas Core was named "Atlas Core" but kept the default short name, so its bot (and every
+            # Campaign Responsible) read "NCollection Bot".
+            'short_name': ((record.short_name if record.short_name and not (
+                record.short_name == DEFAULT_SHORT_NAME and record.name and record.name != DEFAULT_NAME)
+                else record.name) or DEFAULT_SHORT_NAME) if exists else DEFAULT_SHORT_NAME,
             'logo_url': url('logo'),
             'login_logo_url': url('login'),
             'admin_logo_url': url('admin'),

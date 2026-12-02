@@ -139,6 +139,8 @@
             'ncollection_core/static/src/platform/platform_mode.xml',
             'ncollection_core/static/src/app_sidebar/app_sidebar.scss',
             'ncollection_core/static/src/app_sidebar/app_sidebar.js',
+            'ncollection_core/static/src/home_button/home_button.js',
+            'ncollection_core/static/src/home_button/home_button.xml',
             'ncollection_core/static/src/app_sidebar/app_sidebar.xml',
             'ncollection_core/static/src/list_columns/list_columns.js',
             'ncollection_core/static/src/list_columns/list_columns.xml',

@@ -6,19 +6,6 @@
         </xpath>
     </t>
 
-    <!-- The top-bar apps dropdown shows each application's own icon too. -->
-    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
-        <xpath expr="//div[hasclass('o_navbar_apps_menu')]//DropdownItem" position="attributes">
-            <attribute name="t-esc"/>
-        </xpath>
-        <xpath expr="//div[hasclass('o_navbar_apps_menu')]//DropdownItem" position="inside">
-            <span class="nc-app-dd">
-                <img class="nc-app-dd-icon" t-att-src="app.webIconData or '/web/static/img/default_icon_app.png'" alt=""/>
-                <span t-esc="app.name"/>
-            </span>
-        </xpath>
-    </t>
-
     <t t-name="ncollection_core.AppSidebar">
         <nav class="nc-sb d-print-none" t-ref="root" t-att-class="{ 'nc-sb-is-collapsed': collapsed }" aria-label="Applications">
             <button type="button" class="nc-sb-toggle" t-ref="toggle" t-on-click="toggle"

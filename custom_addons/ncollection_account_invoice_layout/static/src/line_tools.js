@@ -120,10 +120,13 @@ patch(Record.prototype, {
     },
 });
 
-// Requirement 09: a NEW draft invoice / bill / credit note opens with the configured number of REAL lines, added
-// through the list's own addNewRecordAtIndex (exactly what "Add a line" does: one onchange per line, with the
-// parent's values), each flagged nc_placeholder through its default. Adding them does not make the document dirty:
-// leaving an untouched new document saves nothing, exactly as without them.
+// Requirements 09 / 11: a draft invoice / bill / credit note offers the configured number of REAL editable lines.
+// * ONE onchange (the list's own _loadNewRecord, with the parent's values and default_nc_placeholder) gives the values
+//   of one blank line; the N lines are then applied in ONE applyCommands: one render, no rows appearing one by one,
+//   no request per line.
+// * NEW document: N lines. Saved DRAFT reopened: topped up to N lines (saved lines are never duplicated or touched).
+// * The flag is cleared by any edit (Record.update patch above); a line still flagged is discarded on save by the
+//   server (placeholder_lines.py). Adding them never makes the document dirty: leaving saves nothing extra.
 patch(ListRenderer.prototype, {
     setup() {
         super.setup(...arguments);
@@ -134,25 +137,51 @@ patch(ListRenderer.prototype, {
     async ncAddPlaceholderLines() {
         const list = this.props.list;
         const root = list.model.root;
-        if (!root || !root.isNew || root._ncPlaceholdersDone || root.data.state !== "draft" || list.records.length) {
+        if (!root || root._ncPlaceholdersDone || root.data.state !== "draft" || this.props.readonly) {
             return;
         }
         root._ncPlaceholdersDone = true;
         const s = await lineSettings(this.orm || this.env.services.orm, root.data.move_type);
-        const count = Math.min(s.empty_lines || 0, 30);
-        if (!count || list.records.length || this.props.readonly) {
+        const wanted = Math.min(s.empty_lines || 0, 30);
+        const missing = wanted - list.records.length;
+        if (missing <= 0) {
             return;
         }
+        const t0 = performance.now();
         const wasDirty = root.dirty;
         try {
-            for (let i = 0; i < count; i++) {
-                await list.addNewRecordAtIndex(list.records.length, {
-                    context: { default_nc_placeholder: true },
-                    mode: "readonly",
-                });
+            const changes = {};
+            if (list.config.relationField) {
+                changes[list.config.relationField] = root._getChanges();
+                if (!root.isNew) {
+                    changes[list.config.relationField].id = root.resId;
+                }
             }
+            const values = await list.model._loadNewRecord(
+                {
+                    resModel: list.resModel,
+                    activeFields: list.activeFields,
+                    fields: list.fields,
+                    context: Object.assign({}, list.context, { default_nc_placeholder: true }),
+                },
+                { changes, evalContext: list.evalContext }
+            );
+            const handle = list.handleField;
+            let seq = handle && list.records.length ? list.records[list.records.length - 1].data[handle] || 0 : 0;
+            const commands = [];
+            for (let i = 0; i < missing; i++) {
+                const line = { ...values, nc_placeholder: true };
+                if (handle) {
+                    line[handle] = ++seq;
+                }
+                commands.push([0, 0, line]);
+            }
+            await list.applyCommands(commands);
+            await list.model.mutex.exec(() => {}); // the parent update of the lines has settled
         } finally {
             root.dirty = wasDirty;
         }
+        // measurable in the browser (performance timeline), never shown to the user
+        performance.mark?.("nc_default_lines_ready", { detail: { lines: missing, ms: performance.now() - t0 } });
     },
 });

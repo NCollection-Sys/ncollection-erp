@@ -109,7 +109,8 @@ class NcVendorContent(models.AbstractModel):
     def _nc_replaceable_bot_names(self, old_short_name=None):
         """Names the system user may carry that THIS code gave it (the vendor's, the shipped product's, a previous
         product name): only those are ever replaced, never a name an administrator chose."""
-        names = {'OdooBot', self._nc_bot_name(DEFAULT_SHORT_NAME)}
+        # 'My Company' is Odoo's own name for a new company: a bot named after it was never anyone's choice
+        names = {'OdooBot', self._nc_bot_name(DEFAULT_SHORT_NAME), self._nc_bot_name('My Company')}
         company = self.env['res.company'].sudo().search([('parent_id', '=', False)], order='id', limit=1)
         if company.name:
             names.add(self._nc_bot_name(company.name))   # the identity used before System Branding was configured

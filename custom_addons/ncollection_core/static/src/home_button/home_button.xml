@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Requirement 02B: one click on the grid = the global Home (desktop). No dropdown, no popover. -->
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//div[@class='o_navbar_apps_menu']" position="replace">
+            <div t-if="!isScopedApp" class="o_navbar_apps_menu o_nc_home_button">
+                <a href="/odoo/action-ncollection_core.action_ncollection_home" role="button" data-hotkey="h"
+                   title="Home" aria-label="Home" class="btn btn-link px-2"
+                   t-on-click="(ev) => this.ncOpenHome(ev)">
+                    <i class="oi oi-apps" aria-hidden="true"/>
+                </a>
+            </div>
+        </xpath>
+    </t>
+</templates>
