@@ -625,7 +625,12 @@ class Tenant(models.Model):
     def _nc_localization_modules(self):
         """The modules this tenant's country requires, or []."""
         package = self._nc_localization_package()
-        return list(package['modules']) if package else []
+        if not package:
+            return []
+        if (package.get('existing_needs_apply') and self.database_status == 'ready'
+                and getattr(self, 'localization_applied_state', 'none') != 'done'):
+            return []
+        return list(package['modules'])
 
     def _nc_effective_module_list(self):
         """EVERY module this tenant is entitled to: the pre-gate entitlement minus gated modules it may not have.

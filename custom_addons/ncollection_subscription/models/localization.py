@@ -62,6 +62,11 @@ LOCALIZATION_PACKAGES = {
         'modules': ('l10n_eg',),
         'chart_template': 'eg',
         'currency': 'EGP',
+        # Added after Egyptian tenants already existed on the generic chart: for a database that already exists the
+        # package is an entitlement only once an operator applied it deliberately (Apply localization, state done).
+        # Without this, every existing Egyptian tenant read 'entitled module l10n_eg is uninstalled' and a Fleet
+        # Migration would install it unasked. New tenants get it at provisioning as for the UAE.
+        'existing_needs_apply': True,
     },
 }
 

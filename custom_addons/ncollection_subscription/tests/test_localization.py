@@ -164,3 +164,23 @@ class TestLocalizationIsNotPlanSelectable(TransactionCase):
         self.assertNotIn('l10n_eg_edi_eta', PLAN_EXCLUDED_MODULES)
         self.assertTrue(self.env['ir.module.module'].sudo().search_count([('name', '=', 'l10n_eg')]))
         self.assertNotIn('l10n_eg', self.optional_names)
+
+
+@tagged('post_install', '-at_install')
+class TestEgyptExistingTenants(TransactionCase):
+    """An Egyptian tenant that already exists is not entitled to l10n_eg until the localization is applied on purpose
+    (nothing installs it unasked); a new one is, so provisioning loads it."""
+
+    def test_existing_ready_tenant_needs_apply(self):
+        egypt = self.env.ref('base.eg')
+        Tenant = self.env['ncollection.tenant']
+        new = Tenant.new({'company_name': 'New EG', 'country_id': egypt.id, 'database_status': 'not_provisioned'})
+        self.assertEqual(new._nc_localization_modules(), ['l10n_eg'])
+        ready = Tenant.new({'company_name': 'Old EG', 'country_id': egypt.id, 'database_status': 'ready'})
+        self.assertEqual(ready._nc_localization_modules(), [])
+        if 'localization_applied_state' in Tenant._fields:
+            ready.localization_applied_state = 'done'
+            self.assertEqual(ready._nc_localization_modules(), ['l10n_eg'])
+        uae = Tenant.new({'company_name': 'Old AE', 'country_id': self.env.ref('base.ae').id,
+                          'database_status': 'ready'})
+        self.assertIn('l10n_ae', uae._nc_localization_modules())
