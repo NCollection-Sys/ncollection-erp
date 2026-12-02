@@ -1,0 +1,135 @@
+# -*- coding: utf-8 -*-
+"""Requirement 03 (after cc4d89f0): every installed app's OWN settings for the workspace's administrators.
+
+The curated table (wizards/app_settings.py) stays for the Settings page's own sections, but it could never be
+complete: every module update added settings it did not list. "All App Settings" is Odoo's own settings form
+(``res.config.settings``) - so every installed module's settings appear by construction, including ones added by a
+later update - opened to the workspace administrator (``group_tenant_admin``) WITHOUT ``base.group_system``:
+
+* Reading: the form's values come from Odoo's own ``get_values``; for a workspace administrator they are read with
+  elevated rights (several settings live on technical models only an administrator may read), values only.
+* Saving: the server compares the submitted values with the current ones and REFUSES, naming each one, any change to
+    - an app switch (``module_*``): installing / removing apps is the platform subscription's decision;
+    - a platform-protected setting (PROTECTED below): the address the system answers on, open self-signup (seat
+      limits), multi-company, profiling.
+  Only then is Odoo's own ``execute`` run (elevated, as Settings always runs for an administrator), so every other
+  setting saves, reloads and takes effect exactly as in Odoo.
+* Outgoing mail servers (``ir.mail_server``) of the workspace's own database may be managed by its administrators
+  (Requirement 07), never on a loopback / private / internal host: a tenant cannot reach the platform's network.
+One tenant = one database: nothing here reaches another tenant.
+"""
+import ipaddress
+import socket
+
+from odoo import api, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+TENANT_ADMIN = 'ncollection_core.group_tenant_admin'
+# settings the platform keeps (field name on res.config.settings)
+PROTECTED = frozenset({
+    'web_base_url', 'auth_signup_uninvited', 'group_multi_company', 'profiling_enabled_until',
+    'auth_signup_reset_password',
+})
+INTERNAL_HOSTS = frozenset({'db', 'odoo', 'nginx', 'localhost', 'postgres', 'redis', 'provisioning-runner'})
+
+
+def _is_delegated_admin(env):
+    return not env.su and not env.user.has_group('base.group_system') and env.user.has_group(TENANT_ADMIN)
+
+
+def _user_is_delegated(env):
+    """The REAL user (unchanged under sudo, as constraints run) is a workspace administrator, not a system admin."""
+    user = env.user
+    return not user._is_superuser() and not user.has_group('base.group_system') and user.has_group(TENANT_ADMIN)
+
+
+def check_public_host(env, host):
+    """Raise unless ``host`` is a public internet host (a workspace administrator's mail server)."""
+    name = (host or '').strip().lower().rstrip('.')
+    if not name or name in INTERNAL_HOSTS or name.endswith(('.local', '.internal', '.localhost', '.lan')):
+        raise ValidationError(env._("Use the public host name of your mail provider."))
+    try:
+        addresses = {info[4][0] for info in socket.getaddrinfo(name, None)}
+    except OSError:
+        raise ValidationError(env._("The host %s cannot be found.", name)) from None
+    for address in addresses:
+        ip = ipaddress.ip_address(address.split('%')[0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            raise ValidationError(env._("The host %s is not a public mail server.", name))
+
+
+class ResConfigSettingsDelegated(models.TransientModel):
+    _inherit = 'res.config.settings'
+
+    @api.model
+    def default_get(self, fields_list):
+        if _is_delegated_admin(self.env):
+            return super(ResConfigSettingsDelegated, self.sudo()).default_get(fields_list)
+        return super().default_get(fields_list)
+
+    def onchange(self, values, field_names, fields_spec):
+        # the form computes setting values (some read technical models): values only, elevated like default_get
+        if _is_delegated_admin(self.env):
+            return super(ResConfigSettingsDelegated, self.sudo()).onchange(values, field_names, fields_spec)
+        return super().onchange(values, field_names, fields_spec)
+
+    @api.model
+    def _nc_refuse_protected(self, vals):
+        """Raise, naming each one, when ``vals`` CHANGES an app switch or a platform-protected setting. Checked where
+        the values arrive (create / write): Odoo writes company-related settings at creation already."""
+        names = [n for n in vals if n.startswith('module_') or n in PROTECTED]
+        if not names:
+            return
+        current = super(ResConfigSettingsDelegated, self.sudo()).default_get(names)
+        refused = [self._fields[n].string or n for n in names
+                   if n in self._fields and (vals[n] or False) != (current.get(n) or False)]
+        if refused:
+            raise UserError(self.env._(
+                "These settings are managed by the platform and were not changed: %s. Apps are added or removed "
+                "with your subscription.", ', '.join(sorted(refused))))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not _is_delegated_admin(self.env):
+            return super().create(vals_list)
+        for vals in vals_list:
+            self._nc_refuse_protected(vals)
+        records = super(ResConfigSettingsDelegated, self.sudo()).create(vals_list)
+        return records.with_env(self.env)
+
+    def write(self, vals):
+        if not _is_delegated_admin(self.env):
+            return super().write(vals)
+        self._nc_refuse_protected(vals)
+        return super(ResConfigSettingsDelegated, self.sudo()).write(vals)
+
+    def execute(self):
+        if not _is_delegated_admin(self.env):
+            return super().execute()
+        # the values were checked when they arrived (create / write); Odoo's own save, as for an administrator
+        return super(ResConfigSettingsDelegated, self.sudo()).execute()
+
+
+class IrMailServerDelegated(models.Model):
+    _inherit = 'ir.mail_server'
+
+    @api.constrains('smtp_host')
+    def _check_nc_public_host(self):
+        if _user_is_delegated(self.env):
+            for server in self:
+                check_public_host(self.env, server.smtp_host)
+
+    def test_smtp_connection(self):
+        if _user_is_delegated(self.env):
+            for server in self:
+                check_public_host(self.env, server.smtp_host)
+        return super().test_smtp_connection()
+
+
+class IrModuleDelegated(models.Model):
+    _inherit = 'ir.module.module'
+
+    def button_immediate_install(self):
+        if _is_delegated_admin(self.env):
+            raise AccessError(self.env._("Apps are added with your subscription."))
+        return super().button_immediate_install()

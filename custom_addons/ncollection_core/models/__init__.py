@@ -45,3 +45,4 @@ from . import res_partner_duplicate
 from . import label_override
 from . import settings_policy
 from . import list_column_pref
+from . import module_settings

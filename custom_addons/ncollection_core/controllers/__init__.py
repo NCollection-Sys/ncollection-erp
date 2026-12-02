@@ -5,3 +5,4 @@ from . import document_view
 from . import password_change
 from . import app_routes
 from . import dashboard_export
+from . import base_setup_delegated

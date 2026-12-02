@@ -138,4 +138,16 @@
               parent="menu_workspace_settings_root"
               action="action_nc_business_settings"
               sequence="1"/>
+
+    <!-- Requirement 03: every installed app's OWN settings (Odoo's settings form; guarded save: models/module_settings.py). -->
+    <record id="action_nc_all_app_settings" model="ir.actions.act_window">
+        <field name="name">All App Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'general_settings', 'bin_size': False}</field>
+        <field name="group_ids" eval="[(4, ref('ncollection_core.group_tenant_admin'))]"/>
+    </record>
+    <menuitem id="menu_nc_all_app_settings" name="All App Settings" parent="menu_workspace_settings_root"
+              action="action_nc_all_app_settings" sequence="2" groups="ncollection_core.group_tenant_admin"/>
 </odoo>

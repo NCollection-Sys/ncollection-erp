@@ -2,3 +2,4 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_nc_mailing_audience_user,ncollection.mailing.audience.user,model_ncollection_mailing_audience,mass_mailing.group_mass_mailing_user,1,1,1,0
 access_nc_mailing_import_partner_user,ncollection.mailing.import.partner.user,model_ncollection_mailing_import_partner,mass_mailing.group_mass_mailing_user,1,1,1,0
 access_nc_mailing_audience_count_user,ncollection.mailing.audience.count.user,model_ncollection_mailing_audience_count,mass_mailing.group_mass_mailing_user,1,1,1,0
+access_fetchmail_server_nc_tenant_admin,fetchmail.server tenant admin,mail.model_fetchmail_server,ncollection_core.group_tenant_admin,1,1,1,1
