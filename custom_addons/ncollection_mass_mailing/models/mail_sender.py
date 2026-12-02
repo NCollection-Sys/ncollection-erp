@@ -92,7 +92,14 @@ class MailingSender(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        return super().create([self._nc_apply_sender(vals) for vals in vals_list])
+        default = self.env['ncollection.mail.sender']._nc_default_key()
+        prepared = []
+        for vals in vals_list:
+            if (default and 'nc_sender' not in vals and not vals.get('mail_server_id')
+                    and vals.get('mailing_type', 'mail') == 'mail'):
+                vals = dict(vals, nc_sender=default)     # the workspace default: server AND From, never From alone
+            prepared.append(self._nc_apply_sender(vals))
+        return super().create(prepared)
 
     def write(self, vals):
         return super().write(self._nc_apply_sender(vals))

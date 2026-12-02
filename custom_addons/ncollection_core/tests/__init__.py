@@ -54,3 +54,4 @@ from . import test_settings_users_block
 from . import test_app_settings
 from . import test_language_manage
 from . import test_screen_titles
+from . import test_eleven_settings_and_home
