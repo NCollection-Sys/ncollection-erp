@@ -364,3 +364,19 @@ class AccountMove(models.Model):
     def unlink(self):
         # deleting a draft invoice deletes its booked adjustment lines with it
         return super(AccountMove, self.with_context(nc_adjustment_sync=True)).unlink()
+
+
+class AccountMoveProductImage(models.Model):
+    _inherit = 'account.move'
+
+    def _nc_print_product_image(self):
+        """R03 (release twelve): whether THIS document prints its Product Image column, and the image box in mm - from
+        the one resolver of print options (document's own Print Settings > its Print Template > system default: off),
+        so Print, View and Preview agree and nothing is decided twice."""
+        self.ensure_one()
+        options = self.env['ncollection.document.type']._nc_print_options(self, self.company_id)
+        return {
+            'show': 'td_nc_product_image' not in (options.get('hidden_cells') or []),
+            'w': options.get('image_w') or 30.0,
+            'h': options.get('image_h') or 20.0,
+        }

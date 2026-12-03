@@ -57,3 +57,4 @@ from . import test_screen_titles
 from . import test_eleven_settings_and_home
 from . import test_settings_coverage
 from . import test_settings_entry
+from . import test_smtp_credentials

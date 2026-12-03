@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R10 (release twelve): Automatic VAT Settlement (models/vat_settlement.py) - Accounting > Taxes > a tax >
+         Advanced Options. Stored on the tax's GROUP, so every tax of that group shares one configuration. -->
+    <record id="view_tax_form_nc_vat_settlement" model="ir.ui.view">
+        <field name="name">account.tax.form.nc.vat.settlement</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_tax_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='advanced_options']/group" position="after">
+                <group string="Automatic VAT Settlement" name="nc_vat_settlement"
+                       invisible="amount_type == 'group' or not tax_group_id" groups="account.group_account_manager">
+                    <div class="text-muted" colspan="2">
+                        Shared by every tax of the group <field name="tax_group_id" readonly="1" class="d-inline"
+                        options="{'no_open': True}"/>. Each posted document with this VAT also posts one entry moving it
+                        from the Input / Output VAT accounts to VAT Payable or VAT Receivable, which then hold the net
+                        position. Tax reports keep reading the documents. Documents dated before "Settle From" are never
+                        settled.
+                    </div>
+                    <group>
+                        <field name="nc_vat_auto_settle"/>
+                        <field name="nc_vat_settle_start" invisible="not nc_vat_auto_settle"
+                               required="nc_vat_auto_settle"/>
+                        <field name="nc_vat_settle_journal_id" invisible="not nc_vat_auto_settle"
+                               required="nc_vat_auto_settle" options="{'no_create': True}"/>
+                    </group>
+                    <group invisible="not nc_vat_auto_settle">
+                        <field name="nc_vat_tax_account_ids" widget="many2many_tags" readonly="1"/>
+                        <field name="nc_vat_payable_account_id" required="nc_vat_auto_settle"
+                               options="{'no_create': True}"/>
+                        <field name="nc_vat_receivable_account_id" required="nc_vat_auto_settle"
+                               options="{'no_create': True}"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_tax_group_form_nc_vat_settlement" model="ir.ui.view">
+        <field name="name">account.tax.group.form.nc.vat.settlement</field>
+        <field name="model">account.tax.group</field>
+        <field name="inherit_id" ref="account.view_tax_group_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Automatic VAT Settlement" name="nc_vat_settlement" groups="account.group_account_manager">
+                    <field name="nc_vat_auto_settle"/>
+                    <field name="nc_vat_settle_start" invisible="not nc_vat_auto_settle"/>
+                    <field name="nc_vat_settle_journal_id" invisible="not nc_vat_auto_settle"/>
+                    <field name="nc_vat_tax_account_ids" widget="many2many_tags" invisible="not nc_vat_auto_settle"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_form_nc_vat_settlement" model="ir.ui.view">
+        <field name="name">account.move.form.nc.vat.settlement</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nc_open_vat_settlements" type="object" class="oe_stat_button" icon="fa-balance-scale"
+                        invisible="not nc_vat_settlement_count" groups="account.group_account_readonly">
+                    <field name="nc_vat_settlement_count" widget="statinfo" string="VAT Settlement"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='ref'][@invisible=&quot;move_type != 'entry'&quot;]" position="after">
+                <field name="nc_vat_settlement_source_id" invisible="not nc_vat_settlement_source_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

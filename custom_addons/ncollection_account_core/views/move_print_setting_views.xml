@@ -66,6 +66,12 @@
                                 <field name="show_unit_price" widget="radio" options="{'horizontal': true}"/>
                                 <field name="show_discount" widget="radio" options="{'horizontal': true}"/>
                                 <field name="show_taxes" widget="radio" options="{'horizontal': true}"/>
+                                <field name="show_product_image" widget="radio" options="{'horizontal': true}"/>
+                                <label for="product_image_width" string="Image size (mm)" invisible="show_product_image == 'hide'"/>
+                                <div class="o_row" invisible="show_product_image == 'hide'">
+                                    <field name="product_image_width" nolabel="1" class="oe_inline"/> ×
+                                    <field name="product_image_height" nolabel="1" class="oe_inline"/>
+                                </div>
                             </group>
                         </group>
                     </page>

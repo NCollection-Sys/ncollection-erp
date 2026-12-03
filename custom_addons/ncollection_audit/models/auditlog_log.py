@@ -166,6 +166,11 @@ class AuditlogLog(models.Model):
     # the document whose history this event belongs to (an invoice line's events -> its invoice)
     nc_parent_model = fields.Char(string='Parent Document Model', readonly=True)
     nc_parent_res_id = fields.Integer(string='Parent Document ID', readonly=True)
+    # R12: the MASTER document - the one row of the document-centric list and the one history this event belongs to.
+    # The parent when there is one (an invoice line -> its invoice), and a payment's journal entry (and its lines) ->
+    # the payment, so a payment edit is ONE document's history, not three. Metadata, outside the tamper digest.
+    nc_master_model = fields.Char(string='Master Document Model', readonly=True)
+    nc_master_res_id = fields.Integer(string='Master Document ID', readonly=True)
     nc_undo_id = fields.Many2one('ncollection.audit.undo', string='Written by Undo', readonly=True, index=True,
                                  ondelete='restrict')
     nc_content_hash = fields.Char(
@@ -212,6 +217,12 @@ class AuditlogLog(models.Model):
                 description, partner = self._nc_snapshot_of(vals['model_id'], vals['res_id'])
                 vals.setdefault('nc_doc_description', description)
                 vals.setdefault('nc_partner_name', partner)
+        for vals in vals_list:
+            if vals.get('res_id') and 'nc_master_model' not in vals:
+                model = vals.get('nc_parent_model') or vals.get(
+                    'model_model') or self._nc_model_name(vals.get('model_id'))
+                res_id = vals.get('nc_parent_res_id') or vals['res_id']
+                vals['nc_master_model'], vals['nc_master_res_id'] = self._nc_master_of(model, res_id)
         records = super().create(vals_list)
         # Digest AFTER creation, from the record. See the module docstring:
         # symmetry with the verifier is worth one UPDATE.
@@ -235,6 +246,29 @@ class AuditlogLog(models.Model):
         records.flush_recordset(['nc_content_hash'])
         return records
 
+    @api.model
+    def _nc_model_name(self, model_id):
+        if not model_id:
+            return False
+        return self.env['ir.model'].sudo().browse(model_id).model or False
+
+    @api.model
+    def _nc_master_of(self, model, res_id):
+        """(model, id) of the master document. Read with SQL (never the ORM cache: this runs inside audited writes)
+        and never raises - an event whose master cannot be read keeps its own document as master."""
+        if not model or not res_id:
+            return model or False, res_id or False
+        if model == 'account.move':
+            try:
+                with self.env.cr.savepoint(flush=False):
+                    self.env.cr.execute("SELECT origin_payment_id FROM account_move WHERE id = %s", (res_id,))
+                    row = self.env.cr.fetchone()
+                if row and row[0]:
+                    return 'account.payment', row[0]
+            except Exception:                                    # column missing (no payments) / anything else
+                _logger.debug("ncollection_audit: master of account.move %s not resolved", res_id)
+        return model, res_id
+
     def init(self):
         # The two access paths of the history screen: newest first (id breaks ties), and one document's timeline.
         # IF NOT EXISTS: init runs on every install / upgrade.
@@ -245,6 +279,8 @@ class AuditlogLog(models.Model):
             CREATE INDEX IF NOT EXISTS auditlog_log_nc_model_idx ON auditlog_log (model_id);
             CREATE INDEX IF NOT EXISTS auditlog_log_nc_parent_idx ON auditlog_log (nc_parent_model, nc_parent_res_id)
                 WHERE nc_parent_model IS NOT NULL;
+            CREATE INDEX IF NOT EXISTS auditlog_log_nc_master_idx
+                ON auditlog_log (nc_master_model, nc_master_res_id, create_date, id);
         """)
 
     @api.model

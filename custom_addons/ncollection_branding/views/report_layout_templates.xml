@@ -94,6 +94,7 @@
             <t t-foreach="nc_opts['hidden_cells']" t-as="nc_cell">.o_report_layout_nc [name="<t t-out="nc_cell"/>"] { display: none; } .o_report_layout_nc [name="<t t-out="nc_cell"/>_grouped"] { display: none; }
             </t>
             <t t-if="not nc_opts['show_payment_reference']">.o_report_layout_nc [name^="payment_communication"] { display: none; }</t>
+            <t t-if="nc_opts.get('image_w')">.o_report_layout_nc .o_nc_line_image_box { width: <t t-out="nc_opts['image_w']"/>mm; height: <t t-out="nc_opts['image_h']"/>mm; } .o_report_layout_nc [name="th_nc_product_image"], .o_report_layout_nc [name="td_nc_product_image"] { width: <t t-out="nc_opts['image_w']"/>mm; }</t>
             <t t-if="nc_opts['single_language']">
             .o_report_layout_nc [name$="_ar"], .o_report_layout_nc td[name="account_invoice_line_name"] span[dir="rtl"],
             .o_report_layout_nc #informations > div > strong:first-child { display: none; }

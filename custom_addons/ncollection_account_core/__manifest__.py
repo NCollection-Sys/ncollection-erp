@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'NCollection Account Core',
-    'version': '19.0.1.26.0',
+    'version': '19.0.1.27.0',
     'category': 'Accounting/Accounting',
     'summary': 'Shared financial base: SaaS config surface, subscription '
                'restriction hooks, common mixins and the accounting engine '
@@ -42,6 +42,10 @@
         'views/payment_workflow_views.xml',
         'views/financial_palette_views.xml',
         'views/financial_appearance_views.xml',
+        'views/edit_action_label_views.xml',
+        'views/account_group_views.xml',
+        'views/vat_settlement_views.xml',
+        'views/vat_position_detail_views.xml',
         'views/move_print_setting_views.xml',
         'views/print_settings_any_layout.xml',
         'views/register_descriptor_views.xml',
@@ -69,6 +73,10 @@
             'ncollection_account_core/static/src/fin_palette/fin_palette.scss',
             'ncollection_account_core/static/src/fin_palette/fin_palette.js',
             'ncollection_account_core/static/src/fin_palette/fin_palette.xml',
+            'ncollection_account_core/static/src/txn_type/txn_type.js',
+            'ncollection_account_core/static/src/txn_type/txn_type.xml',
+            'ncollection_account_core/static/src/account_group/account_list.js',
+            'ncollection_account_core/static/src/account_group/account_list.xml',
         ],
     },
     # Scaffold: the load-bearing deliverable is the shared AbstractModel mixin

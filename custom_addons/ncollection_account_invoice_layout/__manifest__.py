@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Invoice Layout & Calculations',
-    'version': '19.0.1.7.0',
+    'version': '19.0.1.8.0',
     'category': 'Accounting',
     'summary': 'Invoice line columns, fixed / percentage discounts, editable Amount and Total, '
     'invoice-level charges and discounts, discount totals',
@@ -23,6 +23,7 @@
         'views/calculation_rules_views.xml',
         'views/column_preference_views.xml',
         'report/invoice_adjustments.xml',
+        'report/invoice_product_image.xml',
     ],
     'assets': {
         'web.assets_backend': [

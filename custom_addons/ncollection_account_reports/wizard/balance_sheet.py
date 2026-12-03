@@ -83,6 +83,21 @@ class NcollectionBalanceSheet(models.TransientModel):
         return self._nc_filter_domain(account=account, partner=partner) + [
             ('date', '<=', self.date_to)]
 
+    def _nc_drill_action(self, account):
+        """R11 (release twelve): a VAT Payable / VAT Receivable of an automatic VAT settlement group opens its
+        balance detail (as of this report's date, so the detail's closing IS the figure clicked); any other account
+        opens its journal items exactly as before."""
+        detail = self.env['ncollection.vat.position.detail'].nc_open_for(account, self.company_id, self.date_to)
+        if detail:
+            return detail
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Journal Items — %s", account.display_name),
+            'res_model': 'account.move.line', 'view_mode': 'list,form',
+            'views': [(False, 'list'), (False, 'form')],
+            'domain': self._nc_drill_domain(account=account), 'target': 'current',
+        }
+
     # ---- computation -----------------------------------------------------
 
     def _nc_bucket_totals(self, record):
@@ -132,17 +147,58 @@ class NcollectionBalanceSheet(models.TransientModel):
                 section_current += cur
                 section_previous += prev
                 rows.append(self._nc_comparison_row(bucket_label, cur, prev, level=1, key=key))
-                for account, balance, prior in self._nc_detail_rows(
-                        detail.get(key, ()), _pdetail.get(key, ()),
-                        previous_by_account):
-                    if self._nc_skip_zero(balance, prior):
-                        continue
-                    rows.append(self._nc_comparison_row(
-                        account.display_name, balance, prior,
-                        level=2, account_id=account.id))
+                visible = [row for row in self._nc_detail_rows(
+                    detail.get(key, ()), _pdetail.get(key, ()), previous_by_account)
+                    if not self._nc_skip_zero(row[1], row[2])]
+                rows.extend(self._nc_group_rows(visible, key))
             rows.append(self._nc_comparison_row(
                 total_label, section_current, section_previous, level=0, key=_section + '_total'))
         return rows
+
+    def _nc_group_rows(self, detail_rows, bucket_key, base_level=2):
+        """R05 (release twelve): a bucket's account rows nested under the user's Account Groups
+        (``ncollection.account.group``, ncollection_account_core): a group row carries the subtotal of every account
+        beneath it (its subgroups included), then its subgroups, then its own accounts; accounts with no group follow
+        at the bucket's level, exactly as before.
+
+        Built ONLY from the rows already in the bucket, so a group never adds or repeats money: a group whose accounts
+        sit in two buckets (say Current and Fixed Assets) shows in each with that bucket's accounts only, and the
+        bucket
+        subtotal above is unchanged. A group with no visible account in the bucket is not shown at all."""
+        Group = self.env['ncollection.account.group']
+        accounts = self.env['account.account'].browse([account.id for account, _b, _p in detail_rows])
+        chains = Group._nc_tree_for(accounts)
+        root = {'children': {}, 'accounts': []}
+        for account, balance, prior in detail_rows:
+            node = root
+            for group in chains.get(account.id) or ():
+                node = node['children'].setdefault(group, {'children': {}, 'accounts': []})
+            node['accounts'].append((account, balance, prior))
+
+        def total(node):
+            current = sum(balance for _a, balance, _p in node['accounts'])
+            previous = sum(prior for _a, _b, prior in node['accounts'])
+            for child in node['children'].values():
+                child_current, child_previous = total(child)
+                current += child_current
+                previous += child_previous
+            return current, previous
+
+        out = []
+
+        def emit(node, level):
+            for group in sorted(node['children'], key=lambda g: (g.complete_sequence or '', g.id)):
+                child = node['children'][group]
+                current, previous = total(child)
+                out.append(self._nc_comparison_row(group.name, current, previous, level=level,
+                                                   key='group_%s_%s' % (group.id, bucket_key)))
+                emit(child, level + 1)
+            for account, balance, prior in node['accounts']:
+                out.append(self._nc_comparison_row(account.display_name, balance, prior, level=level,
+                                                   account_id=account.id))
+
+        emit(root, base_level)
+        return out
 
     def _nc_detail_rows(self, current_rows, previous_rows, previous_by_account):
         """Per-account rows for a bucket, over the UNION of both periods.

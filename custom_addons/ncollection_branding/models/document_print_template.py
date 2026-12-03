@@ -34,7 +34,20 @@ COLUMNS = {
     'nc_show_unit_price': ('th_priceunit', 'td_priceunit', 'td_price_unit'),
     'nc_show_discount': ('th_discount', 'td_discount'),
     'nc_show_taxes': ('th_taxes', 'td_taxes'),
+    # R03 (release twelve): the product's picture as its own column (ncollection_account_invoice_layout prints it)
+    'nc_show_product_image': ('th_nc_product_image', 'td_nc_product_image'),
 }
+# R03: the image cell's box in millimetres; the picture is scaled INTO it (never stretched)
+IMAGE_SIZE_DEFAULT = (30.0, 20.0)
+IMAGE_SIZE_LIMITS = (5.0, 80.0)
+
+
+def image_box(width, height):
+    """(width, height) in mm, each clamped to IMAGE_SIZE_LIMITS; 0 / empty = the default."""
+    low, high = IMAGE_SIZE_LIMITS
+    w = min(max(float(width or IMAGE_SIZE_DEFAULT[0]), low), high)
+    h = min(max(float(height or IMAGE_SIZE_DEFAULT[1]), low), high)
+    return round(w, 1), round(h, 1)
 
 
 class NcDocumentPrintTemplate(models.Model):
@@ -90,6 +103,12 @@ class NcDocumentPrintTemplate(models.Model):
     nc_show_unit_price = fields.Boolean(string='Unit price column', default=True)
     nc_show_discount = fields.Boolean(string='Discount column', default=True)
     nc_show_taxes = fields.Boolean(string='Taxes column', default=True)
+    # R03: off by default, so every document already printed keeps printing exactly as before
+    nc_show_product_image = fields.Boolean(string='Show Product Images', default=False,
+                                           help="A Product Image column on the lines, with each product's own picture "
+                                                "(a line without a picture keeps an empty cell).")
+    nc_product_image_width = fields.Float(string='Image width (mm)', default=IMAGE_SIZE_DEFAULT[0])
+    nc_product_image_height = fields.Float(string='Image height (mm)', default=IMAGE_SIZE_DEFAULT[1])
     # ---- language & direction
     nc_language_mode = fields.Selection([
         ('bilingual', "Bilingual (English and Arabic labels)"),
@@ -195,6 +214,10 @@ class NcDocumentPrintTemplate(models.Model):
             for flag, names in COLUMNS.items():
                 if not kind[flag]:
                     hidden += names
+        else:                                   # system default: no product image column
+            hidden += list(COLUMNS['nc_show_product_image'])
+        image_w, image_h = image_box(kind.nc_product_image_width if kind else 0,
+                                     kind.nc_product_image_height if kind else 0)
         if kind and kind.nc_primary_color:
             accent = kind.nc_primary_color
         elif layout and _HEX.fullmatch(layout.primary_color or ''):
@@ -225,6 +248,8 @@ class NcDocumentPrintTemplate(models.Model):
             'print_lang': kind.nc_print_lang if kind else 'partner',
             'language_mode': kind.nc_language_mode if kind else 'single',
             'hidden_cells': hidden,
+            'image_w': image_w,
+            'image_h': image_h,
             'company_lines': company_lines,
         }
         # one document's own Print Settings, on top of its template (never stored on the template or the company)

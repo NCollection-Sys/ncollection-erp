@@ -18,6 +18,7 @@ from datetime import datetime, time, timedelta
 import pytz
 
 from odoo import api, fields, models
+from odoo.tools import SQL
 from odoo.exceptions import AccessError, UserError
 from odoo.tools.translate import LazyTranslate
 
@@ -369,8 +370,8 @@ class AuditService(models.AbstractModel):
             'undo_available': bool(undo_check.get('available')),
             'undo_reason': undo_check.get('reason') or '',
             # where this event's Record History and Compare Versions live: an invoice line's are its invoice's
-            'history_model': log.nc_parent_model or log.model_model,
-            'history_res_id': log.nc_parent_res_id or log.res_id,
+            'history_model': log.nc_master_model or log.nc_parent_model or log.model_model,
+            'history_res_id': log.nc_master_res_id or log.nc_parent_res_id or log.res_id,
         }
 
     # ---- record history & versions ---------------------------------------
@@ -387,12 +388,78 @@ class AuditService(models.AbstractModel):
             if record.sudo().exists() and not record.has_access('read'):
                 raise AccessError(self.env._("You are not allowed to see this document's history."))
         logs = self.env['auditlog.log'].search(
-            self._nc_base_domain() + ['|', '&', ('model_model', '=', model), ('res_id', '=', res_id),
+            self._nc_base_domain() + ['|', '&', ('nc_master_model', '=', model), ('nc_master_res_id', '=', res_id),
+                                      '|', '&', ('model_model', '=', model), ('res_id', '=', res_id),
                                       '&', ('nc_parent_model', '=', model), ('nc_parent_res_id', '=', res_id)],
             order='create_date asc, id asc', limit=MAX_HISTORY)
-        # Within ONE operation (same transaction time) the document's own event comes first: an invoice's lines are
-        # created inside the invoice's own create, so their rows have lower ids, but the invoice exists first.
-        return logs.sorted(lambda log: (log.create_date, 1 if log.nc_parent_model else 0, log.id))
+        # Within ONE save the master document's own event comes first: an invoice's lines are created inside the
+        # invoice's own create, so their rows have lower ids, but the invoice exists first.
+        return logs.sorted(lambda log: (log.create_date, 0 if (log.model_model, log.res_id) == (model, res_id) else 1,
+                                        log.id))
+
+    @api.model
+    def _nc_save_key(self, log):
+        """R12: the SAVE an event belongs to - its transaction time AND its HTTP request (not the timestamp alone: two
+        users saving in the same second are two saves). Outside a request (cron, import) the transaction alone."""
+        return (log.create_date, log.http_request_id.id or 0)
+
+    @api.model
+    def _nc_operation_end(self, logs, index):
+        """The last event of the same save as ``logs[index]``: a version is everything one save recorded (the
+        document, its lines, a payment's journal entry)."""
+        key = self._nc_save_key(logs[index])
+        while index + 1 < len(logs) and self._nc_save_key(logs[index + 1]) == key:
+            index += 1
+        return index
+
+    @api.model
+    def _nc_saves(self, logs):
+        """[(start, end)] index ranges of the saves of ``logs`` (already in history order)."""
+        saves, index = [], 0
+        while index < len(logs):
+            end = self._nc_operation_end(logs, index)
+            saves.append((index, end))
+            index = end + 1
+        return saves
+
+    @api.model
+    def nc_audit_documents(self, filters=None, offset=0, limit=50):
+        """R12: the document-centric list - ONE row per master document that has visible events matching the
+        filters, newest activity first: its latest event, how many saves (versions) and events it has."""
+        self._nc_check_reader()
+        if (isinstance(offset, bool) or not isinstance(offset, int) or offset < 0 or isinstance(limit, bool)
+                or not isinstance(limit, int) or not 1 <= limit <= MAX_PAGE):
+            raise UserError(self.env._("Malformed request."))
+        domain = self._nc_domain(filters) + [('nc_master_model', '!=', False)]
+        Log = self.env['auditlog.log']
+        groups = Log._read_group(domain, ['nc_master_model', 'nc_master_res_id'],
+                                 ['id:max', '__count'])
+        groups.sort(key=lambda g: g[2], reverse=True)          # the newest event id = the latest activity
+        page = groups[offset:offset + limit]
+        latest = Log.browse([g[2] for g in page])
+        # versions counted EXACTLY as the history counts them: distinct saves = (transaction time, HTTP request)
+        saves = {}
+        if page:
+            query = Log._search(domain + [('nc_master_res_id', 'in', [g[1] for g in page])])
+            self.env.cr.execute(SQL(
+                "SELECT auditlog_log.nc_master_model, auditlog_log.nc_master_res_id, COUNT(DISTINCT "
+                "(auditlog_log.create_date, COALESCE(auditlog_log.http_request_id, 0)))"
+                " FROM %s WHERE %s GROUP BY 1, 2",
+                query.from_clause, query.where_clause or SQL("TRUE")))
+            saves = {(model, res_id): count for model, res_id, count in self.env.cr.fetchall()}
+        undone = set(self.env['ncollection.audit.undo'].sudo().search(
+            [('original_log_ref', 'in', latest.ids), ('kind', '!=', 'version')]).mapped('original_log_ref'))
+        rows = []
+        for (model, res_id, _last_id, count), log in zip(page, latest):
+            row = self._nc_row(log, undone)
+            own = Log.search(self._nc_base_domain() + [('model_model', '=', model), ('res_id', '=', res_id)],
+                             order='create_date desc, id desc', limit=1)
+            label = V.doc_label(self.env, (own.nc_doc_type if own else False) or model)
+            row.update({'master_model': model, 'master_res_id': res_id, 'events': count,
+                        'versions': saves.get((model, res_id), 0),
+                        'type': label, 'document': (own.name if own else False) or row['document']})
+            rows.append(row)
+        return {'total': len(groups), 'rows': rows}
 
     @api.model
     def _nc_amount_rows(self, model, res_id):
@@ -433,12 +500,25 @@ class AuditService(models.AbstractModel):
         first = own[:1]
         exists = model in self.env and bool(self.env[model].sudo().browse(res_id).exists())
         versions = []
-        for number, log in enumerate(logs, start=1):
-            row = self._nc_row(log, undone)
+        for number, (start, end) in enumerate(self._nc_saves(logs), start=1):
+            group = logs[start:end + 1]
+            head = group[0]
+            row = self._nc_row(head, undone)
             row['version'] = number
-            row['fields'] = [V.label(self.env, log.model_model, line.field_name, line.field_description)
-                             for line in log.line_ids]
-            row['child'] = bool(log.nc_parent_model)
+            row['events'] = len(group)
+            row['log_ids'] = group.ids
+            fields_seen = []
+            for log in group:
+                for line in log.line_ids:
+                    name = V.label(self.env, log.model_model, line.field_name, line.field_description)
+                    if name not in fields_seen:
+                        fields_seen.append(name)
+            row['fields'] = fields_seen
+            row['child'] = (head.model_model, head.res_id) != (model, res_id)
+            row['reversed'] = any(log.id in undone for log in group)
+            if len(group) > 1:
+                row['description'] = self.env._("%(first)s (+%(more)s related changes in the same save)",
+                                                first=row['description'], more=len(group) - 1)
             versions.append(row)
         return {
             'model': model, 'res_id': res_id, 'exists': exists,
@@ -503,21 +583,13 @@ class AuditService(models.AbstractModel):
             raise AccessError(self.env._("These versions are not part of this document's visible history."))
         ia, ib = sorted((ids.index(log_a), ids.index(log_b)))
 
-        def operation_end(index):
-            """The last LINE event of the same operation (same transaction time): a version includes the lines its
-            document event created or changed with it (an invoice created with its lines is one version)."""
-            while (index + 1 < len(logs) and logs[index + 1].nc_parent_model
-                   and logs[index + 1].create_date == logs[index].create_date):
-                index += 1
-            return index
-
-        sa, sb = operation_end(ia), operation_end(ib)
+        sa, sb = self._nc_operation_end(logs, ia), self._nc_operation_end(logs, ib)
         events = [(log, {(log.model_model, log.res_id, line.field_name): line for line in log.line_ids})
                   for log in logs]
         keys, first_action, line_names = [], {}, {}
         for log, lines in events:
             first_action.setdefault((log.model_model, log.res_id), log.nc_action)
-            if log.nc_parent_model:
+            if (log.model_model, log.res_id) != (model, res_id):
                 line_names[(log.model_model, log.res_id)] = log.name or '#%s' % log.res_id
             for key in lines:
                 if key not in keys:

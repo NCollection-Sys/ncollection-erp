@@ -10,7 +10,8 @@
                 <field name="date" string="Document Date" optional="hide"/>
                 <field name="bank_date" optional="hide"/>
                 <field name="reference"/>
-                <field name="operation" widget="badge"/>
+                <field name="business_type" widget="nc_txn_type_badge"/>
+                <field name="operation" optional="hide"/>
                 <field name="direction" column_invisible="1"/>
                 <field name="partner_id" optional="show"/>
                 <field name="account_id" optional="hide"/>
@@ -47,9 +48,11 @@
                 <filter name="incoming" string="Incoming" domain="[('direction', '=', 'in')]"/>
                 <filter name="outgoing" string="Outgoing" domain="[('direction', '=', 'out')]"/>
                 <separator/>
-                <filter name="receipts" string="Receipts" domain="[('operation', '=', 'receipt')]"/>
-                <filter name="payments" string="Payments" domain="[('operation', '=', 'payment')]"/>
-                <filter name="transfers" string="Internal Transfers" domain="[('operation', '=', 'transfer')]"/>
+                <filter name="receipts" string="Receipts" domain="[('business_type', '=', 'receipt')]"/>
+                <filter name="payments" string="Payments" domain="[('business_type', '=', 'payment')]"/>
+                <filter name="transfers" string="Internal Transfers" domain="[('business_type', '=', 'transfer')]"/>
+                <filter name="unclassified" string="Other Journal Entries" domain="[('business_type', '=', False)]"/>
+                <separator/>
                 <filter name="accounts" string="Account Operations" domain="[('operation', '=', 'account')]"/>
                 <filter name="bank" string="Bank Transactions" domain="[('operation', '=', 'bank')]"/>
                 <filter name="entries" string="Journal Entries" domain="[('operation', '=', 'entry')]"/>
@@ -59,7 +62,8 @@
                 <separator/>
                 <filter name="date" string="Date" date="value_date"/>
                 <group>
-                    <filter name="group_operation" string="Type" context="{'group_by': 'operation'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'business_type'}"/>
+                    <filter name="group_operation" string="Source" context="{'group_by': 'operation'}"/>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
                     <filter name="group_partner" string="Customer / Supplier" context="{'group_by': 'partner_id'}"/>
                     <filter name="group_month" string="Month" context="{'group_by': 'value_date:month'}"/>

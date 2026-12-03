@@ -97,3 +97,16 @@ patch(MonetaryField.prototype, {
             && this.env.config?.viewType === "list");
     },
 });
+
+// R06 (release twelve): the three business transaction types (Payment / Receipt / Internal Transfer) of the bank /
+// cash journal Transactions, each in its own company colour - with or without "Custom colours".
+const TXN_TOKENS = {
+    txn_payment_color: "--nc-txn-payment", txn_receipt_color: "--nc-txn-receipt",
+    txn_transfer_color: "--nc-txn-transfer",
+};
+for (const [key, token] of Object.entries(TXN_TOKENS)) {
+    const value = (appearance.txn || {})[key];
+    if (HEX.test(value || "")) {
+        root.style.setProperty(token, value);
+    }
+}

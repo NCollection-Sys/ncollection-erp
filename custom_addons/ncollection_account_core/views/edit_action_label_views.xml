@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R08 (release twelve): "Reset to Draft" reads "Edit" / "تعديل" on the accounting documents (invoices, bills,
+         credit / debit notes, journal entries: account.move; payments and receipts: account.payment). The wording
+         only: the action is still Odoo's own button_draft / action_draft, with every guard it has (lock dates,
+         hashed entries, reconciliations, groups). A confirmation says what Edit really does, so a posted document is
+         never presented as freely editable. -->
+    <record id="view_move_form_nc_edit_label" model="ir.ui.view">
+        <field name="name">account.move.form.nc.edit.label</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='button_draft']" position="attributes">
+                <attribute name="string">Edit</attribute>
+                <attribute name="confirm">Edit reopens this document as a draft: its journal entry leaves the ledger until you confirm it again. Lock dates, locked entries and reconciliations still apply.</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_nc_edit_label" model="ir.ui.view">
+        <field name="name">account.payment.form.nc.edit.label</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_draft']" position="attributes">
+                <attribute name="string">Edit</attribute>
+                <attribute name="confirm">Edit reopens this payment as a draft: its journal entry leaves the ledger and any matching (including Mark as Paid) is undone until you confirm it again. Lock dates still apply.</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

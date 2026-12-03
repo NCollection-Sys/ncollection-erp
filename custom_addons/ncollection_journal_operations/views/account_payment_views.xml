@@ -62,14 +62,17 @@
                 <field name="nc_counterpart_account_id" string="Payee" placeholder="None: posts to Suspense"
                        invisible="nc_counterpart_type != 'account'" readonly="state != 'draft'"
                        options="{'no_create': True}"/>
-                <div colspan="2" class="alert alert-warning py-2 mb-2 o_nc_suspense_note" role="status"
-                     invisible="not nc_suspense_fallback">
-                    No payee: the counterpart posts to
-                    <field name="nc_suspense_account_id" class="d-inline fw-bold" readonly="1" nolabel="1"
-                           invisible="not nc_suspense_account_id"/>
-                    <span invisible="nc_suspense_account_id">a suspense account, which is
-                        not configured yet: set it in Settings &gt; Accounting Defaults before confirming</span>.
-                    Reclassify it once the payee is known.
+                <!-- R09 (release twelve): with the suspense account configured, a blank payee is a normal, supported
+                     choice - a quiet line names the account, no warning. The warning stays for a real problem. -->
+                <div colspan="2" class="text-muted small mb-2 o_nc_suspense_info"
+                     invisible="not nc_suspense_fallback or not nc_suspense_account_id">
+                    <i class="fa fa-info-circle me-1" title="Suspense"/>Posts to
+                    <field name="nc_suspense_account_id" class="d-inline" readonly="1" nolabel="1"/>
+                </div>
+                <div colspan="2" class="alert alert-warning py-2 mb-2 o_nc_suspense_note" role="alert"
+                     invisible="not nc_suspense_fallback or nc_suspense_account_id">
+                    No payee and no suspense account is configured: set it in Settings &gt; Accounting Defaults
+                    before confirming.
                 </div>
             </xpath>
             <xpath expr="//field[@name='memo']" position="attributes">

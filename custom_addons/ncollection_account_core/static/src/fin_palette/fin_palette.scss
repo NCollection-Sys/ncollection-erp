@@ -109,3 +109,16 @@ td.o_nc_fin_out:has(.o_field_empty) {
     .o_list_renderer .o_data_row.o_nc_fin_row_debit > td { background-color: color-mix(in srgb, var(--nc-fin-debit) 6%, transparent); }
     .o_list_renderer .o_data_row.o_nc_fin_row_credit > td { background-color: color-mix(in srgb, var(--nc-fin-credit) 6%, transparent); }
 }
+
+// R06 (release twelve): transaction type badges (ncollection.journal.transaction business_type), live preview
+:root {
+    --nc-txn-payment: #9a3412;
+    --nc-txn-receipt: #1e6b45;
+    --nc-txn-transfer: #1f5fae;
+}
+.o_nc_txn_badge {
+    color: #fff !important;
+    &.o_nc_txn_payment { background-color: var(--nc-txn-payment) !important; }
+    &.o_nc_txn_receipt { background-color: var(--nc-txn-receipt) !important; }
+    &.o_nc_txn_transfer { background-color: var(--nc-txn-transfer) !important; }
+}

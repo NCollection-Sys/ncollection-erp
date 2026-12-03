@@ -31,6 +31,7 @@ COLUMN_CELLS = {
     'show_unit_price': ('th_priceunit', 'td_priceunit', 'td_price_unit'),
     'show_discount': ('th_discount', 'td_discount'),
     'show_taxes': ('th_taxes', 'td_taxes'),
+    'show_product_image': ('th_nc_product_image', 'td_nc_product_image'),
 }
 
 
@@ -63,6 +64,10 @@ class MovePrintSetting(models.Model):
     show_unit_price = fields.Selection(TRI, string='Unit price column', default='default', required=True)
     show_discount = fields.Selection(TRI, string='Discount column', default='default', required=True)
     show_taxes = fields.Selection(TRI, string='Taxes column', default='default', required=True)
+    # R03 (release twelve): this document only; 0 = the template's size
+    show_product_image = fields.Selection(TRI, string='Show Product Images', default='default', required=True)
+    product_image_width = fields.Float(string='Image width (mm)', help="0: the template's size.")
+    product_image_height = fields.Float(string='Image height (mm)', help="0: the template's size.")
     show_bank_details = fields.Selection(
         TRI, string='Bank details', default='default', required=True,
         help="The receiving bank account and the payment QR code printed with the payment communication.")
@@ -161,6 +166,10 @@ class MovePrintSetting(models.Model):
             elif self[name] == 'show':
                 hidden = [cell for cell in hidden if cell not in cells]
         opts['hidden_cells'] = hidden
+        if self.product_image_width or self.product_image_height:
+            from odoo.addons.ncollection_branding.models.document_print_template import image_box
+            opts['image_w'], opts['image_h'] = image_box(self.product_image_width or opts.get('image_w'),
+                                                         self.product_image_height or opts.get('image_h'))
         if self.print_lang != 'default':
             opts['print_lang'] = self.print_lang
         if self.language_mode != 'default':

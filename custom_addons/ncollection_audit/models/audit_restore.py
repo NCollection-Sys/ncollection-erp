@@ -77,8 +77,15 @@ class AuditRestore(models.Model):
                     return self._nc_refuse(env._("The currency of this document changed since this version: its "
                                                  "recorded prices cannot be restored in another currency."))
         rows, writes, removals = [], {}, []
+        # R12: a version shows everything its save recorded (a payment's journal entry too), but a restore writes only
+        # the document itself and its own lines - never a related document (that entry is the accounting engine's).
+        own = {(log.model_model, log.res_id) for log in logs
+               if (log.model_model, log.res_id) == (model, res_id)
+               or (log.nc_parent_model, log.nc_parent_res_id) == (model, res_id)}
         for (key_model, key_id, name), (raw, text, known) in state.items():
             if not known or not alive.get((key_model, key_id), True) or key_model not in env:
+                continue
+            if (key_model, key_id) not in own:
                 continue
             owner = env[key_model]
             target_record = owner.with_context(active_test=False).browse(key_id)

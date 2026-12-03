@@ -35,7 +35,7 @@
     # 19.0.1.21.0: Workspace Administration Center (users, roles = real groups, password reset with forced change,
     # audit) and the platform's user-administration service (ncollection.admin.service). New models, data and
     # menus, so `-u` is what applies it to an existing tenant.
-    'version': '19.0.1.43.0',
+    'version': '19.0.1.44.0',
     'category': 'Hidden',
     'summary': 'Core access rights and security for NCollection ERP',
     'author': 'NCollection',
@@ -115,6 +115,8 @@
             'ncollection_core/static/src/partner_roles/partner_roles.js',
             # The public application path (/atlas, app_url.py): Odoo's router conversions, after router.js.
             'ncollection_core/static/src/router/app_path.js',
+            # R04: grouped selectors (Account Type) - label lookup after a re-render while the menu is open.
+            'ncollection_core/static/src/select_menu_fix/select_menu_fix.js',
             # Print opens the document PDF in a new tab (actions marked nc_print_in_tab), never a download.
             'ncollection_core/static/src/js/print_in_tab.js',
             # Settings > Interface Text: the in-page label editor (top-bar switch, metadata-identified targets).

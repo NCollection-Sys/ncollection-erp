@@ -111,14 +111,12 @@ msgid "'Paid on <date> - <amount>' lines from the invoice's reconciled payments 
 msgstr "سطور 'دُفع في <التاريخ> - <المبلغ>' من الدفعات المسوّاة مع الفاتورة (من Odoo نفسه). الافتراضي: كما يطبعها التقرير. إخفاؤها لا يغيّر شيئاً في المحاسبة."
 
 #. module: ncollection_account_core
-#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_stamp_mode model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_stamp_mode
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_stamp_mode
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_stamp_mode
 msgid "(not stamped)"
 msgstr "(غير مختوم)"
 
 #. module: ncollection_account_core
-#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_stamp_mode model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_stamp_mode
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_stamp_mode
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_stamp_mode
 msgid "(stamped)"
@@ -126,6 +124,8 @@ msgstr "(مختوم)"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,help:ncollection_account_core.field_ncollection_move_print_setting__font_size
+#: model:ir.model.fields,help:ncollection_account_core.field_ncollection_move_print_setting__product_image_width
+#: model:ir.model.fields,help:ncollection_account_core.field_ncollection_move_print_setting__product_image_height
 msgid "0: the template's size."
 msgstr "0: حجم القالب."
 
@@ -219,7 +219,6 @@ msgstr "المحاسبة"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/res_company_defaults.py:0 model:ir.actions.server,name:ncollection_account_core.action_nc_accounting_defaults model:ir.ui.menu,name:ncollection_account_core.menu_nc_accounting_defaults model:ir.ui.menu,name:ncollection_account_core.menu_workspace_accounting_defaults model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_accounting_defaults_form model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 #: code:addons/ncollection_account_core/models/res_company_defaults.py:0
 #: model:ir.actions.server,name:ncollection_account_core.action_nc_accounting_defaults
 #: model:ir.ui.menu,name:ncollection_account_core.menu_nc_accounting_defaults
@@ -235,14 +234,12 @@ msgid "Accounts that receive the discounts granted or received on invoices and b
 msgstr "الحسابات التي تستلم الخصومات الممنوحة أو المستلمة على الفواتير وفواتير الموردين."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_selected_move_ids model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_selected_move_ids
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 msgid "Allocate To"
 msgstr "تخصيص إلى"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_allocation_html model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_allocation_html
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 msgid "Allocation"
@@ -259,7 +256,6 @@ msgid "Amount Due"
 msgstr "المبلغ المستحق"
 
 #. module: ncollection_account_core
-#: model:ir.model,name:ncollection_account_core.model_ncollection_amount_words model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
 #: model:ir.model,name:ncollection_account_core.model_ncollection_amount_words
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
 msgid "Amount in words"
@@ -293,7 +289,6 @@ msgstr "التحليلات والخصومات"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_payment.py:0 model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
 #: code:addons/ncollection_account_core/models/account_payment.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
 msgid "Applied"
@@ -321,7 +316,6 @@ msgid "Arabic wording is not available for this currency. Use English, or add it
 msgstr "الكتابة بالحروف العربية غير متاحة لهذه العملة. استخدم الإنجليزية، أو أضف العملة إلى جدول العملات."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_is_taxable model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_is_taxable
 #: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_is_taxable
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_is_taxable
 msgid "At least one line carries a tax that makes it a taxable supply: standard-rated or zero-rated VAT. Exempt, out-of-scope and untaxed lines are not taxable. A zero VAT amount alone does not decide it."
@@ -343,7 +337,6 @@ msgid "Automatic"
 msgstr "تلقائي"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_amount_due model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_amount_due
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_amount_due
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_amount_due
 msgid "Balance Due"
@@ -396,7 +389,6 @@ msgid "Business Settings"
 msgstr "إعدادات الأعمال"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_can_duplicate model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_can_duplicate
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_can_duplicate
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_can_duplicate
 msgid "Can be duplicated"
@@ -434,7 +426,6 @@ msgid "Cash basis taxes cannot be turned off while taxes based on payment exist.
 msgstr "لا يمكن إيقاف ضرائب الأساس النقدي ما دامت توجد ضرائب مبنية على الدفع."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__chart_template model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__chart_template
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 msgid "Chart of Accounts"
@@ -481,6 +472,8 @@ msgstr "الشركات"
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__company_id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__company_id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__company_id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -512,12 +505,18 @@ msgstr "أنشئ ختم فواتيرك"
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__create_date
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__create_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__create_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__create_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -532,7 +531,6 @@ msgid "Currency differences and early-payment discounts"
 msgstr "فروق العملة وخصومات الدفع المبكر"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_print_title_enabled model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_print_title_enabled model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_print_title
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_print_title_enabled
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_print_title_enabled
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_print_title
@@ -540,7 +538,6 @@ msgid "Custom print title"
 msgstr "عنوان الطباعة المخصّص"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_print_title model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_print_title model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_print_title
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_print_title
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_print_title
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_print_title
@@ -549,7 +546,6 @@ msgstr "العنوان المخصّص"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/res_partner.py:0 model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_partner_roles
 #: code:addons/ncollection_account_core/models/res_partner.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_partner_roles
 msgid "Customer"
@@ -557,7 +553,6 @@ msgstr "عميل"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_move.py:0 model:ncollection.document.type,name:ncollection_account_core.doc_type_customer_credit_note
 #: code:addons/ncollection_account_core/models/account_move.py:0
 #: model:ncollection.document.type,name:ncollection_account_core.doc_type_customer_credit_note
 msgid "Customer Credit Note"
@@ -570,7 +565,6 @@ msgstr "عناوين تسليم العملاء"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_move.py:0 model:ncollection.document.type,name:ncollection_account_core.doc_type_customer_invoice
 #: code:addons/ncollection_account_core/models/account_move.py:0
 #: model:ncollection.document.type,name:ncollection_account_core.doc_type_customer_invoice
 msgid "Customer Invoice"
@@ -593,11 +587,12 @@ msgstr "العملاء والموردون"
 
 #. module: ncollection_account_core
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__date
 msgid "Date"
 msgstr "التاريخ"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_bank_details__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_company_details__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_customer_address__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_discount__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_notes__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_history__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_reference__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_terms__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_quantity__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_taxes__default model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_unit_price__default
+#. odoo-python
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_bank_details__default
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_company_details__default
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_customer_address__default
@@ -611,6 +606,8 @@ msgstr "التاريخ"
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_unit_price__default
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__direction__default
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__language_mode__default
+#: code:addons/ncollection_account_core/models/move_print_setting.py:0
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_product_image__default
 msgid "Default"
 msgstr "افتراضي"
 
@@ -645,7 +642,6 @@ msgid "Default Terms & Conditions"
 msgstr "الشروط والأحكام الافتراضية"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_stamp_mode model:ir.model.fields,help:ncollection_account_core.field_account_payment__nc_stamp_mode model:ir.model.fields,help:ncollection_account_core.field_ncollection_move_print_setting__stamp_mode
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_stamp_mode
 #: model:ir.model.fields,help:ncollection_account_core.field_account_payment__nc_stamp_mode
 #: model:ir.model.fields,help:ncollection_account_core.field_ncollection_move_print_setting__stamp_mode
@@ -678,7 +674,6 @@ msgid "Deferrals and accruals (Change Period)"
 msgstr "التأجيلات والاستحقاقات (تغيير الفترة)"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_payment_status model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_payment_status
 #: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_payment_status
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_payment_status
 msgid "Derived from the accounting (residual, due date and reconciliations); never set by hand. Sorted: Overdue, Unpaid, Partially Paid, Paid in Full, Overpaid."
@@ -705,13 +700,9 @@ msgid "Discount column"
 msgstr "عمود الخصم"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_analytic_account__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_journal__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_move__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_register__display_name model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_term__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ir_http__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_mixin__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_amount_words__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_document_type__display_name model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__display_name model:ir.model.fields,field_description:ncollection_account_core.field_onboarding_onboarding_step__display_name model:ir.model.fields,field_description:ncollection_account_core.field_product_supplierinfo__display_name model:ir.model.fields,field_description:ncollection_account_core.field_product_template__display_name model:ir.model.fields,field_description:ncollection_account_core.field_res_company__display_name model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__display_name model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__display_name
-#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_analytic_account__display_name
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_journal__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__display_name
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_register__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_term__display_name
@@ -727,21 +718,30 @@ msgstr "عمود الخصم"
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_company__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_account__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax_group__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__display_name
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_reversal__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_payment.py:0 model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 #: code:addons/ncollection_account_core/models/account_payment.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__source_id
 msgid "Document"
 msgstr "المستند"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_stamp_mode model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_stamp_mode model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__stamp_mode
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_stamp_mode
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_stamp_mode
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__stamp_mode
@@ -749,7 +749,6 @@ msgid "Document Stamp"
 msgstr "ختم المستند"
 
 #. module: ncollection_account_core
-#: model:ir.actions.act_window,name:ncollection_account_core.action_accounting_document_stamp model:ir.ui.menu,name:ncollection_account_core.menu_accounting_document_stamps
 #: model:ir.actions.act_window,name:ncollection_account_core.action_accounting_document_stamp
 #: model:ir.ui.menu,name:ncollection_account_core.menu_accounting_document_stamps
 msgid "Document Stamps"
@@ -762,14 +761,12 @@ msgstr "إجمالي المستند"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_payment.py:0 model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 #: code:addons/ncollection_account_core/models/account_payment.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 msgid "Due"
 msgstr "المستحق"
 
 #. module: ncollection_account_core
-#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_duplicate model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_duplicate model_terms:ir.ui.view,arch_db:ncollection_account_core.view_payment_term_form_nc_duplicate
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_duplicate
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_duplicate
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_payment_term_form_nc_duplicate
@@ -777,9 +774,10 @@ msgid "Duplicate"
 msgstr "نسخة مماثلة"
 
 #. module: ncollection_account_core
-#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_workflow model_terms:ir.ui.view,arch_db:ncollection_account_core.view_invoice_tree_nc_payment_workflow
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_workflow
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_invoice_tree_nc_payment_workflow
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_edit_label
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_edit_label
 msgid "Edit"
 msgstr "تعديل"
 
@@ -806,7 +804,6 @@ msgid "Estimate: some of these documents are in a different currency from this p
 msgstr "تقدير: بعض هذه المستندات بعملة مختلفة عن عملة هذه الدفعة. المبالغ أعلاه محوَّلة بسعر تاريخ الدفعة؛ أما المبالغ النهائية وأي فرق صرف فيحددهما النظام المحاسبي عند تأكيد الدفعة وتسويتها."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_attachment_count model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_attachment_count model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_workflow model_terms:ir.ui.view,arch_db:ncollection_account_core.view_invoice_tree_nc_payment_workflow
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_attachment_count
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_attachment_count
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_workflow
@@ -815,7 +812,6 @@ msgid "Files"
 msgstr "الملفات"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_res_company__nc_fin_palette model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__nc_fin_palette model_terms:ir.ui.view,arch_db:ncollection_account_core.res_config_settings_view_form_fin_palette
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_company__nc_fin_palette
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__nc_fin_palette
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.res_config_settings_view_form_fin_palette
@@ -823,7 +819,6 @@ msgid "Financial Colours"
 msgstr "الألوان المالية"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__account_fiscal_country_id model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__account_fiscal_country_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 msgid "Fiscal Country"
@@ -865,7 +860,6 @@ msgid "HTTP Routing"
 msgstr "مسار HTTP"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_bank_details__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_company_details__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_customer_address__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_discount__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_notes__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_history__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_reference__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_terms__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_quantity__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_taxes__hide model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_unit_price__hide
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_bank_details__hide
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_company_details__hide
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_customer_address__hide
@@ -877,6 +871,7 @@ msgstr "مسار HTTP"
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_quantity__hide
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_taxes__hide
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_unit_price__hide
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_product_image__hide
 msgid "Hide"
 msgstr "إخفاء"
 
@@ -886,13 +881,9 @@ msgid "How money movements are coloured in bank transactions, statements, ledger
 msgstr "كيفية تلوين حركات الأموال في معاملات البنك وكشوف الحساب ودفاتر الأستاذ والمدفوعات. الاتجاهات موسومة دائماً أيضاً؛ وتحتفظ الحالات بألوانها الخاصة."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_analytic_account__id model:ir.model.fields,field_description:ncollection_account_core.field_account_journal__id model:ir.model.fields,field_description:ncollection_account_core.field_account_move__id model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__id model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_register__id model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_term__id model:ir.model.fields,field_description:ncollection_account_core.field_ir_http__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_mixin__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_amount_words__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_document_type__id model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__id model:ir.model.fields,field_description:ncollection_account_core.field_onboarding_onboarding_step__id model:ir.model.fields,field_description:ncollection_account_core.field_product_supplierinfo__id model:ir.model.fields,field_description:ncollection_account_core.field_product_template__id model:ir.model.fields,field_description:ncollection_account_core.field_res_company__id model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__id model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__id
-#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_analytic_account__id
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_journal__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__id
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_line__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_register__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment_term__id
@@ -908,8 +899,18 @@ msgstr "كيفية تلوين حركات الأموال في معاملات ال
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_company__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_line__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ir_module_module__id
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_account__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax_group__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move_reversal__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -935,29 +936,26 @@ msgid "Invoices"
 msgstr "الفواتير"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__nc_is_customer model:ir.model.fields,field_description:ncollection_account_core.field_res_users__nc_is_customer
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__nc_is_customer
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_users__nc_is_customer
 msgid "Is a customer"
 msgstr "عميل"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__nc_is_vendor model:ir.model.fields,field_description:ncollection_account_core.field_res_users__nc_is_vendor
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_partner__nc_is_vendor
 #: model:ir.model.fields,field_description:ncollection_account_core.field_res_users__nc_is_vendor
 msgid "Is a supplier"
 msgstr "مورد"
 
 #. module: ncollection_account_core
-#: model:ir.model,name:ncollection_account_core.model_account_journal model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
 #: model:ir.model,name:ncollection_account_core.model_account_journal
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__journal_id
 msgid "Journal"
 msgstr "دفتر اليومية"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_move.py:0 model:ir.model,name:ncollection_account_core.model_account_move
 #: code:addons/ncollection_account_core/models/account_move.py:0
 #: model:ir.model,name:ncollection_account_core.model_account_move
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__journal_entry
@@ -980,12 +978,18 @@ msgstr "أفقي"
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__write_date
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__write_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__write_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__write_date
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1005,7 +1009,6 @@ msgid "Letter"
 msgstr "Letter"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__currency_id model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__currency_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 msgid "Main Currency"
@@ -1072,7 +1075,6 @@ msgid "Nc Localization Mismatch"
 msgstr "عدم تطابق التوطين"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_stamp_mode_editable model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_stamp_mode_editable model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__stamp_editable
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_stamp_mode_editable
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_stamp_mode_editable
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__stamp_editable
@@ -1106,7 +1108,6 @@ msgid "Notes"
 msgstr "الملاحظات"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_attachment_count model:ir.model.fields,help:ncollection_account_core.field_account_payment__nc_attachment_count
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_attachment_count
 #: model:ir.model.fields,help:ncollection_account_core.field_account_payment__nc_attachment_count
 msgid "Number of files attached to this document (not the binary fields stored as attachments)."
@@ -1125,7 +1126,6 @@ msgstr "يمكن لمسؤول مساحة العمل فقط تغيير %(setting)
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/res_company_settings.py:0 code:addons/ncollection_account_core/wizards/business_settings.py:0
 #: code:addons/ncollection_account_core/models/res_company_settings.py:0
 #: code:addons/ncollection_account_core/wizards/business_settings.py:0
 msgid "Only a workspace administrator can change the accounting settings."
@@ -1173,7 +1173,6 @@ msgid "Overdue"
 msgstr "متأخر السداد"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_is_overpaid model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_payment_status__overpaid model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_invoice_filter_nc_settlement model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_search_nc_overpaid
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_is_overpaid
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_payment_status__overpaid
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_invoice_filter_nc_settlement
@@ -1182,7 +1181,6 @@ msgid "Overpaid"
 msgstr "مدفوع بالزيادة"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_overpaid_amount model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_overpaid_amount
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_overpaid_amount
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_overpaid_amount
 msgid "Overpaid Amount"
@@ -1200,7 +1198,6 @@ msgid "Page"
 msgstr "الصفحة"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_amount_paid model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_amount_paid model_terms:ir.ui.view,arch_db:ncollection_account_core.report_invoice_document_nc_payment_status
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_amount_paid
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_amount_paid
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.report_invoice_document_nc_payment_status
@@ -1229,14 +1226,12 @@ msgid "Partially Paid"
 msgstr "مدفوع جزئيًا"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_partner_is_customer model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_partner_is_customer
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_partner_is_customer
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_partner_is_customer
 msgid "Partner is a customer"
 msgstr "الشريك عميل"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_partner_is_vendor model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_partner_is_vendor
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_partner_is_vendor
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_partner_is_vendor
 msgid "Partner is a supplier"
@@ -1259,7 +1254,6 @@ msgstr "تفاصيل الدفع"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_payment.py:0 model:ncollection.document.type,name:ncollection_account_core.doc_type_payment_receipt
 #: code:addons/ncollection_account_core/models/account_payment.py:0
 #: model:ncollection.document.type,name:ncollection_account_core.doc_type_payment_receipt
 msgid "Payment Receipt"
@@ -1271,7 +1265,6 @@ msgid "Payment Status"
 msgstr "حالة الدفع"
 
 #. module: ncollection_account_core
-#: model:ir.model,name:ncollection_account_core.model_account_payment_term model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 #: model:ir.model,name:ncollection_account_core.model_account_payment_term
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
 msgid "Payment Terms"
@@ -1343,7 +1336,6 @@ msgid "Print Receipt"
 msgstr "طباعة الإيصال"
 
 #. module: ncollection_account_core
-#: model:ir.actions.act_window,name:ncollection_account_core.action_accounting_print_settings model:ir.ui.menu,name:ncollection_account_core.menu_accounting_print_settings model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_print_settings_button model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_print_setting_form
 #: model:ir.actions.act_window,name:ncollection_account_core.action_accounting_print_settings
 #: model:ir.ui.menu,name:ncollection_account_core.menu_accounting_print_settings
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_print_settings_button
@@ -1388,7 +1380,6 @@ msgid "Print the paid amount and the payment status (Unpaid, Partially Paid, Pai
 msgstr "طباعة المبلغ المدفوع وحالة الدفع (غير مدفوعة، مدفوعة جزئياً، مدفوعة بالكامل...) أسفل إجماليات هذا المستند."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_print_title_enabled model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_print_title_enabled
 #: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_print_title_enabled
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_print_title_enabled
 msgid "Print the title below instead of the standard one (Invoice, Credit Note, ...) on this document only."
@@ -1555,14 +1546,12 @@ msgid "Set when an allocation was removed or all were cleared: only the document
 msgstr "يُضبط عند إزالة تخصيص أو مسح الكل: المستندات المدرجة فقط تستلم هذه الدفعة."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_payment_status model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_payment_status
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_payment_status
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_payment_status
 msgid "Settlement Status"
 msgstr "حالة السداد"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_bank_details__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_company_details__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_customer_address__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_discount__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_notes__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_history__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_reference__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_payment_terms__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_quantity__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_taxes__show model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_unit_price__show
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_bank_details__show
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_company_details__show
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_customer_address__show
@@ -1574,6 +1563,7 @@ msgstr "حالة السداد"
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_quantity__show
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_taxes__show
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_unit_price__show
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_move_print_setting__show_product_image__show
 msgid "Show"
 msgstr "إظهار"
 
@@ -1589,7 +1579,6 @@ msgid "Show the product image"
 msgstr "عرض صورة المنتج"
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_stamp_default_on model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_stamp_default_on model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__stamp_default_on
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_stamp_default_on
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_stamp_default_on
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__stamp_default_on
@@ -1598,6 +1587,7 @@ msgstr "مختوم افتراضيًا"
 
 #. module: ncollection_account_core
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.report_payment_receipt_document_nc
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__state
 msgid "Status"
 msgstr "الحالة"
 
@@ -1625,7 +1615,6 @@ msgstr "النمط"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/res_partner.py:0 model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_partner_roles
 #: code:addons/ncollection_account_core/models/res_partner.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_partner_roles
 msgid "Supplier"
@@ -1633,25 +1622,23 @@ msgstr "مورد"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_move.py:0 model:ncollection.document.type,name:ncollection_account_core.doc_type_vendor_bill
 #: code:addons/ncollection_account_core/models/account_move.py:0
+#: model:ncollection.document.type,name:ncollection_account_core.doc_type_vendor_bill
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__vendor_bill
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__vendor_bill
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__vendor_bill
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__vendor_bill
-#: model:ncollection.document.type,name:ncollection_account_core.doc_type_vendor_bill
 msgid "Supplier Bill"
 msgstr "فاتورة مورّد"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_move.py:0 model:ncollection.document.type,name:ncollection_account_core.doc_type_vendor_credit_note
 #: code:addons/ncollection_account_core/models/account_move.py:0
+#: model:ncollection.document.type,name:ncollection_account_core.doc_type_vendor_credit_note
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__vendor_credit_note
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__vendor_credit_note
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__vendor_credit_note
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__vendor_credit_note
-#: model:ncollection.document.type,name:ncollection_account_core.doc_type_vendor_credit_note
 msgid "Supplier Credit Note"
 msgstr "إشعار دائن من المورّد"
 
@@ -1686,7 +1673,6 @@ msgid "Tax rates, and the rules that map them for foreign or exempt customers an
 msgstr "نسب الضرائب، والقواعد التي تربطها للعملاء والموردين الأجانب أو المعفيين."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_is_taxable model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_is_taxable model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_invoice_filter_nc_settlement
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_is_taxable
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_is_taxable
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_invoice_filter_nc_settlement
@@ -1819,7 +1805,6 @@ msgid "The documents this payment was recorded against with Register Payment."
 msgstr "المستندات التي سُجّلت هذه الدفعة مقابلها عبر تسجيل الدفعة."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_overpaid_amount model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_overpaid_amount
 #: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_overpaid_amount
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_overpaid_amount
 msgid "The excess already received for THIS document: what the payment or credit that settled it brought beyond the document's total, when that payment was applied to this document alone (see models/account_move_status.py). Zero otherwise."
@@ -1974,7 +1959,6 @@ msgstr "النوع"
 
 #. module: ncollection_account_core
 #. odoo-python
-#: code:addons/ncollection_account_core/models/account_payment.py:0 model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_unallocated_amount
 #: code:addons/ncollection_account_core/models/account_payment.py:0
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_payment__nc_unallocated_amount
 msgid "Unallocated"
@@ -1998,7 +1982,6 @@ msgid ""
 msgstr "ارفع ختم شركتك (صورة PNG)، واختر المستندات التي يُطبع عليها (فواتير العملاء، الإشعارات الدائنة، فواتير الموردين، إيصالات الدفع)، وضعه على الورقة. يظهر الختم نفسه في العرض وفي الطباعة."
 
 #. module: ncollection_account_core
-#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_workflow model_terms:ir.ui.view,arch_db:ncollection_account_core.view_invoice_tree_nc_payment_workflow
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_workflow
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_workflow
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_invoice_tree_nc_payment_workflow
@@ -2011,7 +1994,6 @@ msgid "Warn when a customer's credit limit is exceeded."
 msgstr "التنبيه عند تجاوز حد ائتمان العميل."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_stamp_default_on model:ir.model.fields,help:ncollection_account_core.field_account_payment__nc_stamp_default_on model:ir.model.fields,help:ncollection_account_core.field_ncollection_move_print_setting__stamp_default_on
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_stamp_default_on
 #: model:ir.model.fields,help:ncollection_account_core.field_account_payment__nc_stamp_default_on
 #: model:ir.model.fields,help:ncollection_account_core.field_ncollection_move_print_setting__stamp_default_on
@@ -2019,21 +2001,18 @@ msgid "What Default means for this document: its kind's Print Setting."
 msgstr "معنى «الافتراضي» لهذا المستند: إعداد الطباعة لنوعه."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_amount_paid model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_amount_paid
 #: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_amount_paid
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_amount_paid
 msgid "What has been received for this document, in its own currency: the amount applied (total minus amount due) plus any excess. Paid Amount + Balance Due = total."
 msgstr "ما طُبِّق على هذا المستند حتى الآن (الإجمالي ناقص المبلغ المستحق)، بعملته."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_amount_due model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_amount_due
 #: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_amount_due
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_amount_due
 msgid "What is still due, in its own currency (the native residual). NEGATIVE when the document is overpaid: the excess already received, shown from the settlement's point of view (the native amount due and the accounting are untouched)."
 msgstr "ما يزال مستحقًا على هذا المستند، بعملته (المبلغ المتبقي)."
 
 #. module: ncollection_account_core
-#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_print_title model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_print_title
 #: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_print_title
 #: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_print_title
 msgid "e.g. TAX INVOICE or فاتورة ضريبية. The document number is still printed after it."
@@ -2057,12 +2036,8 @@ msgstr "طريقة تجميع الحركات البنكية في مساحة ال
 #. module: ncollection_account_core
 #. odoo-python
 #: code:addons/ncollection_account_core/models/financial_appearance.py:0
-msgid ""
-"%(field)s is too light to read (contrast %(ratio).1f:1, at least 4.5:1 is "
-"needed)."
-msgstr ""
-"%(field)s فاتح جدًا للقراءة (التباين %(ratio).1f:1، والمطلوب 4.5:1 على "
-"الأقل)."
+msgid "%(field)s is too light to read (contrast %(ratio).1f:1, at least 4.5:1 is needed)."
+msgstr "%(field)s فاتح جدًا للقراءة (التباين %(ratio).1f:1، والمطلوب 4.5:1 على الأقل)."
 
 #. module: ncollection_account_core
 #. odoo-python
@@ -2073,12 +2048,8 @@ msgstr "يجب أن يكون %(field)s لونًا مثل #1f5fae."
 #. module: ncollection_account_core
 #. odoo-python
 #: code:addons/ncollection_account_core/models/res_company_default_types.py:0
-msgid ""
-"%(record)s cannot be the %(field)s of %(company)s: choose an account or "
-"journal of the right kind that belongs to this company."
-msgstr ""
-"لا يمكن أن يكون %(record)s هو %(field)s لـ %(company)s: اختر حسابًا أو "
-"دفترًا من النوع الصحيح يتبع لهذه الشركة."
+msgid "%(record)s cannot be the %(field)s of %(company)s: choose an account or journal of the right kind that belongs to this company."
+msgstr "لا يمكن أن يكون %(record)s هو %(field)s لـ %(company)s: اختر حسابًا أو دفترًا من النوع الصحيح يتبع لهذه الشركة."
 
 #. module: ncollection_account_core
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
@@ -2111,12 +2082,8 @@ msgstr "الألوان"
 
 #. module: ncollection_account_core
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
-msgid ""
-"Colours of debit / credit, incoming / outgoing, transaction types and "
-"statuses, and how zero amounts are shown."
-msgstr ""
-"ألوان المدين / الدائن والوارد / الصادر وأنواع المعاملات والحالات، وطريقة عرض"
-" المبالغ الصفرية."
+msgid "Colours of debit / credit, incoming / outgoing, transaction types and statuses, and how zero amounts are shown."
+msgstr "ألوان المدين / الدائن والوارد / الصادر وأنواع المعاملات والحالات، وطريقة عرض المبالغ الصفرية."
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__credit_color
@@ -2139,17 +2106,12 @@ msgid ""
 "Directions are always labelled too (Incoming / Outgoing, Debit / Credit), so colour is never the\n"
 "                        only signal. Colours must stay readable (contrast at least 4.5:1); the page refuses lighter ones.\n"
 "                        Changes apply after the page is reloaded."
-msgstr ""
-"تُسمّى الاتجاهات دائمًا (وارد / صادر، مدين / دائن)، فلا يكون اللون وحده هو "
-"المؤشر. يجب أن تبقى الألوان مقروءة (تباين 4.5:1 على الأقل)؛ وترفض الصفحة "
-"الألوان الأفتح. تُطبَّق التغييرات بعد إعادة تحميل الصفحة."
+msgstr "تُسمّى الاتجاهات دائمًا (وارد / صادر، مدين / دائن)، فلا يكون اللون وحده هو المؤشر. يجب أن تبقى الألوان مقروءة (تباين 4.5:1 على الأقل)؛ وترفض الصفحة الألوان الأفتح. تُطبَّق التغييرات بعد إعادة تحميل الصفحة."
 
 #. module: ncollection_account_core
 #: model:ir.model.fields,help:ncollection_account_core.field_ncollection_fin_appearance__zero_display
-msgid ""
-"Display only: a zero stays zero in totals, balances, exports and the API."
-msgstr ""
-"للعرض فقط: يبقى الصفر صفرًا في المجاميع والأرصدة والتصدير وواجهة البرمجة."
+msgid "Display only: a zero stays zero in totals, balances, exports and the API."
+msgstr "للعرض فقط: يبقى الصفر صفرًا في المجاميع والأرصدة والتصدير وواجهة البرمجة."
 
 #. module: ncollection_account_core
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
@@ -2336,10 +2298,12 @@ msgid "Vendor Receipt / Refund"
 msgstr "قبض / استرداد من مورد"
 
 #. module: ncollection_account_core
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move__nc_transaction_type__internal_transfer
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_move_line__nc_transaction_type__internal_transfer
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_payment__nc_transaction_type__internal_transfer
 #: model:ir.model.fields.selection,name:ncollection_account_core.selection__account_bank_statement_line__nc_transaction_type__internal_transfer
+#: code:addons/ncollection_account_core/static/src/txn_type/txn_type.js:0
 msgid "Internal Transfer"
 msgstr "تحويل داخلي"
 
@@ -2355,7 +2319,6 @@ msgstr "معاملة بنكية"
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_descriptor
 msgid "Description / Memo"
 msgstr "الوصف / البيان"
-
 
 #. module: ncollection_account_core
 #: model:ir.model,name:ncollection_account_core.model_account_bank_statement_line
@@ -2378,9 +2341,7 @@ msgstr "قبض / استرداد من مورد"
 #. module: ncollection_account_core
 #. odoo-python
 #: code:addons/ncollection_account_core/models/account_mixin.py:0
-msgid ""
-"The '%s' feature is not included in your plan. Upgrade your subscription to "
-"unlock it."
+msgid "The '%s' feature is not included in your plan. Upgrade your subscription to unlock it."
 msgstr "الميزة '%s' غير مشمولة في خطتك. قم بترقية اشتراكك لاستخدامها."
 
 #. module: ncollection_account_core
@@ -2440,3 +2401,634 @@ msgstr "تُطبع العناوين (فاتورة، تاريخ الاستحقا�
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_print_setting_form
 msgid "Language"
 msgstr "اللغة"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_edit_label
+msgid "Edit reopens this document as a draft: its journal entry leaves the ledger until you confirm it again. Lock dates, locked entries and reconciliations still apply."
+msgstr "يعيد التعديل فتح هذا المستند كمسودة: يخرج قيده من دفتر الأستاذ حتى تؤكده مرة أخرى. تبقى تواريخ الإقفال والقيود المقفلة والتسويات سارية."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_edit_label
+msgid "Edit reopens this payment as a draft: its journal entry leaves the ledger and any matching (including Mark as Paid) is undone until you confirm it again. Lock dates still apply."
+msgstr "يعيد التعديل فتح هذه الدفعة كمسودة: يخرج قيدها من دفتر الأستاذ وتُلغى أي مطابقة (بما فيها تأكيد الدفع) حتى تؤكدها مرة أخرى. تبقى تواريخ الإقفال سارية."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__txn_payment_color
+msgid "Payment colour"
+msgstr "لون الدفع"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__txn_receipt_color
+msgid "Receipt colour"
+msgstr "لون القبض"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__txn_transfer_color
+msgid "Internal Transfer colour"
+msgstr "لون التحويل الداخلي"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Transaction Type Colors"
+msgstr "ألوان أنواع المعاملات"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Preview:"
+msgstr "معاينة:"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/txn_type/txn_type.js:0
+msgid "Payment"
+msgstr "دفع"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/txn_type/txn_type.js:0
+msgid "Receipt"
+msgstr "قبض"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__show_product_image
+msgid "Show Product Images"
+msgstr "إظهار صور المنتجات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__product_image_width
+msgid "Image width (mm)"
+msgstr "عرض الصورة (مم)"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__product_image_height
+msgid "Image height (mm)"
+msgstr "ارتفاع الصورة (مم)"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_print_setting_form
+msgid "Image size (mm)"
+msgstr "حجم الصورة (مم)"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_tax_form_nc_vat_settlement
+msgid ""
+". Each posted document with this VAT also posts one entry moving it\n"
+"                        from the Input / Output VAT accounts to VAT Payable or VAT Receivable, which then hold the net\n"
+"                        position. Tax reports keep reading the documents. Documents dated before \"Settle From\" are never\n"
+"                        settled."
+msgstr ". كل مستند مرحّل بهذه الضريبة يرحّل أيضاً قيداً واحداً ينقلها من حسابات ضريبة المدخلات / المخرجات إلى ضريبة القيمة المضافة المستحقة الدفع أو القبض، اللذين يحملان صافي المركز. تبقى تقارير الضريبة تقرأ المستندات. المستندات المؤرخة قبل \"التسوية اعتباراً من\" لا تُسوّى أبداً."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_form_nc_vat_detail
+msgid "<span class=\"o_stat_text\">VAT Balance Detail</span>"
+msgstr "<span class=\"o_stat_text\">تفاصيل رصيد ضريبة القيمة المضافة</span>"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "<span class=\"text-muted\">Preview:</span>"
+msgstr "<span class=\"text-muted\">معاينة:</span>"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "<span invisible=\"date_from\">Up to </span>"
+msgstr "<span invisible=\"date_from\">حتى </span>"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/account_group.py:0
+msgid "A group cannot be inside itself or one of its own subgroups."
+msgstr "لا يمكن أن تكون المجموعة داخل نفسها أو داخل إحدى مجموعاتها الفرعية."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/account_group.py:0
+msgid "A subgroup must belong to the same company as its parent."
+msgstr "يجب أن تنتمي المجموعة الفرعية إلى نفس شركة المجموعة الأم."
+
+#. module: ncollection_account_core
+#: model:ir.model,name:ncollection_account_core.model_account_account
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__account_id
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_search
+msgid "Account"
+msgstr "الحساب"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__account_count
+msgid "Account Count"
+msgstr "عدد الحسابات"
+
+#. module: ncollection_account_core
+#: model:ir.model,name:ncollection_account_core.model_ncollection_account_group
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_account__nc_group_id
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_search_nc_group
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+msgid "Account Group"
+msgstr "مجموعة الحسابات"
+
+#. module: ncollection_account_core
+#: model:ir.actions.act_window,name:ncollection_account_core.action_nc_account_group
+#: model:ir.ui.menu,name:ncollection_account_core.menu_nc_account_group
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_list
+msgid "Account Groups"
+msgstr "مجموعات الحسابات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__account_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_list
+msgid "Accounts"
+msgstr "الحسابات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+msgid ""
+"Add existing accounts or remove them from this group. Reporting\n"
+"                                only: no journal item, balance, account type or tax changes."
+msgstr "أضف حسابات موجودة إلى هذه المجموعة أو أزلها منها. للتقارير فقط: لا يتغير أي قيد أو رصيد أو نوع حساب أو ضريبة."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_vat_position_line__kind__adjustment
+msgid "Adjustment"
+msgstr "تسوية"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__adjustments
+msgid "Adjustments"
+msgstr "التسويات"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__nc_vat_auto_settle
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax_group__nc_vat_auto_settle
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_tax_form_nc_vat_settlement
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_tax_group_form_nc_vat_settlement
+msgid "Automatic VAT Settlement"
+msgstr "التسوية التلقائية لضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "Automatic VAT Settlement of %(group)s needs: %(missing)s."
+msgstr "التسوية التلقائية لضريبة القيمة المضافة لـ %(group)s تحتاج إلى: %(missing)s."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__closing
+msgid "Closing Balance"
+msgstr "الرصيد الختامي"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__complete_sequence
+msgid "Complete Sequence"
+msgstr "التسلسل الكامل"
+
+#. module: ncollection_account_core
+#: model_terms:ir.actions.act_window,help:ncollection_account_core.action_nc_account_group
+msgid "Create your first account group"
+msgstr "أنشئ أول مجموعة حسابات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__credit
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "Credit"
+msgstr "دائن"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__currency_id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__debit
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "Debit"
+msgstr "مدين"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__detail_id
+msgid "Detail"
+msgstr "التفاصيل"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__move_id
+msgid "Entry"
+msgstr "القيد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__date_from
+msgid "From"
+msgstr "من"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__complete_name
+msgid "Full Name"
+msgstr "الاسم الكامل"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_list
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_search
+msgid "Group"
+msgstr "المجموعة"
+
+#. module: ncollection_account_core
+#: model_terms:ir.actions.act_window,help:ncollection_account_core.action_nc_account_group
+msgid ""
+"Group accounts (for example Assets &gt; Current Assets &gt; Cash) to read them that way in the Chart of\n"
+"                Accounts, the Balance Sheet and the Summary. Reporting only: nothing is posted."
+msgstr "جمّع الحسابات (مثلاً: الأصول &gt; الأصول المتداولة &gt; النقد) لتظهر بهذا الشكل في دليل الحسابات والميزانية العمومية والملخص. للتقارير فقط: لا يُرحَّل أي شيء."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__nc_vat_tax_account_ids
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax_group__nc_vat_tax_account_ids
+msgid "Input / Output VAT Accounts"
+msgstr "حسابات ضريبة المدخلات / المخرجات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_vat_position_line__kind__input
+msgid "Input VAT"
+msgstr "ضريبة المدخلات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__line_ids
+msgid "Line"
+msgstr "السطر"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_search_nc_group
+msgid "Main Account Group"
+msgstr "مجموعة الحسابات الرئيسية"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_account__nc_group_top_id
+msgid "Main Group"
+msgstr "المجموعة الرئيسية"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_search
+msgid "Main groups"
+msgstr "المجموعات الرئيسية"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__move_line_id
+msgid "Move Line"
+msgstr "بند القيد"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/account_group.py:0
+msgid "Move the accounts of %(groups)s to another group (or to no group) before deleting it."
+msgstr "انقل حسابات %(groups)s إلى مجموعة أخرى (أو بدون مجموعة) قبل حذفها."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__kind
+msgid "Movement"
+msgstr "الحركة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_account__nc_is_vat_settlement_account
+msgid "Nc Is Vat Settlement Account"
+msgstr "حساب تسوية ضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_vat_settlement_count
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_vat_settlement_count
+msgid "Nc Vat Settlement Count"
+msgstr "عدد قيود التسوية"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_vat_settlement_reversed
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_vat_settlement_reversed
+msgid "Nc Vat Settlement Reversed"
+msgstr "تسوية معكوسة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_line__balance
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "Net"
+msgstr "الصافي"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/account_list.xml:0
+msgid "New"
+msgstr "جديد"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/account_list.xml:0
+msgid "New Account"
+msgstr "حساب جديد"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/account_list.xml:0
+msgid "New Account Group"
+msgstr "مجموعة حسابات جديدة"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+msgid "New Account in this Group"
+msgstr "حساب جديد في هذه المجموعة"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+msgid "None: a main group"
+msgstr "لا شيء: مجموعة رئيسية"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__not_settled
+msgid "Not Yet Settled (Input / Output VAT)"
+msgstr "غير مسواة بعد (ضريبة المدخلات / المخرجات)"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "Not yet settled"
+msgstr "غير مسواة بعد"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "Open entry"
+msgstr "فتح القيد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__opening
+msgid "Opening Balance"
+msgstr "الرصيد الافتتاحي"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__other
+msgid "Other Entries"
+msgstr "قيود أخرى"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_vat_position_line__kind__other
+msgid "Other entry"
+msgstr "قيد آخر"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__output_vat
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_vat_position_line__kind__output
+msgid "Output VAT"
+msgstr "ضريبة المخرجات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__parent_id
+msgid "Parent Group"
+msgstr "المجموعة الأم"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__parent_path
+msgid "Parent Path"
+msgstr "المسار الأصلي"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_vat_position_line__kind__split
+msgid "Payable / Receivable split"
+msgstr "تقسيم مستحق الدفع / مستحق القبض"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
+msgid "Preview"
+msgstr "معاينة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__input_vat
+msgid "Recoverable Input VAT"
+msgstr "ضريبة المدخلات القابلة للاسترداد"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_vat_position_line__kind__reversal
+msgid "Reversal"
+msgstr "عكس"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "Reversal of %s (document reopened)"
+msgstr "عكس %s (أُعيد فتح المستند)"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__sequence
+msgid "Sequence"
+msgstr "التسلسل"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__nc_vat_settle_start
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax_group__nc_vat_settle_start
+msgid "Settle From"
+msgstr "التسوية اعتباراً من"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__nc_vat_settle_journal_id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax_group__nc_vat_settle_journal_id
+msgid "Settlement Journal"
+msgstr "دفتر التسوية"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_tax_form_nc_vat_settlement
+msgid "Shared by every tax of the group"
+msgstr "مشترك بين جميع ضرائب المجموعة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__settlements
+msgid "Split / Reversals"
+msgstr "التقسيم / العكوسات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_account_group__child_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+msgid "Subgroups"
+msgstr "المجموعات الفرعية"
+
+#. module: ncollection_account_core
+#: model:ir.model,name:ncollection_account_core.model_account_tax_group
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__tax_group_id
+msgid "Tax Group"
+msgstr "مجموعة الضريبة"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "The VAT Payable account must be a current liability."
+msgstr "يجب أن يكون حساب ضريبة القيمة المضافة المستحقة الدفع التزاماً متداولاً."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "The VAT Receivable account must be a current asset."
+msgstr "يجب أن يكون حساب ضريبة القيمة المضافة المستحقة القبض أصلاً متداولاً."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "This tax group already has settlement entries: its accounts and start date cannot change. Switch Automatic VAT Settlement off and on with a new start date instead."
+msgstr "لمجموعة الضريبة هذه قيود تسوية بالفعل: لا يمكن تغيير حساباتها وتاريخ بدئها. أوقف التسوية التلقائية ثم فعّلها بتاريخ بدء جديد بدلاً من ذلك."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__date_to
+msgid "To"
+msgstr "إلى"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid "VAT Balance"
+msgstr "رصيد ضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_position_detail.py:0
+msgid "VAT Balance — %s"
+msgstr "رصيد ضريبة القيمة المضافة — %s"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__nc_vat_payable_account_id
+msgid "VAT Payable Account"
+msgstr "حساب ضريبة القيمة المضافة المستحقة الدفع"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_tax__nc_vat_receivable_account_id
+msgid "VAT Receivable Account"
+msgstr "حساب ضريبة القيمة المضافة المستحقة القبض"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_vat_settlement_source_id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_vat_settlement_source_id
+msgid "VAT Settled Document"
+msgstr "المستند المسوّى ضريبياً"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_vat_settlement
+msgid "VAT Settlement"
+msgstr "تسوية ضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_vat_settlement_ids
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_vat_settlement_ids
+msgid "VAT Settlement Entries"
+msgstr "قيود تسوية ضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_bank_statement_line__nc_vat_settlement_group_id
+#: model:ir.model.fields,field_description:ncollection_account_core.field_account_move__nc_vat_settlement_group_id
+msgid "VAT Settlement Group"
+msgstr "مجموعة تسوية ضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "VAT position: payable / receivable split"
+msgstr "مركز ضريبة القيمة المضافة: تقسيم مستحق الدفع / مستحق القبض"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "VAT settled by %(entry)s."
+msgstr "سُوّيت ضريبة القيمة المضافة بالقيد %(entry)s."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "VAT settlement: %s"
+msgstr "تسوية ضريبة القيمة المضافة: %s"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_vat_position_detail_form
+msgid ""
+"VAT still on the Input / Output VAT accounts (for\n"
+"                                example documents dated before \"Settle From\"). It is not part of the balance above."
+msgstr "ضريبة لا تزال على حسابات ضريبة المدخلات / المخرجات (مثلاً مستندات مؤرخة قبل \"التسوية اعتباراً من\"). ليست جزءاً من الرصيد أعلاه."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_search_nc_group
+msgid "Without a group"
+msgstr "بدون مجموعة"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_position_detail.py:0
+msgid "You are not allowed to report on this company."
+msgstr "غير مسموح لك بإعداد تقارير عن هذه الشركة."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+msgid "e.g. Current Assets"
+msgstr "مثال: الأصول المتداولة"
+
+#. module: ncollection_account_core
+#: model:ir.model.constraint,message:ncollection_account_core.constraint_ncollection_account_group_name_unique
+msgid "A group with this name already exists at this level."
+msgstr "توجد مجموعة بهذا الاسم في هذا المستوى بالفعل."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_account_tax__nc_vat_auto_settle
+#: model:ir.model.fields,help:ncollection_account_core.field_account_tax_group__nc_vat_auto_settle
+msgid "On: every posted document with VAT of this group also posts one settlement entry that moves that VAT from the Input / Output VAT accounts to VAT Payable or VAT Receivable, which then hold the NET position. Tax reports keep reading the documents themselves."
+msgstr "عند التفعيل: كل مستند مرحّل بضريبة هذه المجموعة يرحّل أيضاً قيد تسوية واحداً ينقل تلك الضريبة من حسابات ضريبة المدخلات / المخرجات إلى ضريبة القيمة المضافة المستحقة الدفع أو القبض، اللذين يحملان صافي المركز. تبقى تقارير الضريبة تقرأ المستندات نفسها."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_account_tax__nc_vat_settle_start
+#: model:ir.model.fields,help:ncollection_account_core.field_account_tax_group__nc_vat_settle_start
+msgid "Only documents dated on or after this date are settled; earlier balances stay where they are."
+msgstr "تُسوّى فقط المستندات المؤرخة في هذا التاريخ أو بعده؛ تبقى الأرصدة السابقة كما هي."
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_account_bank_statement_line__nc_vat_settlement_source_id
+#: model:ir.model.fields,help:ncollection_account_core.field_account_move__nc_vat_settlement_source_id
+msgid "The document whose VAT this entry settled (automatic VAT settlement)."
+msgstr "المستند الذي سوّى هذا القيد ضريبته (التسوية التلقائية لضريبة القيمة المضافة)."
+
+#. module: ncollection_account_core
+#: model:ir.model,name:ncollection_account_core.model_ncollection_vat_position_detail
+msgid "VAT Balance Detail"
+msgstr "تفاصيل رصيد ضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#: model:ir.model,name:ncollection_account_core.model_ncollection_vat_position_line
+msgid "VAT Balance Detail Line"
+msgstr "سطر تفاصيل رصيد ضريبة القيمة المضافة"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_account_account__nc_group_id
+msgid "Where this account appears in the Chart of Accounts, the Balance Sheet and the Summary. Reporting only: it never changes a journal item or a balance."
+msgstr "موضع هذا الحساب في دليل الحسابات والميزانية العمومية والملخص. للتقارير فقط: لا يغيّر أي قيد أو رصيد."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_settlement.py:0
+msgid "This is an automatic VAT settlement entry. It follows its document: reopen (Edit) the document instead; the settlement is reversed and recalculated automatically."
+msgstr "هذا قيد تسوية تلقائية لضريبة القيمة المضافة ويتبع مستنده: أعد فتح المستند (تعديل) بدلاً من ذلك؛ تُعكس التسوية ويُعاد حسابها تلقائياً."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/account_group.py:0
+msgid "The account group %(group)s belongs to another company than the account %(account)s."
+msgstr "مجموعة الحسابات %(group)s تتبع شركة غير شركة الحساب %(account)s."

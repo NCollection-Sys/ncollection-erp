@@ -37,3 +37,4 @@ from . import test_partner_financials
 from . import test_document_balance
 from . import test_partner_account_status
 from . import test_columns_and_descriptor
+from . import test_account_groups

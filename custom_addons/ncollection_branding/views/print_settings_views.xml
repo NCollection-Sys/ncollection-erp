@@ -91,6 +91,12 @@
                                     <field name="nc_show_unit_price"/>
                                     <field name="nc_show_discount"/>
                                     <field name="nc_show_taxes"/>
+                                    <field name="nc_show_product_image"/>
+                                    <label for="nc_product_image_width" string="Image size (mm)" invisible="not nc_show_product_image"/>
+                                    <div class="o_row" invisible="not nc_show_product_image">
+                                        <field name="nc_product_image_width" nolabel="1" class="oe_inline"/> ×
+                                        <field name="nc_product_image_height" nolabel="1" class="oe_inline"/>
+                                    </div>
                                 </group>
                             </group>
                         </page>

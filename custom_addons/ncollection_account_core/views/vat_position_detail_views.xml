@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R11 (release twelve): VAT Payable / Receivable balance detail (models/vat_position_detail.py). -->
+    <record id="view_nc_vat_position_detail_form" model="ir.ui.view">
+        <field name="name">ncollection.vat.position.detail.form</field>
+        <field name="model">ncollection.vat.position.detail</field>
+        <field name="arch" type="xml">
+            <form string="VAT Balance" create="false" edit="false" delete="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="account_id" readonly="1" options="{'no_open': True}"/></h1>
+                        <div class="text-muted">
+                            <span invisible="not date_from"><field name="date_from" readonly="1" class="d-inline"/> – </span>
+                            <span invisible="date_from">Up to </span><field name="date_to" readonly="1" class="d-inline"/>
+                            · <field name="company_id" readonly="1" class="d-inline" options="{'no_open': True}"/>
+                        </div>
+                    </div>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group string="Balance">
+                            <field name="opening" invisible="not date_from"/>
+                            <field name="output_vat"/>
+                            <field name="input_vat"/>
+                            <field name="adjustments"/>
+                            <field name="settlements"/>
+                            <field name="other"/>
+                            <field name="closing" class="fw-bold"/>
+                        </group>
+                        <group string="Not yet settled">
+                            <field name="not_settled" nolabel="1" colspan="2"/>
+                            <div class="text-muted small" colspan="2">VAT still on the Input / Output VAT accounts (for
+                                example documents dated before "Settle From"). It is not part of the balance above.</div>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list create="false" delete="false" decoration-muted="kind in ('split', 'reversal')">
+                            <field name="date"/>
+                            <field name="move_id"/>
+                            <field name="journal_id" optional="show"/>
+                            <field name="kind" widget="badge"/>
+                            <field name="source_id"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="debit" sum="Debit"/>
+                            <field name="credit" sum="Credit"/>
+                            <field name="balance" sum="Net"/>
+                            <field name="state" optional="hide"/>
+                            <button name="action_open_entry" type="object" icon="fa-external-link" title="Open entry"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_account_form_nc_vat_detail" model="ir.ui.view">
+        <field name="name">account.account.form.nc.vat.detail</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="nc_is_vat_settlement_account" invisible="1"/>
+                <button name="action_nc_vat_detail" type="object" class="oe_stat_button" icon="fa-balance-scale"
+                        invisible="not nc_is_vat_settlement_account" groups="account.group_account_readonly">
+                    <span class="o_stat_text">VAT Balance Detail</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

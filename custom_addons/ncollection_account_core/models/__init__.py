@@ -19,3 +19,6 @@ from . import res_company_default_types
 from . import financial_appearance
 from . import transaction_descriptor
 from . import ir_module
+from . import account_group
+from . import vat_settlement
+from . import vat_position_detail

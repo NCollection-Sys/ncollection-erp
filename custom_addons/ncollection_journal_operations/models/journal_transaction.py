@@ -40,7 +40,14 @@ class JournalTransaction(models.Model):
         ('receipt', 'Receipt'), ('payment', 'Payment'), ('transfer', 'Internal Transfer'),
         ('account', 'Account'), ('bank', 'Bank Transaction'), ('settlement', 'Bank Confirmation'),
         ('entry', 'Journal Entry')],
-        string='Type', readonly=True)
+        string='Source', readonly=True)
+    # R06 (release twelve): the ONE business type a user reads - derived in SQL from the real transaction and its
+    # direction (never from an account name or a label), so search, filters, grouping, sorting and export use it too.
+    # A transfer (either side) is an Internal Transfer; any other movement of money in is a Receipt, out a Payment.
+    # A manual journal entry on the bank account is NOT one of the three: it keeps an empty Type (its Source and
+    # Transaction Type still say what it is) - never relabelled, hidden or changed.
+    business_type = fields.Selection([('payment', 'Payment'), ('receipt', 'Receipt'),
+                                      ('transfer', 'Internal Transfer')], string='Type', readonly=True)
     direction = fields.Selection([('in', 'Incoming'), ('out', 'Outgoing')], readonly=True)
     partner_id = fields.Many2one('res.partner', string='Customer / Supplier', readonly=True)
     account_id = fields.Many2one('account.account', readonly=True)
@@ -226,6 +233,12 @@ rows AS (
       FROM misc
 )
 SELECT rows.*, COALESCE(rows.bank_date, rows.date) AS value_date,
+       CASE WHEN rows.operation = 'transfer'
+                 OR (rows.operation = 'settlement'
+                     AND (SELECT p.operation FROM pay p WHERE p.id = rows.payment_id) = 'transfer') THEN 'transfer'
+            WHEN rows.operation IN ('receipt', 'payment', 'account', 'settlement', 'bank')
+                 THEN CASE WHEN rows.direction = 'in' THEN 'receipt' ELSE 'payment' END
+       END AS business_type,
        CASE WHEN rows.amount > 0 THEN rows.amount ELSE 0 END AS amount_in,
        CASE WHEN rows.amount < 0 THEN -rows.amount ELSE 0 END AS amount_out,
        -- Chronological and deterministic whatever the display order or the filters: the window runs over every row

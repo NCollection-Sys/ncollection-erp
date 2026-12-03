@@ -139,18 +139,21 @@
                     <field name="nc_default_sender" placeholder="Default sending configuration"/>
                 </setting>
             </xpath>
-            <!-- the workspace's own mail servers, managed from Email Marketing (Odoo keeps them behind General
-                 Settings > Custom Email Servers, which tenants never found) -->
+            <!-- R02 (release twelve): ONE entry point for outgoing (SMTP) servers - Odoo's own "Configure Outgoing
+                 Mail Servers" under Dedicated Server, shown always (Odoo showed it only with the dedicated-server box
+                 ticked) with the server summary; the duplicate lower SMTP block is gone. -->
+            <xpath expr="//setting[@name='dedicated_server_setting_container']//button[@name='base.action_ir_mail_server_list']/.." position="replace"/>
+            <xpath expr="//setting[@name='dedicated_server_setting_container']/field[@name='mass_mailing_outgoing_mail_server']" position="after">
+                <div class="content-group" groups="ncollection_core.group_tenant_admin,base.group_system">
+                    <field name="nc_outgoing_server_summary" readonly="1" class="o_nc_wrap mt8"/>
+                    <div class="mt8">
+                        <button type="action" name="%(base.action_ir_mail_server_list)d" string="Configure Outgoing Mail Servers" icon="oi-arrow-right" class="btn-link ps-0"/>
+                    </div>
+                </div>
+            </xpath>
+            <!-- incoming mailboxes are NOT a duplicate: kept as their own block -->
             <xpath expr="//block[@name='managa_mail_campaigns_setting_container']" position="after">
-                <block title="Email Servers" name="nc_email_servers_block" groups="ncollection_core.group_tenant_admin,base.group_system">
-                    <setting id="nc_outgoing_servers_setting" string="Outgoing Email Servers (SMTP)"
-                             help="The servers your mailings and e-mails leave through: host, port, encryption, authentication, the address they may send as. Test each one from its form.">
-                        <field name="nc_outgoing_server_summary" readonly="1" class="o_nc_wrap"/>
-                        <div class="mt8">
-                            <button type="action" name="%(base.action_ir_mail_server_list)d" string="Manage Outgoing Servers" icon="oi-arrow-right" class="btn-link"/>
-                            <button type="object" name="action_nc_new_outgoing_server" string="Add an Outgoing Server" icon="fa-plus" class="btn-link"/>
-                        </div>
-                    </setting>
+                <block title="Incoming Email Servers" name="nc_email_servers_block" groups="ncollection_core.group_tenant_admin,base.group_system">
                     <setting id="nc_incoming_servers_setting" string="Incoming Email Servers (IMAP / POP)"
                              help="The mailboxes replies and incoming e-mails are fetched from, and where they are routed. Use Test &amp; Confirm on each one.">
                         <field name="nc_incoming_server_summary" readonly="1" class="o_nc_wrap"/>

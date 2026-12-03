@@ -34,6 +34,7 @@
                 <t t-foreach="nc_generic_print['hidden_cells']" t-as="nc_cell">.article [name="<t t-out="nc_cell"/>"], .article [name="<t t-out="nc_cell"/>_grouped"] { display: none !important; }
                 </t>
                 <t t-if="not nc_generic_print['show_payment_reference']">.article [name^="payment_communication"] { display: none !important; }</t>
+                <t t-if="nc_generic_print.get('image_w')">.article .o_nc_line_image_box { width: <t t-out="nc_generic_print['image_w']"/>mm; height: <t t-out="nc_generic_print['image_h']"/>mm; } .article [name="th_nc_product_image"], .article [name="td_nc_product_image"] { width: <t t-out="nc_generic_print['image_w']"/>mm; }</t>
                 <t t-if="not nc_generic_print['show_address']">.article .address { display: none !important; }</t>
                 <t t-if="nc_generic_print['font']">.article, .article table { font-family: <t t-out="nc_generic_print['font']"/>; }</t>
                 <t t-if="nc_generic_print['font_size']">.article { font-size: <t t-out="nc_generic_print['font_size']"/>pt; }</t>

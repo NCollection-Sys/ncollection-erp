@@ -143,6 +143,31 @@ class ResConfigSettingsDelegated(models.TransientModel):
 class IrMailServerDelegated(models.Model):
     _inherit = 'ir.mail_server'
 
+    # Odoo core restricts the SMTP credentials to base.group_system; a workspace administrator (who manages this
+    # model through its ACL, never as system) then saw the "Username" authentication choice with NO inputs and every
+    # send failed with "Authentication required". The credentials are opened to exactly that group, no wider.
+    # The PASSWORD stays write-only for them (review of release twelve): Odoo's own field keeps base.group_system, and
+    # the workspace administrator types into ``nc_smtp_pass_input``, which stores it and never reads it back - the
+    # form shows only whether one is set. A stored secret is never returned over RPC or export to a tenant role.
+    smtp_user = fields.Char(groups='base.group_system,ncollection_core.group_tenant_admin')
+    nc_smtp_pass_input = fields.Char(
+        string='Password', compute='_compute_nc_smtp_pass_input', inverse='_inverse_nc_smtp_pass_input',
+        groups='ncollection_core.group_tenant_admin',
+        help="Type a new password to replace the stored one. The stored password is never shown.")
+    nc_smtp_pass_set = fields.Boolean(string='Password Set', compute='_compute_nc_smtp_pass_input',
+                                      groups='ncollection_core.group_tenant_admin')
+
+    def _compute_nc_smtp_pass_input(self):
+        for server in self:
+            server.nc_smtp_pass_input = False
+            server.nc_smtp_pass_set = bool(server.sudo().smtp_pass)
+
+    def _inverse_nc_smtp_pass_input(self):
+        for server in self:
+            if server.nc_smtp_pass_input:
+                server.check_access('write')                  # the server's own ACL / record rules decide
+                server.sudo().smtp_pass = server.nc_smtp_pass_input
+
     # the result of the last "Test Connection" (shown in the server list and in Email Marketing settings)
     nc_test_state = fields.Selection([('ok', 'Connected'), ('failed', 'Failed')], string='Connection Status',
                                      readonly=True, copy=False)
@@ -171,7 +196,13 @@ class IrMailServerDelegated(models.Model):
         result = None
         for server in self:                                   # each server's own result, never another's
             try:
-                result = super(IrMailServerDelegated, server).test_smtp_connection(
+                # a delegated administrator cannot read the password the connection needs: the test runs elevated
+                # on a server they may write (checked), after the public-host check above
+                target = server
+                if _user_is_delegated(self.env):
+                    server.check_access('write')
+                    target = server.sudo()
+                result = super(IrMailServerDelegated, target).test_smtp_connection(
                     autodetect_max_email_size=autodetect_max_email_size)
             except Exception as error:
                 server._nc_record_test('failed', str(error))

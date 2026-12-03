@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R03 (release twelve): the Product Image column of the PRINTED invoice / bill / credit note (Odoo's own
+         account.report_invoice_document, so every company layout - the NCollection one and Odoo's own - prints it).
+         Shown only when the effective Print Settings say so (document > Print Template > system default: off), sized
+         from the same settings. The product's own image, scaled INTO the box (max-width / max-height keep its aspect
+         ratio, nothing is stretched); a product with no image keeps an empty cell, never a broken-image icon. -->
+    <template id="report_invoice_document_nc_product_image" inherit_id="account.report_invoice_document">
+        <xpath expr="//table[@name='invoice_line_table']" position="before">
+            <t t-set="nc_image" t-value="o._nc_print_product_image()"/>
+        </xpath>
+        <xpath expr="//th[@name='th_description']" position="before">
+            <th t-if="nc_image['show']" name="th_nc_product_image" class="text-center"
+                t-attf-style="width: {{ nc_image['w'] }}mm;"><span>Product Image</span></th>
+        </xpath>
+        <xpath expr="//t[@t-set='line_colspan']" position="after">
+            <t t-if="nc_image['show']" t-set="line_colspan" t-value="line_colspan + 1"/>
+        </xpath>
+        <xpath expr="//td[@name='account_invoice_line_name']" position="before">
+            <td t-if="nc_image['show']" name="td_nc_product_image" class="text-center align-middle"
+                t-attf-style="width: {{ nc_image['w'] }}mm;">
+                <div class="o_nc_line_image_box"
+                     t-attf-style="width: {{ nc_image['w'] }}mm; height: {{ nc_image['h'] }}mm; display: inline-block; text-align: center; line-height: {{ nc_image['h'] }}mm;">
+                    <img t-if="line.product_id.image_256" t-att-src="image_data_uri(line.product_id.image_256)" alt=""
+                         style="max-width: 100%; max-height: 100%; width: auto; height: auto; vertical-align: middle;"/>
+                </div>
+            </td>
+        </xpath>
+    </template>
+</odoo>

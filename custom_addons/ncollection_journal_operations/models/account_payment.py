@@ -295,6 +295,56 @@ class AccountPayment(models.Model):
         return bool(self.env['res.partner'].search_count(domain, limit=1))
 
     # ------------------------------------------------------------ mark as paid
+    def _nc_settlement_lines(self):
+        return self.env['account.bank.statement.line'].search([
+            ('nc_settlement_payment_id', 'in', self.ids),
+            ('unique_import_id', '=like', f'{SETTLEMENT_PREFIX}%')])
+
+    def action_draft(self):
+        """R07 (release twelve): reopening a payment that was completed with Mark as Paid also UNDOES that Mark as
+        Paid. The settlement is a statement line we booked on the user's confirmation (never bank data), keyed
+        ``nc-settle-<payment id>`` so it can exist once. Before, Odoo's reset unreconciled it but left it in place:
+        the edited payment went back to In Process, Mark as Paid refused ("already marked as paid") and the orphan
+        line kept the old amount on the bank account (measured on production: 250 on the bank for a payment edited to
+        240). Now the line is removed in the same transaction (its entry reset to draft first, so lock dates still
+        apply), the chatter records it, and the edited payment can be marked as paid again for its NEW amount."""
+        for pay in self:
+            settlements = pay._nc_settlement_lines()
+            if not settlements:
+                continue
+            if not self.env.user.has_group('account.group_account_user'):
+                raise AccessError(self.env._(
+                    "%(payment)s was marked as paid: only an accountant can reopen it (the Mark as Paid is undone "
+                    "with it).", payment=pay.display_name))
+            for st_line in settlements:
+                # never under a concurrent Mark as Paid / bank import of the same line
+                try:
+                    with self.env.cr.savepoint(flush=False):
+                        self.env.cr.execute(
+                            "SELECT id FROM account_bank_statement_line WHERE id = %s FOR UPDATE NOWAIT", [st_line.id])
+                except errors.LockNotAvailable:
+                    raise UserError(self.env._(
+                        "The bank line of %(payment)s is being changed by someone else. Try again in a moment.",
+                        payment=pay.display_name)) from None
+                if st_line.statement_id:
+                    # once in a bank statement the line is part of the bank's own record (a bank file of the same
+                    # movement may have been matched to it): never deleted from here
+                    raise UserError(self.env._(
+                        "%(payment)s was marked as paid by %(line)s, which is already part of the bank statement "
+                        "%(statement)s. Undo the match in Bank Reconciliation first, then reopen the payment.",
+                        payment=pay.display_name, line=st_line.display_name,
+                        statement=st_line.statement_id.display_name))
+                summary = self.env._("%(line)s (%(amount)s on %(date)s)", line=st_line.display_name,
+                                     amount=st_line.currency_id.format(abs(st_line.amount)), date=st_line.date)
+                st_line.move_id.line_ids.remove_move_reconcile()
+                st_line.move_id.button_draft()
+                st_line.unlink()
+                pay.message_post(body=self.env._(
+                    "Mark as Paid undone because the payment was reopened for editing: settlement %(summary)s "
+                    "removed by %(user)s. Mark it as paid again once it is confirmed.",
+                    summary=summary, user=self.env.user.name))
+        return super().action_draft()
+
     def action_nc_mark_as_paid(self):
         """Open the confirmation (date + what will be booked); the settlement itself is ``_nc_mark_as_paid``."""
         self.ensure_one()

@@ -263,6 +263,18 @@ class TestAuditV2(TransactionCase):
     # versions
     # =====================================================================
 
+    def _separate_saves(self, record):
+        """R12: a version is one SAVE. Each step of these tests is a separate save in real use (its own request and
+        transaction); inside one test transaction they share a time, so give each its own, in order."""
+        self.env.flush_all()
+        base = fields.Datetime.now() - timedelta(hours=1)
+        logs = self.env['auditlog.log'].sudo().search(
+            [('model_model', '=', record._name), ('res_id', '=', record.id)], order='id')
+        for step, log in enumerate(logs):
+            self.env.cr.execute("UPDATE auditlog_log SET create_date = %s WHERE id = %s",
+                                (base + timedelta(seconds=10 * step), log.id))
+        self.env.invalidate_all()
+
     def test_compare_adjacent_and_distant_versions_with_relations(self):
         country_a, country_b = self.env.ref('base.ae'), self.env.ref('base.sa')
         tag = self.env['res.partner.category'].create({'name': 'Audit Tag'})
@@ -270,6 +282,7 @@ class TestAuditV2(TransactionCase):
         partner.write({'phone': '2'})
         partner.write({'phone': '3', 'country_id': country_b.id, 'category_id': [(6, 0, tag.ids)]})
         partner.write({'name': 'V4'})
+        self._separate_saves(partner)
         logs = self._logs(partner)
         Service = self.Service.with_user(self.reader)
         history = Service.nc_audit_history('res.partner', partner.id)
@@ -299,6 +312,7 @@ class TestAuditV2(TransactionCase):
         partner.write({'phone': '3'})
         partner.write({'name': 'Legacy 2'})
         self._logs(partner, 'create').sudo().unlink()          # a history that does not start at creation
+        self._separate_saves(partner)
         logs = self._logs(partner)
         result = self.Service.with_user(self.reader).nc_audit_compare(
             'res.partner', partner.id, logs[0].id, logs[2].id)

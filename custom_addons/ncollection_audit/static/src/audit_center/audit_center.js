@@ -76,6 +76,8 @@ export class NcAuditCenter extends Component {
             undo: null, undoSelected: {}, undoBusy: false, undoDone: null, error: "",
             doc: null, docLoading: false, docMode: "document", printable: null, vcmp: null, vcmpLoading: false,
             restore: null, restoreBusy: false, restoreDone: null, pickFirst: null,
+            // R12: the list shows ONE row per document by default; "All events" keeps the raw event list
+            grouping: "document",
         });
         onWillStart(async () => {
             this.state.options = await this.orm.call("ncollection.audit.service", "nc_audit_options", []);
@@ -234,10 +236,14 @@ export class NcAuditCenter extends Component {
         this.state.loading = true;
         this.state.error = "";
         try {
-            const result = await this.orm.call("ncollection.audit.service", "nc_audit_search", [], {
-                filters: this.serverFilters(), offset: this.state.offset, limit: PAGE_SIZE,
-                sort: this.state.sort, direction: this.state.direction,
-            });
+            const result = this.state.grouping === "document"
+                ? await this.orm.call("ncollection.audit.service", "nc_audit_documents", [], {
+                    filters: this.serverFilters(), offset: this.state.offset, limit: PAGE_SIZE,
+                })
+                : await this.orm.call("ncollection.audit.service", "nc_audit_search", [], {
+                    filters: this.serverFilters(), offset: this.state.offset, limit: PAGE_SIZE,
+                    sort: this.state.sort, direction: this.state.direction,
+                });
             this.state.rows = result.rows;
             this.state.total = result.total;
         } catch (error) {
@@ -361,11 +367,27 @@ export class NcAuditCenter extends Component {
             this.state.userOpen = this.state.typeOpen = false;
         }
     }
-    onRowKey(ev, id) {
+    onRowKey(ev, row) {
         if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
-            this.openEvent(id);
+            this.openRow(row);
         }
+    }
+    /** R12: a document row opens that document's history (its saves as versions); an event row opens the event. */
+    openRow(row) {
+        if (this.state.grouping === "document" && row.master_model) {
+            return this.openHistory(row.master_model, row.master_res_id);
+        }
+        return this.openEvent(row.id);
+    }
+    async setGrouping(grouping) {
+        if (this.state.grouping === grouping) {
+            return;
+        }
+        this.state.grouping = grouping;
+        this.state.offset = 0;
+        this.state.rows = [];
+        await this.load();
     }
     async setTab(tab) {
         this.state.tab = tab;

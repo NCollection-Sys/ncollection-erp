@@ -1765,3 +1765,28 @@ msgstr "الالتزامات"
 #: code:addons/ncollection_branding/static/src/components/components.js:0
 msgid "Equity"
 msgstr "حقوق الملكية"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_show_product_image
+msgid "Show Product Images"
+msgstr "إظهار صور المنتجات"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_product_image_width
+msgid "Image width (mm)"
+msgstr "عرض الصورة (مم)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_product_image_height
+msgid "Image height (mm)"
+msgstr "ارتفاع الصورة (مم)"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form
+msgid "Image size (mm)"
+msgstr "حجم الصورة (مم)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__nc_show_product_image
+msgid "A Product Image column on the lines, with each product's own picture (a line without a picture keeps an empty cell)."
+msgstr "عمود صورة المنتج في البنود، بصورة كل منتج (يبقى البند الذي لا صورة له بخلية فارغة)."

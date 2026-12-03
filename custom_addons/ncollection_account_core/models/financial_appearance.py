@@ -24,7 +24,10 @@ DEFAULTS = {
     'debit_color': '#1f4e8c', 'credit_color': '#8a4b0f', 'in_color': '#1f5fae', 'out_color': '#b3261e',
     'type_in_color': '#1e6b45', 'type_out_color': '#9a3412', 'status_done_color': '#1e6b45',
     'status_progress_color': '#1f5fae', 'status_pending_color': '#8a5f10', 'status_cancel_color': '#6b7280',
+    # R06 (release twelve): the three business transaction types of the bank / cash journal Transactions
+    'txn_payment_color': '#9a3412', 'txn_receipt_color': '#1e6b45', 'txn_transfer_color': '#1f5fae',
 }
+TXN_FIELDS = ('txn_payment_color', 'txn_receipt_color', 'txn_transfer_color')
 COLOR_FIELDS = tuple(DEFAULTS)
 
 
@@ -57,6 +60,9 @@ class NcFinAppearance(models.Model):
     status_progress_color = fields.Char('Status: in progress', default=DEFAULTS['status_progress_color'])
     status_pending_color = fields.Char('Status: waiting', default=DEFAULTS['status_pending_color'])
     status_cancel_color = fields.Char('Status: cancelled', default=DEFAULTS['status_cancel_color'])
+    txn_payment_color = fields.Char('Payment colour', default=DEFAULTS['txn_payment_color'])
+    txn_receipt_color = fields.Char('Receipt colour', default=DEFAULTS['txn_receipt_color'])
+    txn_transfer_color = fields.Char('Internal Transfer colour', default=DEFAULTS['txn_transfer_color'])
     row_tint = fields.Boolean('Tint rows by direction',
                               help="A light background on incoming / outgoing rows, in their colour.")
     zero_display = fields.Selection([('number', '0.00'), ('dash', '—')], string='Show zero amounts as',
@@ -103,6 +109,8 @@ class NcFinAppearance(models.Model):
         value = {'custom': self.use_custom, 'zero': self.zero_display, 'tint': self.row_tint}
         if self.use_custom:
             value.update({name: self[name] for name in COLOR_FIELDS})
+        # transaction-type colours apply with or without "Custom colours" (they have no palette equivalent)
+        value['txn'] = {name: self[name] or DEFAULTS[name] for name in TXN_FIELDS}
         return value
 
 
@@ -115,5 +123,6 @@ class IrHttp(models.AbstractModel):
             appearance = self.env['ncollection.fin.appearance'].sudo().search(
                 [('company_id', '=', self.env.company.id)], limit=1)
             info['nc_fin_appearance'] = appearance._nc_session_value() if appearance else \
-                {'custom': False, 'zero': 'number', 'tint': False}
+                {'custom': False, 'zero': 'number', 'tint': False,
+                 'txn': {name: DEFAULTS[name] for name in TXN_FIELDS}}
         return info

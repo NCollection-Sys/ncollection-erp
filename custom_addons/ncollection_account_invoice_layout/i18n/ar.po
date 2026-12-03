@@ -1080,21 +1080,21 @@ msgid "product_id,name,quantity,price_unit"
 msgstr "product_id,name,quantity,price_unit"
 
 #. module: ncollection_account_invoice_layout
-#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
 #. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
 msgid "Duplicate Line"
 msgstr "تكرار السطر"
 
 #. module: ncollection_account_invoice_layout
-#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
 #. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
 #: code:addons/ncollection_account_invoice_layout/static/src/line_tools.js:0
 msgid "Add a line"
 msgstr "إضافة سطر"
 
 #. module: ncollection_account_invoice_layout
-#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
 #. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/line_tools.xml:0
 #: code:addons/ncollection_account_invoice_layout/static/src/line_tools.js:0
 msgid "Product image"
 msgstr "صورة المنتج"
@@ -1104,11 +1104,9 @@ msgstr "صورة المنتج"
 msgid "Image"
 msgstr "الصورة"
 
-
 #. module: ncollection_account_invoice_layout
 #: model_terms:ir.actions.act_window,help:ncollection_account_invoice_layout.action_nc_form_layout
-msgid ""
-"Create one layout per document type, then Load Fields, Tabs and Columns."
+msgid "Create one layout per document type, then Load Fields, Tabs and Columns."
 msgstr "أنشئ تخطيطاً واحداً لكل نوع مستند، ثم حمّل الحقول وعلامات التبويب والأعمدة."
 
 #. module: ncollection_account_invoice_layout
@@ -1241,6 +1239,7 @@ msgstr "الدفعات"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_product_image
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_document_nc_product_image
 msgid "Product Image"
 msgstr "صورة المنتج"
 
@@ -1306,7 +1305,6 @@ msgstr "علامات التبويب"
 msgid "Technical Name"
 msgstr "الاسم التقني"
 
-
 #. module: ncollection_account_invoice_layout
 #. odoo-python
 #: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
@@ -1333,8 +1331,7 @@ msgstr "%s ليس حقلاً في هذا المستند."
 
 #. module: ncollection_account_invoice_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
-msgid ""
-"Back to the document's standard form, default values and line settings?"
+msgid "Back to the document's standard form, default values and line settings?"
 msgstr "العودة إلى النموذج القياسي للمستند وقيمه الافتراضية وإعدادات الأسطر؟"
 
 #. module: ncollection_account_invoice_layout
@@ -1352,9 +1349,7 @@ msgstr "الأسطر الفارغة الافتراضية: بين 0 و30."
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout__empty_lines
-msgid ""
-"Empty, clickable lines offered on a NEW invoice. They are not lines: nothing"
-" is saved, posted, totalled or printed until you type into one."
+msgid "Empty, clickable lines offered on a NEW invoice. They are not lines: nothing is saved, posted, totalled or printed until you type into one."
 msgstr "أسطر فارغة قابلة للنقر تُعرض في فاتورة جديدة. ليست أسطراً: لا يُحفظ أو يُرحَّل أو يُجمع أو يُطبع شيء حتى تكتب في أحدها."
 
 #. module: ncollection_account_invoice_layout
@@ -1393,9 +1388,7 @@ msgstr "مطلوب للمحاسبة: يمكن إعادة تسميته أو نق�
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_form_layout_item__default_value
-msgid ""
-"Text or number; for a link (customer, payment terms...) the record's ID. "
-"Empty: Odoo's own default."
+msgid "Text or number; for a link (customer, payment terms...) the record's ID. Empty: Odoo's own default."
 msgstr "نص أو رقم؛ للرابط (عميل، شروط دفع...) معرّف السجل. فارغ: القيمة الافتراضية لـ Odoo."
 
 #. module: ncollection_account_invoice_layout
@@ -1614,3 +1607,8 @@ msgstr "تجاهل"
 #: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
 msgid "Sections"
 msgstr "الأقسام"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_document_nc_product_image
+msgid "<span>Product Image</span>"
+msgstr "<span>صورة المنتج</span>"

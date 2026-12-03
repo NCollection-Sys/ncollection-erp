@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_account_core.NcTxnTypeBadge">
+        <span t-if="value" t-attf-class="badge rounded-pill o_nc_txn_badge o_nc_txn_{{value}}" t-esc="label"/>
+    </t>
+    <t t-name="ncollection_account_core.NcTxnPreview">
+        <span class="badge rounded-pill o_nc_txn_badge" t-att-style="style" t-esc="text"/>
+    </t>
+</templates>

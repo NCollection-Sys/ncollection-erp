@@ -119,10 +119,7 @@ class AuditDocument(models.AbstractModel):
 
     @api.model
     def _nc_operation_end(self, logs, index):
-        while (index + 1 < len(logs) and logs[index + 1].nc_parent_model
-               and logs[index + 1].create_date == logs[index].create_date):
-            index += 1
-        return index
+        return self.env['ncollection.audit.service']._nc_operation_end(logs, index)
 
     @api.model
     def _nc_state(self, model, res_id, logs, events, first_action, first_index, keys, index):

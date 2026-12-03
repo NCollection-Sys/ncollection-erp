@@ -4,3 +4,8 @@ access_nc_move_print_setting_readonly,ncollection.move.print.setting readonly,mo
 access_nc_fin_appearance_user,ncollection.fin.appearance.user,model_ncollection_fin_appearance,base.group_user,1,0,0,0
 access_nc_fin_appearance_manager,ncollection.fin.appearance.manager,model_ncollection_fin_appearance,account.group_account_manager,1,1,1,0
 access_nc_fin_appearance_admin,ncollection.fin.appearance.admin,model_ncollection_fin_appearance,ncollection_core.group_tenant_admin,1,1,1,0
+access_nc_account_group_manager,ncollection.account.group manager,model_ncollection_account_group,account.group_account_manager,1,1,1,1
+access_nc_account_group_readonly,ncollection.account.group readonly,model_ncollection_account_group,account.group_account_readonly,1,0,0,0
+access_nc_account_group_invoice,ncollection.account.group invoicing,model_ncollection_account_group,account.group_account_invoice,1,0,0,0
+access_nc_vat_position_detail,ncollection.vat.position.detail,model_ncollection_vat_position_detail,account.group_account_readonly,1,1,1,1
+access_nc_vat_position_line,ncollection.vat.position.line,model_ncollection_vat_position_line,account.group_account_readonly,1,1,1,1

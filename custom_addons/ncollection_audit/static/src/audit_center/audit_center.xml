@@ -154,6 +154,16 @@
         <section class="nc-au-card">
             <div t-if="state.error" class="alert alert-danger m-3" role="alert" t-esc="state.error"/>
             <div class="nc-au-columns-bar">
+                <div class="btn-group btn-group-sm me-2" role="group" aria-label="List mode">
+                    <button type="button" t-attf-class="btn {{ state.grouping === 'document' ? 'btn-primary' : 'btn-light' }}"
+                            t-att-aria-pressed="state.grouping === 'document' ? 'true' : 'false'"
+                            t-on-click="() => this.setGrouping('document')">
+                        <i class="fa fa-file-text-o" aria-hidden="true"/> By Document</button>
+                    <button type="button" t-attf-class="btn {{ state.grouping === 'event' ? 'btn-primary' : 'btn-light' }}"
+                            t-att-aria-pressed="state.grouping === 'event' ? 'true' : 'false'"
+                            t-on-click="() => this.setGrouping('event')">
+                        <i class="fa fa-list" aria-hidden="true"/> All Events</button>
+                </div>
                 <button class="btn btn-sm btn-light nc-au-columns" type="button" t-on-click="openColumns">
                     <i class="fa fa-columns" aria-hidden="true"/> Columns</button>
             </div>
@@ -179,9 +189,9 @@
                             <i class="fa fa-history fa-2x d-block mb-2" aria-hidden="true"/>
                             No audit events match these filters.</td></tr>
                         <tr t-foreach="state.rows" t-as="row" t-key="row.id" tabindex="0" class="nc-au-tr"
-                            t-on-click="() => this.openEvent(row.id)" t-on-keydown="(ev) => this.onRowKey(ev, row.id)">
+                            t-on-click="() => this.openRow(row)" t-on-keydown="(ev) => this.onRowKey(ev, row)">
                             <td class="nc-au-col-view">
-                                <button class="btn btn-sm nc-au-view" t-on-click.stop="() => this.openEvent(row.id)"
+                                <button class="btn btn-sm nc-au-view" t-on-click.stop="() => this.openRow(row)"
                                         t-att-aria-label="'View event ' + row.id" title="View">
                                     <i class="fa fa-eye" aria-hidden="true"/>
                                 </button>
@@ -190,7 +200,8 @@
                                 <td t-if="col.key === 'date'" class="nc-au-ts" t-esc="fmtDate(row.date)"/>
                                 <td t-elif="col.key === 'user'" class="nc-au-user" t-esc="row.user"/>
                                 <td t-elif="col.key === 'company'" class="nc-au-company" t-esc="row.company"/>
-                                <td t-elif="col.key === 'document'" class="nc-au-doc"><t t-esc="row.document"/></td>
+                                <td t-elif="col.key === 'document'" class="nc-au-doc"><t t-esc="row.document"/>
+                                    <span t-if="row.versions" class="nc-au-muted small ms-1"><t t-esc="row.versions"/> version(s)</span></td>
                                 <td t-elif="col.key === 'type'" class="nc-au-type" t-esc="row.type"/>
                                 <td t-elif="col.key === 'partner'" class="nc-au-partner" t-esc="row.partner"/>
                                 <td t-elif="col.key === 'action'"><t t-call="ncollection_audit.ActionBadge"><t t-set="action" t-value="row.action"/><t t-set="label" t-value="actionLabel(row.action)"/></t></td>
@@ -477,6 +488,7 @@
                 <div class="nc-au-tl-body">
                     <div class="nc-au-tl-top">
                         <b>Version <t t-esc="v.version"/></b>
+                        <span t-if="v.events &gt; 1" class="nc-au-muted small"><t t-esc="v.events"/> events in this save</span>
                         <span t-if="v.child" class="nc-au-flag nc-au-flag-source"><t t-esc="v.type"/>: <t t-esc="v.document"/></span>
                         <t t-call="ncollection_audit.ActionBadge"><t t-set="action" t-value="v.action"/><t t-set="label" t-value="actionLabel(v.action)"/></t>
                         <span class="nc-au-ts" t-esc="fmtDate(v.date)"/>

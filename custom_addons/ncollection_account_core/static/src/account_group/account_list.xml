@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_account_core.NcAccountListController" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-set-slot='control-panel-create-button']" position="replace">
+            <t t-set-slot="control-panel-create-button">
+                <Dropdown t-if="!editedRecord and activeActions.create and props.showButtons">
+                    <button type="button" class="btn btn-primary o_list_button_add o_nc_account_new" data-hotkey="c">
+                        New <i class="fa fa-caret-down ms-1"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <DropdownItem onSelected="() => this.onClickCreate()" class="'o_nc_new_account'">New Account</DropdownItem>
+                        <DropdownItem onSelected="() => this.onNcNewGroup()" class="'o_nc_new_group'">New Account Group</DropdownItem>
+                    </t>
+                </Dropdown>
+                <t t-if="props.showButtons and !env.inDialog" t-call="web.ListView.EditableButtons"/>
+            </t>
+        </xpath>
+    </t>
+</templates>
