@@ -70,9 +70,11 @@ class AccountTaxGroupSettlement(models.Model):
                 raise ValidationError(self.env._(
                     "Automatic VAT Settlement of %(group)s needs: %(missing)s.",
                     group=group.display_name, missing=', '.join(missing)))
-            if group.tax_payable_account_id.account_type != 'liability_current':
+            # the types Odoo's own charts use for the tax closing (UAE: 202003 liability_payable, 100103
+            # asset_receivable - Odoo's closing entry posts there without a partner too) or a plain current account
+            if group.tax_payable_account_id.account_type not in ('liability_current', 'liability_payable'):
                 raise ValidationError(self.env._("The VAT Payable account must be a current liability."))
-            if group.tax_receivable_account_id.account_type != 'asset_current':
+            if group.tax_receivable_account_id.account_type not in ('asset_current', 'asset_receivable'):
                 raise ValidationError(self.env._("The VAT Receivable account must be a current asset."))
 
     def write(self, vals):

@@ -166,9 +166,8 @@ class TestVatSettlement(AccountTestInvoicingCommon):
             settlement.unlink()
         self._check(payable=50.0, receivable=0.0)
 
-    def test_payable_and_receivable_must_be_current_accounts(self):
-        bad = self.env['account.account'].create({'name': 'AR t', 'code': 'VT900', 'account_type': 'asset_receivable',
-                                                  'reconcile': True})
+    def test_payable_and_receivable_must_be_balance_sheet_vat_accounts(self):
+        bad = self.env['account.account'].create({'name': 'Income t', 'code': 'VT900', 'account_type': 'income'})
         with self.assertRaises(ValidationError):
             self.env['account.tax.group'].create({
                 'name': 'Bad group', 'nc_vat_auto_settle': True, 'nc_vat_settle_start': START,
