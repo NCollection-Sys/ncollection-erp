@@ -2633,3 +2633,9 @@ msgstr "أحداث في هذا الحفظ"
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "version(s)"
 msgstr "إصدار/إصدارات"
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+msgid "documents"
+msgstr "مستندات"
