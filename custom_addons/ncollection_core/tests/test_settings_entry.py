@@ -37,3 +37,28 @@ class TestSettingsEntry(TransactionCase):
         apps = {a.get('name') for a in etree.fromstring(arch).iter('app')}
         for subset in ('crm', 'mrp', 'project', 'hr', 'hr_attendance', 'hr_expense', 'point_of_sale', 'mass_mailing'):
             self.assertNotIn(subset, apps, "the administrator's apps are on Odoo's own complete settings form")
+
+    def test_a_narrowed_platform_policy_keeps_the_administrator_on_the_curated_page(self):
+        """Rule 4: the full form spans business / sales / purchase / inventory, so a platform that narrows one of
+        them sends the administrator to the curated page AND the full form refuses their save at the ORM."""
+        import json
+        from odoo.exceptions import UserError
+        from ..models.settings_policy import SECTION_KEYS
+        config = self.env['ncollection.workspace.config'].sudo().search([], limit=1) \
+            or self.env['ncollection.workspace.config'].sudo().create({})
+        levels = {key: 'administer' for key in SECTION_KEYS}
+        levels['business'] = 'view'
+        config.settings_policy = json.dumps(levels)
+        action = self.env['ncollection.business.settings'].with_user(self.owner).nc_settings_entry_action()
+        self.assertEqual(action['res_model'], 'ncollection.business.settings')
+        with self.assertRaises(UserError):
+            self.env['res.config.settings'].with_user(self.owner).create({'group_uom': True})
+
+    def test_the_menu_server_action_runs_for_owner_and_delegate(self):
+        """The real path: the web client runs the root menu's server action as the user."""
+        server_action = self.env.ref('ncollection_core.action_nc_settings_entry')
+        clerk = new_test_user(self.env, login='entry_clerk2', groups='base.group_user')
+        owner_result = server_action.with_user(self.owner).with_context(active_model=None).run()
+        clerk_result = server_action.with_user(clerk).with_context(active_model=None).run()
+        self.assertEqual(owner_result['res_model'], 'res.config.settings')
+        self.assertEqual(clerk_result['res_model'], 'ncollection.business.settings')

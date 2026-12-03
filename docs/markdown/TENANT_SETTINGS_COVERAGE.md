@@ -220,3 +220,8 @@ the page of their delegated sections. The curated application tabs are shown onl
 (`groups="!ncollection_core.group_tenant_admin"`); nothing behind them changed. "General Settings" (the workspace page:
 accounting defaults, documents, sales / purchase / inventory options of our own) stays in the Settings menu.
 Tests: `test_settings_entry.py`.
+
+**The platform's settings policy governs the full form too (Rule 4).** The full form spans the business, sales,
+purchase and inventory sections. While the platform leaves all four editable (every production tenant today: no
+policy pushed), a Workspace Administrator lands on it; when the platform narrows any of them, the Settings app opens
+the curated page instead and the full form refuses the save at the ORM (`_nc_require_policy_edit`).

@@ -90,6 +90,16 @@ class ResConfigSettingsDelegated(models.TransientModel):
         return super().web_read(specification)
 
     @api.model
+    def _nc_require_policy_edit(self):
+        """Rule 4: the platform's settings policy (hidden / view / edit per section) governs this form too. The
+        full form spans the business, sales, purchase and inventory sections, so a workspace administrator saves
+        here only while the platform leaves ALL of them editable; otherwise the Settings app sends them to the
+        curated page, whose fields follow each section's level."""
+        if not full_form_editable(self.env):
+            raise UserError(self.env._(
+                "Your platform limits some settings of this workspace: use Settings > General Settings."))
+
+    @api.model
     def _nc_refuse_protected(self, vals):
         """Raise, naming each one, when ``vals`` CHANGES an app switch or a platform-protected setting. Checked where
         the values arrive (create / write): Odoo writes company-related settings at creation already."""
@@ -108,6 +118,8 @@ class ResConfigSettingsDelegated(models.TransientModel):
     def create(self, vals_list):
         if not _is_delegated_admin(self.env):
             return super().create(vals_list)
+        if any(vals_list):
+            self._nc_require_policy_edit()
         for vals in vals_list:
             self._nc_refuse_protected(vals)
         records = super(ResConfigSettingsDelegated, self.sudo()).create(vals_list)
@@ -116,12 +128,14 @@ class ResConfigSettingsDelegated(models.TransientModel):
     def write(self, vals):
         if not _is_delegated_admin(self.env):
             return super().write(vals)
+        self._nc_require_policy_edit()
         self._nc_refuse_protected(vals)
         return super(ResConfigSettingsDelegated, self.sudo()).write(vals)
 
     def execute(self):
         if not _is_delegated_admin(self.env):
             return super().execute()
+        self._nc_require_policy_edit()
         # the values were checked when they arrived (create / write); Odoo's own save, as for an administrator
         return super(ResConfigSettingsDelegated, self.sudo()).execute()
 
@@ -173,3 +187,12 @@ class IrModuleDelegated(models.Model):
         if _is_delegated_admin(self.env):
             raise AccessError(self.env._("Apps are added with your subscription."))
         return super().button_immediate_install()
+
+
+FULL_FORM_SECTIONS = ('business', 'sales', 'purchase', 'inventory')
+
+
+def full_form_editable(env):
+    """The platform lets this user EDIT every section Odoo's full settings form spans (see _nc_require_policy_edit)."""
+    policy = env['ncollection.settings.policy']
+    return all(policy._nc_level(section) in ('edit', 'administer') for section in FULL_FORM_SECTIONS)

@@ -23,6 +23,7 @@ instead, and only those.
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from ..models.module_settings import full_form_editable
 from ..models.settings_policy import DELEGABLE, SECTION_KEYS
 
 TENANT_ADMIN = 'ncollection_core.group_tenant_admin'
@@ -200,7 +201,8 @@ class NcBusinessSettings(models.TransientModel):
         """What the Settings app opens. A Workspace Administrator gets Odoo's OWN settings form, which carries every
         installed application's complete settings (saved through the guarded path, models/module_settings.py); the
         curated page below is a subset and was what tenants saw instead of their apps' settings. A delegate without
-        that role keeps this page: it shows exactly the sections delegated to them."""
-        if self.env.user.has_group(TENANT_ADMIN):
+        that role keeps this page: it shows exactly the sections delegated to them. So does an administrator whose
+        platform narrows a settings section (the full form would bypass that level)."""
+        if self.env.user.has_group(TENANT_ADMIN) and full_form_editable(self.env):
             return self.env['ir.actions.act_window']._for_xml_id('ncollection_core.action_nc_all_app_settings')
         return self.env['ir.actions.act_window']._for_xml_id('ncollection_core.action_nc_business_settings')
