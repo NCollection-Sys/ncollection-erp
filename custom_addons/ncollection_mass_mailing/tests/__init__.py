@@ -6,3 +6,4 @@ from . import test_contact_picker
 from . import test_contact_workflow
 from . import test_last_activity_and_senders
 from . import test_contact_list_columns
+from . import test_incoming_server_owner

@@ -20,3 +20,11 @@ class FetchmailServerDelegated(models.Model):
             for server in self:
                 check_public_host(self.env, server.server)
         return super().button_confirm_login()
+
+    def _update_cron(self):
+        """Saving a server switches Odoo's own mail-fetch scheduled action on / off by the number of confirmed
+        servers (``ir.cron.toggle``). ``ir.cron`` is administrator-only, so a workspace administrator's save failed
+        there. The toggle takes no input from the user: it runs elevated, nothing else does."""
+        if _user_is_delegated(self.env):
+            return super(FetchmailServerDelegated, self.sudo())._update_cron()
+        return super()._update_cron()
