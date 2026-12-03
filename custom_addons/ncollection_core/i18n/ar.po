@@ -4002,6 +4002,7 @@ msgstr "معلومات مساحة العمل وأدوات المطوّر."
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_settings_root model:ir.actions.act_window,name:ncollection_core.action_nc_business_settings model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 #: model:ir.actions.act_window,name:ncollection_core.action_nc_business_settings
+#: model:ir.actions.server,name:ncollection_core.action_nc_settings_entry
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_settings_root
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 msgid "Settings"

@@ -160,3 +160,11 @@ columns and relation tables are dropped by Odoo); Odoo's own Email Marketing is 
 - A mailing may target another Odoo model (for example Contacts) with a free domain, as in Odoo; such a mailing
   addresses every matching record of that model, minus the blacklist and every recorded refusal. Lists are the
   supported audience.
+
+## Mailing List Contacts columns (2026-12-03, release four)
+
+The default list ends **Last Activity | Last Activity Date | Open Activity**. Open Activity is a real column on the
+Last Activity timestamp (header "Open Activity" / "فتح النشاط"; sorting it sorts by that time), each cell an icon that
+opens the exact message (`action_nc_open_last_activity`). Filters: Has a last activity / No recorded activity (a chatter
+message to open, or only the creation), plus the type and date filters. Email Blacklisted, Bounce and Opt Out remain
+optional columns (hidden by default); nothing about blacklisting, bounces or unsubscribing changed.

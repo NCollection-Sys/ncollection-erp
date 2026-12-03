@@ -203,3 +203,20 @@ its own cursor so a failed test is kept. A workspace administrator's server must
   (the guard retries with the companion switches filled); `pos_iface_print_via_proxy` / `scan_via_proxy` /
   `electronic_scale` / `cashdrawer` are recomputed by Odoo from the IoT Box option (`pos_is_posbox`) and read back
   False without that hardware - superuser gets the same result.
+
+## The Settings app opens the COMPLETE settings (2026-12-03, release four)
+
+**Why the platform database showed every Email Marketing setting and a tenant three.** The platform administrator
+(`base.group_system`) opens Odoo's own Settings app: `res.config.settings`, every installed application, complete. A
+tenant's Settings app opened `ncollection.business.settings`, whose optional-application tabs (`app_settings_views.xml`:
+CRM, Manufacturing, Project, Employees, Attendances, Expenses, Point of Sale, Email Marketing) were a CURATED subset
+(Email Marketing: Mailing Campaigns, Blacklist Option, 24H Statistics). The complete, guarded form existed since release
+eleven, but only under a second menu, "All App Settings". The coverage guard measured that complete form, so it passed
+while the page tenants actually opened was the subset.
+
+**Fix.** The Settings app opens `action_nc_settings_entry` (a server action): a Workspace Administrator lands on Odoo's
+own settings form (every installed application, guarded save, `module_settings.py`), a delegate without that role on
+the page of their delegated sections. The curated application tabs are shown only to such delegates
+(`groups="!ncollection_core.group_tenant_admin"`); nothing behind them changed. "General Settings" (the workspace page:
+accounting defaults, documents, sales / purchase / inventory options of our own) stays in the Settings menu.
+Tests: `test_settings_entry.py`.

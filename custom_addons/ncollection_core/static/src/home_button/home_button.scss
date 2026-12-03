@@ -1,0 +1,4 @@
+// The grid link wears Odoo's own toggle classes for its look; it opens no dropdown, so no caret.
+.o_navbar_apps_menu.o_nc_home_button .dropdown-toggle::after {
+    display: none;
+}

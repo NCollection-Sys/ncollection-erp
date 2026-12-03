@@ -20,14 +20,14 @@
                 </block>
             </xpath>
             <xpath expr="//form" position="inside">
-                <app data-string="CRM" string="CRM" name="crm" invisible="' crm ' not in nc_apps or nc_level_sales == 'hidden'">
+                <app data-string="CRM" string="CRM" name="crm" groups="!ncollection_core.group_tenant_admin" invisible="' crm ' not in nc_apps or nc_level_sales == 'hidden'">
                     <block title="Pipeline">
                         <setting id="nc_group_use_lead" help="Qualify incoming requests as leads before they become opportunities."><field name="group_use_lead" readonly="nc_level_sales == 'view'"/></setting>
                         <setting id="nc_group_use_recurring_revenues" help="Track recurring revenue on opportunities."><field name="group_use_recurring_revenues" readonly="nc_level_sales == 'view'"/></setting>
                         <setting id="nc_is_membership_multi" help="A salesperson may belong to several sales teams."><field name="is_membership_multi" readonly="nc_level_sales == 'view'"/></setting>
                     </block>
                 </app>
-                <app data-string="Manufacturing" string="Manufacturing" name="mrp" invisible="' mrp ' not in nc_apps or nc_level_business == 'hidden'">
+                <app data-string="Manufacturing" string="Manufacturing" name="mrp" groups="!ncollection_core.group_tenant_admin" invisible="' mrp ' not in nc_apps or nc_level_business == 'hidden'">
                     <block title="Operations">
                         <setting id="nc_group_mrp_routings" help="Process operations at work centers."><field name="group_mrp_routings" readonly="nc_level_business == 'view'"/></setting>
                         <setting id="nc_group_mrp_workorder_dependencies" invisible="not group_mrp_routings"><field name="group_mrp_workorder_dependencies" readonly="nc_level_business == 'view'"/></setting>
@@ -36,12 +36,12 @@
                         <setting id="nc_group_mrp_reception_report"><field name="group_mrp_reception_report" readonly="nc_level_business == 'view'"/></setting>
                     </block>
                 </app>
-                <app data-string="Project" string="Project" name="project" invisible="' project ' not in nc_apps or nc_level_business == 'hidden'">
+                <app data-string="Project" string="Project" name="project" groups="!ncollection_core.group_tenant_admin" invisible="' project ' not in nc_apps or nc_level_business == 'hidden'">
                     <block title="Tasks Management">
                         <setting id="nc_group_project_stages"><field name="group_project_stages" readonly="nc_level_business == 'view'"/></setting>
                     </block>
                 </app>
-                <app data-string="Employees" string="Employees" name="hr" invisible="' hr ' not in nc_apps or nc_level_business == 'hidden'">
+                <app data-string="Employees" string="Employees" name="hr" groups="!ncollection_core.group_tenant_admin" invisible="' hr ' not in nc_apps or nc_level_business == 'hidden'">
                     <block title="Presence">
                         <setting id="nc_hr_presence_control_login"><field name="hr_presence_control_login" readonly="nc_level_business == 'view'"/></setting>
                         <setting id="nc_hr_presence_control_email"><field name="hr_presence_control_email" readonly="nc_level_business == 'view'"/>
@@ -54,7 +54,7 @@
                         <setting id="nc_work_permit_expiration_notice_period"><field name="work_permit_expiration_notice_period" readonly="nc_level_business == 'view'"/></setting>
                     </block>
                 </app>
-                <app data-string="Attendances" string="Attendances" name="hr_attendance" invisible="' hr_attendance ' not in nc_apps or nc_level_business == 'hidden'">
+                <app data-string="Attendances" string="Attendances" name="hr_attendance" groups="!ncollection_core.group_tenant_admin" invisible="' hr_attendance ' not in nc_apps or nc_level_business == 'hidden'">
                     <block title="Check In / Check Out">
                         <setting id="nc_attendance_kiosk_mode"><field name="attendance_kiosk_mode" readonly="nc_level_business == 'view'"/></setting>
                         <setting id="nc_attendance_barcode_source" invisible="attendance_kiosk_mode == 'manual'"><field name="attendance_barcode_source" readonly="nc_level_business == 'view'"/></setting>
@@ -71,12 +71,12 @@
                         <setting id="nc_absence_management"><field name="absence_management" readonly="nc_level_business == 'view'"/></setting>
                     </block>
                 </app>
-                <app data-string="Expenses" string="Expenses" name="hr_expense" invisible="' hr_expense ' not in nc_apps or nc_level_business == 'hidden'">
+                <app data-string="Expenses" string="Expenses" name="hr_expense" groups="!ncollection_core.group_tenant_admin" invisible="' hr_expense ' not in nc_apps or nc_level_business == 'hidden'">
                     <block title="Expenses">
                         <setting id="nc_hr_expense_use_mailgateway"><field name="hr_expense_use_mailgateway" readonly="nc_level_business == 'view'"/></setting>
                     </block>
                 </app>
-                <app data-string="Point of Sale" string="Point of Sale" name="point_of_sale" invisible="' point_of_sale ' not in nc_apps or nc_level_business == 'hidden'">
+                <app data-string="Point of Sale" string="Point of Sale" name="point_of_sale" groups="!ncollection_core.group_tenant_admin" invisible="' point_of_sale ' not in nc_apps or nc_level_business == 'hidden'">
                     <block title="Company-wide">
                         <setting id="nc_update_stock_quantities"><field name="update_stock_quantities" readonly="nc_level_business == 'view'"/></setting>
                         <setting id="nc_group_pos_preset"><field name="group_pos_preset" readonly="nc_level_business == 'view'"/></setting>
@@ -89,7 +89,7 @@
                         </setting>
                     </block>
                 </app>
-                <app data-string="Email Marketing" string="Email Marketing" name="mass_mailing" invisible="' mass_mailing ' not in nc_apps or nc_level_business == 'hidden'">
+                <app data-string="Email Marketing" string="Email Marketing" name="mass_mailing" groups="!ncollection_core.group_tenant_admin" invisible="' mass_mailing ' not in nc_apps or nc_level_business == 'hidden'">
                     <block title="Mailings">
                         <setting id="nc_group_mass_mailing_campaign"><field name="group_mass_mailing_campaign" readonly="nc_level_business == 'view'"/></setting>
                         <setting id="nc_show_blacklist_buttons"><field name="show_blacklist_buttons" readonly="nc_level_business == 'view'"/></setting>

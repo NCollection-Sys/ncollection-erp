@@ -33,4 +33,15 @@
          their way into the workspace's own settings page. -->
     <menuitem id="menu_workspace_settings_for_system" name="Workspace Settings" parent="base.menu_administration"
               action="action_nc_business_settings" sequence="2" groups="base.group_system"/>
+    <!-- The Settings app opens on the user's COMPLETE settings: a Workspace Administrator on Odoo's own settings form
+         (every installed application, guarded save), a delegate on the page of their delegated sections. -->
+    <record id="action_nc_settings_entry" model="ir.actions.server">
+        <field name="name">Settings</field>
+        <field name="model_id" ref="model_ncollection_business_settings"/>
+        <field name="state">code</field>
+        <field name="code">action = model.nc_settings_entry_action()</field>
+    </record>
+    <record id="menu_workspace_settings_root" model="ir.ui.menu"><field name="action" ref="action_nc_settings_entry"/></record>
+    <record id="menu_nc_all_app_settings" model="ir.ui.menu"><field name="sequence">1</field></record>
+    <record id="menu_workspace_business_settings" model="ir.ui.menu"><field name="sequence">2</field></record>
 </odoo>

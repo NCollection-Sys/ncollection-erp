@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_mass_mailing.NcOpenActivityField">
+        <button t-if="hasActivity" type="button" class="btn btn-link p-0 o_nc_open_activity"
+                t-att-title="title" t-att-aria-label="title" t-on-click="open">
+            <i class="fa fa-external-link" aria-hidden="true"/>
+        </button>
+    </t>
+</templates>

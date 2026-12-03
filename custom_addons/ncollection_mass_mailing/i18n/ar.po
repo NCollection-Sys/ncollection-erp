@@ -1923,7 +1923,8 @@ msgid "Last: note"
 msgstr "الأخير: ملاحظة"
 
 #. module: ncollection_mass_mailing
-#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_tree_nc_last_activity
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/open_activity_field.js:0
 msgid "Open the last activity"
 msgstr "فتح آخر نشاط"
 
@@ -2242,3 +2243,20 @@ msgstr "لا يوجد عنوان مُرسِل"
 #: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
 msgid "not tested"
 msgstr "لم يُختبر"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/open_activity_field.js:0
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_tree_nc_last_activity
+msgid "Open Activity"
+msgstr "فتح النشاط"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Has a last activity"
+msgstr "له نشاط أخير"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "No recorded activity"
+msgstr "لا يوجد نشاط مسجل"

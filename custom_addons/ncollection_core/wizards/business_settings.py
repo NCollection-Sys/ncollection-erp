@@ -194,3 +194,13 @@ class NcBusinessSettings(models.TransientModel):
         if only in self._nc_page_sections:
             action['context'] = {'nc_settings_section': only}
         return action
+
+    @api.model
+    def nc_settings_entry_action(self):
+        """What the Settings app opens. A Workspace Administrator gets Odoo's OWN settings form, which carries every
+        installed application's complete settings (saved through the guarded path, models/module_settings.py); the
+        curated page below is a subset and was what tenants saw instead of their apps' settings. A delegate without
+        that role keeps this page: it shows exactly the sections delegated to them."""
+        if self.env.user.has_group(TENANT_ADMIN):
+            return self.env['ir.actions.act_window']._for_xml_id('ncollection_core.action_nc_all_app_settings')
+        return self.env['ir.actions.act_window']._for_xml_id('ncollection_core.action_nc_business_settings')

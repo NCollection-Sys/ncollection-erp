@@ -42,18 +42,31 @@
     </record>
 
     <!-- Requirement 09: Last Activity in the list (stored: sortable, filterable on the server). -->
+    <!-- The list ENDS with Last Activity | Last Activity Date | Open Activity (applied last: priority 99). Open Activity
+         is a real column on the Last Activity timestamp (header, sorts by the time), each cell opening that activity.
+         Blacklist / bounces / opt-out stay available as optional columns; nothing about them changes but the default. -->
     <record id="mailing_contact_view_tree_nc_last_activity" model="ir.ui.view">
         <field name="name">mailing.contact.list.nc.last.activity</field>
         <field name="model">mailing.contact</field>
         <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='email']" position="after">
-                <field name="nc_last_activity_display" optional="show" class="o_nc_wrap"/>
-                <field name="nc_last_activity_date" optional="show" widget="datetime"/>
+            <xpath expr="//field[@name='is_blacklisted']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='message_bounce']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='opt_out']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//list" position="inside">
                 <field name="nc_last_activity_type" optional="hide"/>
                 <field name="nc_last_activity_summary" optional="hide" class="o_nc_wrap"/>
-                <button name="action_nc_open_last_activity" type="object" icon="fa-external-link"
-                        title="Open the last activity" invisible="not nc_last_activity_date"/>
+                <field name="nc_last_activity_display" optional="show" class="o_nc_wrap"/>
+                <field name="nc_last_activity_date" optional="show" widget="datetime"/>
+                <field name="nc_last_activity_date" string="Open Activity" widget="nc_open_activity"
+                       optional="show" class="text-center"/>
             </xpath>
         </field>
     </record>
@@ -83,11 +96,9 @@
                         domain="['|', ('nc_last_activity_date', '=', False), ('nc_last_activity_date', '&lt;', (context_today() - relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
                 <filter string="Last Activity" name="nc_last_activity_date" date="nc_last_activity_date"/>
                 <separator/>
-                <filter string="Last: e-mail received" name="nc_last_email_in" domain="[('nc_last_activity_type', '=', 'email_in')]"/>
-                <filter string="Last: e-mail sent" name="nc_last_email_out" domain="[('nc_last_activity_type', '=', 'email_out')]"/>
-                <filter string="Last: activity done" name="nc_last_activity_done" domain="[('nc_last_activity_type', '=', 'activity')]"/>
-                <filter string="Last: note" name="nc_last_note" domain="[('nc_last_activity_type', '=', 'note')]"/>
-                <filter string="Last Activity Type" name="nc_group_last_type" context="{'group_by': 'nc_last_activity_type'}"/>
+                <!-- the Open Activity column: contacts with / without an activity to open -->
+                <filter string="Has a last activity" name="nc_has_last_activity" domain="[('nc_last_message_id', '!=', False)]"/>
+                <filter string="No recorded activity" name="nc_no_last_activity" domain="[('nc_last_message_id', '=', False)]"/>
             </xpath>
         </field>
     </record>
