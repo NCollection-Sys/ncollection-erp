@@ -49,3 +49,14 @@ class TestSettingsCoverage(TransactionCase):
     def test_owner_page_save_round_trip(self):
         # the page's own Save (web_save reads every field back as the user): failed for every CRM tenant's Owner
         self.assertEqual(self.Coverage._nc_page_save(self.owner), '')
+
+    def test_shop_level_module_switches_are_app_switches(self):
+        # pos_module_* installs a module (pos.config._check_modules_to_install): refused like module_*
+        from ..models.module_settings import is_app_switch
+        self.assertTrue(is_app_switch('pos_module_pos_restaurant'))
+        self.assertTrue(is_app_switch('module_crm'))
+        self.assertFalse(is_app_switch('pos_cash_rounding'))
+        if 'pos_module_pos_restaurant' in self.env['res.config.settings']._fields:
+            from odoo.exceptions import UserError
+            with self.assertRaises(UserError):
+                self.env['res.config.settings'].with_user(self.owner).create({'pos_module_pos_restaurant': True})

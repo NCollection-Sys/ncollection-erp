@@ -194,3 +194,12 @@ its own cursor so a failed test is kept. A workspace administrator's server must
   The guard now saves through the page's own `web_save` (`_nc_page_save`), so this cannot pass silently again.
 * **`chart_template` is platform-protected**: changing it on the raw settings form INSTALLS an `l10n_*` module. The
   Owner's path stays the Business Settings wizard (Odoo's own `try_loading`).
+* **`pos_module_*` switches are app switches** (they install `pos_restaurant`, `pos_hr`...): refused like `module_*`.
+  The guard runs each setting with `cr.commit` / `cr.rollback` refused, so a setting whose save ends the transaction
+  is reported as NOT TESTABLE instead of persisting anything (a production rehearsal copy crashed on this before).
+* **Results that are not access gaps** (production rehearsal copies, 2026-12-03): `account_price_include` is refused
+  by Odoo's own rule once a company has started invoicing; the pricelist buttons need Pricelists switched on
+  (`product.group_product_pricelist`); `pos_use_pricelist` / `pos_cash_rounding` save once their parent option is on
+  (the guard retries with the companion switches filled); `pos_iface_print_via_proxy` / `scan_via_proxy` /
+  `electronic_scale` / `cashdrawer` are recomputed by Odoo from the IoT Box option (`pos_is_posbox`) and read back
+  False without that hardware - superuser gets the same result.

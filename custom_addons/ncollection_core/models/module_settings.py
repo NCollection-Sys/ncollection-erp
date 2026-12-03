@@ -35,6 +35,12 @@ PROTECTED = frozenset({
 INTERNAL_HOSTS = frozenset({'db', 'odoo', 'nginx', 'localhost', 'postgres', 'redis', 'provisioning-runner'})
 
 
+def is_app_switch(name):
+    """A setting that INSTALLS a module when switched on: Odoo's module_* and the shop-level pos_module_* (Point of
+    Sale: restaurant, discounts, SMS... installed by pos.config._check_modules_to_install)."""
+    return name.startswith(('module_', 'pos_module_'))
+
+
 def _is_delegated_admin(env):
     return not env.su and not env.user.has_group('base.group_system') and env.user.has_group(TENANT_ADMIN)
 
@@ -87,7 +93,7 @@ class ResConfigSettingsDelegated(models.TransientModel):
     def _nc_refuse_protected(self, vals):
         """Raise, naming each one, when ``vals`` CHANGES an app switch or a platform-protected setting. Checked where
         the values arrive (create / write): Odoo writes company-related settings at creation already."""
-        names = [n for n in vals if n.startswith('module_') or n in PROTECTED]
+        names = [n for n in vals if is_app_switch(n) or n in PROTECTED]
         if not names:
             return
         current = self.sudo().default_get(names)          # not delegated under sudo: Odoo's own values

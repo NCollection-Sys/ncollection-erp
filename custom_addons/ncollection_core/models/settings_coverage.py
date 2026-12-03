@@ -19,11 +19,13 @@ Something the user does not get is "justified" only for a documented reason (JUS
 missing and fails the coverage. Used by the tests, by ``scripts/dev/settings_coverage.py`` (all databases) and by the
 release checks after an install / upgrade, so a missing Settings page cannot pass silently again.
 """
+import contextlib
+
 from lxml import etree
 
 from odoo import api, models
 
-from .module_settings import PROTECTED
+from .module_settings import PROTECTED, is_app_switch
 
 # groups whose settings a workspace administrator may legitimately not get, and why
 JUSTIFIED = {
@@ -31,10 +33,31 @@ JUSTIFIED = {
     'base.group_system': 'platform administrator (system-wide, not one workspace)',
     'base.group_multi_company': 'multi-company is off (platform-protected)',
     'mail.group_mail_template_editor': 'dynamic template code (QWeb / inline expressions) is withheld from workspace '
-                                       'administrators by the security design (role_groups.xml, ARCHITECTURE_SECURITY)',
+                                       'administrators by security design (role_groups.xml; ARCHITECTURE_SECURITY)',
     'base.group_erp_manager': "Odoo's Access Rights group, withheld from the Owner by Option A (least privilege; "
                               "ARCHITECTURE_SECURITY 4.4)",
 }
+
+
+class _NcEndsTransaction(Exception):
+    """A setting's save committed or rolled back the transaction: it cannot be measured inside a rollback."""
+
+
+@contextlib.contextmanager
+def _no_transaction_end(cr):
+    """While a setting is tried, a commit / rollback of the cursor raises instead of persisting anything."""
+    def refuse(*_args, **_kwargs):
+        raise _NcEndsTransaction()
+    saved = {k: cr.__dict__[k] for k in ('commit', 'rollback') if k in cr.__dict__}   # e.g. a test's own patch
+    cr.commit, cr.rollback = refuse, refuse
+    try:
+        yield
+    finally:
+        for key in ('commit', 'rollback'):
+            if key in saved:
+                setattr(cr, key, saved[key])
+            else:
+                delattr(cr, key)                    # back to the class method
 
 
 class SettingsCoverage(models.AbstractModel):
@@ -136,7 +159,7 @@ class SettingsCoverage(models.AbstractModel):
                 if not usable:
                     continue
                 row['available'] += 1
-                editable = [f for f in got['fields'] if not f.startswith('module_') and f not in PROTECTED]
+                editable = [f for f in got['fields'] if not is_app_switch(f) and f not in PROTECTED]
                 if editable:
                     row['editable'] += 1
                     testable.append(editable)
@@ -158,10 +181,12 @@ class SettingsCoverage(models.AbstractModel):
         spec.update({name: {'fields': {'display_name': {}}} for name, field in Settings._fields.items()
                      if field.type == 'many2many'})
         try:
-            with self.env.cr.savepoint() as sp:
+            with _no_transaction_end(self.env.cr), self.env.cr.savepoint() as sp:
                 Settings.web_save({}, spec)
                 sp.rollback()
             return ''
+        except _NcEndsTransaction:
+            return 'NOT TESTABLE: the page save commits the transaction'
         except Exception as error:  # noqa: BLE001 - a refusal is a result
             return str(error).splitlines()[0][:160]
         finally:
@@ -189,7 +214,13 @@ class SettingsCoverage(models.AbstractModel):
                 if (name in done or not field or field.readonly or field.type not in ('boolean', 'selection')):
                     continue
                 done.add(name)
-                outcome = self._nc_try_one(Settings, selectors, field, [f for f in group if f != name])
+                others = [f for f in group if f != name]
+                outcome = self._nc_try_one(Settings, selectors, field, others)
+                if outcome and outcome.startswith('saved ') and others:
+                    # the option may sit under a companion switch: a retry that sticks replaces the first
+                    # result; a retry that fails does not (its error belongs to the companion, not the option)
+                    if self._nc_try_one(Settings, selectors, field, others, fill_all=True) == '':
+                        outcome = ''
                 if outcome is None:
                     continue
                 if outcome == 'NA':
@@ -201,12 +232,15 @@ class SettingsCoverage(models.AbstractModel):
         return tested, failed, na
 
     @api.model
-    def _nc_try_one(self, Settings, selectors, field, companions):
-        """None = nothing to change; '' = saved and reloaded; else the failure."""
+    def _nc_try_one(self, Settings, selectors, field, companions, fill_all=False):
+        """None = nothing to change; '' = saved and reloaded; else the failure. ``fill_all``: also switch on / fill
+        the setting's companion booleans and records, as a user does when the option alone does not stick."""
         name = field.name
         try:
-            with self.env.cr.savepoint(flush=True) as sp:
-                form = Settings.create({})
+            with _no_transaction_end(self.env.cr), self.env.cr.savepoint(flush=True) as sp:
+                # no prefetch: reading one setting must not also read its neighbours (e.g. payment providers the
+                # settings page itself only reads through the guarded web_read), as the page does
+                form = Settings.with_context(prefetch_fields=False).create({})
                 # the record a setting hangs from: its related path, or what its compute depends on
                 paths = [field.related] if isinstance(getattr(field, 'related', None), str) else []
                 paths += [d for d in (self.env.registry.field_depends.get(field) or ()) if isinstance(d, str)]
@@ -227,17 +261,29 @@ class SettingsCoverage(models.AbstractModel):
                 # a switch that only takes effect with a companion choice (2FA enforcement and its policy...)
                 for companion in companions:
                     cfield = Settings._fields.get(companion)
-                    if new and cfield and cfield.type == 'selection' and not form[companion] and not cfield.readonly:
+                    if not (new and cfield) or cfield.readonly or is_app_switch(companion) or companion in PROTECTED \
+                            or form[companion]:          # read-only first: never read what a user cannot set
+                        continue
+                    if cfield.type == 'selection':
                         first = [k for k, _l in cfield._description_selection(self.env) if k]
                         if first:
                             vals[companion] = first[0]
+                    elif fill_all and cfield.type == 'boolean':
+                        vals[companion] = True               # the switch this option sits under
+                    elif fill_all and cfield.type == 'many2one':
+                        first = self.env[cfield.comodel_name].with_user(Settings.env.user).search([], limit=1)
+                        if first:
+                            vals[companion] = first.id       # e.g. the rounding method cash rounding needs
                 form.write(vals)
                 keep = {s: form[s].id for s in selectors if form[s]}
                 form.execute()
                 self.env.invalidate_all()
-                got = self.env['res.config.settings'].with_user(Settings.env.user).create(keep)[name]
+                got = self.env['res.config.settings'].with_user(Settings.env.user).with_context(
+                    prefetch_fields=False).create(keep)[name]
                 sp.rollback()
             outcome = '' if (got or False) == (new or False) else 'saved %r, reloaded %r' % (new, got)
+        except _NcEndsTransaction:
+            outcome = 'NOT TESTABLE: saving it commits the transaction (it cannot be tried and rolled back)'
         except Exception as error:  # noqa: BLE001 - a refusal is a result, recorded as such
             outcome = str(error).splitlines()[0][:160]
         finally:
