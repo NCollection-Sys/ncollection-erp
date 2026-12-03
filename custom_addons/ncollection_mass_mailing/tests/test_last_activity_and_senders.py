@@ -104,3 +104,21 @@ class TestSendingConfigurations(TransactionCase):
         with self.assertRaises(ValidationError):
             self.env['mailing.mailing'].create({'subject': 'X', 'mailing_model_id': self.model,
                                                 'nc_sender': 'srv_999999'})
+
+    def test_a_mailing_leaves_through_its_own_server_not_the_default(self):
+        # the workspace default is B; a mailing that chose A must render its mails on A, with A's From
+        settings = self.env['res.config.settings'].create({'nc_default_sender': self._key(self.b)})
+        settings.execute()
+        contact_list = self.env['mailing.list'].create({'name': 'Route list'})
+        self.env['mailing.contact'].create({'name': 'R', 'email': 'route@ex.test',
+                                            'list_ids': [(6, 0, contact_list.ids)]})
+        for server, address in ((self.a, 'same@ex.test'), (self.c, 'other@ex.test')):
+            mailing = self.env['mailing.mailing'].create({
+                'subject': 'Route %s' % server.name, 'body_html': '<p>x</p>', 'mailing_model_id': self.model,
+                'contact_list_ids': [(6, 0, contact_list.ids)], 'nc_sender': self._key(server)})
+            mailing.action_put_in_queue()
+            mailing._action_send_mail()
+            mails = self.env['mail.mail'].sudo().search([('mailing_id', '=', mailing.id)])
+            self.assertTrue(mails)
+            self.assertEqual(set(mails.mapped('mail_server_id')), {server})
+            self.assertEqual(set(mails.mapped('email_from')), {address})

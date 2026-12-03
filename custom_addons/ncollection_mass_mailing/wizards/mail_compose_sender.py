@@ -18,7 +18,11 @@ class MailComposerSender(models.TransientModel):
             self.mail_server_id = server_id
 
     def _action_send_mail(self, auto_commit=False):
-        for composer in self.filtered('nc_sender'):
+        # the INDIVIDUAL composer only: a mass mailing's composer carries the mailing's own server and From
+        # (mailing.mailing.nc_sender); applying this field's workspace default there re-routed every mailing
+        # through the default server (found by the SMTP-sink routing test, 2026-12-03)
+        for composer in self.filtered(lambda c: c.nc_sender and c.composition_mode == 'comment'
+                                      and not c.mass_mailing_id):
             server_id, address = self.env['ncollection.mail.sender']._nc_resolve(composer.nc_sender)
             composer.write({'email_from': address, 'mail_server_id': server_id})
         return super()._action_send_mail(auto_commit=auto_commit)
