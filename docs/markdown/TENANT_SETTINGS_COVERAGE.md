@@ -158,3 +158,39 @@ read-only check).
   null). Also refused: a contact that has a bank account (archived ones too), supplier prices or an analytic
   distribution model, which Odoo would delete WITH it (`ondelete='cascade'`). Only messaging plumbing (followers,
   notifications) still goes with a deleted contact. A bulk delete with one such contact deletes nothing.
+
+## Coverage is measured, not listed (2026-12-03, R01)
+
+`ncollection.settings.coverage` (ncollection_core, `models/settings_coverage.py`) reads Odoo's own combined settings
+form (every installed module's inherited view, before any `groups`) and compares it with the form a given user
+receives. Per app: **applicable** settings, **available** (setting and every needed button still there), **editable**
+(a field that is neither `module_*` nor platform-protected), and optionally **save / reload**: each boolean /
+selection is changed AS THE USER through `create → write → execute → create`, inside a savepoint that is always
+rolled back. A setting that hangs from an empty selector (Point of Sale with no shop) is N/A, not a failure.
+
+A restriction passes only with a documented reason (`JUSTIFIED`): developer mode, `base.group_system`
+(system-wide: Google / Outlook calendar keys, API keys), multi-company (protected), `mail.group_mail_template_editor`
+(QWeb code is withheld from workspace administrators) and `base.group_erp_manager` (Option A — the CRM "Update
+Probabilities" button; Odoo's daily lead-scoring cron still updates them). Anything else is **missing** and fails.
+
+Guard: `ncollection_core/tests/test_settings_coverage.py` runs it for an Owner on the CI database; a module added
+later is measured with no edit to the test. Atlas `fresh` (Owner, not system), 12 apps: all PASS.
+
+### Email Marketing > Email Servers
+
+Odoo keeps mail servers in General Settings behind "Custom Email Servers", which tenants never found. Email
+Marketing settings now carry an **Email Servers** block (`group_tenant_admin` or system): one line per outgoing
+server (name, sends-as address, host:port, encryption, archived, last connection test) and per incoming server
+(host:port, type, state), never a login or password; Manage / Add buttons open Odoo's own server list and form.
+The outgoing list and form show the last **Test Connection** result (`nc_test_state`, date, message), recorded on
+its own cursor so a failed test is kept. A workspace administrator's server must be a public host (SSRF guard,
+`check_public_host`), on create, edit and test.
+
+### Found by the browser acceptance and the guard (2026-12-03)
+
+* **Every Save failed for a CRM tenant's Owner** (Odoo's `web_save` reads the record back as the user;
+  `predictive_lead_scoring_fields` is a many2many to `ir.model.fields`, administrator-only). Fixed: `web_read` of the
+  settings record is elevated for a workspace administrator, as `default_get` / `onchange` already were (values only).
+  The guard now saves through the page's own `web_save` (`_nc_page_save`), so this cannot pass silently again.
+* **`chart_template` is platform-protected**: changing it on the raw settings form INSTALLS an `l10n_*` module. The
+  Owner's path stays the Business Settings wizard (Odoo's own `try_loading`).

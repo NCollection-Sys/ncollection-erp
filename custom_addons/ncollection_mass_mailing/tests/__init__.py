@@ -4,3 +4,4 @@ from . import test_consent
 from . import test_unsubscribe_http
 from . import test_contact_picker
 from . import test_contact_workflow
+from . import test_last_activity_and_senders

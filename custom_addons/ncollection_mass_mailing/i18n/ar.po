@@ -1759,7 +1759,7 @@ msgstr "رابط إنستغرام"
 
 #. module: ncollection_mass_mailing
 #. odoo-python
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_last_activity_date
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_last_activity_display
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
 #: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
 msgid "Last Activity"
@@ -2072,3 +2072,173 @@ msgstr "صندوق البريد المستلم"
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
 msgid "Show more"
 msgstr "عرض المزيد"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Add an Incoming Server"
+msgstr "إضافة خادم وارد"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Add an Outgoing Server"
+msgstr "إضافة خادم صادر"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__nc_default_sender
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Default Sending Configuration"
+msgstr "إعداد الإرسال الافتراضي"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mail_compose_message_form_nc_sender
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mail_mass_mailing_form_nc_sender
+msgid "Default sending configuration"
+msgstr "إعداد الإرسال الافتراضي"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Email Servers"
+msgstr "خوادم البريد الإلكتروني"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "Incoming Email Server"
+msgstr "خادم البريد الوارد"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Incoming Email Servers (IMAP / POP)"
+msgstr "خوادم البريد الوارد (IMAP / POP)"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__nc_incoming_server_summary
+msgid "Incoming servers"
+msgstr "الخوادم الواردة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_last_activity_date
+msgid "Last Activity Date"
+msgstr "تاريخ آخر نشاط"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_search_nc_last_activity
+msgid "Last: message"
+msgstr "الأخير: رسالة"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Manage Incoming Servers"
+msgstr "إدارة الخوادم الواردة"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Manage Outgoing Servers"
+msgstr "إدارة الخوادم الصادرة"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "No incoming server yet: add one to receive replies."
+msgstr "لا يوجد خادم وارد بعد: أضف خادمًا لاستلام الردود."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "No outgoing server yet: add one to send e-mails."
+msgstr "لا يوجد خادم صادر بعد: أضف خادمًا لإرسال الرسائل."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid ""
+"Not sent: its sending configuration is no longer an active outgoing mail server. Choose another \"Send From\" and send it again. No other server was used."
+msgstr ""
+"لم تُرسل: إعداد الإرسال الخاص بها لم يعد خادم بريد صادرًا نشطًا. اختر \"الإرسال من\" آخر وأرسلها مجددًا. لم يُستخدم أي خادم آخر."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "Outgoing Email Server"
+msgstr "خادم البريد الصادر"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid "Outgoing Email Servers (SMTP)"
+msgstr "خوادم البريد الصادر (SMTP)"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_ncollection_mail_sender
+msgid "Outgoing sending configurations"
+msgstr "إعدادات الإرسال الصادر"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__nc_outgoing_server_summary
+msgid "Outgoing servers"
+msgstr "الخوادم الصادرة"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid ""
+"The mailboxes replies and incoming e-mails are fetched from, and where they are routed. Use Test & Confirm on each one."
+msgstr ""
+"صناديق البريد التي تُجلب منها الردود والرسائل الواردة، وإلى أين تُوجَّه. استخدم \"اختبار وتأكيد\" لكل منها."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid ""
+"The outgoing server AND address a new mailing or e-mail is sent through (it can be changed on each one). Two servers with the same address are two configurations."
+msgstr ""
+"الخادم الصادر والعنوان اللذان تُرسل عبرهما الحملة أو الرسالة الجديدة (يمكن تغييرهما لكل واحدة). خادمان بالعنوان نفسه هما إعدادان منفصلان."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_mailing__nc_sender
+msgid ""
+"The sending configuration (outgoing server and address) this mailing leaves through: it sets both the From address and the server. Empty: Odoo's own server choice."
+msgstr ""
+"إعداد الإرسال (الخادم الصادر والعنوان) الذي تخرج عبره هذه الحملة: يحدد عنوان المُرسِل والخادم معًا. فارغ: اختيار الخادم الافتراضي للنظام."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
+msgid ""
+"The servers your mailings and e-mails leave through: host, port, encryption, authentication, the address they may send as. Test each one from its form."
+msgstr ""
+"الخوادم التي تخرج عبرها حملاتك ورسائلك: المضيف والمنفذ والتشفير والمصادقة والعنوان الذي يُسمح بالإرسال باسمه. اختبر كل خادم من نموذجه."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid ""
+"This sending configuration is not one of the workspace's active outgoing mail servers."
+msgstr "إعداد الإرسال هذا ليس من خوادم البريد الصادر النشطة في مساحة العمل."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "archived"
+msgstr "مؤرشف"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "connection FAILED"
+msgstr "فشل الاتصال"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "connection OK"
+msgstr "الاتصال سليم"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "no sender address"
+msgstr "لا يوجد عنوان مُرسِل"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
+msgid "not tested"
+msgstr "لم يُختبر"

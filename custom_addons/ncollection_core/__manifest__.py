@@ -35,7 +35,7 @@
     # 19.0.1.21.0: Workspace Administration Center (users, roles = real groups, password reset with forced change,
     # audit) and the platform's user-administration service (ncollection.admin.service). New models, data and
     # menus, so `-u` is what applies it to an existing tenant.
-    'version': '19.0.1.41.0',
+    'version': '19.0.1.42.0',
     'category': 'Hidden',
     'summary': 'Core access rights and security for NCollection ERP',
     'author': 'NCollection',
@@ -91,6 +91,7 @@
         # P8-T10 error telemetry & structured incident logging (Issue #444)
         'views/error_log_views.xml',
         'views/settings_menus.xml',
+        'views/mail_server_status_views.xml',
     ],
     # P1-T17 customer dashboard. NOTE the deliberate absence of new entries in
     # 'depends': the dashboard reads sale/account/crm through SOFT checks

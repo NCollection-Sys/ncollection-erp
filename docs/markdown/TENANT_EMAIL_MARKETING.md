@@ -63,6 +63,22 @@ Clearing one needs a platform technical administrator, on the person's own reque
 - `nc_source` records how a mailing contact came in from now on (manual, file import, Contacts, CRM). Rows that
   existed before carry no source and are shown as "Not recorded": nothing is guessed.
 
+## 2a. Sending configurations (Send From) and Last Activity (2026-12-03, R02 / R03)
+
+**Send From** (directly beneath Recipients on the mailing form, and on the individual composer) lists one entry per
+ACTIVE outgoing server that has a sender address: `address — server name (host)`. Two servers with the same
+address are two entries; choosing one sets BOTH `mail_server_id` and `email_from`, and a key that is not an active
+server is refused on the server (no spoofing). **Default Sending Configuration** (Email Marketing settings) is
+preselected on new mailings. Send, Send to selected and the queue cron all pass `_action_send_mail`: a mailing whose
+configuration was archived or deleted is returned to draft with a chatter note and is never sent through another server.
+
+**Last Activity** on a mailing contact is the newest meaningful message of the contact's OWN chatter (e-mail sent,
+e-mail received, note, activity done, message; ties broken by the later id), shown as `Type: description` (the body,
+never the auto-subject that equals the contact's name). Planned activities do not count. It is recomputed on post,
+receive, edit and delete of a message, one SQL query per batch, and stored, so sorting and filtering stay server-side.
+The button opens the contact with `highlight_message_id`, scrolling to that exact message. Upgrade 19.0.1.4.0
+backfills every contact (batches of 1000, logged; a second run changes nothing).
+
 ## 3. Social profiles (Contacts)
 
 `res.partner.nc_linkedin / nc_facebook / nc_instagram / nc_x`, in that order, people and companies. Stored: a

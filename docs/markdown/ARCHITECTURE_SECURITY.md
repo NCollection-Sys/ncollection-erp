@@ -138,6 +138,16 @@ Provisioning installs **only** the plan's modules. What isn't installed cannot b
 > reset policy, multi-company, profiling); the save then runs Odoo's own `execute`. The workspace's own outgoing /
 > incoming mail servers may be managed, never on a loopback / private / internal host (no platform network reach).
 > Tests: `test_eleven_settings_and_home.py` and the five Option A tests, now asserting the guarded rule.
+>
+> **2026-12-03 (R01).** Coverage is now measured per app (`ncollection.settings.coverage`, guard
+> `test_settings_coverage.py`). The settings an Owner still does NOT get are restricted BY THIS MODEL and are listed
+> as justified, not granted: `mail.group_mail_template_editor` (Email Templates: QWeb / inline code), the
+> `base.group_erp_manager` CRM "Update Probabilities" button (Option A), and `base.group_system` keys (Google /
+> Outlook calendar, API keys). Granting any of them is an owner decision, not a coverage fix. The mail server
+> "Test Connection" runs the same public-host check as create / write.
+> **Open owner decision:** the Owner ROLE does not imply `account.group_account_manager`, `sales_team.group_sale_manager`,
+> `hr.group_hr_manager`, `helpdesk_mgmt.group_helpdesk_manager` or `point_of_sale.group_pos_manager`. A provisioned Owner
+> (the tenant's `admin` account) keeps them from Odoo, so it sees every app setting; a second Owner created later does not.
 
 Settings (`base.menu_administration`) is the one Odoo app a customer's owner reaches to
 configure the workspace, and it is also the surface that can grant rights. Its card on

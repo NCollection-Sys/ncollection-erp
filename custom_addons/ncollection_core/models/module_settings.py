@@ -21,7 +21,7 @@ One tenant = one database: nothing here reaches another tenant.
 import ipaddress
 import socket
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 TENANT_ADMIN = 'ncollection_core.group_tenant_admin'
@@ -29,6 +29,8 @@ TENANT_ADMIN = 'ncollection_core.group_tenant_admin'
 PROTECTED = frozenset({
     'web_base_url', 'auth_signup_uninvited', 'group_multi_company', 'profiling_enabled_until',
     'auth_signup_reset_password',
+    # the accounting localization: changing it INSTALLS an l10n_* module (the platform's decision, like module_*)
+    'chart_template',
 })
 INTERNAL_HOSTS = frozenset({'db', 'odoo', 'nginx', 'localhost', 'postgres', 'redis', 'provisioning-runner'})
 
@@ -54,7 +56,8 @@ def check_public_host(env, host):
         raise ValidationError(env._("The host %s cannot be found.", name)) from None
     for address in addresses:
         ip = ipaddress.ip_address(address.split('%')[0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+        ip = getattr(ip, 'ipv4_mapped', None) or ip              # ::ffff:127.0.0.1 is 127.0.0.1
+        if not ip.is_global or ip.is_multicast:                  # private, loopback, link-local, CGNAT, reserved...
             raise ValidationError(env._("The host %s is not a public mail server.", name))
 
 
@@ -72,6 +75,13 @@ class ResConfigSettingsDelegated(models.TransientModel):
         if _is_delegated_admin(self.env):
             return super(ResConfigSettingsDelegated, self.sudo()).onchange(values, field_names, fields_spec)
         return super().onchange(values, field_names, fields_spec)
+
+    def web_read(self, specification):
+        # the page reads the record back after every Save (web_save): values only, elevated like default_get. Without
+        # it a CRM tenant's Owner could not save ANY setting (predictive_lead_scoring_fields -> ir.model.fields).
+        if _is_delegated_admin(self.env):
+            return super(ResConfigSettingsDelegated, self.sudo()).web_read(specification)
+        return super().web_read(specification)
 
     @api.model
     def _nc_refuse_protected(self, vals):
@@ -113,17 +123,41 @@ class ResConfigSettingsDelegated(models.TransientModel):
 class IrMailServerDelegated(models.Model):
     _inherit = 'ir.mail_server'
 
+    # the result of the last "Test Connection" (shown in the server list and in Email Marketing settings)
+    nc_test_state = fields.Selection([('ok', 'Connected'), ('failed', 'Failed')], string='Connection Status',
+                                     readonly=True, copy=False)
+    nc_test_date = fields.Datetime(string='Last Tested', readonly=True, copy=False)
+    nc_test_message = fields.Char(string='Last Test Result', readonly=True, copy=False)
+
+    def _nc_record_test(self, state, message):
+        if not all(isinstance(i, int) for i in self.ids) or not self.ids:
+            return                                            # an unsaved form: nothing to record
+        # on its own cursor: a failed test raises, and the status must survive the rollback of that request
+        with self.env.registry.cursor() as cr:
+            self.with_env(self.env(cr=cr, su=True)).write({
+                'nc_test_state': state, 'nc_test_date': fields.Datetime.now(),
+                'nc_test_message': (message or '')[:250]})
+
     @api.constrains('smtp_host')
     def _check_nc_public_host(self):
         if _user_is_delegated(self.env):
             for server in self:
                 check_public_host(self.env, server.smtp_host)
 
-    def test_smtp_connection(self):
+    def test_smtp_connection(self, autodetect_max_email_size=False):
         if _user_is_delegated(self.env):
             for server in self:
                 check_public_host(self.env, server.smtp_host)
-        return super().test_smtp_connection()
+        result = None
+        for server in self:                                   # each server's own result, never another's
+            try:
+                result = super(IrMailServerDelegated, server).test_smtp_connection(
+                    autodetect_max_email_size=autodetect_max_email_size)
+            except Exception as error:
+                server._nc_record_test('failed', str(error))
+                raise
+            server._nc_record_test('ok', self.env._('Connection test succeeded'))
+        return result
 
 
 class IrModuleDelegated(models.Model):

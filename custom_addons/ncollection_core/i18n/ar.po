@@ -461,6 +461,7 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -677,6 +678,7 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -4929,3 +4931,54 @@ msgstr "هذه الإعدادات تديرها المنصة ولم تُغيَّ�
 #: code:addons/ncollection_core/models/module_settings.py:0
 msgid "Apps are added with your subscription."
 msgstr "تُضاف التطبيقات عبر اشتراكك."
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ir_mail_server__nc_test_state__ok
+msgid "Connected"
+msgstr "متصل"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.ir_mail_server_form_nc_status
+msgid "Connected — last tested"
+msgstr "متصل — آخر اختبار"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__nc_test_state
+msgid "Connection Status"
+msgstr "حالة الاتصال"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.ir_mail_server_form_nc_status
+msgid "Connection failed ("
+msgstr "فشل الاتصال ("
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/module_settings.py:0
+msgid "Connection test succeeded"
+msgstr "نجح اختبار الاتصال"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ir_mail_server__nc_test_state__failed
+msgid "Failed"
+msgstr "فشل"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__nc_test_message
+msgid "Last Test Result"
+msgstr "نتيجة آخر اختبار"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__nc_test_date
+msgid "Last Tested"
+msgstr "آخر اختبار"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.ir_mail_server_list_nc_status
+msgid "Sends as"
+msgstr "يرسل باسم"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_settings_coverage
+msgid "Settings coverage check"
+msgstr "فحص تغطية الإعدادات"

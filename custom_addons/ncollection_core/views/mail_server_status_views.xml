@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The result of each server's last "Test Connection", on Odoo's own outgoing server list and form. -->
+    <record id="ir_mail_server_list_nc_status" model="ir.ui.view">
+        <field name="name">ir.mail_server.list.nc.status</field>
+        <field name="model">ir.mail_server</field>
+        <field name="inherit_id" ref="base.ir_mail_server_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='from_filter']" position="replace">
+                <field name="from_filter" string="Sends as"/>
+                <field name="smtp_port" optional="show"/>
+                <field name="nc_test_state" optional="show" widget="badge"
+                       decoration-success="nc_test_state == 'ok'" decoration-danger="nc_test_state == 'failed'"/>
+                <field name="nc_test_date" optional="show"/>
+                <field name="active" optional="hide" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ir_mail_server_form_nc_status" model="ir.ui.view">
+        <field name="name">ir.mail_server.form.nc.status</field>
+        <field name="model">ir.mail_server</field>
+        <field name="inherit_id" ref="base.ir_mail_server_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-success mb-0" role="status" invisible="nc_test_state != 'ok'">
+                    Connected — last tested <field name="nc_test_date" readonly="1" class="d-inline"/>
+                </div>
+                <div class="alert alert-danger mb-0" role="alert" invisible="nc_test_state != 'failed'">
+                    Connection failed (<field name="nc_test_date" readonly="1" class="d-inline"/>):
+                    <field name="nc_test_message" readonly="1" class="d-inline"/>
+                </div>
+                <field name="nc_test_state" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
