@@ -23,6 +23,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools.translate import LazyTranslate
 
 from . import audit_values as V
+from .auditlog_log import _doc_type_of
 
 _logger = logging.getLogger(__name__)
 
@@ -423,6 +424,18 @@ class AuditService(models.AbstractModel):
         return saves
 
     @api.model
+    def _nc_master_identity(self, model, res_id, own):
+        """(name, type label) of a master document. Its own latest event when it has one; otherwise (a model whose
+        header is not audited, e.g. an invoice whose LINES carry every event - OCA auditlog cannot audit
+        account.move itself, #431) the master record as it is now, never the name of one of its lines."""
+        if own:
+            return own.name, V.doc_label(self.env, own.nc_doc_type or model)
+        record = self.env[model].sudo().browse(res_id).exists() if model in self.env else False
+        if not record:
+            return False, V.doc_label(self.env, model)
+        return record.display_name, V.doc_label(self.env, _doc_type_of(record))
+
+    @api.model
     def nc_audit_documents(self, filters=None, offset=0, limit=50):
         """R12: the document-centric list - ONE row per master document that has visible events matching the
         filters, newest activity first: its latest event, how many saves (versions) and events it has."""
@@ -454,10 +467,10 @@ class AuditService(models.AbstractModel):
             row = self._nc_row(log, undone)
             own = Log.search(self._nc_base_domain() + [('model_model', '=', model), ('res_id', '=', res_id)],
                              order='create_date desc, id desc', limit=1)
-            label = V.doc_label(self.env, (own.nc_doc_type if own else False) or model)
+            name, label = self._nc_master_identity(model, res_id, own)
             row.update({'master_model': model, 'master_res_id': res_id, 'events': count,
                         'versions': saves.get((model, res_id), 0),
-                        'type': label, 'document': (own.name if own else False) or row['document']})
+                        'type': label, 'document': name or row['document']})
             rows.append(row)
         return {'total': len(groups), 'rows': rows}
 
@@ -522,8 +535,8 @@ class AuditService(models.AbstractModel):
             versions.append(row)
         return {
             'model': model, 'res_id': res_id, 'exists': exists,
-            'document': (own[-1:].name or first.name or '#%s' % res_id) if own else '#%s' % res_id,
-            'type': V.doc_label(self.env, (own[-1:].nc_doc_type or model) if own else model),
+            'document': self._nc_master_identity(model, res_id, own[-1:])[0] or first.name or '#%s' % res_id,
+            'type': self._nc_master_identity(model, res_id, own[-1:])[1],
             'complete': bool(first) and first.nc_action == 'create',
             'truncated': len(logs) >= MAX_HISTORY,
             'versions': versions,

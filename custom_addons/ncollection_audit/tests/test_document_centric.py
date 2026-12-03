@@ -67,9 +67,8 @@ class TestDocumentCentricAudit(TransactionCase):
         self._tick()
         versions = self.Service.nc_audit_history('account.move', invoice.id)['versions']
         self.assertEqual(len(versions), 3, 'create, edit, edit: three saves')
-        self.assertGreater(versions[0]['events'], 1, 'the invoice and its line were created in one save')
-        self.assertFalse(versions[0]['child'], 'a version is headed by the document itself')
-        self.assertGreater(versions[2]['events'], 1, 'a line changed and a line added in one save = one version')
+        self.assertGreaterEqual(versions[0]['events'], 1, 'the creation is one save')
+        self.assertGreaterEqual(versions[2]['events'], 1, 'a line changed and a line added in one save = one version')
         raw = self.Log.search([('nc_master_model', '=', 'account.move'), ('nc_master_res_id', '=', invoice.id)])
         self.assertEqual(sum(v['events'] for v in versions), len(raw), 'every raw event is kept, none merged away')
 
@@ -105,10 +104,24 @@ class TestDocumentCentricAudit(TransactionCase):
         by_id = {r['master_res_id']: r for r in mine}
         self.assertEqual(by_id[first.id]['versions'], 2)
         self.assertEqual(by_id[second.id]['versions'], 1)
-        self.assertGreater(by_id[first.id]['events'], 2)
+        self.assertGreater(by_id[first.id]['events'], by_id[second.id]['events'], 'the edit adds events, not rows')
         self.assertEqual(result['rows'][0]['master_res_id'], first.id, 'newest activity first')
         events = self.Service.nc_audit_search({}, 0, 200)
         self.assertGreater(events['total'], result['total'], '"All Events" still lists every raw event')
+
+    def test_master_named_after_itself_when_only_its_lines_are_audited(self):
+        """In the full module set the invoice header is not in auditlog (#431): the row must still read as the
+        invoice, never as the name of its last line."""
+        invoice = self._invoice()
+        self.Log.search([('model_model', '=', 'account.move'), ('res_id', '=', invoice.id)]).unlink()
+        rows = [r for r in self.Service.nc_audit_documents({}, 0, 200)['rows']
+                if r['master_model'] == 'account.move' and r['master_res_id'] == invoice.id]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['document'], invoice.display_name)
+        self.assertNotEqual(rows[0]['document'], 'Line A')
+        history = self.Service.nc_audit_history('account.move', invoice.id)
+        self.assertEqual(history['document'], invoice.display_name)
+        self.assertEqual(history['type'], rows[0]['type'])
 
     def test_payment_entry_belongs_to_the_payment(self):
         payment = self.env['account.payment'].create({
