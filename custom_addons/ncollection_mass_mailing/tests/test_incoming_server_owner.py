@@ -18,7 +18,8 @@ class TestIncomingServerOwner(TransactionCase):
         super().setUpClass()
         from odoo.addons.ncollection_core.hooks import _sync_role_implications
         _sync_role_implications(cls.env)
-        cls.owner = new_test_user(cls.env, login='in_owner', groups='base.group_user,ncollection_core.group_role_owner')
+        cls.owner = new_test_user(cls.env, login='in_owner',
+                                  groups='base.group_user,ncollection_core.group_role_owner')
 
     def test_the_owner_saves_edits_and_archives_an_incoming_server(self):
         self.assertFalse(self.owner.has_group('base.group_system'))
