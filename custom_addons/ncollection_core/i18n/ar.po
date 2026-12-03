@@ -4983,3 +4983,9 @@ msgstr "يرسل باسم"
 #: model:ir.model,name:ncollection_core.model_ncollection_settings_coverage
 msgid "Settings coverage check"
 msgstr "فحص تغطية الإعدادات"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/module_settings.py:0
+msgid "Your platform limits some settings of this workspace: use Settings > General Settings."
+msgstr "تقيّد المنصة بعض إعدادات مساحة العمل هذه: استخدم الإعدادات > الإعدادات العامة."
