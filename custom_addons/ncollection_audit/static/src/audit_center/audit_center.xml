@@ -17,7 +17,7 @@
             </button>
             <h1>Audit Log</h1>
             <span t-if="state.view === 'list'" class="nc-au-sub">
-                <t t-if="state.total"><t t-esc="state.total"/> events</t>
+                <t t-if="state.total and state.grouping === 'document'"><t t-esc="state.total"/> documents</t><t t-elif="state.total"><t t-esc="state.total"/> events</t>
             </span>
         </div>
     </header>
