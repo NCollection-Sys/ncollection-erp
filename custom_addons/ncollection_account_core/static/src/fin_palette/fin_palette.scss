@@ -118,6 +118,7 @@ td.o_nc_fin_out:has(.o_field_empty) {
 }
 .o_nc_txn_badge {
     color: #fff !important;
+    white-space: nowrap;
     &.o_nc_txn_payment { background-color: var(--nc-txn-payment) !important; }
     &.o_nc_txn_receipt { background-color: var(--nc-txn-receipt) !important; }
     &.o_nc_txn_transfer { background-color: var(--nc-txn-transfer) !important; }

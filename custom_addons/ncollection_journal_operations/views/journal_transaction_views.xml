@@ -10,7 +10,7 @@
                 <field name="date" string="Document Date" optional="hide"/>
                 <field name="bank_date" optional="hide"/>
                 <field name="reference"/>
-                <field name="business_type" widget="nc_txn_type_badge"/>
+                <field name="business_type" widget="nc_txn_type_badge" width="140px"/>
                 <field name="operation" optional="hide"/>
                 <field name="direction" column_invisible="1"/>
                 <field name="partner_id" optional="show"/>
