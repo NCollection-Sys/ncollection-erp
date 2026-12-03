@@ -37,7 +37,7 @@
                 <field name="nc_smtp_pass_set" invisible="1" groups="ncollection_core.group_tenant_admin"/>
                 <field name="nc_smtp_pass_input" password="True" groups="ncollection_core.group_tenant_admin"
                        invisible="smtp_authentication != 'login'"
-                       placeholder="Stored - type to replace" nolabel="1"/>
+                       placeholder="Stored - type to replace"/>
             </xpath>
         </field>
     </record>
