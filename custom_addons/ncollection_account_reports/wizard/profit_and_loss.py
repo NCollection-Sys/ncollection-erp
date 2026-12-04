@@ -104,10 +104,10 @@ class NcollectionProfitAndLoss(models.TransientModel):
         for label, level, key in _PL_LAYOUT:
             if key is None:                      # section header
                 rows.append(self._nc_comparison_row(
-                    label, 0.0, 0.0, level=level, key='section_' + label.lower().replace(' ', '_')))
+                    self.env._(label), 0.0, 0.0, level=level, key='section_' + label.lower().replace(' ', '_')))
                 continue
             rows.append(self._nc_comparison_row(
-                label, current.get(key, 0.0), previous.get(key, 0.0), level=level, key=key))
+                self.env._(label), current.get(key, 0.0), previous.get(key, 0.0), level=level, key=key))
             # Per-account detail under the leaf buckets only (mis'
             # auto_expand_accounts) — subtotals have no accounts of their own.
             # Union of both periods: an account active only in the comparison

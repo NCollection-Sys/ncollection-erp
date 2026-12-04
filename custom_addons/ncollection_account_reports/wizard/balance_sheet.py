@@ -140,19 +140,19 @@ class NcollectionBalanceSheet(models.TransientModel):
 
         rows = []
         for _section, section_label, buckets, total_label in _BS_SECTIONS:
-            rows.append(self._nc_comparison_row(section_label, 0.0, 0.0, level=0, key='section_' + _section))
+            rows.append(self._nc_comparison_row(self.env._(section_label), 0.0, 0.0, level=0, key='section_' + _section))
             section_current = section_previous = 0.0
             for key, bucket_label, _sign, _types in buckets:
                 cur, prev = current.get(key, 0.0), previous.get(key, 0.0)
                 section_current += cur
                 section_previous += prev
-                rows.append(self._nc_comparison_row(bucket_label, cur, prev, level=1, key=key))
+                rows.append(self._nc_comparison_row(self.env._(bucket_label), cur, prev, level=1, key=key))
                 visible = [row for row in self._nc_detail_rows(
                     detail.get(key, ()), _pdetail.get(key, ()), previous_by_account)
                     if not self._nc_skip_zero(row[1], row[2])]
                 rows.extend(self._nc_group_rows(visible, key))
             rows.append(self._nc_comparison_row(
-                total_label, section_current, section_previous, level=0, key=_section + '_total'))
+                self.env._(total_label), section_current, section_previous, level=0, key=_section + '_total'))
         return rows
 
     def _nc_group_rows(self, detail_rows, bucket_key, base_level=2):

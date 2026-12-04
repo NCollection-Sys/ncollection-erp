@@ -4206,3 +4206,99 @@ msgstr "الدفعات"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__nc_partner_balance_currency_id
 msgid "Nc Partner Balance Currency"
 msgstr "عملة رصيد الشريك"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "ASSETS"
+msgstr "الأصول"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Current Assets"
+msgstr "الأصول المتداولة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Fixed & Other Assets"
+msgstr "الأصول الثابتة والأصول الأخرى"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "TOTAL ASSETS"
+msgstr "إجمالي الأصول"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "LIABILITIES & EQUITY"
+msgstr "الخصوم وحقوق الملكية"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Current Liabilities"
+msgstr "الخصوم المتداولة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Long Term Liabilities"
+msgstr "الخصوم طويلة الأجل"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Equity"
+msgstr "حقوق الملكية"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Accumulated Earnings"
+msgstr "الأرباح المتراكمة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "TOTAL LIABILITIES & EQUITY"
+msgstr "إجمالي الخصوم وحقوق الملكية"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/profit_and_loss.py:0
+msgid "INCOME"
+msgstr "الإيرادات"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/profit_and_loss.py:0
+msgid "TOTAL INCOME"
+msgstr "إجمالي الإيرادات"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/profit_and_loss.py:0
+msgid "COST OF SALES"
+msgstr "تكلفة المبيعات"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/profit_and_loss.py:0
+msgid "GROSS PROFIT"
+msgstr "إجمالي الربح"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/profit_and_loss.py:0
+msgid "OPERATING EXPENSES"
+msgstr "المصروفات التشغيلية"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/profit_and_loss.py:0
+msgid "NET PROFIT"
+msgstr "صافي الربح"
