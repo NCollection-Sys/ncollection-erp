@@ -30,8 +30,10 @@ class NcollectionReportServiceDrill(models.AbstractModel):
         if len(requested) > _MAX_DRILL_ACCOUNTS:
             raise UserError(self.env._("This row covers too many accounts to open at once."))
         ids = [self._nc_int(i) for i in requested] + ([self._nc_int(account_id)] if account_id else [])
-        account = self.env['account.account'].browse(ids).exists() if ids else None
-        partner = self.env['res.partner'].browse(self._nc_int(partner_id)).exists() if partner_id else None
+        wizard = wizard._nc_in_own_company()        # QA-B: accounts / items of the report's own (authorized) company
+        env = wizard.env
+        account = env['account.account'].browse(ids).exists() if ids else None
+        partner = env['res.partner'].browse(self._nc_int(partner_id)).exists() if partner_id else None
         if not account and not partner:                 # (a recordset of several accounts is a valid scope)
             raise UserError(self.env._("This row has no journal items to open."))
         if hasattr(wizard, '_nc_drill_action') and account and len(account) == 1 and not partner:
