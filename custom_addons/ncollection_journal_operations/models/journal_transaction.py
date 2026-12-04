@@ -30,6 +30,17 @@ class JournalTransaction(models.Model):
     _order = 'value_date desc, id desc'
     _rec_name = 'reference'
 
+    def _search(self, domain, *args, **kwargs):
+        """A journal card opens these lists with `nc_journal_scope` (static, in the stored action) and active_id = the
+        journal. The web client keeps active_id in the URL (/odoo/<journal>/action-...), so a reload, a direct link or
+        Back still lists ONE journal: the filter is applied HERE, on the server, for every search, count and group the
+        list makes. Without active_id (a bookmark of the bare action) it is every journal the user may read. Record
+        rules apply on top either way: an id of a journal the user cannot read returns nothing."""
+        journal_id = self.env.context.get('active_id') if self.env.context.get('nc_journal_scope') else False
+        if isinstance(journal_id, int) and journal_id:
+            domain = list(domain or []) + [('journal_id', '=', journal_id)]
+        return super()._search(domain, *args, **kwargs)
+
     journal_id = fields.Many2one('account.journal', readonly=True)
     company_id = fields.Many2one('res.company', readonly=True)
     company_currency_id = fields.Many2one('res.currency', string='Company Currency', related='company_id.currency_id')

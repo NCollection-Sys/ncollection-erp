@@ -77,10 +77,9 @@
         <field name="res_model">ncollection.journal.transaction</field>
         <field name="view_mode">list</field>
         <field name="search_view_id" ref="view_journal_transaction_search"/>
-        <!-- A journal card opens this with active_id = the journal: the web client keeps active_id in the URL
-             (/odoo/<journal id>/action-...), so a reload, a direct link or Back still lists ONE journal. Without an
-             active_id (no card) it is every journal the user may read; record rules decide either way. -->
-        <field name="domain">[('journal_id', '=', active_id)] if active_id else []</field>
+        <!-- nc_journal_scope: the model filters on the journal in active_id SERVER-side (JournalTransaction._search),
+             which the web client keeps in the URL, so a reload / direct link / Back stays on one journal. -->
+        <field name="context">{'nc_journal_scope': True}</field>
     </record>
 
     <record id="action_journal_transaction_posted" model="ir.actions.act_window">
@@ -88,6 +87,7 @@
         <field name="res_model">ncollection.journal.transaction</field>
         <field name="view_mode">list</field>
         <field name="search_view_id" ref="view_journal_transaction_search"/>
-        <field name="domain">[('journal_id', '=', active_id), ('balance_amount', '!=', 0)] if active_id else [('balance_amount', '!=', 0)]</field>
+        <field name="context">{'nc_journal_scope': True}</field>
+        <field name="domain">[('balance_amount', '!=', 0)]</field>
     </record>
 </odoo>

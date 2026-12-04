@@ -1177,15 +1177,23 @@ class TestTransactionPalette(JournalOpsCommon):
 class TestTransactionsSurviveReload(JournalOpsCommon):
     """A reload keeps only active_id (in the URL): the action's own domain must read it back."""
 
-    def test_the_stored_action_filters_by_the_journal_in_active_id(self):
-        from odoo.tools.safe_eval import safe_eval
+    def test_the_list_filters_server_side_by_the_journal_in_active_id(self):
+        Rows = self.env['ncollection.journal.transaction']
+        scoped = Rows.with_context(nc_journal_scope=True, active_id=self.bank.id).search([])
+        self.assertEqual(set(scoped.journal_id.ids) - {self.bank.id}, set(), 'a reload keeps one journal')
+        self.assertEqual(scoped, Rows.search([('journal_id', '=', self.bank.id)]))
+        # no active_id (a bookmark of the bare action): every journal the user may read, no error
+        self.assertEqual(Rows.with_context(nc_journal_scope=True).search([]), Rows.search([]))
+        # without the stored action's marker an active_id from elsewhere never filters
+        self.assertEqual(Rows.with_context(active_id=self.bank.id).search([]), Rows.search([]))
         for xmlid in ('action_journal_transaction', 'action_journal_transaction_posted'):
             action = self.env.ref('ncollection_journal_operations.' + xmlid)
-            self.assertIn(('journal_id', '=', 7), safe_eval(action.domain, {'active_id': 7}))
-            self.assertNotIn('journal_id', str(safe_eval(action.domain, {'active_id': False})))
+            self.assertIn('nc_journal_scope', action.context)
+            self.assertNotIn('active_id', action.domain or '')
 
     def test_the_card_puts_the_journal_in_active_id(self):
         journal = self.bank
         for method in ('action_nc_ops_transactions', 'action_nc_ops_posted_balance'):
             ctx = getattr(journal, method)()['context']
+            self.assertTrue(ctx['nc_journal_scope'])
             self.assertEqual((ctx['active_id'], ctx['active_model']), (journal.id, 'account.journal'))

@@ -140,7 +140,8 @@ class NcollectionBalanceSheet(models.TransientModel):
 
         rows = []
         for _section, section_label, buckets, total_label in _BS_SECTIONS:
-            rows.append(self._nc_comparison_row(self.env._(section_label), 0.0, 0.0, level=0, key='section_' + _section))
+            rows.append(self._nc_comparison_row(
+                self.env._(section_label), 0.0, 0.0, level=0, key='section_' + _section))
             section_current = section_previous = 0.0
             for key, bucket_label, _sign, _types in buckets:
                 cur, prev = current.get(key, 0.0), previous.get(key, 0.0)
