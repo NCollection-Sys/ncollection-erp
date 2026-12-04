@@ -27,7 +27,8 @@ class TestAuditActorDeletion(AccountTestInvoicingCommon):
         invoice.with_user(actor).write({'ref': 'QA-A', 'invoice_line_ids': [
             Command.update(invoice.invoice_line_ids[0].id, {'price_unit': 140.0})]})
         header, amount = self._rows(invoice)
-        mine = list(header.filtered(lambda r: r.user_id == actor)) + list(amount.filtered(lambda r: r.user_id == actor))
+        mine = list(header.filtered(lambda r: r.user_id == actor))
+        mine += list(amount.filtered(lambda r: r.user_id == actor))
         self.assertTrue(header.filtered(lambda r: r.user_id == actor))
         self.assertTrue(amount.filtered(lambda r: r.user_id == actor))
         self.assertTrue(all(r.actor_uid == actor.id for r in mine))

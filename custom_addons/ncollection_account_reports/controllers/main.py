@@ -85,6 +85,7 @@ class NcollectionAccountReportXlsx(http.Controller):
 
         # _nc_build_xlsx returns base64 — its contract predates this route and
         # two shipped tests assert it, so it is decoded here rather than changed.
+        wizard._check_company_allowed()
         payload = base64.b64decode(wizard._nc_in_own_company()._nc_build_xlsx())
         return request.make_response(payload, headers=[
             ('Content-Type', _XLSX_MIMETYPE),
@@ -105,6 +106,7 @@ class NcollectionAccountReportXlsx(http.Controller):
         if not wizard.exists():
             raise request.not_found()
         wizard.check_access('read')
+        wizard._check_company_allowed()
         payload = request.env['ncollection.account.report.xbrl']._nc_build(wizard._nc_in_own_company())
         filename = '%s.xbrl' % wizard._nc_report_title()
         return request.make_response(payload, headers=[

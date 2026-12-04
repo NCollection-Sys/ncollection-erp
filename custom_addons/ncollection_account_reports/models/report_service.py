@@ -934,7 +934,7 @@ class NcReportService(models.AbstractModel):
             wizard.check_access("read")
         if not wizard or not wizard._nc_has_row_detail():
             raise UserError(self.env._("The report run expired — apply the filters again."))
-        return wizard._nc_row_detail(row_key)
+        return wizard._nc_in_own_company()._nc_row_detail(row_key)     # QA-B: same company as the run
 
     @api.model
     def nc_report_export(self, model, wizard_id, kind):

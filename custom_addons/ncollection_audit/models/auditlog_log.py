@@ -212,7 +212,7 @@ class AuditlogLog(models.Model):
         for vals in vals_list:
             vals.setdefault('nc_remote_addr', remote_addr)
             uid = vals.get('user_id') or 0
-            vals.setdefault('nc_actor_uid', uid)
+            vals['nc_actor_uid'] = uid           # never a caller-supplied actor
             if uid and 'nc_actor_login' not in vals:
                 if uid not in logins:
                     logins[uid] = self.env['res.users'].sudo().browse(uid).login

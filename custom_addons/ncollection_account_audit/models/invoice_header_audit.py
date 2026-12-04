@@ -25,7 +25,7 @@ _POSTING = threading.local()
 
 @contextmanager
 def posting(cr):
-    """QA-C: marks the cursor while Odoo POSTS invoices (`account.move.action_post`): every header field Odoo fills then -
+    """QA-C: marks the cursor while Odoo POSTS invoices (`account.move.action_post`): every header field Odoo fills -
     the number, dates, references - is recorded as 'System Updated During Posting', never as a user edit."""
     active = getattr(_POSTING, 'cursors', None)
     if active is None:
@@ -147,7 +147,7 @@ class InvoiceHeaderAudit(models.Model):
                 'logged_at': now, 'field_name': name,
                 'field_label': Move._fields[name].get_description(self.env, ['string'])['string'] or label,
                 'old_value': old, 'new_value': new,
-                'origin': 'posting' if during_post else ('user' if name in edited else 'system'),
+                'origin': 'user' if name in edited else ('posting' if during_post else 'system'),
             }
             vals['digest'] = self._nc_row_digest(vals)
             rows.append(vals)

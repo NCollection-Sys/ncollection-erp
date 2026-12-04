@@ -36,8 +36,8 @@ class NcollectionReportServiceDrill(models.AbstractModel):
             raise UserError(self.env._("This row has no journal items to open."))
         if hasattr(wizard, '_nc_drill_action') and account and len(account) == 1 and not partner:
             account.check_access('read')
-            return wizard._nc_drill_action(account)
-        return {
+            return self._nc_in_report_company(wizard, wizard._nc_drill_action(account))
+        return self._nc_in_report_company(wizard, {
             'type': 'ir.actions.act_window',
             'name': self.env._("Journal Items — %s", str(label or '')[:120]),
             'res_model': 'account.move.line',
@@ -45,7 +45,15 @@ class NcollectionReportServiceDrill(models.AbstractModel):
             'views': [(False, 'list'), (False, 'form')],
             'domain': wizard._nc_drill_domain(account=account, partner=partner),
             'target': 'current',
-        }
+        })
+
+    @api.model
+    def _nc_in_report_company(self, wizard, action):
+        """QA-B: the journal items of a report for an authorized company that is not ticked in the switcher open IN
+        that company (the user was checked above to have it), never as an empty list."""
+        if isinstance(action, dict) and wizard.company_id not in self.env.companies:
+            action['context'] = dict(action.get('context') or {}, allowed_company_ids=[wizard.company_id.id])
+        return action
 
     @api.model
     def _nc_int(self, value):
