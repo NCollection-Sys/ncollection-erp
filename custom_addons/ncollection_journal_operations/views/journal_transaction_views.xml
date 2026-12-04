@@ -80,6 +80,7 @@
         <!-- nc_journal_scope: the model filters on the journal in active_id SERVER-side (JournalTransaction._search),
              which the web client keeps in the URL, so a reload / direct link / Back stays on one journal. -->
         <field name="context">{'nc_journal_scope': True}</field>
+        <field name="domain">[]</field>
     </record>
 
     <record id="action_journal_transaction_posted" model="ir.actions.act_window">
