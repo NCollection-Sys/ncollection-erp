@@ -68,7 +68,7 @@ class AuditService(models.AbstractModel):
         # the copies of Invoice Amount Audit rows that the OCA rule wrote before 19.0.2.1.0 stay in the table (history
         # is never deleted) but are not shown: the screen reads that audit directly, and listing both was a duplicate
         return [('model_id', 'in', self._nc_readable_model_ids()), ('method', 'in', ('create', 'write', 'unlink')),
-                ('model_model', '!=', 'ncollection.invoice.audit')]
+                ('model_model', 'not in', ('ncollection.invoice.audit', 'ncollection.invoice.header.audit'))]
 
     @api.model
     def _nc_log(self, log_id):

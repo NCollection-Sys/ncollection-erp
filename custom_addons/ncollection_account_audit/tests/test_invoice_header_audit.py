@@ -91,3 +91,15 @@ class TestInvoiceHeaderAudit(AccountTestInvoicingCommon):
         self.assertIn('H-9', [c['new'] for c in changes])
         self.assertIn('2026-04-30', [c['new'] for c in changes])
         self.assertEqual(len(history['headers']), 1, 'one save = one entry')
+
+    def test_no_auditlog_rule_copies_the_header_trail(self):
+        """Regression (full CI): an OCA auditlog rule on this model read the invoice's display name in the middle of
+        the invoice write that created the row and broke the ORM flush. The trail is its own, never copied."""
+        if 'auditlog.rule' in self.env:
+            rules = self.env['auditlog.rule'].sudo().with_context(active_test=False).search(
+                [('model_id.model', '=', 'ncollection.invoice.header.audit')])
+            self.assertFalse(rules)
+        invoice = self._invoice()
+        invoice.write({'ref': 'H-10'})
+        invoice.action_post()
+        self.assertEqual(invoice.state, 'posted')

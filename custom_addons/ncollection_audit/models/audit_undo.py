@@ -48,6 +48,7 @@ PROTECTED = {
     'account.partial.reconcile', 'account.full.reconcile', 'account.bank.statement',
     'account.bank.statement.line', 'account.tax', 'account.tax.repartition.line', 'account.asset',
     'account.asset.line', 'account.analytic.line', 'ncollection.internal.transfer', 'ncollection.invoice.audit',
+    'ncollection.invoice.header.audit',
     'ncollection.invoice.adjustment', 'ncollection.cheque.print.job', 'ncollection.cheque.print.event',
     'ncollection.journal.transaction', 'ncollection.bank.payment.batch', 'res.users', 'res.groups',
     'ncollection.role', 'res.currency.rate',

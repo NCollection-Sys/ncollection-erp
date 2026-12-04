@@ -157,6 +157,10 @@ SENSITIVE_MODELS = frozenset({
     # every amount change twice (a misleading "Create Invoice Amount Audit" event). The History screen now reads it
     # directly (audit_service.py), so its OCA rule is withdrawn; events already written are kept.
     'ncollection.invoice.audit',
+    # R12 Invoice Header Audit: the same - its own append-only, digested trail, read directly by the History screen.
+    # Its OCA rule also read the invoice's display name in the middle of the invoice write that created the row,
+    # which made the ORM flush fail ("Could not find all values of account.move to flush").
+    'ncollection.invoice.header.audit',
     # Authentication bookkeeping and the platform's one-time entry tickets: their rows are (hashes of) bearer tokens.
     'ncollection.auth.spent_token',
     'ncollection.platform.entry',
