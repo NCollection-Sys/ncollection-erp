@@ -102,7 +102,7 @@ class AccountTaxGroupSettlement(models.Model):
         Manual entries on those accounts are not part of the automatic position."""
         self.ensure_one()
         self.env['account.move.line'].flush_model(['balance', 'account_id', 'move_id', 'parent_state', 'date'])
-        self.env['account.move'].flush_model(['nc_vat_settlement_group_id'])
+        self.env['account.move'].flush_model(['nc_vat_settlement_group_id', 'state'])
         self.env.cr.execute("""
             SELECT l.account_id, COALESCE(SUM(l.balance), 0)
               FROM account_move_line l JOIN account_move m ON m.id = l.move_id
@@ -130,6 +130,8 @@ class AccountTaxGroupSettlement(models.Model):
         """The dates AFTER ``date`` on which this group's settlement entries move the payable / receivable, with what
         they move each day: [(date, payable delta, receivable delta)] in date order. Between two of these dates the
         two accounts do not move (only settlement entries count in the automatic position)."""
+        self.env['account.move.line'].flush_model(['balance', 'account_id', 'move_id', 'parent_state', 'date'])
+        self.env['account.move'].flush_model(['nc_vat_settlement_group_id', 'state'])
         self.env.cr.execute("""
             SELECT l.date,
                    COALESCE(SUM(CASE WHEN l.account_id = %s THEN l.balance END), 0),

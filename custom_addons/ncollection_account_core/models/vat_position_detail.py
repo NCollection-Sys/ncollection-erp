@@ -91,8 +91,11 @@ class NcVatPositionDetail(models.TransientModel):
             if not account or not company or company not in self.env.user.company_ids:
                 raise AccessError(self.env._("You are not allowed to report on this company."))
             account.check_access('read')
-            if not self._nc_vat_groups_of(account, company):
+            groups = self._nc_vat_groups_of(account, company)
+            if not groups:
                 raise AccessError(self.env._("This account is not a VAT settlement account of this company."))
+            if vals.get('tax_group_id') not in groups.ids:   # never a group of another company: derived here
+                vals['tax_group_id'] = groups[:1].id
         return super().create(vals_list)
 
     def _nc_build_lines(self):

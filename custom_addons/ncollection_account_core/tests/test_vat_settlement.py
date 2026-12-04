@@ -317,3 +317,8 @@ class TestVatSettlement(AccountTestInvoicingCommon):
         other = self.setup_other_company()['company']
         with self.assertRaises(AccessError):
             Detail.create({'account_id': self.vat_payable.id, 'company_id': other.id, 'date_to': date(2026, 12, 31)})
+        # a tax group that is not a settlement group of THIS account / company is never kept: derived server-side
+        stray = self.env['account.tax.group'].create({'name': 'stray group', 'company_id': self.env.company.id})
+        forged = Detail.create({'account_id': self.vat_payable.id, 'company_id': self.env.company.id,
+                                'date_to': date(2026, 12, 31), 'tax_group_id': stray.id})
+        self.assertEqual(forged.tax_group_id, self.group)
