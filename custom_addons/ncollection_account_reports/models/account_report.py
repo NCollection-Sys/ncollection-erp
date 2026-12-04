@@ -63,6 +63,19 @@ class NcollectionAccountReport(models.AbstractModel):
             if wizard.company_id not in allowed:
                 raise AccessError(self.env._("You are not allowed to report on this company."))
 
+    def _nc_in_own_company(self):
+        """QA-B (release twelve): the report computed IN ITS OWN COMPANY. A link (or a URL with `nc_co`) can name a
+        company the user may access but has not ticked in the company switcher; the journal-item record rules then
+        hid every line and the report showed that company's name over ZEROS. The company is added to the allowed
+        companies of THIS computation only (`with_company`, Odoo's own way), and only when the user really has it
+        - `_check_company_allowed` already refused any other. Record rules are not weakened: they apply as before,
+        to the company the report is about."""
+        self.ensure_one()
+        company = self.company_id
+        if company and company not in self.env.companies and company in self.env.user.company_ids:
+            return self.with_company(company)
+        return self
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)

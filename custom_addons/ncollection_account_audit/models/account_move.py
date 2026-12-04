@@ -22,7 +22,7 @@ from contextlib import contextmanager
 
 from odoo import api, models
 
-from .invoice_header_audit import HEADER_FIELDS, header_text
+from .invoice_header_audit import HEADER_FIELDS, header_text, posting
 
 _STATE = threading.local()
 
@@ -80,7 +80,7 @@ class AccountMove(models.Model):
                 and all(left[key] == right[key] for key in (
                     'amount_untaxed', 'amount_tax', 'amount_total', 'lines_total')))
 
-    def _nc_audit_record_changes(self, before, trigger):
+    def _nc_audit_record_changes(self, before, trigger, edited=()):
         """Compare ``before`` with the amounts now and record each net change as one entry."""
         after = self._nc_audit_snapshot()
         audit = self.env['ncollection.invoice.audit']
@@ -89,9 +89,15 @@ class AccountMove(models.Model):
             if old is not None and not self._nc_audit_same(old, new):
                 audit._nc_record('amount_changed', old, new, trigger)
             if old is not None and old.get('header') != new.get('header'):
-                self.env['ncollection.invoice.header.audit']._nc_record_changes(old, new)
+                self.env['ncollection.invoice.header.audit']._nc_record_changes(old, new, edited)
 
     # ------------------------------------------------------------------ hooks on account.move
+    def action_post(self):
+        # QA-C: the WORKFLOW entry point (never the engine's _post, TestEngineBoundary): what Odoo fills while
+        # confirming is recorded as System Updated During Posting
+        with posting(self.env.cr):
+            return super().action_post()
+
     @api.model_create_multi
     def create(self, vals_list):
         with _outermost(self.env.cr) as top:
@@ -109,7 +115,7 @@ class AccountMove(models.Model):
             before = self._nc_audit_snapshot()
             result = super().write(vals)
             if before:
-                self.browse(list(before))._nc_audit_record_changes(before, 'account.move')
+                self.browse(list(before))._nc_audit_record_changes(before, 'account.move', set(vals))
         return result
 
     def unlink(self):

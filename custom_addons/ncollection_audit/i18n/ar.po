@@ -2651,3 +2651,25 @@ msgstr "تدقيق بيانات الفاتورة"
 #: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
 msgid "Invoice details"
 msgstr "بيانات الفاتورة"
+
+#. module: ncollection_audit
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_actor_uid
+msgid "Actor User ID"
+msgstr "معرّف المستخدم المنفّذ"
+
+#. module: ncollection_audit
+#: model:ir.model.fields,field_description:ncollection_audit.field_auditlog_log__nc_actor_login
+msgid "Actor Login"
+msgstr "اسم دخول المستخدم المنفّذ"
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+msgid "Fields updated automatically"
+msgstr "حقول حُدّثت تلقائيًا"
+
+#. module: ncollection_audit
+#. odoo-javascript
+#: code:addons/ncollection_audit/static/src/audit_center/audit_center.xml:0
+msgid "Posted"
+msgstr "تم الترحيل"

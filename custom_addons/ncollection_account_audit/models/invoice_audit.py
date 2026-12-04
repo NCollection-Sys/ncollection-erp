@@ -41,6 +41,43 @@ def client_ip():
     return ""
 
 
+def _nc_actor_consistent(row):
+    """QA-A: the user link may only become EMPTY (the user was deleted) - never point at a different user than the
+    actor the digest covers. A row from before ``actor_uid`` existed has none and is judged by its digest alone."""
+    return not row.actor_uid or not row.user_id or row.user_id.id == row.actor_uid
+
+
+def nc_backfill_actor(cr, table, digest_ok):
+    """QA-A migration, explicit and traceable; never rewrites a digest.
+
+    1. Every row whose user still exists: ``actor_uid = user_id`` - the digest material is unchanged by construction.
+    2. A row whose user was already DELETED (``user_id`` NULL) and whose digest no longer matches: the original id is
+       recovered only by finding the one id that makes the STORED digest match again (``digest_ok(row_id, uid)``);
+       a match proves the row's content, a row with no match stays reported as altered.
+    Returns (copied, recovered, unrecovered ids)."""
+    cr.execute("UPDATE %s SET actor_uid = user_id WHERE actor_uid IS NULL AND user_id IS NOT NULL" % table)
+    copied = cr.rowcount
+    cr.execute("SELECT id FROM %s WHERE actor_uid IS NULL AND user_id IS NULL" % table)
+    orphans = [r[0] for r in cr.fetchall()]
+    recovered, unrecovered = 0, []
+    if orphans:
+        cr.execute("SELECT last_value FROM res_users_id_seq")
+        top = cr.fetchone()[0] or 0
+        cr.execute("SELECT id FROM res_users")
+        alive = {r[0] for r in cr.fetchall()}
+        candidates = [uid for uid in range(1, top + 1) if uid not in alive]
+        for row_id in orphans:
+            if digest_ok(row_id, 0):
+                continue                    # written with no user: already verifies
+            found = [uid for uid in candidates if digest_ok(row_id, uid)]
+            if len(found) == 1:
+                cr.execute("UPDATE %s SET actor_uid = %%s WHERE id = %%s" % table, (found[0], row_id))
+                recovered += 1
+            else:
+                unrecovered.append(row_id)
+    return copied, recovered, unrecovered
+
+
 class InvoiceAmountAudit(models.Model):
     _name = 'ncollection.invoice.audit'
     _description = 'Invoice amount audit entry'
@@ -59,6 +96,10 @@ class InvoiceAmountAudit(models.Model):
     currency_id = fields.Many2one('res.currency', readonly=True)
     # Actor: the user row may be archived or removed later, the login stays.
     user_id = fields.Many2one('res.users', readonly=True, ondelete='set null')
+    # QA-A: the actor's id as plain data. `user_id` is a foreign key that Postgres sets to NULL when the user is
+    # deleted, so a digest over it reported every row of a deleted user as altered. The digest covers this column;
+    # `user_id` may only ever equal it or be empty (checked by nc_verify).
+    actor_uid = fields.Integer(string='Actor user ID', readonly=True)
     user_login = fields.Char(string='User login', readonly=True)
     ip_address = fields.Char(string='IP address', readonly=True)
     logged_at = fields.Datetime(string='Timestamp', required=True, readonly=True, index=True)
@@ -88,7 +129,8 @@ class InvoiceAmountAudit(models.Model):
         logged = vals.get('logged_at')
         return [
             vals.get('event') or '', ident('res_id'), vals.get('move_name') or '', vals.get('state') or '',
-            ident('company_id'), ident('currency_id'), ident('user_id'), vals.get('user_login') or '',
+            ident('company_id'), ident('currency_id'), vals.get('actor_uid') or ident('user_id'),
+            vals.get('user_login') or '',
             vals.get('ip_address') or '', vals.get('trigger') or '',
             fields.Datetime.to_string(logged) if logged else '',
             amount('old_amount_untaxed'), amount('old_amount_tax'), amount('old_amount_total'),
@@ -103,15 +145,17 @@ class InvoiceAmountAudit(models.Model):
 
     def nc_verify(self):
         """Ids of the rows whose stored content no longer matches their digest (altered underneath the ORM)."""
-        bad = []
-        for row in self.sudo():
-            stored = {name: row[name] for name in (
-                'event', 'res_id', 'move_name', 'state', 'company_id', 'currency_id', 'user_id', 'user_login',
-                'ip_address', 'trigger', 'logged_at', 'old_amount_untaxed', 'old_amount_tax', 'old_amount_total',
-                'new_amount_untaxed', 'new_amount_tax', 'new_amount_total', 'old_lines_total', 'new_lines_total')}
-            if self._nc_row_digest(stored) != row.digest:
-                bad.append(row.id)
-        return bad
+        return [row.id for row in self.sudo() if not row._nc_digest_ok() or not _nc_actor_consistent(row)]
+
+    def _nc_digest_ok(self, actor_uid=None):
+        """Does the stored digest match this row's content (with `actor_uid` as the actor when given)?"""
+        self.ensure_one()
+        stored = {name: self[name] for name in (
+            'event', 'res_id', 'move_name', 'state', 'company_id', 'currency_id', 'user_id', 'user_login',
+            'ip_address', 'trigger', 'logged_at', 'old_amount_untaxed', 'old_amount_tax', 'old_amount_total',
+            'new_amount_untaxed', 'new_amount_tax', 'new_amount_total', 'old_lines_total', 'new_lines_total')}
+        stored['actor_uid'] = self.actor_uid if actor_uid is None else actor_uid
+        return self._nc_row_digest(stored) == self.digest
 
     # ------------------------------------------------------------------ write path (service only)
     @api.model
@@ -131,6 +175,7 @@ class InvoiceAmountAudit(models.Model):
             'company_id': ref['company_id'],
             'currency_id': ref['currency_id'],
             'user_id': user.id,
+            'actor_uid': user.id,
             'user_login': user.login,
             'ip_address': client_ip(),
             'logged_at': fields.Datetime.now(),

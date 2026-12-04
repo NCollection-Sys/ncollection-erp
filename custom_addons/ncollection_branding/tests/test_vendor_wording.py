@@ -61,6 +61,26 @@ class TestVendorWording(TransactionCase):
             for record in self.content._nc_module_records(model):
                 self.assertFalse(re.search(r'\bOdoo\b', record.name or ''), '%s %s' % (model, record.name))
 
+    def test_a_shipped_digest_follows_the_system_name_not_the_product(self):
+        """R17.7: under another system name (Atlas Core) a shipped digest that still says the product's name is
+        renamed; a digest an administrator created keeps its name."""
+        from unittest.mock import patch
+        shipped = self.env.ref('digest.digest_digest_default', raise_if_not_found=False)
+        if not shipped:
+            return                      # digest is not installed in this run: nothing ships a digest to rename
+        shipped.name = 'Your NCollection ERP Periodic Digest'
+        mine = self.env['digest.digest'].create({'name': 'NCollection ERP board pack'})
+        Branding = type(self.env['ncollection.product.branding'])
+        original = Branding.nc_brand
+
+        def branded(this):
+            return dict(original(this), name='Atlas Core')
+        with patch.object(Branding, 'nc_brand', branded):
+            self.content._nc_unbrand()
+            self.assertEqual(shipped.name, 'Your Atlas Core Periodic Digest')
+            self.assertEqual(mine.name, 'NCollection ERP board pack')
+            self.assertEqual(self.content._nc_unbrand(), 0, 'applied twice changes nothing')
+
     def test_applying_it_twice_changes_nothing(self):
         self.content._nc_unbrand()
         self.assertEqual(self.content._nc_unbrand(), 0)

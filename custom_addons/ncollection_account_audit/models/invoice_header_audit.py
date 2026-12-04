@@ -12,11 +12,37 @@ Never a secret, never a free-text body (the note / narration is not a header fac
 """
 import hashlib
 import json
+import threading
+from contextlib import contextmanager
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from .invoice_audit import client_ip
+from .invoice_audit import _nc_actor_consistent, client_ip
+
+_POSTING = threading.local()
+
+
+@contextmanager
+def posting(cr):
+    """QA-C: marks the cursor while Odoo POSTS invoices (`account.move.action_post`): every header field Odoo fills then -
+    the number, dates, references - is recorded as 'System Updated During Posting', never as a user edit."""
+    active = getattr(_POSTING, 'cursors', None)
+    if active is None:
+        active = _POSTING.cursors = set()
+    key = id(cr)
+    nested = key in active
+    active.add(key)
+    try:
+        yield
+    finally:
+        if not nested:
+            active.discard(key)
+
+
+def is_posting(cr):
+    return id(cr) in (getattr(_POSTING, 'cursors', None) or ())
+
 
 # The invoice header facts a reader expects to see changed in an audit trail. Field NAMES of account.move; a field a
 # database does not have (a module not installed) is simply skipped.
@@ -49,6 +75,10 @@ class InvoiceHeaderAudit(models.Model):
     move_name = fields.Char(string='Invoice number', readonly=True)
     company_id = fields.Many2one('res.company', required=True, readonly=True, ondelete='restrict', index=True)
     user_id = fields.Many2one('res.users', readonly=True, ondelete='set null')
+    # QA-A: the actor's id as plain data. `user_id` is a foreign key that Postgres sets to NULL when the user is
+    # deleted, so a digest over it reported every row of a deleted user as altered. The digest covers this column;
+    # `user_id` may only ever equal it or be empty (checked by nc_verify).
+    actor_uid = fields.Integer(string='Actor user ID', readonly=True)
     user_login = fields.Char(string='User login', readonly=True)
     ip_address = fields.Char(string='IP address', readonly=True)
     logged_at = fields.Datetime(string='Timestamp', required=True, readonly=True, index=True)
@@ -56,6 +86,11 @@ class InvoiceHeaderAudit(models.Model):
     field_label = fields.Char(string='Field label', readonly=True)
     old_value = fields.Char(string='Old value', readonly=True)
     new_value = fields.Char(string='New value', readonly=True)
+    # QA-C: WHO changed the field - the user (it was in what they saved), Odoo while POSTING the invoice (name,
+    # dates, references Odoo fills on Confirm), or Odoo recomputing it after another edit (the due date follows the
+    # payment term). Covered by the digest whenever it is set (rows from before it existed have none).
+    origin = fields.Selection([('user', 'User Edited'), ('posting', 'System Updated During Posting'),
+                               ('system', 'System Recomputed')], readonly=True)
     digest = fields.Char(readonly=True, copy=False)
 
     _DIGEST_FIELDS = ('res_id', 'move_name', 'company_id', 'user_id', 'user_login', 'ip_address', 'logged_at',
@@ -65,22 +100,37 @@ class InvoiceHeaderAudit(models.Model):
     def _nc_row_digest(self, vals):
         def plain(key):
             value = vals.get(key)
+            if key == 'user_id':
+                value = vals.get('actor_uid') or value
             if hasattr(value, 'id'):
                 return value.id
             if key == 'logged_at':
                 return fields.Datetime.to_string(value) if value else ''
             return value or ('' if key not in ('res_id', 'company_id', 'user_id') else 0)
-        material = json.dumps([plain(key) for key in self._DIGEST_FIELDS], separators=(',', ':'), ensure_ascii=False)
+        values = [plain(key) for key in self._DIGEST_FIELDS]
+        if vals.get('origin'):
+            values.append(vals['origin'])
+        material = json.dumps(values, separators=(',', ':'), ensure_ascii=False)
         return hashlib.sha256(material.encode('utf-8')).hexdigest()
 
     def nc_verify(self):
         """Ids of the rows whose stored content no longer matches their digest (altered underneath the ORM)."""
-        return [row.id for row in self.sudo()
-                if self._nc_row_digest({key: row[key] for key in self._DIGEST_FIELDS}) != row.digest]
+        return [row.id for row in self.sudo() if not row._nc_digest_ok() or not _nc_actor_consistent(row)]
+
+    def _nc_digest_ok(self, actor_uid=None):
+        """Does the stored digest match this row's content (with `actor_uid` as the actor when given)?"""
+        self.ensure_one()
+        stored = {key: self[key] for key in self._DIGEST_FIELDS}
+        stored['origin'] = self.origin
+        stored['actor_uid'] = self.actor_uid if actor_uid is None else actor_uid
+        return self._nc_row_digest(stored) == self.digest
 
     @api.model
-    def _nc_record_changes(self, before, after):
-        """One row per header field whose text differs between two snapshots of the same invoice."""
+    def _nc_record_changes(self, before, after, edited=()):
+        """One row per header field whose text differs between two snapshots of the same invoice. `edited` = the
+        fields the caller wrote: those are the user's; any other change is Odoo's, during posting when the invoice
+        was posted by this same operation."""
+        during_post = is_posting(self.env.cr) or (before.get('state') != 'posted' and after.get('state') == 'posted')
         user = self.env.user
         now = fields.Datetime.now()
         ip = client_ip()
@@ -92,10 +142,12 @@ class InvoiceHeaderAudit(models.Model):
                 continue
             vals = {
                 'move_id': after['id'], 'res_id': after['id'], 'move_name': after['name'],
-                'company_id': after['company_id'], 'user_id': user.id, 'user_login': user.login, 'ip_address': ip,
+                'company_id': after['company_id'], 'user_id': user.id, 'actor_uid': user.id, 'user_login': user.login,
+                'ip_address': ip,
                 'logged_at': now, 'field_name': name,
                 'field_label': Move._fields[name].get_description(self.env, ['string'])['string'] or label,
                 'old_value': old, 'new_value': new,
+                'origin': 'posting' if during_post else ('user' if name in edited else 'system'),
             }
             vals['digest'] = self._nc_row_digest(vals)
             rows.append(vals)

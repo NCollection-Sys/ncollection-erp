@@ -173,6 +173,11 @@ class AuditlogLog(models.Model):
     nc_master_res_id = fields.Integer(string='Master Document ID', readonly=True)
     nc_undo_id = fields.Many2one('ncollection.audit.undo', string='Written by Undo', readonly=True, index=True,
                                  ondelete='restrict')
+    # QA-A: the actor as plain data. OCA's `user_id` is a foreign key that Postgres empties when the user is deleted,
+    # so a digest over it reported every event of a deleted user as tampered. The digest covers `nc_actor_uid`;
+    # `user_id` may only equal it or be empty. The login is kept for display (metadata, outside the digest).
+    nc_actor_uid = fields.Integer(string='Actor User ID', readonly=True)
+    nc_actor_login = fields.Char(string='Actor Login', readonly=True)
     nc_content_hash = fields.Char(
         string='Content Digest', readonly=True, index=True,
         help="SHA-256 over this entry's own content. A mismatch means the row "
@@ -203,8 +208,15 @@ class AuditlogLog(models.Model):
     def create(self, vals_list):
         remote_addr = self._nc_remote_addr()
         undo = current_undo_id()
+        logins = {}
         for vals in vals_list:
             vals.setdefault('nc_remote_addr', remote_addr)
+            uid = vals.get('user_id') or 0
+            vals.setdefault('nc_actor_uid', uid)
+            if uid and 'nc_actor_login' not in vals:
+                if uid not in logins:
+                    logins[uid] = self.env['res.users'].sudo().browse(uid).login
+                vals['nc_actor_login'] = logins[uid]
             vals.setdefault('nc_action', ACTIONS.get(vals.get('method'), 'other'))
             if undo:
                 vals.setdefault('nc_undo_id', undo)
@@ -329,7 +341,7 @@ class AuditlogLog(models.Model):
 
     # ---- the digest ------------------------------------------------------
 
-    def _nc_row_digest(self):
+    def _nc_row_digest(self, actor_uid=None):
         """SHA-256 over this row's content, as data rather than as text.
 
         `json.dumps(..., sort_keys=True)` rather than string concatenation: a
@@ -340,7 +352,7 @@ class AuditlogLog(models.Model):
         self.ensure_one()
         payload = {
             'head': {name: self[name] or '' for name in _DIGEST_HEAD_FIELDS},
-            'user_id': self.user_id.id or 0,
+            'user_id': (self.nc_actor_uid if actor_uid is None else actor_uid) or self.user_id.id or 0,
             'create_date': fields.Datetime.to_string(self.create_date) or '',
             'remote_addr': self.nc_remote_addr or '',
             'lines': sorted(
@@ -364,7 +376,9 @@ class AuditlogLog(models.Model):
         tampered = self.browse()
         for record in self:
             if (record.nc_content_hash
-                    and record.nc_content_hash == record._nc_row_digest()):
+                    and record.nc_content_hash == record._nc_row_digest()
+                    and (not record.nc_actor_uid or not record.user_id
+                         or record.user_id.id == record.nc_actor_uid)):
                 ok |= record
             else:
                 tampered |= record

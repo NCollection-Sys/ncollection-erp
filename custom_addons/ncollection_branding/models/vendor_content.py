@@ -162,6 +162,16 @@ class NcVendorContent(models.AbstractModel):
                 if 'Odoo' in brand or not re.search(r'\bOdoo\b', record.name or ''):
                     continue            # nothing to replace, or the product name itself says it: never grow a name
                 changed += self._nc_write(record, {'name': re.sub(r'\bOdoo\b', lambda _m: brand, record.name)})
+        # R17.7: a shipped digest never keeps the PRODUCT's default name once the system is branded otherwise (an
+        # Atlas Core tenant read "Your NCollection ERP Periodic Digest"). Only shipped digests and only the default
+        # product name: a digest an administrator created or renamed to something else is never touched.
+        if 'digest.digest' in self.env and brand not in (DEFAULT_NAME, DEFAULT_SHORT_NAME):
+            product = re.compile(r'\b%s(?: ERP)?\b' % re.escape(DEFAULT_SHORT_NAME))
+            for record in self._nc_module_records('digest.digest'):
+                name = record.name or ''
+                if brand in name or not product.search(name):
+                    continue
+                changed += self._nc_write(record, {'name': product.sub(lambda _m: brand, name)})
         for template in self._nc_module_records('mail.template'):
             vals = {}
             body = template.body_html or ''

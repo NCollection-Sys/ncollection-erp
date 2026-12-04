@@ -190,7 +190,7 @@ export class NcStatementCard extends Component {
             const group = card && card.groups[card.groups.length - 1];
             if (group) {
                 // R15: an Account Group (key group_<id>_<bucket>) keeps its place in the tree - its depth under the
-                // bucket, its own subtotal (the engine's row) and a fold toggle; accounts sit one step deeper.
+                // bucket, its own subtotal (the engine's row); accounts sit one step deeper. Never foldable (R16).
                 group.accounts.push({
                     ...row,
                     depth: Math.max((row.level || 2) - 2, 0),
@@ -216,8 +216,8 @@ export class NcStatementCard extends Component {
 
     /**
      * R15: the rows under one bucket as a tree. A group with nothing non-zero beneath it and a zero subtotal is
-     * dropped (never a heading without money); every other group shows its subtotal, is EXPANDED by default and can
-     * be folded; a folded group hides the rows deeper than itself until the next row at its depth or above.
+     * dropped (never a heading without money); every other group shows its subtotal and stays permanently expanded
+     * (R16: the Summary is a visible, indented hierarchy, not a collapsible one).
      */
     _visibleTree(rows, isZero) {
         const kept = rows.filter((row, index) => {
@@ -234,27 +234,8 @@ export class NcStatementCard extends Component {
             }
             return !isZero(row.amount);
         });
-        const out = [];
-        let foldedAt = null;
-        kept.forEach((row, index) => {
-            if (foldedAt !== null && row.depth > foldedAt) {
-                return;
-            }
-            foldedAt = null;
-            const next = kept[index + 1];
-            const hasChildren = row.isGroup && !!next && next.depth > row.depth;
-            const closed = hasChildren && !!this.state.open[`closed_${row.key}`];
-            out.push({ ...row, hasChildren, closed });
-            if (closed) {
-                foldedAt = row.depth;
-            }
-        });
-        return out;
-    }
-
-    toggleGroup(row) {
-        const flag = `closed_${row.key}`;
-        this.state.open[flag] = !this.state.open[flag];
+        // R16: the hierarchy is ALWAYS fully visible - no fold, no toggle, no hidden child rows.
+        return kept;
     }
 
     format(value) {

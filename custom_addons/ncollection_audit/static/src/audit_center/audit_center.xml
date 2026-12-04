@@ -486,12 +486,24 @@
                 <span class="nc-au-tl-dot" aria-hidden="true"/>
                 <div class="nc-au-tl-body">
                     <div class="nc-au-tl-top">
-                        <b>Invoice details</b>
+                        <b t-if="item.hd.origin === 'posting'">Posted</b>
+                        <b t-else="">Invoice details</b>
+                        <span t-if="item.hd.origin_label" t-attf-class="nc-au-flag nc-au-origin nc-au-origin-#{item.hd.origin}"
+                              t-esc="item.hd.origin_label"/>
                         <span class="nc-au-flag nc-au-flag-source">Invoice Header Audit</span>
                         <span class="nc-au-ts" t-esc="fmtDate(item.hd.date)"/>
                         <span class="nc-au-user"><i class="fa fa-user-o" aria-hidden="true"/> <t t-esc="item.hd.user"/></span>
                     </div>
-                    <div class="nc-au-tl-desc nc-au-amounts">
+                    <!-- QA-C: what Odoo filled itself stays available to the auditor, folded under the business step -->
+                    <details t-if="item.hd.origin === 'posting' or item.hd.origin === 'system'" class="nc-au-tl-desc nc-au-system">
+                        <summary><span>Fields updated automatically</span> (<t t-esc="item.hd.changes.length"/>)</summary>
+                        <div class="nc-au-amounts">
+                            <span t-foreach="item.hd.changes" t-as="c" t-key="c_index">
+                                <t t-esc="c.label"/>: <t t-esc="c.old or '—'"/> → <b t-esc="c.new or '—'"/>
+                            </span>
+                        </div>
+                    </details>
+                    <div t-else="" class="nc-au-tl-desc nc-au-amounts">
                         <span t-foreach="item.hd.changes" t-as="c" t-key="c_index">
                             <t t-esc="c.label"/>: <t t-esc="c.old or '—'"/> → <b t-esc="c.new or '—'"/>
                         </span>

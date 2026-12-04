@@ -575,33 +575,32 @@
     align-items: baseline;
     gap: 1rem;
     padding: .28rem 1rem;
-    &--group {
-        font-weight: 600;
+    // R16: a group (bucket or Account Group) = bold name + bold subtotal in the section's accent, darkened toward
+    // the body ink so it stays >= 4.5:1 in the light theme and lightened toward it in the dark theme (ink flips).
+    &--group, &--subgroup {
+        font-weight: 700;
         color: var(--nc-fs-ink);
+        .nc-fs-line__value { font-weight: 700; }
+        .nc-fs-line__value > span:not(.nc-fs--negative), .nc-fs-amount:not(.nc-fs--negative) { color: color-mix(in srgb, var(--nc-fs-accent, #{$primary}) 45%, var(--nc-fs-ink)); }
+    }
+    &--group {
         padding-inline-start: 1.25rem;
+        background: color-mix(in srgb, var(--nc-fs-accent) 5%, transparent);
     }
     &--account {
-        font-size: .86rem;
-        color: var(--nc-fs-muted);
+        font-size: .88rem;
+        font-weight: 400;
+        color: var(--nc-fs-ink);
         // R15: one step of indentation per Account Group level (logical property: mirrors in Arabic)
         padding-inline-start: calc(2.5rem + var(--nc-fs-depth, 0) * 1.1rem);
         &:hover { background: rgba(16, 24, 40, .025); }
     }
     &--subgroup {
-        font-size: .9rem;
-        font-weight: 600;
-        color: var(--nc-fs-ink);
+        font-size: .92rem;
+        padding-inline-start: calc(2.5rem + var(--nc-fs-depth, 0) * 1.1rem);
+        border-block-start: 1px solid color-mix(in srgb, var(--nc-fs-accent) 18%, transparent);
     }
     &--none { color: var(--nc-fs-muted); }
-}
-.nc-fs-fold {
-    border: 0;
-    background: none;
-    padding: 0;
-    margin-inline-end: .3rem;
-    color: inherit;
-    inline-size: .9rem;
-    .o_rtl & .fa-caret-right { transform: scaleX(-1); }
 }
 .nc-fs-line__label { min-inline-size: 0; overflow-wrap: anywhere; }
 .nc-fs-line__value { white-space: nowrap; }

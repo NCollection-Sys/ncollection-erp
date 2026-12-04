@@ -234,7 +234,7 @@ class AuditService(models.AbstractModel):
         return {
             'id': log.id,
             'date': fields.Datetime.to_string(log.create_date),
-            'user': log.user_id.sudo().name or '',
+            'user': log.user_id.sudo().name or log.nc_actor_login or '',
             'user_id': log.user_id.id,
             'document': V.doc_name(self.env, log.name, log.model_model, log.res_id, label),
             'model': log.model_model or '',
@@ -501,7 +501,8 @@ class AuditService(models.AbstractModel):
         currency = row.currency_id or self.env.company.currency_id
         money = lambda value: V.formatLang(self.env, value, currency_obj=currency)  # noqa: E731
         return {
-            'id': row.id, 'date': fields.Datetime.to_string(row.logged_at), 'user': row.user_id.sudo().name or '',
+            'id': row.id, 'date': fields.Datetime.to_string(row.logged_at),
+            'user': row.user_id.sudo().name or row.user_login or '',
             'tx': fields.Datetime.to_string(row.create_date),        # the transaction time, for ordering
             'event': dict(row._fields['event']._description_selection(self.env)).get(row.event, row.event),
             'untaxed': [money(row.old_amount_untaxed), money(row.new_amount_untaxed)],
@@ -527,10 +528,14 @@ class AuditService(models.AbstractModel):
             domain.append(('company_id', 'in', self.env.companies.ids))
         entries = []
         for row in self.env[Header].sudo().search(domain, order='create_date asc, id asc'):
-            key = (row.create_date, row.logged_at, row.user_id.id)
+            # QA-C: one entry per save AND origin - what the user typed apart from what Odoo filled while posting
+            key = (row.create_date, row.logged_at, row.user_id.id, row.origin or '')
             if not entries or entries[-1]['_key'] != key:
+                origin = row.origin or ''
                 entries.append({'_key': key, 'id': row.id, 'date': fields.Datetime.to_string(row.logged_at),
-                                'tx': fields.Datetime.to_string(row.create_date),
+                                'tx': fields.Datetime.to_string(row.create_date), 'origin': origin,
+                                'origin_label': dict(row._fields['origin']._description_selection(self.env)).get(
+                                    origin, ''),
                                 'user': row.user_id.sudo().name or row.user_login or '', 'changes': []})
             field = self.env['account.move']._fields.get(row.field_name)
             label = field.get_description(self.env, ['string'])['string'] if field else ''   # the READER's language
@@ -730,9 +735,9 @@ class AuditService(models.AbstractModel):
         own_first = first_action.get((model, res_id))
         return {
             'a': {'id': logs[ia].id, 'version': ia + 1, 'date': fields.Datetime.to_string(logs[ia].create_date),
-                  'action': logs[ia].nc_action, 'user': logs[ia].user_id.sudo().name or ''},
+                  'action': logs[ia].nc_action, 'user': logs[ia].user_id.sudo().name or logs[ia].nc_actor_login or ''},
             'b': {'id': logs[ib].id, 'version': ib + 1, 'date': fields.Datetime.to_string(logs[ib].create_date),
-                  'action': logs[ib].nc_action, 'user': logs[ib].user_id.sudo().name or ''},
+                  'action': logs[ib].nc_action, 'user': logs[ib].user_id.sudo().name or logs[ib].nc_actor_login or ''},
             'rows': rows,
             'summary': {status: sum(1 for r in rows if r['status'] == status)
                         for status in ('changed', 'added', 'removed', 'unchanged', 'unknown')},

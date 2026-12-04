@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R17 (release twelve): ONE email configuration experience. With Email Marketing installed, every control of
+         Odoo's General Settings > Emails block is MOVED (position="move": the same field nodes, never a copy) into
+         Email Marketing > Settings, grouped by purpose; General Settings keeps one link to it. The fields, their
+         stored values (ir.config_parameter / company / digest), their effects and their groups are untouched, and two
+         screens can never show two values for one setting because only one of them renders it.
+         Without Email Marketing this view does not exist (it lives in this auto_install module), so Odoo's own
+         Emails block stays where it is and core email (invoices, chatter, Discuss, CRM) keeps its entry point.
+         Inherits the Email Marketing settings view so that view and every General Settings block are already
+         present when it applies. -->
+    <record id="res_config_settings_view_form_nc_email_unified" model="ir.ui.view">
+        <field name="name">res.config.settings.form.nc.email.unified</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mass_mailing.res_config_settings_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='mass_mailing']" position="inside">
+                <block title="Email Servers and Domain" name="nc_email_servers_domain_block"/>
+                <block title="Notifications and Security" name="nc_email_notifications_block"/>
+            </xpath>
+            <!-- a move must be a DIRECT child of its spec, hence one spec per destination block -->
+            <xpath expr="//block[@name='nc_email_servers_domain_block']" position="inside">
+                <xpath expr="//setting[@id='email_servers_setting']" position="move"/>
+                <xpath expr="//setting[@id='email-alias-setting']" position="move"/>
+                <xpath expr="//field[@name='module_google_gmail']/.." position="move"/>
+                <xpath expr="//setting[@id='email-outlook-setting']" position="move"/>
+            </xpath>
+            <xpath expr="//block[@name='nc_email_notifications_block']" position="inside">
+                <xpath expr="//setting[@id='digest']" position="move"/>
+                <xpath expr="//setting[@id='restrict_template_rendering_setting']" position="move"/>
+            </xpath>
+            <!-- the moved server setting kept Odoo's two server buttons, which the Email Marketing page already
+                 offers once (Configure Outgoing Mail Servers / Incoming Email Servers): drop that second pair -->
+            <xpath expr="//setting[@id='email_servers_setting']/div[hasclass('content-group')]" position="replace"/>
+            <xpath expr="//block[@id='emails']" position="inside">
+                <setting id="nc_email_settings_moved" string="Email Settings"
+                         help="Email servers, alias domain, digest and template security are configured in one place: Email Marketing > Settings.">
+                    <div class="mt8">
+                        <button type="action" name="%(mass_mailing.action_mass_mailing_configuration)d"
+                                string="Open Email Settings" icon="oi-arrow-right" class="btn-link ps-0"/>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

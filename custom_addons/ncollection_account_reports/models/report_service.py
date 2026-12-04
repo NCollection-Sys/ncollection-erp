@@ -740,6 +740,7 @@ class NcReportService(models.AbstractModel):
             wizard = Model.create(vals)
             if wizard.company_id not in self.env.user.company_ids:
                 raise AccessError(self.env._("You are not allowed to report on this company."))
+            wizard = wizard._nc_in_own_company()
             columns = wizard._nc_columns_effective()
             rows = wizard._nc_compute_lines()
         except (UserError, ValidationError) as err:   # AccessError is a UserError

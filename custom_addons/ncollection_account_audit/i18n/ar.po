@@ -262,3 +262,29 @@ msgstr "القيمة الجديدة"
 #: model:ir.model,name:ncollection_account_audit.model_ncollection_invoice_header_audit
 msgid "Invoice header audit entry"
 msgstr "قيد تدقيق بيانات الفاتورة"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__actor_uid
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__actor_uid
+msgid "Actor user ID"
+msgstr "معرّف المستخدم المنفّذ"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__origin
+msgid "Origin"
+msgstr "المصدر"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields.selection,name:ncollection_account_audit.selection__ncollection_invoice_header_audit__origin__user
+msgid "User Edited"
+msgstr "تعديل المستخدم"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields.selection,name:ncollection_account_audit.selection__ncollection_invoice_header_audit__origin__posting
+msgid "System Updated During Posting"
+msgstr "تحديث النظام أثناء الترحيل"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields.selection,name:ncollection_account_audit.selection__ncollection_invoice_header_audit__origin__system
+msgid "System Recomputed"
+msgstr "إعادة احتساب النظام"

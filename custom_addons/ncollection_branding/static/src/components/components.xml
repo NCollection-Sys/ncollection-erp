@@ -90,17 +90,11 @@
                                             <t t-else=""><span t-attf-class="#{group.row.amount &lt; 0 ? 'nc-fs--negative' : ''}" t-esc="group.row.display"/></t>
                                         </span>
                                     </div>
-                                    <!-- R15: Account Groups nested at their depth with their subtotal, foldable; accounts beneath -->
+                                    <!-- R16: Account Groups nested at their depth with their bold accent subtotal, always expanded; accounts beneath -->
                                     <div t-foreach="group.accounts" t-as="account" t-key="account_index"
-                                         t-attf-class="nc-fs-line nc-fs-line--account #{account.isGroup ? 'nc-fs-line--subgroup' : ''}"
+                                         t-attf-class="nc-fs-line #{account.isGroup ? 'nc-fs-line--subgroup' : 'nc-fs-line--account'}"
                                          t-att-style="'--nc-fs-depth:' + (account.depth || 0)">
                                         <span class="nc-fs-line__label" dir="auto">
-                                            <button t-if="account.hasChildren" type="button" class="nc-fs-fold"
-                                                    t-att-aria-expanded="account.closed ? 'false' : 'true'"
-                                                    t-att-aria-label="account.label"
-                                                    t-on-click="() => this.toggleGroup(account)">
-                                                <i t-attf-class="fa #{account.closed ? 'fa-caret-right' : 'fa-caret-down'}" role="img" aria-hidden="true"/>
-                                            </button>
                                             <t t-esc="account.label"/>
                                         </span>
                                         <span class="nc-fs-line__value" dir="ltr">

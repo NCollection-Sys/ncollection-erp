@@ -2270,3 +2270,32 @@ msgstr "خوادم البريد الوارد"
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
 msgid "Configure Outgoing Mail Servers"
 msgstr "تهيئة خوادم البريد الصادر"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_email_unified
+msgid "Email Servers and Domain"
+msgstr "خوادم البريد والنطاق"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_email_unified
+msgid "Notifications and Security"
+msgstr "الإشعارات والأمان"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_email_unified
+msgid "Email Settings"
+msgstr "إعدادات البريد الإلكتروني"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_email_unified
+msgid ""
+"Email servers, alias domain, digest and template security are configured in "
+"one place: Email Marketing > Settings."
+msgstr ""
+"تُضبط خوادم البريد ونطاق الأسماء المستعارة والملخص الدوري وأمان القوالب في "
+"مكان واحد: التسويق عبر البريد الإلكتروني > الإعدادات."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_email_unified
+msgid "Open Email Settings"
+msgstr "فتح إعدادات البريد الإلكتروني"

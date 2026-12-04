@@ -260,6 +260,9 @@ class NcPrintPayload(models.AbstractModel):
     def _nc_print_payload(self):
         """``_nc_export_payload`` plus everything a designed page needs. One call per document."""
         self.ensure_one()
+        own = self._nc_in_own_company()
+        if own.env is not self.env:         # QA-B: the PDF shows the same figures as the viewer
+            return own._nc_print_payload()
         lines = self._nc_compute_lines()
         payload = self._nc_export_payload(lines)
         payload['generated'] = self._nc_ltr(payload['generated'])
