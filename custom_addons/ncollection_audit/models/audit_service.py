@@ -433,6 +433,9 @@ class AuditService(models.AbstractModel):
         record = self.env[model].sudo().browse(res_id).exists() if model in self.env else False
         if not record:
             return False, V.doc_label(self.env, model)
+        if not record.with_env(self.env).has_access('read'):
+            # never the identity of a document the reader may not open (record rules, other companies)
+            return '#%s' % res_id, V.doc_label(self.env, model)
         return record.display_name, V.doc_label(self.env, _doc_type_of(record))
 
     @api.model

@@ -123,6 +123,17 @@ class TestDocumentCentricAudit(TransactionCase):
         self.assertEqual(history['document'], invoice.display_name)
         self.assertEqual(history['type'], rows[0]['type'])
 
+    def test_master_identity_is_hidden_from_a_reader_who_cannot_open_it(self):
+        invoice = self._invoice()
+        outsider = new_test_user(self.env, 'au_r12_out', groups='base.group_user,auditlog.group_auditlog_user',
+                                 company_id=self.company.id, company_ids=[(6, 0, self.company.ids)])
+        self.assertFalse(invoice.with_user(outsider).has_access('read'))
+        name, _label = self.Service.with_user(outsider)._nc_master_identity('account.move', invoice.id, self.Log.browse())
+        self.assertEqual(name, '#%s' % invoice.id, 'no invoice number for a reader who may not open the invoice')
+        name, _label = self.Service.with_user(self.accountant)._nc_master_identity(
+            'account.move', invoice.id, self.Log.browse())
+        self.assertEqual(name, invoice.display_name)
+
     def test_payment_entry_belongs_to_the_payment(self):
         payment = self.env['account.payment'].create({
             'payment_type': 'inbound', 'partner_type': 'customer', 'partner_id': self.partner.id, 'amount': 75.0})
