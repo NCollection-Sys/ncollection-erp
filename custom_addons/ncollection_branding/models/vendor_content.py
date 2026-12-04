@@ -172,6 +172,16 @@ class NcVendorContent(models.AbstractModel):
                 if brand in name or not product.search(name):
                     continue
                 changed += self._nc_write(record, {'name': product.sub(lambda _m: brand, name)})
+        # R17: the same names TRANSLATED (Arabic read "موجزك الدوري من أودو" - "from Odoo"): each installed language
+        # gets the vendor word, in Latin or Arabic script, replaced by the system name. Shipped digests only.
+        if 'digest.digest' in self.env and 'Odoo' not in brand and 'أودو' not in brand:
+            vendor = re.compile(r'\bOdoo\b|أودو')
+            for record in self._nc_module_records('digest.digest'):
+                for code, _name in self.env['res.lang'].get_installed():
+                    localized = record.with_context(lang=code)
+                    name = localized.name or ''
+                    if vendor.search(name):
+                        changed += self._nc_write(localized, {'name': vendor.sub(lambda _m: brand, name)})
         for template in self._nc_module_records('mail.template'):
             vals = {}
             body = template.body_html or ''

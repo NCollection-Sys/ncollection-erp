@@ -81,6 +81,19 @@ class TestVendorWording(TransactionCase):
             self.assertEqual(mine.name, 'NCollection ERP board pack')
             self.assertEqual(self.content._nc_unbrand(), 0, 'applied twice changes nothing')
 
+    def test_a_translated_digest_name_does_not_say_the_vendor(self):
+        """R17: Odoo's Arabic name of the shipped digest is "موجزك الدوري من أودو" (from Odoo)."""
+        shipped = self.env.ref('digest.digest_digest_default', raise_if_not_found=False)
+        if not shipped:
+            return                      # digest is not installed in this run
+        self.env['res.lang']._activate_lang('ar_001')
+        shipped.with_context(lang='ar_001').name = 'موجزك الدوري من أودو'
+        self.content._nc_unbrand()
+        name = shipped.with_context(lang='ar_001').name
+        self.assertNotIn('أودو', name)
+        self.assertIn(self.env['ncollection.product.branding'].nc_brand()['name'], name)
+        self.assertEqual(self.content._nc_unbrand(), 0, 'applied twice changes nothing')
+
     def test_applying_it_twice_changes_nothing(self):
         self.content._nc_unbrand()
         self.assertEqual(self.content._nc_unbrand(), 0)
