@@ -77,6 +77,18 @@ def doc_label(env, key, model_name=None):
     return model_name or model or ''
 
 
+def doc_name(env, name, model, res_id, label=None):
+    """R12: the name a reader sees for a document. A record without a name of its own (a settings record, a model
+    with no ``_rec_name``) is logged by Odoo as ``<technical.model>,<id>``; show its type instead ("Financial
+    Appearance #1"). The stored event is not changed: this is presentation only."""
+    text = (name or '').strip()
+    technical = bool(model) and text in ('%s,%s' % (model, res_id), '%s(%s,)' % (model, res_id))
+    if text and not technical:
+        return text
+    label = label or doc_label(env, model)
+    return '%s #%s' % (label, res_id) if label else '#%s' % res_id
+
+
 def parse(field, raw):
     """The stored text -> a Python value usable in a write. Raises ValueError when it cannot be read."""
     if raw is None or raw is False or raw == '' or raw == 'False':

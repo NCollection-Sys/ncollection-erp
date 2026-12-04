@@ -201,6 +201,31 @@ class TestAuditDocumentVersions(TransactionCase):
             self.Doc.nc_audit_document_compare('account.move', invoice.id, self._line_logs(foreign)[0].id,
                                                versions[0]['id'])
 
+    def test_compare_with_a_line_added_later_renders_and_changes_nothing(self):
+        """R12: the version before a line was added is the entry WITHOUT that line - partial on purpose. Rendering it
+        used to run the balance check and Compare showed "The entry is not balanced." instead of the document."""
+        invoice = self._invoice()
+        self._write(invoice, {'invoice_line_ids': [Command.create({
+            'product_id': self.product_b.id, 'name': 'Line B', 'quantity': 2, 'price_unit': 40,
+            'account_id': self.income.id, 'tax_ids': [Command.set(self.tax.ids)] if self.tax else []})]})
+        before = self._snapshot(invoice)
+        audited = 'ncollection.invoice.audit' in self.env
+        amount_rows = self.env['ncollection.invoice.audit'].sudo().search_count([]) if audited else 0
+        versions = self._versions(invoice)
+        self.assertGreaterEqual(len(versions), 2)
+        result = self.Doc.nc_audit_document_compare('account.move', invoice.id, versions[0]['id'],
+                                                    versions[-1]['id'])
+        self.assertTrue(result['printable'], result.get('reason'))
+        self.assertNotIn('Line B', result['a'], 'the older version has no Line B')
+        self.assertIn('Line B', result['b'])
+        self.assertGreaterEqual(result['changed'], 1)
+        single = self.Doc.nc_audit_document_event(versions[0]['log_ids'][0])
+        self.assertTrue(single['printable'], single.get('reason'))
+        self.assertEqual(self._snapshot(invoice), before, 'rendering a version never changes the invoice')
+        if audited:
+            self.assertEqual(self.env['ncollection.invoice.audit'].sudo().search_count([]), amount_rows,
+                             'nothing of the rendering reaches the amount audit')
+
     def test_a_reader_without_access_to_the_document_cannot_render_it(self):
         invoice = self._invoice()
         log = self._line_logs(invoice)[:1]

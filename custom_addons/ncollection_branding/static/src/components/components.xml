@@ -90,8 +90,19 @@
                                             <t t-else=""><span t-attf-class="#{group.row.amount &lt; 0 ? 'nc-fs--negative' : ''}" t-esc="group.row.display"/></t>
                                         </span>
                                     </div>
-                                    <div t-foreach="group.accounts" t-as="account" t-key="account_index" class="nc-fs-line nc-fs-line--account">
-                                        <span class="nc-fs-line__label" dir="auto" t-esc="account.label"/>
+                                    <!-- R15: Account Groups nested at their depth with their subtotal, foldable; accounts beneath -->
+                                    <div t-foreach="group.accounts" t-as="account" t-key="account_index"
+                                         t-attf-class="nc-fs-line nc-fs-line--account #{account.isGroup ? 'nc-fs-line--subgroup' : ''}"
+                                         t-att-style="'--nc-fs-depth:' + (account.depth || 0)">
+                                        <span class="nc-fs-line__label" dir="auto">
+                                            <button t-if="account.hasChildren" type="button" class="nc-fs-fold"
+                                                    t-att-aria-expanded="account.closed ? 'false' : 'true'"
+                                                    t-att-aria-label="account.label"
+                                                    t-on-click="() => this.toggleGroup(account)">
+                                                <i t-attf-class="fa #{account.closed ? 'fa-caret-right' : 'fa-caret-down'}" role="img" aria-hidden="true"/>
+                                            </button>
+                                            <t t-esc="account.label"/>
+                                        </span>
                                         <span class="nc-fs-line__value" dir="ltr">
                                             <button t-if="account.drill" type="button" t-attf-class="nc-fs-amount #{account.amount &lt; 0 ? 'nc-fs--negative' : ''}"
                                                     t-on-click="() => this.onRowClick(account)" t-esc="account.display"/>

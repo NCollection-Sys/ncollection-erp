@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Invoice Amount Audit',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Accounting',
     'summary': 'Audit entry (old / new amounts, user, IP, time, company, invoice) whenever an invoice amount changes '
                '(P8-T05 / #81 acceptance criterion)',

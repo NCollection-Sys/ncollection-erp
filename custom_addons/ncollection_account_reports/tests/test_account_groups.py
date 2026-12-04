@@ -87,3 +87,97 @@ class TestAccountGroups(AccountTestInvoicingCommon):
         self.env['ncollection.account.group'].create({'name': 'Empty Group'})
         _wizard, rows = self._rows()
         self.assertNotIn('Empty Group', [r['label'] for r in rows])
+
+
+@tagged('post_install', '-at_install')
+class TestAccountGroupSubtotals(AccountTestInvoicingCommon):
+    """R15 (release twelve): every group shows its subtotal - nested two levels deep - in the Balance Sheet AND in
+    the Summary, both from the ledger; dates, posting and moving an account change the right subtotals only."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        Account = cls.env['account.account']
+        cls.bank = Account.create({'name': 'Sub Bank', 'code': 'SUB101', 'account_type': 'asset_cash'})
+        cls.cash = Account.create({'name': 'Sub Cash', 'code': 'SUB102', 'account_type': 'asset_cash'})
+        cls.customers = Account.create({'name': 'Sub Customers', 'code': 'SUB120', 'account_type': 'asset_current'})
+        cls.capital = Account.create({'name': 'Sub Capital', 'code': 'SUB300', 'account_type': 'equity'})
+        Group = cls.env['ncollection.account.group']
+        cls.main = Group.create({'name': 'Sub Current Assets', 'sequence': 1})
+        cls.liquid = Group.create({'name': 'Sub Cash & Banks', 'parent_id': cls.main.id, 'sequence': 1})
+        cls.receivables = Group.create({'name': 'Sub Receivables', 'parent_id': cls.main.id, 'sequence': 2})
+        (cls.bank | cls.cash).nc_group_id = cls.liquid
+        cls.customers.nc_group_id = cls.receivables
+        cls._post(cls.bank, 10000.0, date(2026, 2, 1))
+        cls._post(cls.cash, 2000.0, date(2026, 2, 1))
+        cls._post(cls.customers, 8000.0, date(2026, 5, 1))
+
+    @classmethod
+    def _post(cls, account, amount, day):
+        move = cls.env['account.move'].create({
+            'move_type': 'entry', 'journal_id': cls.company_data['default_journal_misc'].id, 'date': day,
+            'line_ids': [(0, 0, {'account_id': account.id, 'debit': amount, 'credit': 0.0}),
+                         (0, 0, {'account_id': cls.capital.id, 'debit': 0.0, 'credit': amount})]})
+        move.action_post()
+
+    def _bs(self, date_to=date(2026, 12, 31)):
+        wizard = self.env['ncollection.account.report.balance.sheet'].create({
+            'date_from': date(2026, 1, 1), 'date_to': date_to, 'target_move': 'posted', 'comparison_type': 'none'})
+        rows = wizard._nc_compute_lines()
+        return wizard, rows, {r['label']: r for r in rows if (r.get('key') or '').startswith('group_')}
+
+    def test_balance_sheet_parent_and_subgroup_subtotals(self):
+        wizard, rows, groups = self._bs()
+        self.assertAlmostEqual(groups['Sub Current Assets']['current_amount'], 20000.0)
+        self.assertAlmostEqual(groups['Sub Cash & Banks']['current_amount'], 12000.0)
+        self.assertAlmostEqual(groups['Sub Receivables']['current_amount'], 8000.0)
+        main_level = groups['Sub Current Assets']['level']
+        self.assertEqual(groups['Sub Cash & Banks']['level'], main_level + 1, 'subgroups one level deeper')
+        self.assertEqual(groups['Sub Receivables']['level'], main_level + 1)
+        bank_row = next(r for r in rows if r.get('account_id') == self.bank.id)
+        self.assertEqual(bank_row['level'], main_level + 2, 'accounts beneath their subgroup')
+        # parent = sum of children, children = sum of their accounts (ledger figures, each account once)
+        accounts = {r['account_id']: r['current_amount'] for r in rows if r.get('account_id')}
+        self.assertAlmostEqual(groups['Sub Cash & Banks']['current_amount'],
+                               accounts[self.bank.id] + accounts[self.cash.id])
+        self.assertAlmostEqual(groups['Sub Current Assets']['current_amount'],
+                               groups['Sub Cash & Banks']['current_amount']
+                               + groups['Sub Receivables']['current_amount'])
+        self.assertEqual(len([r for r in rows if r.get('account_id') == self.bank.id]), 1)
+        assets, liabilities_equity = wizard._nc_totals()
+        self.assertAlmostEqual(assets, liabilities_equity, msg='Assets = Liabilities + Equity')
+
+    def test_date_filter_recalculates_subtotals(self):
+        _wizard, _rows, groups = self._bs(date_to=date(2026, 3, 31))
+        self.assertAlmostEqual(groups['Sub Current Assets']['current_amount'], 12000.0)
+        self.assertAlmostEqual(groups['Sub Cash & Banks']['current_amount'], 12000.0)
+        self.assertNotIn('Sub Receivables', groups, 'no balance yet at that date: no empty heading')
+
+    def test_new_posting_and_moving_an_account_update_the_right_subtotals(self):
+        wizard, _rows, _groups = self._bs()
+        totals_before = wizard._nc_totals()
+        self._post(self.customers, 500.0, date(2026, 6, 1))
+        _w, _r, groups = self._bs()
+        self.assertAlmostEqual(groups['Sub Receivables']['current_amount'], 8500.0)
+        self.assertAlmostEqual(groups['Sub Current Assets']['current_amount'], 20500.0)
+        self.cash.nc_group_id = self.receivables
+        wizard2, _r, groups = self._bs()
+        self.assertAlmostEqual(groups['Sub Cash & Banks']['current_amount'], 10000.0)
+        self.assertAlmostEqual(groups['Sub Receivables']['current_amount'], 10500.0)
+        self.assertAlmostEqual(groups['Sub Current Assets']['current_amount'], 20500.0, msg='parent unchanged')
+        self.assertAlmostEqual(wizard2._nc_totals()[0], totals_before[0] + 500.0)
+
+    def test_summary_shows_the_same_groups_with_their_subtotals(self):
+        dashboard = self.env['ncollection.dashboard.data'].with_context(
+            nc_summary_from=date(2026, 1, 1), nc_summary_to=date(2026, 12, 31))
+        summary = dashboard._compute_balance_sheet_summary()
+        groups = {r['label']: r for r in summary['rows'] if r['key'].startswith('group_')}
+        _wizard, _rows, bs_groups = self._bs()
+        for label in ('Sub Current Assets', 'Sub Cash & Banks', 'Sub Receivables'):
+            self.assertIn(label, groups, 'a group in the Summary')
+            self.assertAlmostEqual(groups[label]['value'], bs_groups[label]['current_amount'],
+                                   msg='%s: the Summary subtotal is the Balance Sheet subtotal' % label)
+            self.assertEqual(groups[label]['level'], bs_groups[label]['level'], 'same nesting')
+        self.assertEqual(groups['Sub Cash & Banks']['level'], groups['Sub Current Assets']['level'] + 1)
+        self.assertEqual(set(groups['Sub Cash & Banks']['account_ids']), {self.bank.id, self.cash.id},
+                         'a group subtotal opens exactly its accounts')

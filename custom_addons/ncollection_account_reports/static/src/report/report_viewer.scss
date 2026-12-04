@@ -301,6 +301,8 @@
         &.level-0 td { font-weight: 700; background: var(--nc-rep-band); }
         &.level-1 td { font-weight: 600; }
         &.level-3 td.is-label { color: var(--nc-rep-muted); }
+        // R15: an Account Group row (key group_<id>_<bucket>) is a subtotal at any depth: semibold, never muted
+        &.is-group td { font-weight: 600; color: var(--nc-rep-ink); }
     }
 
     &__detail td { background: #fcfdff; font-size: var(--nc-font-size-xs, 0.75rem); }

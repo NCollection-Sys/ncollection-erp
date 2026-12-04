@@ -80,13 +80,30 @@ class NcVatPositionDetail(models.TransientModel):
             return 'input'
         return 'adjustment'
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Security review (R11): the detail is created by ``nc_open_for`` only, but the ACL lets a reader create it
+        over RPC, so the same checks hold here - an account the reader can read, a company the reader works in, a
+        settlement account of THAT company - never a detail on someone else's books."""
+        for vals in vals_list:
+            account = self.env['account.account'].browse(vals.get('account_id')).exists()
+            company = self.env['res.company'].browse(vals.get('company_id')).exists()
+            if not account or not company or company not in self.env.user.company_ids:
+                raise AccessError(self.env._("You are not allowed to report on this company."))
+            account.check_access('read')
+            if not self._nc_vat_groups_of(account, company):
+                raise AccessError(self.env._("This account is not a VAT settlement account of this company."))
+        return super().create(vals_list)
+
     def _nc_build_lines(self):
         self.ensure_one()
         domain = self._nc_base_domain()
         if self.date_from:
             domain.append(('date', '>=', self.date_from))
+        # searched AS THE USER (record rules on journal items apply); only the transient copy is written as sudo,
+        # because readers get no write right on the detail lines (security review)
         lines = self.env['account.move.line'].search(domain, order='date, move_id, id')
-        self.line_ids = [(0, 0, {
+        self.sudo().line_ids = [(0, 0, {
             'move_line_id': line.id, 'move_id': line.move_id.id, 'date': line.date,
             'journal_id': line.journal_id.id, 'kind': self._nc_kind(line.move_id),
             'source_id': line.move_id.nc_vat_settlement_source_id.id or False,

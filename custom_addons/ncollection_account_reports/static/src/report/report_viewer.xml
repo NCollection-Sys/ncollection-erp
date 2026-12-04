@@ -282,7 +282,7 @@
                                 </t>
                             </tr>
                             <tr t-elif="item.kind === 'row'"
-                                t-att-class="'o_nc_rep__row level-' + Math.min(item.level, 3)">
+                                t-att-class="'o_nc_rep__row level-' + Math.min(item.level, 3) + ((item.row.key or '').startsWith('group_') ? ' is-group' : '')">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
                                     <td t-att-class="isMoney(col) ? 'is-num' : 'is-label'">
                                         <t t-if="isMoney(col)">

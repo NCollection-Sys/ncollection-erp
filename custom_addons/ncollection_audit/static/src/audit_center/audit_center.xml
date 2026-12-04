@@ -482,6 +482,22 @@
                     </div>
                 </div>
             </li>
+            <li t-elif="item.kind === 'header'" class="nc-au-tl-item nc-au-tl-amount nc-au-tl-header">
+                <span class="nc-au-tl-dot" aria-hidden="true"/>
+                <div class="nc-au-tl-body">
+                    <div class="nc-au-tl-top">
+                        <b>Invoice details</b>
+                        <span class="nc-au-flag nc-au-flag-source">Invoice Header Audit</span>
+                        <span class="nc-au-ts" t-esc="fmtDate(item.hd.date)"/>
+                        <span class="nc-au-user"><i class="fa fa-user-o" aria-hidden="true"/> <t t-esc="item.hd.user"/></span>
+                    </div>
+                    <div class="nc-au-tl-desc nc-au-amounts">
+                        <span t-foreach="item.hd.changes" t-as="c" t-key="c_index">
+                            <t t-esc="c.label"/>: <t t-esc="c.old or '—'"/> → <b t-esc="c.new or '—'"/>
+                        </span>
+                    </div>
+                </div>
+            </li>
             <li t-else="" t-attf-class="nc-au-tl-item nc-au-tl-{{item.v.action}}">
                 <t t-set="v" t-value="item.v"/>
                 <span class="nc-au-tl-dot" aria-hidden="true"/>

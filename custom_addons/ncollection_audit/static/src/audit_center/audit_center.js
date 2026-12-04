@@ -585,6 +585,9 @@ export class NcAuditCenter extends Component {
             return [];
         }
         const items = h.versions.map((v) => ({ key: "e" + v.id, kind: "event", date: v.date, v }));
+        for (const hd of h.headers || []) {
+            items.push({ key: "h" + hd.id, kind: "header", date: hd.tx || hd.date, hd });
+        }
         for (const a of h.amounts || []) {
             items.push({ key: "a" + a.id, kind: "amount", date: a.tx || a.date, a });
         }
@@ -596,7 +599,7 @@ export class NcAuditCenter extends Component {
                 return x.date < y.date ? 1 : -1;
             }
             if (x.kind !== y.kind) {
-                return x.kind === "amount" ? -1 : 1;
+                return x.kind === "event" ? 1 : y.kind === "event" ? -1 : x.kind === "amount" ? -1 : 1;
             }
             return rank(y) - rank(x) || (x.key < y.key ? 1 : -1);
         });

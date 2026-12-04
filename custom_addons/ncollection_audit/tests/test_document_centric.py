@@ -162,3 +162,15 @@ class TestDocumentCentricAudit(TransactionCase):
         self.assertEqual(set(logs.mapped('nc_master_model')), {'account.move'})
         self.assertEqual(set(logs.mapped('nc_master_res_id')), {invoice.id})
         self.assertEqual(logs.mapped('nc_content_hash'), digests, 'the tamper digest is untouched')
+
+    def test_a_record_without_a_name_is_shown_by_its_type_not_its_technical_reference(self):
+        """R12: Odoo logs a record with no name of its own as "<technical.model>,<id>"; the reader sees its type."""
+        from odoo.addons.ncollection_audit.models import audit_values as V
+        label = self.env['ir.model']._get('res.partner').name
+        self.assertEqual(V.doc_name(self.env, 'res.partner,7', 'res.partner', 7), '%s #7' % label)
+        self.assertEqual(V.doc_name(self.env, 'res.partner(7,)', 'res.partner', 7), '%s #7' % label)
+        self.assertEqual(V.doc_name(self.env, False, 'res.partner', 7), '%s #7' % label)
+        self.assertEqual(V.doc_name(self.env, 'INV/2026/0001', 'account.move', 7), 'INV/2026/0001',
+                         'a real name is kept as it is')
+        self.assertEqual(V.doc_name(self.env, 'res.partner,8', 'res.partner', 7), 'res.partner,8',
+                         'only the record\'s OWN technical reference is replaced')

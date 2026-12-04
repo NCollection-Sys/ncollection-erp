@@ -22,6 +22,8 @@ from contextlib import contextmanager
 
 from odoo import api, models
 
+from .invoice_header_audit import HEADER_FIELDS, header_text
+
 _STATE = threading.local()
 
 
@@ -67,6 +69,8 @@ class AccountMove(models.Model):
                 # re-pricing the booked entry, so the booked total can stay put while the lines no longer agree.
                 'lines_total': sum(move.invoice_line_ids.filtered(
                     lambda line: line.display_type == 'product').mapped('price_total')),
+                # R12: the header facts as text (old / new for the header audit; never part of the amount compare)
+                'header': {name: (name, header_text(move, name)) for name in HEADER_FIELDS if name in move._fields},
             }
         return snaps
 
@@ -84,6 +88,8 @@ class AccountMove(models.Model):
             old = before.get(move_id)
             if old is not None and not self._nc_audit_same(old, new):
                 audit._nc_record('amount_changed', old, new, trigger)
+            if old is not None and old.get('header') != new.get('header'):
+                self.env['ncollection.invoice.header.audit']._nc_record_changes(old, new)
 
     # ------------------------------------------------------------------ hooks on account.move
     @api.model_create_multi

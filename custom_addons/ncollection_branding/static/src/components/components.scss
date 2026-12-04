@@ -583,10 +583,25 @@
     &--account {
         font-size: .86rem;
         color: var(--nc-fs-muted);
-        padding-inline-start: 2.5rem;
+        // R15: one step of indentation per Account Group level (logical property: mirrors in Arabic)
+        padding-inline-start: calc(2.5rem + var(--nc-fs-depth, 0) * 1.1rem);
         &:hover { background: rgba(16, 24, 40, .025); }
     }
+    &--subgroup {
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--nc-fs-ink);
+    }
     &--none { color: var(--nc-fs-muted); }
+}
+.nc-fs-fold {
+    border: 0;
+    background: none;
+    padding: 0;
+    margin-inline-end: .3rem;
+    color: inherit;
+    inline-size: .9rem;
+    .o_rtl & .fa-caret-right { transform: scaleX(-1); }
 }
 .nc-fs-line__label { min-inline-size: 0; overflow-wrap: anywhere; }
 .nc-fs-line__value { white-space: nowrap; }

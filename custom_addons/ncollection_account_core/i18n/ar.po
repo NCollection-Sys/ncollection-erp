@@ -3032,3 +3032,9 @@ msgstr "هذا قيد تسوية تلقائية لضريبة القيمة الم
 #: code:addons/ncollection_account_core/models/account_group.py:0
 msgid "The account group %(group)s belongs to another company than the account %(account)s."
 msgstr "مجموعة الحسابات %(group)s تتبع شركة غير شركة الحساب %(account)s."
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/vat_position_detail.py:0
+msgid "This account is not a VAT settlement account of this company."
+msgstr "هذا الحساب ليس حساب تسوية ضريبة القيمة المضافة لهذه الشركة."

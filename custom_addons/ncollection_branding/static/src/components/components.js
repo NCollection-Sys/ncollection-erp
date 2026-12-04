@@ -189,7 +189,13 @@ export class NcStatementCard extends Component {
             }
             const group = card && card.groups[card.groups.length - 1];
             if (group) {
-                group.accounts.push(row);
+                // R15: an Account Group (key group_<id>_<bucket>) keeps its place in the tree - its depth under the
+                // bucket, its own subtotal (the engine's row) and a fold toggle; accounts sit one step deeper.
+                group.accounts.push({
+                    ...row,
+                    depth: Math.max((row.level || 2) - 2, 0),
+                    isGroup: key.startsWith("group_"),
+                });
             }
         }
         const isZero = (value) => Math.abs(value || 0) < 0.005;
@@ -199,13 +205,56 @@ export class NcStatementCard extends Component {
             }
             const c = block.card;
             for (const g of c.groups) {
-                g.accounts = g.accounts.filter((a) => !isZero(a.amount));
+                g.accounts = this._visibleTree(g.accounts.filter((a) => a.isGroup || !isZero(a.amount)), isZero);
             }
             c.groups = c.groups.filter((g) => !isZero(g.row.amount) || g.accounts.length);
             c.amount = c.total ? c.total.amount : c.groups.reduce((sum, g) => sum + (g.row.amount || 0), 0);
             c.display = c.total ? c.total.display : this.format(c.amount);
             return c.groups.length || !isZero(c.amount);
         });
+    }
+
+    /**
+     * R15: the rows under one bucket as a tree. A group with nothing non-zero beneath it and a zero subtotal is
+     * dropped (never a heading without money); every other group shows its subtotal, is EXPANDED by default and can
+     * be folded; a folded group hides the rows deeper than itself until the next row at its depth or above.
+     */
+    _visibleTree(rows, isZero) {
+        const kept = rows.filter((row, index) => {
+            if (!row.isGroup) {
+                return true;
+            }
+            for (const later of rows.slice(index + 1)) {
+                if (later.depth <= row.depth) {
+                    break;
+                }
+                if (!later.isGroup && !isZero(later.amount)) {
+                    return true;
+                }
+            }
+            return !isZero(row.amount);
+        });
+        const out = [];
+        let foldedAt = null;
+        kept.forEach((row, index) => {
+            if (foldedAt !== null && row.depth > foldedAt) {
+                return;
+            }
+            foldedAt = null;
+            const next = kept[index + 1];
+            const hasChildren = row.isGroup && !!next && next.depth > row.depth;
+            const closed = hasChildren && !!this.state.open[`closed_${row.key}`];
+            out.push({ ...row, hasChildren, closed });
+            if (closed) {
+                foldedAt = row.depth;
+            }
+        });
+        return out;
+    }
+
+    toggleGroup(row) {
+        const flag = `closed_${row.key}`;
+        this.state.open[flag] = !this.state.open[flag];
     }
 
     format(value) {

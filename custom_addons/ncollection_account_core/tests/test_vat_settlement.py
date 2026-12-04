@@ -3,7 +3,7 @@
 from datetime import date
 
 from odoo import Command
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -190,3 +190,130 @@ class TestVatSettlement(AccountTestInvoicingCommon):
         self.assertTrue(detail.line_ids.filtered(lambda line: line.kind == 'output').source_id)
         self.assertFalse(self.env['ncollection.vat.position.detail'].nc_open_for(
             self.output_vat, self.env.company, date(2026, 12, 31)), 'not a settlement account: normal drill')
+
+    # ---------------------------------------------------------------- R10 review: history, lock dates, tax return
+    def _bal_at(self, account, day):
+        lines = self.env['account.move.line'].search(
+            [('account_id', '=', account.id), ('parent_state', '=', 'posted'), ('date', '<=', day)])
+        return round(sum(lines.mapped('balance')), 2)
+
+    def _doc_vat_at(self, day):
+        """The documents' own VAT up to ``day`` (this group's tax lines, debit positive): what the position must be."""
+        lines = self.env['account.move.line'].search([
+            ('tax_line_id.tax_group_id', '=', self.group.id), ('parent_state', '=', 'posted'), ('date', '<=', day),
+            ('date', '>=', START), ('move_id.nc_vat_settlement_group_id', '=', False)])
+        return round(sum(lines.mapped('balance')), 2)
+
+    def _check_history(self, days):
+        """On EVERY date: payable + receivable = the net VAT of the documents up to that date, split on the right
+        side (receivable >= 0, payable <= 0, never both), input / output cleared."""
+        for day in days:
+            payable, receivable = self._bal_at(self.vat_payable, day), self._bal_at(self.vat_receivable, day)
+            net = self._doc_vat_at(day)
+            self.assertAlmostEqual(payable + receivable, net, msg=f'net position at {day}')
+            self.assertAlmostEqual(receivable, max(net, 0.0), msg=f'receivable at {day}')
+            self.assertAlmostEqual(payable, min(net, 0.0), msg=f'payable at {day}')
+            self.assertAlmostEqual(self._bal_at(self.output_vat, day), 0.0, msg=f'output VAT at {day}')
+            self.assertAlmostEqual(self._bal_at(self.input_vat, day), 0.0, msg=f'input VAT at {day}')
+
+    def test_backdated_bill_keeps_every_historical_balance_sheet_right(self):
+        self._doc('out_invoice', 1000.0, self.sale_tax, day=date(2026, 3, 10))          # output 50
+        self._doc('out_invoice', 2000.0, self.sale_tax, day=date(2026, 4, 10))          # output 100 -> payable 150
+        self._check(payable=150.0, receivable=0.0)
+        bill = self._doc('in_invoice', 2000.0, self.purchase_tax, day=date(2026, 3, 5))  # input 100, BACKDATED
+        days = [date(2026, 3, 4), date(2026, 3, 5), date(2026, 3, 9), date(2026, 3, 10), date(2026, 4, 9),
+                date(2026, 4, 10), date(2026, 12, 31)]
+        self._check_history(days)
+        # 03-05 receivable 100; 03-10 net +50 -> receivable 50; 04-10 net -50 -> payable 50
+        self.assertAlmostEqual(self._bal_at(self.vat_receivable, date(2026, 3, 10)), 50.0)
+        self.assertAlmostEqual(self._bal_at(self.vat_payable, date(2026, 4, 10)), -50.0)
+        self._check(payable=50.0, receivable=0.0)
+        self._all_balanced()
+        bill.button_draft()                                                              # reopen the backdated bill
+        self._check_history(days)
+        self._check(payable=150.0, receivable=0.0)
+        bill.action_post()
+        self._check_history(days)
+        self._all_balanced()
+
+    def test_backdated_sale_flips_a_later_receivable_day(self):
+        self._doc('in_invoice', 1000.0, self.purchase_tax, day=date(2026, 5, 1))         # receivable 50
+        self._doc('in_invoice', 400.0, self.purchase_tax, day=date(2026, 6, 1))          # receivable 70
+        self._doc('out_invoice', 1600.0, self.sale_tax, day=date(2026, 4, 1))            # output 80, BACKDATED
+        self._check_history([date(2026, 4, 1), date(2026, 5, 1), date(2026, 5, 31), date(2026, 6, 1)])
+        self.assertAlmostEqual(self._bal_at(self.vat_payable, date(2026, 5, 1)), -30.0, msg='80 owed - 50 recoverable')
+        self.assertAlmostEqual(self._bal_at(self.vat_receivable, date(2026, 6, 1)), 0.0)
+        self.assertAlmostEqual(self._bal_at(self.vat_payable, date(2026, 6, 1)), -10.0)
+
+    def test_today_posting_adds_no_later_correction(self):
+        self._doc('out_invoice', 1000.0, self.sale_tax, day=date(2026, 3, 1))
+        before = self.env['account.move'].search_count([('nc_vat_settlement_group_id', '=', self.group.id)])
+        self._doc('in_invoice', 400.0, self.purchase_tax, day=date(2026, 3, 2))
+        after = self.env['account.move'].search_count([('nc_vat_settlement_group_id', '=', self.group.id)])
+        self.assertEqual(after, before + 1, 'one settlement entry, no split correction when nothing is later')
+
+    def test_lock_date_is_respected_and_never_settled_into(self):
+        self._doc('out_invoice', 1000.0, self.sale_tax, day=date(2026, 3, 10))
+        self.env.company.fiscalyear_lock_date = date(2026, 3, 31)
+        late = self.env['account.move'].create({                                          # invoice date in the lock
+            'move_type': 'in_invoice', 'partner_id': self.partner_a.id, 'invoice_date': date(2026, 3, 20),
+            'invoice_line_ids': [Command.create({'name': 'x', 'quantity': 1, 'price_unit': 600.0,
+                                                 'tax_ids': [Command.set(self.purchase_tax.ids)]})]})
+        late.action_post()
+        self.assertGreater(late.date, date(2026, 3, 31), "Odoo books it after the lock date")
+        settlements = self.env['account.move'].search([('nc_vat_settlement_group_id', '=', self.group.id)])
+        march = settlements.filtered(lambda m: m.date <= date(2026, 3, 31))
+        self.assertEqual(len(march), 1, 'only the settlement made BEFORE the lock: nothing new inside it')
+        locked_sale = march.nc_vat_settlement_source_id
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            locked_sale.button_draft()
+        self.assertFalse(march.nc_vat_settlement_reversed, 'a refused reopen leaves the settlement as it was')
+        self.assertEqual(self.env['account.move'].search_count([('nc_vat_settlement_group_id', '=', self.group.id)]),
+                         len(settlements))
+        self._check_history([date(2026, 3, 31), late.date])
+
+    def test_each_period_settles_exactly_the_tax_return_figures(self):
+        self._doc('out_invoice', 1000.0, self.sale_tax, day=date(2026, 3, 10))
+        self._doc('in_invoice', 600.0, self.purchase_tax, day=date(2026, 3, 20))
+        self._doc('out_invoice', 400.0, self.sale_tax, day=date(2026, 4, 5))
+        self._doc('out_refund', 200.0, self.sale_tax, day=date(2026, 3, 25))              # backdated credit note
+        for start, end in ((date(2026, 3, 1), date(2026, 3, 31)), (date(2026, 4, 1), date(2026, 4, 30))):
+            tax_lines = self.env['account.move.line'].search([
+                ('tax_line_id.tax_group_id', '=', self.group.id), ('parent_state', '=', 'posted'),
+                ('date', '>=', start), ('date', '<=', end)])
+            moved = self.env['account.move.line'].search([
+                ('move_id.nc_vat_settlement_group_id', '=', self.group.id), ('parent_state', '=', 'posted'),
+                ('account_id', 'in', (self.output_vat | self.input_vat).ids),
+                ('date', '>=', start), ('date', '<=', end)])
+            self.assertAlmostEqual(-sum(moved.mapped('balance')), sum(tax_lines.mapped('balance')),
+                                   msg=f'{start}: the settlement moves exactly the VAT the return declares')
+            self.assertFalse(moved.tax_tag_ids, 'and declares nothing itself')
+
+    def test_detail_permissions_are_read_only_and_scoped(self):
+        """Security review (R11): a read-only accountant opens the detail, but cannot forge or edit it, nor build one
+        for an account that is not a settlement account or a company they do not work in."""
+        self._doc('out_invoice', 1000.0, self.sale_tax)
+        reader = self.env['res.users'].create({
+            'name': 'vat_reader', 'login': 'vat_reader', 'company_id': self.env.company.id,
+            'company_ids': [Command.set(self.env.company.ids)],
+            'group_ids': [Command.set([self.env.ref('base.group_user').id,
+                                       self.env.ref('account.group_account_readonly').id])]})
+        Detail = self.env['ncollection.vat.position.detail'].with_user(reader)
+        action = Detail.nc_open_for(self.vat_payable, self.env.company, date(2026, 12, 31))
+        detail = Detail.browse(action['res_id'])
+        self.assertAlmostEqual(detail.closing, self._bal(self.vat_payable))
+        with self.assertRaises(AccessError):
+            detail.line_ids[:1].write({'balance': 999.0})
+        with self.assertRaises(AccessError):
+            detail.line_ids[:1].unlink()
+        with self.assertRaises(AccessError):
+            self.env['ncollection.vat.position.line'].with_user(reader).create(
+                {'detail_id': detail.id, 'balance': 1.0})
+        with self.assertRaises(AccessError):
+            detail.write({'date_to': date(2027, 1, 1)})
+        with self.assertRaises(AccessError):
+            Detail.create({'account_id': self.output_vat.id, 'company_id': self.env.company.id,
+                           'date_to': date(2026, 12, 31)})
+        other = self.setup_other_company()['company']
+        with self.assertRaises(AccessError):
+            Detail.create({'account_id': self.vat_payable.id, 'company_id': other.id, 'date_to': date(2026, 12, 31)})

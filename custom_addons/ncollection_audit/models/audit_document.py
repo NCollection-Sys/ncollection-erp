@@ -249,8 +249,16 @@ class AuditDocument(models.AbstractModel):
     def _nc_render(self, report, record, overlay=None):
         """The document's own report as HTML. With ``overlay`` (state, alive, amounts, limits) the version's values
         are applied in a savepoint that is ALWAYS rolled back."""
+        self.env.flush_all()
+        if overlay:
+            # R12: a past version is a READ. Laying it over the entry leaves the entry partial on purpose (lines added
+            # later are taken out), and the report's own computes (line subtotals, section parents) assign stored
+            # fields, i.e. write. Without these keys that write ran the balance check, and Compare Versions showed
+            # "The entry is not balanced." in place of the document. Odoo's own keys, applied only to this render;
+            # everything it touches is undone with the savepoint below.
+            self = self.with_context(check_move_validity=False, skip_invoice_sync=True)  # noqa: PLW0642
+            record = record.with_env(self.env)
         env = self.env
-        env.flush_all()
         savepoint = env.cr.savepoint(flush=False)
         try:
             if overlay:
@@ -262,7 +270,13 @@ class AuditDocument(models.AbstractModel):
                 if record._name == 'account.move':
                     # price subtotal / total of the lines follow the overlaid quantities, prices, discounts, taxes
                     lines = record.with_env(env).invoice_line_ids
-                    lines._compute_totals()
+                    # R12: PROTECTED, so the recomputed subtotals land in the cache only. Called bare, assigning a
+                    # stored computed field outside its own compute is a real write(): it ran the balance check on the
+                    # overlaid (deliberately partial) entry and Compare Versions showed "The entry is not balanced."
+                    # instead of the document. Nothing of this reaches the database beyond the rolled-back savepoint.
+                    subtotal = lines._fields['price_subtotal']
+                    with env.protecting(env.registry.field_computed.get(subtotal, [subtotal]), lines):
+                        lines._compute_totals()
             content, _kind = env['ir.actions.report']._render_qweb_html(report.report_name, [record.id])
         except (psycopg2.errors.LockNotAvailable, psycopg2.errors.DeadlockDetected):
             savepoint.close(rollback=True)

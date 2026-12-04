@@ -46,6 +46,15 @@
                    position="attributes">
                 <attribute name="t-if">dashboard.nb_lines_outstanding_pay_account_balance &gt; 0 and !dashboard.nc_ops</attribute>
             </xpath>
+            <!-- R13: no separate "Misc. Operations" amount. Odoo's row sums the posted lines of the journal's account
+                 that have no payment and no bank transaction; those lines are ALREADY in Current Balance (the ledger)
+                 and each one is a row of Transactions, so on this card the extra figure only re-states money (an
+                 Audit Log Undo of a direct payment showed +200 there while its net bank effect was 0). Presentation
+                 only: nothing is reclassified and nothing becomes pending. -->
+            <xpath expr="//div[@id='dashboard_bank_cash_right']/div[@t-if='dashboard.nb_misc_operations &gt; 0']"
+                   position="attributes">
+                <attribute name="t-if">dashboard.nb_misc_operations &gt; 0 and !dashboard.nc_ops</attribute>
+            </xpath>
             <xpath expr="//div[@id='dashboard_bank_cash_right']" position="inside">
                 <t t-if="dashboard.nc_ops">
                     <div class="o_nc_ops_figures order-first">

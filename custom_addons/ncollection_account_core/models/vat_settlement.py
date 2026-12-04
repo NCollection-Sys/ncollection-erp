@@ -96,34 +96,52 @@ class AccountTaxGroupSettlement(models.Model):
         self.env.cr.execute('SELECT pg_advisory_xact_lock(%s, %s)', [LOCK_NAMESPACE, self.id])
         self.env.cr.execute('UPDATE account_tax_group SET write_date = write_date WHERE id = %s', [self.id])
 
-    def _nc_position(self, company):
+    def _nc_position(self, company, date=None):
         """(payable balance, receivable balance) built by THIS group's settlement entries in ``company`` (company
-        currency, debit positive). Manual entries on those accounts are not part of the automatic position."""
+        currency, debit positive) - AS OF ``date`` (entries dated on or before it) when given, else all of them.
+        Manual entries on those accounts are not part of the automatic position."""
         self.ensure_one()
-        self.env['account.move.line'].flush_model(['balance', 'account_id', 'move_id', 'parent_state'])
+        self.env['account.move.line'].flush_model(['balance', 'account_id', 'move_id', 'parent_state', 'date'])
         self.env['account.move'].flush_model(['nc_vat_settlement_group_id'])
         self.env.cr.execute("""
             SELECT l.account_id, COALESCE(SUM(l.balance), 0)
               FROM account_move_line l JOIN account_move m ON m.id = l.move_id
              WHERE m.nc_vat_settlement_group_id = %s AND m.state = 'posted' AND l.company_id = %s
-               AND l.account_id IN %s
+               AND l.account_id IN %s AND (%s::date IS NULL OR l.date <= %s::date)
              GROUP BY l.account_id""",
-                            [self.id, company.id, (self.tax_payable_account_id.id, self.tax_receivable_account_id.id)])
+                            [self.id, company.id, (self.tax_payable_account_id.id, self.tax_receivable_account_id.id),
+                             date, date])
         by_account = dict(self.env.cr.fetchall())
         if self.tax_payable_account_id == self.tax_receivable_account_id:
             return by_account.get(self.tax_payable_account_id.id, 0.0), 0.0
         return (by_account.get(self.tax_payable_account_id.id, 0.0),
                 by_account.get(self.tax_receivable_account_id.id, 0.0))
 
-    def _nc_split_lines(self, company, net_after):
-        """Lines moving the payable / receivable from their current settlement balances to the split of
-        ``net_after`` (the group's position once this entry is posted): receivable = max(net, 0), payable = min(net,
-        0) - never a debit on the payable and a credit on the receivable at the same time."""
-        payable, receivable = self._nc_position(company)
+    def _nc_split_from(self, payable, receivable, net_after):
+        """Lines moving the payable / receivable from (``payable``, ``receivable``) to the split of ``net_after``:
+        receivable = max(net, 0), payable = min(net, 0) - never a debit on the payable and a credit on the receivable
+        at the same time."""
         if self.tax_payable_account_id == self.tax_receivable_account_id:
             return [(self.tax_payable_account_id, net_after - payable)]
         return [(self.tax_receivable_account_id, max(net_after, 0.0) - receivable),
                 (self.tax_payable_account_id, min(net_after, 0.0) - payable)]
+
+    def _nc_later_dates(self, company, date):
+        """The dates AFTER ``date`` on which this group's settlement entries move the payable / receivable, with what
+        they move each day: [(date, payable delta, receivable delta)] in date order. Between two of these dates the
+        two accounts do not move (only settlement entries count in the automatic position)."""
+        self.env.cr.execute("""
+            SELECT l.date,
+                   COALESCE(SUM(CASE WHEN l.account_id = %s THEN l.balance END), 0),
+                   COALESCE(SUM(CASE WHEN l.account_id = %s AND l.account_id <> %s THEN l.balance END), 0)
+              FROM account_move_line l JOIN account_move m ON m.id = l.move_id
+             WHERE m.nc_vat_settlement_group_id = %s AND m.state = 'posted' AND l.company_id = %s
+               AND l.account_id IN %s AND l.date > %s
+             GROUP BY l.date ORDER BY l.date""",
+                            [self.tax_payable_account_id.id, self.tax_receivable_account_id.id,
+                             self.tax_payable_account_id.id, self.id, company.id,
+                             (self.tax_payable_account_id.id, self.tax_receivable_account_id.id), date])
+        return self.env.cr.fetchall()
 
 
 class AccountMoveVatSettlement(models.Model):
@@ -219,15 +237,18 @@ class AccountMoveVatSettlement(models.Model):
                 if float_is_zero(net_doc, precision_rounding=rounding) and all(
                         float_is_zero(v, precision_rounding=rounding) for v in by_account.values()):
                     continue
-                payable, receivable = group._nc_position(company)
+                payable, receivable = group._nc_position(company, move.date)
                 net_after = payable + receivable + net_doc
                 amounts = [(account, -balance) for account, balance in by_account.items()]
-                amounts += group._nc_split_lines(company, net_after)
+                amounts += group._nc_split_from(payable, receivable, net_after)
                 Move._nc_vat_create_entry(group, company, move.date, amounts, source=move,
                                           ref=self.env._("VAT settlement: %s", move.name))
+                # a BACKDATED document changes the net of every later date too: keep the split right on each of them
+                Move._nc_vat_rebalance_after(group, company, move.date)
 
     def _nc_vat_unsettle(self):
-        """Reverse the settlement of documents being reopened, then restore the payable / receivable split."""
+        """Reverse the settlement of documents being reopened, then restore the payable / receivable split - at the
+        settlement's own date and at every later settlement date."""
         Move = self.env['account.move'].sudo()
         for move in self:
             active = Move.search([('nc_vat_settlement_source_id', '=', move.id),
@@ -243,16 +264,43 @@ class AccountMoveVatSettlement(models.Model):
                 reversal._post(soft=False)
                 settlement.nc_vat_settlement_reversed = True
                 Move._nc_vat_rebalance(group, settlement.company_id, settlement.date)
+                Move._nc_vat_rebalance_after(group, settlement.company_id, settlement.date)
 
     @api.model
     def _nc_vat_rebalance(self, group, company, date):
-        """After a reversal the payable / receivable may hold the net on the wrong side: one entry puts it back."""
-        payable, receivable = group._nc_position(company)
-        amounts = group._nc_split_lines(company, payable + receivable)
+        """After a reversal the payable / receivable may hold the net on the wrong side AS OF ``date``: one entry dated
+        ``date`` puts it back."""
+        payable, receivable = group._nc_position(company, date)
+        amounts = group._nc_split_from(payable, receivable, payable + receivable)
         if all(float_is_zero(a, precision_rounding=company.currency_id.rounding) for _acc, a in amounts):
             return
         self._nc_vat_create_entry(group, company, date, amounts, source=None,
                                   ref=self.env._("VAT position: payable / receivable split"))
+
+    @api.model
+    def _nc_vat_rebalance_after(self, group, company, date):
+        """Historical accuracy (R10 review): an entry dated ``date`` shifts the NET of every later date by the same
+        amount, so on a later date the old split can now hold the net on the wrong side (a backdated bill turning a
+        later payable day into a receivable one). Walk the later settlement dates in order with the running position
+        and add, dated THAT day, only the split correction that day needs. Each correction is net zero (it only
+        moves between payable and receivable), so no later net changes; between two settlement dates the accounts
+        do not move, so the split is right on every date. Nothing is changed when no later date needs it (the usual
+        case: a document posted today has no later dates)."""
+        rounding = company.currency_id.rounding
+        payable, receivable = group._nc_position(company, date)
+        for day, day_payable, day_receivable in group._nc_later_dates(company, date):
+            payable += day_payable
+            receivable += day_receivable
+            amounts = group._nc_split_from(payable, receivable, payable + receivable)
+            if all(float_is_zero(a, precision_rounding=rounding) for _acc, a in amounts):
+                continue
+            self._nc_vat_create_entry(group, company, day, amounts, source=None,
+                                      ref=self.env._("VAT position: payable / receivable split"))
+            for account, amount in amounts:
+                if account == group.tax_receivable_account_id and account != group.tax_payable_account_id:
+                    receivable += amount
+                else:
+                    payable += amount
 
     @api.model
     def _nc_vat_create_entry(self, group, company, date, amounts, source, ref):

@@ -185,7 +185,7 @@ class AuditService(models.AbstractModel):
 
     @api.model
     def _nc_description(self, log, label):
-        name = log.name or ('#%s' % log.res_id)
+        name = V.doc_name(self.env, log.name, log.model_model, log.res_id, label)
         if log.nc_action == 'create':
             text = self.env._("Created %(type)s %(name)s", type=label, name=name)
         elif log.nc_action == 'delete':
@@ -236,7 +236,7 @@ class AuditService(models.AbstractModel):
             'date': fields.Datetime.to_string(log.create_date),
             'user': log.user_id.sudo().name or '',
             'user_id': log.user_id.id,
-            'document': log.name or ('#%s' % log.res_id),
+            'document': V.doc_name(self.env, log.name, log.model_model, log.res_id, label),
             'model': log.model_model or '',
             'res_id': log.res_id,
             'type': label,
@@ -429,14 +429,16 @@ class AuditService(models.AbstractModel):
         header is not audited, e.g. an invoice whose LINES carry every event - OCA auditlog cannot audit
         account.move itself, #431) the master record as it is now, never the name of one of its lines."""
         if own:
-            return own.name, V.doc_label(self.env, own.nc_doc_type or model)
+            label = V.doc_label(self.env, own.nc_doc_type or model)
+            return V.doc_name(self.env, own.name, model, res_id, label), label
         record = self.env[model].sudo().browse(res_id).exists() if model in self.env else False
         if not record:
             return False, V.doc_label(self.env, model)
         if not record.with_env(self.env).has_access('read'):
             # never the identity of a document the reader may not open (record rules, other companies)
             return '#%s' % res_id, V.doc_label(self.env, model)
-        return record.display_name, V.doc_label(self.env, _doc_type_of(record))
+        label = V.doc_label(self.env, _doc_type_of(record))
+        return V.doc_name(self.env, record.display_name, model, res_id, label), label
 
     @api.model
     def nc_audit_documents(self, filters=None, offset=0, limit=50):
@@ -508,6 +510,37 @@ class AuditService(models.AbstractModel):
         }
 
     @api.model
+    def _nc_header_entries(self, model, res_id):
+        """R12: the Invoice HEADER audit of an invoice (customer, dates, terms, reference, journal, currency...: what
+        OCA auditlog cannot record on account.move, #431), one entry per save, oldest first. The same reader check as
+        the amounts: never the header of an invoice the reader cannot open, a deleted one only within their
+        companies."""
+        Header = 'ncollection.invoice.header.audit'
+        if model != 'account.move' or Header not in self.env:
+            return []
+        domain = [('res_id', '=', res_id)]
+        invoice = self.env['account.move'].browse(res_id)
+        if invoice.sudo().exists():
+            if not invoice.has_access('read'):
+                return []
+        else:
+            domain.append(('company_id', 'in', self.env.companies.ids))
+        entries = []
+        for row in self.env[Header].sudo().search(domain, order='create_date asc, id asc'):
+            key = (row.create_date, row.logged_at, row.user_id.id)
+            if not entries or entries[-1]['_key'] != key:
+                entries.append({'_key': key, 'id': row.id, 'date': fields.Datetime.to_string(row.logged_at),
+                                'tx': fields.Datetime.to_string(row.create_date),
+                                'user': row.user_id.sudo().name or row.user_login or '', 'changes': []})
+            field = self.env['account.move']._fields.get(row.field_name)
+            label = field.get_description(self.env, ['string'])['string'] if field else ''   # the READER's language
+            entries[-1]['changes'].append({'label': label or row.field_label or row.field_name,
+                                           'old': row.old_value or '', 'new': row.new_value or ''})
+        for entry in entries:
+            entry.pop('_key')
+        return entries
+
+    @api.model
     def nc_audit_history(self, model, res_id):
         logs = self._nc_history_logs(model, res_id)
         undone = set(self.env['ncollection.audit.undo'].sudo().search(
@@ -546,6 +579,8 @@ class AuditService(models.AbstractModel):
             # the Invoice Amount Audit, shown in the same timeline (its own timestamps: the application clock at the
             # moment of the change; audit events carry their transaction's start time)
             'amounts': [self._nc_amount_entry(row) for row in self._nc_amount_rows(model, res_id)],
+            # R12: the invoice header changes (customer, dates, terms, reference...), from the Invoice Header Audit
+            'headers': self._nc_header_entries(model, res_id),
         }
 
     @api.model
@@ -606,7 +641,8 @@ class AuditService(models.AbstractModel):
         for log, lines in events:
             first_action.setdefault((log.model_model, log.res_id), log.nc_action)
             if (log.model_model, log.res_id) != (model, res_id):
-                line_names[(log.model_model, log.res_id)] = log.name or '#%s' % log.res_id
+                line_names[(log.model_model, log.res_id)] = V.doc_name(
+                    self.env, log.name, log.model_model, log.res_id)
             for key in lines:
                 if key not in keys:
                     keys.append(key)

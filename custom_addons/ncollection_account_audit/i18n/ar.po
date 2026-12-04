@@ -17,17 +17,20 @@ msgstr "الحدث"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__move_id
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__move_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_search
 msgid "Invoice"
 msgstr "الفاتورة"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__res_id
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__res_id
 msgid "Invoice ID"
 msgstr "معرّف الفاتورة"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__move_name
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__move_name
 msgid "Invoice number"
 msgstr "رقم الفاتورة"
 
@@ -48,6 +51,7 @@ msgstr "الشريك"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__company_id
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -58,22 +62,26 @@ msgstr "العملة"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__user_id
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__user_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_search
 msgid "User"
 msgstr "المستخدم"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__user_login
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__user_login
 msgid "User login"
 msgstr "اسم دخول المستخدم"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__ip_address
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__ip_address
 msgid "IP address"
 msgstr "عنوان IP"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__logged_at
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__logged_at
 msgid "Timestamp"
 msgstr "الوقت"
 
@@ -124,6 +132,7 @@ msgstr "إجمالي البنود (بعد)"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__digest
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__digest
 msgid "Digest"
 msgstr "البصمة"
 
@@ -191,11 +200,13 @@ msgstr "لا يمكن حذف سجلات التدقيق."
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__create_uid
 msgid "Created by"
 msgstr "أنشأه"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__create_date
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__create_date
 msgid "Created on"
 msgstr "أُنشئ في"
 
@@ -203,6 +214,7 @@ msgstr "أُنشئ في"
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_account_move__display_name
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__display_name
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -210,15 +222,43 @@ msgstr "اسم العرض"
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_account_move__id
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_account_move_line__id
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__id
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__id
 msgid "ID"
 msgstr "المعرّف"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__write_date
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__field_name
+msgid "Field"
+msgstr "الحقل"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__field_label
+msgid "Field label"
+msgstr "اسم الحقل"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__old_value
+msgid "Old value"
+msgstr "القيمة السابقة"
+
+#. module: ncollection_account_audit
+#: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__new_value
+msgid "New value"
+msgstr "القيمة الجديدة"
+
+#. module: ncollection_account_audit
+#: model:ir.model,name:ncollection_account_audit.model_ncollection_invoice_header_audit
+msgid "Invoice header audit entry"
+msgstr "قيد تدقيق بيانات الفاتورة"

@@ -6,4 +6,9 @@
         <field name="model_id" ref="model_ncollection_invoice_audit"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_nc_invoice_header_audit_company" model="ir.rule">
+        <field name="name">Invoice header audit: own companies</field>
+        <field name="model_id" ref="model_ncollection_invoice_header_audit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>
