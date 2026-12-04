@@ -36,6 +36,8 @@ MAIL_RULES = (
     (r'Never heard of Odoo\?.*?productivity\.\s*(<br\s*/?>\s*){0,2}', '', re.S),
     (r'Have a look at the\s*' + _ANCHOR + r'to discover the tool\.\s*(<br\s*/?>\s*){0,2}', '', re.S),
     (r'Enjoy Odoo!', 'Enjoy!', 0),
+    # the calendar e-mails name the built-in video call "Odoo Discuss": it is this system's Discuss
+    (r'>Odoo Discuss<', '>Discuss<', 0),
     # Requirement 02: this product's OWN templates (workspace ready, checkout verification...) named the vendor's
     # product ("your NCollection workspace", "Thanks for choosing NCollection"): the system's configured name instead.
     # Capitalised word only - URLs, e-mail addresses and model names are lower-case and never touched.
