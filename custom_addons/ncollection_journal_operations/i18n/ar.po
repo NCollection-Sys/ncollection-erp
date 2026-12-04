@@ -637,6 +637,7 @@ msgstr "الرصيد الحالي"
 #. module: ncollection_journal_operations
 #. odoo-python
 #: code:addons/ncollection_journal_operations/models/account_journal.py:0
+#: model:ir.actions.act_window,name:ncollection_journal_operations.action_journal_transaction_posted
 msgid "Current Balance (posted)"
 msgstr "الرصيد الحالي (مُرحَّل)"
 
