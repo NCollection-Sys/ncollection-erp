@@ -29,6 +29,16 @@ class TestSmtpCredentials(TransactionCase):
         self.assertIn('nc_smtp_pass_input', names, 'a password input')
         self.assertNotIn('smtp_pass', names, 'the stored password is never sent to the Owner')
 
+    def test_a_system_administrator_sees_one_password_field(self):
+        """R17: a user who is both system administrator and workspace administrator saw TWO Password fields
+        (Odoo's own and the write-only one). The system administrator keeps Odoo's own field only."""
+        admin = new_test_user(self.env, login='smtp_sysadmin',
+                              groups='base.group_user,base.group_system,ncollection_core.group_tenant_admin')
+        arch = self.env['ir.mail_server'].with_user(admin).get_view(view_type='form')['arch']
+        names = etree.fromstring(arch).xpath('//field/@name')
+        self.assertEqual(names.count('smtp_pass'), 1)
+        self.assertNotIn('nc_smtp_pass_input', names)
+
     @patch('odoo.addons.ncollection_core.models.module_settings.check_public_host', lambda env, host: None)
     def test_owner_saves_credentials_but_cannot_read_the_password_back(self):
         server = self.env['ir.mail_server'].with_user(self.owner).create({

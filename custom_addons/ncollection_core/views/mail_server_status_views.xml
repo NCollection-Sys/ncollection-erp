@@ -32,10 +32,11 @@
                 </div>
                 <field name="nc_test_state" invisible="1"/>
             </xpath>
-            <!-- R01: the workspace administrator types a password; the stored one is never read back to them -->
+            <!-- R01: the workspace administrator types a password; the stored one is never read back to them. A system
+                 administrator keeps Odoo's own Password field instead (R17: never two Password fields on one form). -->
             <xpath expr="//form//field[@name='smtp_user']" position="after">
-                <field name="nc_smtp_pass_set" invisible="1" groups="ncollection_core.group_tenant_admin"/>
-                <field name="nc_smtp_pass_input" password="True" groups="ncollection_core.group_tenant_admin"
+                <field name="nc_smtp_pass_set" invisible="1" groups="ncollection_core.group_tenant_admin,!base.group_system"/>
+                <field name="nc_smtp_pass_input" password="True" groups="ncollection_core.group_tenant_admin,!base.group_system"
                        invisible="smtp_authentication != 'login'"
                        placeholder="Stored - type to replace"/>
             </xpath>
