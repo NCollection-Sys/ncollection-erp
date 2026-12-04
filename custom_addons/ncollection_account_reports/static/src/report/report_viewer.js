@@ -629,6 +629,15 @@ export class NcReportViewer extends Component {
                 [this.state.data.wizard.model, this.state.data.wizard.id],
                 { account_id: row.account_id, label: row.label || "" }
             );
+            // QA-B: the server opens the items IN the report's company when that (authorized) company is not ticked
+            // in the switcher, but the web client rebuilds every request's companies from the switcher. Tick it, as
+            // Odoo's own form view does for a record of another allowed company - never an empty list.
+            const wanted = (action.context && action.context.allowed_company_ids) || [];
+            const active = user.activeCompanies.map((c) => c.id);
+            const missing = wanted.filter((id) => !active.includes(id));
+            if (missing.length) {
+                await user.activateCompanies(active.concat(missing), { reload: false });
+            }
             await this.action.doAction(action);
         } catch {
             this.notification.add(_t("These journal items cannot be opened."), { type: "warning" });
