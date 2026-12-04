@@ -241,23 +241,31 @@ class AccountJournal(models.Model):
         """The existing matching workspace (account_reconcile_oca), on this journal only."""
         return self._nc_ops_journal().action_nc_bank_to_reconcile()
 
+    def _nc_ops_list_action(self, xmlid, domain, title):
+        """A journal-scoped list. active_id = the journal is what the web client keeps in the URL, and the action's
+        own domain reads it back, so a reload / direct link / Back stays on this journal (the context and the domain
+        returned here are otherwise lost on reload)."""
+        journal = self._nc_ops_journal()
+        action = self.env['ir.actions.act_window']._for_xml_id(xmlid)
+        action['domain'] = domain
+        action['context'] = {'nc_journal_id': journal.id, 'active_id': journal.id, 'active_ids': [journal.id],
+                             'active_model': 'account.journal'}
+        action['display_name'] = f'{journal.display_name} · {title}'
+        return action
+
     def action_nc_ops_transactions(self):
         journal = self._nc_ops_journal()
-        action = self.env['ir.actions.act_window']._for_xml_id(
-            'ncollection_journal_operations.action_journal_transaction')
-        action['domain'] = [('journal_id', '=', journal.id)]
-        action['context'] = {'nc_journal_id': journal.id}
-        action['display_name'] = f'{journal.display_name} · {self.env._("Transactions")}'
-        return action
+        return self._nc_ops_list_action('ncollection_journal_operations.action_journal_transaction',
+                                        [('journal_id', '=', journal.id)], self.env._("Transactions"))
 
     def action_nc_ops_posted_balance(self):
         """The movements behind the card's Current Balance: every transaction row that moved the journal's account,
         oldest balance first in the running total, newest first on screen. Its last running balance IS the Current
         Balance (same posted lines, same currency rule); a posted ledger balance, not a bank statement balance."""
-        action = self.action_nc_ops_transactions()
         journal = self._nc_ops_journal()
-        action['domain'] = [('journal_id', '=', journal.id), ('balance_amount', '!=', 0)]
-        action['display_name'] = f'{journal.display_name} · {self.env._("Current Balance (posted)")}'
+        action = self._nc_ops_list_action('ncollection_journal_operations.action_journal_transaction_posted',
+                                          [('journal_id', '=', journal.id), ('balance_amount', '!=', 0)],
+                                          self.env._("Current Balance (posted)"))
         action['help'] = self.env._('<p>No posted movement on this account yet.</p>')
         return action
 

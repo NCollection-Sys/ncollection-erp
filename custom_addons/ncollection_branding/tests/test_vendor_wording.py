@@ -154,3 +154,10 @@ class TestVendorWording(TransactionCase):
         self.content._nc_unbrand()
         self.assertEqual(group.name, before, 'nothing is rewritten while the product name itself says the vendor word')
         brand.write({'name': old})
+
+    def test_the_custom_email_servers_tooltip_describes_this_workspace(self):
+        """Odoo's tooltip advertised '@mycompany.odoo.com' and linked its documentation."""
+        view = self.env.ref('base_setup.res_config_settings_view_form')
+        arch = str(self.env['res.config.settings'].get_view(view.id)['arch'])
+        self.assertNotIn('odoo.com', arch.split('email_servers_setting', 1)[1].split('</setting>', 1)[0])
+        self.assertIn('your own mail servers', arch)

@@ -1761,14 +1761,20 @@ msgid "while the subscription is suspended."
 msgstr "بينما الاشتراك معلّق."
 
 #. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
 msgid "New Quotation"
 msgstr "عرض سعر جديد"
 
 #. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
 msgid "New Invoice"
 msgstr "فاتورة جديدة"
 
 #. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
 msgid "New Purchase Order"
 msgstr "أمر شراء جديد"
 

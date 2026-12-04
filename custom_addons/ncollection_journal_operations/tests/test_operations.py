@@ -1171,3 +1171,21 @@ class TestTransactionPalette(JournalOpsCommon):
         self.assertIn('o_nc_fin_in', arch)
         self.assertIn('o_nc_fin_out', arch)
         self.assertNotIn('decoration-success="direction', arch, 'direction is no longer a whole-row colour')
+
+
+@tagged('post_install', '-at_install')
+class TestTransactionsSurviveReload(JournalOpsCommon):
+    """A reload keeps only active_id (in the URL): the action's own domain must read it back."""
+
+    def test_the_stored_action_filters_by_the_journal_in_active_id(self):
+        from odoo.tools.safe_eval import safe_eval
+        for xmlid in ('action_journal_transaction', 'action_journal_transaction_posted'):
+            action = self.env.ref('ncollection_journal_operations.' + xmlid)
+            self.assertIn(('journal_id', '=', 7), safe_eval(action.domain, {'active_id': 7}))
+            self.assertNotIn('journal_id', str(safe_eval(action.domain, {'active_id': False})))
+
+    def test_the_card_puts_the_journal_in_active_id(self):
+        journal = self.bank
+        for method in ('action_nc_ops_transactions', 'action_nc_ops_posted_balance'):
+            ctx = getattr(journal, method)()['context']
+            self.assertEqual((ctx['active_id'], ctx['active_model']), (journal.id, 'account.journal'))

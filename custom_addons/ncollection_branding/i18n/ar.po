@@ -1790,3 +1790,8 @@ msgstr "حجم الصورة (مم)"
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__nc_show_product_image
 msgid "A Product Image column on the lines, with each product's own picture (a line without a picture keeps an empty cell)."
 msgstr "عمود صورة المنتج في البنود، بصورة كل منتج (يبقى البند الذي لا صورة له بخلية فارغة)."
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.res_config_settings_view_form_email_servers_wording
+msgid "Send and receive this workspace's email through your own mail servers: an outgoing (SMTP) server and, optionally, an incoming (IMAP or POP) server, each with its own host, port, security and credentials."
+msgstr "أرسل بريد مساحة العمل هذه واستقبله عبر خوادم البريد الخاصة بك: خادم صادر (SMTP)، وخادم وارد (IMAP أو POP) اختياريًا، ولكلٍّ منهما المضيف والمنفذ والحماية وبيانات الدخول الخاصة به."

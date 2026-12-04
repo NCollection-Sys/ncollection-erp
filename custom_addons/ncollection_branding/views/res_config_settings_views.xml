@@ -27,6 +27,20 @@
         </field>
     </record>
 
+    <!-- "Use Custom Email Servers": Odoo's tooltip advertises its own online hosting ("@mycompany.odoo.com") and links
+         its own documentation; neither describes this hosted workspace. The setting and its servers are unchanged. -->
+    <record id="res_config_settings_view_form_email_servers_wording" model="ir.ui.view">
+        <field name="name">res.config.settings.form.ncollection.email.servers.wording</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='email_servers_setting']" position="attributes">
+                <attribute name="title">Send and receive this workspace's email through your own mail servers: an outgoing (SMTP) server and, optionally, an incoming (IMAP or POP) server, each with its own host, port, security and credentials.</attribute>
+                <attribute name="documentation"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Two labels of the stock Settings page name the upstream vendor (API Keys help, IAP block). -->
     <record id="res_config_settings_view_form_no_vendor_names" model="ir.ui.view">
         <field name="name">res.config.settings.form.ncollection.no.vendor.names</field>
