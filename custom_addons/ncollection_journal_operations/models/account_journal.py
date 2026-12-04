@@ -248,8 +248,8 @@ class AccountJournal(models.Model):
         journal = self._nc_ops_journal()
         action = self.env['ir.actions.act_window']._for_xml_id(xmlid)
         action['domain'] = domain
-        action['context'] = {'nc_journal_scope': True, 'nc_journal_id': journal.id, 'active_id': journal.id, 'active_ids': [journal.id],
-                             'active_model': 'account.journal'}
+        action['context'] = {'nc_journal_scope': True, 'nc_journal_id': journal.id, 'active_id': journal.id,
+                             'active_ids': [journal.id], 'active_model': 'account.journal'}
         action['display_name'] = f'{journal.display_name} · {title}'
         return action
 
