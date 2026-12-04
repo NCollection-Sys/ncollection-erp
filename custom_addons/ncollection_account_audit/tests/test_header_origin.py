@@ -26,6 +26,17 @@ class TestHeaderOrigin(AccountTestInvoicingCommon):
         self.assertEqual(set(posted.mapped('origin')), {'posting'}, 'nothing filled on Confirm is a user edit')
         self.assertFalse(self._rows(invoice).nc_verify(), 'every row, origin included, verifies')
 
+    def test_a_date_confirm_fills_is_not_a_user_edit(self):
+        """Seen in the browser: an invoice confirmed with no date got 'Invoice Date' labelled User Edited, because
+        Odoo's _post fills it through write()."""
+        invoice = self.init_invoice('out_invoice', amounts=[100.0])
+        invoice.invoice_date = False
+        before = self._rows(invoice)
+        invoice.action_post()
+        filled = (self._rows(invoice) - before).filtered(lambda r: r.field_name == 'invoice_date')
+        self.assertTrue(filled, 'Confirm filled the invoice date: recorded')
+        self.assertEqual(set(filled.mapped('origin')), {'posting'})
+
     def test_a_recomputed_field_is_the_systems_not_the_users(self):
         invoice = self.init_invoice('out_invoice', amounts=[100.0], invoice_date='2026-03-01')
         term = self.env.ref('account.account_payment_term_30days')

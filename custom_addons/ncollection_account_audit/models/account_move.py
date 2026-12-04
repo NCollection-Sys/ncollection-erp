@@ -22,7 +22,7 @@ from contextlib import contextmanager
 
 from odoo import api, models
 
-from .invoice_header_audit import HEADER_FIELDS, header_text, posting
+from .invoice_header_audit import HEADER_FIELDS, header_text, is_posting, posting
 
 _STATE = threading.local()
 
@@ -115,7 +115,10 @@ class AccountMove(models.Model):
             before = self._nc_audit_snapshot()
             result = super().write(vals)
             if before:
-                self.browse(list(before))._nc_audit_record_changes(before, 'account.move', set(vals))
+                # QA-C: inside Confirm no write is the user's (Odoo's _post fills the invoice date by a write); the
+                # client saves the user's form in its own call BEFORE Confirm, outside this window
+                edited = set() if is_posting(self.env.cr) else set(vals)
+                self.browse(list(before))._nc_audit_record_changes(before, 'account.move', edited)
         return result
 
     def unlink(self):
