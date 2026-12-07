@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R03: the sources of one tax report figure. Read-only; the total row reconciles to the figure clicked. -->
+    <record id="view_nc_tax_drill_line_list" model="ir.ui.view">
+        <field name="name">ncollection.tax.drill.line.list</field>
+        <field name="model">ncollection.tax.drill.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="is_difference" decoration-muted="state != 'posted'">
+                <field name="is_difference" column_invisible="1"/>
+                <field name="box" optional="show"/>
+                <field name="move_name"/>
+                <field name="document_type"/>
+                <field name="partner_id"/>
+                <field name="invoice_date" optional="show"/>
+                <field name="date"/>
+                <field name="tax_id"/>
+                <field name="tax_rate" optional="show"/>
+                <field name="tax_group_id" optional="hide"/>
+                <field name="kind" optional="hide"/>
+                <field name="amount" sum="Total" decoration-bf="1"/>
+                <field name="company_currency_id" column_invisible="1"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="amount_currency" optional="hide"/>
+                <field name="state"/>
+                <field name="journal_id" optional="hide"/>
+                <field name="note" optional="show"/>
+                <button name="action_open_document" type="object" string="Document" icon="fa-file-text-o"
+                        invisible="not move_id"/>
+                <field name="move_id" column_invisible="1"/>
+                <button name="action_open_entry" type="object" string="Journal Item" icon="fa-list"
+                        invisible="not move_line_id"/>
+                <field name="move_line_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+</odoo>

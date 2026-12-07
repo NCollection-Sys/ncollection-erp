@@ -27,3 +27,4 @@ from . import uae_vat_report
 from . import tax_analysis
 # print forms extend every report above, so they load last
 from . import print_forms
+from . import tax_drill

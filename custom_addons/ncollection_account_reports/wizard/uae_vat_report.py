@@ -40,6 +40,21 @@ EMIRATES = [
     ('1f', 'Ras Al Khaimah'),
     ('1g', 'Fujairah'),
 ]
+EMIRATE_CODE = {name: code for code, name in EMIRATES}
+# totals: (box, column) -> the (box, column) cells they add up, with the sign each enters with
+TOTALS = {
+    ('8', 'balance'): ([(c, 'balance', 1) for c, _n in EMIRATES]
+                       + [(b, 'balance', 1) for b in ('2', '3', '4', '5', '6', '7')]),
+    ('8', 'vat_amount'): ([(c, 'vat_amount', 1) for c, _n in EMIRATES]
+                          + [(b, 'vat_amount', 1) for b in ('2', '3', '6', '7')]),
+    ('11', 'balance'): [('9', 'balance', 1), ('10', 'balance', 1)],
+    ('11', 'vat_amount'): [('9', 'vat_amount', 1), ('10', 'vat_amount', 1)],
+    ('11', 'recoverable_vat'): [('9', 'recoverable_vat', 1), ('10', 'recoverable_vat', 1)],
+}
+TOTALS[('12', 'vat_amount')] = TOTALS[('8', 'vat_amount')]
+TOTALS[('13', 'recoverable_vat')] = TOTALS[('11', 'recoverable_vat')]
+TOTALS[('14', 'vat_amount')] = (TOTALS[('8', 'vat_amount')]
+                                + [(b, c, -1) for b, c, _s in TOTALS[('11', 'recoverable_vat')]])
 
 
 class NcollectionUaeVatReport(models.TransientModel):
@@ -74,15 +89,40 @@ class NcollectionUaeVatReport(models.TransientModel):
             return 'tourist'
         if 'reverse' in tax_name:
             return 'reverse'
+        # R03 (found by the drill-down): exempt BEFORE the 0 % rule. An exempt supply is a 0 % tax too, and was
+        # reported in Box 4 (zero rated) instead of Box 5 (exempt). The UAE chart's exempt group decides as well as
+        # the name, in any language.
+        if 'exempt' in tax_name or self._nc_is_exempt_group(tax):
+            return 'exempt'
         if 'zero' in tax_name or rate == 0.0:
             return 'zero'
-        if 'exempt' in tax_name:
-            return 'exempt'
         if 'customs' in tax_name:
             return 'customs'
         if rate == 5.0 or '5%' in tax_name or 'standard' in tax_name:
             return 'standard'
         return False
+
+    def _nc_contrib(self, box, column, line, amount, tax):
+        """R03: record what one journal item adds to one cell, while the return is computed (only when a drill-down
+        asked for it): the drill then lists EXACTLY the additions that made the figure."""
+        sink = self.env.context.get('nc_vat_contributions')
+        if sink is not None:
+            sink.setdefault((box, column), []).append((line.id, amount, tax.id))
+
+    def _nc_cell_contributions(self, key, column):
+        sink = {}
+        self.with_context(nc_vat_contributions=sink)._nc_compute_lines()
+        parts = TOTALS.get((key, column)) or [(key, column, 1)]
+        out = []
+        for box, col, sign in parts:
+            out += [(line_id, sign * amount, tax_id, box) for line_id, amount, tax_id in sink.get((box, col), [])]
+        return out
+
+    def _nc_is_exempt_group(self, tax):
+        if not tax.tax_group_id:
+            return False
+        xmlids = tax.tax_group_id.sudo().get_external_id().get(tax.tax_group_id.id) or ''
+        return xmlids.endswith('ae_tax_group_exempted')
 
     def _get_partner_emirate(self, partner):
         """Map partner to one of the 7 Emirates based on state name or code."""
@@ -137,15 +177,20 @@ class NcollectionUaeVatReport(models.TransientModel):
                 kind = self._nc_vat_kind(tax)
                 if kind == 'reverse':
                     box3_net += net_amt
+                    self._nc_contrib('3', 'balance', line, net_amt, tax)
                 elif kind == 'zero':
                     box4_net += net_amt
+                    self._nc_contrib('4', 'balance', line, net_amt, tax)
                 elif kind == 'exempt':
                     box5_net += net_amt
+                    self._nc_contrib('5', 'balance', line, net_amt, tax)
                 elif kind == 'customs':
                     box6_net += net_amt
+                    self._nc_contrib('6', 'balance', line, net_amt, tax)
                 elif kind == 'standard':
                     emirate = self._get_partner_emirate(line.partner_id)
                     emirate_sales[emirate]['net'] += net_amt
+                    self._nc_contrib(EMIRATE_CODE[emirate], 'balance', line, net_amt, tax)
 
         # Process purchase / bill lines
         purchase_lines = lines.filtered(lambda move_line: move_line.move_id.is_purchase_document())
@@ -161,8 +206,10 @@ class NcollectionUaeVatReport(models.TransientModel):
                 kind = self._nc_vat_kind(tax)
                 if kind == 'reverse':
                     box10_net += net_amt
+                    self._nc_contrib('10', 'balance', line, net_amt, tax)
                 elif kind == 'standard':
                     box9_net += net_amt
+                    self._nc_contrib('9', 'balance', line, net_amt, tax)
 
         # The VAT itself is the VAT BOOKED on the posted tax lines (tax_line_id), never net x rate: an invoice
         # rounds its tax per line or per total, a tax can be edited by hand, and the return must equal the tax
@@ -177,20 +224,29 @@ class NcollectionUaeVatReport(models.TransientModel):
             move = line.move_id
             if kind == 'tourist':
                 box2_vat += (line.debit - line.credit)
+                self._nc_contrib('2', 'vat_amount', line, line.debit - line.credit, tax)
             elif move.is_sale_document():
                 vat = line.credit - line.debit
                 if kind == 'reverse':
                     box3_vat += vat
+                    self._nc_contrib('3', 'vat_amount', line, vat, tax)
                 elif kind == 'customs':
                     box6_vat += vat
+                    self._nc_contrib('6', 'vat_amount', line, vat, tax)
                 elif kind == 'standard':
                     emirate_sales[self._get_partner_emirate(line.partner_id)]['vat'] += vat
+                    self._nc_contrib(EMIRATE_CODE[self._get_partner_emirate(line.partner_id)], 'vat_amount', line, vat,
+                                     tax)
             elif move.is_purchase_document():
                 vat = line.debit - line.credit
                 if kind == 'reverse':
                     box10_vat += vat
+                    self._nc_contrib('10', 'vat_amount', line, vat, tax)
+                    self._nc_contrib('10', 'recoverable_vat', line, vat, tax)
                 elif kind == 'standard':
                     box9_vat += vat
+                    self._nc_contrib('9', 'vat_amount', line, vat, tax)
+                    self._nc_contrib('9', 'recoverable_vat', line, vat, tax)
 
         rows = []
 
@@ -359,6 +415,10 @@ class NcollectionUaeVatReport(models.TransientModel):
             'recoverable_vat': 0.0,
             'level': 0,
         })
+
+        for row in rows:
+            if row.get('box'):
+                row['nc_cell_drill'] = row['box']        # R03: the amounts of a box open their sources
 
         return rows
 

@@ -51,6 +51,8 @@ const DATE_KEYS = ["date"];
 
 // The amount columns whose figure IS the sum of the journal items a drill opens (the report's own period / date range).
 const DRILL_COLUMNS = ["current_amount", "debit", "credit", "balance"];
+// R03: the tax report figures that open their source journal items (the report marks the rows: nc_cell_drill).
+const CELL_DRILL_COLUMNS = ["balance", "vat_amount", "recoverable_vat", "base", "tax_amount"];
 
 export class NcReportViewer extends Component {
     static template = "ncollection_account_reports.ReportViewer";
@@ -614,6 +616,11 @@ export class NcReportViewer extends Component {
 
     /** A summary row that stands for ONE account (never a group or a total) can open its journal items. */
     canDrill(row, col) {
+        if (row.nc_cell_drill) {
+            // R03: a tax figure opens its source journal items (a zero figure has none: not clickable)
+            return CELL_DRILL_COLUMNS.includes(col.key) && Boolean(row[col.key])
+                && !!(this.state.data && this.state.data.wizard);
+        }
         // Only the figures the drill domain reproduces: the current / period amounts. Opening, closing, previous
         // period and variance columns are other sums, and opening the current period's items under them would lie.
         return !!(row.account_id && !row.is_initial && !this.isLedger && DRILL_COLUMNS.includes(col.key)
@@ -622,13 +629,19 @@ export class NcReportViewer extends Component {
 
     /** Open the journal items behind a row: the server builds the domain (the report's own filters + the row's
      *  account) and checks the run; this only opens what it returns. */
-    async drillRow(row) {
+    async drillRow(row, col) {
         try {
-            const action = await this.orm.call(
-                "ncollection.report.service", "nc_report_drill",
-                [this.state.data.wizard.model, this.state.data.wizard.id],
-                { account_id: row.account_id, label: row.label || "" }
-            );
+            const action = row.nc_cell_drill && col
+                ? await this.orm.call(
+                    "ncollection.report.service", "nc_report_drill_cell",
+                    [this.state.data.wizard.model, this.state.data.wizard.id, row.nc_cell_drill, col.key],
+                    { label: [row.box, row.label, col.label].filter(Boolean).join(" · ") }
+                )
+                : await this.orm.call(
+                    "ncollection.report.service", "nc_report_drill",
+                    [this.state.data.wizard.model, this.state.data.wizard.id],
+                    { account_id: row.account_id, label: row.label || "" }
+                );
             // QA-B: the server opens the items IN the report's company when that (authorized) company is not ticked
             // in the switcher, but the web client rebuilds every request's companies from the switcher. Tick it, as
             // Odoo's own form view does for a record of another allowed company - never an empty list.

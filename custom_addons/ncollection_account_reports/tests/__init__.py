@@ -39,3 +39,4 @@ from . import test_partner_account_status
 from . import test_columns_and_descriptor
 from . import test_account_groups
 from . import test_report_company_context
+from . import test_tax_drill

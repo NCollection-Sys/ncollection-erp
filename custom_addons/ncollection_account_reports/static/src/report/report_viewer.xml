@@ -290,7 +290,7 @@
                                                  filters, the user's own access); a total or a group has no single account. -->
                                             <button t-if="item.row[col.key] !== undefined and canDrill(item.row, col)" type="button"
                                                     class="o_nc_rep__amount" t-att-class="isNegative(item.row[col.key]) ? 'is-neg' : ''"
-                                                    t-on-click="() => this.drillRow(item.row)" t-esc="amount(item.row[col.key], col)"/>
+                                                    t-on-click="() => this.drillRow(item.row, col)" t-esc="amount(item.row[col.key], col)"/>
                                             <span t-elif="item.row[col.key] !== undefined" t-att-class="isNegative(item.row[col.key]) ? 'is-neg' : ''" t-esc="amount(item.row[col.key], col)"/>
                                         </t>
                                         <t t-else="">
