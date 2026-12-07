@@ -39,7 +39,8 @@ TENANT_ADMIN = 'ncollection_core.group_tenant_admin'
 SECTIONS = (
     ('overview', 'Overview', ('ncollection_core.menu_workspace_overview',), False),
     ('users', 'Users', ('ncollection_core.menu_workspace_users',), False),
-    ('roles', 'Roles & Permissions', ('ncollection_core.menu_workspace_roles',), False),
+    ('roles', 'Roles & Permissions', ('ncollection_core.menu_workspace_roles',
+                                       'ncollection_core.menu_workspace_permission_profiles'), False),
     ('teams', 'Teams & Departments', ('ncollection_core.menu_workspace_teams',), False),
     ('security', 'Security', ('ncollection_core.menu_workspace_security',), False),
     ('company', 'Company', ('ncollection_core.menu_workspace_company',), True),

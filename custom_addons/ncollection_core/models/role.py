@@ -53,6 +53,10 @@ class NcollectionRole(models.Model):
     custom_group_ids = fields.Many2many(
         'res.groups', 'ncollection_role_group_rel', 'role_id', 'group_id', string='Groups',
         help="Custom roles: the access groups this role grants.")
+    profile_ids = fields.Many2many(
+        'ncollection.permission.profile', 'ncollection_role_profile_rel', 'role_id', 'profile_id',
+        string='Module permission profiles',
+        help="Custom roles: the application access levels this role is made of (R14). Their groups are granted.")
 
     group_ids = fields.Many2many('res.groups', string='Groups granted', compute='_compute_group_ids')
     available = fields.Boolean(compute='_compute_group_ids', string='Available in this workspace')
@@ -79,14 +83,14 @@ class NcollectionRole(models.Model):
                 missing.append(xmlid)
         return found, missing
 
-    @api.depends('kind', 'group_xmlids', 'custom_group_ids')
+    @api.depends('kind', 'group_xmlids', 'custom_group_ids', 'profile_ids', 'profile_ids.group_ids', 'profile_ids.active')
     def _compute_group_ids(self):
         admin = self.env.ref(ADMIN_GROUP)
         for role in self:
             if role.kind == 'standard':
                 groups, missing = role._nc_xmlid_groups()
             else:
-                groups, missing = role.custom_group_ids, []
+                groups, missing = role._nc_custom_groups(), []
             role.group_ids = groups
             role.available = bool(groups) and not missing
             role.missing_apps = ', '.join(sorted({xmlid.split('.')[0] for xmlid in missing}))
@@ -109,13 +113,14 @@ class NcollectionRole(models.Model):
                 groups |= group
         return groups
 
-    @api.constrains('kind', 'custom_group_ids')
+    @api.constrains('kind', 'custom_group_ids', 'profile_ids')
     def _check_custom_groups(self):
         forbidden = self._nc_forbidden_groups()
         for role in self.filtered(lambda r: r.kind == 'custom'):
-            if not role.custom_group_ids:
+            groups = role._nc_custom_groups()
+            if not groups:
                 raise ValidationError(self.env._("The role %s needs at least one group.", role.name))
-            reaches = role.custom_group_ids.all_implied_ids & forbidden
+            reaches = (groups | groups.all_implied_ids) & forbidden
             if reaches:
                 raise ValidationError(self.env._(
                     "The role %(role)s cannot grant %(groups)s: it would give administration of the workspace.",
@@ -142,10 +147,67 @@ class NcollectionRole(models.Model):
                     "A standard role is defined by the product: you can rename or archive it, not change its groups."))
             if {'kind', 'code', 'group_xmlids'} & set(vals):
                 raise AccessError(self.env._("The type and code of a role cannot be changed."))
+        resync = self.filtered(lambda r: r.kind == 'custom') if {'custom_group_ids', 'profile_ids'} & set(vals) \
+            else self.browse()
+        before = resync._nc_snapshot_holders()
         result = super().write(vals)
-        if 'custom_group_ids' in vals or 'active' in vals:
+        if resync:
+            resync.invalidate_recordset(['group_ids'])
+            resync._nc_resync_holders(before)
+        if {'custom_group_ids', 'profile_ids', 'active'} & set(vals):
             self._nc_audit('role_define', 'changed')
         return result
+
+    # ------------------------------------------------------------------ R14: profiles, and keeping holders in step
+    def _nc_custom_groups(self):
+        """A custom role's groups: its loose groups plus the groups of its ACTIVE profiles."""
+        self.ensure_one()
+        return self.custom_group_ids | self.profile_ids.filtered('active').group_ids
+
+    @api.model
+    def _nc_workspace_users(self):
+        return self.env['res.users'].sudo().with_context(active_test=False).search(
+            [('share', '=', False), ('nc_platform_proxy', '=', False)])
+
+    def _nc_snapshot_holders(self):
+        """{role id: (groups now, users holding the role now)} - taken BEFORE a change to the role's groups."""
+        if not self:
+            return {}
+        users = self._nc_workspace_users()
+        snapshot = {}
+        for role in self.sudo():
+            groups = role.group_ids
+            holders = users.filtered(lambda u: groups and groups <= u.all_group_ids) if role.available \
+                else users.browse()
+            snapshot[role.id] = (groups, holders)
+        return snapshot
+
+    def _nc_resync_holders(self, before):
+        """After a role's groups changed: its holders gain the new groups and lose the dropped ones, except a dropped
+        group another role they still hold justifies. Fail closed: nobody keeps a right the role no longer gives."""
+        Role = self.sudo()
+        for role in Role.browse(list(before)):
+            old, holders = before[role.id]
+            new = role.group_ids
+            added, dropped = new - old, old - new
+            if not holders or not (added or dropped):
+                continue
+            others = Role.search([('id', '!=', role.id)])
+            for user in holders:
+                justified = self.env['res.groups']
+                for other in others:
+                    if other.available and other.group_ids and other.group_ids <= user.all_group_ids:
+                        justified |= other.group_ids
+                justified |= justified.all_implied_ids | new | new.all_implied_ids
+                remove = dropped - justified
+                if added or remove:
+                    user.write({'group_ids': [(4, g.id) for g in added] + [(3, g.id) for g in remove]})
+            log = self.env.get('ncollection.auth.log')
+            if log is not None:
+                log._capture_admin('admin_roles_change', actor=self.env.user, detail=(
+                    'role %s re-applied to %d user(s); added: %s; removed: %s' % (
+                        role.code, len(holders), ', '.join(added.mapped('full_name')) or '-',
+                        ', '.join(dropped.mapped('full_name')) or '-')))
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_administrator_or_standard(self):

@@ -13,6 +13,7 @@
 
     <record id="menu_workspace_users" model="ir.ui.menu"><field name="parent_id" ref="menu_ws_access"/></record>
     <record id="menu_workspace_roles" model="ir.ui.menu"><field name="parent_id" ref="menu_ws_access"/></record>
+    <record id="menu_workspace_permission_profiles" model="ir.ui.menu"><field name="parent_id" ref="menu_ws_access"/></record>
     <record id="menu_workspace_teams" model="ir.ui.menu"><field name="parent_id" ref="menu_ws_access"/></record>
     <record id="menu_workspace_security" model="ir.ui.menu"><field name="parent_id" ref="menu_ws_access"/></record>
     <record id="menu_workspace_delegation" model="ir.ui.menu"><field name="parent_id" ref="menu_ws_access"/></record>

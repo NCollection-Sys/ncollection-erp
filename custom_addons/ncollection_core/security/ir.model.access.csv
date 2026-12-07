@@ -42,3 +42,5 @@ access_nc_language_manage_admin,ncollection.language.manage.admin,model_ncollect
 access_nc_list_column_pref_user,ncollection.list.column.pref.user,model_ncollection_list_column_pref,base.group_user,1,1,1,1
 access_res_config_settings_nc_tenant_admin,res.config.settings tenant admin,base.model_res_config_settings,ncollection_core.group_tenant_admin,1,1,1,0
 access_ir_mail_server_nc_tenant_admin,ir.mail_server tenant admin,base.model_ir_mail_server,ncollection_core.group_tenant_admin,1,1,1,1
+access_permission_profile_user,ncollection.permission.profile.user,model_ncollection_permission_profile,base.group_user,1,0,0,0
+access_permission_profile_admin,ncollection.permission.profile.admin,model_ncollection_permission_profile,ncollection_core.group_tenant_admin,1,1,1,1

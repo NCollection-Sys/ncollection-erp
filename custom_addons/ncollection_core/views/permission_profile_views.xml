@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R14: Module Permission Profiles, the first of three layers (Profile -> Role -> User). -->
+<odoo>
+    <record id="view_permission_profile_list" model="ir.ui.view">
+        <field name="name">ncollection.permission.profile.list</field>
+        <field name="model">ncollection.permission.profile</field>
+        <field name="arch" type="xml">
+            <list string="Module Permission Profiles">
+                <field name="sequence" widget="handle"/>
+                <field name="category_id"/>
+                <field name="name"/>
+                <field name="group_ids" widget="many2many_tags"/>
+                <field name="role_ids" widget="many2many_tags"/>
+                <field name="model_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_permission_profile_form" model="ir.ui.view">
+        <field name="name">ncollection.permission.profile.form</field>
+        <field name="model">ncollection.permission.profile</field>
+        <field name="arch" type="xml">
+            <form string="Module Permission Profile">
+                <header>
+                    <button name="action_view_access_matrix" type="object" string="View access" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Sales - read only"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="active" invisible="1"/>
+                            <field name="model_count"/>
+                        </group>
+                        <group>
+                            <field name="description" placeholder="What this access level is for"/>
+                        </group>
+                    </group>
+                    <group string="Access groups of this application">
+                        <field name="group_ids" widget="many2many_tags" nolabel="1"
+                               domain="[('privilege_id.category_id', 'child_of', category_id)]"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <group string="Used by roles">
+                        <field name="role_ids" widget="many2many_tags" nolabel="1" readonly="1"/>
+                    </group>
+                    <p class="text-muted">
+                        A profile is one application's access level, made of that application's own permission groups:
+                        Odoo's access rights and record rules behind those groups decide what is allowed. Roles are made
+                        of profiles, and people are given roles. A profile can never carry workspace administration, and
+                        a change here reaches every person holding a role that uses it at once.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_permission_profile_search" model="ir.ui.view">
+        <field name="name">ncollection.permission.profile.search</field>
+        <field name="model">ncollection.permission.profile</field>
+        <field name="arch" type="xml">
+            <search string="Module Permission Profiles">
+                <field name="name"/>
+                <field name="category_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_app" string="Application" context="{'group_by': 'category_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_permission_profile" model="ir.actions.act_window">
+        <field name="name">Module Permission Profiles</field>
+        <field name="res_model">ncollection.permission.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define an access level for an application</p>
+            <p>Profiles are the building blocks of roles: one application, its own permission groups.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_workspace_permission_profiles" name="Module Permission Profiles"
+              parent="menu_workspace_settings_root" action="action_permission_profile" sequence="24"
+              groups="ncollection_core.group_tenant_admin"/>
+</odoo>

@@ -12,7 +12,8 @@ class RoleAccessLine(models.TransientModel):
     _description = 'Access of a role to a model'
     _order = 'model_label, id'
 
-    role_id = fields.Many2one('ncollection.role', required=True, ondelete='cascade', index=True)
+    role_id = fields.Many2one('ncollection.role', ondelete='cascade', index=True)
+    profile_id = fields.Many2one('ncollection.permission.profile', ondelete='cascade', index=True)
     model_name = fields.Char(string='Model')
     model_label = fields.Char(string='Data')
     can_read = fields.Boolean(string='View')

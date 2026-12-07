@@ -132,6 +132,10 @@
                             <field name="missing_apps" readonly="1" string="Needs" invisible="available"/>
                         </group>
                     </group>
+                    <group string="Module permission profiles" invisible="kind == 'standard'">
+                        <field name="profile_ids" widget="many2many_tags" nolabel="1"
+                               options="{'no_create': True}"/>
+                    </group>
                     <group string="What it gives" invisible="kind == 'standard'">
                         <field name="custom_group_ids" widget="many2many_tags" nolabel="1"
                                options="{'no_create': True, 'no_open': True}"/>

@@ -59,3 +59,4 @@ from . import test_settings_coverage
 from . import test_settings_entry
 from . import test_smtp_credentials
 from . import test_list_column_pref
+from . import test_permission_profiles
