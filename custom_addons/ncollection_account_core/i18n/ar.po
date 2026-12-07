@@ -3038,3 +3038,111 @@ msgstr "مجموعة الحسابات %(group)s تتبع شركة غير شرك�
 #: code:addons/ncollection_account_core/models/vat_position_detail.py:0
 msgid "This account is not a VAT settlement account of this company."
 msgstr "هذا الحساب ليس حساب تسوية ضريبة القيمة المضافة لهذه الشركة."
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "+ Account"
+msgstr "+ حساب"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "+ Subgroup"
+msgstr "+ مجموعة فرعية"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.js:0
+msgid "Account group (code range)"
+msgstr "مجموعة الحسابات (نطاق الرموز)"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_fin_appearance__coa_display_mode
+msgid "Chart of Accounts Display Mode"
+msgstr "طريقة عرض دليل الحسابات"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_fin_appearance__coa_display_mode__classic
+msgid "Classic List View"
+msgstr "العرض الكلاسيكي (قائمة)"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Collapse All"
+msgstr "طي الكل"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Expand All"
+msgstr "توسيع الكل"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields.selection,name:ncollection_account_core.selection__ncollection_fin_appearance__coa_display_mode__tree
+msgid "Hierarchical Tree View"
+msgstr "العرض الشجري الهرمي"
+
+#. module: ncollection_account_core
+#: model:ir.model.fields,help:ncollection_account_core.field_ncollection_fin_appearance__coa_display_mode
+msgid ""
+"How Accounting > Configuration > Chart of Accounts opens for this company. "
+"Classic: Odoo's table (the default). Hierarchical: the accounts under their "
+"categories and real account groups, with codes. Display only: no account, "
+"balance or journal item changes."
+msgstr "طريقة فتح المحاسبة > الإعدادات > دليل الحسابات لهذه الشركة. الكلاسيكي: الجدول القياسي (الافتراضي). الهرمي: الحسابات تحت فئاتها ومجموعات الحسابات الفعلية مع الرموز. للعرض فقط: لا يغيّر أي حساب أو رصيد أو قيد يومية."
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.js:0
+msgid "Move %s to the account group"
+msgstr "نقل %s إلى مجموعة الحسابات"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "No account matches."
+msgstr "لا يوجد حساب مطابق."
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Search code, account or group"
+msgstr "ابحث بالرمز أو الحساب أو المجموعة"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Search the chart"
+msgstr "البحث في الدليل"
+
+#. module: ncollection_account_core
+#. odoo-python
+#: code:addons/ncollection_account_core/models/account_group.py:0
+msgid "That account group no longer exists."
+msgstr "مجموعة الحسابات هذه لم تعد موجودة."
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_invoice_filter_nc_settlement
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_search_nc_overpaid
+msgid "With Files"
+msgstr "مع ملفات"
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_invoice_filter_nc_settlement
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_search_nc_overpaid
+msgid "Without Files"
+msgstr "بدون ملفات"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "accounts"
+msgstr "حسابات"
