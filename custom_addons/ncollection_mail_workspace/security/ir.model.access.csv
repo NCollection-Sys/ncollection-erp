@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mailbox_user,nc.mail.mailbox user,model_nc_mail_mailbox,group_mail_workspace_user,1,0,0,0
+access_mailbox_manager,nc.mail.mailbox manager,model_nc_mail_mailbox,group_mail_workspace_manager,1,1,1,1
+access_folder_user,nc.mail.folder user,model_nc_mail_folder,group_mail_workspace_user,1,0,0,0
+access_folder_manager,nc.mail.folder manager,model_nc_mail_folder,group_mail_workspace_manager,1,1,1,1
+access_message_user,nc.mail.message user,model_nc_mail_message,group_mail_workspace_user,1,1,1,1
+access_send_log_manager,nc.mail.send.log manager,model_nc_mail_send_log,group_mail_workspace_manager,1,0,0,0

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_nc_mail_root" name="Mail" parent="mass_mailing.mass_mailing_menu_root" sequence="1"
+              groups="group_mail_workspace_user"/>
+    <menuitem id="menu_nc_mail_inbox" name="Inbox" parent="menu_nc_mail_root" action="action_nc_mail_workspace"
+              sequence="1"/>
+    <menuitem id="menu_nc_mail_history" name="E-mail history" parent="menu_nc_mail_root"
+              action="action_nc_mail_messages" sequence="5"/>
+    <menuitem id="menu_nc_mail_mailboxes" name="Mailboxes" parent="mass_mailing.mass_mailing_configuration"
+              action="action_nc_mail_mailboxes" sequence="40" groups="group_mail_workspace_manager"/>
+    <menuitem id="menu_nc_mail_send_log" name="Mail send log" parent="mass_mailing.mass_mailing_configuration"
+              action="action_nc_mail_send_log" sequence="41" groups="group_mail_workspace_manager"/>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_nc_write_email" model="ir.ui.view">
+        <field name="name">res.partner.form.nc.write.email</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nc_write_email" type="object" class="oe_stat_button" icon="fa-envelope-o"
+                        string="Write e-mail" invisible="not email"
+                        groups="ncollection_mail_workspace.group_mail_workspace_user"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_mailing_contact_form_nc_write_email" model="ir.ui.view">
+        <field name="name">mailing.contact.form.nc.write.email</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_nc_write_email" type="object" string="Write e-mail" icon="fa-envelope-o"
+                            invisible="not email" groups="ncollection_mail_workspace.group_mail_workspace_user"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+</odoo>

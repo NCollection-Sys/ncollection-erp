@@ -1,0 +1,274 @@
+from email.message import EmailMessage
+from unittest.mock import patch
+
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import tagged
+from odoo.addons.mail.tests.common import MailCommon
+
+
+def raw_mail(uid, subject, sender='client@example.com', msgid=None, in_reply_to=None, html=None, attach=False):
+    msg = EmailMessage()
+    msg['From'] = sender
+    msg['To'] = 'sales@nc.test'
+    msg['Subject'] = subject
+    msg['Message-ID'] = msgid or f'<m{uid}@example.com>'
+    msg['Date'] = 'Mon, 07 Dec 2026 10:00:00 +0000'
+    if in_reply_to:
+        msg['In-Reply-To'] = in_reply_to
+        msg['References'] = in_reply_to
+    msg.set_content('plain body %s' % uid)
+    msg.add_alternative(html or f'<p>Hello {uid}</p><script>alert(1)</script>'
+                        f'<img src="https://tracker.example.com/p.gif">', subtype='html')
+    if attach:
+        msg.add_attachment(b'%PDF-1.4 test', maintype='application', subtype='pdf', filename='offer.pdf')
+    return msg.as_bytes()
+
+
+class FakeImap:
+    """Minimal IMAP4 double: folders, UIDs, UIDVALIDITY, flags, copy/expunge."""
+
+    def __init__(self, folders):
+        self.folders = folders          # name -> {'validity': str, 'msgs': {uid: [raw, flags]}}
+        self.current = None
+        self.untagged_responses = {}
+        self.log = []
+
+    def list(self):
+        out = []
+        for name in self.folders:
+            flag = {'Sent': '\\Sent', 'Junk': '\\Junk', 'Trash': '\\Trash'}.get(name, '\\HasNoChildren')
+            out.append(f'({flag}) "/" "{name}"'.encode())
+        return 'OK', out
+
+    def select(self, name, readonly=False):
+        self.current = self.folders[name.strip('"')]
+        self.untagged_responses = {'UIDVALIDITY': [self.current['validity'].encode()]}
+        return 'OK', [b'1']
+
+    def uid(self, cmd, *args):
+        self.log.append((cmd, args))
+        msgs = self.current['msgs']
+        if cmd == 'search':
+            low = int(args[1].split()[1].split(':')[0])
+            return 'OK', [' '.join(str(u) for u in sorted(msgs) if u >= low).encode()]
+        if cmd == 'fetch':
+            spec = args[0]
+            if ':' in spec:
+                a, b = (int(x) for x in spec.split(':'))
+                return 'OK', [f'{u} (UID {u} FLAGS ({" ".join(msgs[u][1])}))'.encode() for u in msgs if a <= u <= b]
+            u = int(spec)
+            raw, flags = msgs[u]
+            return 'OK', [(f'{u} (UID {u} FLAGS ({" ".join(flags)}) BODY[] {{{len(raw)}}}'.encode(), raw)]
+        if cmd == 'store':
+            for u in args[0].split(','):
+                flags = msgs[int(u)][1]
+                flag = args[2].strip('()')
+                if args[1] == '+FLAGS' and flag not in flags:
+                    flags.append(flag)
+                elif args[1] == '-FLAGS' and flag in flags:
+                    flags.remove(flag)
+            return 'OK', []
+        if cmd == 'copy':
+            target = self.folders[args[1].strip('"')]
+            for u in args[0].split(','):
+                new = max(target['msgs'] or [0]) + 1
+                target['msgs'][new] = [msgs[int(u)][0], list(msgs[int(u)][1])]
+            return 'OK', []
+        return 'NO', []
+
+    def expunge(self):
+        for u in [u for u, (_r, f) in self.current['msgs'].items() if '\\Deleted' in f]:
+            del self.current['msgs'][u]
+
+    def logout(self):
+        pass
+
+
+@tagged('post_install', '-at_install', 'nc_mail_workspace')
+class TestMailWorkspace(MailCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.imap_server = cls.env['fetchmail.server'].create({
+            'name': 'NC test IMAP', 'server_type': 'imap', 'server': 'imap.nc.test', 'port': 993,
+            'is_ssl': True, 'user': 'sales@nc.test', 'password': 'secret-never-shown', 'state': 'done'})
+        cls.smtp = cls.env['ir.mail_server'].create({'name': 'NC test SMTP', 'smtp_host': 'smtp.nc.test'})
+        group = cls.env.ref('ncollection_mail_workspace.group_mail_workspace_user')
+        cls.operator = cls.env['res.users'].create({
+            'name': 'Mail Operator', 'login': 'nc_mail_op', 'email': 'op@nc.test',
+            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id, group.id])]})
+        cls.outsider = cls.env['res.users'].create({
+            'name': 'Other Operator', 'login': 'nc_mail_other', 'email': 'other@nc.test',
+            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id, group.id])]})
+        cls.box = cls.env['nc.mail.mailbox'].create({
+            'name': 'Sales', 'email': 'Sales@NC.test', 'fetchmail_server_id': cls.imap_server.id,
+            'mail_server_id': cls.smtp.id, 'user_ids': [(6, 0, cls.operator.ids)], 'is_default': True})
+        cls.client = cls.env['res.partner'].create({'name': 'Client', 'email': 'client@example.com'})
+
+    def _fake(self):
+        return FakeImap({
+            'INBOX': {'validity': '1', 'msgs': {
+                1: [raw_mail(1, 'Quote request'), []],
+                2: [raw_mail(2, 'Re: Quote request', in_reply_to='<m1@example.com>', attach=True), ['\\Seen']],
+            }},
+            'Sent': {'validity': '1', 'msgs': {}},
+            'Junk': {'validity': '1', 'msgs': {}},
+            'Trash': {'validity': '1', 'msgs': {}},
+            'Projects': {'validity': '1', 'msgs': {}},
+        })
+
+    def _sync(self, fake):
+        with patch.object(type(self.env['fetchmail.server']), '_connect__', lambda s, **kw: fake):
+            return self.box._nc_sync()
+
+    def test_not_connected_without_server(self):
+        box = self.env['nc.mail.mailbox'].create({'name': 'Empty', 'email': 'empty@nc.test'})
+        self.assertFalse(box._nc_sync())
+        self.assertEqual(box.sync_state, 'not_connected')
+        self.assertEqual(set(box.folder_ids.mapped('kind')), {'inbox', 'drafts', 'scheduled', 'sent', 'spam', 'trash'})
+
+    def test_sync_incremental_dedup_threading_and_safety(self):
+        fake = self._fake()
+        self.assertTrue(self._sync(fake))
+        self.assertEqual(self.box.sync_state, 'ok')
+        Msg = self.env['nc.mail.message']
+        inbox = Msg.search([('mailbox_id', '=', self.box.id), ('folder_kind', '=', 'inbox')])
+        self.assertEqual(len(inbox), 2)
+        first = inbox.filtered(lambda m: m.uid == 1)
+        reply = inbox.filtered(lambda m: m.uid == 2)
+        self.assertFalse(first.is_read)
+        self.assertTrue(reply.is_read)
+        self.assertEqual(reply.thread_key, first.thread_key, 'reply joins the thread')
+        self.assertTrue(reply.is_reply)
+        self.assertEqual(first.partner_id, self.client, 'linked to the one contact with that address')
+        self.assertNotIn('<script', str(first.body_html))
+        self.assertEqual(reply.attachment_ids.mapped('name'), ['offer.pdf'])
+        custom = self.box.folder_ids.filtered(lambda f: f.imap_name == 'Projects')
+        self.assertEqual(custom.kind, 'custom')
+        # second run: nothing new, nothing duplicated
+        self._sync(fake)
+        self.assertEqual(Msg.search_count([('mailbox_id', '=', self.box.id)]), 2)
+        # a new mail arrives
+        fake.folders['INBOX']['msgs'][3] = [raw_mail(3, 'New lead'), []]
+        self._sync(fake)
+        self.assertEqual(Msg.search_count([('mailbox_id', '=', self.box.id)]), 3)
+        # read elsewhere -> flag refreshed
+        fake.folders['INBOX']['msgs'][1][1].append('\\Seen')
+        self._sync(fake)
+        self.assertTrue(first.is_read)
+
+    def test_uidvalidity_change_rematches_without_duplicates(self):
+        fake = self._fake()
+        self._sync(fake)
+        inbox = fake.folders['INBOX']
+        inbox['validity'] = '2'
+        inbox['msgs'] = {10: inbox['msgs'][1], 11: inbox['msgs'][2]}
+        self._sync(fake)
+        rows = self.env['nc.mail.message'].search([('mailbox_id', '=', self.box.id)])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(sorted(rows.mapped('uid')), [10, 11])
+
+    def test_membership_is_enforced_server_side(self):
+        self._sync(self._fake())
+        Msg = self.env['nc.mail.message']
+        self.assertEqual(Msg.with_user(self.outsider).search_count([]), 0)
+        msg = Msg.search([('mailbox_id', '=', self.box.id)], limit=1)
+        with self.assertRaises(AccessError):
+            msg.with_user(self.outsider).nc_read_message()
+        with self.assertRaises(UserError):
+            Msg.with_user(self.outsider).create({'mailbox_id': self.box.id, 'email_to': 'x@example.com'})
+        state = Msg.with_user(self.outsider).nc_workspace_state()
+        self.assertEqual(state['mailboxes'], [])
+        # the operator sees the mailbox, never the server password
+        state = Msg.with_user(self.operator).nc_workspace_state()
+        self.assertEqual(state['mailboxes'][0]['email'], 'sales@nc.test')
+        self.assertNotIn('secret-never-shown', str(state))
+
+    def test_read_star_move_trash_spam_push_to_server(self):
+        fake = self._fake()
+        self._sync(fake)
+        Msg = self.env['nc.mail.message'].with_user(self.operator)
+        first = Msg.search([('uid', '=', 1)])
+        with patch.object(type(self.env['fetchmail.server']), '_connect__', lambda s, **kw: fake):
+            payload = first.nc_read_message()
+            self.assertIn('data-nc-remote-src', payload['thread'][-1]['body'], 'remote images blocked')
+            self.assertIn('\\Seen', fake.folders['INBOX']['msgs'][1][1])
+            first.nc_set_star(True)
+            self.assertIn('\\Flagged', fake.folders['INBOX']['msgs'][1][1])
+            first.nc_spam()
+        self.assertEqual(first.folder_kind, 'spam')
+        self.assertNotIn(1, fake.folders['INBOX']['msgs'])
+        self.assertEqual(len(fake.folders['Junk']['msgs']), 1)
+        with self.assertRaises(UserError):
+            first.unlink()
+
+    def test_compose_reply_send_and_audit(self):
+        self._sync(self._fake())
+        Msg = self.env['nc.mail.message'].with_user(self.operator)
+        first = Msg.search([('uid', '=', 1)])
+        action = first.action_reply()
+        draft = Msg.browse(action['res_id'])
+        self.assertEqual(draft.state, 'draft')
+        self.assertEqual(draft.email_to, 'client@example.com')
+        self.assertEqual(draft.in_reply_to, '<m1@example.com>')
+        self.assertTrue(draft.subject.startswith('Re: '))
+        with self.mock_mail_gateway():
+            draft.action_send()
+        self.assertEqual(draft.state, 'sent')
+        self.assertEqual(draft.folder_kind, 'sent')
+        self.assertTrue(first.replied)
+        sent = self._mails[-1]
+        self.assertIn('sales@nc.test', sent['email_from'])
+        log = self.env['nc.mail.send.log'].search([('message_id', '=', draft.id)])
+        self.assertEqual((log.user_id, log.action, log.recipients), (self.operator, 'send', 1))
+        with self.assertRaises(UserError):
+            draft.write({'subject': 'changed after sending'})
+
+    def test_bcc_is_never_a_visible_header_and_limits(self):
+        Msg = self.env['nc.mail.message'].with_user(self.operator)
+        draft = Msg.create({'mailbox_id': self.box.id, 'email_to': 'a@example.com',
+                            'email_bcc': 'hidden@example.com', 'subject': 'Hi', 'body_html': '<p>x</p>'})
+        with self.mock_mail_gateway():
+            draft.action_send()
+        tos = [m['email_to'] for m in self._mails]
+        self.assertEqual(len(self._mails), 2)
+        self.assertTrue(all('hidden@example.com' not in str(m.get('email_cc')) for m in self._mails))
+        self.assertIn(['hidden@example.com'], tos)
+        with self.assertRaises(ValidationError):
+            Msg.create({'mailbox_id': self.box.id, 'email_to': 'a@example.com', 'subject': 'x\r\nBcc: evil@x.com'})
+        many = ', '.join(f'u{i}@example.com' for i in range(51))
+        big = Msg.create({'mailbox_id': self.box.id, 'email_to': many, 'subject': 'too many'})
+        with self.assertRaises(UserError):
+            big.action_send()
+        self.env['ir.config_parameter'].sudo().set_param('ncollection_mail_workspace.hourly_send_limit', 1)
+        again = Msg.create({'mailbox_id': self.box.id, 'email_to': 'b@example.com', 'subject': 'limit'})
+        with self.assertRaises(UserError):
+            again.action_send()
+
+    def test_compose_from_contact_and_dashboard_same_source(self):
+        action = self.client.with_user(self.operator).action_nc_write_email()
+        draft = self.env['nc.mail.message'].browse(action['res_id'])
+        self.assertEqual((draft.email_to, draft.partner_id), ('client@example.com', self.client))
+        self.assertEqual(draft.mailbox_id, self.box)
+        self._sync(self._fake())
+        mm_group = self.env.ref('mass_mailing.group_mass_mailing_user')
+        self.operator.group_ids = [(4, mm_group.id)]
+        feed = self.env['ncollection.marketing.dashboard'].with_user(self.operator).nc_inbox_feed({})
+        inbox_ids = self.env['nc.mail.message'].with_user(self.operator).nc_list(kind='inbox')['rows']
+        self.assertEqual(sorted(r['id'] for r in feed['rows']), sorted('w:%d' % r['id'] for r in inbox_ids))
+        opened = self.env['ncollection.marketing.dashboard'].with_user(self.operator).nc_open_message(feed['rows'][0]['id'])
+        self.assertEqual(opened['tag'], 'nc_mail_workspace')
+
+    def test_scheduled_send_by_cron(self):
+        from datetime import timedelta
+        from odoo import fields
+        Msg = self.env['nc.mail.message'].with_user(self.operator)
+        draft = Msg.create({'mailbox_id': self.box.id, 'email_to': 'c@example.com', 'subject': 'later',
+                            'scheduled_at': fields.Datetime.now() + timedelta(hours=1)})
+        draft.action_schedule()
+        self.assertEqual((draft.state, draft.folder_kind), ('scheduled', 'scheduled'))
+        draft.sudo().scheduled_at = fields.Datetime.now() - timedelta(minutes=1)
+        with self.mock_mail_gateway(), patch.object(self.env.cr, 'commit', lambda: None):
+            self.env['nc.mail.message']._cron_send_scheduled()
+        self.assertEqual(draft.state, 'sent')

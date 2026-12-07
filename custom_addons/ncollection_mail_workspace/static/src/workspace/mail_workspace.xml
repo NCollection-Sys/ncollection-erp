@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_mail_workspace.Workspace">
+        <div class="o_nc_mail d-flex h-100" t-att-class="'o_nc_mail_pane_' + state.mobilePane">
+            <!-- sidebar -->
+            <aside class="o_nc_mail_side border-end">
+                <button class="btn btn-primary w-100 mb-3" t-on-click="compose">
+                    <i class="fa fa-pencil me-1"/> New Message
+                </button>
+                <div class="o_nc_mail_section text-uppercase small text-muted mb-1">All mailboxes</div>
+                <a href="#" class="o_nc_mail_link" t-att-class="{active: !state.mailboxId and state.kind === 'inbox'}"
+                   t-on-click.prevent="() => this.selectUnified('inbox')">
+                    <i class="fa fa-inbox me-2"/>Unified Inbox
+                    <span t-if="unifiedUnread" class="badge rounded-pill text-bg-primary ms-auto" t-esc="unifiedUnread"/>
+                </a>
+                <t t-foreach="['drafts', 'scheduled', 'sent', 'spam', 'trash']" t-as="kind" t-key="kind">
+                    <a href="#" class="o_nc_mail_link" t-att-class="{active: !state.mailboxId and state.kind === kind}"
+                       t-on-click.prevent="() => this.selectUnified(kind)">
+                        <i t-att-class="'fa me-2 ' + KIND_ICON[kind]"/>
+                        <t t-if="kind === 'drafts'">Drafts</t>
+                        <t t-elif="kind === 'scheduled'">Scheduled</t>
+                        <t t-elif="kind === 'sent'">Sent</t>
+                        <t t-elif="kind === 'spam'">Spam</t>
+                        <t t-else="">Trash</t>
+                    </a>
+                </t>
+                <t t-foreach="state.mailboxes" t-as="box" t-key="box.id">
+                    <div class="o_nc_mail_section d-flex align-items-center mt-3 mb-1">
+                        <span class="small fw-bold text-truncate" t-att-title="box.email" t-esc="box.name"/>
+                        <span t-if="box.state === 'not_connected'" class="badge text-bg-warning ms-auto">Not connected</span>
+                        <span t-elif="box.state === 'error'" class="badge text-bg-danger ms-auto" t-att-title="box.error">Error</span>
+                    </div>
+                    <t t-foreach="box.folders" t-as="f" t-key="f.id">
+                        <a href="#" class="o_nc_mail_link"
+                           t-att-class="{active: state.mailboxId === box.id and (f.kind === 'custom' ? state.folderId === f.id : (!state.folderId and state.kind === f.kind))}"
+                           t-on-click.prevent="() => this.selectFolder(box, f)">
+                            <i t-att-class="'fa me-2 ' + (KIND_ICON[f.kind] || 'fa-folder-o')"/>
+                            <span class="text-truncate" t-esc="f.name"/>
+                            <span t-if="f.unread" class="badge rounded-pill text-bg-secondary ms-auto" t-esc="f.unread"/>
+                        </a>
+                    </t>
+                </t>
+                <div t-if="!state.mailboxes.length" class="alert alert-info small mt-3">
+                    You are not a member of any mailbox yet.
+                    <t t-if="state.isManager"><a href="#" t-on-click.prevent="openMailboxes">Create a mailbox</a></t>
+                    <t t-else="">Ask a Mailbox Manager to add you.</t>
+                </div>
+                <a t-if="state.isManager and state.mailboxes.length" href="#" class="small d-block mt-3"
+                   t-on-click.prevent="openMailboxes"><i class="fa fa-cog me-1"/>Manage mailboxes</a>
+            </aside>
+
+            <!-- list -->
+            <section class="o_nc_mail_list border-end d-flex flex-column">
+                <div class="p-2 border-bottom">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <h5 class="m-0 text-truncate flex-grow-1" t-esc="currentTitle"/>
+                        <button class="btn btn-sm btn-light" title="Synchronise" t-on-click="syncNow">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                    <input type="search" class="form-control form-control-sm mb-2" placeholder="Search mail"
+                           t-att-value="state.search" t-on-change="onSearch"/>
+                    <div class="d-flex flex-wrap gap-1 align-items-center">
+                        <input type="checkbox" class="form-check-input me-1" title="Select all"
+                               t-att-checked="state.rows.length and state.selected.size === state.rows.length"
+                               t-on-change="toggleAll"/>
+                        <button class="btn btn-sm" t-att-class="state.flt === 'unread' ? 'btn-primary' : 'btn-light'"
+                                t-on-click="() => this.setFilter('unread')">Unread</button>
+                        <button class="btn btn-sm" t-att-class="state.flt === 'starred' ? 'btn-primary' : 'btn-light'"
+                                t-on-click="() => this.setFilter('starred')"><i class="fa fa-star"/></button>
+                        <button class="btn btn-sm" t-att-class="state.flt === 'attachments' ? 'btn-primary' : 'btn-light'"
+                                t-on-click="() => this.setFilter('attachments')"><i class="fa fa-paperclip"/></button>
+                        <t t-if="state.selected.size">
+                            <span class="vr mx-1"/>
+                            <button class="btn btn-sm btn-light" title="Mark read" t-on-click="() => this.bulk('nc_set_read', true)"><i class="fa fa-envelope-open-o"/></button>
+                            <button class="btn btn-sm btn-light" title="Mark unread" t-on-click="() => this.bulk('nc_set_read', false)"><i class="fa fa-envelope-o"/></button>
+                            <button class="btn btn-sm btn-light" title="Spam" t-on-click="() => this.bulk('nc_spam')"><i class="fa fa-ban"/></button>
+                            <button class="btn btn-sm btn-light" title="Trash" t-on-click="() => this.bulk('nc_trash')"><i class="fa fa-trash-o"/></button>
+                            <span class="small text-muted"><t t-esc="state.selected.size"/> selected</span>
+                        </t>
+                    </div>
+                </div>
+                <div class="o_nc_mail_rows flex-grow-1 overflow-auto">
+                    <div t-if="!state.rows.length" class="text-center text-muted p-4">
+                        <t t-if="state.mailboxes.length and !connectedAny and state.kind === 'inbox'">
+                            Not connected: no mailbox is linked to a confirmed incoming mail server, so nothing is received.
+                        </t>
+                        <t t-else="">No e-mail here.</t>
+                    </div>
+                    <t t-foreach="state.rows" t-as="row" t-key="row.id">
+                        <div class="o_nc_mail_row d-flex gap-2 p-2 border-bottom"
+                             t-att-class="{unread: !row.is_read, active: row.id === state.openId}"
+                             t-on-click="() => this.openMessage(row.id)">
+                            <input type="checkbox" class="form-check-input mt-1" t-att-checked="state.selected.has(row.id)"
+                                   t-on-click="(ev) => this.toggleSelect(row.id, ev)"/>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex">
+                                    <span class="o_nc_mail_from text-truncate"
+                                          t-esc="row.direction === 'out' ? ('→ ' + (row.to || '')) : row.from"/>
+                                    <span class="ms-auto small text-muted text-nowrap ps-2"
+                                          t-esc="row.state === 'scheduled' ? longDate(row.scheduled_at) : shortDate(row.date)"/>
+                                </div>
+                                <div class="d-flex align-items-center gap-1">
+                                    <i t-if="row.is_reply" class="fa fa-reply small text-muted" title="Reply"/>
+                                    <i t-if="row.replied" class="fa fa-share small text-success" title="Answered"/>
+                                    <span class="o_nc_mail_subject text-truncate" t-esc="row.subject or '(no subject)'"/>
+                                    <i t-if="row.attachments" class="fa fa-paperclip ms-auto small text-muted"/>
+                                    <span t-if="row.state === 'failed'" class="badge text-bg-danger ms-1">Failed</span>
+                                </div>
+                                <div class="small text-muted text-truncate" t-esc="row.preview"/>
+                                <div class="small text-muted text-truncate" t-if="!state.mailboxId">
+                                    <i class="fa fa-at me-1"/><t t-esc="row.mailbox"/>
+                                </div>
+                            </div>
+                            <a href="#" class="text-warning" t-on-click.prevent="(ev) => this.toggleStar(row, ev)">
+                                <i t-att-class="row.starred ? 'fa fa-star' : 'fa fa-star-o'"/>
+                            </a>
+                        </div>
+                    </t>
+                    <button t-if="state.hasMore" class="btn btn-link w-100" t-on-click="() => this.loadList(true)">Load more</button>
+                </div>
+            </section>
+
+            <!-- reading pane -->
+            <section class="o_nc_mail_read flex-grow-1 d-flex flex-column overflow-auto">
+                <div t-if="!state.thread.length" class="m-auto text-muted text-center p-4">
+                    <i class="fa fa-envelope-o fa-3x mb-2"/><div>Select an e-mail to read it.</div>
+                </div>
+                <t t-else="">
+                    <div class="p-2 border-bottom d-flex gap-1 flex-wrap">
+                        <button class="btn btn-sm btn-light o_nc_mail_back" t-on-click="backToList"><i class="fa fa-arrow-left"/></button>
+                        <h5 class="m-0 flex-grow-1 text-truncate align-self-center" t-esc="state.thread[state.thread.length - 1].subject or '(no subject)'"/>
+                        <button class="btn btn-sm btn-light" t-on-click="() => this.replyAction('action_reply', state.openId)"><i class="fa fa-reply me-1"/>Reply</button>
+                        <button class="btn btn-sm btn-light" t-on-click="() => this.replyAction('action_reply_all', state.openId)"><i class="fa fa-reply-all me-1"/>Reply all</button>
+                        <button class="btn btn-sm btn-light" t-on-click="() => this.replyAction('action_forward', state.openId)"><i class="fa fa-share me-1"/>Forward</button>
+                        <button class="btn btn-sm btn-light" title="Spam" t-on-click="() => this.bulk('nc_spam')"><i class="fa fa-ban"/></button>
+                        <button class="btn btn-sm btn-light" title="Trash" t-on-click="() => this.bulk('nc_trash')"><i class="fa fa-trash-o"/></button>
+                    </div>
+                    <t t-foreach="state.thread" t-as="m" t-key="m.id">
+                        <article class="o_nc_mail_msg border-bottom p-3">
+                            <div class="d-flex gap-2 mb-2">
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="fw-bold text-truncate" t-esc="m.from"/>
+                                    <div class="small text-muted text-truncate">To: <t t-esc="m.to"/><t t-if="m.cc">, Cc: <t t-esc="m.cc"/></t></div>
+                                    <a t-if="m.partner" href="#" class="small" t-on-click.prevent="() => this.openContact(m.partner)">
+                                        <i class="fa fa-user me-1"/><t t-esc="m.partner.name"/>
+                                    </a>
+                                </div>
+                                <span class="small text-muted text-nowrap" t-esc="longDate(m.date)"/>
+                            </div>
+                            <div t-if="hasRemote(m.body) and !state.showRemote" class="alert alert-light small py-1">
+                                Remote images are blocked to protect your privacy.
+                                <a href="#" t-on-click.prevent="() => this.state.showRemote = true">Show images</a>
+                            </div>
+                            <iframe class="o_nc_mail_frame w-100 border-0" sandbox="allow-popups allow-popups-to-escape-sandbox"
+                                    t-att-srcdoc="frameDoc(m.body)"/>
+                            <div t-if="m.attachments.length" class="d-flex flex-wrap gap-2 mt-2">
+                                <t t-foreach="m.attachments" t-as="a" t-key="a.id">
+                                    <a class="btn btn-sm btn-light" t-att-href="attachmentUrl(a)" download="">
+                                        <i class="fa fa-paperclip me-1"/><t t-esc="a.name"/>
+                                    </a>
+                                </t>
+                            </div>
+                        </article>
+                    </t>
+                </t>
+            </section>
+        </div>
+    </t>
+</templates>

@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **39**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **40**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -241,6 +241,7 @@ adding a module fails CI until someone updates this list.
   statement line + `reconcile()` under a row lock, once per payment (`unique_import_id nc-settle-<id>`); a bank file line of the
   same amount within 7 days later takes that id and is skipped. Vendor → Supplier, Customers > Payments → Receipts (wording only).
   `auto_install`. Docs: `docs/markdown/JOURNAL_OPERATIONS.md`.
+- `ncollection_mail_workspace` — the **mail workspace** inside Email Marketing (Mail > Inbox first): unified + per-mailbox Inbox, Drafts, Scheduled, Sent, Spam, Trash and server folders, threads, reading pane (sandboxed, remote images blocked), bulk actions; IMAP sync by UID / UIDVALIDITY with Message-ID dedup, pushed flags / moves; individual composer (To/Cc/Bcc/From mailbox, attachments, schedule, signature) on the CAMPAIGN editor and template gallery (`mass_mailing_html`), one message never a mailing. A mailbox only POINTS at an existing incoming (fetchmail) and outgoing (ir.mail_server) server: no second configuration, no credential in the browser. Members-only (record rules + server checks), hourly send limit, append-only send log. The dashboard Recent Inbox &amp; Replies reads the same rows.
 - `ncollection_invoice_stock` — **direct invoices / bills move real stock** (no sales or purchase order): per company, OFF by default; Prepare (draft transfer) or Immediate (validated on post). Idempotent per invoice line, pending transfers cancelled on reset, validated ones never auto-reversed; a direct bill values its receipt at the bill price. Read-only history of older documents without stock; nothing reconstructed.
 - `ncollection_account_localization_uae` — TRN validation + FTA compliance tracking; also the foreign buyer
   identifier (`nc_foreign_tax_id` + ICD scheme, Guidelines V2.0 §18.2.3) the e-invoicing engine maps to IBT-046.
