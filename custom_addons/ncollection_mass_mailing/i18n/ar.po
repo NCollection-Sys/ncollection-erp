@@ -996,6 +996,7 @@ msgstr "معاينة"
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_instagram
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_linkedin
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_x
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_tiktok
 msgid "Profile link or handle."
 msgstr "رابط الملف أو اسم المستخدم."
 
@@ -1245,6 +1246,7 @@ msgstr "مضافة"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "blacklisted"
 msgstr "في القائمة السوداء"
 
@@ -1293,6 +1295,7 @@ msgstr "مستبعدة"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "failed"
 msgstr "فاشلة"
 
@@ -1336,6 +1339,7 @@ msgstr "أشخاص"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "queued"
 msgstr "في الانتظار"
 
@@ -1661,6 +1665,7 @@ msgstr "معدل الارتداد"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are never counted."
 msgstr "تحميل صورة التتبع ÷ المسلّمة. ليس دليلاً مؤكداً على القراءة: الصور المحجوبة لا تُحتسب أبداً."
 
@@ -1832,6 +1837,7 @@ msgstr "بريد مُرسل"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__message
+#: model:ir.model,name:ncollection_mass_mailing.model_mail_message
 msgid "Message"
 msgstr "رسالة"
 

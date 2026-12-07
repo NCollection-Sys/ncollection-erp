@@ -125,6 +125,14 @@ class TestPermissionProfiles(TransactionCase):
         profile.with_user(self.owner).unlink()          # no longer used: deletable
         self.assertFalse(profile.exists())
 
+    # 15b: archiving the ONLY profile of a role is refused (the role would be left with no group, its holders lost)
+    def test_15b_archive_only_profile_refused(self):
+        profile = self._profile(self.partner_manager)
+        role = self._role(profile)
+        self.member.with_user(self.owner).nc_set_roles(role.ids)
+        with self.assertRaises(ValidationError):
+            profile.with_user(self.owner).write({'active': False})
+
     # 21: audited
     def test_21_audited(self):
         log = self.env.get('ncollection.auth.log')

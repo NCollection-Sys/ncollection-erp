@@ -83,6 +83,7 @@ msgstr "عبر حسابات النقد والبنك"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__active
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__active
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__active
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__active
 msgid "Active"
 msgstr "نشط"
 
@@ -141,6 +142,8 @@ msgstr "المظهر"
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__name
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__category_id
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_search
 msgid "Application"
 msgstr "التطبيق"
 
@@ -332,6 +335,7 @@ msgstr "الدولة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -357,6 +361,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -454,6 +459,7 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -669,6 +675,7 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -766,6 +773,7 @@ msgstr "مؤشر الأداء"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -791,6 +799,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -919,6 +928,7 @@ msgstr "NCollection: إرسال ملخص تنبيهات الشذوذ بالبر�
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__name
 msgid "Name"
 msgstr "الاسم"
 
@@ -1289,6 +1299,7 @@ msgstr "إرسال الدعوة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_kpi_threshold__sequence
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__sequence
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__sequence
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__sequence
 msgid "Sequence"
 msgstr "التسلسل"
 
@@ -1935,6 +1946,7 @@ msgstr "صورة PNG حتى 2 ميغابايت و4000 بكسل في أطول ض�
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1991,6 +2003,7 @@ msgstr "اسم العرض"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__id
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -2128,6 +2141,7 @@ msgstr "الصلاحيات"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/role.py:0
+#: code:addons/ncollection_core/models/permission_profile.py:0
 msgid "Access: %s"
 msgstr "الصلاحيات: %s"
 
@@ -2181,6 +2195,8 @@ msgstr "يعتمد ويدير كل أوامر الشراء والموردين، 
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_search
 msgid "Archived"
 msgstr "مؤرشف"
 
@@ -2292,6 +2308,7 @@ msgstr "حذف"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__description
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__description
 msgid "Description"
 msgstr "الوصف"
 
@@ -5210,3 +5227,140 @@ msgstr "مُسند"
 #: code:addons/ncollection_core/tests/test_aggregation_engine.py:0
 msgid "denied by plan"
 msgstr "غير متاح في الخطة"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid ""
+"%(profiles)s is still used by %(roles)s: take it out of those roles first, "
+"or archive it."
+msgstr "%(profiles)s ما زال مستخدماً في %(roles)s: أزله من تلك الأدوار أولاً، أو أرشفه."
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid ""
+"A profile is one application's access level, made of that application's own permission groups:\n"
+"                        Odoo's access rights and record rules behind those groups decide what is allowed. Roles are made\n"
+"                        of profiles, and people are given roles. A profile can never carry workspace administration, and\n"
+"                        a change here reaches every person holding a role that uses it at once."
+msgstr "ملف الصلاحيات هو مستوى وصول لتطبيق واحد، يتكوّن من مجموعات الصلاحيات الخاصة بذلك التطبيق: حقوق الوصول وقواعد السجلات المرتبطة بهذه المجموعات هي التي تحدد ما هو مسموح. تتكوّن الأدوار من ملفات الصلاحيات، ويُمنح الأشخاص أدواراً. لا يمكن لملف الصلاحيات أن يمنح إدارة مساحة العمل، وأي تغيير هنا يصل فوراً إلى كل شخص يحمل دوراً يستخدمه."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__group_ids
+msgid "Access groups"
+msgstr "مجموعات الصلاحيات"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "Access groups of this application"
+msgstr "مجموعات الصلاحيات لهذا التطبيق"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_role__profile_ids
+msgid ""
+"Custom roles: the application access levels this role is made of (R14). "
+"Their groups are granted."
+msgstr "الأدوار المخصصة: مستويات الوصول للتطبيقات التي يتكوّن منها هذا الدور. تُمنح مجموعاتها."
+
+#. module: ncollection_core
+#: model_terms:ir.actions.act_window,help:ncollection_core.action_permission_profile
+msgid "Define an access level for an application"
+msgstr "حدّد مستوى وصول لتطبيق"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__model_count
+msgid "Models reachable"
+msgstr "النماذج المتاحة"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "Module Permission Profile"
+msgstr "ملف صلاحيات الوحدة"
+
+#. module: ncollection_core
+#: model:ir.actions.act_window,name:ncollection_core.action_permission_profile
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_permission_profiles
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_list
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_search
+msgid "Module Permission Profiles"
+msgstr "ملفات صلاحيات الوحدات"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_permission_profile
+msgid "Module permission profile"
+msgstr "ملف صلاحيات الوحدة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__profile_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_form
+msgid "Module permission profiles"
+msgstr "ملفات صلاحيات الوحدات"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_access_line__profile_id
+msgid "Profile"
+msgstr "ملف الصلاحيات"
+
+#. module: ncollection_core
+#: model_terms:ir.actions.act_window,help:ncollection_core.action_permission_profile
+msgid ""
+"Profiles are the building blocks of roles: one application, its own "
+"permission groups."
+msgstr "ملفات الصلاحيات هي لبنات بناء الأدوار: تطبيق واحد ومجموعات صلاحياته."
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_permission_profile__group_ids
+msgid ""
+"Real Odoo access groups of the application; their access rights and record "
+"rules decide what is allowed."
+msgstr "مجموعات الصلاحيات الفعلية للتطبيق؛ حقوق الوصول وقواعد السجلات الخاصة بها تحدد ما هو مسموح."
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_permission_profile__category_id
+msgid ""
+"The application this profile gives access to. Only its own access groups can"
+" be chosen."
+msgstr "التطبيق الذي يمنح هذا الملف الوصول إليه. يمكن اختيار مجموعات صلاحياته فقط."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid ""
+"The profile %(profile)s cannot grant %(groups)s: it would give "
+"administration of the workspace."
+msgstr "لا يمكن لملف الصلاحيات %(profile)s منح %(groups)s: سيمنح ذلك إدارة مساحة العمل."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid ""
+"The profile %(profile)s gives access to %(app)s only; %(groups)s belong to "
+"another application."
+msgstr "ملف الصلاحيات %(profile)s يمنح الوصول إلى %(app)s فقط؛ %(groups)s تتبع تطبيقاً آخر."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid "The profile %s needs at least one access group."
+msgstr "يحتاج ملف الصلاحيات %s إلى مجموعة صلاحيات واحدة على الأقل."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__role_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "Used by roles"
+msgstr "مستخدم في الأدوار"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "View access"
+msgstr "عرض الصلاحيات"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "What this access level is for"
+msgstr "الغرض من مستوى الوصول هذا"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "e.g. Sales - read only"
+msgstr "مثال: المبيعات - قراءة فقط"

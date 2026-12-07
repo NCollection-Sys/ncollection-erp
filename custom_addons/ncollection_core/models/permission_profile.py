@@ -95,6 +95,7 @@ class PermissionProfile(models.Model):
         result = super().write(vals)
         if roles:
             roles.invalidate_recordset(['group_ids'])
+            roles._check_custom_groups()        # a role may not be left with no group (archiving its only profile)
             roles._nc_resync_holders(before)
         if {'group_ids', 'active', 'category_id'} & set(vals):
             self._nc_audit('changed')
