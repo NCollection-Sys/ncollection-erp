@@ -28,6 +28,7 @@
                     <div class="o_nc_mail_section d-flex align-items-center mt-3 mb-1">
                         <span class="small fw-bold text-truncate" t-att-title="box.email" t-esc="box.name"/>
                         <span t-if="box.state === 'not_connected'" class="badge text-bg-warning ms-auto">Not connected</span>
+                        <span t-elif="box.state === 'pending'" class="badge text-bg-info ms-auto">Not synced yet</span>
                         <span t-elif="box.state === 'error'" class="badge text-bg-danger ms-auto" t-att-title="box.error">Error</span>
                     </div>
                     <t t-foreach="box.folders" t-as="f" t-key="f.id">

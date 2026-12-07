@@ -10,7 +10,8 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import email_normalize, email_split, html2plaintext, html_sanitize
+from odoo.tools import email_normalize, email_split, html_sanitize
+from odoo.tools.mail import html_to_inner_content
 from odoo.tools.mail import formataddr
 
 from .mailbox import FOLDER_KINDS
@@ -19,6 +20,10 @@ _logger = logging.getLogger(__name__)
 
 MAX_RECIPIENTS = 50
 SEND_LIMIT_PARAM = 'ncollection_mail_workspace.hourly_send_limit'
+SERVER_FIELDS = ('uid', 'in_reply_to', 'references', 'thread_key', 'message_id', 'folder_id', 'email_from',
+                 'replied', 'mail_mail_id', 'failure_reason', 'pending_imap', 'date')
+# a quoted reply never re-loads the sender's remote images (tracking beacons)
+REMOTE_IMG = re.compile(r'<img\b[^>]*\bsrc=["\']?(?:https?:)?//[^>]*>', re.I)
 REMOTE_SRC = re.compile(r'(<img\b[^>]*?\s)src=("|\')(https?:)?//', re.I)
 
 
@@ -126,7 +131,7 @@ class NcMailMessage(models.Model):
     @api.depends('body_html')
     def _compute_preview(self):
         for msg in self:
-            msg.preview = ' '.join(html2plaintext(msg.body_html or '').split())[:200]
+            msg.preview = ' '.join(html_to_inner_content(msg.body_html or '').split())[:200]
 
     @api.depends('attachment_ids')
     def _compute_has_attachments(self):
@@ -160,11 +165,28 @@ class NcMailMessage(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            # server-derived fields are never taken from the client, as values or as context defaults
+            ctx = {k: v for k, v in self.env.context.items() if k not in {
+                'default_%s' % f for f in SERVER_FIELDS + ('parent_id', 'mailbox_id', 'direction', 'state')}}
+            for vals in vals_list:
+                for key in ('parent_id', 'mailbox_id'):
+                    if key not in vals and self.env.context.get('default_' + key):
+                        vals[key] = self.env.context['default_' + key]
+            self = self.with_context(ctx)  # noqa: PLW0642
         for vals in vals_list:
             if not self.env.su:
                 vals['direction'] = 'out'
                 vals['state'] = 'draft'
-                vals.pop('uid', None)
+                for key in SERVER_FIELDS:
+                    vals.pop(key, None)
+                if vals.get('parent_id'):
+                    # reply headers come from the parent the user may read, never from the client
+                    parent = self.browse(int(vals['parent_id'])).exists()
+                    parent.check_access('read')
+                    parent.mailbox_id._nc_check_member()
+                    vals.update({'in_reply_to': parent.message_id, 'thread_key': parent.thread_key,
+                                 'references': ' '.join(filter(None, [parent.references, parent.message_id]))})
                 self.env['nc.mail.mailbox'].browse(vals.get('mailbox_id'))._nc_check_member()
         msgs = super().create(vals_list)
         for msg in msgs.filtered(lambda m: m.direction == 'out' and not m.folder_id):
@@ -310,11 +332,13 @@ class NcMailMessage(models.Model):
 
     # --- reply / forward / compose --------------------------------------
     def _nc_composer_action(self, vals):
-        msg = self.create(vals)
+        """An UNSAVED composer (defaults only), so the campaign template gallery
+        is offered exactly as for a new mailing. Nothing exists until saved."""
+        context = {'default_%s' % key: value for key, value in vals.items()}
         return {
-            'type': 'ir.actions.act_window', 'res_model': 'nc.mail.message', 'res_id': msg.id,
+            'type': 'ir.actions.act_window', 'res_model': 'nc.mail.message',
             'views': [(self.env.ref('ncollection_mail_workspace.view_nc_mail_message_composer').id, 'form')],
-            'target': 'current', 'name': _('New Message'),
+            'target': 'current', 'name': _('New Message'), 'context': context,
         }
 
     @api.model
@@ -335,7 +359,7 @@ class NcMailMessage(models.Model):
                       '<p>%s</p>%s</blockquote>') % (
             _('On %(date)s, %(sender)s wrote:', date=fields.Datetime.to_string(self.date),
               sender=self.email_from or ''),
-            Markup(self.body_html or ''))
+            Markup(REMOTE_IMG.sub('', str(self.body_html or ''))))
 
     def action_reply(self, reply_all=False):
         self.ensure_one()
@@ -354,15 +378,11 @@ class NcMailMessage(models.Model):
         return self._nc_reply_create(to, cc, subject, self._nc_quote())
 
     def _nc_reply_create(self, to, cc, subject, quote):
-        action = self._nc_composer_action({
+        return self._nc_composer_action({
             'mailbox_id': self.mailbox_id.id, 'email_to': ', '.join(email_split(to or '')), 'email_cc': cc,
             'subject': subject, 'partner_id': self.partner_id.id, 'body_arch': quote, 'body_html': quote,
+            'parent_id': self.id,
         })
-        draft = self.browse(action['res_id'])
-        draft.sudo().write({
-            'in_reply_to': self.message_id, 'parent_id': self.id, 'thread_key': self.thread_key,
-            'references': ' '.join(filter(None, [self.references, self.message_id]))})
-        return action
 
     def action_reply_all(self):
         return self.action_reply(reply_all=True)
@@ -455,7 +475,8 @@ class NcMailMessage(models.Model):
         return {
             'mailboxes': [{
                 'id': b.id, 'name': b.name, 'email': b.email,
-                'state': b.sync_state if b._nc_is_connected() else 'not_connected',
+                'state': ('not_connected' if not b._nc_is_connected()
+                          else 'pending' if b.sync_state == 'not_connected' else b.sync_state),
                 'last_sync': fields.Datetime.to_string(b.last_sync) if b.last_sync else False,
                 'error': b.last_error or False, 'can_send': bool(b.mail_server_id),
                 'folders': [{'id': f.id, 'name': f.name, 'kind': f.kind, 'unread': f.unread_count,

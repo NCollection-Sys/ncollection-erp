@@ -208,7 +208,7 @@ class TestMailWorkspace(MailCommon):
         Msg = self.env['nc.mail.message'].with_user(self.operator)
         first = Msg.search([('uid', '=', 1)])
         action = first.action_reply()
-        draft = Msg.browse(action['res_id'])
+        draft = Msg.with_context(**action['context']).create({})
         self.assertEqual(draft.state, 'draft')
         self.assertEqual(draft.email_to, 'client@example.com')
         self.assertEqual(draft.in_reply_to, '<m1@example.com>')
@@ -248,7 +248,8 @@ class TestMailWorkspace(MailCommon):
 
     def test_compose_from_contact_and_dashboard_same_source(self):
         action = self.client.with_user(self.operator).action_nc_write_email()
-        draft = self.env['nc.mail.message'].browse(action['res_id'])
+        self.assertNotIn('res_id', action, 'unsaved composer: the template gallery is offered')
+        draft = self.env['nc.mail.message'].with_user(self.operator).with_context(**action['context']).create({})
         self.assertEqual((draft.email_to, draft.partner_id), ('client@example.com', self.client))
         self.assertEqual(draft.mailbox_id, self.box)
         self._sync(self._fake())
@@ -272,3 +273,16 @@ class TestMailWorkspace(MailCommon):
         with self.mock_mail_gateway(), patch.object(self.env.cr, 'commit', lambda: None):
             self.env['nc.mail.message']._cron_send_scheduled()
         self.assertEqual(draft.state, 'sent')
+
+    def test_reply_headers_cannot_be_forged_and_quote_drops_trackers(self):
+        self._sync(self._fake())
+        Msg = self.env['nc.mail.message'].with_user(self.operator)
+        first = Msg.search([('uid', '=', 1)])
+        draft = Msg.create({'mailbox_id': self.box.id, 'email_to': 'a@example.com',
+                            'in_reply_to': '<forged@evil>', 'references': '<forged@evil>'})
+        self.assertFalse(draft.in_reply_to, 'client-sent reply headers are ignored')
+        action = first.action_reply()
+        self.assertNotIn('tracker.example.com', str(action['context']['default_body_html']))
+        # replying to a message of a mailbox the user is not in is refused
+        with self.assertRaises(UserError):
+            Msg.with_user(self.outsider).create({'mailbox_id': self.box.id, 'parent_id': first.id})
