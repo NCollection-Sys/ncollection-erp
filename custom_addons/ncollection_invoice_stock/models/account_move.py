@@ -21,7 +21,11 @@ class AccountMoveLine(models.Model):
             return True
         if 'purchase_line_id' in self._fields and self.purchase_line_id:
             return True
-        return False
+        move = self.move_id
+        # flows that move stock themselves (Point of Sale), or an explicit opt-out
+        if 'pos_order_ids' in move._fields and move.pos_order_ids:
+            return True
+        return bool(move.nc_stock_skip)
 
     def _nc_stock_eligible(self):
         """Product lines of a storable product that no order already moves."""
@@ -49,6 +53,9 @@ class AccountMove(models.Model):
         'stock.warehouse', string='Warehouse', check_company=True, copy=False,
         help='Warehouse the direct-invoice transfer uses. Empty = the company default.')
     nc_stock_mode = fields.Selection(related='company_id.nc_invoice_stock_mode')
+    nc_stock_skip = fields.Boolean(
+        'No stock from this document', copy=False,
+        help='Set on a duplicate of an order-linked document and on documents whose goods another flow moves.')
 
     @api.depends('nc_picking_ids')
     def _compute_nc_picking_count(self):
@@ -80,7 +87,6 @@ class AccountMove(models.Model):
             if is_refund and inv.company_id.nc_invoice_stock_refund_mode != 'prepare':
                 continue
             # serialise concurrent posts of the same document
-            self.env.cr.execute('SELECT id FROM account_move WHERE id = %s FOR UPDATE', [inv.id])
             inv.invalidate_recordset(['nc_picking_ids'])
             inv.invoice_line_ids.invalidate_recordset(['nc_stock_move_ids'])
             lines = inv.invoice_line_ids._nc_stock_eligible()
@@ -94,8 +100,9 @@ class AccountMove(models.Model):
             direction, type_field = DIRECTION[inv.move_type]
             wh = inv._nc_warehouse()
             ptype = wh[type_field]
-            partner_loc = (inv.partner_id.property_stock_customer if inv.move_type.startswith('out')
-                           else inv.partner_id.property_stock_supplier)
+            partner = inv.partner_id.with_company(inv.company_id)
+            partner_loc = (partner.property_stock_customer if inv.move_type.startswith('out')
+                           else partner.property_stock_supplier)
             if direction == 'out':
                 src, dest = ptype.default_location_src_id or wh.lot_stock_id, partner_loc
             else:
@@ -126,6 +133,14 @@ class AccountMove(models.Model):
                 inv._nc_validate_now(picking)
             inv.message_post(body=_('Transfer %s created from this document.', picking._get_html_link()))
 
+    def copy(self, default=None):
+        new = super().copy(default)
+        for old, dup in zip(self, new):
+            # a duplicate of an order-linked document is not a direct sale or purchase
+            if any(l._nc_is_order_linked() for l in old.invoice_line_ids):
+                dup.nc_stock_skip = True
+        return new
+
     def _nc_validate_now(self, picking):
         """Explicitly configured immediate movement. Tracked products need a
         lot / serial a human must choose: the transfer then stays ready."""
@@ -140,7 +155,8 @@ class AccountMove(models.Model):
 
     def _post(self, soft=True):
         posted = super()._post(soft=soft)
-        posted.filtered(lambda m: m.company_id.nc_invoice_stock_mode != 'off')._nc_sync_stock()
+        for inv in posted.filtered(lambda m: m.company_id.nc_invoice_stock_mode != 'off'):
+            inv.sudo().with_company(inv.company_id)._nc_sync_stock()
         return posted
 
     def _nc_cancel_pending_stock(self):
@@ -157,12 +173,14 @@ class AccountMove(models.Model):
 
     def button_draft(self):
         res = super().button_draft()
-        self._nc_cancel_pending_stock()
+        for inv in self:
+            inv.sudo().with_company(inv.company_id)._nc_cancel_pending_stock()
         return res
 
     def button_cancel(self):
         res = super().button_cancel()
-        self._nc_cancel_pending_stock()
+        for inv in self:
+            inv.sudo().with_company(inv.company_id)._nc_cancel_pending_stock()
         return res
 
     def action_nc_view_pickings(self):

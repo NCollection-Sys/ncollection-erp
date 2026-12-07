@@ -1,4 +1,4 @@
-from odoo import fields, models, tools
+from odoo import fields, models
 
 
 class InvoiceStockHistory(models.Model):
@@ -19,7 +19,7 @@ class InvoiceStockHistory(models.Model):
     partner_id = fields.Many2one('res.partner', readonly=True)
     product_id = fields.Many2one('product.product', readonly=True)
     quantity = fields.Float(readonly=True)
-    amount = fields.Float('Untaxed amount', readonly=True)
+    amount = fields.Float('Untaxed amount (company currency)', readonly=True)
 
     def _nc_order_link_sql(self):
         clauses = []
@@ -41,11 +41,10 @@ class InvoiceStockHistory(models.Model):
         self.init()
 
     def init(self):
-        tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(f"""
-            CREATE VIEW {self._table} AS
+            CREATE OR REPLACE VIEW {self._table} AS
             SELECT l.id, l.id AS line_id, m.id AS move_id, m.company_id, m.move_type, m.date,
-                   m.partner_id, l.product_id, l.quantity, l.price_subtotal AS amount
+                   m.partner_id, l.product_id, l.quantity, ABS(l.balance) AS amount
               FROM account_move_line l
               JOIN account_move m ON m.id = l.move_id
               JOIN product_product pp ON pp.id = l.product_id

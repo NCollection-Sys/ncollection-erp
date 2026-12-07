@@ -121,8 +121,12 @@ class NcollectionUaeVatReport(models.TransientModel):
     def _nc_is_exempt_group(self, tax):
         if not tax.tax_group_id:
             return False
-        xmlids = tax.tax_group_id.sudo().get_external_id().get(tax.tax_group_id.id) or ''
-        return xmlids.endswith('ae_tax_group_exempted')
+        # resolved once per run (one query), not once per line
+        cache = self.__dict__.get('_nc_exempt_cache')
+        if cache is None:
+            cache = self.__dict__['_nc_exempt_cache'] = set(self.env['ir.model.data'].sudo().search([
+                ('model', '=', 'account.tax.group'), ('name', '=like', '%ae_tax_group_exempted')]).mapped('res_id'))
+        return tax.tax_group_id.id in cache
 
     def _get_partner_emirate(self, partner):
         """Map partner to one of the 7 Emirates based on state name or code."""

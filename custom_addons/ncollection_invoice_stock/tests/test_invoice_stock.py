@@ -184,3 +184,48 @@ class TestInvoiceStockValuation(TestInvoiceStock):
         action = self.goods.action_nc_view_stock_moves()
         self.assertEqual(action['res_model'], 'stock.move')
         self.assertIn(('product_id', 'in', self.goods.ids), action['domain'])
+
+
+@tagged('post_install', '-at_install', 'nc_invoice_stock')
+class TestInvoiceStockBoundaries(TestInvoiceStock):
+
+    def test_accountant_without_stock_rights_can_post(self):
+        self.company.nc_invoice_stock_mode = 'prepare'
+        accountant = self.env['res.users'].create({
+            'name': 'NC Accountant', 'login': 'nc_acc_only', 'company_id': self.company.id,
+            'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('account.group_account_invoice').id,
+                                  self.env.ref('base.group_user').id])]})
+        self.assertFalse(accountant.has_group('stock.group_stock_user'))
+        bill = self._doc('in_invoice', qty=2).with_user(accountant)
+        bill.action_post()
+        self.assertEqual(len(bill.sudo().nc_picking_ids), 1)
+        bill.button_draft()
+        self.assertEqual(bill.sudo().nc_picking_ids.state, 'cancel')
+
+    def test_backorder_keeps_link_value_and_idempotency(self):
+        self.company.nc_invoice_stock_mode = 'prepare'
+        bill = self._doc('in_invoice', qty=10, price=7.0)
+        bill.action_post()
+        picking = bill.nc_picking_ids
+        picking.move_ids.quantity = 6
+        picking.move_ids.picked = True
+        picking.with_context(skip_sms=True)._action_done()
+        backorder = bill.nc_picking_ids - picking
+        self.assertEqual(len(backorder), 1, 'the backorder stays linked to the bill')
+        self.assertEqual(backorder.move_ids.nc_invoice_line_id, bill.invoice_line_ids)
+        self.assertAlmostEqual(backorder.move_ids._get_value_from_account_move(4)['value'], 28.0)
+        bill._nc_sync_stock()
+        self.assertEqual(len(bill.nc_picking_ids), 2, 'no duplicate for the open backorder')
+        bill.button_draft()
+        self.assertEqual(backorder.state, 'cancel')
+        bill.action_post()
+        live = bill.nc_picking_ids.filtered(lambda p: p.state not in ('cancel',))
+        self.assertAlmostEqual(sum(m.product_uom_qty for m in live.move_ids if m.state != 'done') + 6, 10)
+
+    def test_duplicate_flag_and_skip(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        bill = self._doc('in_invoice', qty=1)
+        bill.nc_stock_skip = True
+        bill.action_post()
+        self.assertFalse(bill.nc_picking_ids)

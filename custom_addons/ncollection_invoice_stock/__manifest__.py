@@ -1,6 +1,6 @@
 {
     'name': 'NCollection Direct Invoice Stock',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Direct invoices and vendor bills (no sales / purchase order) move real stock, per company, opt-in',
     'category': 'Accounting/Accounting',
     'license': 'LGPL-3',

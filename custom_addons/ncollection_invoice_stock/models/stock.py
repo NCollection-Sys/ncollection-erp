@@ -6,7 +6,7 @@ class StockPicking(models.Model):
 
     nc_invoice_id = fields.Many2one(
         'account.move', string='Source invoice / bill', index='btree_not_null',
-        readonly=True, copy=False, check_company=True)
+        readonly=True, copy=True, check_company=True)
 
 
 class StockMove(models.Model):
@@ -14,7 +14,7 @@ class StockMove(models.Model):
 
     nc_invoice_line_id = fields.Many2one(
         'account.move.line', string='Source invoice line', index='btree_not_null',
-        readonly=True, copy=False)
+        readonly=True, copy=True)
 
     def _get_value_from_account_move(self, quantity, at_date=None):
         """A receipt from a direct vendor bill is valued at the bill price,
