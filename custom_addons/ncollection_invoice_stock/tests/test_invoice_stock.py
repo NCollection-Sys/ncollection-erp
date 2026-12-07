@@ -17,7 +17,7 @@ class TestInvoiceStock(AccountTestInvoicingCommon):
             'standard_price': 10.0, 'list_price': 25.0})
 
     def _onhand(self):
-        return self.env['stock.quant']._get_available_quantity(self.goods, self.stock_loc)
+        return sum(self.env['stock.quant'].search([('product_id', '=', self.goods.id), ('location_id', 'child_of', self.stock_loc.id)]).mapped('quantity'))
 
     def _doc(self, move_type, qty=5, price=12.0):
         return self.env['account.move'].create({
@@ -66,15 +66,15 @@ class TestInvoiceStock(AccountTestInvoicingCommon):
         inv.action_post()
         self.assertEqual(inv.nc_picking_ids.picking_type_id, self.wh.out_type_id)
         self.assertEqual(self._onhand(), 3)
-        # credit note returns goods
+        # a credit note alone is not a physical return (default policy)
         refund = self._doc('out_refund', qty=1, price=25.0)
         refund.action_post()
-        self.assertEqual(self._onhand(), 4)
+        self.assertEqual(self._onhand(), 3)
         # reset of a moved invoice does not silently reverse stock
         inv.button_draft()
-        self.assertEqual(self._onhand(), 4)
+        self.assertEqual(self._onhand(), 3)
         inv.action_post()
-        self.assertEqual(self._onhand(), 4, 'already moved quantity is not moved again')
+        self.assertEqual(self._onhand(), 3, 'already moved quantity is not moved again')
 
     def test_partial_delivery_then_edit(self):
         self.company.nc_invoice_stock_mode = 'prepare'
@@ -95,3 +95,92 @@ class TestInvoiceStock(AccountTestInvoicingCommon):
             'invoice_line_ids': [Command.create({'product_id': service.id, 'quantity': 1, 'price_unit': 5})]})
         inv.action_post()
         self.assertFalse(inv.nc_picking_ids)
+
+
+@tagged('post_install', '-at_install', 'nc_invoice_stock')
+class TestInvoiceStockValuation(TestInvoiceStock):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        categ = cls.env['product.category'].create({
+            'name': 'NC AVCO real time',
+            'property_cost_method': 'average',
+            'property_valuation': 'real_time',
+        })
+        cls.goods.categ_id = categ
+        cls.goods.standard_price = 10.0
+        cls.wh2 = cls.env['stock.warehouse'].create({
+            'name': 'NC Second', 'code': 'NC2', 'company_id': cls.company.id})
+
+    def test_bill_price_drives_avco_and_cogs(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        bill = self._doc('in_invoice', qty=4, price=12.0)
+        bill.action_post()
+        self.assertEqual(bill.nc_picking_ids.state, 'done')
+        self.assertAlmostEqual(self.goods.standard_price, 12.0, msg='receipt valued at the bill price (AVCO)')
+        inv = self._doc('out_invoice', qty=1, price=30.0)
+        inv.action_post()
+        cogs = inv.line_ids.filtered(lambda l: l.display_type == 'cogs')
+        if cogs:
+            self.assertAlmostEqual(sum(cogs.mapped('debit')), 12.0, msg='COGS = 1 x average cost 12')
+            self.assertAlmostEqual(sum(cogs.mapped('debit')), sum(cogs.mapped('credit')))
+        # one delivery only, no second movement for the invoice
+        self.assertEqual(len(inv.nc_picking_ids), 1)
+        self.assertEqual(sum(inv.nc_picking_ids.move_ids.mapped('quantity')), 1)
+
+    def test_second_warehouse(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        bill = self._doc('in_invoice', qty=3)
+        bill.nc_stock_warehouse_id = self.wh2
+        bill.action_post()
+        self.assertEqual(bill.nc_picking_ids.picking_type_id, self.wh2.in_type_id)
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(self.goods, self.wh2.lot_stock_id), 3)
+        self.assertEqual(self._onhand(), 0, 'main warehouse untouched')
+
+    def test_credit_notes_do_not_move_stock_by_default(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self._doc('in_invoice', qty=5).action_post()
+        refund = self._doc('out_refund', qty=2)
+        refund.action_post()
+        self.assertFalse(refund.nc_picking_ids, 'a credit note is not a physical return')
+        self.assertEqual(self._onhand(), 5)
+        self.company.nc_invoice_stock_refund_mode = 'prepare'
+        vrefund = self._doc('in_refund', qty=1)
+        vrefund.action_post()
+        self.assertEqual(vrefund.nc_picking_ids.picking_type_id, self.wh.out_type_id)
+        self.assertNotEqual(vrefund.nc_picking_ids.state, 'done', 'a prepared return waits for the warehouse')
+        self.assertEqual(self._onhand(), 5)
+
+    def test_cancel_after_delivery_keeps_stock(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self._doc('in_invoice', qty=5).action_post()
+        inv = self._doc('out_invoice', qty=2)
+        inv.action_post()
+        inv.button_draft()
+        inv.button_cancel()
+        self.assertEqual(inv.nc_picking_ids.state, 'done')
+        self.assertEqual(self._onhand(), 3, 'cancelling the invoice never silently reverses a delivery')
+
+    def test_tracked_product_waits_for_lot(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self.goods.tracking = 'lot'
+        bill = self._doc('in_invoice', qty=2)
+        bill.action_post()
+        self.assertNotEqual(bill.nc_picking_ids.state, 'done')
+
+    def test_history_lists_only_unmoved(self):
+        off = self._doc('in_invoice', qty=1)
+        off.action_post()
+        self.company.nc_invoice_stock_mode = 'prepare'
+        on = self._doc('in_invoice', qty=1)
+        on.action_post()
+        H = self.env['ncollection.invoice.stock.history']
+        H.init()
+        self.assertTrue(H.search([('move_id', '=', off.id)]))
+        self.assertFalse(H.search([('move_id', '=', on.id)]))
+
+    def test_product_moves_button(self):
+        action = self.goods.action_nc_view_stock_moves()
+        self.assertEqual(action['res_model'], 'stock.move')
+        self.assertIn(('product_id', 'in', self.goods.ids), action['domain'])

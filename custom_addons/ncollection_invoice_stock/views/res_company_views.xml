@@ -9,6 +9,7 @@
                 <page string="Direct Invoice Stock" name="nc_invoice_stock" groups="stock.group_stock_manager">
                     <group>
                         <field name="nc_invoice_stock_mode" widget="radio"/>
+                        <field name="nc_invoice_stock_refund_mode" widget="radio" invisible="nc_invoice_stock_mode == 'off'"/>
                         <field name="nc_invoice_stock_warehouse_id" invisible="nc_invoice_stock_mode == 'off'"/>
                     </group>
                     <div class="text-muted">

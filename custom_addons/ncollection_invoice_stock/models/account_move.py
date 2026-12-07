@@ -76,6 +76,13 @@ class AccountMove(models.Model):
             mode = inv.company_id.nc_invoice_stock_mode
             if mode == 'off' or inv.move_type not in DIRECTION or inv.state != 'posted':
                 continue
+            is_refund = inv.move_type in ('out_refund', 'in_refund')
+            if is_refund and inv.company_id.nc_invoice_stock_refund_mode != 'prepare':
+                continue
+            # serialise concurrent posts of the same document
+            self.env.cr.execute('SELECT id FROM account_move WHERE id = %s FOR UPDATE', [inv.id])
+            inv.invalidate_recordset(['nc_picking_ids'])
+            inv.invoice_line_ids.invalidate_recordset(['nc_stock_move_ids'])
             lines = inv.invoice_line_ids._nc_stock_eligible()
             todo = []
             for line in lines:
@@ -115,7 +122,7 @@ class AccountMove(models.Model):
             })
             picking.action_confirm()
             picking.action_assign()
-            if mode == 'immediate':
+            if mode == 'immediate' and not is_refund:
                 inv._nc_validate_now(picking)
             inv.message_post(body=_('Transfer %s created from this document.', picking._get_html_link()))
 

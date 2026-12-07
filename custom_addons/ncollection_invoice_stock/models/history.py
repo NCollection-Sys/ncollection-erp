@@ -34,6 +34,12 @@ class InvoiceStockHistory(models.Model):
             clauses.append('l.purchase_line_id IS NULL')
         return ''.join(' AND ' + c for c in clauses)
 
+    def _register_hook(self):
+        # Rebuilt on every registry load: installing Sales or Purchase later is
+        # reflected without upgrading this module.
+        super()._register_hook()
+        self.init()
+
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(f"""

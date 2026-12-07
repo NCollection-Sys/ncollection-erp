@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import fields, models
 
 
 class StockPicking(models.Model):
@@ -41,9 +41,19 @@ class StockMove(models.Model):
         })
         return data
 
-    @api.model
-    def _nc_moves_of_product_action(self, product):
+
+class ProductProduct(models.Model):
+    _inherit = 'product.product'
+
+    def action_nc_view_stock_moves(self):
         action = self.env['ir.actions.act_window']._for_xml_id('stock.stock_move_action')
-        action['domain'] = [('product_id', '=', product.id)]
-        action['context'] = {}
+        action['domain'] = [('product_id', 'in', self.ids)]
+        action['context'] = {'search_default_done': 1, 'create': False}
         return action
+
+
+class ProductTemplate(models.Model):
+    _inherit = 'product.template'
+
+    def action_nc_view_stock_moves(self):
+        return self.product_variant_ids.action_nc_view_stock_moves()
