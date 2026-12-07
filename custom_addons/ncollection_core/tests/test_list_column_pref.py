@@ -54,3 +54,9 @@ class TestListColumnPref(TransactionCase):
         # a user's row is invisible to another user's search (own rows only through the API)
         alice.nc_save(KEY, ['name'], [], {}, 'user', ['name'], 'wrap')
         self.assertEqual(self.Pref.with_user(self.bob).nc_get(KEY)['text_mode'], 'truncate')
+
+    def test_a_field_shown_twice_has_its_own_key(self):
+        pref = self.Pref.with_user(self.alice).nc_save(
+            KEY, ['date~2', 'date', 'name'], ['date'], {'date~2': 120}, 'user', ['date~2'], 'truncate')
+        self.assertEqual(pref['order'], ['date~2', 'date', 'name'])
+        self.assertEqual((pref['hidden'], pref['frozen'], pref['widths']), (['date'], ['date~2'], {'date~2': 120}))

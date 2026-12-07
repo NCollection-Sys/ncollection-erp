@@ -52,7 +52,7 @@ class ListColumnPref(models.Model):
     def _nc_clean_names(self, names):
         out = []
         for name in names or []:
-            if isinstance(name, str) and name and len(name) <= 64 and all(c.isalnum() or c in '_.' for c in name) \
+            if isinstance(name, str) and name and len(name) <= 64 and all(c.isalnum() or c in '_.~' for c in name) \
                     and name not in out:
                 out.append(name)
         return out[:200]

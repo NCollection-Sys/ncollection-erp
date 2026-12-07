@@ -140,10 +140,16 @@ patch(ListRenderer.prototype, {
                 cell.style.removeProperty("position");
             }
         }
+        // each named header -> its column key (a field shown twice gets name~2: getActiveColumns records the keys)
+        const named = headers.filter((th) => th.dataset.name);
+        const keys = this.ncActiveKeys && this.ncActiveKeys.length === named.length ? this.ncActiveKeys : null;
+        named.forEach((th, i) => {
+            th.dataset.ncKey = keys ? keys[i] : th.dataset.name;
+        });
         let offset = 0;
         let freezing = frozen.size > 0;
         headers.forEach((th, index) => {
-            const name = th.dataset.name;
+            const name = th.dataset.ncKey;
             const sticks = freezing && (th.classList.contains("o_list_record_selector") || frozen.has(name));
             if (!sticks) {
                 freezing = false;
@@ -177,7 +183,7 @@ patch(ListRenderer.prototype, {
                 });
                 th.addEventListener("dragstart", (ev) => {
                     ev.dataTransfer.effectAllowed = "move";
-                    ev.dataTransfer.setData("application/x-nc-column", th.dataset.name);
+                    ev.dataTransfer.setData("application/x-nc-column", th.dataset.ncKey);
                     th.classList.add("o_nc_dragging");
                 });
                 th.addEventListener("dragend", () => {
@@ -195,8 +201,8 @@ patch(ListRenderer.prototype, {
                     ev.preventDefault();
                     th.classList.remove("o_nc_drop_target");
                     const source = ev.dataTransfer.getData("application/x-nc-column");
-                    if (source && source !== th.dataset.name) {
-                        this.ncMoveColumn(source, th.dataset.name);
+                    if (source && source !== th.dataset.ncKey) {
+                        this.ncMoveColumn(source, th.dataset.ncKey);
                     }
                 });
             }
@@ -256,33 +262,53 @@ patch(ListRenderer.prototype, {
         return prefCache.get(key);
     },
 
+    /** A column's key: its field name, or name~2, name~3... when the view shows the same field more than once. */
+    ncKeyOf(col) {
+        if (this.ncKeysFor !== this.allColumns) {
+            this.ncKeysFor = this.allColumns;
+            this.ncKeys = new WeakMap();
+            const seen = {};
+            for (const c of this.allColumns) {
+                if (c.type === "field") {
+                    seen[c.name] = (seen[c.name] || 0) + 1;
+                    this.ncKeys.set(c, seen[c.name] === 1 ? c.name : `${c.name}~${seen[c.name]}`);
+                }
+            }
+        }
+        return this.ncKeys.get(col) || col.name;
+    },
+
     getActiveColumns() {
         const columns = super.getActiveColumns(...arguments);
         const pref = this.ncManagesColumns && this.ncColPref;
+        const key = (col) => this.ncKeyOf(col);
         if (!pref || pref.source === "view") {
+            this.ncActiveKeys = columns.filter((c) => c.type === "field").map(key);
             return columns;
         }
         const hidden = new Set(pref.hidden || []);
-        let result = columns.filter((col) => col.type !== "field" || !hidden.has(col.name));
+        let result = columns.filter((col) => col.type !== "field" || !hidden.has(key(col)));
         const order = pref.order || [];
         if (order.length) {
-            const movable = (col) => col.type === "field" && order.includes(col.name);
-            const picked = result.filter(movable).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+            const movable = (col) => col.type === "field" && order.includes(key(col));
+            const picked = result.filter(movable).sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b)));
             let i = 0;
             result = result.map((col) => (movable(col) ? picked[i++] : col));
         }
-        // frozen columns lead (in their own order), so they can stick to the inline-start edge
-        const frozen = (pref.frozen || []).filter((name) => result.some((c) => c.type === "field" && c.name === name));
-        if (frozen.length) {
+        // frozen columns lead (in the user's order), so they can stick to the inline-start edge
+        const frozen = pref.frozen || [];
+        const isFrozen = (c) => c.type === "field" && frozen.includes(key(c));
+        if (result.some(isFrozen)) {
             const first = result.findIndex((c) => c.type === "field");
-            const lead = result.filter((c) => c.type === "field" && frozen.includes(c.name)); // in the user's order
-            const rest = result.filter((c) => !(c.type === "field" && frozen.includes(c.name)));
+            const lead = result.filter(isFrozen);
+            const rest = result.filter((c) => !isFrozen(c));
             result = [...rest.slice(0, first), ...lead, ...rest.slice(first)];
         }
+        this.ncActiveKeys = result.filter((c) => c.type === "field").map(key);
         const widths = pref.widths || {};
         return result.map((col) =>
-            col.type === "field" && widths[col.name]
-                ? { ...col, attrs: { ...(col.attrs || {}), width: `${widths[col.name]}px` } }
+            col.type === "field" && widths[key(col)]
+                ? { ...col, attrs: { ...(col.attrs || {}), width: `${widths[key(col)]}px` } }
                 : col
         );
     },
@@ -295,19 +321,20 @@ patch(ListRenderer.prototype, {
             (col) => col.type === "field" && col.widget !== "handle" && !this.evalColumnInvisible(col.column_invisible)
         );
         const order = pref.order || [];
+        const key = (col) => this.ncKeyOf(col);
         const sorted = order.length
             ? [...cols].sort((a, b) => {
-                  const ia = order.indexOf(a.name);
-                  const ib = order.indexOf(b.name);
+                  const ia = order.indexOf(key(a));
+                  const ib = order.indexOf(key(b));
                   return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib);
               })
             : cols;
         return sorted.map((col) => ({
-            name: col.name,
+            name: key(col),
             label: col.label || col.name,
-            visible: !hidden.has(col.name) && (!col.optional || !!this.optionalActiveFields[col.name]),
-            width: widths[col.name] || null,
-            frozen: (pref.frozen || []).includes(col.name),
+            visible: !hidden.has(key(col)) && (!col.optional || !!this.optionalActiveFields[col.name]),
+            width: widths[key(col)] || null,
+            frozen: (pref.frozen || []).includes(key(col)),
         }));
     },
 
