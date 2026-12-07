@@ -8,7 +8,7 @@
 // It never adds a column: only the columns the server sent (access rules already applied) can be shown or hidden.
 // One-to-many lists inside forms are left alone (invoice lines have their own arrangement: ncollection_account_
 // invoice_layout); so are dialogs.
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, useEffect, useState } from "@odoo/owl";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { useBus } from "@web/core/utils/hooks";
@@ -25,6 +25,7 @@ export class NcManageColumnsDialog extends Component {
     static components = { Dialog };
     static props = {
         rows: Array,
+        textMode: { type: String, optional: true },
         canCompany: Boolean,
         source: String,
         onSave: Function,
@@ -33,7 +34,7 @@ export class NcManageColumnsDialog extends Component {
     };
 
     setup() {
-        this.state = useState({ rows: this.props.rows.map((r) => ({ ...r })) });
+        this.state = useState({ rows: this.props.rows.map((r) => ({ ...r })), textMode: this.props.textMode || "truncate" });
         this.dragIndex = null;
     }
     get title() {
@@ -41,6 +42,9 @@ export class NcManageColumnsDialog extends Component {
     }
     moveLabel(row, delta) {
         return delta < 0 ? _t("Move %s up", row.label) : _t("Move %s down", row.label);
+    }
+    freezeLabel(row) {
+        return _t("Freeze %s", row.label);
     }
     widthLabel(row) {
         return _t("Width of %s in pixels", row.label);
@@ -81,6 +85,8 @@ export class NcManageColumnsDialog extends Component {
             order: this.state.rows.map((r) => r.name),
             hidden: this.state.rows.filter((r) => !r.visible).map((r) => r.name),
             widths,
+            frozen: this.state.rows.filter((r) => r.frozen && r.visible).map((r) => r.name),
+            textMode: this.state.textMode,
         };
     }
     async save(scope) {
@@ -109,7 +115,104 @@ patch(ListRenderer.prototype, {
             });
             // the gear menu of the view (every list screen, whatever its template) asks for the dialog
             useBus(this.env.bus, "NC:MANAGE_COLUMNS", () => this.ncOpenManageColumns());
+            // after EVERY render: text mode, frozen columns' sticky offsets, header drag-and-drop
+            useEffect(() => this.ncDecorateTable());
         }
+    },
+
+    /** Requirements 09 / 11 / 13 on the rendered table - presentation only, never data. */
+    ncDecorateTable() {
+        const table = this.tableRef && this.tableRef.el;
+        if (!table) {
+            return;
+        }
+        const pref = this.ncColPref || {};
+        table.classList.toggle("o_nc_text_wrap", pref.text_mode === "wrap");
+        table.classList.toggle("o_nc_text_truncate", pref.text_mode !== "wrap");
+        // freeze: the record selector plus the frozen columns (they are first: getActiveColumns) stick to the
+        // inline-start edge; offsets summed from the real header widths, so LTR and RTL both work
+        const frozen = new Set(pref.frozen || []);
+        const headers = [...table.querySelectorAll("thead tr:first-child > th")];
+        let offset = 0;
+        let freezing = frozen.size > 0;
+        headers.forEach((th, index) => {
+            const name = th.dataset.name;
+            const sticks = freezing && (th.classList.contains("o_list_record_selector") || frozen.has(name));
+            if (!sticks) {
+                freezing = false;
+            }
+            const cells = table.querySelectorAll(`tr > :nth-child(${index + 1})`);
+            for (const cell of cells) {
+                cell.classList.toggle("o_nc_frozen", sticks);
+                cell.style.insetInlineStart = sticks ? `${offset}px` : "";
+            }
+            if (sticks) {
+                offset += th.getBoundingClientRect().width;
+            }
+            // header drag-and-drop reordering (a resize grip keeps resizing: drag starts only off the grip)
+            if (name && !th.dataset.ncDrag) {
+                th.dataset.ncDrag = "1";
+                th.addEventListener("mousedown", (ev) => {
+                    th.draggable = !ev.target.closest(".o_resize");
+                });
+                th.addEventListener("dragstart", (ev) => {
+                    ev.dataTransfer.effectAllowed = "move";
+                    ev.dataTransfer.setData("application/x-nc-column", th.dataset.name);
+                    th.classList.add("o_nc_dragging");
+                });
+                th.addEventListener("dragend", () => th.classList.remove("o_nc_dragging"));
+                th.addEventListener("dragover", (ev) => {
+                    if (ev.dataTransfer.types.includes("application/x-nc-column")) {
+                        ev.preventDefault();
+                        th.classList.add("o_nc_drop_target");
+                    }
+                });
+                th.addEventListener("dragleave", () => th.classList.remove("o_nc_drop_target"));
+                th.addEventListener("drop", (ev) => {
+                    ev.preventDefault();
+                    th.classList.remove("o_nc_drop_target");
+                    const source = ev.dataTransfer.getData("application/x-nc-column");
+                    if (source && source !== th.dataset.name) {
+                        this.ncMoveColumn(source, th.dataset.name);
+                    }
+                });
+            }
+        });
+    },
+
+    /** Header drop: the dragged column takes the target's place; saved for this user on this screen. */
+    async ncMoveColumn(source, target) {
+        const rows = this.ncColumnRows();
+        const from = rows.findIndex((r) => r.name === source);
+        const to = rows.findIndex((r) => r.name === target);
+        if (from < 0 || to < 0) {
+            return;
+        }
+        const [row] = rows.splice(from, 1);
+        rows.splice(to, 0, row);
+        await this.ncSaveColumns(this.ncPayloadFromRows(rows), "user");
+    },
+
+    ncPayloadFromRows(rows, extra = {}) {
+        const pref = this.ncColPref || {};
+        const widths = {};
+        for (const row of rows) {
+            if (row.width) {
+                widths[row.name] = row.width;
+            }
+        }
+        return {
+            order: rows.map((r) => r.name),
+            hidden: rows.filter((r) => !r.visible).map((r) => r.name),
+            widths,
+            frozen: pref.frozen || [],
+            textMode: pref.text_mode || "truncate",
+            ...extra,
+        };
+    },
+
+    async ncSetTextMode(mode) {
+        await this.ncSaveColumns(this.ncPayloadFromRows(this.ncColumnRows(), { textMode: mode }), "user");
     },
 
     get ncManagesColumns() {
@@ -145,6 +248,14 @@ patch(ListRenderer.prototype, {
             let i = 0;
             result = result.map((col) => (movable(col) ? picked[i++] : col));
         }
+        // frozen columns lead (in their own order), so they can stick to the inline-start edge
+        const frozen = (pref.frozen || []).filter((name) => result.some((c) => c.type === "field" && c.name === name));
+        if (frozen.length) {
+            const first = result.findIndex((c) => c.type === "field");
+            const lead = frozen.map((name) => result.find((c) => c.type === "field" && c.name === name));
+            const rest = result.filter((c) => !(c.type === "field" && frozen.includes(c.name)));
+            result = [...rest.slice(0, first), ...lead, ...rest.slice(first)];
+        }
         const widths = pref.widths || {};
         return result.map((col) =>
             col.type === "field" && widths[col.name]
@@ -178,6 +289,7 @@ patch(ListRenderer.prototype, {
             label: col.label || col.name,
             visible: !hidden.has(col.name) && (!col.optional || !!this.optionalActiveFields[col.name]),
             width: widths[col.name] || null,
+            frozen: (pref.frozen || []).includes(col.name),
         }));
     },
 
@@ -190,7 +302,7 @@ patch(ListRenderer.prototype, {
             this.saveOptionalActiveFields();
         }
         const key = this.ncColumnKey;
-        prefCache.set(key, this.orm.call(MODEL, "nc_save", [key, payload.order, payload.hidden, payload.widths, scope]));
+        prefCache.set(key, this.orm.call(MODEL, "nc_save", [key, payload.order, payload.hidden, payload.widths, scope, payload.frozen || [], payload.textMode || "truncate"]));
         this.ncColPref = await prefCache.get(key);
         this.render(true);
     },
@@ -205,6 +317,7 @@ patch(ListRenderer.prototype, {
     ncOpenManageColumns() {
         this.ncColDialog.add(NcManageColumnsDialog, {
             rows: this.ncColumnRows(),
+            textMode: (this.ncColPref && this.ncColPref.text_mode) || "truncate",
             canCompany: !!(this.ncColPref && this.ncColPref.can_company),
             source: (this.ncColPref && this.ncColPref.source) || "view",
             onSave: (payload, scope) => this.ncSaveColumns(payload, scope),

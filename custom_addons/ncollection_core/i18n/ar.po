@@ -5035,3 +5035,178 @@ msgstr "اكتب كلمة مرور جديدة لاستبدال المحفوظة.
 #: model_terms:ir.ui.view,arch_db:ncollection_core.ir_mail_server_form_nc_status
 msgid "Stored - type to replace"
 msgstr "محفوظة - اكتب للاستبدال"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid ") keeps a column in view while scrolling sideways (at most 6)."
+msgstr ") يُبقي العمود ظاهراً أثناء التمرير الأفقي (6 أعمدة كحد أقصى)."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_launcher_app
+msgid "Application on the Home launcher"
+msgstr "تطبيق في شاشة البداية"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__column_frozen
+msgid "Column Frozen"
+msgstr "الأعمدة المثبتة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_list_column_pref__column_frozen
+msgid ""
+"Comma-separated column names kept visible while scrolling sideways (shown "
+"first)."
+msgstr "أسماء الأعمدة المثبتة مفصولة بفواصل، تبقى ظاهرة أثناء التمرير الأفقي (تُعرض أولاً)."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_dashboard_export
+msgid "Dashboard Export"
+msgstr "تصدير لوحة المعلومات"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_document_stamp
+msgid "Document stamp template"
+msgstr "قالب ختم المستندات"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_nc_duplicate_mixin
+msgid "Duplicate action for business documents"
+msgstr "إجراء النسخ للمستندات التجارية"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/attachment_mixin.py:0
+msgid ""
+"Files can only be compared with a whole number (for example: more than 0)."
+msgstr "يمكن مقارنة الملفات بعدد صحيح فقط (مثلاً: أكثر من 0)."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_nc_attachment_mixin
+msgid "Files of a business document"
+msgstr "ملفات مستند تجاري"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.js:0
+msgid "Freeze %s"
+msgstr "تثبيت %s"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_list_column_pref__text_mode
+msgid ""
+"How long text is shown in this list. Empty = the screen's own way "
+"(truncate)."
+msgstr "طريقة عرض النص الطويل في هذه القائمة. فارغ = طريقة الشاشة نفسها (اقتطاع)."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_user_invite
+msgid "New workspace user"
+msgstr "مستخدم جديد لمساحة العمل"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Pin ("
+msgstr "ثبّت ("
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_user_reset_password
+msgid "Reset a workspace user password"
+msgstr "إعادة تعيين كلمة مرور مستخدم مساحة العمل"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Reset columns"
+msgstr "إعادة ضبط الأعمدة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__text_mode
+msgid "Text Mode"
+msgstr "وضع عرض النص"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Text display"
+msgstr "عرض النص"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Text: truncate"
+msgstr "النص: اقتطاع"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Text: wrap"
+msgstr "النص: التفاف"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid ""
+"Tick the columns to show, pin the ones to keep in view, drag them (or use the arrows) to change their order, and give a width in\n"
+"                pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen."
+msgstr "حدّد الأعمدة المراد عرضها، وثبّت الأعمدة التي تريد إبقاءها ظاهرة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إذا أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ هذا الترتيب لك على هذه الشاشة."
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_list_column_pref__text_mode__truncate
+msgid "Truncate"
+msgstr "اقتطاع"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Truncate (one line)"
+msgstr "اقتطاع (سطر واحد)"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_nc_document_print_mixin
+msgid "View and Print of a business document from one report"
+msgstr "عرض وطباعة المستند التجاري من تقرير واحد"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_user_invite__role_id
+msgid "What this person may do in the workspace (Roles & Permissions)."
+msgstr "ما يمكن لهذا الشخص فعله في مساحة العمل (الأدوار والصلاحيات)."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_workspace_config
+msgid "Workspace Configuration"
+msgstr "إعدادات مساحة العمل"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_workspace_overview
+msgid "Workspace administration overview"
+msgstr "نظرة عامة على إدارة مساحة العمل"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_role
+msgid "Workspace role"
+msgstr "دور مساحة العمل"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_list_column_pref__text_mode__wrap
+msgid "Wrap"
+msgstr "التفاف"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Wrap (full text)"
+msgstr "التفاف (النص كاملاً)"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/dashboard/dashboard_data.py:0
+msgid "assigned"
+msgstr "مُسند"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/tests/test_aggregation_engine.py:0
+msgid "denied by plan"
+msgstr "غير متاح في الخطة"

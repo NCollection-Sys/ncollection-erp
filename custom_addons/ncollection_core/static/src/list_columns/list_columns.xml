@@ -3,9 +3,18 @@
     <t t-name="ncollection_core.ManageColumnsDialog">
         <Dialog title="title" size="'md'">
             <p class="text-muted small mb-2">
-                Tick the columns to show, drag them (or use the arrows) to change their order, and give a width in
+                Tick the columns to show, pin the ones to keep in view, drag them (or use the arrows) to change their order, and give a width in
                 pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen.
             </p>
+            <div class="d-flex align-items-center gap-2 mb-2 nc-cols-textmode">
+                <label class="mb-0 small fw-bold" for="nc_cols_textmode">Text display</label>
+                <select id="nc_cols_textmode" class="form-select form-select-sm w-auto"
+                        t-on-change="(ev) => { state.textMode = ev.target.value; }">
+                    <option value="truncate" t-att-selected="state.textMode !== 'wrap'">Truncate (one line)</option>
+                    <option value="wrap" t-att-selected="state.textMode === 'wrap'">Wrap (full text)</option>
+                </select>
+                <span class="small text-muted">Pin (<i class="fa fa-thumb-tack" aria-hidden="true"/>) keeps a column in view while scrolling sideways (at most 6).</span>
+            </div>
             <ul class="list-group nc-cols-list">
                 <li t-foreach="state.rows" t-as="row" t-key="row.name"
                     class="list-group-item d-flex align-items-center gap-2 nc-cols-row" draggable="true"
@@ -17,6 +26,11 @@
                     <input type="checkbox" class="form-check-input m-0" t-att-checked="row.visible"
                            t-att-aria-label="row.label" t-on-change="(ev) => { row.visible = ev.target.checked; }"/>
                     <span class="flex-grow-1 nc-cols-label" t-esc="row.label"/>
+                    <label class="d-flex align-items-center gap-1 small text-muted mb-0 nc-cols-freeze" t-att-title="freezeLabel(row)">
+                        <input type="checkbox" class="form-check-input m-0" t-att-checked="row.frozen"
+                               t-att-aria-label="freezeLabel(row)" t-on-change="(ev) => { row.frozen = ev.target.checked; }"/>
+                        <i class="fa fa-thumb-tack" aria-hidden="true"/>
+                    </label>
                     <input type="number" min="40" max="1200" step="10" class="form-control form-control-sm nc-cols-width"
                            placeholder="Auto" t-att-value="row.width or ''" t-att-aria-label="widthLabel(row)"
                            t-on-change="(ev) => this.onWidth(row, ev)"/>
@@ -47,6 +61,15 @@
             <t t-if="ncManagesColumns">
                 <DropdownItem class="'nc-manage-columns'" onSelected="() => this.ncOpenManageColumns()">
                     <i class="fa fa-columns me-2" aria-hidden="true"/>Manage Columns…
+                </DropdownItem>
+                <DropdownItem class="'nc-text-truncate'" onSelected="() => this.ncSetTextMode('truncate')">
+                    <i t-attf-class="fa fa-fw me-2 {{ (ncColPref and ncColPref.text_mode === 'wrap') ? '' : 'fa-check' }}" aria-hidden="true"/>Text: truncate
+                </DropdownItem>
+                <DropdownItem class="'nc-text-wrap'" onSelected="() => this.ncSetTextMode('wrap')">
+                    <i t-attf-class="fa fa-fw me-2 {{ (ncColPref and ncColPref.text_mode === 'wrap') ? 'fa-check' : '' }}" aria-hidden="true"/>Text: wrap
+                </DropdownItem>
+                <DropdownItem class="'nc-cols-reset-menu'" onSelected="() => this.ncResetColumns('user')">
+                    <i class="fa fa-fw fa-undo me-2" aria-hidden="true"/>Reset columns
                 </DropdownItem>
                 <div t-if="optionalFieldGroups and optionalFieldGroups.length" role="separator" class="dropdown-divider"/>
             </t>

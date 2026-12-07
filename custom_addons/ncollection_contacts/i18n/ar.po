@@ -219,3 +219,140 @@ msgstr "رابط تيك توك"
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
 msgid "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"TikTok\"/>"
 msgstr "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"تيك توك\"/>"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_tree_nc_contact_columns
+msgid "Company Name"
+msgstr "اسم الشركة"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_contact_owner_id
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_contact_owner_id
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_owner
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_tree_nc_contact_columns
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_res_partner_filter_nc_owner
+msgid "Contact Owner"
+msgstr "المسؤول عن جهة الاتصال"
+
+#. module: ncollection_contacts
+#: model:ir.actions.server,name:ncollection_contacts.cron_nc_fetch_favicons_ir_actions_server
+msgid "Contacts: fetch website icons"
+msgstr "جهات الاتصال: جلب أيقونات المواقع"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields.selection,name:ncollection_contacts.selection__res_partner__nc_favicon_state__ok
+msgid "Found"
+msgstr "موجودة"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_res_partner_filter_nc_owner
+msgid "My Contacts"
+msgstr "جهات الاتصال الخاصة بي"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_favicon_domain
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_favicon_domain
+msgid "Nc Favicon Domain"
+msgstr "نطاق أيقونة الموقع"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_favicon_state
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_favicon_state
+msgid "Nc Favicon State"
+msgstr "حالة أيقونة الموقع"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields.selection,name:ncollection_contacts.selection__res_partner__nc_favicon_state__none
+msgid "No website"
+msgstr "لا يوجد موقع"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields.selection,name:ncollection_contacts.selection__res_partner__nc_favicon_state__missing
+msgid "Not found"
+msgstr "غير موجودة"
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/res_partner_owner.py:0
+msgid "Only a Contact Manager can change the owner of %s."
+msgstr "يمكن لمدير جهات الاتصال فقط تغيير المسؤول عن %s."
+
+#. module: ncollection_contacts
+#: model:ir.model.fields.selection,name:ncollection_contacts.selection__res_partner__nc_favicon_state__pending
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields.selection,name:ncollection_contacts.selection__res_partner__nc_favicon_state__blocked
+msgid "Refused (unsafe address)"
+msgstr "مرفوضة (عنوان غير آمن)"
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/res_partner_owner.py:0
+msgid "The Contact Owner must be an active internal user."
+msgstr "يجب أن يكون المسؤول عن جهة الاتصال مستخدماً داخلياً نشطاً."
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/ir_fields.py:0
+msgid ""
+"The country '%(value)s' in field '%%(field)s' is ambiguous (it could be: "
+"%(names)s). Use the ISO code or the full country name."
+msgstr "الدولة '%(value)s' في الحقل '%%(field)s' غير محددة (قد تكون: %(names)s). استخدم رمز ISO أو الاسم الكامل للدولة."
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,help:ncollection_contacts.field_res_partner__nc_contact_owner_id
+#: model:ir.model.fields,help:ncollection_contacts.field_res_users__nc_contact_owner_id
+msgid "The internal user in charge of this contact."
+msgstr "المستخدم الداخلي المسؤول عن جهة الاتصال هذه."
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_tree_nc_contact_columns
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_favicon
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_favicon
+msgid "Website icon"
+msgstr "أيقونة الموقع"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_whatsapp
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_whatsapp
+msgid "WhatsApp"
+msgstr "واتساب"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_partner__nc_whatsapp_url
+#: model:ir.model.fields,field_description:ncollection_contacts.field_res_users__nc_whatsapp_url
+msgid "WhatsApp Link"
+msgstr "رابط واتساب"
+
+#. module: ncollection_contacts
+#: model:ir.model.fields,help:ncollection_contacts.field_res_partner__nc_whatsapp
+#: model:ir.model.fields,help:ncollection_contacts.field_res_users__nc_whatsapp
+msgid ""
+"WhatsApp number, separate from Phone and Mobile. International form "
+"(+971...) gives a WhatsApp link; a leading 0 is kept."
+msgstr "رقم واتساب، منفصل عن الهاتف والجوال. الصيغة الدولية (+971...) تعطي رابط واتساب؛ ويُحتفظ بالصفر في البداية."
+
+#. module: ncollection_contacts
+#. odoo-python
+#: code:addons/ncollection_contacts/models/res_partner.py:0
+msgid ""
+"WhatsApp: enter a phone number (digits, optionally starting with + or 00), "
+"for example +971501234567 or 0501234567. Got: %(value)s"
+msgstr "واتساب: أدخل رقم هاتف (أرقام، يمكن أن يبدأ بـ + أو 00)، مثل +971501234567 أو 0501234567. القيمة المدخلة: %(value)s"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_res_partner_filter_nc_owner
+msgid "Without Owner"
+msgstr "بدون مسؤول"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
+msgid "https://www.tiktok.com/@... or @name"
+msgstr "https://www.tiktok.com/@... أو @الاسم"

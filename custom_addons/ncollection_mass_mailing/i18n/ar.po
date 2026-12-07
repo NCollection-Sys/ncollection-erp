@@ -2299,3 +2299,111 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_email_unified
 msgid "Open Email Settings"
 msgstr "فتح إعدادات البريد الإلكتروني"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_company
+msgid "Company Name"
+msgstr "اسم الشركة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_owner_id
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "Contact Owner"
+msgstr "المسؤول عن جهة الاتصال"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font Awesome مثل fa-tasks"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تشير إلى نشاط استثنائي."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "My Contacts"
+msgstr "جهات الاتصال الخاصة بي"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_owner.py:0
+msgid "Only a Contact Manager can change the owner of %s."
+msgstr "يمكن لمدير جهات الاتصال فقط تغيير المسؤول عن %s."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr "الحالة حسب الأنشطة\nمتأخرة: تجاوز تاريخ الاستحقاق\nاليوم: تاريخ النشاط هو اليوم\nمخططة: أنشطة مستقبلية."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_partner_favicon_state
+msgid "Website icon"
+msgstr "أيقونة الموقع"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_whatsapp
+msgid "WhatsApp"
+msgstr "واتساب"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_partner_whatsapp
+msgid "WhatsApp (Contact)"
+msgstr "واتساب (جهة الاتصال)"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_whatsapp
+msgid ""
+"WhatsApp number of this mailing contact when it is not linked to a contact. "
+"A linked contact's own WhatsApp number takes precedence."
+msgstr "رقم واتساب لجهة اتصال المراسلة هذه عندما لا تكون مرتبطة بجهة اتصال. رقم واتساب جهة الاتصال المرتبطة له الأولوية."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_partner_whatsapp
+msgid ""
+"WhatsApp number, separate from Phone and Mobile. International form "
+"(+971...) gives a WhatsApp link; a leading 0 is kept."
+msgstr "رقم واتساب، منفصل عن الهاتف والجوال. الصيغة الدولية (+971...) تعطي رابط واتساب؛ ويُحتفظ بالصفر في البداية."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact.py:0
+msgid ""
+"WhatsApp: enter a phone number (digits, optionally starting with + or 00). "
+"Got: %(value)s"
+msgstr "واتساب: أدخل رقم هاتف (أرقام، يمكن أن يبدأ بـ + أو 00). القيمة المدخلة: %(value)s"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "Without Owner"
+msgstr "بدون مسؤول"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "https://www.facebook.com/... or name"
+msgstr "https://www.facebook.com/... أو الاسم"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "https://www.instagram.com/... or @name"
+msgstr "https://www.instagram.com/... أو @الاسم"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "https://www.linkedin.com/in/... or name"
+msgstr "https://www.linkedin.com/in/... أو الاسم"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
+msgid "https://www.tiktok.com/@... or @name"
+msgstr "https://www.tiktok.com/@... أو @الاسم"

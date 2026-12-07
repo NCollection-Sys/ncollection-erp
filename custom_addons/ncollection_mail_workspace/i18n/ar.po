@@ -1,0 +1,925 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ncollection_mail_workspace
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260609\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 19:53+0000\n"
+"PO-Revision-Date: 2026-12-07 19:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/mailbox.py:0
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "\"%s\" is not a valid e-mail address."
+msgstr "\"%s\" ليس عنوان بريد إلكتروني صالحاً."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid ", Cc:"
+msgstr "، نسخة إلى:"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,help:ncollection_mail_workspace.field_nc_mail_message__pending_imap
+msgid "A change not yet applied on the server (retried at sync)."
+msgstr "تغيير لم يُطبّق بعد على الخادم (يُعاد عند المزامنة)."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__action
+msgid "Action"
+msgstr "الإجراء"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Add at least one recipient."
+msgstr "أضف مستلماً واحداً على الأقل."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "All mailboxes"
+msgstr "كل صناديق البريد"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "An e-mail can only be moved within its own mailbox."
+msgstr "لا يمكن نقل رسالة إلا داخل صندوق بريدها."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid ""
+"An individual e-mail has at most %s recipients. Use a mailing for more."
+msgstr "الرسالة الفردية لها %s مستلماً كحد أقصى. استخدم حملة بريدية لعدد أكبر."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Answered"
+msgstr "تم الرد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__archive
+msgid "Archive"
+msgstr "أرشيف"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Ask a Mailbox Manager to add you."
+msgstr "اطلب من مدير صناديق البريد إضافتك."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__attachment_ids
+msgid "Attachments"
+msgstr "المرفقات"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_bcc
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "Bcc"
+msgstr "نسخة مخفية"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__body_arch
+msgid "Body"
+msgstr "المحتوى"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__body_html
+msgid "Body Html"
+msgstr "محتوى HTML"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "Cancel schedule"
+msgstr "إلغاء الجدولة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_cc
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "Cc"
+msgstr "نسخة"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Choose a date and time in the future."
+msgstr "اختر تاريخاً ووقتاً في المستقبل."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__company_id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_res_partner
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__partner_id
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Create a mailbox"
+msgstr "إنشاء صندوق بريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__create_uid
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__create_uid
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__create_uid
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__create_date
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__create_date
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__create_date
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: ncollection_mail_workspace
+#: model:res.groups,comment:ncollection_mail_workspace.group_mail_workspace_manager
+msgid ""
+"Creates mailboxes on the existing mail servers and decides who may use each "
+"one."
+msgstr "يُنشئ صناديق البريد على خوادم البريد الموجودة ويحدد من يمكنه استخدام كل منها."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__is_default
+msgid "Default sender"
+msgstr "المرسل الافتراضي"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__detail
+msgid "Detail"
+msgstr "التفاصيل"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_mailing_contact__display_name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__display_name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__display_name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__display_name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__display_name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_ncollection_marketing_dashboard__display_name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_res_partner__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__drafts
+msgid "Drafts"
+msgstr "المسودات"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__email
+msgid "E-mail address"
+msgstr "عنوان البريد الإلكتروني"
+
+#. module: ncollection_mail_workspace
+#: model:ir.actions.act_window,name:ncollection_mail_workspace.action_nc_mail_messages
+#: model:ir.ui.menu,name:ncollection_mail_workspace.menu_nc_mail_history
+msgid "E-mail history"
+msgstr "سجل الرسائل"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_ncollection_marketing_dashboard
+msgid "Email Marketing Dashboard"
+msgstr "لوحة التسويق عبر البريد الإلكتروني"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_mailbox__sync_state__error
+msgid "Error"
+msgstr "خطأ"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__state__failed
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_send_log__action__fail
+msgid "Failed"
+msgstr "فشل"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__failure_reason
+msgid "Failure Reason"
+msgstr "سبب الفشل"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__folder_ids
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__folder_id
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__custom
+msgid "Folder"
+msgstr "المجلد"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Folder not found."
+msgstr "المجلد غير موجود."
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_mailbox_form
+msgid "Folders"
+msgstr "المجلدات"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Forward"
+msgstr "إعادة توجيه"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_from
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "From"
+msgstr "من"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__has_attachments
+msgid "Has Attachments"
+msgstr "يحتوي مرفقات"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Hourly sending limit reached (%s recipients). Try again later."
+msgstr "تم بلوغ حد الإرسال بالساعة (%s مستلم). حاول لاحقاً."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_mailing_contact__id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_ncollection_marketing_dashboard__id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_res_partner__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__uid
+msgid "IMAP UID"
+msgstr "معرّف IMAP"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__imap_name
+msgid "Imap Name"
+msgstr "اسم IMAP"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__important
+msgid "Important"
+msgstr "مهم"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__in_reply_to
+msgid "In Reply To"
+msgstr "رداً على"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: model:ir.actions.client,name:ncollection_mail_workspace.action_nc_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__inbox
+#: model:ir.ui.menu,name:ncollection_mail_workspace.menu_nc_mail_inbox
+msgid "Inbox"
+msgstr "البريد الوارد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__fetchmail_server_id
+msgid "Incoming mail server (IMAP)"
+msgstr "خادم البريد الوارد (IMAP)"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__is_read
+msgid "Is Read"
+msgstr "مقروءة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__is_reply
+msgid "Is Reply"
+msgstr "رد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__kind
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__folder_kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__last_error
+msgid "Last Error"
+msgstr "آخر خطأ"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__last_sync
+msgid "Last Sync"
+msgstr "آخر مزامنة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__last_uid
+msgid "Last Uid"
+msgstr "آخر معرّف"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__write_uid
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__write_uid
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__write_uid
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__write_date
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__write_date
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__write_date
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Line breaks are not allowed in e-mail headers."
+msgstr "لا يُسمح بفواصل الأسطر في ترويسات البريد."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Load more"
+msgstr "تحميل المزيد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.ui.menu,name:ncollection_mail_workspace.menu_nc_mail_root
+msgid "Mail"
+msgstr "البريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__mail_mail_id
+msgid "Mail Mail"
+msgstr "رسالة بريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_nc_mail_folder
+msgid "Mail folder"
+msgstr "مجلد البريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.ui.menu,name:ncollection_mail_workspace.menu_nc_mail_send_log
+msgid "Mail send log"
+msgstr "سجل الإرسال"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_nc_mail_send_log
+msgid "Mail workspace send log"
+msgstr "سجل إرسال مساحة البريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.actions.server,name:ncollection_mail_workspace.cron_mail_workspace_scheduled_ir_actions_server
+msgid "Mail workspace: send scheduled e-mails"
+msgstr "مساحة البريد: إرسال الرسائل المجدولة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.actions.server,name:ncollection_mail_workspace.cron_mail_workspace_sync_ir_actions_server
+msgid "Mail workspace: synchronise mailboxes"
+msgstr "مساحة البريد: مزامنة صناديق البريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_nc_mail_mailbox
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__mailbox_id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__mailbox_id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__mailbox_id
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_search
+msgid "Mailbox"
+msgstr "صندوق البريد"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid ""
+"Mailbox %s has no outgoing mail server. Ask a Mailbox Manager to connect "
+"one."
+msgstr "صندوق البريد %s ليس له خادم بريد صادر. اطلب من مدير صناديق البريد ربط خادم."
+
+#. module: ncollection_mail_workspace
+#: model:res.groups,name:ncollection_mail_workspace.group_mail_workspace_manager
+msgid "Mailbox Manager"
+msgstr "مدير صناديق البريد"
+
+#. module: ncollection_mail_workspace
+#: model:res.groups,name:ncollection_mail_workspace.group_mail_workspace_user
+msgid "Mailbox Operator"
+msgstr "مستخدم صندوق البريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_nc_mail_message
+msgid "Mailbox e-mail"
+msgstr "رسالة صندوق البريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.actions.act_window,name:ncollection_mail_workspace.action_nc_mail_mailboxes
+#: model:ir.ui.menu,name:ncollection_mail_workspace.menu_nc_mail_mailboxes
+msgid "Mailboxes"
+msgstr "صناديق البريد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_mailing_contact
+msgid "Mailing Contact"
+msgstr "جهة اتصال بريدية"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__mailing_model_id
+msgid "Mailing Model"
+msgstr "نموذج المراسلة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Manage mailboxes"
+msgstr "إدارة صناديق البريد"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Mark read"
+msgstr "تعليم كمقروءة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Mark unread"
+msgstr "تعليم كغير مقروءة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__user_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_mailbox_form
+msgid "Members"
+msgstr "الأعضاء"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__message_id
+msgid "Message"
+msgstr "الرسالة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__message_id
+msgid "Message-ID"
+msgstr "معرّف الرسالة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "New Message"
+msgstr "رسالة جديدة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+msgid "No connected mailbox to synchronise."
+msgstr "لا يوجد صندوق بريد متصل للمزامنة."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "No e-mail here."
+msgstr "لا توجد رسائل هنا."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_mailbox__sync_state__not_connected
+msgid "Not connected"
+msgstr "غير متصل"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_mailbox_form
+msgid ""
+"Not connected: choose a confirmed incoming (IMAP) mail server to read this mailbox, and an\n"
+"                        outgoing mail server to send from it. Servers are configured once, in Technical Settings &gt;\n"
+"                        Email; no credentials are entered here."
+msgstr "غير متصل: اختر خادم بريد وارد (IMAP) مؤكداً لقراءة هذا الصندوق، وخادم بريد صادر للإرسال منه. تُضبط الخوادم مرة واحدة في الإعدادات التقنية &gt; البريد الإلكتروني؛ ولا تُدخل أي بيانات اعتماد هنا."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid ""
+"Not connected: no mailbox is linked to a confirmed incoming mail server, so "
+"nothing is received."
+msgstr "غير متصل: لا يوجد صندوق بريد مرتبط بخادم بريد وارد مؤكد، لذلك لا يُستقبل شيء."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Not synced yet"
+msgstr "لم تتم المزامنة بعد"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "On %(date)s, %(sender)s wrote:"
+msgstr "في %(date)s، كتب %(sender)s:"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Only a draft can be edited."
+msgstr "يمكن تعديل المسودة فقط."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,help:ncollection_mail_workspace.field_nc_mail_mailbox__user_ids
+msgid "Only members read this mailbox and send as its address."
+msgstr "الأعضاء فقط يقرؤون هذا الصندوق ويرسلون باسم عنوانه."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Only the author can cancel a scheduled e-mail."
+msgstr "الكاتب فقط يمكنه إلغاء رسالة مجدولة."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__mail_server_id
+msgid "Outgoing mail server (SMTP)"
+msgstr "خادم البريد الصادر (SMTP)"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__pending_imap
+msgid "Pending Imap"
+msgstr "تغييرات IMAP المعلقة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__preview
+msgid "Preview"
+msgstr "معاينة"
+
+#. module: ncollection_mail_workspace
+#: model:res.groups,comment:ncollection_mail_workspace.group_mail_workspace_user
+msgid "Reads and sends e-mail only from the mailboxes they are a member of."
+msgstr "يقرأ ويرسل البريد فقط من صناديق البريد التي هو عضو فيها."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__direction__in
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__state__received
+msgid "Received"
+msgstr "مستلمة"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Received and sent e-mails are moved to Trash, not deleted."
+msgstr "تُنقل الرسائل المستلمة والمرسلة إلى المهملات، ولا تُحذف."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__recipients
+msgid "Recipients"
+msgstr "المستلمون"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__references
+msgid "References"
+msgstr "المراجع"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Remote images are blocked to protect your privacy."
+msgstr "تم حظر الصور الخارجية لحماية خصوصيتك."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__replied
+msgid "Replied"
+msgstr "تم الرد"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Reply"
+msgstr "رد"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Reply all"
+msgstr "رد على الكل"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__parent_id
+msgid "Replying to"
+msgstr "رداً على"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "Save draft & close"
+msgstr "حفظ المسودة وإغلاق"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "Schedule"
+msgstr "جدولة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__scheduled
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__state__scheduled
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_send_log__action__schedule
+msgid "Scheduled"
+msgstr "المجدولة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Search mail"
+msgstr "البحث في البريد"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Select all"
+msgstr "تحديد الكل"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Select an e-mail to read it."
+msgstr "اختر رسالة لقراءتها."
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "Send"
+msgstr "إرسال"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__scheduled_at
+msgid "Send at"
+msgstr "الإرسال في"
+
+#. module: ncollection_mail_workspace
+#: model:ir.actions.act_window,name:ncollection_mail_workspace.action_nc_mail_send_log
+msgid "Send log"
+msgstr "سجل الإرسال"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__sent
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__state__sent
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_send_log__action__send
+msgid "Sent"
+msgstr "المرسلة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__sequence
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__sequence
+msgid "Sequence"
+msgstr "التسلسل"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Show images"
+msgstr "عرض الصور"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__signature
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_mailbox_form
+msgid "Signature"
+msgstr "التوقيع"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__spam
+msgid "Spam"
+msgstr "البريد العشوائي"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__starred
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_search
+msgid "Starred"
+msgstr "المميزة بنجمة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__subject
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "Subject"
+msgstr "الموضوع"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__sync_state
+msgid "Sync State"
+msgstr "حالة المزامنة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Synchronise"
+msgstr "مزامنة"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_mailbox_form
+msgid "Synchronise now"
+msgstr "مزامنة الآن"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_mailbox__sync_state__ok
+msgid "Synchronised"
+msgstr "تمت المزامنة"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "The author is no longer a member of this mailbox."
+msgstr "الكاتب لم يعد عضواً في صندوق البريد هذا."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "The send log cannot be changed."
+msgstr "لا يمكن تعديل سجل الإرسال."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "The send log cannot be deleted."
+msgstr "لا يمكن حذف سجل الإرسال."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.constraint,message:ncollection_mail_workspace.constraint_nc_mail_mailbox_email_company_unique
+msgid "This address already has a mailbox."
+msgstr "هذا العنوان له صندوق بريد بالفعل."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "This e-mail cannot be sent."
+msgstr "لا يمكن إرسال هذه الرسالة."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__thread_key
+msgid "Thread Key"
+msgstr "مفتاح المحادثة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_to
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "To"
+msgstr "إلى"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "To:"
+msgstr "إلى:"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__total_count
+msgid "Total Count"
+msgstr "العدد الإجمالي"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__trash
+msgid "Trash"
+msgstr "المهملات"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__uidvalidity
+msgid "Uidvalidity"
+msgstr "صلاحية المعرّفات (UIDVALIDITY)"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Unified Inbox"
+msgstr "البريد الوارد الموحد"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_search
+msgid "Unread"
+msgstr "غير مقروءة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__unread_count
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__unread_count
+msgid "Unread Count"
+msgstr "عدد غير المقروءة"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Use the mailbox actions to change this e-mail."
+msgstr "استخدم إجراءات صندوق البريد لتغيير هذه الرسالة."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__user_id
+msgid "User"
+msgstr "المستخدم"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_mailing_contact_form_nc_write_email
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_partner_form_nc_write_email
+msgid "Write e-mail"
+msgstr "كتابة رسالة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__direction__out
+msgid "Written here"
+msgstr "مكتوبة هنا"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "You are not a member of any mailbox yet."
+msgstr "لست عضواً في أي صندوق بريد بعد."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid ""
+"You are not a member of any mailbox yet. Ask a Mailbox Manager to add you."
+msgstr "لست عضواً في أي صندوق بريد بعد. اطلب من مدير صناديق البريد إضافتك."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/mailbox.py:0
+msgid "You are not a member of the mailbox %s."
+msgstr "لست عضواً في صندوق البريد %s."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "attachment"
+msgstr "مرفق"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "name@example.com, ..."
+msgstr "name@example.com, ..."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "selected"
+msgstr "محدد"

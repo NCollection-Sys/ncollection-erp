@@ -1,0 +1,73 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ncollection_contacts_product
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260609\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 19:52+0000\n"
+"PO-Revision-Date: 2026-12-07 19:52+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ncollection_contacts_product
+#: model:ir.model,name:ncollection_contacts_product.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: ncollection_contacts_product
+#: model:ir.model.fields,field_description:ncollection_contacts_product.field_ir_fields_converter__display_name
+#: model:ir.model.fields,field_description:ncollection_contacts_product.field_res_partner__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_contacts_product
+#: model:ir.model,name:ncollection_contacts_product.model_ir_fields_converter
+msgid "Fields Converter"
+msgstr "محول الحقول"
+
+#. module: ncollection_contacts_product
+#: model:ir.model.fields,field_description:ncollection_contacts_product.field_ir_fields_converter__id
+#: model:ir.model.fields,field_description:ncollection_contacts_product.field_res_partner__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: ncollection_contacts_product
+#. odoo-python
+#: code:addons/ncollection_contacts_product/models/res_partner.py:0
+msgid "Import Template for Contacts"
+msgstr "قالب استيراد جهات الاتصال"
+
+#. module: ncollection_contacts_product
+#. odoo-python
+#: code:addons/ncollection_contacts_product/models/ir_fields.py:0
+msgid ""
+"No product '%(value)s' in field '%%(field)s'. Products are not created by a "
+"contact import: create it in the catalogue first, or leave the cell empty."
+msgstr "لا يوجد منتج '%(value)s' في الحقل '%%(field)s'. لا يُنشئ استيراد جهات الاتصال منتجات: أنشئ المنتج في الكتالوج أولاً، أو اترك الخلية فارغة."
+
+#. module: ncollection_contacts_product
+#: model:ir.model.fields,field_description:ncollection_contacts_product.field_res_partner__nc_product_id
+#: model:ir.model.fields,field_description:ncollection_contacts_product.field_res_users__nc_product_id
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts_product.view_res_partner_filter_nc_product
+msgid "Product"
+msgstr "المنتج"
+
+#. module: ncollection_contacts_product
+#: model:ir.model.fields,help:ncollection_contacts_product.field_res_partner__nc_product_id
+#: model:ir.model.fields,help:ncollection_contacts_product.field_res_users__nc_product_id
+msgid "The main product this contact is interested in."
+msgstr "المنتج الرئيسي الذي تهتم به جهة الاتصال هذه."
+
+#. module: ncollection_contacts_product
+#. odoo-python
+#: code:addons/ncollection_contacts_product/models/ir_fields.py:0
+msgid ""
+"The product '%(value)s' in field '%%(field)s' matches several products. Use "
+"the product's internal reference."
+msgstr "المنتج '%(value)s' في الحقل '%%(field)s' يطابق عدة منتجات. استخدم المرجع الداخلي للمنتج."

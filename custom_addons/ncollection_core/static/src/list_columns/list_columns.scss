@@ -26,3 +26,30 @@
     overflow: visible;
     unicode-bidi: plaintext;   // mixed Arabic / English text keeps each paragraph's own direction
 }
+
+// Requirements 09 / 11 / 13: frozen columns, header drag-and-drop, text display mode. Theme variables only, so
+// dark mode and RTL (inset-inline-start) need nothing of their own.
+.o_list_renderer .o_list_table {
+    .o_nc_frozen {
+        position: sticky;
+        z-index: 2;
+        background-color: var(--o-view-background-color, var(--body-bg, #fff));
+        background-clip: padding-box;
+    }
+    thead .o_nc_frozen { z-index: 3; }
+    th[data-nc-drag] { cursor: grab; }
+    th.o_nc_dragging { opacity: .5; }
+    th.o_nc_drop_target { box-shadow: inset 3px 0 0 var(--primary, #714B67); }
+    &.o_nc_text_wrap td.o_data_cell {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        text-overflow: clip;
+        > *, .o_field_widget, span { white-space: normal !important; text-overflow: clip !important; }
+    }
+    &.o_nc_text_truncate td.o_data_cell:not(.o_nc_wrap) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+[dir="rtl"] .o_list_renderer .o_list_table th.o_nc_drop_target { box-shadow: inset -3px 0 0 var(--primary, #714B67); }

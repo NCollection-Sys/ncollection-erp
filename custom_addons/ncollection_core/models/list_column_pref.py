@@ -31,6 +31,9 @@ class ListColumnPref(models.Model):
     column_order = fields.Char(help="Comma-separated column names, start to end.")
     column_hidden = fields.Char(help="Comma-separated column names to hide.")
     column_widths = fields.Char(help="JSON {column: width in px}.")
+    column_frozen = fields.Char(help="Comma-separated column names kept visible while scrolling sideways (shown first).")
+    text_mode = fields.Selection([("truncate", "Truncate"), ("wrap", "Wrap")],
+                                 help="How long text is shown in this list. Empty = the screen's own way (truncate).")
 
     _unique_pref = models.Constraint('unique(company_id, user_id, list_key)',
                                      'There is already an arrangement for this company, user and list.')
@@ -82,18 +85,25 @@ class ListColumnPref(models.Model):
             'order': self._nc_split(chosen.column_order),
             'hidden': self._nc_split(chosen.column_hidden),
             'widths': widths if isinstance(widths, dict) else {},
+            'frozen': self._nc_split(chosen.column_frozen),
+            'text_mode': chosen.text_mode or 'truncate',
             'source': 'user' if mine else ('company' if company else 'view'),
             'can_company': self.env.user.has_group(ADMIN_GROUP),
         }
 
     @api.model
-    def nc_save(self, list_key, order, hidden, widths=None, scope='user'):
+    def nc_save(self, list_key, order, hidden, widths=None, scope='user', frozen=None, text_mode=None):
+        """``frozen`` / ``text_mode`` = None keep what is stored (callers that predate them are unchanged)."""
         self._nc_check_key(list_key)
         values = {
             'column_order': ','.join(self._nc_clean_names(order)),
             'column_hidden': ','.join(self._nc_clean_names(hidden)),
             'column_widths': json.dumps(self._nc_clean_widths(widths)),
         }
+        if frozen is not None:
+            values['column_frozen'] = ','.join(self._nc_clean_names(frozen)[:6])
+        if text_mode is not None:
+            values['text_mode'] = text_mode if text_mode in ('truncate', 'wrap') else False
         Pref = self
         if scope == 'company':
             if not self.env.user.has_group(ADMIN_GROUP):
