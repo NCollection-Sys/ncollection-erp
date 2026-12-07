@@ -428,6 +428,7 @@ msgstr "لا يمكن إيقاف ضرائب الأساس النقدي ما دا�
 #. module: ncollection_account_core
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_business_settings__chart_template
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_business_settings_form_accounting
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_fin_appearance_form
 msgid "Chart of Accounts"
 msgstr "دليل الحسابات"
 
@@ -774,10 +775,12 @@ msgid "Duplicate"
 msgstr "نسخة مماثلة"
 
 #. module: ncollection_account_core
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_tree_nc_workflow
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_invoice_tree_nc_payment_workflow
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_payment_form_nc_edit_label
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_move_form_nc_edit_label
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
 msgid "Edit"
 msgstr "تعديل"
 
@@ -1953,7 +1956,9 @@ msgid "Total incl. Tax"
 msgstr "الإجمالي شامل الضريبة"
 
 #. module: ncollection_account_core
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_move_print_setting__move_type
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
 msgid "Type"
 msgstr "النوع"
 
@@ -2506,9 +2511,11 @@ msgid "A subgroup must belong to the same company as its parent."
 msgstr "يجب أن تنتمي المجموعة الفرعية إلى نفس شركة المجموعة الأم."
 
 #. module: ncollection_account_core
+#. odoo-javascript
 #: model:ir.model,name:ncollection_account_core.model_account_account
 #: model:ir.model.fields,field_description:ncollection_account_core.field_ncollection_vat_position_detail__account_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_search
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
 msgid "Account"
 msgstr "الحساب"
 
@@ -2518,10 +2525,12 @@ msgid "Account Count"
 msgstr "عدد الحسابات"
 
 #. module: ncollection_account_core
+#. odoo-javascript
 #: model:ir.model,name:ncollection_account_core.model_ncollection_account_group
 #: model:ir.model.fields,field_description:ncollection_account_core.field_account_account__nc_group_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_account_search_nc_group
 #: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_account_group_form
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
 msgid "Account Group"
 msgstr "مجموعة الحسابات"
 
@@ -3146,3 +3155,21 @@ msgstr "بدون ملفات"
 #: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
 msgid "accounts"
 msgstr "حسابات"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Account Currency"
+msgstr "عملة الحساب"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Allow Reconciliation"
+msgstr "السماح بالتسوية"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
+msgid "Move to group"
+msgstr "نقل إلى مجموعة"

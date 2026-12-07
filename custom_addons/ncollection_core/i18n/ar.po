@@ -336,6 +336,7 @@ msgstr "الدولة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -362,6 +363,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -460,6 +462,7 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -676,6 +679,7 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -774,6 +778,7 @@ msgstr "مؤشر الأداء"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -800,6 +805,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1258,6 +1264,7 @@ msgstr "الإيرادات (آخر 6 أشهر)"
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__role_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__role_id
 msgid "Role"
 msgstr "الدور"
 
@@ -1564,6 +1571,7 @@ msgstr "استُخدم في"
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__user_id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__user_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__user_id
 msgid "User"
 msgstr "المستخدم"
 
@@ -1947,6 +1955,7 @@ msgstr "صورة PNG حتى 2 ميغابايت و4000 بكسل في أطول ض�
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -2004,6 +2013,7 @@ msgstr "اسم العرض"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__id
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__id
 msgid "ID"
 msgstr "المعرّف"
 

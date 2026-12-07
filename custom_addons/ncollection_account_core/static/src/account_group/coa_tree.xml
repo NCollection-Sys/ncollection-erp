@@ -41,8 +41,8 @@
                                 </t>
                                 <t t-else="">
                                     <a href="#" class="o_nc_coa_account" t-on-click.prevent="() => this.openRecord(node)">
-                                        <span class="font-monospace fw-semibold me-2 o_nc_coa_code" t-esc="node.code"/>
-                                        <span t-esc="node.label"/>
+                                        <span class="font-monospace fw-semibold o_nc_coa_code" style="margin-inline-end: .5rem; unicode-bidi: isolate" t-esc="node.code"/>
+                                        <span style="unicode-bidi: isolate" t-esc="node.label"/>
                                     </a>
                                 </t>
                             </td>
@@ -58,7 +58,7 @@
                                     <button type="button" class="btn btn-sm btn-link o_nc_coa_edit"
                                             t-on-click="() => this.openRecord(node)">Edit</button>
                                     <button type="button" class="btn btn-sm btn-link o_nc_coa_move"
-                                            t-on-click="() => this.moveAccount(node)">Move</button>
+                                            t-on-click="() => this.moveAccount(node)">Move to group</button>
                                 </t>
                                 <t t-elif="node.kind !== 'native_group'">
                                     <button type="button" class="btn btn-sm btn-link o_nc_coa_new_account"
