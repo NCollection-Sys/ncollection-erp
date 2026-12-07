@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_contacts.NcWebsiteFaviconField">
+        <div class="d-flex align-items-center gap-1 o_nc_website_favicon">
+            <t t-if="props.record.data[props.name]">
+                <img t-if="ncIconUrl" t-att-src="ncIconUrl" width="16" height="16" alt="" loading="lazy"
+                     class="o_nc_favicon flex-shrink-0"/>
+                <i t-else="" class="fa fa-globe text-muted flex-shrink-0" aria-hidden="true"/>
+            </t>
+            <div class="flex-grow-1 min-w-0"><t t-call="web.UrlField"/></div>
+        </div>
+    </t>
+</templates>

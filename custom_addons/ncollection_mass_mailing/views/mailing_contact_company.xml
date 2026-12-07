@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- R12: the mailing contact's own Company Name column, distinctive -->
+    <record id="view_mailing_contact_list_nc_company" model="ir.ui.view">
+        <field name="name">mailing.contact.list.nc.company</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_name']" position="attributes">
+                <attribute name="class">o_nc_company_name</attribute>
+                <attribute name="string">Company Name</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

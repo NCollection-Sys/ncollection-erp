@@ -6,3 +6,4 @@ from . import mailing_contact_workflow
 from . import mail_sender
 from . import inbox_feed
 from . import fetchmail_delegated
+from . import mailing_contact_owner

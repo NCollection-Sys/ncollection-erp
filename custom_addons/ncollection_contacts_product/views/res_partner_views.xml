@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_nc_product" model="ir.ui.view">
+        <field name="name">res.partner.form.nc.product</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="nc_product_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_partner_tree_nc_product" model="ir.ui.view">
+        <field name="name">res.partner.list.nc.product</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="before">
+                <field name="nc_product_id" optional="show" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_res_partner_filter_nc_product" model="ir.ui.view">
+        <field name="name">res.partner.search.nc.product</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="nc_product_id"/>
+                <filter name="nc_group_product" string="Product" context="{'group_by': 'nc_product_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

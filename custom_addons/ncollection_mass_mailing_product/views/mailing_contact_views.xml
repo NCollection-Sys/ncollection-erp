@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mailing_contact_list_nc_product" model="ir.ui.view">
+        <field name="name">mailing.contact.list.nc.product</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_name']" position="after">
+                <field name="nc_product_id" optional="show" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_mailing_contact_form_nc_product" model="ir.ui.view">
+        <field name="name">mailing.contact.form.nc.product</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="ncollection_mass_mailing.view_mailing_contact_form_nc"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='nc_owner_id']" position="after">
+                <field name="nc_product_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_mailing_contact_search_nc_product" model="ir.ui.view">
+        <field name="name">mailing.contact.search.nc.product</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="nc_product_id"/>
+                <filter name="nc_group_product" string="Product" context="{'group_by': 'nc_product_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

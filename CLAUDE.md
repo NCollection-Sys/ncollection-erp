@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **40**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **42**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -150,6 +150,7 @@ adding a module fails CI until someone updates this list.
   import). **Delete**: Odoo's own (the Owner implies `base.group_partner_manager`, the only holder of partner unlink); a
   contact any record still requires (`ondelete='restrict'`: invoices, payments, journal items, users...) is refused with
   Archive offered, never forced. `auto_install` with `contacts`.
+- `ncollection_contacts_product` / `ncollection_mass_mailing_product` — BRIDGES (auto_install, so Contacts never pulls Products into a tenant): one primary **Product** (`product.template`, company-checked) on contacts and mailing contacts, list / filter / group, import by internal reference then exact name (ambiguous / unknown reported, never created); a linked mailing contact shows and edits its contact's value.
 - `ncollection_mass_mailing` — Email Marketing on top of Odoo's own: campaign **include / exclude** through
   `mailing.mailing._get_recipients_domain` (the one hook count, test, schedule and send all use; exclusion wins; consent is never
   overridden), **Import from Contacts** (mailing contact linked to `res.partner`, never duplicated, consent untouched), the linked

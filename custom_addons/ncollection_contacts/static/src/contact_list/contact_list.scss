@@ -1,0 +1,14 @@
+// R12: company names stand out in contact lists; theme tokens so dark mode stays readable.
+.o_list_renderer td.o_nc_company_name,
+.o_list_renderer td.o_nc_company_name .o_field_widget {
+    font-weight: 700;
+    color: var(--nc-color-primary, var(--o-action, #017e84));
+}
+html.o_dark .o_list_renderer td.o_nc_company_name,
+html.o_dark .o_list_renderer td.o_nc_company_name .o_field_widget {
+    color: var(--nc-color-primary-light, #6fd3d8);
+}
+.o_nc_website_favicon .o_nc_favicon {
+    border-radius: 2px;
+    object-fit: contain;
+}

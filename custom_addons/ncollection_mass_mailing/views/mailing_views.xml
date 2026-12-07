@@ -245,14 +245,16 @@
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
                 <field name="partner_id" optional="hide"/>
-                <field name="nc_partner_company" optional="hide"/>
+                <field name="nc_owner_id" optional="show" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                <field name="nc_partner_company" optional="hide" class="o_nc_company_name"/>
+                <field name="nc_partner_favicon_state" column_invisible="1"/>
                 <field name="nc_phone" optional="hide"/>
                 <field name="nc_partner_whatsapp" optional="hide"/>
                 <field name="nc_whatsapp" optional="hide"/>
                 <field name="nc_city" optional="hide"/>
                 <field name="nc_state_id" optional="hide"/>
                 <field name="nc_partner_country_id" optional="hide"/>
-                <field name="nc_website" optional="hide" widget="url"/>
+                <field name="nc_website" optional="show" widget="nc_website_favicon"/>
                 <field name="nc_partner_tag_ids" optional="hide" widget="many2many_tags"/>
                 <field name="nc_ref" optional="hide"/>
                 <field name="nc_linkedin" optional="hide"/>
@@ -276,6 +278,10 @@
                 <separator/>
                 <filter string="Linked to a Contact" name="nc_linked" domain="[('partner_id', '!=', False)]"/>
                 <filter string="Companies" name="nc_companies" domain="[('nc_is_company', '=', True)]"/>
+                <field name="nc_owner_id"/>
+                <filter string="My Contacts" name="nc_my_contacts" domain="[('nc_owner_id', '=', uid)]"/>
+                <filter string="Without Owner" name="nc_no_owner" domain="[('nc_owner_id', '=', False)]"/>
+                <filter string="Contact Owner" name="nc_group_owner" context="{'group_by': 'nc_owner_id'}"/>
                 <filter string="Has a Website" name="nc_website" domain="[('nc_website', '!=', False)]"/>
                 <filter string="Has a Social Profile" name="nc_social" domain="[('nc_has_social', '=', True)]"/>
                 <separator/>
@@ -295,6 +301,7 @@
                 <group string="Contact" name="nc_contact">
                     <group>
                         <field name="partner_id"/>
+                        <field name="nc_owner_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
                         <field name="nc_source"/>
                         <field name="nc_marketing_refused" invisible="not nc_marketing_refused"/>
                         <field name="nc_marketing_refused_date" invisible="not nc_marketing_refused"/>
@@ -302,7 +309,8 @@
                         <field name="nc_phone" invisible="not partner_id" widget="phone"/>
                         <field name="nc_partner_whatsapp" invisible="not partner_id" class="o_force_ltr"/>
                         <field name="nc_whatsapp" invisible="partner_id" class="o_force_ltr"/>
-                        <field name="nc_website" invisible="not partner_id" widget="url"/>
+                        <field name="nc_partner_favicon_state" invisible="1"/>
+                        <field name="nc_website" invisible="not partner_id" widget="nc_website_favicon"/>
                         <field name="nc_ref" invisible="not partner_id"/>
                     </group>
                     <group invisible="not partner_id">

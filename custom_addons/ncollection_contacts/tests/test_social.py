@@ -66,8 +66,9 @@ class TestSocial(TransactionCase):
         headers, mapping = self._import('ncollection_contacts/static/xls/contacts_import_template.xlsx')
         self.assertEqual(headers[4:6], ['Phone', 'WhatsApp'])          # R06: WhatsApp right after Phone
         self.assertEqual(mapping[5], 'nc_whatsapp')
-        self.assertEqual(headers[13:21], ['Website', 'LinkedIn', 'Facebook', 'Instagram', 'X (Twitter)', 'Tags',
-                                          'Reference', 'Notes'])
+        self.assertEqual(headers[13:22], ['Website', 'LinkedIn', 'Facebook', 'Instagram', 'X (Twitter)', 'Tags',
+                                          'Contact Owner', 'Reference', 'Notes'])
+        self.assertEqual(mapping[19], 'nc_contact_owner_id')            # R07: owner column maps by its label
         self.assertEqual(mapping[14:18], ['nc_linkedin', 'nc_facebook', 'nc_instagram', 'nc_x'])
         imported = self.env['res.partner'].search([('name', '=', 'Timberloom')], order='id desc', limit=1)
         self.assertEqual(imported.nc_instagram, 'timberloom')
