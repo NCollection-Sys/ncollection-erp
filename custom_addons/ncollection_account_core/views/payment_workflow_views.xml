@@ -43,6 +43,9 @@
                 <separator/>
                 <filter name="nc_taxable" string="Taxable" domain="[('nc_is_taxable', '=', True)]"/>
                 <filter name="nc_non_taxable" string="Non-taxable" domain="[('nc_is_taxable', '=', False)]"/>
+                <separator/>
+                <filter name="nc_with_files" string="With Files" domain="[('nc_attachment_count', '&gt;', 0)]"/>
+                <filter name="nc_without_files" string="Without Files" domain="[('nc_attachment_count', '=', 0)]"/>
             </xpath>
         </field>
     </record>
@@ -55,6 +58,9 @@
             <xpath expr="//search" position="inside">
                 <separator/>
                 <filter name="nc_overpaid" string="Overpaid" domain="[('nc_is_overpaid', '=', True)]"/>
+                <separator/>
+                <filter name="nc_with_files" string="With Files" domain="[('nc_attachment_count', '&gt;', 0)]"/>
+                <filter name="nc_without_files" string="Without Files" domain="[('nc_attachment_count', '=', 0)]"/>
             </xpath>
         </field>
     </record>

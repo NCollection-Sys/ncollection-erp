@@ -12,4 +12,16 @@
             </xpath>
         </field>
     </record>
+    <record id="view_sales_order_filter_nc_files" model="ir.ui.view">
+        <field name="name">sale.order.search.nc.files</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="nc_with_files" string="With Files" domain="[('nc_attachment_count', '&gt;', 0)]"/>
+                <filter name="nc_without_files" string="Without Files" domain="[('nc_attachment_count', '=', 0)]"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

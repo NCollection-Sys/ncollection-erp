@@ -48,6 +48,49 @@
         </field>
     </record>
 
+    <!-- WhatsApp (separate from Phone): right under the phone of the main form, of the contact-person popup, of the
+         list (optional column) and searchable. A link only for an international number (+...). -->
+    <record id="view_partner_form_nc_whatsapp" model="ir.ui.view">
+        <field name="name">res.partner.form.nc.whatsapp</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('w-md-50')][field[@name='phone']]" position="after">
+                <div class="d-flex align-items-baseline w-md-50 nc-whatsapp">
+                    <i class="fa fa-fw me-1 fa-whatsapp text-success" title="WhatsApp"/>
+                    <field name="nc_whatsapp" class="w-100 o_force_ltr" placeholder="WhatsApp"/>
+                    <field name="nc_whatsapp_url" widget="url" text="Open" invisible="not nc_whatsapp_url" nolabel="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//div[hasclass('row')]/div[field[@name='phone']]" position="after">
+                <div class="d-flex align-items-baseline">
+                    <i class="fa fa-fw me-1 fa-whatsapp text-success" title="WhatsApp"/>
+                    <field name="nc_whatsapp" class="w-100 o_force_ltr" placeholder="WhatsApp"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_partner_simple_form_nc_whatsapp" model="ir.ui.view">
+        <field name="name">res.partner.simplified.form.nc.whatsapp</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_simple_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="nc_whatsapp" class="o_force_ltr"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_partner_tree_nc_whatsapp" model="ir.ui.view">
+        <field name="name">res.partner.list.nc.whatsapp</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="nc_whatsapp" class="o_force_ltr" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_res_partner_filter_nc_social" model="ir.ui.view">
         <field name="name">res.partner.search.nc.social</field>
         <field name="model">res.partner</field>

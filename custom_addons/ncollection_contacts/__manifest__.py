@@ -2,9 +2,9 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Contacts',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'category': 'Sales/CRM',
-    'summary': 'Social media profiles (LinkedIn, Facebook, Instagram, X) on contacts and in the Excel import template',
+    'summary': 'Social media profiles and WhatsApp on contacts, Excel import template, country import in any language',
     'author': 'NCollection',
     'website': 'https://ncollection.com',
     'license': 'LGPL-3',

@@ -10,7 +10,9 @@ Policy (TENANT_EMAIL_MARKETING.md):
     ("not recorded"); nothing is guessed.
 """
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
+
+from odoo.addons.ncollection_contacts.models.res_partner import normalize_whatsapp
 
 SOURCES = [
     ('manual', 'Added manually'),
@@ -40,6 +42,12 @@ class MailingContact(models.Model):
     nc_partner_company = fields.Char(related='partner_id.commercial_company_name', string='Company (Contact)',
                                      readonly=True, related_sudo=False)
     nc_phone = fields.Char(related='partner_id.phone', string='Phone', readonly=True, related_sudo=False)
+    nc_partner_whatsapp = fields.Char(related='partner_id.nc_whatsapp', string='WhatsApp (Contact)', readonly=True,
+                                      related_sudo=False)
+    # own WhatsApp of a mailing contact with NO linked contact. Once linked, the contact's number is the one shown and
+    # used (source of truth = Contacts); the own value is kept untouched, never copied over either way.
+    nc_whatsapp = fields.Char(string='WhatsApp', help="WhatsApp number of this mailing contact when it is not linked to a "
+                                                     "contact. A linked contact's own WhatsApp number takes precedence.")
     nc_street = fields.Char(related='partner_id.street', string='Street', readonly=True, related_sudo=False)
     nc_street2 = fields.Char(related='partner_id.street2', string='Street 2', readonly=True, related_sudo=False)
     nc_city = fields.Char(related='partner_id.city', string='City', readonly=True, related_sudo=False)
@@ -61,6 +69,17 @@ class MailingContact(models.Model):
     nc_has_social = fields.Boolean(related='partner_id.nc_has_social', string='Has a Social Profile', readonly=True,
                                    related_sudo=False)
 
+    @api.model
+    def _nc_normalize_whatsapp(self, vals):
+        if "nc_whatsapp" in vals:
+            try:
+                vals["nc_whatsapp"] = normalize_whatsapp(vals["nc_whatsapp"])
+            except ValueError:
+                raise ValidationError(self.env._(
+                    "WhatsApp: enter a phone number (digits, optionally starting with + or 00). Got: %(value)s",
+                    value=vals["nc_whatsapp"])) from None
+        return vals
+
     @api.model_create_multi
     def create(self, vals_list):
         source = self.env.context.get('nc_mailing_source')
@@ -73,6 +92,8 @@ class MailingContact(models.Model):
             for vals in vals_list:
                 vals.pop('nc_marketing_refused', None)       # only the unsubscribe step records a refusal
                 vals.pop('nc_marketing_refused_date', None)
+        for vals in vals_list:
+            self._nc_normalize_whatsapp(vals)
         return super().create(vals_list)
 
     def write(self, vals):
@@ -85,6 +106,7 @@ class MailingContact(models.Model):
             # a new address on the same row would let the refusal be lost (the refusal is matched by email)
             raise AccessError(self.env._("This contact refused marketing email: its address cannot be changed. "
                                          "Create a new contact for a new address."))
+        vals = self._nc_normalize_whatsapp(dict(vals))
         return super().write(vals)
 
     @api.ondelete(at_uninstall=False)

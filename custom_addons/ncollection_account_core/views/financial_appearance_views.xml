@@ -27,6 +27,9 @@
                         <group string="Zero amounts">
                             <field name="zero_display" widget="radio" options="{'horizontal': true}"/>
                         </group>
+                        <group string="Chart of Accounts">
+                            <field name="coa_display_mode" widget="radio"/>
+                        </group>
                         <group string="Colours">
                             <field name="use_custom"/>
                             <field name="row_tint" invisible="not use_custom"/>

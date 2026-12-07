@@ -58,6 +58,38 @@ def social_url(field, value):
     return SOCIAL[field][1] + value
 
 
+WA_STRIP = re.compile(r'[\s().\-/]+')
+WA_VALID = re.compile(r'^\+?[0-9]{5,17}$')
+
+
+def normalize_whatsapp(value):
+    """The WhatsApp number to store, exactly as written apart from spacing/punctuation, or raise ValueError.
+
+    Kept as TEXT so a leading 0 or + is never lost; nothing is re-interpreted into another country. A spreadsheet
+    float ("971501234567.0") loses only its ".0". Empty -> False."""
+    if value is None or value is False:
+        return False
+    text = str(value).strip()
+    if not text:
+        return False
+    if re.fullmatch(r'[0-9]+\.0+', text):
+        text = text.split('.')[0]
+    text = WA_STRIP.sub('', text)
+    if text.startswith('00'):
+        text = '+' + text[2:]
+    if not WA_VALID.fullmatch(text):
+        raise ValueError('whatsapp')
+    return text
+
+
+def whatsapp_url(value):
+    """https://wa.me/<international digits> for an international number (+...), else False: a local number has no
+    country code and is never guessed into one."""
+    if not value or not value.startswith('+'):
+        return False
+    return 'https://wa.me/' + value[1:]
+
+
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
@@ -66,6 +98,11 @@ class ResPartner(models.Model):
     nc_instagram = fields.Char(string='Instagram', help="Profile link or handle.")
     nc_x = fields.Char(string='X (Twitter)', help="Profile link or handle.")
     nc_tiktok = fields.Char(string='TikTok', help="Profile link or handle.")
+    nc_whatsapp = fields.Char(
+        string="WhatsApp", index="btree_not_null",
+        help="WhatsApp number, separate from Phone and Mobile. International form (+971...) gives a WhatsApp link; "
+             "a leading 0 is kept.")
+    nc_whatsapp_url = fields.Char(string="WhatsApp Link", compute="_compute_nc_whatsapp_url")
     nc_linkedin_url = fields.Char(string='LinkedIn Link', compute='_compute_nc_social_urls')
     nc_facebook_url = fields.Char(string='Facebook Link', compute='_compute_nc_social_urls')
     nc_instagram_url = fields.Char(string='Instagram Link', compute='_compute_nc_social_urls')
@@ -82,6 +119,11 @@ class ResPartner(models.Model):
                 partner[field + '_url'] = social_url(field, partner[field])
                 any_ = any_ or bool(partner[field])
             partner.nc_has_social = any_
+
+    @api.depends("nc_whatsapp")
+    def _compute_nc_whatsapp_url(self):
+        for partner in self:
+            partner.nc_whatsapp_url = whatsapp_url(partner.nc_whatsapp)
 
     def _search_nc_has_social(self, operator, value):
         if operator not in ('=', '!=') or not isinstance(value, bool):
@@ -100,6 +142,13 @@ class ResPartner(models.Model):
                     raise ValidationError(self.env._(
                         "%(field)s: enter a profile link starting with https:// or a profile name "
                         "(letters, digits, . _ - /).", field=self.env._(label))) from None
+        if "nc_whatsapp" in vals:
+            try:
+                vals["nc_whatsapp"] = normalize_whatsapp(vals["nc_whatsapp"])
+            except ValueError:
+                raise ValidationError(self.env._(
+                    "WhatsApp: enter a phone number (digits, optionally starting with + or 00), for example "
+                    "+971501234567 or 0501234567. Got: %(value)s", value=vals["nc_whatsapp"])) from None
         return vals
 
     @api.model_create_multi

@@ -64,13 +64,16 @@ class TestSocial(TransactionCase):
         template = self.env['res.partner'].get_import_templates()[0]['template']
         self.assertIn('ncollection_contacts', template)
         headers, mapping = self._import('ncollection_contacts/static/xls/contacts_import_template.xlsx')
-        self.assertEqual(headers[12:20], ['Website', 'LinkedIn', 'Facebook', 'Instagram', 'X (Twitter)', 'Tags',
+        self.assertEqual(headers[4:6], ['Phone', 'WhatsApp'])          # R06: WhatsApp right after Phone
+        self.assertEqual(mapping[5], 'nc_whatsapp')
+        self.assertEqual(headers[13:21], ['Website', 'LinkedIn', 'Facebook', 'Instagram', 'X (Twitter)', 'Tags',
                                           'Reference', 'Notes'])
-        self.assertEqual(mapping[13:17], ['nc_linkedin', 'nc_facebook', 'nc_instagram', 'nc_x'])
+        self.assertEqual(mapping[14:18], ['nc_linkedin', 'nc_facebook', 'nc_instagram', 'nc_x'])
         imported = self.env['res.partner'].search([('name', '=', 'Timberloom')], order='id desc', limit=1)
         self.assertEqual(imported.nc_instagram, 'timberloom')
         self.assertEqual(imported.nc_linkedin, 'https://www.linkedin.com/company/timberloom')
         self.assertEqual(imported.ref, 'CUST112358')                 # columns after the new ones still land right
+        self.assertTrue(self.env['res.partner'].search([('nc_whatsapp', '=', '+493055501287')]))  # text, normalised
 
     def test_an_old_template_still_imports(self):
         headers, mapping = self._import('base/static/xls/contacts_import_template.xlsx')

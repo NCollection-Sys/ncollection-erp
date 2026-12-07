@@ -247,6 +247,8 @@
                 <field name="partner_id" optional="hide"/>
                 <field name="nc_partner_company" optional="hide"/>
                 <field name="nc_phone" optional="hide"/>
+                <field name="nc_partner_whatsapp" optional="hide"/>
+                <field name="nc_whatsapp" optional="hide"/>
                 <field name="nc_city" optional="hide"/>
                 <field name="nc_state_id" optional="hide"/>
                 <field name="nc_partner_country_id" optional="hide"/>
@@ -298,6 +300,8 @@
                         <field name="nc_marketing_refused_date" invisible="not nc_marketing_refused"/>
                         <field name="nc_partner_company" invisible="not partner_id"/>
                         <field name="nc_phone" invisible="not partner_id" widget="phone"/>
+                        <field name="nc_partner_whatsapp" invisible="not partner_id" class="o_force_ltr"/>
+                        <field name="nc_whatsapp" invisible="partner_id" class="o_force_ltr"/>
                         <field name="nc_website" invisible="not partner_id" widget="url"/>
                         <field name="nc_ref" invisible="not partner_id"/>
                     </group>

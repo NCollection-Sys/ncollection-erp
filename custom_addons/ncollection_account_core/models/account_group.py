@@ -127,3 +127,93 @@ class AccountAccountNcGroup(models.Model):
                 raise ValidationError(self.env._(
                     "The account group %(group)s belongs to another company than the account %(account)s.",
                     group=account.nc_group_id.complete_name, account=account.display_name))
+
+
+# ---------------------------------------------------------------------- R01: the Chart of Accounts as a tree
+# Odoo's own grouping of account types into the five statement categories (account.account.internal_group)
+_CATEGORY_ORDER = ['asset', 'liability', 'equity', 'income', 'expense', 'off']
+
+
+class AccountAccountNcTree(models.Model):
+    _inherit = 'account.account'
+
+    @api.model
+    def nc_coa_tree(self):
+        """The Chart of Accounts of the CURRENT company as a hierarchy, read as the user (record rules decide which
+        accounts and groups appear). Presentation only: nothing is written, no balance is read.
+
+        Levels, from the top: the statement category (Odoo's ``internal_group``: Assets, Liabilities, Equity,
+        Income, Expenses, Off-Balance) -> the account's REAL group chain -> the account. The chain is the explicit
+        NCollection Account Group of the account (``nc_group_id`` and its parents) when it has one, else Odoo's own
+        account group (``group_id``, defined by the chart's code-prefix ranges, and its parents). No group is ever
+        inferred from a code digit, and no posting account becomes a parent: groups only hold accounts."""
+        Account = self.with_company(self.env.company)
+        accounts = Account.search([('company_ids', 'in', self.env.company.ids)], order='code, id')
+        types = dict(self._fields['account_type']._description_selection(self.env))
+        categories = dict(self._fields['internal_group']._description_selection(self.env)) \
+            if 'internal_group' in self._fields else {}
+        nodes = {}          # key -> node
+        roots = []
+
+        def node(key, label, kind, parent, sequence, res_id=False, model=False):
+            if key not in nodes:
+                nodes[key] = {'key': key, 'label': label, 'kind': kind, 'children': [], 'sequence': sequence,
+                              'res_id': res_id, 'model': model, 'count': 0}
+                (parent['children'] if parent else roots).append(nodes[key])
+            return nodes[key]
+
+        for account in accounts:
+            category = account.internal_group if 'internal_group' in account._fields else 'other'
+            cat_seq = _CATEGORY_ORDER.index(category) if category in _CATEGORY_ORDER else 99
+            parent = node('cat:%s' % category, categories.get(category, category or ''), 'category', None,
+                          (cat_seq, ''))
+            chain = []
+            if account.nc_group_id:
+                group = account.nc_group_id
+                while group:
+                    chain.insert(0, ('nc', group, group.name, (group.sequence, group.name or '')))
+                    group = group.parent_id
+            elif account.group_id:
+                group = account.group_id
+                while group:
+                    chain.insert(0, ('odoo', group, group.name,
+                                     (0, group.code_prefix_start or '', group.name or '')))
+                    group = group.parent_id
+            for source, group, name, seq in chain:
+                label = name if source == 'nc' else '%s %s' % (group.code_prefix_start or '', name or '')
+                parent = node('%s:%s:%s' % (category, source, group.id), label.strip(),
+                              'group' if source == 'nc' else 'native_group', parent, seq, group.id,
+                              'ncollection.account.group' if source == 'nc' else 'account.group')
+            parent['children'].append({
+                'key': 'acc:%s' % account.id, 'kind': 'account', 'res_id': account.id, 'model': 'account.account',
+                'code': account.code or '', 'label': account.name or '', 'type': types.get(account.account_type, ''),
+                'group': account.nc_group_id.complete_name or account.group_id.display_name or '',
+                'reconcile': account.reconcile, 'currency': account.currency_id.name or '',
+                'sequence': (1, account.code or '', account.name or ''), 'children': [],
+            })
+
+        def finish(items):
+            items.sort(key=lambda item: (item['kind'] == 'account', item['sequence']))
+            total = 0
+            for item in items:
+                if item['kind'] == 'account':
+                    total += 1
+                else:
+                    item['count'] = finish(item['children'])
+                    total += item['count']
+                item.pop('sequence', None)
+            return total
+
+        finish(roots)
+        return {'roots': roots, 'company': self.env.company.display_name, 'total': len(accounts)}
+
+    def nc_move_to_group(self, group_id):
+        """Move these accounts to another explicit Account Group (or none). Only ``nc_group_id`` changes: the
+        account's code, type, balance and journal items are untouched. Odoo's own write ACL / rules / the company
+        constraint decide whether it is allowed."""
+        group = self.env['ncollection.account.group'].browse(group_id).exists() if group_id else \
+            self.env['ncollection.account.group']
+        if group_id and not group:
+            raise UserError(self.env._("That account group no longer exists."))
+        self.write({'nc_group_id': group.id or False})
+        return True

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_account_core.NcCoaTree">
+        <div class="o_nc_coa_tree p-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <input type="search" class="form-control o_nc_coa_search" style="max-width: 360px"
+                       placeholder="Search code, account or group" t-model="state.query" aria-label="Search the chart"/>
+                <button type="button" class="btn btn-secondary o_nc_coa_expand" t-on-click="() => this.setAll(true)">
+                    <i class="fa fa-plus-square-o me-1"/>Expand All</button>
+                <button type="button" class="btn btn-secondary o_nc_coa_collapse" t-on-click="() => this.setAll(false)">
+                    <i class="fa fa-minus-square-o me-1"/>Collapse All</button>
+                <span class="text-muted ms-auto small"><t t-esc="state.company"/> · <t t-esc="state.total"/> accounts</span>
+            </div>
+            <div t-if="state.loading" class="text-muted">Loading…</div>
+            <table t-else="" class="table table-sm table-hover o_nc_coa_table align-middle">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Type</th>
+                        <th>Account Group</th>
+                        <th class="text-center">Allow Reconciliation</th>
+                        <th>Account Currency</th>
+                        <th/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="rows" t-as="row" t-key="row.node.key">
+                        <t t-set="node" t-value="row.node"/>
+                        <tr t-att-class="'o_nc_coa_row o_nc_coa_' + node.kind" t-att-data-key="node.key">
+                            <td t-att-style="'padding-inline-start: ' + (0.5 + row.depth * 1.4) + 'rem'">
+                                <t t-if="node.kind !== 'account'">
+                                    <button type="button" class="btn btn-link p-0 me-1 o_nc_coa_toggle"
+                                            t-att-aria-expanded="row.isOpen ? 'true' : 'false'"
+                                            t-on-click="() => this.toggle(node)">
+                                        <i t-att-class="'fa fa-fw ' + (row.isOpen ? 'fa-caret-down' : 'fa-caret-right')"/>
+                                    </button>
+                                    <span t-att-class="node.kind === 'category' ? 'fw-bold text-uppercase' : 'fw-semibold'"
+                                          t-esc="node.label"/>
+                                    <span class="badge text-bg-light ms-2" t-esc="node.count"/>
+                                    <small t-if="kindLabel(node)" class="text-muted ms-2" t-esc="kindLabel(node)"/>
+                                </t>
+                                <t t-else="">
+                                    <a href="#" class="o_nc_coa_account" t-on-click.prevent="() => this.openRecord(node)">
+                                        <span class="font-monospace fw-semibold me-2 o_nc_coa_code" t-esc="node.code"/>
+                                        <span t-esc="node.label"/>
+                                    </a>
+                                </t>
+                            </td>
+                            <td><t t-if="node.kind === 'account'" t-esc="node.type"/></td>
+                            <td><t t-if="node.kind === 'account'" t-esc="node.group"/></td>
+                            <td class="text-center">
+                                <i t-if="node.kind === 'account' and node.reconcile" class="fa fa-check text-success"
+                                   title="Allow Reconciliation"/>
+                            </td>
+                            <td><t t-if="node.kind === 'account'" t-esc="node.currency"/></td>
+                            <td class="text-end text-nowrap">
+                                <t t-if="node.kind === 'account'">
+                                    <button type="button" class="btn btn-sm btn-link o_nc_coa_edit"
+                                            t-on-click="() => this.openRecord(node)">Edit</button>
+                                    <button type="button" class="btn btn-sm btn-link o_nc_coa_move"
+                                            t-on-click="() => this.moveAccount(node)">Move</button>
+                                </t>
+                                <t t-elif="node.kind !== 'native_group'">
+                                    <button type="button" class="btn btn-sm btn-link o_nc_coa_new_account"
+                                            t-on-click="() => this.newAccount(node)">+ Account</button>
+                                    <button type="button" class="btn btn-sm btn-link o_nc_coa_new_group"
+                                            t-on-click="() => this.newGroup(node)">+ Subgroup</button>
+                                    <button t-if="node.kind === 'group'" type="button"
+                                            class="btn btn-sm btn-link o_nc_coa_open_group"
+                                            t-on-click="() => this.openRecord(node)">Edit</button>
+                                </t>
+                            </td>
+                        </tr>
+                    </t>
+                    <tr t-if="!rows.length"><td colspan="6" class="text-muted">No account matches.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </t>
+</templates>

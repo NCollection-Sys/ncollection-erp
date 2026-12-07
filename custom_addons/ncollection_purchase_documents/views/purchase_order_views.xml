@@ -105,4 +105,16 @@
             </xpath>
         </field>
     </record>
+    <record id="purchase_order_view_search_nc_files" model="ir.ui.view">
+        <field name="name">purchase.order.search.nc.files</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="nc_with_files" string="With Files" domain="[('nc_attachment_count', '&gt;', 0)]"/>
+                <filter name="nc_without_files" string="Without Files" domain="[('nc_attachment_count', '=', 0)]"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

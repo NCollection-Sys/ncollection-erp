@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'NCollection Account Core',
-    'version': '19.0.1.28.0',
+    'version': '19.0.1.29.0',
     'category': 'Accounting/Accounting',
     'summary': 'Shared financial base: SaaS config surface, subscription '
                'restriction hooks, common mixins and the accounting engine '
@@ -75,6 +75,8 @@
             'ncollection_account_core/static/src/fin_palette/fin_palette.xml',
             'ncollection_account_core/static/src/txn_type/txn_type.js',
             'ncollection_account_core/static/src/txn_type/txn_type.xml',
+            'ncollection_account_core/static/src/account_group/coa_tree.js',
+            'ncollection_account_core/static/src/account_group/coa_tree.xml',
             'ncollection_account_core/static/src/account_group/account_list.js',
             'ncollection_account_core/static/src/account_group/account_list.xml',
         ],

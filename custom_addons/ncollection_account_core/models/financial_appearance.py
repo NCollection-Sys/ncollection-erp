@@ -69,6 +69,13 @@ class NcFinAppearance(models.Model):
                                     default='number', required=True,
                                     help="Display only: a zero stays zero in totals, balances, exports and the API.")
 
+    coa_display_mode = fields.Selection(
+        [('classic', 'Classic List View'), ('tree', 'Hierarchical Tree View')], string='Chart of Accounts Display Mode',
+        default='classic', required=True,
+        help="How Accounting > Configuration > Chart of Accounts opens for this company. Classic: Odoo's table "
+             "(the default). Hierarchical: the accounts under their categories and real account groups, with codes. "
+             "Display only: no account, balance or journal item changes.")
+
     _company_unique = models.Constraint('UNIQUE(company_id)', 'A company has one financial appearance.')
 
     @api.constrains(*COLOR_FIELDS)
@@ -90,6 +97,13 @@ class NcFinAppearance(models.Model):
         record = self.sudo().search([('company_id', '=', company.id)], limit=1)
         return record or self.sudo().create({'company_id': company.id})
 
+    @api.model
+    def nc_coa_mode(self):
+        """The Chart of Accounts display mode of the CURRENT company (read live, so a change applies on the next
+        opening without reloading the browser). Classic when nothing was chosen."""
+        record = self.sudo().search([('company_id', '=', self.env.company.id)], limit=1)
+        return record.coa_display_mode if record else 'classic'
+
     def action_reset_defaults(self):
         self.write(dict(DEFAULTS, row_tint=False, zero_display='number'))
         return True
@@ -106,7 +120,8 @@ class NcFinAppearance(models.Model):
 
     def _nc_session_value(self):
         self.ensure_one()
-        value = {'custom': self.use_custom, 'zero': self.zero_display, 'tint': self.row_tint}
+        value = {'custom': self.use_custom, 'zero': self.zero_display, 'tint': self.row_tint,
+                 'coa': self.coa_display_mode}
         if self.use_custom:
             value.update({name: self[name] for name in COLOR_FIELDS})
         # transaction-type colours apply with or without "Custom colours" (they have no palette equivalent)
@@ -123,6 +138,6 @@ class IrHttp(models.AbstractModel):
             appearance = self.env['ncollection.fin.appearance'].sudo().search(
                 [('company_id', '=', self.env.company.id)], limit=1)
             info['nc_fin_appearance'] = appearance._nc_session_value() if appearance else \
-                {'custom': False, 'zero': 'number', 'tint': False,
+                {'custom': False, 'zero': 'number', 'tint': False, 'coa': 'classic',
                  'txn': {name: DEFAULTS[name] for name in TXN_FIELDS}}
         return info

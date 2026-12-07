@@ -15,5 +15,11 @@
                 <t t-if="props.showButtons and !env.inDialog" t-call="web.ListView.EditableButtons"/>
             </t>
         </xpath>
+        <xpath expr="//t[@t-component='props.Renderer']" position="attributes">
+            <attribute name="t-if">model.isReady and ncCoa.mode !== 'tree'</attribute>
+        </xpath>
+        <xpath expr="//t[@t-component='props.Renderer']" position="after">
+            <NcCoaTree t-if="ncCoa.mode === 'tree'"/>
+        </xpath>
     </t>
 </templates>
