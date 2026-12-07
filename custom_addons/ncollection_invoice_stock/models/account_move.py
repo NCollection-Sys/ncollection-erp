@@ -1,0 +1,168 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+# move_type -> (direction, picking type field on the warehouse)
+DIRECTION = {
+    'out_invoice': ('out', 'out_type_id'),
+    'in_refund': ('out', 'out_type_id'),
+    'in_invoice': ('in', 'in_type_id'),
+    'out_refund': ('in', 'in_type_id'),
+}
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    nc_stock_move_ids = fields.One2many('stock.move', 'nc_invoice_line_id', string='Stock moves')
+
+    def _nc_is_order_linked(self):
+        self.ensure_one()
+        if 'sale_line_ids' in self._fields and self.sale_line_ids:
+            return True
+        if 'purchase_line_id' in self._fields and self.purchase_line_id:
+            return True
+        return False
+
+    def _nc_stock_eligible(self):
+        """Product lines of a storable product that no order already moves."""
+        return self.filtered(
+            lambda l: l.display_type == 'product' and l.product_id.is_storable
+            and l.quantity > 0 and not l._nc_is_order_linked())
+
+    def _nc_covered_qty(self):
+        """Quantity (in the line's unit) already planned or moved for this line."""
+        self.ensure_one()
+        qty = 0.0
+        for move in self.nc_stock_move_ids.filtered(lambda m: m.state != 'cancel'):
+            qty += move.product_uom._compute_quantity(
+                move.quantity if move.state == 'done' else move.product_uom_qty,
+                self.product_uom_id, rounding_method='HALF-UP')
+        return qty
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    nc_picking_ids = fields.One2many('stock.picking', 'nc_invoice_id', string='Transfers')
+    nc_picking_count = fields.Integer(compute='_compute_nc_picking_count')
+    nc_stock_warehouse_id = fields.Many2one(
+        'stock.warehouse', string='Warehouse', check_company=True, copy=False,
+        help='Warehouse the direct-invoice transfer uses. Empty = the company default.')
+    nc_stock_mode = fields.Selection(related='company_id.nc_invoice_stock_mode')
+
+    @api.depends('nc_picking_ids')
+    def _compute_nc_picking_count(self):
+        for move in self:
+            move.nc_picking_count = len(move.nc_picking_ids)
+
+    # ------------------------------------------------------------------
+    def _nc_warehouse(self):
+        self.ensure_one()
+        wh = self.nc_stock_warehouse_id or self.company_id.nc_invoice_stock_warehouse_id
+        if not wh:
+            wh = self.env['stock.warehouse'].search([('company_id', '=', self.company_id.id)], limit=1)
+        if not wh:
+            raise UserError(_('Company %s has no warehouse; direct-invoice stock cannot be prepared.',
+                              self.company_id.display_name))
+        return wh
+
+    def _nc_sync_stock(self):
+        """Create the missing part of the transfer for each eligible line.
+
+        Idempotent: only the quantity not yet covered by a non-cancelled move
+        of the same line is added, so posting twice, a reset + re-post, or an
+        edit never duplicates stock."""
+        for inv in self:
+            mode = inv.company_id.nc_invoice_stock_mode
+            if mode == 'off' or inv.move_type not in DIRECTION or inv.state != 'posted':
+                continue
+            lines = inv.invoice_line_ids._nc_stock_eligible()
+            todo = []
+            for line in lines:
+                missing = line.quantity - line._nc_covered_qty()
+                if line.product_uom_id.compare(missing, 0) > 0:
+                    todo.append((line, missing))
+            if not todo:
+                continue
+            direction, type_field = DIRECTION[inv.move_type]
+            wh = inv._nc_warehouse()
+            ptype = wh[type_field]
+            partner_loc = (inv.partner_id.property_stock_customer if inv.move_type.startswith('out')
+                           else inv.partner_id.property_stock_supplier)
+            if direction == 'out':
+                src, dest = ptype.default_location_src_id or wh.lot_stock_id, partner_loc
+            else:
+                src, dest = partner_loc, ptype.default_location_dest_id or wh.lot_stock_id
+            picking = self.env['stock.picking'].create({
+                'picking_type_id': ptype.id,
+                'partner_id': inv.partner_id.id,
+                'origin': inv.name,
+                'location_id': src.id,
+                'location_dest_id': dest.id,
+                'company_id': inv.company_id.id,
+                'nc_invoice_id': inv.id,
+                'move_ids': [(0, 0, {
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': qty,
+                    'product_uom': line.product_uom_id.id,
+                    'location_id': src.id,
+                    'location_dest_id': dest.id,
+                    'company_id': inv.company_id.id,
+                    'partner_id': inv.partner_id.id,
+                    'origin': inv.name,
+                    'nc_invoice_line_id': line.id,
+                }) for line, qty in todo],
+            })
+            picking.action_confirm()
+            picking.action_assign()
+            if mode == 'immediate':
+                inv._nc_validate_now(picking)
+            inv.message_post(body=_('Transfer %s created from this document.', picking._get_html_link()))
+
+    def _nc_validate_now(self, picking):
+        """Explicitly configured immediate movement. Tracked products need a
+        lot / serial a human must choose: the transfer then stays ready."""
+        if any(m.product_id.tracking != 'none' for m in picking.move_ids):
+            self.message_post(body=_('Transfer %s waits for lot / serial numbers before it can be validated.',
+                                     picking._get_html_link()))
+            return
+        for move in picking.move_ids:
+            move.quantity = move.product_uom_qty
+            move.picked = True
+        picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
+
+    def _post(self, soft=True):
+        posted = super()._post(soft=soft)
+        posted.filtered(lambda m: m.company_id.nc_invoice_stock_mode != 'off')._nc_sync_stock()
+        return posted
+
+    def _nc_cancel_pending_stock(self):
+        for inv in self:
+            pending = inv.nc_picking_ids.filtered(lambda p: p.state not in ('done', 'cancel'))
+            if pending:
+                pending.action_cancel()
+            done = inv.nc_picking_ids.filtered(lambda p: p.state == 'done')
+            if done:
+                inv.message_post(body=_(
+                    'This document was reset or cancelled; its validated transfers (%s) are NOT reversed '
+                    'automatically. Create a return from the transfer if the goods really came back.',
+                    ', '.join(done.mapped('name'))))
+
+    def button_draft(self):
+        res = super().button_draft()
+        self._nc_cancel_pending_stock()
+        return res
+
+    def button_cancel(self):
+        res = super().button_cancel()
+        self._nc_cancel_pending_stock()
+        return res
+
+    def action_nc_view_pickings(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('stock.action_picking_tree_all')
+        action['domain'] = [('nc_invoice_id', '=', self.id)]
+        action['context'] = {'create': False}
+        if len(self.nc_picking_ids) == 1:
+            action.update(view_mode='form', views=[(False, 'form')], res_id=self.nc_picking_ids.id)
+        return action

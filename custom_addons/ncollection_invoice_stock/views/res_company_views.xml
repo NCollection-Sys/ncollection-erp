@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_nc_invoice_stock" model="ir.ui.view">
+        <field name="name">res.company.form.nc.invoice.stock</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Direct Invoice Stock" name="nc_invoice_stock" groups="stock.group_stock_manager">
+                    <group>
+                        <field name="nc_invoice_stock_mode" widget="radio"/>
+                        <field name="nc_invoice_stock_warehouse_id" invisible="nc_invoice_stock_mode == 'off'"/>
+                    </group>
+                    <div class="text-muted">
+                        Applies only to customer invoices, vendor bills and their credit notes that are NOT linked to a
+                        sales or purchase order. Older documents are never moved retroactively: review them under
+                        Inventory &gt; Reporting &gt; Direct Invoices Without Stock.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

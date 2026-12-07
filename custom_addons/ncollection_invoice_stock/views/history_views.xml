@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_nc_invoice_stock_history_company" model="ir.rule">
+        <field name="name">Direct invoice stock history: own companies</field>
+        <field name="model_id" ref="model_ncollection_invoice_stock_history"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="view_nc_invoice_stock_history_list" model="ir.ui.view">
+        <field name="name">ncollection.invoice.stock.history.list</field>
+        <field name="model">ncollection.invoice.stock.history</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="move_id"/>
+                <field name="move_type"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="quantity" sum="Total"/>
+                <field name="amount" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nc_invoice_stock_history_search" model="ir.ui.view">
+        <field name="name">ncollection.invoice.stock.history.search</field>
+        <field name="model">ncollection.invoice.stock.history</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="move_id"/><field name="partner_id"/><field name="product_id"/>
+                <filter name="g_type" string="Document type" context="{'group_by': 'move_type'}"/>
+                <filter name="g_product" string="Product" context="{'group_by': 'product_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_nc_invoice_stock_history" model="ir.actions.act_window">
+        <field name="name">Direct Invoices Without Stock</field>
+        <field name="res_model">ncollection.invoice.stock.history</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Posted invoices and bills of storable products with no sales / purchase order and
+            no stock movement. Read-only: review and correct by inventory adjustment if needed; nothing is reconstructed.</p></field>
+    </record>
+    <menuitem id="menu_nc_invoice_stock_history" action="action_nc_invoice_stock_history"
+              parent="stock.menu_warehouse_report" groups="account.group_account_readonly,stock.group_stock_manager" sequence="90"/>
+</odoo>
