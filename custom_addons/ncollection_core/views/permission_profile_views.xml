@@ -41,8 +41,9 @@
                         </group>
                     </group>
                     <group string="Access groups of this application">
+                        <field name="allowed_group_ids" invisible="1"/>
                         <field name="group_ids" widget="many2many_tags" nolabel="1"
-                               domain="[('privilege_id.category_id', 'child_of', category_id)]"
+                               domain="[('id', 'in', allowed_group_ids)]"
                                options="{'no_create': True, 'no_open': True}"/>
                     </group>
                     <group string="Used by roles">

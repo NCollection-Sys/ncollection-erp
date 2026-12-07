@@ -5,7 +5,7 @@ Every step is asserted at the ORM (what a crafted RPC call meets), never on a hi
 ``base`` / ``ncollection_core`` are used, so the matrix runs in any database this module installs into.
 Steps are numbered as in docs/markdown/PERMISSION_PROFILES.md.
 """
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -132,6 +132,17 @@ class TestPermissionProfiles(TransactionCase):
         self.member.with_user(self.owner).nc_set_roles(role.ids)
         with self.assertRaises(ValidationError):
             profile.with_user(self.owner).write({'active': False})
+
+    # 18: archiving a custom role still assigned is refused; once unassigned it archives
+    def test_18_archive_assigned_role_refused(self):
+        role = self._role(self._profile(self.partner_manager))
+        self.member.with_user(self.owner).nc_set_roles(role.ids)
+        with self.assertRaises(UserError):
+            role.with_user(self.owner).write({'active': False})
+        self.member.with_user(self.owner).nc_set_roles([])
+        self.assertFalse(self._can_write_partner(self.member))
+        role.with_user(self.owner).write({'active': False})
+        self.assertFalse(role.active)
 
     # 21: audited
     def test_21_audited(self):

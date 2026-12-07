@@ -15,7 +15,7 @@ form can never disagree with what Odoo enforces: the "role" is derived from the 
     whichever way the call arrives.
 """
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 # Groups a custom role may never contain, nor any group that implies one of them (checked on the transitive closure).
 FORBIDDEN_GROUPS = (
@@ -147,6 +147,12 @@ class NcollectionRole(models.Model):
                     "A standard role is defined by the product: you can rename or archive it, not change its groups."))
             if {'kind', 'code', 'group_xmlids'} & set(vals):
                 raise AccessError(self.env._("The type and code of a role cannot be changed."))
+        if vals.get('active') is False:
+            held = self.env['ncollection.role.assignment'].sudo().search_count(
+                [('role_id', 'in', self.filtered(lambda r: r.kind == 'custom').ids)])
+            if held:
+                raise UserError(self.env._(
+                    "This role is still assigned to users. Remove it from them first, then archive it."))
         resync = self.filtered(lambda r: r.kind == 'custom') if {'custom_group_ids', 'profile_ids'} & set(vals) \
             else self.browse()
         before = resync._nc_snapshot_holders()

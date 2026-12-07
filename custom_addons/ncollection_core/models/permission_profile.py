@@ -41,12 +41,32 @@ class PermissionProfile(models.Model):
         'ncollection.role', 'ncollection_role_profile_rel', 'profile_id', 'role_id', string='Used by roles',
         readonly=True)
     model_count = fields.Integer(compute='_compute_model_count', string='Models reachable')
+    allowed_group_ids = fields.Many2many('res.groups', compute='_compute_allowed_group_ids',
+                                         string='Groups of this application')
 
     # ------------------------------------------------------------------ helpers
     @api.model
     def _nc_app_groups(self, category):
-        """Every group of the application (its privileges, sub-categories included)."""
-        return self.env['res.groups'].sudo().search([('privilege_id.category_id', 'child_of', category.id)])
+        """Every group of the application: those of its privileges (sub-categories included), plus the groups WITHOUT
+        a privilege that the application's own modules define (Odoo 19 leaves e.g. Accounting's read-only and
+        bookkeeper groups without one; without them a profile could not say "Accounting - read only").
+        ``base`` is never one of those modules: its unprivileged groups are technical (developer mode,
+        multi-company...). The administration closure is still refused by ``_check_groups``."""
+        Groups = self.env['res.groups'].sudo()
+        groups = Groups.search([('privilege_id.category_id', 'child_of', category.id)])
+        modules = self.env['ir.module.module'].sudo().search(
+            [('category_id', 'child_of', category.id), ('state', '=', 'installed'), ('name', '!=', 'base')])
+        if modules:
+            ids = self.env['ir.model.data'].sudo().search([
+                ('model', '=', 'res.groups'), ('module', 'in', modules.mapped('name'))]).mapped('res_id')
+            groups |= Groups.browse(ids).filtered(lambda g: not g.privilege_id)
+        return groups
+
+    @api.depends('category_id')
+    def _compute_allowed_group_ids(self):
+        for profile in self:
+            profile.allowed_group_ids = self._nc_app_groups(profile.category_id) if profile.category_id \
+                else self.env['res.groups']
 
     def _compute_model_count(self):
         Access = self.env['ir.model.access'].sudo()
