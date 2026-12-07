@@ -90,7 +90,7 @@ class NcollectionRole(models.Model):
             if role.kind == 'standard':
                 groups, missing = role._nc_xmlid_groups()
             else:
-                groups, missing = role._nc_custom_groups(), []
+                groups, missing = role.sudo()._nc_custom_groups(), []  # profiles: administrators only
             role.group_ids = groups
             role.available = bool(groups) and not missing
             role.missing_apps = ', '.join(sorted({xmlid.split('.')[0] for xmlid in missing}))
@@ -170,43 +170,59 @@ class NcollectionRole(models.Model):
             [('share', '=', False), ('nc_platform_proxy', '=', False)])
 
     def _nc_snapshot_holders(self):
-        """{role id: (groups now, users holding the role now)} - taken BEFORE a change to the role's groups."""
+        """{role id: its groups now} - taken BEFORE a change, with the roles locked so two concurrent edits of the same
+        role cannot each apply their own delta (security review, finding 5)."""
         if not self:
             return {}
-        users = self._nc_workspace_users()
-        snapshot = {}
-        for role in self.sudo():
-            groups = role.group_ids
-            holders = users.filtered(lambda u: groups and groups <= u.all_group_ids) if role.available \
-                else users.browse()
-            snapshot[role.id] = (groups, holders)
-        return snapshot
+        self.env.cr.execute('SELECT id FROM ncollection_role WHERE id IN %s FOR UPDATE', [tuple(self.ids)])
+        return {role.id: role.group_ids for role in self.sudo()}
+
+    @api.model
+    def _nc_check_grantable(self, groups):
+        """Last line before a group is GIVEN to anyone: never a group that reaches administration, even if an
+        implication was added after the role or profile was validated (security review, finding 4)."""
+        reaches = (groups | groups.all_implied_ids) & self._nc_forbidden_groups()
+        if reaches:
+            raise ValidationError(self.env._(
+                "%(groups)s cannot be given through a role: it would give administration of the workspace.",
+                groups=', '.join(reaches.mapped('display_name'))))
 
     def _nc_resync_holders(self, before):
-        """After a role's groups changed: its holders gain the new groups and lose the dropped ones, except a dropped
-        group another role they still hold justifies. Fail closed: nobody keeps a right the role no longer gives."""
+        """After a custom role's groups changed, re-apply it to the users it was GIVEN to (stored assignments, never
+        inferred from groups): they gain the new groups, and lose a dropped group only if this assignment added it and
+        none of their other assignments brings it. Groups a user had otherwise are kept; legacy assignments
+        (provenance unknown) only ever gain."""
         Role = self.sudo()
+        Assignment = self.env['ncollection.role.assignment'].sudo()
+        log = self.env.get('ncollection.auth.log')
         for role in Role.browse(list(before)):
-            old, holders = before[role.id]
-            new = role.group_ids
+            old, new = before[role.id], role.group_ids
             added, dropped = new - old, old - new
-            if not holders or not (added or dropped):
+            if not (added or dropped):
                 continue
-            others = Role.search([('id', '!=', role.id)])
-            for user in holders:
-                justified = self.env['res.groups']
-                for other in others:
-                    if other.available and other.group_ids and other.group_ids <= user.all_group_ids:
-                        justified |= other.group_ids
-                justified |= justified.all_implied_ids | new | new.all_implied_ids
-                remove = dropped - justified
-                if added or remove:
-                    user.write({'group_ids': [(4, g.id) for g in added] + [(3, g.id) for g in remove]})
-            log = self.env.get('ncollection.auth.log')
+            self._nc_check_grantable(added)
+            assignments = Assignment.search([('role_id', '=', role.id)])
+            for assignment in assignments:
+                user = assignment.user_id
+                give = added - user.all_group_ids
+                remove = self.env['res.groups']
+                if assignment.provenance_known and dropped:
+                    others = Assignment.search([('user_id', '=', user.id), ('id', '!=', assignment.id)])
+                    justified = others.role_id.group_ids | new
+                    justified |= justified.all_implied_ids
+                    remove = (dropped & assignment.granted_group_ids) - justified
+                if give or remove:
+                    user.write({'group_ids': [(4, g.id) for g in give] + [(3, g.id) for g in remove]})
+                assignment.write({'granted_group_ids': [(4, g.id) for g in give] + [(3, g.id) for g in dropped]})
+                if log is not None and (give or remove):
+                    log._capture_admin('admin_roles_change', actor=self.env.user, target=user, detail=(
+                        'role %s re-applied; added: %s; removed: %s' % (
+                            role.code, ', '.join(give.mapped('full_name')) or '-',
+                            ', '.join(remove.mapped('full_name')) or '-')))
             if log is not None:
                 log._capture_admin('admin_roles_change', actor=self.env.user, detail=(
-                    'role %s re-applied to %d user(s); added: %s; removed: %s' % (
-                        role.code, len(holders), ', '.join(added.mapped('full_name')) or '-',
+                    'role %s re-applied to %d assigned user(s); role added: %s; role dropped: %s' % (
+                        role.code, len(assignments), ', '.join(added.mapped('full_name')) or '-',
                         ', '.join(dropped.mapped('full_name')) or '-')))
 
     @api.ondelete(at_uninstall=False)

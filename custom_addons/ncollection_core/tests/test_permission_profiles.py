@@ -153,3 +153,105 @@ class TestPermissionProfiles(TransactionCase):
         with self.assertRaises(Exception):
             portal.with_user(self.owner).nc_set_roles(role.ids)
         self.assertFalse(portal.has_group('base.group_partner_manager'))
+
+
+@tagged('post_install', '-at_install', 'nc_permission_profiles')
+class TestPermissionProfilesReview(TestPermissionProfiles):
+    """The independent security review of R14: holders are ASSIGNMENTS, provenance decides what is removed."""
+
+    # review 1: a user who was never given the role is never touched, even with a superset of its groups
+    def test_r1_superset_holder_not_assigned_is_untouched(self):
+        bystander = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'R14 Bystander', 'login': 'r14_bystander', 'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id, self.partner_manager.id, self.export.id])]})
+        profile = self._profile(self.partner_manager | self.export)
+        role = self._role(profile)
+        profile.with_user(self.owner).write({'group_ids': [(3, self.partner_manager.id)]})
+        self.assertIn(self.partner_manager, bystander.group_ids)
+        self.assertFalse(self.env['ncollection.role.assignment'].search([('user_id', '=', bystander.id)]))
+        self.assertTrue(role)
+
+    # review 2: a group the user already had (direct assignment) survives the role dropping it, and role removal
+    def test_r2_direct_assignment_preserved(self):
+        self.member.write({'group_ids': [(4, self.partner_manager.id)]})          # given by hand first
+        profile = self._profile(self.partner_manager | self.export)
+        role = self._role(profile)
+        self.member.with_user(self.owner).nc_set_roles(role.ids)
+        assignment = self.env['ncollection.role.assignment'].search([('user_id', '=', self.member.id)])
+        self.assertEqual(assignment.granted_group_ids, self.export)            # only what the role added
+        profile.with_user(self.owner).write({'group_ids': [(3, self.partner_manager.id)]})
+        self.assertTrue(self._can_write_partner(self.member))
+        self.member.with_user(self.owner).nc_set_roles([])
+        self.assertTrue(self._can_write_partner(self.member))
+        self.assertNotIn(self.export, self.member.group_ids)
+        self.assertFalse(assignment.exists())
+
+    # review 3: role_ids cannot be injected when creating a profile
+    def test_r3_role_ids_injection_ignored(self):
+        role = self._role(self._profile(self.export, name='Export'))
+        profile = self.Profile.with_user(self.owner).create({
+            'name': 'inject', 'category_id': self.master_data.id, 'group_ids': [(6, 0, self.partner_manager.ids)],
+            'role_ids': [(6, 0, role.ids)]})
+        self.assertFalse(profile.role_ids)
+        self.assertNotIn(self.partner_manager, role.group_ids)
+
+    # review 4: an implication added later towards administration is refused at grant time
+    def test_r4_late_implication_refused(self):
+        profile = self._profile(self.export, name='Export')
+        role = self._role(profile)
+        self.export.sudo().write({'implied_ids': [(4, self.env.ref('base.group_erp_manager').id)]})
+        with self.assertRaises(ValidationError):
+            self.member.with_user(self.owner).nc_set_roles(role.ids)
+        self.assertFalse(self.member.has_group('base.group_erp_manager'))
+
+    # review 7: an ordinary user cannot read profiles
+    def test_r7_profiles_not_readable_by_employees(self):
+        self._profile(self.partner_manager)
+        with self.assertRaises(AccessError):
+            self.Profile.with_user(self.ordinary).search_read([], ['group_ids'])
+
+    # legacy holders: imported with provenance unknown, never stripped automatically
+    def test_legacy_import_never_strips(self):
+        role = self.Role.with_user(self.owner).create({
+            'name': 'R14 legacy', 'custom_group_ids': [(6, 0, (self.partner_manager | self.export).ids)]})
+        legacy = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'R14 Legacy', 'login': 'r14_legacy', 'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id, self.partner_manager.id, self.export.id])]})
+        self.env['ncollection.role.assignment']._nc_import_legacy()
+        a = self.env['ncollection.role.assignment'].search([('user_id', '=', legacy.id), ('role_id', '=', role.id)])
+        self.assertTrue(a and not a.provenance_known)
+        self.assertFalse(self.env['ncollection.role.assignment'].search([('user_id', '=', self.owner.id)]))
+        role.with_user(self.owner).write({'custom_group_ids': [(3, self.partner_manager.id)]})
+        self.assertIn(self.partner_manager, legacy.group_ids)
+
+    # Owner authority: everything a company administrator needs, nothing of a system administrator
+    def test_owner_full_authority_without_system(self):
+        p1 = self._profile(self.partner_manager)
+        p2 = self._profile(self.export, name='Export')
+        p1.with_user(self.owner).write({'name': 'Contacts - full'})
+        role = self._role(p1 | p2)                                             # several profiles in one role
+        self.member.with_user(self.owner).nc_set_roles(role.ids)
+        report = self.member.with_user(self.owner).nc_effective_access()
+        self.assertEqual(report['assignments'][0]['role'], role.name)
+        self.assertFalse(report['system_administrator'])
+        self.assertTrue(report['acl_models'])
+        self.member.with_user(self.owner).nc_set_roles([])                     # revoke
+        self.assertFalse(self._can_write_partner(self.member))
+        with self.assertRaises(AccessError):
+            self.member.with_user(self.ordinary).nc_effective_access()
+        for xmlid in ('base.group_system', 'base.group_erp_manager'):
+            self.assertFalse(self.owner.has_group(xmlid))
+        with self.assertRaises(AccessError):
+            self.env['res.groups'].with_user(self.owner).create({'name': 'smuggled'})
+        with self.assertRaises(AccessError):
+            self.partner_manager.with_user(self.owner).write({'implied_ids': [(4, self.export.id)]})
+
+    # deactivation: an inactive user keeps nothing usable; reactivation does not resurrect a revoked role
+    def test_deactivated_user(self):
+        role = self._role(self._profile(self.partner_manager))
+        self.member.with_user(self.owner).nc_set_roles(role.ids)
+        self.member.with_user(self.owner).nc_set_active(False)
+        self.assertFalse(self.member.active)
+        self.member.with_user(self.owner).nc_set_active(True)
+        self.member.with_user(self.owner).nc_set_roles([])
+        self.assertFalse(self._can_write_partner(self.member))

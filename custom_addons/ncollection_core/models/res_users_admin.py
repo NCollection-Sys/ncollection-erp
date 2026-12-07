@@ -109,7 +109,10 @@ class ResUsers(models.Model):
         held = self._nc_held_roles()
         current = self._nc_primary_roles(held)
         added, removed = wanted - held, current - wanted
+        Assignment = self.env['ncollection.role.assignment'].sudo()
+        mine = {a.role_id.id: a for a in Assignment.search([('user_id', '=', self.id)])}
         if not added and not removed:
+            self._nc_record_assignments(wanted, mine, self.all_group_ids)
             return
         unavailable = added.filtered(lambda role: not role.available)
         if unavailable:
@@ -127,14 +130,69 @@ class ResUsers(models.Model):
             to_add |= role.group_ids
         to_remove = self.env['res.groups']
         for role in removed:
-            to_remove |= role.group_ids - keep_closure
+            assignment = mine.get(role.id)
+            if role.kind == 'custom' and assignment and assignment.provenance_known:
+                # only what this assignment added: a group the user had otherwise stays (review finding 2)
+                to_remove |= assignment.granted_group_ids - keep_closure
+            else:
+                to_remove |= role.group_ids - keep_closure
         if removed and not wanted.filtered(lambda role: role.grants_administration) \
                 and any(role.grants_administration for role in removed):
             self._nc_check_not_last_administrator()
+        custom_added = self.env['res.groups']
+        for role in added.filtered(lambda r: r.kind == 'custom'):
+            custom_added |= role.group_ids
+        Role._nc_check_grantable(custom_added)
+        before = self.all_group_ids
         self.sudo().write({'group_ids': [(4, group.id) for group in to_add] + [(3, group.id) for group in to_remove]})
+        self._nc_record_assignments(wanted, mine, before)
         self._nc_audit(
             'admin_roles_change', "added: %s; removed: %s" % (
                 ', '.join(added.mapped('code')) or '-', ', '.join(removed.mapped('code')) or '-'))
+
+    def _nc_record_assignments(self, wanted, mine, before):
+        """Keep the stored custom-role assignments equal to the roles asked for; ``before`` = the user's groups before
+        this change, so ``granted`` holds only what the role ADDED."""
+        Assignment = self.env['ncollection.role.assignment'].sudo()
+        for role in wanted.filtered(lambda r: r.kind == 'custom'):
+            if role.id not in mine:
+                Assignment.create({'user_id': self.id, 'role_id': role.id,
+                                   'granted_group_ids': [(6, 0, (role.group_ids - before).ids)]})
+        stale = [a.id for role_id, a in mine.items() if role_id not in wanted.ids]
+        Assignment.browse(stale).unlink()
+
+    # ------------------------------------------------------------------ R14: effective access, explained
+    def nc_effective_access(self):
+        """How this user's access is made up - for the administrator, read-only. Returns, per source, the groups:
+        custom-role assignments (with provenance), standard roles held, groups held directly that no role explains
+        (legacy / hand-given: kept, never removed automatically), the implied closure, and what Odoo then enforces
+        (ACL rows, record rules, companies)."""
+        self.ensure_one()
+        if not self.env.user.has_group(ADMIN_GROUP):
+            raise AccessError(self.env._("Only a workspace administrator can inspect access."))
+        user = self.sudo()
+        Assignment = self.env['ncollection.role.assignment'].sudo()
+        assignments = Assignment.search([('user_id', '=', user.id)])
+        standard = user._nc_held_roles().filtered(lambda r: r.kind == 'standard')
+        explained = assignments.role_id.group_ids | standard.group_ids
+        explained |= explained.all_implied_ids
+        direct = user.group_ids - explained - self.env.ref('base.group_user')
+        closure = user.all_group_ids
+        acl = self.env['ir.model.access'].sudo().search([('group_id', 'in', closure.ids), ('active', '=', True)])
+        rules = self.env['ir.rule'].sudo().search(['|', ('groups', 'in', closure.ids), ('global', '=', True)])
+        return {
+            'user': user.display_name,
+            'assignments': [{'role': a.role_id.name, 'groups': a.role_id.group_ids.mapped('full_name'),
+                             'added_by_role': a.granted_group_ids.mapped('full_name'),
+                             'provenance_known': a.provenance_known} for a in assignments],
+            'standard_roles': [{'role': r.name, 'groups': r.group_ids.mapped('full_name')} for r in standard],
+            'direct_groups': direct.mapped('full_name'),
+            'effective_groups': closure.mapped('full_name'),
+            'system_administrator': user.has_group('base.group_system'),
+            'acl_models': len(acl.mapped('model_id')),
+            'record_rules': len(rules),
+            'companies': user.company_ids.mapped('name'),
+        }
 
     def _nc_check_role_change_allowed(self, roles):
         """Only an administrator hands out (or takes away) administration, and nobody hands out a group they lack."""

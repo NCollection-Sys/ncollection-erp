@@ -19,6 +19,7 @@ from . import partner_roles_mixin
 from . import platform_entry
 from . import role
 from . import permission_profile
+from . import role_assignment
 from . import res_users
 from . import res_users_admin
 from . import admin_service

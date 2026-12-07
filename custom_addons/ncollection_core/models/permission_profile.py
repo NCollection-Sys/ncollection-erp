@@ -82,6 +82,8 @@ class PermissionProfile(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             self._nc_require_administrator()
+        for vals in vals_list:
+            vals.pop('role_ids', None)          # composition is made on the role (review finding 3)
         profiles = super().create(vals_list)
         profiles._nc_audit('created')
         return profiles
