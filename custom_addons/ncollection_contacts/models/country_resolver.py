@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Country values typed by a person (an import cell, a search) -> ONE ``res.country`` record, in any interface language.
+"""Country values typed by a person (an import cell, a search) -> ONE ``res.country`` record, in any
+interface language.
 
 Recognised, case- and spacing-insensitive: the country's name in EVERY installed language (English and Arabic alike,
 whatever the user's own language is), ISO 3166 alpha-2 (``EG``) and alpha-3 (``EGY``) codes, and a short list of

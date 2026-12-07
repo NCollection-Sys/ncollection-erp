@@ -132,6 +132,10 @@ class TestR14OperationMatrix(HttpCase, AccountTestInvoicingCommon):
             self.assertNotIn(self.invoice.name, res.text, route)
             self.assertNotEqual(res.headers.get('Content-Type', '').split(';')[0],
                                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', route)
+        bad = self._rpc('account.move', 'export_data', [self.invoice.ids, ['name']])     # ORM path too
+        self.assertIn('error', bad)
+        with self.assertRaises(AccessError):
+            self.invoice.with_user(self.clerk).export_data(['name'])
         self._roles(self.r_bill, self.r_export)
         res = self._export('/web/export/csv')
         self.assertEqual(res.status_code, 200)

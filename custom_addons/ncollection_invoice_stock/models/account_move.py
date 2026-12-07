@@ -30,8 +30,8 @@ class AccountMoveLine(models.Model):
     def _nc_stock_eligible(self):
         """Product lines of a storable product that no order already moves."""
         return self.filtered(
-            lambda l: l.display_type == 'product' and l.product_id.is_storable
-            and l.quantity > 0 and not l._nc_is_order_linked())
+            lambda line: line.display_type == 'product' and line.product_id.is_storable
+            and line.quantity > 0 and not line._nc_is_order_linked())
 
     def _nc_covered_qty(self):
         """Quantity (in the line's unit) already planned or moved for this line."""
@@ -137,7 +137,7 @@ class AccountMove(models.Model):
         new = super().copy(default)
         for old, dup in zip(self, new):
             # a duplicate of an order-linked document is not a direct sale or purchase
-            if any(l._nc_is_order_linked() for l in old.invoice_line_ids):
+            if any(line._nc_is_order_linked() for line in old.invoice_line_ids):
                 dup.nc_stock_skip = True
         return new
 
@@ -153,11 +153,25 @@ class AccountMove(models.Model):
             move.picked = True
         picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
 
-    def _post(self, soft=True):
-        posted = super()._post(soft=soft)
-        for inv in posted.filtered(lambda m: m.company_id.nc_invoice_stock_mode != 'off'):
+    # The engine's _post() is never overridden (engine boundary, FPA §6): stock follows the WORKFLOW entry points
+    # that post an invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
+    # _nc_sync_stock is idempotent, so a document reached twice still gets one transfer.
+    def _nc_after_post(self):
+        for inv in self.filtered(lambda m: m.state == 'posted' and m.company_id.nc_invoice_stock_mode != 'off'):
             inv.sudo().with_company(inv.company_id)._nc_sync_stock()
-        return posted
+
+    def action_post(self):
+        res = super().action_post()
+        self._nc_after_post()
+        return res
+
+    @api.model
+    def _autopost_draft_entries(self, batch_size=100):
+        candidates = self.search([('state', '=', 'draft'), ('auto_post', '!=', 'no'),
+                                  ('date', '<=', fields.Date.context_today(self))])
+        res = super()._autopost_draft_entries(batch_size=batch_size)
+        candidates.exists()._nc_after_post()
+        return res
 
     def _nc_cancel_pending_stock(self):
         for inv in self:

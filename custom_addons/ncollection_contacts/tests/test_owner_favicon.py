@@ -37,7 +37,8 @@ class TestContactOwner(TransactionCase):
         cls.manager = cls.env['res.users'].create({
             'name': 'Contacts Manager', 'login': 'nc_cmgr',
             'group_ids': [(6, 0, [base.id, cls.env.ref('base.group_partner_manager').id])]})
-        cls.rep = cls.env['res.users'].create({'name': 'Rep', 'login': 'nc_rep', 'group_ids': [(6, 0, [base.id, writer.id])]})
+        cls.rep = cls.env['res.users'].create(
+            {'name': 'Rep', 'login': 'nc_rep', 'group_ids': [(6, 0, [base.id, writer.id])]})
         cls.rep2 = cls.env['res.users'].create({'name': 'Rep 2', 'login': 'nc_rep2', 'group_ids': [(6, 0, [base.id])]})
         cls.portal = cls.env['res.users'].create({
             'name': 'Portal', 'login': 'nc_portal', 'group_ids': [(6, 0, [cls.env.ref('base.group_portal').id])]})

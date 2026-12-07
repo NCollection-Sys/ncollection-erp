@@ -31,7 +31,8 @@ class ListColumnPref(models.Model):
     column_order = fields.Char(help="Comma-separated column names, start to end.")
     column_hidden = fields.Char(help="Comma-separated column names to hide.")
     column_widths = fields.Char(help="JSON {column: width in px}.")
-    column_frozen = fields.Char(help="Comma-separated column names kept visible while scrolling sideways (shown first).")
+    column_frozen = fields.Char(
+        help="Comma-separated column names kept visible while scrolling sideways (shown first).")
     text_mode = fields.Selection([("truncate", "Truncate"), ("wrap", "Wrap")],
                                  help="How long text is shown in this list. Empty = the screen's own way (truncate).")
 

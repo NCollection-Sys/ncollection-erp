@@ -105,6 +105,11 @@ class ResUsers(models.Model):
             raise UserError(self.env._("Roles apply to the workspace's own users only."))
         Role = self.env['ncollection.role'].sudo()
         self._nc_check_role_change_allowed(Role.browse())          # who may touch roles at all, even for a no-op
+        # serialise role changes of this user, and against edits of the roles involved (review LOW 3/4)
+        self.env.cr.execute("SELECT id FROM res_users WHERE id = %s FOR UPDATE", [self.id])
+        involved = (wanted | self.sudo().nc_role_ids).ids
+        if involved:
+            self.env.cr.execute("SELECT id FROM ncollection_role WHERE id IN %s FOR UPDATE", [tuple(involved)])
         wanted = Role.browse(wanted.ids)
         held = self._nc_held_roles()
         current = self._nc_primary_roles(held)

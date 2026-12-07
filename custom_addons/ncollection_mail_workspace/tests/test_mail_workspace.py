@@ -258,7 +258,8 @@ class TestMailWorkspace(MailCommon):
         feed = self.env['ncollection.marketing.dashboard'].with_user(self.operator).nc_inbox_feed({})
         inbox_ids = self.env['nc.mail.message'].with_user(self.operator).nc_list(kind='inbox')['rows']
         self.assertEqual(sorted(r['id'] for r in feed['rows']), sorted('w:%d' % r['id'] for r in inbox_ids))
-        opened = self.env['ncollection.marketing.dashboard'].with_user(self.operator).nc_open_message(feed['rows'][0]['id'])
+        opened = self.env['ncollection.marketing.dashboard'].with_user(
+            self.operator).nc_open_message(feed['rows'][0]['id'])
         self.assertEqual(opened['tag'], 'nc_mail_workspace')
 
     def test_scheduled_send_by_cron(self):

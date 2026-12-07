@@ -49,3 +49,4 @@ from . import settings_policy
 from . import list_column_pref
 from . import module_settings
 from . import settings_coverage
+from . import export_permission

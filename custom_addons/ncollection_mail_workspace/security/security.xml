@@ -49,4 +49,9 @@
             '|', ('state', 'not in', ('draft', 'scheduled')), ('create_uid', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_mail_workspace_user'))]"/>
     </record>
+    <record id="rule_send_log_company" model="ir.rule">
+        <field name="name">Mail send log: allowed companies</field>
+        <field name="model_id" ref="model_nc_mail_send_log"/>
+        <field name="domain_force">['|', ('mailbox_id', '=', False), ('mailbox_id.company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

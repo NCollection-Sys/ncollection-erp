@@ -49,7 +49,8 @@ class TestAttachmentSortAndFilter(AccountTestInvoicingCommon):
         self.assertEqual(self.counts(asc), [0, 0, 1, 2, 3])
 
     def test_the_header_is_sortable_and_combines_with_other_filters(self):
-        self.assertTrue(self.env['account.move'].fields_get(['nc_attachment_count'])['nc_attachment_count']['sortable'])
+        self.assertTrue(self.env['account.move'].fields_get(
+            ['nc_attachment_count'])['nc_attachment_count']['sortable'])
         partner = self.moves[2].partner_id
         found = self.env['account.move'].search(
             self.scope + [('nc_attachment_count', '>', 0), ('partner_id', '=', partner.id), ('state', '=', 'posted')],
@@ -59,7 +60,7 @@ class TestAttachmentSortAndFilter(AccountTestInvoicingCommon):
     def test_counts_follow_adding_and_removing_a_file(self):
         move = self.moves[0]
         attachment = self.env['ir.attachment'].create({'name': 'late.txt', 'datas': base64.b64encode(b'z'),
-                                                        'res_model': 'account.move', 'res_id': move.id})
+                                                       'res_model': 'account.move', 'res_id': move.id})
         move.invalidate_recordset(['nc_attachment_count'])
         self.assertEqual(move.nc_attachment_count, 1)
         self.assertIn(move, self.env['account.move'].search(self.scope + [('nc_attachment_count', '>', 0)]))

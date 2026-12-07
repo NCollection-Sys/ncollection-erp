@@ -19,7 +19,8 @@ class TestPermissionProfiles(TransactionCase):
         user = cls.env.ref('base.group_user')
         cls.owner = Users.create({'name': 'R14 Owner', 'login': 'r14_owner', 'group_ids': [
             (6, 0, [user.id, cls.env.ref('ncollection_core.group_role_owner').id])]})
-        cls.ordinary = Users.create({'name': 'R14 Ordinary', 'login': 'r14_ordinary', 'group_ids': [(6, 0, [user.id])]})
+        cls.ordinary = Users.create({'name': 'R14 Ordinary', 'login': 'r14_ordinary',
+                                    'group_ids': [(6, 0, [user.id])]})
         cls.member = Users.create({'name': 'R14 Member', 'login': 'r14_member', 'group_ids': [(6, 0, [user.id])]})
         cls.master_data = cls.env.ref('base.group_partner_manager').privilege_id.category_id
         cls.partner_manager = cls.env.ref('base.group_partner_manager')
@@ -144,6 +145,12 @@ class TestPermissionProfiles(TransactionCase):
         role.with_user(self.owner).write({'active': False})
         self.assertFalse(role.active)
 
+    # review: a technical category (Hidden / Administration ...) cannot be a profile's application
+    def test_19_technical_category_refused(self):
+        hidden = self.env.ref('base.module_category_hidden')
+        with self.assertRaises(ValidationError):
+            self._profile(self.export, name='Hidden', category=hidden)
+
     # 21: audited
     def test_21_audited(self):
         log = self.env.get('ncollection.auth.log')
@@ -159,7 +166,8 @@ class TestPermissionProfiles(TransactionCase):
     # 22: a role or profile can never be smuggled onto a portal user
     def test_22_portal_users_out_of_scope(self):
         portal = self.env['res.users'].with_context(no_reset_password=True).create({
-            'name': 'R14 Portal', 'login': 'r14_portal', 'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
+            'name': 'R14 Portal', 'login': 'r14_portal',
+            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
         role = self._role(self._profile(self.partner_manager))
         with self.assertRaises(Exception):
             portal.with_user(self.owner).nc_set_roles(role.ids)

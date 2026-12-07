@@ -1,4 +1,3 @@
-import base64
 import io
 
 from odoo.tests import TransactionCase, tagged

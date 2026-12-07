@@ -17,7 +17,8 @@ class TestInvoiceStock(AccountTestInvoicingCommon):
             'standard_price': 10.0, 'list_price': 25.0})
 
     def _onhand(self):
-        return sum(self.env['stock.quant'].search([('product_id', '=', self.goods.id), ('location_id', 'child_of', self.stock_loc.id)]).mapped('quantity'))
+        return sum(self.env['stock.quant'].search([('product_id', '=', self.goods.id),
+                   ('location_id', 'child_of', self.stock_loc.id)]).mapped('quantity'))
 
     def _doc(self, move_type, qty=5, price=12.0):
         return self.env['account.move'].create({
@@ -121,7 +122,7 @@ class TestInvoiceStockValuation(TestInvoiceStock):
         self.assertAlmostEqual(self.goods.standard_price, 12.0, msg='receipt valued at the bill price (AVCO)')
         inv = self._doc('out_invoice', qty=1, price=30.0)
         inv.action_post()
-        cogs = inv.line_ids.filtered(lambda l: l.display_type == 'cogs')
+        cogs = inv.line_ids.filtered(lambda line: line.display_type == 'cogs')
         if cogs:
             self.assertAlmostEqual(sum(cogs.mapped('debit')), 12.0, msg='COGS = 1 x average cost 12')
             self.assertAlmostEqual(sum(cogs.mapped('debit')), sum(cogs.mapped('credit')))
@@ -229,3 +230,39 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         bill.nc_stock_skip = True
         bill.action_post()
         self.assertFalse(bill.nc_picking_ids)
+
+    def test_history_is_company_scoped(self):
+        """Review HIGH 1: the history SQL view gets its own company rule (the line rules do not reach a view)."""
+        from odoo.tests import new_test_user
+        other = self.setup_other_company()['company']
+        self._doc('in_invoice').action_post()
+        foreign = self.env['account.move'].sudo().with_company(other).create({
+            'move_type': 'in_invoice', 'partner_id': self.partner_a.id, 'invoice_date': '2026-12-01',
+            'invoice_line_ids': [Command.create({
+                'product_id': self.goods.id, 'quantity': 1, 'price_unit': 3.0, 'tax_ids': []})]})
+        foreign.action_post()
+        self.assertEqual(foreign.company_id, other)
+        self.env['ncollection.invoice.stock.history'].flush_model()
+        user = new_test_user(self.env, login='nc_hist_ro', groups='base.group_user,account.group_account_readonly',
+                             company_id=self.company.id, company_ids=[(6, 0, self.company.ids)])
+        rows = self.env['ncollection.invoice.stock.history'].with_user(user).search([])
+        self.assertTrue(rows)
+        self.assertEqual(rows.company_id, self.company)
+
+    def test_other_posting_paths_follow(self):
+        """The engine's _post() is not overridden: the "Post entries" wizard and the auto-post cron still get one
+        transfer per document (engine boundary, FPA §6)."""
+        self.company.nc_invoice_stock_mode = 'prepare'
+        bill = self._doc('in_invoice', qty=2)
+        self.env['validate.account.move'].with_context(
+            active_model='account.move', active_ids=bill.ids).create({}).validate_move()
+        self.assertEqual(bill.state, 'posted')
+        self.assertEqual(len(bill.nc_picking_ids), 1)
+        auto = self._doc('in_invoice', qty=3)
+        auto.write({'auto_post': 'at_date', 'date': '2026-01-01', 'invoice_date': '2026-01-01'})
+        from unittest.mock import patch
+        Cron = type(self.env['ir.cron'])
+        with patch.object(Cron, '_commit_progress', return_value=1.0):    # the cron commits; a test may not
+            self.env['account.move']._autopost_draft_entries()
+        self.assertEqual(auto.state, 'posted')
+        self.assertEqual(len(auto.nc_picking_ids), 1)

@@ -19,7 +19,7 @@ Guarantees, enforced here at the ORM whichever way the call arrives:
   * every create / change / delete is in the administrative audit.
 """
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import ValidationError
 
 
 class PermissionProfile(models.Model):
@@ -36,7 +36,8 @@ class PermissionProfile(models.Model):
         help="The application this profile gives access to. Only its own access groups can be chosen.")
     group_ids = fields.Many2many(
         'res.groups', 'ncollection_permission_profile_group_rel', 'profile_id', 'group_id', string='Access groups',
-        help="Real Odoo access groups of the application; their access rights and record rules decide what is allowed.")
+        help="Real Odoo access groups of the application; their access rights and record rules decide what is "
+             "allowed.")
     role_ids = fields.Many2many(
         'ncollection.role', 'ncollection_role_profile_rel', 'profile_id', 'role_id', string='Used by roles',
         readonly=True)
@@ -80,6 +81,10 @@ class PermissionProfile(models.Model):
     def _check_groups(self):
         forbidden = self.env['ncollection.role']._nc_forbidden_groups()
         for profile in self:
+            if profile.category_id & self._nc_technical_categories():
+                raise ValidationError(self.env._(
+                    "A profile is for one business application; %s is a technical category.",
+                    profile.category_id.name))
             if not profile.group_ids:
                 raise ValidationError(self.env._("The profile %s needs at least one access group.", profile.name))
             foreign = profile.group_ids - self._nc_app_groups(profile.category_id)
@@ -93,6 +98,17 @@ class PermissionProfile(models.Model):
                 raise ValidationError(self.env._(
                     "The profile %(profile)s cannot grant %(groups)s: it would give administration of the workspace.",
                     profile=profile.name, groups=', '.join(reaches.mapped('display_name'))))
+
+    @api.model
+    def _nc_technical_categories(self):
+        """Hidden / technical / administration categories and their children: they gather many apps' helper groups."""
+        cats = self.env['ir.module.category']
+        for xmlid in ('base.module_category_hidden', 'base.module_category_administration',
+                      'base.module_category_usability', 'base.module_category_extra_tools'):
+            cat = self.env.ref(xmlid, raise_if_not_found=False)
+            if cat:
+                cats |= cat
+        return cats and self.env['ir.module.category'].sudo().search([('id', 'child_of', cats.ids)])
 
     @api.model
     def _nc_require_administrator(self):

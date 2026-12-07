@@ -46,8 +46,10 @@ class MailingContact(models.Model):
                                       related_sudo=False)
     # own WhatsApp of a mailing contact with NO linked contact. Once linked, the contact's number is the one shown and
     # used (source of truth = Contacts); the own value is kept untouched, never copied over either way.
-    nc_whatsapp = fields.Char(string='WhatsApp', help="WhatsApp number of this mailing contact when it is not linked to a "
-                                                     "contact. A linked contact's own WhatsApp number takes precedence.")
+    nc_whatsapp = fields.Char(
+        string='WhatsApp',
+        help="WhatsApp number of this mailing contact when it is not linked to a "
+             "contact. A linked contact's own WhatsApp number takes precedence.")
     nc_street = fields.Char(related='partner_id.street', string='Street', readonly=True, related_sudo=False)
     nc_street2 = fields.Char(related='partner_id.street2', string='Street 2', readonly=True, related_sudo=False)
     nc_city = fields.Char(related='partner_id.city', string='City', readonly=True, related_sudo=False)

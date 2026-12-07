@@ -83,7 +83,8 @@ class NcollectionRole(models.Model):
                 missing.append(xmlid)
         return found, missing
 
-    @api.depends('kind', 'group_xmlids', 'custom_group_ids', 'profile_ids', 'profile_ids.group_ids', 'profile_ids.active')
+    @api.depends('kind', 'group_xmlids', 'custom_group_ids', 'profile_ids',
+                 'profile_ids.group_ids', 'profile_ids.active')
     def _compute_group_ids(self):
         admin = self.env.ref(ADMIN_GROUP)
         for role in self:

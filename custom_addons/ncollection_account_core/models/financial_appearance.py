@@ -70,7 +70,8 @@ class NcFinAppearance(models.Model):
                                     help="Display only: a zero stays zero in totals, balances, exports and the API.")
 
     coa_display_mode = fields.Selection(
-        [('classic', 'Classic List View'), ('tree', 'Hierarchical Tree View')], string='Chart of Accounts Display Mode',
+        [('classic', 'Classic List View'), ('tree', 'Hierarchical Tree View')],
+        string='Chart of Accounts Display Mode',
         default='classic', required=True,
         help="How Accounting > Configuration > Chart of Accounts opens for this company. Classic: Odoo's table "
              "(the default). Hierarchical: the accounts under their categories and real account groups, with codes. "

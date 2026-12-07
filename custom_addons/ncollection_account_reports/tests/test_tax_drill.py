@@ -12,7 +12,8 @@ class TestTaxDrill(TestUaeVatReport):
     def _move(self, move_type, partner, tax, price, date='2026-03-15', journal=None):
         move = self.env['account.move'].create({
             'move_type': move_type, 'partner_id': partner.id,
-            'journal_id': (journal or (self.journal_sale if move_type.startswith('out') else self.journal_purchase)).id,
+            'journal_id': (journal or (
+                self.journal_sale if move_type.startswith('out') else self.journal_purchase)).id,
             'date': date, 'invoice_date': date,
             'invoice_line_ids': [(0, 0, {'name': 'R03', 'price_unit': price, 'tax_ids': [(6, 0, tax.ids)],
                                          'account_id': (self.account_income if move_type.startswith('out')

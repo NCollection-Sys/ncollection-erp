@@ -36,8 +36,8 @@ class StockMove(models.Model):
             'quantity': qty,
             'value': value * qty / bill_qty,
             'description': self.env._('%(value)s for %(quantity)s %(unit)s from %(bill)s',
-                value=self.company_currency_id.format(value * qty / bill_qty), quantity=qty,
-                unit=self.product_id.uom_id.name, bill=aml.move_id.display_name),
+                                      value=self.company_currency_id.format(value * qty / bill_qty), quantity=qty,
+                                      unit=self.product_id.uom_id.name, bill=aml.move_id.display_name),
         })
         return data
 

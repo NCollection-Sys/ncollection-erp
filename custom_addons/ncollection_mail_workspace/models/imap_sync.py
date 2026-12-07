@@ -172,7 +172,8 @@ class NcMailboxSync(models.Model):
         sender = email_normalize(vals.get('email_from') or '')
         partner = self.env['res.partner']
         if sender:
-            found = partner.search([('email_normalized', '=', sender), ('company_id', 'in', [False, self.company_id.id])],
+            found = partner.search([('email_normalized', '=', sender),
+                                    ('company_id', 'in', [False, self.company_id.id])],
                                    limit=2)
             partner = found if len(found) == 1 else partner
         body = Message._nc_sanitize_received(vals.get('body') or '')

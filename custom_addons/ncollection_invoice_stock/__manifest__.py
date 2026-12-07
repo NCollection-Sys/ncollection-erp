@@ -8,6 +8,7 @@
     'depends': ['account', 'stock_account'],
     'data': [
         'security/ir.model.access.csv',
+        'security/security.xml',
         'views/res_company_views.xml',
         'views/account_move_views.xml',
         'views/history_views.xml',
