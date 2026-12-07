@@ -60,3 +60,49 @@ the ORM, so a crafted JSON-RPC call meets it too.
 - Existing custom roles: keep their `custom_group_ids`; profiles are optional and can be added later.
 - No profile is seeded: a workspace starts with none and its access is exactly what it was.
 - Rollback: uninstalling is not needed; a database without profiles behaves as before.
+
+## Role assignments and provenance (`ncollection.role.assignment`, 19.0.1.50.0)
+
+Each time a custom role is given to a user, one assignment row records the groups the role ADDED (the groups the
+user did not already hold). Taking the role away, or narrowing a profile, removes only those groups, and only
+when no other held role or standard role still implies them. A group the user held before (a direct, hand-given or
+legacy assignment) is never removed by a role change. Users who held a custom role's groups before this version
+are imported by the migration with `provenance_known = False`: for them nothing is ever removed automatically.
+
+A custom role that still has assignments cannot be archived (remove it from its users first). A profile that is
+the only source of groups for a role in use cannot be archived. Profiles and assignments are readable only by
+Workspace Administrators.
+
+## How effective permissions are calculated
+
+Odoo enforces access from the user's groups only (`res.users.group_ids`). This layer decides what is in that set:
+
+1. Groups held directly (including legacy assignments made before roles existed).
+2. Standard roles: their real `res.groups` (and implications).
+3. Custom roles: their loose groups + the groups of their ACTIVE profiles.
+4. Implied groups: the closure of all the above (`all_implied_ids`). A profile or role whose closure reaches a
+   forbidden administration group (`base.group_system`, `base.group_erp_manager`, the Tenant Administrator, the
+   Owner) is refused at write time, including an implication added to a group later.
+5. Odoo then applies ACL rows (`ir.model.access`) and record rules (`ir.rule`) of that set, and company rules of
+   the user's allowed companies.
+
+`res.users.nc_effective_access()` (Workspace Administrators only) returns, for one user: assignments with their
+provenance, standard roles, direct groups no role explains, the effective closure, whether the user is a system
+administrator, ACL model count, record rule count, and companies.
+
+## Server-side checks added where groups alone were not enough
+
+- Export: Odoo's `/web/export/csv` and `/web/export/xlsx` did not check `base.group_allow_export` (only the button
+  did). `controllers/export_guard.py` now refuses the request without it.
+
+## Operation-level matrix on Accounting (`ncollection_account_core/tests/test_r14_operation_matrix.py`, tag `nc_r14_ops`)
+
+Profiles created by the Owner (not a system administrator): Accounting read-only, Billing, Export. Asserted:
+no role = no read; read-only = read only (create / write / delete / post / reverse refused); Billing = create,
+post, reverse; two roles compose and revoking one keeps what the other gives; profile narrowing reaches holders at
+once; CSV / XLSX export refused without the Export profile and allowed with it (real HTTP); JSON-RPC post / create
+refused for read-only; report PDF URL refused without access; another company's invoice invisible and unreadable;
+a user cannot give itself roles, edit a profile or write its own groups; the effective-access report is correct
+and refused to non-administrators. Odoo Community has no "approve" step on invoices: approval workflows are
+`ncollection_approvals`, out of this matrix. Cross-tenant isolation is database-per-tenant (`db_filter`), covered
+by the routing and e2e suites, not by an in-database test.
