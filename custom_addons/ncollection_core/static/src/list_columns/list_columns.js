@@ -133,6 +133,13 @@ patch(ListRenderer.prototype, {
         // inline-start edge; offsets summed from the real header widths, so LTR and RTL both work
         const frozen = new Set(pref.frozen || []);
         const headers = [...table.querySelectorAll("thead tr:first-child > th")];
+        for (const cell of table.querySelectorAll(".o_nc_frozen")) {
+            if (cell.colSpan !== 1 || cell.parentElement.children.length !== headers.length) {
+                cell.classList.remove("o_nc_frozen");
+                cell.style.insetInlineStart = "";
+                cell.style.removeProperty("position");
+            }
+        }
         let offset = 0;
         let freezing = frozen.size > 0;
         headers.forEach((th, index) => {
@@ -141,10 +148,19 @@ patch(ListRenderer.prototype, {
             if (!sticks) {
                 freezing = false;
             }
-            const cells = table.querySelectorAll(`tr > :nth-child(${index + 1})`);
+            // only rows laid out like the header: a group / footer / empty row merges cells (colspan) and must not
+            // have one of its cells pinned
+            const cells = [...table.querySelectorAll(`tr > :nth-child(${index + 1})`)].filter(
+                (cell) => cell.colSpan === 1 && cell.parentElement.children.length === headers.length);
             for (const cell of cells) {
                 cell.classList.toggle("o_nc_frozen", sticks);
                 cell.style.insetInlineStart = sticks ? `${offset}px` : "";
+                // inline and important: Odoo's headers carry Bootstrap's position-relative !important
+                if (sticks) {
+                    cell.style.setProperty("position", "sticky", "important");
+                } else {
+                    cell.style.removeProperty("position");
+                }
             }
             if (sticks) {
                 offset += th.getBoundingClientRect().width;
@@ -152,15 +168,22 @@ patch(ListRenderer.prototype, {
             // header drag-and-drop reordering (a resize grip keeps resizing: drag starts only off the grip)
             if (name && !th.dataset.ncDrag) {
                 th.dataset.ncDrag = "1";
-                th.addEventListener("mousedown", (ev) => {
-                    th.draggable = !ev.target.closest(".o_resize");
+                // draggable only for the press that starts a drag: a header left draggable steals the resize grip
+                th.addEventListener("pointerdown", (ev) => {
+                    th.draggable = ev.button === 0 && !ev.target.closest(".o_resize");
+                }, true);
+                th.addEventListener("pointerup", () => {
+                    th.draggable = false;
                 });
                 th.addEventListener("dragstart", (ev) => {
                     ev.dataTransfer.effectAllowed = "move";
                     ev.dataTransfer.setData("application/x-nc-column", th.dataset.name);
                     th.classList.add("o_nc_dragging");
                 });
-                th.addEventListener("dragend", () => th.classList.remove("o_nc_dragging"));
+                th.addEventListener("dragend", () => {
+                    th.classList.remove("o_nc_dragging");
+                    th.draggable = false;
+                });
                 th.addEventListener("dragover", (ev) => {
                     if (ev.dataTransfer.types.includes("application/x-nc-column")) {
                         ev.preventDefault();
@@ -252,7 +275,7 @@ patch(ListRenderer.prototype, {
         const frozen = (pref.frozen || []).filter((name) => result.some((c) => c.type === "field" && c.name === name));
         if (frozen.length) {
             const first = result.findIndex((c) => c.type === "field");
-            const lead = frozen.map((name) => result.find((c) => c.type === "field" && c.name === name));
+            const lead = result.filter((c) => c.type === "field" && frozen.includes(c.name)); // in the user's order
             const rest = result.filter((c) => !(c.type === "field" && frozen.includes(c.name)));
             result = [...rest.slice(0, first), ...lead, ...rest.slice(first)];
         }
@@ -262,11 +285,6 @@ patch(ListRenderer.prototype, {
                 ? { ...col, attrs: { ...(col.attrs || {}), width: `${widths[col.name]}px` } }
                 : col
         );
-    },
-
-    /** The column menu is always offered on a managed list (it holds "Manage Columns"). */
-    get displayOptionalFields() {
-        return super.displayOptionalFields || this.ncManagesColumns;
     },
 
     ncColumnRows() {

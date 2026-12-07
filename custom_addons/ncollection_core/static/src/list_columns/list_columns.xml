@@ -56,23 +56,4 @@
         </DropdownItem>
     </t>
 
-    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
-        <xpath expr="//t[@t-foreach='optionalFieldGroups']" position="before">
-            <t t-if="ncManagesColumns">
-                <DropdownItem class="'nc-manage-columns'" onSelected="() => this.ncOpenManageColumns()">
-                    <i class="fa fa-columns me-2" aria-hidden="true"/>Manage Columns…
-                </DropdownItem>
-                <DropdownItem class="'nc-text-truncate'" onSelected="() => this.ncSetTextMode('truncate')">
-                    <i t-attf-class="fa fa-fw me-2 {{ (ncColPref and ncColPref.text_mode === 'wrap') ? '' : 'fa-check' }}" aria-hidden="true"/>Text: truncate
-                </DropdownItem>
-                <DropdownItem class="'nc-text-wrap'" onSelected="() => this.ncSetTextMode('wrap')">
-                    <i t-attf-class="fa fa-fw me-2 {{ (ncColPref and ncColPref.text_mode === 'wrap') ? 'fa-check' : '' }}" aria-hidden="true"/>Text: wrap
-                </DropdownItem>
-                <DropdownItem class="'nc-cols-reset-menu'" onSelected="() => this.ncResetColumns('user')">
-                    <i class="fa fa-fw fa-undo me-2" aria-hidden="true"/>Reset columns
-                </DropdownItem>
-                <div t-if="optionalFieldGroups and optionalFieldGroups.length" role="separator" class="dropdown-divider"/>
-            </t>
-        </xpath>
-    </t>
 </templates>

@@ -31,7 +31,7 @@
 // dark mode and RTL (inset-inline-start) need nothing of their own.
 .o_list_renderer .o_list_table {
     .o_nc_frozen {
-        position: sticky;
+        position: sticky !important;   // Odoo headers carry Bootstrap position-relative (!important)
         z-index: 2;
         background-color: var(--o-view-background-color, var(--body-bg, #fff));
         background-clip: padding-box;
