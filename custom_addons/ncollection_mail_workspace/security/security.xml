@@ -16,6 +16,12 @@
     <record id="base.group_system" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_mail_workspace_manager'))]"/>
     </record>
+    <!-- N02: the tenant Owner (Workspace Administrator; no longer group_system since Option A) decides who uses each
+         mailbox. Without this nobody in a tenant could see a mailbox that has no members, nor join it. It grants no
+         member access by itself: an unjoined mailbox shows its name only until the Owner joins or adds members. -->
+    <record id="ncollection_core.group_tenant_admin" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_mail_workspace_manager'))]"/>
+    </record>
 
     <record id="rule_mailbox_member" model="ir.rule">
         <field name="name">Mailbox: members only</field>

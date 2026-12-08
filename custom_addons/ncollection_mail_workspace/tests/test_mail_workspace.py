@@ -462,6 +462,23 @@ class TestMailWorkspace(MailCommon):
         with self.assertRaises(UserError):
             nobody.with_user(self.outsider).nc_join()
 
+    def test_n02_tenant_owner_decides_membership(self):
+        """The tenant Owner is not group_system (Option A) yet must see a mailbox nobody joined, and join it; being
+        the Owner never makes one a member of anything by itself."""
+        owner = self.env['res.users'].create({
+            'name': 'Tenant Owner', 'login': 'nc_box_owner', 'email': 'owner@nc.test',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('ncollection_core.group_role_owner').id])]})
+        self.assertFalse(owner.has_group('base.group_system'))
+        self.assertTrue(owner.has_group('ncollection_mail_workspace.group_mail_workspace_manager'))
+        box = self.env['nc.mail.mailbox'].create({'name': 'Sales', 'email': 'sales-owner@nc.test'})
+        self.assertNotIn(owner, box.user_ids, 'no automatic membership')
+        Msg = self.env['nc.mail.message'].with_user(owner)
+        self.assertNotIn(box.id, [b['id'] for b in Msg.nc_workspace_state()['mailboxes']])
+        self.assertIn(box.id, [u['id'] for u in Msg.nc_workspace_state()['unjoined']])
+        box.with_user(owner).nc_join()
+        self.assertIn(box.id, [b['id'] for b in Msg.nc_workspace_state()['mailboxes']])
+
     def test_n03_inbox_is_a_top_level_entry_before_mailings(self):
         root = self.env.ref('mass_mailing.mass_mailing_menu_root')
         inbox = self.env.ref('ncollection_mail_workspace.menu_nc_mail_inbox')
