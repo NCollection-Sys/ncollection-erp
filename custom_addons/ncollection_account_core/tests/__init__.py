@@ -34,3 +34,4 @@ from . import test_vat_settlement
 from . import test_attachment_sort
 from . import test_coa_tree
 from . import test_r14_operation_matrix
+from . import test_money_column_width

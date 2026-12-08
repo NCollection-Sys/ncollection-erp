@@ -80,7 +80,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
                 <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="move"/>
-                <field name="price_total" string="Total incl. Tax"/>
+                <field name="price_total" string="Total incl. Tax" width="150px"/>
             </xpath>
         </field>
     </record>
@@ -114,6 +114,21 @@
                 <separator/>
                 <filter name="nc_with_files" string="With Files" domain="[('nc_attachment_count', '&gt;', 0)]"/>
                 <filter name="nc_without_files" string="Without Files" domain="[('nc_attachment_count', '=', 0)]"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- N08: money columns reserve room for large amounts (Odoo sizes them for ~8 digits; a 1,135,803,238.50 line
+         total was cut when the chatter sits beside the form). Fixed width on these columns only, no global CSS. -->
+    <record id="purchase_order_form_nc_money_columns" model="ir.ui.view">
+        <field name="name">purchase.order.form.nc.money.columns</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="width">125px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="attributes">
+                <attribute name="width">150px</attribute>
             </xpath>
         </field>
     </record>

@@ -48,7 +48,7 @@
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_unit']" position="after">
                 <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_subtotal']" position="move"/>
                 <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_total']" position="move"/>
-                <field name="price_total" string="Total incl. Tax"
+                <field name="price_total" string="Total incl. Tax" width="150px"
                        column_invisible="parent.company_price_include == 'tax_included' and parent.move_type not in ('in_invoice', 'in_refund', 'in_receipt')"/>
             </xpath>
         </field>
@@ -71,6 +71,22 @@
                     <div class="text-muted" invisible="nc_stamp_mode != 'default' or not nc_stamp_default_on">(stamped)</div>
                     <div class="text-muted" invisible="nc_stamp_mode != 'default' or nc_stamp_default_on">(not stamped)</div>
                 </div>
+            </xpath>
+        </field>
+    </record>
+    <!-- N08: money columns of the invoice / bill lines reserve room for large amounts. Odoo sizes a monetary column
+         for about 8 digits (105px); with the chatter beside the form a 1,107,408,157.54 line total was cut to
+         "1,107,408,15...". A fixed width on these columns only: no global CSS, no other form touched. -->
+    <record id="view_move_form_nc_money_columns" model="ir.ui.view">
+        <field name="name">account.move.form.nc.money.columns</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="width">125px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_subtotal']" position="attributes">
+                <attribute name="width">150px</attribute>
             </xpath>
         </field>
     </record>

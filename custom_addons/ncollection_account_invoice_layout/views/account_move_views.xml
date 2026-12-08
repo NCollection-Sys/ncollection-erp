@@ -20,17 +20,17 @@
                 <field name="nc_discount_fixed" column_invisible="True"/>
                 <!-- round-tripped by the web client: without it an unsaved Disc.% was lost at the next quantity / price edit -->
                 <field name="nc_discount_percent" column_invisible="True"/>
-                <field name="nc_discount_amount" string="Discount" optional="show" on_change="1"/>
+                <field name="nc_discount_amount" string="Discount" optional="show" on_change="1" width="110px"/>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_subtotal']" position="attributes">
                 <attribute name="column_invisible">True</attribute>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_subtotal']" position="after">
-                <field name="nc_amount" string="Amount" optional="show" on_change="1"
+                <field name="nc_amount" string="Amount" optional="show" on_change="1" width="140px"
                        column_invisible="parent.move_type not in ['in_invoice', 'in_refund', 'in_receipt'] and parent.company_price_include == 'tax_included'"/>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_total'][2]" position="replace">
-                <field name="nc_total_incl" string="Total incl. Tax" optional="show" on_change="1"
+                <field name="nc_total_incl" string="Total incl. Tax" optional="show" on_change="1" width="150px"
                        column_invisible="parent.company_price_include == 'tax_included' and parent.move_type not in ('in_invoice', 'in_refund', 'in_receipt')"/>
             </xpath>
             <!-- The discount summary, ABOVE Untaxed Amount, only when something was discounted. -->
