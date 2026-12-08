@@ -33,6 +33,14 @@ class NcMailbox(models.Model):
         'fetchmail.server', string='Incoming mail server (IMAP)',
         domain=[('server_type', '=', 'imap')], ondelete='set null')
     mail_server_id = fields.Many2one('ir.mail_server', string='Outgoing mail server (SMTP)', ondelete='set null')
+    # D3: both server models are readable only by Settings administrators, so a Mailbox Manager could not pick a
+    # server. These choices expose an id and a NAME only (never host, user or password) and are checked on write.
+    nc_incoming_server = fields.Selection(
+        selection='_nc_incoming_server_selection', string='Incoming mail server',
+        compute='_compute_nc_server_choice', inverse='_inverse_nc_incoming_server')
+    nc_outgoing_server = fields.Selection(
+        selection='_nc_outgoing_server_selection', string='Outgoing mail server',
+        compute='_compute_nc_server_choice', inverse='_inverse_nc_outgoing_server')
     user_ids = fields.Many2many('res.users', string='Members', domain=[('share', '=', False)],
                                 help='Only members read this mailbox and send as its address.')
     is_default = fields.Boolean('Default sender')
@@ -58,6 +66,8 @@ class NcMailbox(models.Model):
         for vals in vals_list:
             if vals.get('email'):
                 vals['email'] = email_normalize(vals['email']) or vals['email']
+        for vals in vals_list:
+            self._nc_check_server_vals(vals)
         boxes = super().create(vals_list)
         boxes._nc_ensure_local_folders()
         return boxes
@@ -65,7 +75,72 @@ class NcMailbox(models.Model):
     def write(self, vals):
         if vals.get('email'):
             vals['email'] = email_normalize(vals['email']) or vals['email']
+        self._nc_check_server_vals(vals)
         return super().write(vals)
+
+    def _nc_check_server_vals(self, vals):
+        """D3 review: who may attach which server, on EVERY path (form choice, RPC on the raw field). A Settings
+        administrator may attach any server. A Mailbox Manager only an ACTIVE server that no other mailbox uses:
+        servers are database-wide (no company), so attaching one already read or sent through by another mailbox
+        would let this mailbox read that mail or send as it."""
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        for field, model in (('fetchmail_server_id', 'fetchmail.server'), ('mail_server_id', 'ir.mail_server')):
+            server_id = vals.get(field)
+            if not server_id or (self and all(box.sudo()[field].id == server_id for box in self)):
+                continue        # cleared, or unchanged on every record written
+            server = self.env[model].sudo().with_context(active_test=False).browse(server_id).exists()
+            taken = self.sudo().with_context(active_test=False).search_count(
+                [(field, '=', server_id), ('id', 'not in', self.ids)])
+            if not server or not server.active or taken:
+                raise ValidationError(self.env._(
+                    'This mail server is archived or already used by another mailbox. '
+                    'Ask a Settings administrator to attach it.'))
+
+    @api.model
+    def _nc_incoming_server_selection(self):
+        servers = self.env['fetchmail.server'].sudo().with_context(active_test=False).search(
+            [('server_type', '=', 'imap')], order='name, id')
+        return [(str(s.id), s.name) for s in servers]
+
+    @api.model
+    def _nc_outgoing_server_selection(self):
+        servers = self.env['ir.mail_server'].sudo().with_context(active_test=False).search(
+            [('active', 'in', (True, False))], order='sequence, name, id')
+        return [(str(s.id), s.name) for s in servers]
+
+    @api.depends('fetchmail_server_id', 'mail_server_id')
+    def _compute_nc_server_choice(self):
+        for box in self:
+            sbox = box.sudo()
+            server = sbox.fetchmail_server_id
+            # a server later switched away from IMAP is not a choice any more: shown empty, never an error
+            box.nc_incoming_server = str(server.id) if server and server.server_type == 'imap' else False
+            box.nc_outgoing_server = str(sbox.mail_server_id.id) if sbox.mail_server_id else False
+
+    def _nc_choice_id(self, value, allowed):
+        if not value:
+            return False
+        if value not in dict(allowed):
+            raise ValidationError(self.env._('This mail server cannot be used for a mailbox.'))
+        return int(value)
+
+    def _inverse_nc_incoming_server(self):
+        allowed = self._nc_incoming_server_selection()
+        for box in self:
+            box.fetchmail_server_id = self._nc_choice_id(box.nc_incoming_server, allowed)
+
+    def _inverse_nc_outgoing_server(self):
+        allowed = self._nc_outgoing_server_selection()
+        for box in self:
+            box.mail_server_id = self._nc_choice_id(box.nc_outgoing_server, allowed)
+
+    @api.constrains('fetchmail_server_id')
+    def _check_incoming_server(self):
+        # the direct field too (RPC): reading needs an IMAP server, never a POP or local one
+        for box in self.sudo():
+            if box.fetchmail_server_id and box.fetchmail_server_id.server_type != 'imap':
+                raise ValidationError(self.env._('The incoming mail server of a mailbox must be an IMAP server.'))
 
     def _compute_unread_count(self):
         groups = self.env['nc.mail.message']._read_group(

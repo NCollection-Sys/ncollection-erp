@@ -955,3 +955,35 @@ msgstr "تعذّر الوصول إلى خادم البريد."
 #: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
 msgid "Synchronisation failed. The details are in the server log."
 msgstr "فشلت المزامنة. التفاصيل في سجل الخادم."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__nc_incoming_server
+msgid "Incoming mail server"
+msgstr "خادم البريد الوارد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__nc_outgoing_server
+msgid "Outgoing mail server"
+msgstr "خادم البريد الصادر"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/mailbox.py:0
+msgid "This mail server cannot be used for a mailbox."
+msgstr "لا يمكن استخدام خادم البريد هذا لصندوق بريد."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/mailbox.py:0
+msgid "The incoming mail server of a mailbox must be an IMAP server."
+msgstr "يجب أن يكون خادم البريد الوارد لصندوق البريد خادم IMAP."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/mailbox.py:0
+msgid ""
+"This mail server is archived or already used by another mailbox. Ask a "
+"Settings administrator to attach it."
+msgstr ""
+"خادم البريد هذا مؤرشف أو مستخدم في صندوق بريد آخر. اطلب من مسؤول "
+"الإعدادات ربطه."

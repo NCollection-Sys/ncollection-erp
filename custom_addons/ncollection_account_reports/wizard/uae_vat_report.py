@@ -41,6 +41,12 @@ EMIRATES = [
     ('1g', 'Fujairah'),
 ]
 EMIRATE_CODE = {name: code for code, name in EMIRATES}
+
+# D1: Odoo's UAE chart taxes (xmlid suffix, per company prefix) whose box the name keywords cannot find
+UAE_TAX_KINDS = (
+    ('uae_purchase_tax_reverse_charge', 'reverse'),   # "5% R C": Box 3 output + Box 10 input
+    ('uae_purchase_postponed_tax', 'postponed'),       # "5% EX P": Box 6 output + Box 10 input
+)
 # totals: (box, column) -> the (box, column) cells they add up, with the sign each enters with
 TOTALS = {
     ('8', 'balance'): ([(c, 'balance', 1) for c, _n in EMIRATES]
@@ -87,6 +93,11 @@ class NcollectionUaeVatReport(models.TransientModel):
         tax_name = (tax.name or '').lower()
         if booked and 'tourist' in tax_name:      # the tourist refund box reads the booked tax only
             return 'tourist'
+        # D1: the UAE chart's own taxes decide by their identity first. Their names ("5% R C", "5% EX P") carry no
+        # keyword and a 5 % rate, so they were read as standard purchases (Box 9) and Box 3 / 6 / 10 stayed 0.
+        known = self._nc_uae_tax_kind(tax)
+        if known:
+            return known
         if 'reverse' in tax_name:
             return 'reverse'
         # R03 (found by the drill-down): exempt BEFORE the 0 % rule. An exempt supply is a 0 % tax too, and was
@@ -128,6 +139,21 @@ class NcollectionUaeVatReport(models.TransientModel):
             cache = self._nc_exempt_group_ids()
         return tax.tax_group_id.id in cache
 
+    def _nc_uae_tax_kind(self, tax):
+        cache = self.env.context.get('nc_uae_tax_kinds')
+        if cache is None:
+            cache = self._nc_uae_tax_kinds()
+        return cache.get(tax.id, False)
+
+    def _nc_uae_tax_kinds(self):
+        """{tax id: kind} for the UAE chart taxes whose VAT 201 box their name cannot tell (resolved once per run)."""
+        out = {}
+        for suffix, kind in UAE_TAX_KINDS:
+            for res_id in self.env['ir.model.data'].sudo().search([
+                    ('model', '=', 'account.tax'), ('name', '=like', '%' + suffix)]).mapped('res_id'):
+                out[res_id] = kind
+        return out
+
     def _nc_exempt_group_ids(self):
         return frozenset(self.env['ir.model.data'].sudo().search([
             ('model', '=', 'account.tax.group'), ('name', '=like', '%ae_tax_group_exempted')]).mapped('res_id'))
@@ -146,8 +172,9 @@ class NcollectionUaeVatReport(models.TransientModel):
     def _nc_compute_lines(self):
         """Compute the official FTA VAT 201 return rows from posted move lines."""
         self.ensure_one()
-        if 'nc_exempt_tax_groups' not in self.env.context:
-            return self.with_context(nc_exempt_tax_groups=self._nc_exempt_group_ids())._nc_compute_lines()
+        if 'nc_exempt_tax_groups' not in self.env.context or 'nc_uae_tax_kinds' not in self.env.context:
+            return self.with_context(nc_exempt_tax_groups=self._nc_exempt_group_ids(),
+                                     nc_uae_tax_kinds=self._nc_uae_tax_kinds())._nc_compute_lines()
         AML = self.env['account.move.line']
         domain_base = self._nc_filter_domain() + [
             ('date', '>=', self.date_from),
@@ -221,6 +248,12 @@ class NcollectionUaeVatReport(models.TransientModel):
                     self._nc_contrib('3', 'balance', line, net_amt, tax)
                     box10_net += net_amt
                     self._nc_contrib('10', 'balance', line, net_amt, tax)
+                elif kind == 'postponed':
+                    # postponed import VAT: self-accounted on the import (Box 6) and recovered (Box 10)
+                    box6_net += net_amt
+                    self._nc_contrib('6', 'balance', line, net_amt, tax)
+                    box10_net += net_amt
+                    self._nc_contrib('10', 'balance', line, net_amt, tax)
                 elif kind == 'standard':
                     box9_net += net_amt
                     self._nc_contrib('9', 'balance', line, net_amt, tax)
@@ -240,6 +273,10 @@ class NcollectionUaeVatReport(models.TransientModel):
                     due = line.credit - line.debit
                     box3_vat += due
                     self._nc_contrib('3', 'vat_amount', line, due, tax)
+                elif kind == 'postponed' and move.is_purchase_document():
+                    due = line.credit - line.debit
+                    box6_vat += due
+                    self._nc_contrib('6', 'vat_amount', line, due, tax)
                 continue
             if kind == 'tourist':
                 box2_vat += (line.debit - line.credit)
@@ -258,7 +295,7 @@ class NcollectionUaeVatReport(models.TransientModel):
                                      tax)
             elif move.is_purchase_document():
                 vat = line.debit - line.credit
-                if kind == 'reverse':
+                if kind in ('reverse', 'postponed'):
                     box10_vat += vat
                     self._nc_contrib('10', 'vat_amount', line, vat, tax)
                     self._nc_contrib('10', 'recoverable_vat', line, vat, tax)
