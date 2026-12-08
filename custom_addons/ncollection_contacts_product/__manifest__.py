@@ -1,7 +1,7 @@
 # pylint: disable=manifest-required-author
 {
     'name': 'NCollection Contacts: Product',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Sales/CRM',
     'summary': 'The product a contact is interested in: on the contact, its lists, filters and the import template',
     'author': 'NCollection',
