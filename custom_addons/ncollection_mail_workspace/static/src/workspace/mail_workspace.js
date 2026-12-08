@@ -156,9 +156,11 @@ export class NcMailWorkspace extends Component {
         if (this.state.showRemote) {
             html = html.replace(/data-nc-remote-src=/g, "src=");
         }
+        // a link opened from received mail never gets a handle on this window, nor learns where it came from
+        html = html.replace(/<a\b/gi, '<a rel="noopener noreferrer"');
         const dir = document.documentElement.dir || "ltr";
         return `<!DOCTYPE html><html dir="${dir}"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: cid: ${this.state.showRemote ? "https: http:" : ""}; style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: cid: ${this.state.showRemote ? "https: http:" : ""}; style-src 'unsafe-inline'">
 <base target="_blank"><style>body{font-family:system-ui,sans-serif;font-size:14px;margin:8px;word-wrap:break-word}
 img{max-width:100%;height:auto}</style></head><body>${html}</body></html>`;
     }

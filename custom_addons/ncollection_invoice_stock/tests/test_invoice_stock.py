@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests import tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -23,7 +23,7 @@ class TestInvoiceStock(AccountTestInvoicingCommon):
     def _doc(self, move_type, qty=5, price=12.0):
         return self.env['account.move'].create({
             'move_type': move_type, 'partner_id': self.partner_a.id,
-            'invoice_date': '2026-12-01',
+            'invoice_date': fields.Date.today(),
             'invoice_line_ids': [Command.create({
                 'product_id': self.goods.id, 'quantity': qty, 'price_unit': price, 'tax_ids': []})],
         })
@@ -92,7 +92,7 @@ class TestInvoiceStock(AccountTestInvoicingCommon):
         self.company.nc_invoice_stock_mode = 'immediate'
         service = self.env['product.product'].create({'name': 'Svc', 'type': 'service'})
         inv = self.env['account.move'].create({
-            'move_type': 'out_invoice', 'partner_id': self.partner_a.id, 'invoice_date': '2026-12-01',
+            'move_type': 'out_invoice', 'partner_id': self.partner_a.id, 'invoice_date': fields.Date.today(),
             'invoice_line_ids': [Command.create({'product_id': service.id, 'quantity': 1, 'price_unit': 5})]})
         inv.action_post()
         self.assertFalse(inv.nc_picking_ids)
@@ -239,7 +239,7 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         other = self.setup_other_company()['company']
         self._doc('in_invoice').action_post()
         foreign = self.env['account.move'].sudo().with_company(other).create({
-            'move_type': 'in_invoice', 'partner_id': self.partner_a.id, 'invoice_date': '2026-12-01',
+            'move_type': 'in_invoice', 'partner_id': self.partner_a.id, 'invoice_date': fields.Date.today(),
             'invoice_line_ids': [Command.create({
                 'product_id': self.goods.id, 'quantity': 1, 'price_unit': 3.0, 'tax_ids': []})]})
         foreign.action_post()
@@ -261,10 +261,53 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         self.assertEqual(bill.state, 'posted')
         self.assertEqual(len(bill.nc_picking_ids), 1)
         auto = self._doc('in_invoice', qty=3)
-        auto.write({'auto_post': 'at_date', 'date': '2026-01-01', 'invoice_date': '2026-01-01'})
+        auto.write({'auto_post': 'at_date', 'date': fields.Date.today(), 'invoice_date': fields.Date.today()})
         from unittest.mock import patch
         Cron = type(self.env['ir.cron'])
         with patch.object(Cron, '_commit_progress', return_value=1.0):    # the cron commits; a test may not
             self.env['account.move']._autopost_draft_entries()
         self.assertEqual(auto.state, 'posted')
         self.assertEqual(len(auto.nc_picking_ids), 1)
+
+    def test_review_never_retroactive(self):
+        """Review M1: a document dated before the mode was switched on never moves stock, even re-posted."""
+        old = self._doc('in_invoice', qty=3)
+        old.write({'invoice_date': '2025-06-30', 'date': '2025-06-30'})
+        self.company.nc_invoice_stock_mode = 'prepare'
+        self.assertEqual(self.company.nc_invoice_stock_since, fields.Date.context_today(self.company))
+        old.action_post()
+        self.assertFalse(old.nc_picking_ids, 'an old document is reported in the history, never moved')
+        new = self._doc('in_invoice', qty=3)
+        new.action_post()
+        self.assertEqual(len(new.nc_picking_ids), 1)
+
+    def test_review_immediate_never_negative(self):
+        """Review M3: immediate mode never validates a delivery the stock cannot cover."""
+        self.company.nc_invoice_stock_mode = 'immediate'
+        inv = self._doc('out_invoice', qty=7)
+        inv.action_post()
+        self.assertEqual(len(inv.nc_picking_ids), 1)
+        self.assertNotEqual(inv.nc_picking_ids.state, 'done')
+        self.assertGreaterEqual(self._onhand(), 0)
+
+    def test_review_cron_one_failure_does_not_stop_the_rest(self):
+        """Review M2: in the auto-post cron a stock problem is reported on the document, the others continue."""
+        from unittest.mock import patch
+        self.company.nc_invoice_stock_mode = 'prepare'
+        a, b = self._doc('in_invoice', qty=1), self._doc('in_invoice', qty=2)
+        (a | b).write({'auto_post': 'at_date', 'date': fields.Date.today()})
+        Move = type(self.env['account.move'])
+        real = Move._nc_sync_stock
+
+        def flaky(recs):
+            if a in recs:
+                from odoo.exceptions import UserError
+                raise UserError('no warehouse')
+            return real(recs)
+        with patch.object(type(self.env['ir.cron']), '_commit_progress', return_value=1.0), \
+                patch.object(Move, '_nc_sync_stock', flaky):
+            self.env['account.move']._autopost_draft_entries()
+        self.assertEqual((a.state, b.state), ('posted', 'posted'))
+        self.assertFalse(a.nc_picking_ids)
+        self.assertEqual(len(b.nc_picking_ids), 1)
+        self.assertIn('no warehouse', a.message_ids[:1].body)

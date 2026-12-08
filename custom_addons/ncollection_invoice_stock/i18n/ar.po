@@ -336,3 +336,33 @@ msgstr "المستودع"
 msgid ""
 "Warehouse the direct-invoice transfer uses. Empty = the company default."
 msgstr "المستودع الذي يستخدمه تحويل الفاتورة المباشرة. فارغ = افتراضي الشركة."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_since
+msgid "Direct invoice stock since"
+msgstr "مخزون الفواتير المباشرة منذ"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_since
+msgid ""
+"Set when direct invoice stock is switched on. Documents dated before this "
+"day never move stock."
+msgstr ""
+"يُحدَّد عند تفعيل مخزون الفواتير المباشرة. المستندات المؤرخة قبل هذا اليوم "
+"لا تحرّك المخزون أبدًا."
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "No stock transfer was prepared for this document: %s"
+msgstr "لم يتم تجهيز أي تحويل مخزون لهذا المستند: %s"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"Transfer %s is not validated automatically: not enough stock is available. "
+"The warehouse validates it when the goods are there."
+msgstr ""
+"لم يتم اعتماد التحويل %s تلقائيًا: لا يتوفر مخزون كافٍ. "
+"يعتمده المستودع عند توفر البضاعة."

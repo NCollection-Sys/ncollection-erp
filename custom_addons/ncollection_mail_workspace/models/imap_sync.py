@@ -49,6 +49,14 @@ def _parse_list(line):
 class NcMailboxSync(models.Model):
     _inherit = 'nc.mail.mailbox'
 
+    def _nc_public_error(self, exc):
+        return {
+            'auth': _('The mail server refused the sign-in. Ask an administrator to check the incoming mail server.'),
+            'tls': _('A secure (SSL/TLS) connection to the mail server could not be established.'),
+            'timeout': _('The mail server did not answer in time. The next synchronisation will try again.'),
+            'connect': _('The mail server could not be reached.'),
+        }.get(_nc_error_kind(exc), _('Synchronisation failed. The details are in the server log.'))
+
     def _nc_sync(self):
         """Runs as superuser (cron / after the caller's checks)."""
         self.ensure_one()
@@ -67,7 +75,8 @@ class NcMailboxSync(models.Model):
         except Exception as exc:  # noqa: BLE001 - reported on the mailbox, never raised to the cron
             _logger.warning('mail workspace: mailbox %s sync failed: %s', self.id, exc)
             self.env.invalidate_all()
-            self.write({'sync_state': 'error', 'last_error': str(exc)[:250]})
+            # members see a fixed explanation; the raw upstream text (host names, the login) stays in the server log
+            self.write({'sync_state': 'error', 'last_error': self._nc_public_error(exc)})
             return False
         finally:
             if conn is not None:
@@ -284,3 +293,16 @@ class NcMailboxRetry(models.Model):
                 conn.uid('store', str(msg.uid), '+FLAGS' if msg.starred else '-FLAGS', '(\\Flagged)')
         if pending:
             conn.select(_quote(folder.imap_name), readonly=True)
+
+
+def _nc_error_kind(exc):
+    text = str(exc).lower()
+    if 'auth' in text or 'login' in text or 'credential' in text or 'password' in text:
+        return 'auth'
+    if 'ssl' in text or 'tls' in text or 'certificate' in text:
+        return 'tls'
+    if 'timed out' in text or 'timeout' in text:
+        return 'timeout'
+    if isinstance(exc, (OSError, ConnectionError)) or 'connect' in text or 'resolve' in text:
+        return 'connect'
+    return 'other'

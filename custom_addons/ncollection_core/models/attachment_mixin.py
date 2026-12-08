@@ -66,13 +66,19 @@ class NcAttachmentMixin(models.AbstractModel):
         if operator not in _OPERATORS or isinstance(value, bool) or not isinstance(value, int):
             raise UserError(self.env._("Files can only be compared with a whole number (for example: more than 0)."))
         self.env['ir.attachment'].flush_model(['res_model', 'res_id', 'res_field'])
-        self.env.cr.execute(self._nc_attachment_counts_sql())
         compare = _OPERATORS[operator]
-        rows = self.env.cr.fetchall()
+        sql_op = {'=': '=', '!=': '<>', '>': '>', '>=': '>=', '<': '<', '<=': '<='}[operator]
+
+        # a sub-query, never a Python list of ids: the database does the work at any size (review M4)
+        def ids_where(op):
+            return SQL("SELECT res_id FROM ir_attachment WHERE res_model = %s AND res_field IS NULL "
+                       "AND res_id IS NOT NULL GROUP BY res_id HAVING NOT (count(*) " + op + " %s)", self._name, value)
         if compare(0, value):
             # documents with NO file also match: exclude the ones whose count does not
-            return [('id', 'not in', [res_id for res_id, n in rows if not compare(n, value)])]
-        return [('id', 'in', [res_id for res_id, n in rows if compare(n, value)])]
+            return [('id', 'not in', ids_where(sql_op))]
+        return [('id', 'in', SQL("SELECT res_id FROM ir_attachment WHERE res_model = %s AND res_field IS NULL "
+                                 "AND res_id IS NOT NULL GROUP BY res_id HAVING count(*) " + sql_op + " %s",
+                                 self._name, value))]
 
     @api.model
     def _order_field_to_sql(self, alias, field_name, direction, nulls, query):

@@ -108,3 +108,34 @@ class TestTaxDrill(TestUaeVatReport):
                 detail = self._drill(wizard, key, column)
                 self.assertFalse(detail.filtered('is_difference'), (key, column))
                 self.assertAlmostEqual(sum(detail.mapped('amount')), row[column], 2, msg=(key, column))
+
+    def test_reverse_charge_bill_is_output_and_input(self):
+        """Review H1: an imported-services bill under reverse charge is self-accounted: its net and VAT appear in
+        Box 3 (output) AND Box 10 (recoverable), so they offset; the drill-down lists the same journal items."""
+        Account = self.env['account.account']
+        acc_out = Account.search([('company_ids', 'in', self.company.id), ('account_type', '=', 'liability_current')],
+                                 limit=1)
+        acc_in = Account.search([('company_ids', 'in', self.company.id), ('account_type', '=', 'asset_current')],
+                                limit=1)
+
+        def rep():
+            return [(5, 0, 0), (0, 0, {'repartition_type': 'base'}),
+                    (0, 0, {'repartition_type': 'tax', 'factor_percent': 100, 'account_id': acc_in.id}),
+                    (0, 0, {'repartition_type': 'tax', 'factor_percent': -100, 'account_id': acc_out.id})]
+        tax_rc = self.env['account.tax'].create({
+            'name': '5% Reverse Charge Purchase', 'amount_type': 'percent', 'amount': 5.0,
+            'type_tax_use': 'purchase', 'company_id': self.company.id,
+            'invoice_repartition_line_ids': rep(), 'refund_repartition_line_ids': rep()})
+        bill = self._move('in_invoice', self.partner_vendor, tax_rc, 10000.0, '2026-03-21')
+        wizard = self.env['ncollection.account.report.uae.vat'].create({
+            'company_id': self.company.id, 'date_from': '2026-03-01', 'date_to': '2026-03-31',
+            'target_move': 'posted'})
+        rows = {r['box']: r for r in wizard._nc_compute_lines() if r.get('box')}
+        self.assertAlmostEqual(rows['3']['balance'], 10000.0, 2)
+        self.assertAlmostEqual(rows['3']['vat_amount'], 500.0, 2)
+        self.assertAlmostEqual(rows['10']['vat_amount'], 500.0, 2)
+        self.assertAlmostEqual(rows['14']['vat_amount'], 0.0, 2, 'reverse charge alone owes nothing net')
+        for box, column in (('3', 'balance'), ('3', 'vat_amount'), ('10', 'vat_amount')):
+            detail = self._drill(wizard, box, column)
+            self.assertEqual(detail.move_id, bill, (box, column))
+            self.assertAlmostEqual(sum(detail.mapped('amount')), rows[box][column], 2, msg=(box, column))

@@ -277,7 +277,9 @@ class NcMailMessage(models.Model):
         """Runs as superuser AFTER the membership / limit checks of the author."""
         self.ensure_one()
         box = self.mailbox_id
-        body = self.body_html or self.body_arch or ''
+        # only sanitised HTML ever leaves: body_html is sanitize='email_outgoing'; the editor's raw body_arch is
+        # sanitised the same way before it can be a fallback
+        body = self.body_html or html_sanitize(self.body_arch or '', sanitize_style=True, strip_classes=False) or ''
         headers = {}
         if self.in_reply_to:
             headers['In-Reply-To'] = self.in_reply_to

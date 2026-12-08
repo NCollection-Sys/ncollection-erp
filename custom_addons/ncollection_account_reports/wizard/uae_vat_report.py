@@ -215,6 +215,10 @@ class NcollectionUaeVatReport(models.TransientModel):
             for tax in taxes:
                 kind = self._nc_vat_kind(tax)
                 if kind == 'reverse':
+                    # the recipient self-accounts: the same supply is an output (Box 3) and a recoverable input
+                    # (Box 10), so the two offset (review H1: Box 3 used to be filled from sales only)
+                    box3_net += net_amt
+                    self._nc_contrib('3', 'balance', line, net_amt, tax)
                     box10_net += net_amt
                     self._nc_contrib('10', 'balance', line, net_amt, tax)
                 elif kind == 'standard':
@@ -229,9 +233,14 @@ class NcollectionUaeVatReport(models.TransientModel):
             tax = line.tax_line_id
             kind = self._nc_vat_kind(tax, booked=True)
             repartition = line.tax_repartition_line_id
-            if repartition and repartition.factor_percent < 0:
-                continue
             move = line.move_id
+            if repartition and repartition.factor_percent < 0:
+                # the -100 % line of a reverse-charge BILL is the VAT the recipient owes: Box 3 output VAT
+                if kind == 'reverse' and move.is_purchase_document():
+                    due = line.credit - line.debit
+                    box3_vat += due
+                    self._nc_contrib('3', 'vat_amount', line, due, tax)
+                continue
             if kind == 'tourist':
                 box2_vat += (line.debit - line.credit)
                 self._nc_contrib('2', 'vat_amount', line, line.debit - line.credit, tax)

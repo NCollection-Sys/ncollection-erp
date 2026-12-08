@@ -925,3 +925,33 @@ msgstr "name@example.com, ..."
 #: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
 msgid "selected"
 msgstr "محدد"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "The mail server refused the sign-in. Ask an administrator to check the incoming mail server."
+msgstr "رفض خادم البريد تسجيل الدخول. اطلب من المسؤول التحقق من خادم البريد الوارد."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "A secure (SSL/TLS) connection to the mail server could not be established."
+msgstr "تعذّر إنشاء اتصال آمن (SSL/TLS) بخادم البريد."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "The mail server did not answer in time. The next synchronisation will try again."
+msgstr "لم يستجب خادم البريد في الوقت المحدد. ستُعاد المحاولة في المزامنة التالية."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "The mail server could not be reached."
+msgstr "تعذّر الوصول إلى خادم البريد."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "Synchronisation failed. The details are in the server log."
+msgstr "فشلت المزامنة. التفاصيل في سجل الخادم."

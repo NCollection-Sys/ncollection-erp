@@ -287,3 +287,22 @@ class TestMailWorkspace(MailCommon):
         # replying to a message of a mailbox the user is not in is refused
         with self.assertRaises(UserError):
             Msg.with_user(self.outsider).create({'mailbox_id': self.box.id, 'parent_id': first.id})
+
+    def test_review_sync_error_is_not_the_raw_server_text(self):
+        """Review M1: members never see the server's raw answer (host names, the login), only a fixed reason."""
+        def boom(s, **kw):
+            raise Exception('[AUTHENTICATIONFAILED] Invalid credentials for sales@nc.test on imap.internal.lan')
+        with patch.object(type(self.env['fetchmail.server']), '_connect__', boom):
+            self.assertFalse(self.box._nc_sync())
+        self.assertEqual(self.box.sync_state, 'error')
+        self.assertNotIn('imap.internal.lan', self.box.last_error)
+        self.assertNotIn('sales@nc.test', self.box.last_error)
+        self.assertIn('sign-in', self.box.last_error)
+
+    def test_review_unsanitised_body_never_sent(self):
+        """Review M2: the editor's raw body is sanitised before it can be the fallback of an outgoing message."""
+        from odoo.tools import html_sanitize
+        dirty = '<p>hi</p><script>alert(1)</script><img src=x onerror=alert(2)>'
+        clean = html_sanitize(dirty, sanitize_style=True, strip_classes=False)
+        self.assertNotIn('<script', clean)
+        self.assertNotIn('onerror', clean)

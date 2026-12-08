@@ -83,6 +83,9 @@ class AccountMove(models.Model):
             mode = inv.company_id.nc_invoice_stock_mode
             if mode == 'off' or inv.move_type not in DIRECTION or inv.state != 'posted':
                 continue
+            since = inv.company_id.nc_invoice_stock_since
+            if since and (inv.invoice_date or inv.date) < since:
+                continue        # never retroactive (review M1): older documents are in the history report
             is_refund = inv.move_type in ('out_refund', 'in_refund')
             if is_refund and inv.company_id.nc_invoice_stock_refund_mode != 'prepare':
                 continue
@@ -148,6 +151,11 @@ class AccountMove(models.Model):
             self.message_post(body=_('Transfer %s waits for lot / serial numbers before it can be validated.',
                                      picking._get_html_link()))
             return
+        if picking.picking_type_code == 'outgoing' and picking.state != 'assigned':
+            # never drive stock negative silently (review M3): a short delivery waits for the warehouse
+            self.message_post(body=_('Transfer %s is not validated automatically: not enough stock is available. '
+                                     'The warehouse validates it when the goods are there.', picking._get_html_link()))
+            return
         for move in picking.move_ids:
             move.quantity = move.product_uom_qty
             move.picked = True
@@ -156,9 +164,18 @@ class AccountMove(models.Model):
     # The engine's _post() is never overridden (engine boundary, FPA §6): stock follows the WORKFLOW entry points
     # that post an invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
     # _nc_sync_stock is idempotent, so a document reached twice still gets one transfer.
-    def _nc_after_post(self):
+    def _nc_after_post(self, tolerant=False):
         for inv in self.filtered(lambda m: m.state == 'posted' and m.company_id.nc_invoice_stock_mode != 'off'):
-            inv.sudo().with_company(inv.company_id)._nc_sync_stock()
+            if not tolerant:
+                inv.sudo().with_company(inv.company_id)._nc_sync_stock()
+                continue
+            # the cron has already committed the posting: one document's stock problem never stops the others,
+            # and it is reported on the document instead of being lost (review M2)
+            try:
+                with self.env.cr.savepoint():
+                    inv.sudo().with_company(inv.company_id)._nc_sync_stock()
+            except UserError as exc:
+                inv.message_post(body=_('No stock transfer was prepared for this document: %s', exc.args[0]))
 
     def action_post(self):
         res = super().action_post()
@@ -170,7 +187,7 @@ class AccountMove(models.Model):
         candidates = self.search([('state', '=', 'draft'), ('auto_post', '!=', 'no'),
                                   ('date', '<=', fields.Date.context_today(self))])
         res = super()._autopost_draft_entries(batch_size=batch_size)
-        candidates.exists()._nc_after_post()
+        candidates.exists()._nc_after_post(tolerant=True)
         return res
 
     def _nc_cancel_pending_stock(self):
