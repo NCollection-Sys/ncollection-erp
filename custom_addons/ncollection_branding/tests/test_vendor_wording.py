@@ -33,7 +33,8 @@ class TestVendorWording(TransactionCase):
             for field in ('body_html', 'subject'):
                 text = template[field] or ''
                 if _VENDOR_LINK.search(text) or re.search(
-                        r'Powered by\s*<a|Welcome to Odoo|connect on Odoo|Never heard of Odoo|Enjoy Odoo|>Odoo Discuss<|'
+                        r'Powered by\s*<a|Welcome to Odoo|connect on Odoo|Never heard of Odoo|Enjoy Odoo|'
+                        r'>Odoo Discuss<|'
                         r'connect to Odoo|your Odoo (domain|account)|alt="Odoo"', text):
                     offenders.append('%s.%s' % (template.display_name, field))
         self.assertFalse(offenders, 'vendor wording in module mail templates: %s' % offenders)
