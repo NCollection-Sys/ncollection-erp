@@ -76,7 +76,9 @@ msgid "Answered"
 msgstr "تم الرد"
 
 #. module: ncollection_mail_workspace
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__archive
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
 msgid "Archive"
 msgstr "أرشيف"
 

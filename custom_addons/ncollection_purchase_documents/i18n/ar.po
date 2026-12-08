@@ -17,21 +17,34 @@ msgstr "نسخة مماثلة"
 
 #. module: ncollection_purchase_documents
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__display_name model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_business_settings__display_name model:ir.model.fields,field_description:ncollection_purchase_documents.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_business_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_res_company__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: ncollection_purchase_documents
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__id model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_business_settings__id model:ir.model.fields,field_description:ncollection_purchase_documents.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_business_settings__id
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__id
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_res_company__id
 msgid "ID"
 msgstr "المعرّف"
 
 #. module: ncollection_purchase_documents
 #: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_kpis_tree_nc_document_actions model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_tree_nc_document_actions model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_kpis_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_tree_nc_document_actions
 msgid "Edit"
 msgstr "تعديل"
 
 #. module: ncollection_purchase_documents
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_attachment_count model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_kpis_tree_nc_document_actions model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_tree_nc_document_actions model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_tree_nc_document_actions
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_attachment_count
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_kpis_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_tree_nc_document_actions
 msgid "Files"
 msgstr "الملفات"
 
@@ -48,6 +61,9 @@ msgstr "معاينة"
 #. module: ncollection_purchase_documents
 #. odoo-python
 #: model:ir.model,name:ncollection_purchase_documents.model_purchase_order model:ncollection.document.type,name:ncollection_purchase_documents.doc_type_purchase_order code:addons/ncollection_purchase_documents/models/purchase_order.py:0
+#: code:addons/ncollection_purchase_documents/models/purchase_order.py:0
+#: model:ir.model,name:ncollection_purchase_documents.model_purchase_order
+#: model:ncollection.document.type,name:ncollection_purchase_documents.doc_type_purchase_order
 msgid "Purchase Order"
 msgstr "أمر شراء"
 
@@ -58,12 +74,17 @@ msgstr "فواتير الموردين"
 
 #. module: ncollection_purchase_documents
 #: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_kpis_tree_nc_document_actions model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_tree_nc_document_actions model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_kpis_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_tree_nc_document_actions
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_tree_nc_document_actions
 msgid "View"
 msgstr "عرض"
 
 #. module: ncollection_purchase_documents
 #. odoo-python
 #: model:ncollection.document.type,name:ncollection_purchase_documents.doc_type_purchase_rfq code:addons/ncollection_purchase_documents/models/purchase_order.py:0
+#: code:addons/ncollection_purchase_documents/models/purchase_order.py:0
+#: model:ncollection.document.type,name:ncollection_purchase_documents.doc_type_purchase_rfq
 msgid "Request for Quotation"
 msgstr "طلب عرض سعر"
 
@@ -184,6 +205,8 @@ msgstr "الموردون"
 
 #. module: ncollection_purchase_documents
 #: model:ir.actions.act_window,name:ncollection_purchase_documents.action_nc_purchase_settings model:ir.ui.menu,name:ncollection_purchase_documents.menu_workspace_purchase_settings
+#: model:ir.actions.act_window,name:ncollection_purchase_documents.action_nc_purchase_settings
+#: model:ir.ui.menu,name:ncollection_purchase_documents.menu_workspace_purchase_settings
 msgid "Purchase Settings"
 msgstr "إعدادات المشتريات"
 
@@ -201,3 +224,13 @@ msgstr "الأيام اللازمة لتأكيد أمر الشراء، وتُس�
 #: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_nc_business_settings_form_purchase_apps
 msgid "Logistics"
 msgstr "الخدمات اللوجستية"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_search_nc_files
+msgid "With Files"
+msgstr "مع ملفات"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_search_nc_files
+msgid "Without Files"
+msgstr "بدون ملفات"

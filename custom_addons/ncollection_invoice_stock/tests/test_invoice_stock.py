@@ -185,6 +185,8 @@ class TestInvoiceStockValuation(TestInvoiceStock):
         action = self.goods.action_nc_view_stock_moves()
         self.assertEqual(action['res_model'], 'stock.move')
         self.assertIn(('product_id', 'in', self.goods.ids), action['domain'])
+        self.assertEqual(action['views'][0][1], 'list', 'the moves open as a list')
+        self.assertNotIn('search_default_done', action['context'], 'pending moves are not hidden')
 
 
 @tagged('post_install', '-at_install', 'nc_invoice_stock')

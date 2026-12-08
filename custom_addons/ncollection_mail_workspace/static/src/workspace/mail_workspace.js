@@ -81,18 +81,27 @@ export class NcMailWorkspace extends Component {
             (n, b) => n + (b.folders.find((f) => f.kind === "inbox")?.unread || 0), 0);
     }
 
+    // system folders are named by kind in the user's language; a custom (server) folder keeps its own name
+    kindLabel(kind) {
+        return { inbox: _t("Inbox"), drafts: _t("Drafts"), scheduled: _t("Scheduled"), sent: _t("Sent"),
+            spam: _t("Spam"), trash: _t("Trash"), archive: _t("Archive") }[kind] || kind;
+    }
+
+    folderLabel(f) {
+        return f.kind === "custom" ? f.name : this.kindLabel(f.kind);
+    }
+
     get currentTitle() {
         const s = this.state;
         if (s.folderId) {
             for (const b of s.mailboxes) {
                 const f = b.folders.find((x) => x.id === s.folderId);
                 if (f) {
-                    return `${f.name} — ${b.email}`;
+                    return `${this.folderLabel(f)} — ${b.email}`;
                 }
             }
         }
-        const label = { inbox: _t("Inbox"), drafts: _t("Drafts"), scheduled: _t("Scheduled"), sent: _t("Sent"),
-            spam: _t("Spam"), trash: _t("Trash") }[s.kind] || s.kind;
+        const label = this.kindLabel(s.kind);
         const box = s.mailboxes.find((b) => b.id === s.mailboxId);
         return box ? `${label} — ${box.email}` : `${label} — ${_t("All mailboxes")}`;
     }

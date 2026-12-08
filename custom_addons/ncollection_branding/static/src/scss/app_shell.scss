@@ -23,7 +23,8 @@ html .o_web_client > .o_action_manager > .o_action:is(
     .nc-barcode,
     .o_nc_prem,
     .nc-au,
-    .nc-mkt
+    .nc-mkt,
+    .o_nc_mail_shell
 ),
 .o_action_manager > :is(
     .o_nc_home,
@@ -35,7 +36,8 @@ html .o_web_client > .o_action_manager > .o_action:is(
     .nc-barcode,
     .o_nc_prem,
     .nc-au,
-    .nc-mkt
+    .nc-mkt,
+    .o_nc_mail_shell
 ) {
     display: block;
     block-size: 100%;

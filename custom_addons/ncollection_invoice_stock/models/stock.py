@@ -48,7 +48,12 @@ class ProductProduct(models.Model):
     def action_nc_view_stock_moves(self):
         action = self.env['ir.actions.act_window']._for_xml_id('stock.stock_move_action')
         action['domain'] = [('product_id', 'in', self.ids)]
-        action['context'] = {'search_default_done': 1, 'create': False}
+        # every move of the product - done AND pending (a prepared receipt not yet validated must be visible) - as a
+        # list first, newest first; the Done filter stays one click away in the search panel
+        action['context'] = {'create': False}
+        views = action.get('views') or []
+        action['views'] = sorted(views, key=lambda v: v[1] != 'list')
+        action['view_mode'] = ','.join(v[1] for v in action['views'])
         return action
 
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="ncollection_mail_workspace.Workspace">
-        <div class="o_nc_mail d-flex h-100" t-att-class="'o_nc_mail_pane_' + state.mobilePane">
+        <div class="o_nc_mail_shell"><div class="o_nc_mail d-flex h-100" t-att-class="'o_nc_mail_pane_' + state.mobilePane">
             <!-- sidebar -->
             <aside class="o_nc_mail_side border-end">
                 <button class="btn btn-primary w-100 mb-3" t-on-click="compose">
@@ -36,7 +36,7 @@
                            t-att-class="{active: state.mailboxId === box.id and (f.kind === 'custom' ? state.folderId === f.id : (!state.folderId and state.kind === f.kind))}"
                            t-on-click.prevent="() => this.selectFolder(box, f)">
                             <i t-att-class="'fa me-2 ' + (KIND_ICON[f.kind] || 'fa-folder-o')"/>
-                            <span class="text-truncate" t-esc="f.name"/>
+                            <span class="text-truncate" t-esc="folderLabel(f)"/>
                             <span t-if="f.unread" class="badge rounded-pill text-bg-secondary ms-auto" t-esc="f.unread"/>
                         </a>
                     </t>
@@ -166,6 +166,6 @@
                     </t>
                 </t>
             </section>
-        </div>
+        </div></div>
     </t>
 </templates>

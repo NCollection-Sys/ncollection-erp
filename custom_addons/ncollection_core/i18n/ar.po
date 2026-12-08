@@ -5448,5 +5448,12 @@ msgstr "هذا الدور لا يزال مسندًا إلى مستخدمين. أ
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/controllers/export_guard.py:0
+#: code:addons/ncollection_core/models/export_permission.py:0
 msgid "You are not allowed to export data."
 msgstr "غير مسموح لك بتصدير البيانات."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid "A profile is for one business application; %s is a technical category."
+msgstr "الملف مخصص لتطبيق أعمال واحد؛ %s فئة تقنية."

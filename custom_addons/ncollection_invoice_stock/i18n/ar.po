@@ -1,0 +1,338 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ncollection_invoice_stock
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260609\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 23:40+0000\n"
+"PO-Revision-Date: 2026-12-07 23:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/stock.py:0
+msgid "%(value)s for %(quantity)s %(unit)s from %(bill)s"
+msgstr "%(value)s مقابل %(quantity)s %(unit)s من %(bill)s"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_account_move_reversal
+msgid "Account Move Reversal"
+msgstr "عكس حركة الحساب"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_company_form_nc_invoice_stock
+msgid ""
+"Applies only to customer invoices, supplier bills and their credit notes that are NOT linked to a\n"
+"                        sales or purchase order. Older documents are never moved retroactively: review them under\n"
+"                        Inventory &gt; Reporting &gt; Direct Invoices Without Stock."
+msgstr "ينطبق فقط على فواتير العملاء وفواتير الموردين وإشعاراتها الدائنة غير المرتبطة بأمر بيع أو شراء. لا تُحرَّك المستندات الأقدم بأثر رجعي أبدًا: راجعها في المخزون &gt; التقارير &gt; الفواتير المباشرة بدون حركة مخزون."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "Company %s has no warehouse; direct-invoice stock cannot be prepared."
+msgstr "لا يوجد مستودع للشركة %s؛ لا يمكن تجهيز مخزون الفاتورة المباشرة."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_refund_mode
+msgid "Credit notes"
+msgstr "الإشعارات الدائنة"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_refund_mode__none
+msgid "Credit notes never move stock"
+msgstr "الإشعارات الدائنة لا تحرّك المخزون أبدًا"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_history__move_type__out_refund
+msgid "Customer Credit Note"
+msgstr "إشعار دائن للعميل"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_history__move_type__out_invoice
+msgid "Customer Invoice"
+msgstr "فاتورة العميل"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_mode
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_mode
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_mode
+msgid ""
+"Customer invoices and supplier bills NOT linked to a sales or purchase "
+"order. \"Prepare\" creates a draft delivery / receipt that a warehouse user "
+"validates; \"Immediate\" validates it when the document is posted. Documents"
+" linked to orders always follow the order and are never moved twice."
+msgstr "فواتير العملاء وفواتير الموردين غير المرتبطة بأمر بيع أو شراء. \"التجهيز\" ينشئ تسليمًا / استلامًا مسودة يعتمده مستخدم المستودع؛ \"فوري\" يعتمده عند ترحيل المستند. المستندات المرتبطة بأوامر تتبع الأمر دائمًا ولا تُحرَّك مرتين."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_warehouse_id
+msgid "Default warehouse for direct invoices"
+msgstr "المستودع الافتراضي للفواتير المباشرة"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_company_form_nc_invoice_stock
+msgid "Direct Invoice Stock"
+msgstr "مخزون الفواتير المباشرة"
+
+#. module: ncollection_invoice_stock
+#: model:ir.actions.act_window,name:ncollection_invoice_stock.action_nc_invoice_stock_history
+#: model:ir.ui.menu,name:ncollection_invoice_stock.menu_nc_invoice_stock_history
+msgid "Direct Invoices Without Stock"
+msgstr "الفواتير المباشرة بدون حركة مخزون"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_mode
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_mode
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_mode
+msgid "Direct invoice stock"
+msgstr "مخزون الفواتير المباشرة"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_ncollection_invoice_stock_history
+msgid "Direct invoices without stock movement (history)"
+msgstr "الفواتير المباشرة بدون حركة مخزون (السجل)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move_reversal__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_product__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_template__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_history_search
+msgid "Document type"
+msgstr "نوع المستند"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move_line__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move_reversal__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_product__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_template__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_account_move_line
+msgid "Journal Item"
+msgstr "بند اليومية"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__line_id
+msgid "Line"
+msgstr "البند"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__move_id
+msgid "Move"
+msgstr "القيد"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__move_type
+msgid "Move Type"
+msgstr "نوع القيد"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__immediate
+msgid "Move stock immediately when posted"
+msgstr "تحريك المخزون فورًا عند الترحيل"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_picking_count
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_picking_count
+msgid "Nc Picking Count"
+msgstr "عدد التحويلات"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_skip
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_skip
+msgid "No stock from this document"
+msgstr "لا مخزون من هذا المستند"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__off
+msgid "Off (accounting only)"
+msgstr "متوقف (محاسبة فقط)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.actions.act_window,help:ncollection_invoice_stock.action_nc_invoice_stock_history
+msgid ""
+"Posted invoices and bills of storable products with no sales / purchase order and\n"
+"            no stock movement. Read-only: review and correct by inventory adjustment if needed; nothing is reconstructed."
+msgstr "فواتير مرحّلة لمنتجات مخزنية بدون أمر بيع / شراء وبدون حركة مخزون. للقراءة فقط: راجعها وصحّحها بتسوية مخزون عند الحاجة؛ لا يُعاد بناء أي شيء."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__prepare
+msgid "Prepare a linked transfer (validated by the warehouse)"
+msgstr "تجهيز تحويل مرتبط (يعتمده المستودع)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_refund_mode__prepare
+msgid "Prepare a return transfer, validated by the warehouse"
+msgstr "تجهيز تحويل إرجاع يعتمده المستودع"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_product_template
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__product_id
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_history_search
+msgid "Product"
+msgstr "المنتج"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_product_product
+msgid "Product Variant"
+msgstr "متغير المنتج"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__quantity
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_skip
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_skip
+msgid ""
+"Set on a duplicate of an order-linked document and on documents whose goods "
+"another flow moves."
+msgstr "يُضبط على نسخة من مستند مرتبط بأمر وعلى المستندات التي تُحرَّك بضائعها بمسار آخر."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__nc_invoice_id
+msgid "Source invoice / bill"
+msgstr "الفاتورة المصدر"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__nc_invoice_line_id
+msgid "Source invoice line"
+msgstr "بند الفاتورة المصدر"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_stock_move
+msgid "Stock Move"
+msgstr "حركة المخزون"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.product_template_form_nc_moves
+msgid "Stock Moves"
+msgstr "حركات المخزون"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move_line__nc_stock_move_ids
+msgid "Stock moves"
+msgstr "حركات المخزون"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_history__move_type__in_invoice
+msgid "Supplier Bill"
+msgstr "فاتورة المورد"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_history__move_type__in_refund
+msgid "Supplier Refund"
+msgstr "إشعار دائن من المورد"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"This document was reset or cancelled; its validated transfers (%s) are NOT "
+"reversed automatically. Create a return from the transfer if the goods "
+"really came back."
+msgstr "أُعيد هذا المستند إلى مسودة أو أُلغي؛ تحويلاته المعتمدة (%s) لا تُعكس تلقائيًا. أنشئ إرجاعًا من التحويل إذا عادت البضائع فعلًا."
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_history_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_stock_picking
+msgid "Transfer"
+msgstr "تحويل"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "Transfer %s created from this document."
+msgstr "تم إنشاء التحويل %s من هذا المستند."
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "Transfer %s waits for lot / serial numbers before it can be validated."
+msgstr "التحويل %s بانتظار أرقام الدفعات / الأرقام التسلسلية قبل اعتماده."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_picking_ids
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_picking_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_move_form_nc_invoice_stock
+msgid "Transfers"
+msgstr "التحويلات"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__amount
+msgid "Untaxed amount (company currency)"
+msgstr "المبلغ غير الخاضع للضريبة (عملة الشركة)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_validate_account_move
+msgid "Validate Account Move"
+msgstr "تصديق حركة الحساب"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_warehouse_id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_warehouse_id
+msgid "Warehouse"
+msgstr "المستودع"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_warehouse_id
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_warehouse_id
+msgid ""
+"Warehouse the direct-invoice transfer uses. Empty = the company default."
+msgstr "المستودع الذي يستخدمه تحويل الفاتورة المباشرة. فارغ = افتراضي الشركة."

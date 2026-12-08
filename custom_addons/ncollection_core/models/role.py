@@ -190,7 +190,7 @@ class NcollectionRole(models.Model):
         implication was added after the role or profile was validated (security review, finding 4)."""
         reaches = (groups | groups.all_implied_ids) & self._nc_forbidden_groups()
         if reaches:
-            raise ValidationError(self.env._(
+            raise AccessError(self.env._(
                 "%(groups)s cannot be given through a role: it would give administration of the workspace.",
                 groups=', '.join(reaches.mapped('display_name'))))
 

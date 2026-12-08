@@ -219,7 +219,7 @@ class TestPermissionProfilesReview(TestPermissionProfiles):
         profile = self._profile(self.export, name='Export')
         role = self._role(profile)
         self.export.sudo().write({'implied_ids': [(4, self.env.ref('base.group_erp_manager').id)]})
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(AccessError):
             self.member.with_user(self.owner).nc_set_roles(role.ids)
         self.assertFalse(self.member.has_group('base.group_erp_manager'))
 

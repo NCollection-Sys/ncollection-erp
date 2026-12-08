@@ -361,3 +361,8 @@ msgstr "بدون مسؤول"
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
 msgid "https://www.tiktok.com/@... or @name"
 msgstr "https://www.tiktok.com/@... أو @الاسم"
+
+#. module: ncollection_contacts
+#: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_whatsapp
+msgid "<i class=\"fa fa-fw me-1 fa-whatsapp text-success\" title=\"WhatsApp\"/>"
+msgstr "<i class=\"fa fa-fw me-1 fa-whatsapp text-success\" title=\"واتساب\"/>"

@@ -64,3 +64,13 @@ msgstr "لا يمكن معاينة هذا النوع من الملفات هنا.
 #: model:ir.model,name:ncollection_sale_attachments.model_sale_order
 msgid "Sales Order"
 msgstr "أمر البيع"
+
+#. module: ncollection_sale_attachments
+#: model_terms:ir.ui.view,arch_db:ncollection_sale_attachments.view_sales_order_filter_nc_files
+msgid "With Files"
+msgstr "مع ملفات"
+
+#. module: ncollection_sale_attachments
+#: model_terms:ir.ui.view,arch_db:ncollection_sale_attachments.view_sales_order_filter_nc_files
+msgid "Without Files"
+msgstr "بدون ملفات"
