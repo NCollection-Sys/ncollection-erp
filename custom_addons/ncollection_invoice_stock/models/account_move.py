@@ -152,7 +152,8 @@ class AccountMove(models.Model):
                                               picking._get_html_link()))
             return
         if picking.picking_type_code == 'outgoing' and (picking.state != 'assigned' or any(
-                m.product_uom.compare(m.quantity, m.product_uom_qty) < 0 for m in picking.move_ids)):
+                m.product_uom.compare(m.quantity, m.product_uom_qty) < 0
+                for m in picking.move_ids if m.state not in ('cancel', 'done'))):
             # never drive stock negative silently (review M3): a short delivery waits for the warehouse. A PARTLY
             # available delivery is 'assigned' too (D2), so every move must be fully reserved before it is forced.
             self.message_post(body=self.env._(

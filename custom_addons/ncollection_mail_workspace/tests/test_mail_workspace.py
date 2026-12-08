@@ -328,11 +328,31 @@ class TestMailWorkspace(MailCommon):
         self.assertNotIn('secret-never-shown', repr(fields_info))
         self.assertNotIn('imap.nc.test', repr(fields_info))
         self.assertIn(str(self.smtp.id), dict(fields_info['nc_outgoing_server']['selection']))
+        # review: a server another mailbox already uses ("Sales") cannot be taken over by a non-admin
+        with self.assertRaises(ValidationError):
+            Box.create({'name': 'Takeover', 'email': 'takeover@nc.test',
+                        'nc_incoming_server': str(self.imap_server.id)})
+        with self.assertRaises(ValidationError):
+            Box.create({'name': 'Takeover', 'email': 'takeover@nc.test', 'fetchmail_server_id': self.imap_server.id})
+        with self.assertRaises(ValidationError):
+            Box.create({'name': 'Takeover', 'email': 'takeover@nc.test', 'mail_server_id': self.smtp.id})
+        imap2 = self.env['fetchmail.server'].create({
+            'name': 'NC test IMAP 2', 'server_type': 'imap', 'server': 'imap2.nc.test', 'password': 'x'})
+        smtp2 = self.env['ir.mail_server'].create({'name': 'NC test SMTP 2', 'smtp_host': 'smtp2.nc.test'})
+        archived = self.env['fetchmail.server'].create({
+            'name': 'NC archived IMAP', 'server_type': 'imap', 'server': 'imap3.nc.test', 'active': False})
+        with self.assertRaises(ValidationError, msg='an archived server is not attached by a non-admin'):
+            Box.create({'name': 'Old', 'email': 'old@nc.test', 'nc_incoming_server': str(archived.id)})
         box = Box.create({'name': 'Support', 'email': 'support@nc.test',
-                          'nc_incoming_server': str(self.imap_server.id), 'nc_outgoing_server': str(self.smtp.id)})
-        self.assertEqual(box.sudo().fetchmail_server_id, self.imap_server)
-        self.assertEqual(box.sudo().mail_server_id, self.smtp)
-        self.assertEqual(box.nc_incoming_server, str(self.imap_server.id))
+                          'nc_incoming_server': str(imap2.id), 'nc_outgoing_server': str(smtp2.id)})
+        self.assertEqual(box.sudo().fetchmail_server_id, imap2)
+        self.assertEqual(box.sudo().mail_server_id, smtp2)
+        self.assertEqual(box.nc_incoming_server, str(imap2.id))
+        box.write({'name': 'Support desk', 'nc_incoming_server': str(imap2.id)})   # unchanged server: no refusal
+        # a Settings administrator may still share a server deliberately
+        admin_box = self.env['nc.mail.mailbox'].create({'name': 'Shared', 'email': 'shared@nc.test',
+                                                       'fetchmail_server_id': imap2.id})
+        self.assertEqual(admin_box.fetchmail_server_id, imap2)
         box.nc_incoming_server = False
         self.assertFalse(box.sudo().fetchmail_server_id)
         with self.assertRaises(ValidationError, msg="a server outside the offered choices"):
