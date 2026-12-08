@@ -35,6 +35,9 @@ class ResCompany(models.Model):
             switched_on = self.filtered(lambda c: c.nc_invoice_stock_mode == 'off')
             res = super().write(vals)
             if switched_on:
-                super(ResCompany, switched_on).write({'nc_invoice_stock_since': fields.Date.context_today(self)})
+                # a system stamp (readonly field), set only after the caller's own write of the mode was allowed:
+                # elevated, so a Workspace Administrator's delegated change of the mode is not refused here (N09)
+                super(ResCompany, switched_on.sudo()).write(
+                    {'nc_invoice_stock_since': fields.Date.context_today(self)})
             return res
         return super().write(vals)

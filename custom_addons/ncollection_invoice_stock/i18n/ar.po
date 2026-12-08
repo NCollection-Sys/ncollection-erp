@@ -366,3 +366,38 @@ msgid ""
 msgstr ""
 "لم يتم اعتماد التحويل %s تلقائيًا: لا يتوفر مخزون كافٍ. "
 "يعتمده المستودع عند توفر البضاعة."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_status
+msgid "Stock"
+msgstr "المخزون"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_status
+msgid "The linked receipt / delivery: what the warehouse still has to validate."
+msgstr "الاستلام / التسليم المرتبط: ما لا يزال على المستودع اعتماده."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__awaiting_receipt
+msgid "Awaiting Receipt"
+msgstr "بانتظار الاستلام"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__awaiting_delivery
+msgid "Awaiting Delivery"
+msgstr "بانتظار التسليم"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__partially_available
+msgid "Partially Available"
+msgstr "متوفر جزئياً"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__return_required
+msgid "Return Required"
+msgstr "يلزم الإرجاع"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__done
+msgid "Completed"
+msgstr "مكتمل"

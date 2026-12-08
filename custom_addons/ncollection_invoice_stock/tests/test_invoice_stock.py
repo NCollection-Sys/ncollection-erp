@@ -498,3 +498,25 @@ class TestInvoiceStockBusinessFlow(TestInvoiceStockValuation):
         self.assertEqual(rows['nc_invoice_stock_mode'][1], 'inventory')
         settings = self.env['res.config.settings'].create({})
         self.assertEqual(settings.nc_invoice_stock_mode, self.company.nc_invoice_stock_mode)
+
+
+@tagged('post_install', '-at_install', 'nc_invoice_stock')
+class TestInvoiceStockOwnerSettings(TestInvoiceStock):
+    """N09: the tenant Owner switches the mode from tenant Settings and the save WORKS (it was refused: the 'since'
+    stamp was written as the caller, outside the Workspace Administrator delegation)."""
+
+    def test_owner_switches_mode_from_settings(self):
+        if not self.env.ref('ncollection_core.group_role_owner', raise_if_not_found=False):
+            self.skipTest('ncollection_core is not installed')
+        from odoo.tests import new_test_user  # noqa: PLC0415
+        owner = new_test_user(self.env, login='n09_owner', groups='base.group_user,ncollection_core.group_role_owner',
+                              company_id=self.company.id, company_ids=[(6, 0, self.company.ids)])
+        self.assertFalse(owner.has_group('base.group_erp_manager'), 'the Owner is not a company administrator')
+        page = self.env['ncollection.business.settings'].with_user(owner).with_company(self.company).create(
+            {'nc_invoice_stock_mode': 'immediate'})
+        page.execute()
+        self.assertEqual(self.company.nc_invoice_stock_mode, 'immediate')
+        self.assertEqual(self.company.nc_invoice_stock_since, fields.Date.context_today(self.company))
+        # the stamp itself stays out of the Owner's direct reach
+        with self.assertRaises(Exception):
+            self.company.with_user(owner).write({'nc_invoice_stock_since': '2020-01-01'})
