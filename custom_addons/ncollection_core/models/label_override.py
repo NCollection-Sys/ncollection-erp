@@ -582,6 +582,7 @@ class IrModelFields(models.Model):
 class IrUiMenuLabels(models.Model):
     _inherit = 'ir.ui.menu'
 
+    @api.model
     def load_menus(self, debug):
         """Company-only menu names layered on the (uid / lang cached) menu tree; the cached structure is copied."""
         menus = super().load_menus(debug)

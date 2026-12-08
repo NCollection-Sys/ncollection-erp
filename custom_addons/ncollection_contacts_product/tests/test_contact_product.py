@@ -46,3 +46,16 @@ class TestContactProduct(TransactionCase):
 
     def test_template_has_product_after_owner(self):
         self.assertIn('ncollection_contacts_product', self.env['res.partner'].get_import_templates()[0]['template'])
+
+
+@tagged('post_install', '-at_install')
+class TestImportTemplatesRpc(TransactionCase):
+
+    def test_import_button_dispatches_without_record_ids(self):
+        """N06 (production, fresh.atlas-core.io 2026-12-08): the Contacts Import button calls get_import_templates
+        with NO record ids. This override had lost Odoo's @api.model, so the RPC dispatcher read args[0] as ids:
+        IndexError -> RPC_ERROR -> OwlError, and the import never opened."""
+        from odoo.service.model import call_kw
+        templates = call_kw(self.env['res.partner'], 'get_import_templates', [], {})
+        self.assertEqual(templates[0]['template'],
+                         '/ncollection_contacts_product/static/xls/contacts_import_template.xlsx')

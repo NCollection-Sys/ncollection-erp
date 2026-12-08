@@ -7,7 +7,7 @@ contact's company (``check_company``). An import cell is resolved by internal
 reference (code / SKU) first, then by exact name; an unknown or ambiguous value
 is reported, never silently cleared, and no product is ever created by an import.
 """
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class ResPartnerProduct(models.Model):
@@ -17,6 +17,7 @@ class ResPartnerProduct(models.Model):
         'product.template', string='Product', index='btree_not_null', check_company=True, ondelete='set null',
         help='The main product this contact is interested in.')
 
+    @api.model
     def get_import_templates(self):
         return [{
             'label': self.env._('Import Template for Contacts'),

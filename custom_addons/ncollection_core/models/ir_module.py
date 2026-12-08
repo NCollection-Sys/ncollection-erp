@@ -153,6 +153,7 @@ class IrModuleModule(models.Model):
         self._nc_assert_module_management_allowed('button_uninstall_wizard')
         return super().button_uninstall_wizard()
 
+    @api.model
     def button_reset_state(self):
         self._nc_assert_module_management_allowed('button_reset_state')
         return super().button_reset_state()
@@ -161,6 +162,7 @@ class IrModuleModule(models.Model):
         self._nc_assert_module_management_allowed('module_uninstall')
         return super().module_uninstall()
 
+    @api.model
     def update_list(self):
         # "Update Apps List": scans the server's addons path and writes the catalogue. The platform's loader (`-i` /
         # `-u`) calls it as the superuser; from inside a workspace it is module management like the buttons.
