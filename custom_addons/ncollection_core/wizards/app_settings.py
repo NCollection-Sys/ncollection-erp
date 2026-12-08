@@ -67,7 +67,8 @@ APP_SETTINGS = {
     'product_weight_in_lbs': ('product', 'inventory', 'Weight unit of measure', 'native', False),
     'product_volume_volume_in_cubic_feet': ('product', 'inventory', 'Volume unit of measure', 'native', False),
     # N09: direct invoices / bills move stock - the company switch was reachable only on the company form
-    'nc_invoice_stock_mode': ('ncollection_invoice_stock', 'inventory', 'Direct invoice stock', 'native', False),
+    # admin only: Immediate books stock valuation and COGS from every posted direct invoice (an accounting policy)
+    'nc_invoice_stock_mode': ('ncollection_invoice_stock', 'inventory', 'Direct invoice stock', 'native', True),
     'nc_invoice_stock_refund_mode': ('ncollection_invoice_stock', 'inventory', 'Credit notes and stock', 'native',
                                      False),
     # ---- Business Settings section: the other applications

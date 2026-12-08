@@ -47,6 +47,7 @@ import base64
 import binascii
 import hashlib
 import io
+import re
 import struct
 
 import datetime
@@ -353,7 +354,11 @@ class ProductBranding(models.Model):
         brand = self.nc_brand()
         words = [word for word in (brand['name'] or '').split() if word[:1].isalnum()]
         initials = (''.join(word[0] for word in words[:2]) or '?').upper()
-        colour = brand['primary_color'].lstrip('#')
+        colour = (brand['primary_color'] or '').lstrip('#')
+        if len(colour) == 3:
+            colour = ''.join(c * 2 for c in colour)
+        if not re.fullmatch(r'[0-9a-fA-F]{6}', colour):
+            colour = '1f4e79'
         image = Image.new('RGBA', (size, size), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
         draw.rounded_rectangle((0, 0, size - 1, size - 1), radius=size // 5,

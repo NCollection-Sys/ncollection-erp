@@ -79,7 +79,7 @@ class TestCoaTree(AccountTestInvoicingCommon):
 
 @tagged('post_install', '-at_install')
 class TestCoaTreePresentation(TransactionCase):
-    """N05: Tree mode hides the 1-9 code panel, fills the width and uses the theme (browser proof: six_evidence/n05)."""
+    """N05: Tree mode hides the 1-9 code panel, fills the width and uses the theme (browser: six_evidence/n05)."""
 
     def test_tree_hides_the_search_panel_and_ships_its_theme(self):
         from odoo.tools import file_open

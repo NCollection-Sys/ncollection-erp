@@ -1029,3 +1029,9 @@ msgstr "صناديق بريد لست عضواً فيها"
 #: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
 msgid "Join"
 msgstr "انضمام"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/mailbox.py:0
+msgid "This mail server feeds another application. Ask a Settings administrator to attach it."
+msgstr "خادم البريد هذا يغذي تطبيقاً آخر. اطلب من مسؤول الإعدادات ربطه."

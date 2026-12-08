@@ -32,7 +32,10 @@ msgid ""
 "Applies only to customer invoices, supplier bills and their credit notes that are NOT linked to a\n"
 "                        sales or purchase order. Older documents are never moved retroactively: review them under\n"
 "                        Inventory &gt; Reporting &gt; Direct Invoices Without Stock."
-msgstr "ينطبق فقط على فواتير العملاء وفواتير الموردين وإشعاراتها الدائنة غير المرتبطة بأمر بيع أو شراء. لا تُحرَّك المستندات الأقدم بأثر رجعي أبدًا: راجعها في المخزون &gt; التقارير &gt; الفواتير المباشرة بدون حركة مخزون."
+msgstr ""
+"ينطبق فقط على فواتير العملاء وفواتير الموردين وإشعاراتها الدائنة غير "
+"المرتبطة بأمر بيع أو شراء. لا تُحرَّك المستندات الأقدم بأثر رجعي أبدًا: "
+"راجعها في المخزون &gt; التقارير &gt; الفواتير المباشرة بدون حركة مخزون."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model,name:ncollection_invoice_stock.model_res_company
@@ -52,6 +55,7 @@ msgstr "لا يوجد مستودع للشركة %s؛ لا يمكن تجهيز م
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_refund_mode
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_refund_mode
 msgid "Credit notes"
 msgstr "الإشعارات الدائنة"
 
@@ -74,12 +78,17 @@ msgstr "فاتورة العميل"
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_mode
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_mode
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_mode
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_mode
 msgid ""
 "Customer invoices and supplier bills NOT linked to a sales or purchase "
 "order. \"Prepare\" creates a draft delivery / receipt that a warehouse user "
 "validates; \"Immediate\" validates it when the document is posted. Documents"
 " linked to orders always follow the order and are never moved twice."
-msgstr "فواتير العملاء وفواتير الموردين غير المرتبطة بأمر بيع أو شراء. \"التجهيز\" ينشئ تسليمًا / استلامًا مسودة يعتمده مستخدم المستودع؛ \"فوري\" يعتمده عند ترحيل المستند. المستندات المرتبطة بأوامر تتبع الأمر دائمًا ولا تُحرَّك مرتين."
+msgstr ""
+"فواتير العملاء وفواتير الموردين غير المرتبطة بأمر بيع أو شراء. \"التجهيز\" "
+"ينشئ تسليمًا / استلامًا مسودة يعتمده مستخدم المستودع؛ \"فوري\" يعتمده عند "
+"ترحيل المستند. المستندات المرتبطة بأوامر تتبع الأمر دائمًا ولا تُحرَّك "
+"مرتين."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__date
@@ -106,6 +115,7 @@ msgstr "الفواتير المباشرة بدون حركة مخزون"
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_mode
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_mode
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_mode
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_mode
 msgid "Direct invoice stock"
 msgstr "مخزون الفواتير المباشرة"
 
@@ -125,6 +135,7 @@ msgstr "الفواتير المباشرة بدون حركة مخزون (السج
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -144,6 +155,7 @@ msgstr "نوع المستند"
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -204,7 +216,9 @@ msgstr "الشريك"
 msgid ""
 "Posted invoices and bills of storable products with no sales / purchase order and\n"
 "            no stock movement. Read-only: review and correct by inventory adjustment if needed; nothing is reconstructed."
-msgstr "فواتير مرحّلة لمنتجات مخزنية بدون أمر بيع / شراء وبدون حركة مخزون. للقراءة فقط: راجعها وصحّحها بتسوية مخزون عند الحاجة؛ لا يُعاد بناء أي شيء."
+msgstr ""
+"فواتير مرحّلة لمنتجات مخزنية بدون أمر بيع / شراء وبدون حركة مخزون. للقراءة "
+"فقط: راجعها وصحّحها بتسوية مخزون عند الحاجة؛ لا يُعاد بناء أي شيء."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__prepare
@@ -239,7 +253,9 @@ msgstr "الكمية"
 msgid ""
 "Set on a duplicate of an order-linked document and on documents whose goods "
 "another flow moves."
-msgstr "يُضبط على نسخة من مستند مرتبط بأمر وعلى المستندات التي تُحرَّك بضائعها بمسار آخر."
+msgstr ""
+"يُضبط على نسخة من مستند مرتبط بأمر وعلى المستندات التي تُحرَّك بضائعها بمسار"
+" آخر."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__nc_invoice_id
@@ -283,7 +299,9 @@ msgid ""
 "This document was reset or cancelled; its validated transfers (%s) are NOT "
 "reversed automatically. Create a return from the transfer if the goods "
 "really came back."
-msgstr "أُعيد هذا المستند إلى مسودة أو أُلغي؛ تحويلاته المعتمدة (%s) لا تُعكس تلقائيًا. أنشئ إرجاعًا من التحويل إذا عادت البضائع فعلًا."
+msgstr ""
+"أُعيد هذا المستند إلى مسودة أو أُلغي؛ تحويلاته المعتمدة (%s) لا تُعكس "
+"تلقائيًا. أنشئ إرجاعًا من التحويل إذا عادت البضائع فعلًا."
 
 #. module: ncollection_invoice_stock
 #: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_history_list
@@ -364,17 +382,20 @@ msgid ""
 "Transfer %s is not validated automatically: not enough stock is available. "
 "The warehouse validates it when the goods are there."
 msgstr ""
-"لم يتم اعتماد التحويل %s تلقائيًا: لا يتوفر مخزون كافٍ. "
-"يعتمده المستودع عند توفر البضاعة."
+"لم يتم اعتماد التحويل %s تلقائيًا: لا يتوفر مخزون كافٍ. يعتمده المستودع عند "
+"توفر البضاعة."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_status
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_status
 msgid "Stock"
 msgstr "المخزون"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_status
-msgid "The linked receipt / delivery: what the warehouse still has to validate."
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_status
+msgid ""
+"The linked receipt / delivery: what the warehouse still has to validate."
 msgstr "الاستلام / التسليم المرتبط: ما لا يزال على المستودع اعتماده."
 
 #. module: ncollection_invoice_stock

@@ -4461,3 +4461,13 @@ msgstr "example.com"
 #: code:addons/ncollection_saas/models/provisioning_job.py:0
 msgid "localization"
 msgstr "التوطين"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__config_sync_accepts_login_content
+msgid "Accepts Pushed Login Content"
+msgstr "يقبل محتوى صفحة الدخول المرسل"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant__config_sync_accepts_login_content
+msgid "Set from the tenant's own sync RESPONSE (accepts_login_content)."
+msgstr "يُضبط من استجابة المزامنة الخاصة بالمستأجر (accepts_login_content)."

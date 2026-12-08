@@ -33,12 +33,17 @@ class StockQuant(models.Model):
             "You are not allowed to %(what)s. Ask for the Inventory Adjustments permission.", what=what))
 
     def _nc_check_count_vals(self, vals):
+        if self.env.su:
+            return
+        # a raw quantity in inventory mode IS an applied adjustment: checked even without any count field
+        if 'quantity' in vals and self._is_inventory_mode():
+            self._nc_require(GROUP_APPLY, self.env._("apply an inventory adjustment"))
         keys = set(vals) & COUNT_FIELDS
-        if not keys or self.env.su:
+        if not keys:
             return
         self._nc_require(GROUP_COUNT, self.env._("count inventory"))
         # inventory_quantity_auto_apply IS an applied adjustment (its inverse moves stock at once).
-        if 'inventory_quantity_auto_apply' in keys or ('quantity' in vals and self._is_inventory_mode()):
+        if 'inventory_quantity_auto_apply' in keys:
             self._nc_require(GROUP_APPLY, self.env._("apply an inventory adjustment"))
 
     @api.model_create_multi

@@ -64,3 +64,10 @@ class TestInventoryAdjustmentRights(TransactionCase):
                       self.env.ref('stock.group_stock_manager').all_implied_ids)
         privilege = self.env.ref('ncollection_stock_barcode.privilege_inventory_adjustment')
         self.assertEqual(privilege.category_id, self.env.ref('stock.res_groups_privilege_inventory').category_id)
+
+    def test_raw_quantity_in_inventory_mode_needs_apply(self):
+        """Review LOW: a payload with ``quantity`` and no count field used to skip the check."""
+        quant = self._quant(self.worker)
+        with self.assertRaises(AccessError):
+            quant.write({'quantity': 99})
+        self.assertEqual(self._on_hand(), 5)

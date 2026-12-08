@@ -18,8 +18,12 @@ msgstr "تمت إضافة %(name)s بالدور %(role)s."
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_launcher_app__sequence
-msgid "0 keeps the natural order. Give applications 1, 2, 3 ... to put them first, in that order."
-msgstr "0 يُبقي الترتيب الطبيعي. أعطِ التطبيقات 1 و2 و3 ... لوضعها أولًا بهذا الترتيب."
+msgid ""
+"0 keeps the natural order. Give applications 1, 2, 3 ... to put them first, "
+"in that order."
+msgstr ""
+"0 يُبقي الترتيب الطبيعي. أعطِ التطبيقات 1 و2 و3 ... لوضعها أولًا بهذا "
+"الترتيب."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_error_log_search
@@ -39,14 +43,21 @@ msgstr "يمكن تسجيل رمز المنح مرة واحدة فقط."
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/res_users_apikeys.py:0
-msgid "A platform administrator session cannot create API keys. Use a named tenant user."
-msgstr "لا يمكن لجلسة مدير المنصة إنشاء مفاتيح API. استخدم مستخدمًا مسمّى في المستأجر."
+msgid ""
+"A platform administrator session cannot create API keys. Use a named tenant "
+"user."
+msgstr ""
+"لا يمكن لجلسة مدير المنصة إنشاء مفاتيح API. استخدم مستخدمًا مسمّى في "
+"المستأجر."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/res_users.py:0
-msgid "A platform administrator session cannot set passwords. Ask the workspace Owner."
-msgstr "لا يمكن لجلسة مدير المنصة تعيين كلمات المرور. اطلب ذلك من مالك مساحة العمل."
+msgid ""
+"A platform administrator session cannot set passwords. Ask the workspace "
+"Owner."
+msgstr ""
+"لا يمكن لجلسة مدير المنصة تعيين كلمات المرور. اطلب ذلك من مالك مساحة العمل."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.subscription_blocked
@@ -89,8 +100,12 @@ msgstr "نشط"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_launcher_app__state
-msgid "Active: in your plan and installed. In your plan, being installed: the platform installs it. Not in your plan: change your subscription to add it."
-msgstr "نشط: ضمن خطتك ومثبّت. ضمن خطتك، قيد التثبيت: تقوم المنصة بتثبيته. غير مضمّن في خطتك: غيّر اشتراكك لإضافته."
+msgid ""
+"Active: in your plan and installed. In your plan, being installed: the "
+"platform installs it. Not in your plan: change your subscription to add it."
+msgstr ""
+"نشط: ضمن خطتك ومثبّت. ضمن خطتك، قيد التثبيت: تقوم المنصة بتثبيته. غير مضمّن "
+"في خطتك: غيّر اشتراكك لإضافته."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_company_form
@@ -117,7 +132,9 @@ msgstr "يُدرج التطبيق مرة واحدة."
 msgid ""
 "Anomalies are detected once a day. You see the alerts for your\n"
 "               role only; an administrator sees all of them."
-msgstr "يتم رصد الحالات الشاذة مرة واحدة يوميًا. ترى التنبيهات الخاصة بدورك فقط؛ ويرى المسؤول جميعها."
+msgstr ""
+"يتم رصد الحالات الشاذة مرة واحدة يوميًا. ترى التنبيهات الخاصة بدورك فقط؛ "
+"ويرى المسؤول جميعها."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_alert_form
@@ -271,7 +288,10 @@ msgid ""
 "Colours use 6-digit hex (for example #1F5F8F). Changes apply\n"
 "                        on the next page reload. Leave a colour empty to use the\n"
 "                        NCollection default."
-msgstr "تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق التغييرات عند إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الافتراضي من NCollection."
+msgstr ""
+"تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق التغييرات عند"
+" إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الافتراضي من "
+"NCollection."
 
 #. module: ncollection_core
 #. odoo-python
@@ -1006,7 +1026,8 @@ msgstr "وقت الحدوث"
 #. odoo-python
 #: code:addons/ncollection_core/models/workspace_config.py:0
 msgid "Only one workspace configuration record may exist per tenant database."
-msgstr "لا يجوز وجود أكثر من سجل واحد لإعدادات مساحة العمل لكل قاعدة بيانات مستأجر."
+msgstr ""
+"لا يجوز وجود أكثر من سجل واحد لإعدادات مساحة العمل لكل قاعدة بيانات مستأجر."
 
 #. module: ncollection_core
 #. odoo-python
@@ -1023,7 +1044,8 @@ msgstr "يمكن لمالك مساحة العمل فقط إدارة التطبي
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/launcher_app.py:0
-msgid "Only whether an application shows on Home, and its order, can be changed."
+msgid ""
+"Only whether an application shows on Home, and its order, can be changed."
 msgstr "يمكن تغيير ظهور التطبيق في الشاشة الرئيسية وترتيبه فقط."
 
 #. module: ncollection_core
@@ -1338,8 +1360,12 @@ msgstr "إظهار في الرئيسية"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_launcher_app__visible
-msgid "Show this application on the Home screen. Hiding it only removes the tile: access, menus and data are unchanged."
-msgstr "إظهار هذا التطبيق في الشاشة الرئيسية. الإخفاء يزيل البطاقة فقط: الصلاحيات والقوائم والبيانات لا تتغير."
+msgid ""
+"Show this application on the Home screen. Hiding it only removes the tile: "
+"access, menus and data are unchanged."
+msgstr ""
+"إظهار هذا التطبيق في الشاشة الرئيسية. الإخفاء يزيل البطاقة فقط: الصلاحيات "
+"والقوائم والبيانات لا تتغير."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_alert_form
@@ -1435,8 +1461,12 @@ msgstr "قائمة التطبيقات تُدار بواسطة مساحة الع�
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/res_users.py:0
-msgid "The login '%s' looks like an email address. A login is a username (for example sara.m); put the email in the contact email field instead."
-msgstr "اسم الدخول '%s' يبدو كعنوان بريد إلكتروني. اسم الدخول هو اسم مستخدم (مثل sara.m)؛ ضع البريد الإلكتروني في حقل البريد الإلكتروني للتواصل بدلًا من ذلك."
+msgid ""
+"The login '%s' looks like an email address. A login is a username (for "
+"example sara.m); put the email in the contact email field instead."
+msgstr ""
+"اسم الدخول '%s' يبدو كعنوان بريد إلكتروني. اسم الدخول هو اسم مستخدم (مثل "
+"sara.m)؛ ضع البريد الإلكتروني في حقل البريد الإلكتروني للتواصل بدلًا من ذلك."
 
 #. module: ncollection_core
 #. odoo-python
@@ -1461,8 +1491,12 @@ msgstr "اسم المستخدم '%s' مستخدم بالفعل."
 #. odoo-python
 #: code:addons/ncollection_core/wizards/user_invite.py:0
 #: code:addons/ncollection_core/models/res_users_admin.py:0
-msgid "The username cannot be an email address. Use 3-64 letters, digits, dots, dashes or underscores, such as sara.m."
-msgstr "لا يمكن أن يكون اسم المستخدم عنوان بريد إلكتروني. استخدم من 3 إلى 64 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية، مثل sara.m."
+msgid ""
+"The username cannot be an email address. Use 3-64 letters, digits, dots, "
+"dashes or underscores, such as sara.m."
+msgstr ""
+"لا يمكن أن يكون اسم المستخدم عنوان بريد إلكتروني. استخدم من 3 إلى 64 حرفًا "
+"أو رقمًا أو نقطة أو شرطة أو شرطة سفلية، مثل sara.m."
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_alert__observed_value
@@ -1489,8 +1523,13 @@ msgstr "الحد"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/kpi/kpi_threshold.py:0
-msgid "Threshold band %(name)s covers no values: its minimum (%(minimum)s) is not below its maximum (%(maximum)s). Leave a bound unset to make the band open-ended."
-msgstr "نطاق العتبة %(name)s لا يغطي أي قيم: حده الأدنى (%(minimum)s) ليس أقل من حده الأقصى (%(maximum)s). اترك حدًا غير محدد لجعل النطاق مفتوحًا."
+msgid ""
+"Threshold band %(name)s covers no values: its minimum (%(minimum)s) is not "
+"below its maximum (%(maximum)s). Leave a bound unset to make the band open-"
+"ended."
+msgstr ""
+"نطاق العتبة %(name)s لا يغطي أي قيم: حده الأدنى (%(minimum)s) ليس أقل من حده"
+" الأقصى (%(maximum)s). اترك حدًا غير محدد لجعل النطاق مفتوحًا."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_ncollection_error_log_list
@@ -1643,13 +1682,21 @@ msgstr "مرحبًا بعودتك،"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_alert__suggested_action
-msgid "What a human should do about it. Written by the detector, because the detector is the only thing that knows why it fired."
-msgstr "ما ينبغي أن يفعله الشخص حيال ذلك. يكتبه الكاشف لأنه الوحيد الذي يعرف سبب تفعيله."
+msgid ""
+"What a human should do about it. Written by the detector, because the "
+"detector is the only thing that knows why it fired."
+msgstr ""
+"ما ينبغي أن يفعله الشخص حيال ذلك. يكتبه الكاشف لأنه الوحيد الذي يعرف سبب "
+"تفعيله."
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_user_invite__username
-msgid "What this person types to sign in. A username, never an email address - their email is only a contact detail."
-msgstr "ما يكتبه هذا الشخص لتسجيل الدخول. اسم مستخدم وليس بريدًا إلكترونيًا؛ فالبريد مجرد بيانات اتصال."
+msgid ""
+"What this person types to sign in. A username, never an email address - "
+"their email is only a contact detail."
+msgstr ""
+"ما يكتبه هذا الشخص لتسجيل الدخول. اسم مستخدم وليس بريدًا إلكترونيًا؛ فالبريد"
+" مجرد بيانات اتصال."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_appearance_form
@@ -1698,19 +1745,28 @@ msgstr "تطبيقاتك"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/res_users.py:0
-msgid "Your plan allows a maximum of %(limit)s users and you already have %(count)s. Upgrade your subscription to add more users."
-msgstr "تسمح خطتك بحد أقصى %(limit)s من المستخدمين ولديك بالفعل %(count)s. قم بترقية اشتراكك لإضافة المزيد من المستخدمين."
+msgid ""
+"Your plan allows a maximum of %(limit)s users and you already have "
+"%(count)s. Upgrade your subscription to add more users."
+msgstr ""
+"تسمح خطتك بحد أقصى %(limit)s من المستخدمين ولديك بالفعل %(count)s. قم بترقية"
+" اشتراكك لإضافة المزيد من المستخدمين."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/user_invite.py:0
-msgid "Your plan allows a maximum of %(limit)s users. Upgrade your subscription to invite more."
-msgstr "تسمح خطتك بحد أقصى %(limit)s من المستخدمين. قم بترقية اشتراكك لدعوة المزيد."
+msgid ""
+"Your plan allows a maximum of %(limit)s users. Upgrade your subscription to "
+"invite more."
+msgstr ""
+"تسمح خطتك بحد أقصى %(limit)s من المستخدمين. قم بترقية اشتراكك لدعوة المزيد."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/workspace_config.py:0
-msgid "Your plan and licence are set by NCollection, not from inside your workspace."
+msgid ""
+"Your plan and licence are set by NCollection, not from inside your "
+"workspace."
 msgstr "يتم تحديد خطتك وترخيصك بواسطة NCollection وليس من داخل مساحة عملك."
 
 #. module: ncollection_core
@@ -1724,7 +1780,9 @@ msgstr "انتهت صلاحية اشتراكك"
 msgid ""
 "Your workspace has no applications enabled on its current plan.\n"
 "                    Contact your administrator to add them to your subscription."
-msgstr "لا توجد تطبيقات مفعّلة في مساحة عملك ضمن خطتها الحالية. تواصل مع مسؤولك لإضافتها إلى اشتراكك."
+msgstr ""
+"لا توجد تطبيقات مفعّلة في مساحة عملك ضمن خطتها الحالية. تواصل مع مسؤولك "
+"لإضافتها إلى اشتراكك."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.subscription_blocked
@@ -1798,8 +1856,13 @@ msgid "New Purchase Order"
 msgstr "أمر شراء جديد"
 
 #. module: ncollection_core
-msgid "Colours use 6-digit hex (for example #1F5F8F). Changes apply on the next page reload. Leave a colour empty to use the NCollection default."
-msgstr "تُستخدم الألوان بصيغة سداسية عشرية من 6 خانات (على سبيل المثال ‎#1F5F8F). تُطبَّق التغييرات عند إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الإعداد الافتراضي لـ NCollection."
+msgid ""
+"Colours use 6-digit hex (for example #1F5F8F). Changes apply on the next "
+"page reload. Leave a colour empty to use the NCollection default."
+msgstr ""
+"تُستخدم الألوان بصيغة سداسية عشرية من 6 خانات (على سبيل المثال ‎#1F5F8F). "
+"تُطبَّق التغييرات عند إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام"
+" الإعداد الافتراضي لـ NCollection."
 
 #. module: ncollection_core
 msgid "Dashboard"
@@ -1898,8 +1961,15 @@ msgstr "ختم الشركة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_appearance_form
-msgid "A PNG image, up to 2 MB and 4000 pixels on a side. Transparency is kept and the proportions are never changed. It is printed at the end of this company's invoices, bills, quotations, orders and reports. Use the pencil to replace it and the bin to remove it."
-msgstr "صورة PNG حتى 2 ميغابايت و4000 بكسل في أطول ضلع. تُحفظ الشفافية ولا تتغير النسب أبدًا. تُطبع في نهاية فواتير هذه الشركة وفواتير الموردين وعروض الأسعار والطلبات والتقارير. استخدم القلم للاستبدال وسلة المهملات للحذف."
+msgid ""
+"A PNG image, up to 2 MB and 4000 pixels on a side. Transparency is kept and "
+"the proportions are never changed. It is printed at the end of this "
+"company's invoices, bills, quotations, orders and reports. Use the pencil to"
+" replace it and the bin to remove it."
+msgstr ""
+"صورة PNG حتى 2 ميغابايت و4000 بكسل في أطول ضلع. تُحفظ الشفافية ولا تتغير "
+"النسب أبدًا. تُطبع في نهاية فواتير هذه الشركة وفواتير الموردين وعروض الأسعار"
+" والطلبات والتقارير. استخدم القلم للاستبدال وسلة المهملات للحذف."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_duplicate_mixin__display_name
@@ -2058,8 +2128,11 @@ msgstr "لا توجد مرفقات."
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_nc_attachment_mixin__nc_attachment_count
-msgid "Number of files attached to this document (not the binary fields stored as attachments)."
-msgstr "عدد الملفات المرفقة بهذا المستند (وليس الحقول الثنائية المخزّنة كمرفقات)."
+msgid ""
+"Number of files attached to this document (not the binary fields stored as "
+"attachments)."
+msgstr ""
+"عدد الملفات المرفقة بهذا المستند (وليس الحقول الثنائية المخزّنة كمرفقات)."
 
 #. module: ncollection_core
 #. odoo-javascript
@@ -2081,15 +2154,21 @@ msgstr "مفاتيح الواجهة البرمجية للتطبيق للمستخ
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/res_users_admin.py:0
-msgid "%(roles)s cannot be given here: the application it needs is not part of this workspace (%(apps)s)."
-msgstr "لا يمكن منح %(roles)s هنا: التطبيق الذي يحتاجه ليس جزءًا من مساحة العمل هذه (%(apps)s)."
+msgid ""
+"%(roles)s cannot be given here: the application it needs is not part of this"
+" workspace (%(apps)s)."
+msgstr ""
+"لا يمكن منح %(roles)s هنا: التطبيق الذي يحتاجه ليس جزءًا من مساحة العمل هذه "
+"(%(apps)s)."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.password_change_page
 msgid ""
 ". Enter the password you\n"
 "                    were given, then choose a new one. You will then sign in again."
-msgstr ". أدخل كلمة المرور التي أُعطيتَ إياها، ثم اختر كلمة مرور جديدة. ستسجّل الدخول بعدها من جديد."
+msgstr ""
+". أدخل كلمة المرور التي أُعطيتَ إياها، ثم اختر كلمة مرور جديدة. ستسجّل "
+"الدخول بعدها من جديد."
 
 #. module: ncollection_core
 #. odoo-python
@@ -2108,11 +2187,17 @@ msgid ""
 "A role is only a name for real permission groups: what a person with it can do is decided by those groups\n"
 "                        and nothing else. A standard role comes with the product; a custom role is made here from the\n"
 "                        groups of the applications installed in this workspace and can never carry workspace administration."
-msgstr "الدور مجرد اسم لمجموعات صلاحيات حقيقية: ما يستطيع الشخص فعله بهذا الدور تحدده هذه المجموعات ولا شيء غيرها. الدور القياسي يأتي مع المنتج؛ أما الدور المخصَّص فيُنشأ هنا من مجموعات التطبيقات المثبتة في مساحة العمل ولا يمكن أن يتضمن إدارة مساحة العمل."
+msgstr ""
+"الدور مجرد اسم لمجموعات صلاحيات حقيقية: ما يستطيع الشخص فعله بهذا الدور "
+"تحدده هذه المجموعات ولا شيء غيرها. الدور القياسي يأتي مع المنتج؛ أما الدور "
+"المخصَّص فيُنشأ هنا من مجموعات التطبيقات المثبتة في مساحة العمل ولا يمكن أن "
+"يتضمن إدارة مساحة العمل."
 
 #. module: ncollection_core
 #: model_terms:ir.actions.act_window,help:ncollection_core.action_role
-msgid "A role names a set of permission groups so you can give the same access to several people."
+msgid ""
+"A role names a set of permission groups so you can give the same access to "
+"several people."
 msgstr "الدور يسمّي مجموعة من مجموعات الصلاحيات لتمنح الوصول نفسه لعدة أشخاص."
 
 #. module: ncollection_core
@@ -2124,15 +2209,20 @@ msgstr "لا يمكن حذف دور قياسي: أرشفه بدلًا من ذل�
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/role.py:0
-msgid "A standard role is defined by the product: you can rename or archive it, not change its groups."
-msgstr "الدور القياسي يحدده المنتج: يمكنك إعادة تسميته أو أرشفته لا تغيير مجموعاته."
+msgid ""
+"A standard role is defined by the product: you can rename or archive it, not"
+" change its groups."
+msgstr ""
+"الدور القياسي يحدده المنتج: يمكنك إعادة تسميته أو أرشفته لا تغيير مجموعاته."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_reset_password_form
 msgid ""
 "A temporary password is shown once, to you, and is not stored anywhere. The person is made to choose\n"
 "                    their own password the first time they sign in."
-msgstr "تظهر كلمة المرور المؤقتة مرة واحدة لك فقط ولا تُخزَّن في أي مكان. سيُطلب من الشخص اختيار كلمة مروره الخاصة عند أول تسجيل دخول."
+msgstr ""
+"تظهر كلمة المرور المؤقتة مرة واحدة لك فقط ولا تُخزَّن في أي مكان. سيُطلب من "
+"الشخص اختيار كلمة مروره الخاصة عند أول تسجيل دخول."
 
 #. module: ncollection_core
 #. odoo-python
@@ -2200,7 +2290,9 @@ msgstr "التطبيقات المضمَّنة"
 
 #. module: ncollection_core
 #: model:ncollection.role,description:ncollection_core.nc_role_purchase_manager
-msgid "Approves and manages every purchase order and vendor, and the purchase configuration."
+msgid ""
+"Approves and manages every purchase order and vendor, and the purchase "
+"configuration."
 msgstr "يعتمد ويدير كل أوامر الشراء والموردين، وإعدادات المشتريات."
 
 #. module: ncollection_core
@@ -2292,8 +2384,12 @@ msgstr "البيانات"
 
 #. module: ncollection_core
 #: model:ncollection.role,description:ncollection_core.nc_role_accountant
-msgid "Day-to-day accounting: invoices, bills, payments and reports. No accounting configuration."
-msgstr "المحاسبة اليومية: الفواتير وفواتير الموردين والمدفوعات والتقارير. دون إعدادات المحاسبة."
+msgid ""
+"Day-to-day accounting: invoices, bills, payments and reports. No accounting "
+"configuration."
+msgstr ""
+"المحاسبة اليومية: الفواتير وفواتير الموردين والمدفوعات والتقارير. دون "
+"إعدادات المحاسبة."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
@@ -2346,7 +2442,8 @@ msgstr "سجلات الموظفين والأقسام وإعدادات الموا
 
 #. module: ncollection_core
 #: model:ncollection.role,description:ncollection_core.nc_role_crm_manager
-msgid "Every lead and opportunity, sales teams and the pipeline configuration."
+msgid ""
+"Every lead and opportunity, sales teams and the pipeline configuration."
 msgstr "كل العملاء المحتملين والفرص، وفرق المبيعات وإعدادات مسار المبيعات."
 
 #. module: ncollection_core
@@ -2362,8 +2459,12 @@ msgstr "مدير المالية"
 
 #. module: ncollection_core
 #: model:ncollection.role,description:ncollection_core.nc_role_administrator
-msgid "Full control of the workspace: users, roles, settings, billing and every application. Give it to as few people as possible."
-msgstr "تحكّم كامل في مساحة العمل: المستخدمون والأدوار والإعدادات والفوترة وكل التطبيقات. امنحه لأقل عدد ممكن من الأشخاص."
+msgid ""
+"Full control of the workspace: users, roles, settings, billing and every "
+"application. Give it to as few people as possible."
+msgstr ""
+"تحكّم كامل في مساحة العمل: المستخدمون والأدوار والإعدادات والفوترة وكل "
+"التطبيقات. امنحه لأقل عدد ممكن من الأشخاص."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
@@ -2435,11 +2536,14 @@ msgstr "طلب غير صالح."
 msgid ""
 "Manage who can sign in under Users, what they can do under Roles &amp; Permissions, and review\n"
 "                        sign-ins and administrative actions under Security."
-msgstr "أدر من يمكنه تسجيل الدخول من «المستخدمون»، وما يمكنهم فعله من «الأدوار والصلاحيات»، وراجع عمليات تسجيل الدخول والإجراءات الإدارية من «الأمان»."
+msgstr ""
+"أدر من يمكنه تسجيل الدخول من «المستخدمون»، وما يمكنهم فعله من «الأدوار "
+"والصلاحيات»، وراجع عمليات تسجيل الدخول والإجراءات الإدارية من «الأمان»."
 
 #. module: ncollection_core
 #: model:ncollection.role,description:ncollection_core.nc_role_inventory_manager
-msgid "Manages warehouses, operations, adjustments and the inventory configuration."
+msgid ""
+"Manages warehouses, operations, adjustments and the inventory configuration."
 msgstr "يدير المستودعات والعمليات والتسويات وإعدادات المخزون."
 
 #. module: ncollection_core
@@ -2627,12 +2731,19 @@ msgid ""
 "Roles are made of the workspace's real permission groups: giving or taking a role changes\n"
 "                        what this person can open and do immediately. Open Roles &amp; Permissions to see exactly what\n"
 "                        each role allows."
-msgstr "الأدوار مكوَّنة من مجموعات الصلاحيات الفعلية لمساحة العمل: منح الدور أو سحبه يغيّر فورًا ما يمكن لهذا الشخص فتحه والقيام به. افتح «الأدوار والصلاحيات» لترى بالضبط ما يسمح به كل دور."
+msgstr ""
+"الأدوار مكوَّنة من مجموعات الصلاحيات الفعلية لمساحة العمل: منح الدور أو سحبه"
+" يغيّر فورًا ما يمكن لهذا الشخص فتحه والقيام به. افتح «الأدوار والصلاحيات» "
+"لترى بالضبط ما يسمح به كل دور."
 
 #. module: ncollection_core
 #: model:ncollection.role,description:ncollection_core.nc_role_finance_manager
-msgid "Runs accounting: invoices, bills, payments, journals, reconciliation, reports and accounting settings."
-msgstr "يدير المحاسبة: الفواتير وفواتير الموردين والمدفوعات واليوميات والتسوية والتقارير وإعدادات المحاسبة."
+msgid ""
+"Runs accounting: invoices, bills, payments, journals, reconciliation, "
+"reports and accounting settings."
+msgstr ""
+"يدير المحاسبة: الفواتير وفواتير الموردين والمدفوعات واليوميات والتسوية "
+"والتقارير وإعدادات المحاسبة."
 
 #. module: ncollection_core
 #: model:ncollection.role,name:ncollection_core.nc_role_sales_manager
@@ -2664,8 +2775,12 @@ msgstr "سأحدد كلمة المرور بنفسي"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_res_users__nc_must_change_password
-msgid "Set by a password reset: the next sign-in is sent to a page that makes the person choose their own password before anything else opens."
-msgstr "تُحدَّد عند إعادة تعيين كلمة المرور: يُوجَّه تسجيل الدخول التالي إلى صفحة تجعل الشخص يختار كلمة مروره بنفسه قبل فتح أي شيء آخر."
+msgid ""
+"Set by a password reset: the next sign-in is sent to a page that makes the "
+"person choose their own password before anything else opens."
+msgstr ""
+"تُحدَّد عند إعادة تعيين كلمة المرور: يُوجَّه تسجيل الدخول التالي إلى صفحة "
+"تجعل الشخص يختار كلمة مروره بنفسه قبل فتح أي شيء آخر."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.password_change_page
@@ -2674,7 +2789,8 @@ msgstr "تسجيل الخروج"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_role__code
-msgid "Stable identifier of the role. Standard roles keep theirs across upgrades."
+msgid ""
+"Stable identifier of the role. Standard roles keep theirs across upgrades."
 msgstr "المعرّف الثابت للدور. تحتفظ الأدوار القياسية بمعرفاتها عبر الترقيات."
 
 #. module: ncollection_core
@@ -2696,8 +2812,12 @@ msgstr "الأدوار القياسية المتاحة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_role__group_xmlids
-msgid "Standard roles: the external ids of the access groups this role stands for, comma separated."
-msgstr "الأدوار القياسية: المعرّفات الخارجية لمجموعات الصلاحيات التي يمثلها هذا الدور، مفصولة بفواصل."
+msgid ""
+"Standard roles: the external ids of the access groups this role stands for, "
+"comma separated."
+msgstr ""
+"الأدوار القياسية: المعرّفات الخارجية لمجموعات الصلاحيات التي يمثلها هذا "
+"الدور، مفصولة بفواصل."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_workspace_overview__subscription_status
@@ -2725,8 +2845,12 @@ msgstr "الفرق والأقسام"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/user_reset_password.py:0
-msgid "Temporary password for %(user)s: %(password)s  -  give it to them now: it is not shown again."
-msgstr "كلمة المرور المؤقتة للمستخدم %(user)s: %(password)s  -  سلّمها له الآن: لن تُعرض مرة أخرى."
+msgid ""
+"Temporary password for %(user)s: %(password)s  -  give it to them now: it is"
+" not shown again."
+msgstr ""
+"كلمة المرور المؤقتة للمستخدم %(user)s: %(password)s  -  سلّمها له الآن: لن "
+"تُعرض مرة أخرى."
 
 #. module: ncollection_core
 #. odoo-python
@@ -2741,7 +2865,10 @@ msgid ""
 "The default stamp: a PNG image, up to 2 MB and 4000 pixels on a side. It is printed at the\n"
 "                                bottom of the last page of a company document that has no Document Stamp of its own. To\n"
 "                                choose which documents carry which stamp, and exactly where, use Document Stamps."
-msgstr "الختم الافتراضي: صورة PNG بحجم حتى 2 ميغابايت و4000 بكسل في أي جهة. يُطبع أسفل الصفحة الأخيرة من مستند الشركة الذي ليس له ختم مستند خاص. لاختيار المستندات التي تحمل كل ختم وموضعه بدقة، استخدم «أختام المستندات»."
+msgstr ""
+"الختم الافتراضي: صورة PNG بحجم حتى 2 ميغابايت و4000 بكسل في أي جهة. يُطبع "
+"أسفل الصفحة الأخيرة من مستند الشركة الذي ليس له ختم مستند خاص. لاختيار "
+"المستندات التي تحمل كل ختم وموضعه بدقة، استخدم «أختام المستندات»."
 
 #. module: ncollection_core
 #. odoo-python
@@ -2766,7 +2893,9 @@ msgstr "كلمة المرور التي أُعطيتَ إياها غير صحيح
 msgid ""
 "The plan and the applications it includes are set by NCollection and cannot be changed from inside\n"
 "                        the workspace."
-msgstr "تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها من داخل مساحة العمل."
+msgstr ""
+"تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها من داخل "
+"مساحة العمل."
 
 #. module: ncollection_core
 #. odoo-python
@@ -2777,7 +2906,9 @@ msgstr "لا يحدد الطلب أي مسؤول منصة قام به."
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/role.py:0
-msgid "The role %(role)s cannot grant %(groups)s: it would give administration of the workspace."
+msgid ""
+"The role %(role)s cannot grant %(groups)s: it would give administration of "
+"the workspace."
 msgstr "لا يمكن للدور %(role)s منح %(groups)s: فذلك سيمنح إدارة مساحة العمل."
 
 #. module: ncollection_core
@@ -2794,8 +2925,11 @@ msgstr "لا يمكن تغيير نوع الدور ورمزه."
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_res_users__nc_role_ids
-msgid "The workspace roles this user holds. Derived from the user's access groups."
-msgstr "أدوار مساحة العمل التي يحملها هذا المستخدم. مشتقة من مجموعات الصلاحيات الخاصة به."
+msgid ""
+"The workspace roles this user holds. Derived from the user's access groups."
+msgstr ""
+"أدوار مساحة العمل التي يحملها هذا المستخدم. مشتقة من مجموعات الصلاحيات "
+"الخاصة به."
 
 #. module: ncollection_core
 #. odoo-python
@@ -2867,8 +3001,10 @@ msgstr "إدارة مساحة العمل"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_user_invite__role_ids
-msgid "Workspace roles (Roles & Permissions) given in addition to the role above."
-msgstr "أدوار مساحة العمل (الأدوار والصلاحيات) تُمنح بالإضافة إلى الدور أعلاه."
+msgid ""
+"Workspace roles (Roles & Permissions) given in addition to the role above."
+msgstr ""
+"أدوار مساحة العمل (الأدوار والصلاحيات) تُمنح بالإضافة إلى الدور أعلاه."
 
 #. module: ncollection_core
 #. odoo-python
@@ -2954,8 +3090,12 @@ msgstr "هوية النظام"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/user_invite.py:0
-msgid "%(user)s can sign in now as %(login)s with the temporary password %(password)s  -  give it to them now: it is not shown again."
-msgstr "يمكن لـ %(user)s تسجيل الدخول الآن باسم %(login)s بكلمة المرور المؤقتة %(password)s  -  سلّمها له الآن: لن تُعرض مرة أخرى."
+msgid ""
+"%(user)s can sign in now as %(login)s with the temporary password "
+"%(password)s  -  give it to them now: it is not shown again."
+msgstr ""
+"يمكن لـ %(user)s تسجيل الدخول الآن باسم %(login)s بكلمة المرور المؤقتة "
+"%(password)s  -  سلّمها له الآن: لن تُعرض مرة أخرى."
 
 #. module: ncollection_core
 #. odoo-python
@@ -3025,8 +3165,12 @@ msgstr "إعدادات الطباعة"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/res_users_admin.py:0
-msgid "A platform administrator session cannot set passwords. Leave the temporary password: the person sets their own at first sign-in."
-msgstr "لا يمكن لجلسة مدير المنصّة تعيين كلمات المرور. اترك كلمة المرور المؤقتة: يعيّن الشخص كلمته عند أول تسجيل دخول."
+msgid ""
+"A platform administrator session cannot set passwords. Leave the temporary "
+"password: the person sets their own at first sign-in."
+msgstr ""
+"لا يمكن لجلسة مدير المنصّة تعيين كلمات المرور. اترك كلمة المرور المؤقتة: "
+"يعيّن الشخص كلمته عند أول تسجيل دخول."
 
 #. module: ncollection_core
 #: model:res.groups,name:ncollection_core.group_cron_service
@@ -3052,8 +3196,14 @@ msgstr "مثال: https://www.%(domain)s"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_nc_document_print_mixin__nc_stamp_mode
-msgid "Default follows the Print Settings of this kind of document. On or Off applies to this document only. On draws the stamp chosen for this kind of document; with no stamp configured, nothing is drawn."
-msgstr "الافتراضي يتبع إعدادات الطباعة لهذا النوع من المستندات. التشغيل أو الإيقاف ينطبق على هذا المستند فقط. التشغيل يضع الختم المختار لهذا النوع من المستندات؛ وإن لم يُعدّ ختم فلا يُوضع شيء."
+msgid ""
+"Default follows the Print Settings of this kind of document. On or Off "
+"applies to this document only. On draws the stamp chosen for this kind of "
+"document; with no stamp configured, nothing is drawn."
+msgstr ""
+"الافتراضي يتبع إعدادات الطباعة لهذا النوع من المستندات. التشغيل أو الإيقاف "
+"ينطبق على هذا المستند فقط. التشغيل يضع الختم المختار لهذا النوع من "
+"المستندات؛ وإن لم يُعدّ ختم فلا يُوضع شيء."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_document_print_mixin__nc_stamp_mode
@@ -3336,7 +3486,8 @@ msgstr "%(lang)s ليست لغة مفعّلة."
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/settings_policy.py:0
-msgid "%(section)s is not available to you on this workspace (%(need)s needed)."
+msgid ""
+"%(section)s is not available to you on this workspace (%(need)s needed)."
 msgstr "%(section)s غير متاح لك في مساحة العمل هذه (المطلوب: %(need)s)."
 
 #. module: ncollection_core
@@ -3394,8 +3545,12 @@ msgstr "اختر العنصر الذي تريد تغيير نصه."
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/label_override.py:0
-msgid "Company-only text is available for field labels, field help and menu names; screen texts, page titles and choices apply to the whole workspace."
-msgstr "النص الخاص بشركة واحدة متاح لتسميات الحقول وتلميحاتها وأسماء القوائم؛ أما نصوص الشاشة وعناوين الصفحات والخيارات فتنطبق على مساحة العمل كلها."
+msgid ""
+"Company-only text is available for field labels, field help and menu names; "
+"screen texts, page titles and choices apply to the whole workspace."
+msgstr ""
+"النص الخاص بشركة واحدة متاح لتسميات الحقول وتلميحاتها وأسماء القوائم؛ أما "
+"نصوص الشاشة وعناوين الصفحات والخيارات فتنطبق على مساحة العمل كلها."
 
 #. module: ncollection_core
 #. odoo-python
@@ -3442,8 +3597,15 @@ msgstr "العنصر"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_label_override__company_id
-msgid "Empty: the whole workspace (Odoo's own translation of the text is changed). Set: only users working in this company see the new text; it is layered on when labels and menus are read, nothing shared changes. Company scope covers field labels, field help and menu names."
-msgstr "فارغ: مساحة العمل كلها (تتغير ترجمة Odoo نفسها للنص). محدد: يرى النص الجديد فقط من يعمل في هذه الشركة؛ يُطبَّق عند قراءة التسميات والقوائم دون تغيير أي شيء مشترك. يشمل نطاق الشركة تسميات الحقول وتلميحاتها وأسماء القوائم."
+msgid ""
+"Empty: the whole workspace (Odoo's own translation of the text is changed). "
+"Set: only users working in this company see the new text; it is layered on "
+"when labels and menus are read, nothing shared changes. Company scope covers"
+" field labels, field help and menu names."
+msgstr ""
+"فارغ: مساحة العمل كلها (تتغير ترجمة Odoo نفسها للنص). محدد: يرى النص الجديد "
+"فقط من يعمل في هذه الشركة؛ يُطبَّق عند قراءة التسميات والقوائم دون تغيير أي "
+"شيء مشترك. يشمل نطاق الشركة تسميات الحقول وتلميحاتها وأسماء القوائم."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__event
@@ -3525,7 +3687,10 @@ msgid ""
 "Let a colleague manage one settings page without making them a Workspace Administrator. Only the\n"
 "                        pages the platform allows can be delegated; users, roles, security and the audit log never can.\n"
 "                        Every change is recorded."
-msgstr "اسمح لزميل بإدارة صفحة إعدادات واحدة دون أن يصبح مسؤول مساحة العمل. لا يمكن تفويض إلا الصفحات التي تسمح بها المنصة؛ لا تُفوَّض أبدًا صفحات المستخدمين والأدوار والأمان وسجل التدقيق. يُسجَّل كل تغيير."
+msgstr ""
+"اسمح لزميل بإدارة صفحة إعدادات واحدة دون أن يصبح مسؤول مساحة العمل. لا يمكن "
+"تفويض إلا الصفحات التي تسمح بها المنصة؛ لا تُفوَّض أبدًا صفحات المستخدمين "
+"والأدوار والأمان وسجل التدقيق. يُسجَّل كل تغيير."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__value
@@ -3579,8 +3744,12 @@ msgstr "عنوان الصفحة (الإجراء)"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_workspace_config__settings_policy
-msgid "Per-section levels pushed by the platform (JSON). Empty: every section administer (the behaviour before the settings policy existed)."
-msgstr "مستويات كل قسم كما ترسلها المنصة (JSON). فارغ: كل الأقسام بمستوى الإدارة (السلوك قبل وجود سياسة الإعدادات)."
+msgid ""
+"Per-section levels pushed by the platform (JSON). Empty: every section "
+"administer (the behaviour before the settings policy existed)."
+msgstr ""
+"مستويات كل قسم كما ترسلها المنصة (JSON). فارغ: كل الأقسام بمستوى الإدارة "
+"(السلوك قبل وجود سياسة الإعدادات)."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_form
@@ -3588,7 +3757,10 @@ msgid ""
 "Plain text only. The change applies to the whole workspace in this language and survives\n"
 "                        upgrades; Reset restores the original (or the platform's) wording. Technical names, data and\n"
 "                        calculations never change."
-msgstr "نص عادي فقط. ينطبق التغيير على مساحة العمل كلها بهذه اللغة ويبقى بعد الترقيات؛ وزر الاستعادة يعيد الصياغة الأصلية (أو صياغة المنصة). لا تتغير الأسماء التقنية ولا البيانات ولا الحسابات."
+msgstr ""
+"نص عادي فقط. ينطبق التغيير على مساحة العمل كلها بهذه اللغة ويبقى بعد "
+"الترقيات؛ وزر الاستعادة يعيد الصياغة الأصلية (أو صياغة المنصة). لا تتغير "
+"الأسماء التقنية ولا البيانات ولا الحسابات."
 
 #. module: ncollection_core
 #. odoo-javascript
@@ -3596,7 +3768,8 @@ msgstr "نص عادي فقط. ينطبق التغيير على مساحة الع
 msgid ""
 "Plain text, in your current language. Reset brings back the\n"
 "                    original wording. Every change is recorded."
-msgstr "نص عادي بلغتك الحالية. زر الاستعادة يعيد الصياغة الأصلية. يُسجَّل كل تغيير."
+msgstr ""
+"نص عادي بلغتك الحالية. زر الاستعادة يعيد الصياغة الأصلية. يُسجَّل كل تغيير."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_delegation_line__allowed
@@ -3879,13 +4052,19 @@ msgstr "يمكنك تعيين النصوص لشركاتك فقط."
 msgid ""
 "Your text replaces the original in the chosen language for the whole workspace, and Reset brings the\n"
 "               original back."
-msgstr "يحل نصك محل الأصل باللغة المختارة في مساحة العمل كلها، وزر الاستعادة يعيد الأصل."
+msgstr ""
+"يحل نصك محل الأصل باللغة المختارة في مساحة العمل كلها، وزر الاستعادة يعيد "
+"الأصل."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/label_override.py:0
-msgid "Company-only text is available for field labels, field help, choice labels and menu names; screen texts and page titles apply to the whole workspace."
-msgstr "النص الخاص بشركة واحدة متاح لتسميات الحقول وتلميحاتها وتسميات الخيارات وأسماء القوائم؛ أما نصوص الشاشة وعناوين الصفحات فتنطبق على مساحة العمل كلها."
+msgid ""
+"Company-only text is available for field labels, field help, choice labels "
+"and menu names; screen texts and page titles apply to the whole workspace."
+msgstr ""
+"النص الخاص بشركة واحدة متاح لتسميات الحقول وتلميحاتها وتسميات الخيارات "
+"وأسماء القوائم؛ أما نصوص الشاشة وعناوين الصفحات فتنطبق على مساحة العمل كلها."
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__inventory
@@ -3923,8 +4102,14 @@ msgstr "الإعدادات: المبيعات"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/label_override.py:0
-msgid "This text is a screen text (button, tab, section or a label set by the screen): it applies to the whole workspace and cannot be changed for one company only. Choose \"Whole workspace\"."
-msgstr "هذا النص من نصوص الشاشة (زر أو تبويب أو قسم أو تسمية تحددها الشاشة): ينطبق على مساحة العمل كلها ولا يمكن تغييره لشركة واحدة فقط. اختر \"مساحة العمل كلها\"."
+msgid ""
+"This text is a screen text (button, tab, section or a label set by the "
+"screen): it applies to the whole workspace and cannot be changed for one "
+"company only. Choose \"Whole workspace\"."
+msgstr ""
+"هذا النص من نصوص الشاشة (زر أو تبويب أو قسم أو تسمية تحددها الشاشة): ينطبق "
+"على مساحة العمل كلها ولا يمكن تغييره لشركة واحدة فقط. اختر \"مساحة العمل "
+"كلها\"."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
@@ -3953,12 +4138,14 @@ msgstr "ادعُ مستخدمي مساحة العمل وفعّلهم وأوقف�
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
-msgid "Layout, colours, header and the three footer zones of printed documents."
+msgid ""
+"Layout, colours, header and the three footer zones of printed documents."
 msgstr "التخطيط والألوان والترويسة ومناطق التذييل الثلاث للمستندات المطبوعة."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
-msgid "Let named users change one settings section, where the platform allows it."
+msgid ""
+"Let named users change one settings section, where the platform allows it."
 msgstr "اسمح لمستخدمين محددين بتغيير قسم إعدادات واحد حيث تسمح المنصة."
 
 #. module: ncollection_core
@@ -4215,7 +4402,8 @@ msgstr "المعالج"
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_user_invite__role_ids
 msgid "Workspace roles given in addition to the role above."
-msgstr "أدوار مساحة العمل (الأدوار والصلاحيات) تُمنح بالإضافة إلى الدور أعلاه."
+msgstr ""
+"أدوار مساحة العمل (الأدوار والصلاحيات) تُمنح بالإضافة إلى الدور أعلاه."
 
 #. module: ncollection_core
 #. odoo-python
@@ -4342,8 +4530,12 @@ msgstr "المستندات بالبريد"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form_apps
-msgid "Each shop's payment methods, receipts, pricing and hardware are set on the shop itself, by Point of Sale managers."
-msgstr "تُضبط طرق الدفع والإيصالات والتسعير والأجهزة لكل متجر في المتجر نفسه، بواسطة مديري نقاط البيع."
+msgid ""
+"Each shop's payment methods, receipts, pricing and hardware are set on the "
+"shop itself, by Point of Sale managers."
+msgstr ""
+"تُضبط طرق الدفع والإيصالات والتسعير والأجهزة لكل متجر في المتجر نفسه، بواسطة"
+" مديري نقاط البيع."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__stock_move_email_validation
@@ -4667,38 +4859,60 @@ msgstr "%(setting)s طويل جدًا."
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/app_settings.py:0
-msgid "Pricelists cannot be switched off while pricelists with price rules or another currency are active (%(names)s). Archive them in Sales > Products > Pricelists first."
-msgstr "لا يمكن إيقاف قوائم الأسعار ما دامت هناك قوائم أسعار نشطة تحتوي على قواعد تسعير أو بعملة أخرى (%(names)s). أرشفها أولًا من المبيعات > المنتجات > قوائم الأسعار."
+msgid ""
+"Pricelists cannot be switched off while pricelists with price rules or "
+"another currency are active (%(names)s). Archive them in Sales > Products > "
+"Pricelists first."
+msgstr ""
+"لا يمكن إيقاف قوائم الأسعار ما دامت هناك قوائم أسعار نشطة تحتوي على قواعد "
+"تسعير أو بعملة أخرى (%(names)s). أرشفها أولًا من المبيعات > المنتجات > قوائم"
+" الأسعار."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/app_settings.py:0
-msgid "Only an Inventory Manager can change the warehouse structure (storage locations)."
+msgid ""
+"Only an Inventory Manager can change the warehouse structure (storage "
+"locations)."
 msgstr "يمكن لمدير المخزون فقط تغيير هيكل المستودع (مواقع التخزين)."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/app_settings.py:0
-msgid "You can't deactivate the multi-location if you have more than once warehouse by company"
+msgid ""
+"You can't deactivate the multi-location if you have more than once warehouse"
+" by company"
 msgstr "لا يمكنك إيقاف تعدد المواقع إذا كان لديك أكثر من مستودع لكل شركة"
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/app_settings.py:0
-msgid "Work Orders cannot be switched off while bills of materials have operations. Remove or archive the operations first."
-msgstr "لا يمكن إيقاف أوامر العمل ما دامت قوائم المواد تحتوي على عمليات. احذف العمليات أو أرشفها أولًا."
+msgid ""
+"Work Orders cannot be switched off while bills of materials have operations."
+" Remove or archive the operations first."
+msgstr ""
+"لا يمكن إيقاف أوامر العمل ما دامت قوائم المواد تحتوي على عمليات. احذف "
+"العمليات أو أرشفها أولًا."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/app_settings.py:0
-msgid "Work Order Dependencies cannot be switched off while bills of materials use them. Turn them off on those bills of materials first."
-msgstr "لا يمكن إيقاف تبعيات أوامر العمل ما دامت قوائم المواد تستخدمها. أوقفها في قوائم المواد تلك أولًا."
+msgid ""
+"Work Order Dependencies cannot be switched off while bills of materials use "
+"them. Turn them off on those bills of materials first."
+msgstr ""
+"لا يمكن إيقاف تبعيات أوامر العمل ما دامت قوائم المواد تستخدمها. أوقفها في "
+"قوائم المواد تلك أولًا."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/app_settings.py:0
-msgid "%(setting)s applies to every company: only a user of all the companies can change it."
-msgstr "%(setting)s يسري على جميع الشركات: لا يمكن تغييره إلا لمستخدم ينتمي إلى جميع الشركات."
+msgid ""
+"%(setting)s applies to every company: only a user of all the companies can "
+"change it."
+msgstr ""
+"%(setting)s يسري على جميع الشركات: لا يمكن تغييره إلا لمستخدم ينتمي إلى جميع"
+" الشركات."
 
 #. module: ncollection_core
 #. odoo-python
@@ -4709,8 +4923,12 @@ msgstr "يجب أن تكون قيمة %(setting)s بين 0 و%(maximum)s."
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/wizards/language_manage.py:0
-msgid "%(lang)s is still the language of %(count)s user(s). Change their language first."
-msgstr "عدد المستخدمين الذين لا يزالون يستخدمون %(lang)s: %(count)s. غيّر لغتهم أولًا."
+msgid ""
+"%(lang)s is still the language of %(count)s user(s). Change their language "
+"first."
+msgstr ""
+"عدد المستخدمين الذين لا يزالون يستخدمون %(lang)s: %(count)s. غيّر لغتهم "
+"أولًا."
 
 #. module: ncollection_core
 #. odoo-python
@@ -4754,7 +4972,9 @@ msgstr "اللغات"
 msgid ""
 "Languages apply to every company of this workspace. Each user chooses their own language in their\n"
 "                    Preferences. Existing translations are kept."
-msgstr "تسري اللغات على جميع شركات مساحة العمل هذه. يختار كل مستخدم لغته من التفضيلات. تبقى الترجمات الحالية كما هي."
+msgstr ""
+"تسري اللغات على جميع شركات مساحة العمل هذه. يختار كل مستخدم لغته من "
+"التفضيلات. تبقى الترجمات الحالية كما هي."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_language_manage__add_lang_ids
@@ -4774,8 +4994,11 @@ msgstr "يمكن لمسؤول مساحة العمل فقط إدارة لغات �
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form_languages
-msgid "The languages of this workspace (all its companies). Users pick theirs in Preferences."
-msgstr "لغات مساحة العمل هذه (لجميع شركاتها). يختار كل مستخدم لغته من التفضيلات."
+msgid ""
+"The languages of this workspace (all its companies). Users pick theirs in "
+"Preferences."
+msgstr ""
+"لغات مساحة العمل هذه (لجميع شركاتها). يختار كل مستخدم لغته من التفضيلات."
 
 #. module: ncollection_core
 #: model:ir.actions.act_window,name:ncollection_core.action_nc_language_manage
@@ -4862,7 +5085,12 @@ msgid ""
 "Colours use 6-digit hex (for example #1F5F8F). Changes apply\n"
 "                        on the next page reload. Leave a colour empty to use the\n"
 "                        system default."
-msgstr "تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق التغييرات عند إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الافتراضي من NCollection.تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق التغييرات عند إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الافتراضي من NCollection."
+msgstr ""
+"تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق التغييرات عند"
+" إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام الافتراضي من "
+"NCollection.تستخدم الألوان رمزًا سداسيًا من 6 خانات (مثل #1F5F8F). تُطبَّق "
+"التغييرات عند إعادة تحميل الصفحة التالية. اترك اللون فارغًا لاستخدام "
+"الافتراضي من NCollection."
 
 #. module: ncollection_core
 #: model:ir.model,name:ncollection_core.model_ncollection_list_column_pref
@@ -4874,7 +5102,10 @@ msgstr "ترتيب أعمدة القائمة"
 msgid ""
 "The plan and the applications it includes are set by the platform and cannot be changed from inside\n"
 "                        the workspace."
-msgstr "تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها من داخل مساحة العمل.تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها من داخل مساحة العمل."
+msgstr ""
+"تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها من داخل "
+"مساحة العمل.تحدد NCollection الخطة والتطبيقات التي تتضمنها، ولا يمكن تغييرها"
+" من داخل مساحة العمل."
 
 #. module: ncollection_core
 #. odoo-javascript
@@ -4882,7 +5113,10 @@ msgstr "تحدد NCollection الخطة والتطبيقات التي تتضمن
 msgid ""
 "Tick the columns to show, drag them (or use the arrows) to change their order, and give a width in\n"
 "                pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen."
-msgstr "حدد الأعمدة المعروضة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إن أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ الترتيب لك على هذه الشاشة."
+msgstr ""
+"حدد الأعمدة المعروضة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً"
+" بالبكسل إن أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ الترتيب لك على هذه "
+"الشاشة."
 
 #. module: ncollection_core
 #: model:ir.model,name:ncollection_core.model_ncollection_admin_service
@@ -4982,8 +5216,12 @@ msgstr "الخادم %s ليس خادم بريد عامًا."
 #. odoo-python
 #: code:addons/ncollection_core/models/module_settings.py:0
 #, python-format
-msgid "These settings are managed by the platform and were not changed: %s. Apps are added or removed with your subscription."
-msgstr "هذه الإعدادات تديرها المنصة ولم تُغيَّر: %s. تُضاف التطبيقات أو تُزال عبر اشتراكك."
+msgid ""
+"These settings are managed by the platform and were not changed: %s. Apps "
+"are added or removed with your subscription."
+msgstr ""
+"هذه الإعدادات تديرها المنصة ولم تُغيَّر: %s. تُضاف التطبيقات أو تُزال عبر "
+"اشتراكك."
 
 #. module: ncollection_core
 #. odoo-python
@@ -5045,8 +5283,12 @@ msgstr "فحص تغطية الإعدادات"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/module_settings.py:0
-msgid "Your platform limits some settings of this workspace: use Settings > General Settings."
-msgstr "تقيّد المنصة بعض إعدادات مساحة العمل هذه: استخدم الإعدادات > الإعدادات العامة."
+msgid ""
+"Your platform limits some settings of this workspace: use Settings > General"
+" Settings."
+msgstr ""
+"تقيّد المنصة بعض إعدادات مساحة العمل هذه: استخدم الإعدادات > الإعدادات "
+"العامة."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__nc_smtp_pass_set
@@ -5055,8 +5297,11 @@ msgstr "كلمة المرور محفوظة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ir_mail_server__nc_smtp_pass_input
-msgid "Type a new password to replace the stored one. The stored password is never shown."
-msgstr "اكتب كلمة مرور جديدة لاستبدال المحفوظة. لا تُعرض كلمة المرور المحفوظة أبداً."
+msgid ""
+"Type a new password to replace the stored one. The stored password is never "
+"shown."
+msgstr ""
+"اكتب كلمة مرور جديدة لاستبدال المحفوظة. لا تُعرض كلمة المرور المحفوظة أبداً."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.ir_mail_server_form_nc_status
@@ -5078,7 +5323,9 @@ msgstr "الأعمدة المثبتة"
 msgid ""
 "Comma-separated column names kept visible while scrolling sideways (shown "
 "first)."
-msgstr "أسماء الأعمدة المثبتة مفصولة بفواصل، تبقى ظاهرة أثناء التمرير الأفقي (تُعرض أولاً)."
+msgstr ""
+"أسماء الأعمدة المثبتة مفصولة بفواصل، تبقى ظاهرة أثناء التمرير الأفقي (تُعرض "
+"أولاً)."
 
 #. module: ncollection_core
 #: model:ir.model,name:ncollection_core.model_ncollection_dashboard_export
@@ -5112,7 +5359,8 @@ msgstr "ملفات مستند تجاري"
 msgid ""
 "How long text is shown in this list. Empty = the screen's own way "
 "(truncate)."
-msgstr "طريقة عرض النص الطويل في هذه القائمة. فارغ = طريقة الشاشة نفسها (اقتطاع)."
+msgstr ""
+"طريقة عرض النص الطويل في هذه القائمة. فارغ = طريقة الشاشة نفسها (اقتطاع)."
 
 #. module: ncollection_core
 #: model:ir.model,name:ncollection_core.model_ncollection_user_invite
@@ -5165,7 +5413,10 @@ msgstr "النص: التفاف"
 msgid ""
 "Tick the columns to show, pin the ones to keep in view, drag them (or use the arrows) to change their order, and give a width in\n"
 "                pixels if you want a fixed one (empty: automatic). The arrangement is saved for you on this screen."
-msgstr "حدّد الأعمدة المراد عرضها، وثبّت الأعمدة التي تريد إبقاءها ظاهرة، واسحبها (أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إذا أردت عرضاً ثابتاً (فارغ: تلقائي). يُحفظ هذا الترتيب لك على هذه الشاشة."
+msgstr ""
+"حدّد الأعمدة المراد عرضها، وثبّت الأعمدة التي تريد إبقاءها ظاهرة، واسحبها "
+"(أو استخدم الأسهم) لتغيير ترتيبها، وأدخل عرضاً بالبكسل إذا أردت عرضاً ثابتاً"
+" (فارغ: تلقائي). يُحفظ هذا الترتيب لك على هذه الشاشة."
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_list_column_pref__text_mode__truncate
@@ -5232,7 +5483,9 @@ msgstr "غير متاح في الخطة"
 msgid ""
 "%(profiles)s is still used by %(roles)s: take it out of those roles first, "
 "or archive it."
-msgstr "%(profiles)s ما زال مستخدماً في %(roles)s: أزله من تلك الأدوار أولاً، أو أرشفه."
+msgstr ""
+"%(profiles)s ما زال مستخدماً في %(roles)s: أزله من تلك الأدوار أولاً، أو "
+"أرشفه."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
@@ -5241,7 +5494,12 @@ msgid ""
 "                        Odoo's access rights and record rules behind those groups decide what is allowed. Roles are made\n"
 "                        of profiles, and people are given roles. A profile can never carry workspace administration, and\n"
 "                        a change here reaches every person holding a role that uses it at once."
-msgstr "ملف الصلاحيات هو مستوى وصول لتطبيق واحد، يتكوّن من مجموعات الصلاحيات الخاصة بذلك التطبيق: حقوق الوصول وقواعد السجلات المرتبطة بهذه المجموعات هي التي تحدد ما هو مسموح. تتكوّن الأدوار من ملفات الصلاحيات، ويُمنح الأشخاص أدواراً. لا يمكن لملف الصلاحيات أن يمنح إدارة مساحة العمل، وأي تغيير هنا يصل فوراً إلى كل شخص يحمل دوراً يستخدمه."
+msgstr ""
+"ملف الصلاحيات هو مستوى وصول لتطبيق واحد، يتكوّن من مجموعات الصلاحيات الخاصة "
+"بذلك التطبيق: حقوق الوصول وقواعد السجلات المرتبطة بهذه المجموعات هي التي "
+"تحدد ما هو مسموح. تتكوّن الأدوار من ملفات الصلاحيات، ويُمنح الأشخاص أدواراً."
+" لا يمكن لملف الصلاحيات أن يمنح إدارة مساحة العمل، وأي تغيير هنا يصل فوراً "
+"إلى كل شخص يحمل دوراً يستخدمه."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__group_ids
@@ -5258,7 +5516,9 @@ msgstr "مجموعات الصلاحيات لهذا التطبيق"
 msgid ""
 "Custom roles: the application access levels this role is made of (R14). "
 "Their groups are granted."
-msgstr "الأدوار المخصصة: مستويات الوصول للتطبيقات التي يتكوّن منها هذا الدور. تُمنح مجموعاتها."
+msgstr ""
+"الأدوار المخصصة: مستويات الوصول للتطبيقات التي يتكوّن منها هذا الدور. تُمنح "
+"مجموعاتها."
 
 #. module: ncollection_core
 #: model_terms:ir.actions.act_window,help:ncollection_core.action_permission_profile
@@ -5311,14 +5571,17 @@ msgstr "ملفات الصلاحيات هي لبنات بناء الأدوار: �
 msgid ""
 "Real Odoo access groups of the application; their access rights and record "
 "rules decide what is allowed."
-msgstr "مجموعات الصلاحيات الفعلية للتطبيق؛ حقوق الوصول وقواعد السجلات الخاصة بها تحدد ما هو مسموح."
+msgstr ""
+"مجموعات الصلاحيات الفعلية للتطبيق؛ حقوق الوصول وقواعد السجلات الخاصة بها "
+"تحدد ما هو مسموح."
 
 #. module: ncollection_core
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_permission_profile__category_id
 msgid ""
 "The application this profile gives access to. Only its own access groups can"
 " be chosen."
-msgstr "التطبيق الذي يمنح هذا الملف الوصول إليه. يمكن اختيار مجموعات صلاحياته فقط."
+msgstr ""
+"التطبيق الذي يمنح هذا الملف الوصول إليه. يمكن اختيار مجموعات صلاحياته فقط."
 
 #. module: ncollection_core
 #. odoo-python
@@ -5326,7 +5589,9 @@ msgstr "التطبيق الذي يمنح هذا الملف الوصول إليه
 msgid ""
 "The profile %(profile)s cannot grant %(groups)s: it would give "
 "administration of the workspace."
-msgstr "لا يمكن لملف الصلاحيات %(profile)s منح %(groups)s: سيمنح ذلك إدارة مساحة العمل."
+msgstr ""
+"لا يمكن لملف الصلاحيات %(profile)s منح %(groups)s: سيمنح ذلك إدارة مساحة "
+"العمل."
 
 #. module: ncollection_core
 #. odoo-python
@@ -5334,7 +5599,9 @@ msgstr "لا يمكن لملف الصلاحيات %(profile)s منح %(groups)s:
 msgid ""
 "The profile %(profile)s gives access to %(app)s only; %(groups)s belong to "
 "another application."
-msgstr "ملف الصلاحيات %(profile)s يمنح الوصول إلى %(app)s فقط؛ %(groups)s تتبع تطبيقاً آخر."
+msgstr ""
+"ملف الصلاحيات %(profile)s يمنح الوصول إلى %(app)s فقط؛ %(groups)s تتبع "
+"تطبيقاً آخر."
 
 #. module: ncollection_core
 #. odoo-python
@@ -5369,7 +5636,8 @@ msgstr "مثال: المبيعات - قراءة فقط"
 msgid ""
 "%(groups)s cannot be given through a role: it would give administration of "
 "the workspace."
-msgstr "لا يمكن منح %(groups)s من خلال دور: سيمنح ذلك صلاحية إدارة مساحة العمل."
+msgstr ""
+"لا يمكن منح %(groups)s من خلال دور: سيمنح ذلك صلاحية إدارة مساحة العمل."
 
 #. module: ncollection_core
 #: model:ir.model.constraint,message:ncollection_core.constraint_ncollection_role_assignment_user_role_unique
@@ -5391,7 +5659,9 @@ msgstr "دور مخصص يحمله مستخدم"
 msgid ""
 "False for assignments found when this version was installed: their groups "
 "are never removed automatically."
-msgstr "غير محدد للإسنادات الموجودة عند تثبيت هذا الإصدار: لا تُزال مجموعاتها تلقائيًا أبدًا."
+msgstr ""
+"غير محدد للإسنادات الموجودة عند تثبيت هذا الإصدار: لا تُزال مجموعاتها "
+"تلقائيًا أبدًا."
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__granted_group_ids
@@ -5487,3 +5757,13 @@ msgstr "إلغاء التثبيت"
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
 msgid "Pin keeps a column in view while scrolling sideways (at most 6)."
 msgstr "التثبيت يُبقي العمود ظاهراً أثناء التمرير الأفقي (6 أعمدة كحد أقصى)."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_refund_mode
+msgid "Credit notes and stock"
+msgstr "الإشعارات الدائنة والمخزون"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_mode
+msgid "Direct invoice stock"
+msgstr "مخزون الفواتير المباشرة"

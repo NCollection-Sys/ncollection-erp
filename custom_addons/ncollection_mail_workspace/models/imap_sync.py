@@ -17,6 +17,8 @@ import logging
 import re
 import socket
 
+import psycopg2
+
 from odoo import fields, models
 from odoo.tools import email_normalize
 
@@ -145,6 +147,11 @@ class NcMailboxSync(models.Model):
             try:
                 with self.env.cr.savepoint():
                     self._nc_store(folder, uid, raw, flags)
+            except (psycopg2.OperationalError, OSError) as exc:
+                # transient (lock, serialization, disk): stop here WITHOUT advancing last_uid, next run retries it
+                _logger.warning('mail workspace: UID %s in folder %s postponed: %s', uid, folder.id,
+                                type(exc).__name__)
+                break
             except Exception as exc:  # noqa: BLE001 - logged with its type, the folder continues
                 _logger.warning('mail workspace: cannot store UID %s in folder %s: %s', uid, folder.id,
                                 type(exc).__name__)

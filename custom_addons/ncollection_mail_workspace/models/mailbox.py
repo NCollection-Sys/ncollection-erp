@@ -100,6 +100,11 @@ class NcMailbox(models.Model):
                 raise ValidationError(self.env._(
                     'This mail server is archived or already used by another mailbox. '
                     'Ask a Settings administrator to attach it.'))
+            if model == 'fetchmail.server' and server.object_id:
+                # the mail gateway of another application (helpdesk, leads, ...) reads this account: a Mailbox
+                # Manager may not open its folders through a mailbox
+                raise ValidationError(self.env._(
+                    'This mail server feeds another application. Ask a Settings administrator to attach it.'))
 
     @api.model
     def _nc_incoming_server_selection(self):

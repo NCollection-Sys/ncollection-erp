@@ -85,8 +85,12 @@ msgstr "تطبيق الجرد"
 #. module: ncollection_stock_barcode
 #. odoo-javascript
 #: code:addons/ncollection_stock_barcode/static/src/scanner/scanner.js:0
-msgid "Applying adds up every counted quantity in this location, including counts entered elsewhere."
-msgstr "يجمع التطبيق كل الكميات المعدودة في هذا الموقع، بما فيها ما أُدخل في أماكن أخرى."
+msgid ""
+"Applying adds up every counted quantity in this location, including counts "
+"entered elsewhere."
+msgstr ""
+"يجمع التطبيق كل الكميات المعدودة في هذا الموقع، بما فيها ما أُدخل في أماكن "
+"أخرى."
 
 #. module: ncollection_stock_barcode
 #. odoo-javascript
@@ -101,7 +105,9 @@ msgstr "الباركود"
 
 #. module: ncollection_stock_barcode
 #. odoo-javascript
-#: code:addons/ncollection_stock_barcode/static/src/scanner/scanner.xml:0 model:ir.actions.client,name:ncollection_stock_barcode.action_nc_barcode_scanner model:ir.ui.menu,name:ncollection_stock_barcode.menu_nc_barcode_scanner
+#: code:addons/ncollection_stock_barcode/static/src/scanner/scanner.xml:0
+#: model:ir.actions.client,name:ncollection_stock_barcode.action_nc_barcode_scanner
+#: model:ir.ui.menu,name:ncollection_stock_barcode.menu_nc_barcode_scanner
 msgid "Barcode Scanner"
 msgstr "ماسح الباركود"
 
@@ -148,7 +154,10 @@ msgid "Difference"
 msgstr "الفرق"
 
 #. module: ncollection_stock_barcode
-#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_stock_barcode__display_name model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_business_settings__display_name model:ir.model.fields,field_description:ncollection_stock_barcode.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_stock_barcode__display_name
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_business_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_stock_quant__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -159,7 +168,10 @@ msgid "Forget this location"
 msgstr "نسيان هذا الموقع"
 
 #. module: ncollection_stock_barcode
-#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_stock_barcode__id model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_business_settings__id model:ir.model.fields,field_description:ncollection_stock_barcode.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_stock_barcode__id
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_ncollection_business_settings__id
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_stock_barcode.field_stock_quant__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -267,7 +279,8 @@ msgstr "تم اعتماد العملية %s."
 
 #. module: ncollection_stock_barcode
 #. odoo-javascript
-#: code:addons/ncollection_stock_barcode/static/src/scanner/scanner.xml:0 model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory
+#: code:addons/ncollection_stock_barcode/static/src/scanner/scanner.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory
 msgid "Operations"
 msgstr "العمليات"
 
@@ -495,7 +508,8 @@ msgid "Inventory"
 msgstr "المخزون"
 
 #. module: ncollection_stock_barcode
-#: model:ir.actions.act_window,name:ncollection_stock_barcode.action_nc_inventory_settings model:ir.ui.menu,name:ncollection_stock_barcode.menu_workspace_inventory_settings
+#: model:ir.actions.act_window,name:ncollection_stock_barcode.action_nc_inventory_settings
+#: model:ir.ui.menu,name:ncollection_stock_barcode.menu_workspace_inventory_settings
 msgid "Inventory Settings"
 msgstr "إعدادات المخزون"
 
@@ -535,7 +549,9 @@ msgstr "تحذيرات المخزون"
 msgid ""
 "You have product(s) in stock that have lot/serial number tracking enabled. \n"
 "Switch off tracking on all the products before switching off this setting."
-msgstr "لديك منتجات في المخزون مفعّل لها تتبع أرقام الدفعات/الأرقام التسلسلية. أوقف التتبع في جميع المنتجات قبل إيقاف هذا الإعداد."
+msgstr ""
+"لديك منتجات في المخزون مفعّل لها تتبع أرقام الدفعات/الأرقام التسلسلية. أوقف "
+"التتبع في جميع المنتجات قبل إيقاف هذا الإعداد."
 
 #. module: ncollection_stock_barcode
 #: model:ir.model,name:ncollection_stock_barcode.model_ncollection_business_settings
@@ -580,7 +596,9 @@ msgstr "تطبيق التسويات واعتمادها وتصحيحها"
 #. module: ncollection_stock_barcode
 #. odoo-python
 #: code:addons/ncollection_stock_barcode/models/stock_quant.py:0
-msgid "You are not allowed to %(what)s. Ask for the Inventory Adjustments permission."
+msgid ""
+"You are not allowed to %(what)s. Ask for the Inventory Adjustments "
+"permission."
 msgstr "غير مسموح لك بـ%(what)s. اطلب صلاحية تسويات المخزون."
 
 #. module: ncollection_stock_barcode
@@ -594,3 +612,32 @@ msgstr "جرد المخزون"
 #: code:addons/ncollection_stock_barcode/models/stock_quant.py:0
 msgid "apply an inventory adjustment"
 msgstr "تطبيق تسوية مخزون"
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid "Invoices and Bills"
+msgstr "الفواتير وفواتير الموردين"
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid ""
+"Customer invoices and vendor bills NOT linked to a sales or purchase order. "
+"Off: accounting only. Prepare: a receipt / delivery the warehouse validates."
+" Immediate: validated when the document is posted, only when the stock is "
+"fully available."
+msgstr ""
+"فواتير العملاء وفواتير الموردين غير المرتبطة بأمر بيع أو شراء. متوقف: محاسبة"
+" فقط. تجهيز: استلام / تسليم يعتمده المستودع. فوري: يُعتمد عند ترحيل المستند،"
+" فقط عند توفر المخزون بالكامل."
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid ""
+"Customer invoices and supplier bills NOT linked to a sales or purchase "
+"order. Off: accounting only. Prepare: a receipt / delivery the warehouse "
+"validates. Immediate: validated when the document is posted, only when the "
+"stock is fully available."
+msgstr ""
+"فواتير العملاء وفواتير الموردين غير المرتبطة بأمر بيع أو شراء. متوقف: محاسبة"
+" فقط. تجهيز: استلام / تسليم يعتمده المستودع. فوري: يُعتمد عند ترحيل المستند،"
+" فقط عند توفر المخزون بالكامل."

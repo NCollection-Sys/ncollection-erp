@@ -12,9 +12,14 @@ msgstr ""
 
 #. module: ncollection_branding
 #. odoo-python
-#: code:addons/ncollection_branding/models/res_company.py:0 code:addons/ncollection_branding/models/product_branding.py:0
-msgid "%(value)r is not a valid colour for '%(field)s'. Use a 6-digit hex colour such as #1F5F8F."
-msgstr "%(value)r ليس لونًا صالحًا لـ '%(field)s'. استخدم لونًا سداسيًا عشريًا من 6 خانات مثل #1F5F8F."
+#: code:addons/ncollection_branding/models/res_company.py:0
+#: code:addons/ncollection_branding/models/product_branding.py:0
+msgid ""
+"%(value)r is not a valid colour for '%(field)s'. Use a 6-digit hex colour "
+"such as #1F5F8F."
+msgstr ""
+"%(value)r ليس لونًا صالحًا لـ '%(field)s'. استخدم لونًا سداسيًا عشريًا من 6 "
+"خانات مثل #1F5F8F."
 
 #. module: ncollection_branding
 #. odoo-javascript
@@ -46,12 +51,18 @@ msgid ""
 "<small class=\"text-muted\">\n"
 "                        Built on open-source technology (GNU LGPL v3 — see docs/LEGAL.md in the source distribution).\n"
 "                    </small>"
-msgstr "<small class=\"text-muted\">مبني على تقنيات مفتوحة المصدر (GNU LGPL v3 — راجع docs/LEGAL.md في حزمة المصدر).</small>"
+msgstr ""
+"<small class=\"text-muted\">مبني على تقنيات مفتوحة المصدر (GNU LGPL v3 — "
+"راجع docs/LEGAL.md في حزمة المصدر).</small>"
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
-msgid "<span class=\"o_nc_login__wordmark-text\">NCollection<span class=\"o_nc_login__wordmark-suffix\">ERP</span></span>"
-msgstr "<span class=\"o_nc_login__wordmark-text\">NCollection<span class=\"o_nc_login__wordmark-suffix\">ERP</span></span>"
+msgid ""
+"<span class=\"o_nc_login__wordmark-text\">NCollection<span "
+"class=\"o_nc_login__wordmark-suffix\">ERP</span></span>"
+msgstr ""
+"<span class=\"o_nc_login__wordmark-text\">NCollection<span "
+"class=\"o_nc_login__wordmark-suffix\">ERP</span></span>"
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_branded
@@ -60,8 +71,12 @@ msgstr "<span class=\"text-muted\">NCollection ERP</span>"
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.ncollection_error_layout
-msgid "<span id=\"ncCopiedFeedback\" style=\"display:none; color:#16A34A; font-weight:600;\">✓ Copied</span>"
-msgstr "<span id=\"ncCopiedFeedback\" style=\"display:none; color:#16A34A; font-weight:600;\">✓ تم النسخ</span>"
+msgid ""
+"<span id=\"ncCopiedFeedback\" style=\"display:none; color:#16A34A; font-"
+"weight:600;\">✓ Copied</span>"
+msgstr ""
+"<span id=\"ncCopiedFeedback\" style=\"display:none; color:#16A34A; font-"
+"weight:600;\">✓ تم النسخ</span>"
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
@@ -97,8 +112,12 @@ msgstr "الشارات"
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.webclient_offline_branded
-msgid "Check your network connection and come back here. NCollection ERP will load as soon as you're back online."
-msgstr "تحقّق من اتصالك بالشبكة وعُد إلى هنا. سيتم تحميل NCollection ERP بمجرّد عودتك للاتصال."
+msgid ""
+"Check your network connection and come back here. NCollection ERP will load "
+"as soon as you're back online."
+msgstr ""
+"تحقّق من اتصالك بالشبكة وعُد إلى هنا. سيتم تحميل NCollection ERP بمجرّد "
+"عودتك للاتصال."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.ncollection_error_layout
@@ -106,7 +125,8 @@ msgid "Click to copy Incident ID"
 msgstr "انقر لنسخ معرّف الحادثة"
 
 #. module: ncollection_branding
-#: model:ir.actions.client,name:ncollection_branding.action_component_playground model:ir.ui.menu,name:ncollection_branding.menu_component_playground
+#: model:ir.actions.client,name:ncollection_branding.action_component_playground
+#: model:ir.ui.menu,name:ncollection_branding.menu_component_playground
 msgid "Component Library"
 msgstr "مكتبة المكوّنات"
 
@@ -116,7 +136,14 @@ msgid "Contact Support"
 msgstr "الاتصال بالدعم"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_users__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_groups__display_name model:ir.model.fields,field_description:ncollection_branding.field_mail_message__display_name model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__display_name model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__display_name model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_users__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_groups__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_message__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__display_name
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
@@ -138,7 +165,14 @@ msgid "Forgot password?"
 msgstr "نسيت كلمة المرور؟"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__id model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__id model:ir.model.fields,field_description:ncollection_branding.field_res_users__id model:ir.model.fields,field_description:ncollection_branding.field_res_groups__id model:ir.model.fields,field_description:ncollection_branding.field_mail_message__id model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__id model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__id model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_users__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_groups__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_message__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__id
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__id
 msgid "ID"
 msgstr "المعرّف"
@@ -176,7 +210,8 @@ msgid "Login Background"
 msgstr "خلفية تسجيل الدخول"
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split model_terms:ir.ui.view,arch_db:ncollection_branding.ncollection_error_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.ncollection_error_layout
 msgid "NCollection"
 msgstr "NCollection"
 
@@ -187,7 +222,11 @@ msgid "NCollection Component Library"
 msgstr "مكتبة مكوّنات NCollection"
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.brand_promotion_message_branded model_terms:ir.ui.view,arch_db:ncollection_branding.mail_notification_layout_branded model_terms:ir.ui.view,arch_db:ncollection_branding.mail_notification_light_branded model_terms:ir.ui.view,arch_db:ncollection_branding.nc_email_logo_header model_terms:ir.ui.view,arch_db:ncollection_branding.res_config_settings_view_form_branded
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.brand_promotion_message_branded
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.mail_notification_layout_branded
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.mail_notification_light_branded
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.nc_email_logo_header
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.res_config_settings_view_form_branded
 msgid "NCollection ERP"
 msgstr "NCollection ERP"
 
@@ -231,8 +270,13 @@ msgstr "اللون الأساسي"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_primary_color
-msgid "Primary brand colour — drives the navbar and primary buttons. 6-digit hex, e.g. #1F5F8F. Leave empty for the system default."
-msgstr "لون العلامة التجارية الأساسي — يتحكّم في شريط التنقّل والأزرار الأساسية. رمز سداسي عشري من 6 خانات، مثل #1F5F8F. اتركه فارغًا لاستخدام لون النظام الافتراضي."
+msgid ""
+"Primary brand colour — drives the navbar and primary buttons. 6-digit hex, "
+"e.g. #1F5F8F. Leave empty for the system default."
+msgstr ""
+"لون العلامة التجارية الأساسي — يتحكّم في شريط التنقّل والأزرار الأساسية. رمز"
+" سداسي عشري من 6 خانات، مثل #1F5F8F. اتركه فارغًا لاستخدام لون النظام "
+"الافتراضي."
 
 #. module: ncollection_branding
 #. odoo-javascript
@@ -250,7 +294,9 @@ msgstr "العودة إلى مساحة العمل"
 msgid ""
 "Sales, inventory, invoicing, and people — one workspace, your brand,\n"
 "                               running on infrastructure built for the region."
-msgstr "المبيعات والمخزون والفوترة والأفراد — مساحة عمل واحدة وعلامتك التجارية، تعمل على بنية تحتية مصممة للمنطقة."
+msgstr ""
+"المبيعات والمخزون والفوترة والأفراد — مساحة عمل واحدة وعلامتك التجارية، تعمل"
+" على بنية تحتية مصممة للمنطقة."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_secondary_color
@@ -260,7 +306,9 @@ msgstr "اللون الثانوي"
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_secondary_color
 msgid "Secondary/accent colour — links and highlights. 6-digit hex."
-msgstr "اللون الثانوي/التمييزي — الروابط والعناصر المميّزة. رمز سداسي عشري من 6 خانات."
+msgstr ""
+"اللون الثانوي/التمييزي — الروابط والعناصر المميّزة. رمز سداسي عشري من 6 "
+"خانات."
 
 #. module: ncollection_branding
 #. odoo-javascript
@@ -303,6 +351,7 @@ msgstr "الحالات والنغمات والتفاعل"
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
 msgid "The unified business platform for GCC companies."
 msgstr "منصّة الأعمال الموحّدة لشركات دول مجلس التعاون الخليجي."
 
@@ -328,8 +377,12 @@ msgid "Welcome back. Please enter your details."
 msgstr "مرحبًا بعودتك. الرجاء إدخال بياناتك."
 
 #. module: ncollection_branding
-msgid "Sales, inventory, invoicing, and people — one workspace, your brand, running on infrastructure built for the region."
-msgstr "المبيعات والمخزون والفوترة والموظفون — مساحة عمل واحدة بعلامتك التجارية، تعمل على بنية تحتية مصمَّمة للمنطقة."
+msgid ""
+"Sales, inventory, invoicing, and people — one workspace, your brand, running"
+" on infrastructure built for the region."
+msgstr ""
+"المبيعات والمخزون والفوترة والموظفون — مساحة عمل واحدة بعلامتك التجارية، "
+"تعمل على بنية تحتية مصمَّمة للمنطقة."
 
 #. module: ncollection_branding
 msgid "VAT & TRN-ready invoicing"
@@ -344,16 +397,56 @@ msgid "Fully white-labeled to your company"
 msgstr "علامة بيضاء بالكامل لشركتك"
 
 #. module: ncollection_branding
-msgid "Built on open-source technology (GNU LGPL v3 — see docs/LEGAL.md in the source distribution)."
-msgstr "مبني على تقنية مفتوحة المصدر (GNU LGPL v3 — راجع docs/LEGAL.md في توزيعة الكود المصدري)."
+msgid ""
+"Built on open-source technology (GNU LGPL v3 — see docs/LEGAL.md in the "
+"source distribution)."
+msgstr ""
+"مبني على تقنية مفتوحة المصدر (GNU LGPL v3 — راجع docs/LEGAL.md في توزيعة "
+"الكود المصدري)."
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_menu__display_name model:ir.model.fields,field_description:ncollection_branding.field_ir_actions_report__display_name model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__display_name model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_company__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_users__display_name model:ir.model.fields,field_description:ncollection_branding.field_ir_http__display_name model:ir.model.fields,field_description:ncollection_branding.field_ir_qweb__display_name model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__display_name model:ir.model.fields,field_description:ncollection_branding.field_ncollection_vendor_content__display_name model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__display_name model:ir.model.fields,field_description:ncollection_branding.field_mail_message__display_name model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__display_name model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__display_name model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__display_name model:ir.model.fields,field_description:ncollection_branding.field_res_groups__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_users__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_http__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_qweb__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_vendor_content__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_message__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_groups__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_menu__id model:ir.model.fields,field_description:ncollection_branding.field_ir_actions_report__id model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__id model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__id model:ir.model.fields,field_description:ncollection_branding.field_res_company__id model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__id model:ir.model.fields,field_description:ncollection_branding.field_res_users__id model:ir.model.fields,field_description:ncollection_branding.field_ir_http__id model:ir.model.fields,field_description:ncollection_branding.field_ir_qweb__id model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__id model:ir.model.fields,field_description:ncollection_branding.field_ncollection_vendor_content__id model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__id model:ir.model.fields,field_description:ncollection_branding.field_mail_message__id model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__id model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__id model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__id model:ir.model.fields,field_description:ncollection_branding.field_res_groups__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_users__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_http__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_qweb__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_vendor_content__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_message__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_mail_thread__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_groups__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -364,8 +457,13 @@ msgstr "ختم الشركة"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_stamp
-msgid "The company's official stamp / seal, a PNG (transparency is kept). It is printed at the end of the company's documents, by the shared print layout, for this company only."
-msgstr "ختم الشركة الرسمي، بصيغة PNG (تُحفظ الشفافية). يُطبع في نهاية مستندات الشركة عبر قالب الطباعة المشترك، لهذه الشركة فقط."
+msgid ""
+"The company's official stamp / seal, a PNG (transparency is kept). It is "
+"printed at the end of the company's documents, by the shared print layout, "
+"for this company only."
+msgstr ""
+"ختم الشركة الرسمي، بصيغة PNG (تُحفظ الشفافية). يُطبع في نهاية مستندات الشركة"
+" عبر قالب الطباعة المشترك، لهذه الشركة فقط."
 
 #. module: ncollection_branding
 #. odoo-python
@@ -405,8 +503,12 @@ msgstr "%(w)s × %(h)s مم، على بُعد %(x)s مم من اليسار و%(y
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_stamp__image
-msgid "A PNG (transparency is kept, the proportions are never changed for you), up to 2 MB and 4000 pixels on a side. It is stored exactly as uploaded."
-msgstr "صورة PNG (تُحفظ الشفافية ولا تُغيَّر النِّسَب تلقائيًا)، حتى 2 ميغابايت و4000 بكسل في أي جهة. تُحفظ كما رُفعت تمامًا."
+msgid ""
+"A PNG (transparency is kept, the proportions are never changed for you), up "
+"to 2 MB and 4000 pixels on a side. It is stored exactly as uploaded."
+msgstr ""
+"صورة PNG (تُحفظ الشفافية ولا تُغيَّر النِّسَب تلقائيًا)، حتى 2 ميغابايت "
+"و4000 بكسل في أي جهة. تُحفظ كما رُفعت تمامًا."
 
 #. module: ncollection_branding
 #: model:ir.model.constraint,message:ncollection_branding.constraint_ncollection_document_type_code_unique
@@ -415,8 +517,14 @@ msgstr "يجب أن يكون رمز نوع المستند فريدًا."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__record_domain
-msgid "A domain on the printed record that tells this kind of document apart from the other kinds the same report prints, for example the move type. Empty (the default) means every record of the report."
-msgstr "نطاق على السجل المطبوع يميّز هذا النوع من المستندات عن الأنواع الأخرى التي يطبعها التقرير نفسه، مثل نوع القيد. إن تُرك فارغًا (الافتراضي) فهو يشمل كل سجلات التقرير."
+msgid ""
+"A domain on the printed record that tells this kind of document apart from "
+"the other kinds the same report prints, for example the move type. Empty "
+"(the default) means every record of the report."
+msgstr ""
+"نطاق على السجل المطبوع يميّز هذا النوع من المستندات عن الأنواع الأخرى التي "
+"يطبعها التقرير نفسه، مثل نوع القيد. إن تُرك فارغًا (الافتراضي) فهو يشمل كل "
+"سجلات التقرير."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__active
@@ -435,13 +543,16 @@ msgid "Applies to"
 msgstr "ينطبق على"
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_form model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_search
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_form
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_search
 msgid "Archived"
 msgstr "مؤرشف"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_stamp__keep_ratio
-msgid "Changing the width (or the height) changes the other so the image is never stretched."
+msgid ""
+"Changing the width (or the height) changes the other so the image is never "
+"stretched."
 msgstr "تغيير العرض (أو الارتفاع) يغيّر الآخر حتى لا تُشوَّه الصورة."
 
 #. module: ncollection_branding
@@ -476,12 +587,18 @@ msgid "Create your first document stamp"
 msgstr "أنشئ أول ختم للمستندات"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__create_uid model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__create_uid model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__create_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__create_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__create_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__create_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__create_date model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__create_date model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__create_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__create_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__create_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__create_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -506,12 +623,15 @@ msgid "Document"
 msgstr "المستند"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_show_stamp model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_form model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__nc_stamp_mode
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_show_stamp
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_form
+#: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__nc_stamp_mode
 msgid "Document Stamp"
 msgstr "ختم المستند"
 
 #. module: ncollection_branding
-#: model:ir.actions.act_window,name:ncollection_branding.action_document_stamp model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_list
+#: model:ir.actions.act_window,name:ncollection_branding.action_document_stamp
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_list
 msgid "Document Stamps"
 msgstr "أختام المستندات"
 
@@ -524,8 +644,12 @@ msgstr "لأسفل"
 #. module: ncollection_branding
 #. odoo-javascript
 #: code:addons/ncollection_branding/static/src/stamp_designer/stamp_designer.xml:0
-msgid "Drag the stamp, or its corner to resize. Hold Shift on the arrows to move by 5 mm."
-msgstr "اسحب الختم، أو زاويته لتغيير الحجم. اضغط Shift مع الأسهم للتحريك بمقدار 5 مم."
+msgid ""
+"Drag the stamp, or its corner to resize. Hold Shift on the arrows to move by"
+" 5 mm."
+msgstr ""
+"اسحب الختم، أو زاويته لتغيير الحجم. اضغط Shift مع الأسهم للتحريك بمقدار 5 "
+"مم."
 
 #. module: ncollection_branding
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_document_stamp__page_scope__all
@@ -569,12 +693,18 @@ msgid "Larger"
 msgstr "أكبر"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__write_uid model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__write_uid model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__write_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__write_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__write_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__write_uid
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__write_date model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__write_date model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__write_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__write_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__write_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__write_date
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -590,7 +720,9 @@ msgid "Left"
 msgstr "يسار"
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_system_logo model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_logo_source
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_system_logo
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_logo_source
 msgid "Logo"
 msgstr "الشعار"
 
@@ -611,8 +743,13 @@ msgstr "فقط عندما"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_stamp__paper_format_ids
-msgid "Optional. Leave empty for any paper. Name a paper format and this stamp applies only to documents printed on it, and wins over a stamp that names none."
-msgstr "اختياري. اتركه فارغًا لأي ورق. حدّد قياس ورق ليُطبَّق هذا الختم على المستندات المطبوعة عليه فقط، وله الأولوية على ختم لا يحدد قياسًا."
+msgid ""
+"Optional. Leave empty for any paper. Name a paper format and this stamp "
+"applies only to documents printed on it, and wins over a stamp that names "
+"none."
+msgstr ""
+"اختياري. اتركه فارغًا لأي ورق. حدّد قياس ورق ليُطبَّق هذا الختم على "
+"المستندات المطبوعة عليه فقط، وله الأولوية على ختم لا يحدد قياسًا."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc
@@ -686,11 +823,14 @@ msgstr "يمين"
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/controllers/stamp_preview.py:0
-msgid "Sample sheet: there is no %(kind)s yet, so the stamp is shown on an empty page."
+msgid ""
+"Sample sheet: there is no %(kind)s yet, so the stamp is shown on an empty "
+"page."
 msgstr "ورقة نموذجية: لا يوجد %(kind)s بعد، لذا يظهر الختم على صفحة فارغة."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__sequence
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__sequence
 msgid "Sequence"
 msgstr "التسلسل"
 
@@ -706,7 +846,8 @@ msgid "Stable identifier used by data and code; never shown."
 msgstr "معرّف ثابت تستخدمه البيانات والشيفرة؛ لا يُعرض أبدًا."
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__name model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_form
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_stamp__name
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_stamp_form
 msgid "Stamp"
 msgstr "ختم"
 
@@ -724,13 +865,20 @@ msgstr "معاينة الختم"
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/models/document_type.py:0
-msgid "The condition of %(name)s must be a plain domain list such as [('state', '=', 'sale')]."
-msgstr "يجب أن يكون شرط %(name)s قائمة نطاق بسيطة مثل [('state', '=', 'sale')]."
+msgid ""
+"The condition of %(name)s must be a plain domain list such as [('state', "
+"'=', 'sale')]."
+msgstr ""
+"يجب أن يكون شرط %(name)s قائمة نطاق بسيطة مثل [('state', '=', 'sale')]."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_stamp__document_type_ids
-msgid "The kinds of document this stamp is printed on. A stamp applies to nothing until it names at least one."
-msgstr "أنواع المستندات التي يُطبع عليها هذا الختم. لا يُطبَّق الختم على أي شيء حتى يحدد نوعًا واحدًا على الأقل."
+msgid ""
+"The kinds of document this stamp is printed on. A stamp applies to nothing "
+"until it names at least one."
+msgstr ""
+"أنواع المستندات التي يُطبع عليها هذا الختم. لا يُطبَّق الختم على أي شيء حتى "
+"يحدد نوعًا واحدًا على الأقل."
 
 #. module: ncollection_branding
 #. odoo-python
@@ -760,11 +908,15 @@ msgstr "لأعلى"
 msgid ""
 "Upload a PNG stamp, choose the documents it is printed on (invoices, receipts, orders...) and place it\n"
 "               on the paper. The same stamp then appears on View and on Print."
-msgstr "ارفع ختمًا بصيغة PNG، واختر المستندات التي يُطبع عليها (فواتير، إيصالات، طلبات...) وضعه على الورقة. يظهر الختم نفسه عند العرض وعند الطباعة."
+msgstr ""
+"ارفع ختمًا بصيغة PNG، واختر المستندات التي يُطبع عليها (فواتير، إيصالات، "
+"طلبات...) وضعه على الورقة. يظهر الختم نفسه عند العرض وعند الطباعة."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_stamp__priority
-msgid "When several stamps could apply to a document, the HIGHER priority is the one printed."
+msgid ""
+"When several stamps could apply to a document, the HIGHER priority is the "
+"one printed."
 msgstr "عندما يصلح أكثر من ختم لمستند، يُطبع الختم صاحب الأولوية الأعلى."
 
 #. module: ncollection_branding
@@ -835,7 +987,9 @@ msgstr "مسار HTTP"
 msgid ""
 "Images are checked by their content: PNG, JPEG or WebP for logos (PNG or ICO for the\n"
 "                        favicon), up to 2 MB. SVG is not accepted."
-msgstr "تُفحص الصور حسب محتواها: PNG أو JPEG أو WebP للشعارات (PNG أو ICO لأيقونة التبويب)، حتى 2 ميجابايت. لا يُقبل SVG."
+msgstr ""
+"تُفحص الصور حسب محتواها: PNG أو JPEG أو WebP للشعارات (PNG أو ICO لأيقونة "
+"التبويب)، حتى 2 ميجابايت. لا يُقبل SVG."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_logo
@@ -875,13 +1029,21 @@ msgstr "الاسم المختصر"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__logo
-msgid "The application's logo. Also used for the login page and the administration screens unless they have their own below. NOT the company logo of a tenant."
-msgstr "شعار التطبيق. يُستخدم أيضًا في صفحة تسجيل الدخول وشاشات الإدارة ما لم يكن لها شعار خاص أدناه. وليس شعار شركة المستأجر."
+msgid ""
+"The application's logo. Also used for the login page and the administration "
+"screens unless they have their own below. NOT the company logo of a tenant."
+msgstr ""
+"شعار التطبيق. يُستخدم أيضًا في صفحة تسجيل الدخول وشاشات الإدارة ما لم يكن "
+"لها شعار خاص أدناه. وليس شعار شركة المستأجر."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__favicon
-msgid "The browser-tab icon (PNG or ICO, ideally square, 32x32 or larger). Empty = the icon shipped with the product."
-msgstr "أيقونة تبويب المتصفح (PNG أو ICO، ويفضّل مربعة 32×32 أو أكبر). الفارغ = الأيقونة المرفقة مع المنتج."
+msgid ""
+"The browser-tab icon (PNG or ICO, ideally square, 32x32 or larger). Empty = "
+"the icon shipped with the product."
+msgstr ""
+"أيقونة تبويب المتصفح (PNG أو ICO، ويفضّل مربعة 32×32 أو أكبر). الفارغ = "
+"الأيقونة المرفقة مع المنتج."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__short_name
@@ -894,7 +1056,10 @@ msgid ""
 "This is the identity of the <strong>application</strong>: its name, logo and icon. The logo and\n"
 "                        stamp of a <strong>company</strong> (printed on its invoices) are configured on the company, not\n"
 "                        here. Changes apply at the next page load."
-msgstr "هذه هي هوية <strong>التطبيق</strong>: اسمه وشعاره وأيقونته. أما شعار <strong>الشركة</strong> وختمها (المطبوعان على فواتيرها) فيُضبطان في الشركة وليس هنا. تُطبَّق التغييرات عند تحميل الصفحة التالي."
+msgstr ""
+"هذه هي هوية <strong>التطبيق</strong>: اسمه وشعاره وأيقونته. أما شعار "
+"<strong>الشركة</strong> وختمها (المطبوعان على فواتيرها) فيُضبطان في الشركة "
+"وليس هنا. تُطبَّق التغييرات عند تحميل الصفحة التالي."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
@@ -905,8 +1070,12 @@ msgstr "يُستخدم في صفحة تسجيل الدخول وشاشات الإ
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__name
-msgid "What the application is called: browser title, login page, error pages, e-mails."
-msgstr "اسم التطبيق: عنوان المتصفح وصفحة تسجيل الدخول وصفحات الأخطاء والرسائل الإلكترونية."
+msgid ""
+"What the application is called: browser title, login page, error pages, "
+"e-mails."
+msgstr ""
+"اسم التطبيق: عنوان المتصفح وصفحة تسجيل الدخول وصفحات الأخطاء والرسائل "
+"الإلكترونية."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
@@ -920,8 +1089,12 @@ msgstr "سيعمل فور عودة الاتصال."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.res_config_settings_view_form_no_vendor_names
-msgid "API Keys allow your users to access the workspace with external tools when multi-factor authentication is enabled."
-msgstr "تتيح مفاتيح API لمستخدميك الوصول إلى مساحة العمل بأدوات خارجية عند تفعيل المصادقة متعددة العوامل."
+msgid ""
+"API Keys allow your users to access the workspace with external tools when "
+"multi-factor authentication is enabled."
+msgstr ""
+"تتيح مفاتيح API لمستخدميك الوصول إلى مساحة العمل بأدوات خارجية عند تفعيل "
+"المصادقة متعددة العوامل."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.res_config_settings_view_form_no_vendor_names_iap
@@ -930,8 +1103,16 @@ msgstr "الخدمات داخل التطبيق"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__manager_group_ids
-msgid "Besides Settings administrators (who may stamp every kind), the groups allowed to create or change a stamp for this kind of document. Enforced by the model on every write path, not only in the form. A kind with no group here can be stamped by Settings administrators only."
-msgstr "إضافةً إلى مسؤولي الإعدادات (الذين يستطيعون ختم كل الأنواع)، المجموعات المسموح لها بإنشاء ختم لهذا النوع من المستندات أو تعديله. يُطبَّق ذلك في النموذج على كل مسار كتابة وليس في الشاشة فقط. النوع الذي لا توجد له مجموعة هنا لا يختمه إلا مسؤولو الإعدادات."
+msgid ""
+"Besides Settings administrators (who may stamp every kind), the groups "
+"allowed to create or change a stamp for this kind of document. Enforced by "
+"the model on every write path, not only in the form. A kind with no group "
+"here can be stamped by Settings administrators only."
+msgstr ""
+"إضافةً إلى مسؤولي الإعدادات (الذين يستطيعون ختم كل الأنواع)، المجموعات "
+"المسموح لها بإنشاء ختم لهذا النوع من المستندات أو تعديله. يُطبَّق ذلك في "
+"النموذج على كل مسار كتابة وليس في الشاشة فقط. النوع الذي لا توجد له مجموعة "
+"هنا لا يختمه إلا مسؤولو الإعدادات."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__manager_group_ids
@@ -996,23 +1177,36 @@ msgstr "طاقم المنصة وحده يستطيع تغيير هوية النظ
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/models/system_branding_grant.py:0
-msgid "Only platform staff can give the System Branding Manager right: it changes the identity of the system, not of this workspace."
-msgstr "طاقم المنصة وحده يستطيع منح صلاحية مدير هوية النظام: فهي تغيّر هوية النظام، لا هوية مساحة العمل هذه."
+msgid ""
+"Only platform staff can give the System Branding Manager right: it changes "
+"the identity of the system, not of this workspace."
+msgstr ""
+"طاقم المنصة وحده يستطيع منح صلاحية مدير هوية النظام: فهي تغيّر هوية النظام، "
+"لا هوية مساحة العمل هذه."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__copyright_text
-msgid "Optional. The line under the sign-in page, e.g. '© 2026 Acme Cloud Ltd. All rights reserved.' Empty: '© <year> <system name>. All rights reserved.'"
-msgstr "اختياري. السطر أسفل صفحة تسجيل الدخول، مثل '© 2026 Acme Cloud Ltd. All rights reserved.' الفارغ: '© <السنة> <اسم النظام>. All rights reserved.'"
+msgid ""
+"Optional. The line under the sign-in page, e.g. '© 2026 Acme Cloud Ltd. All "
+"rights reserved.' Empty: '© <year> <system name>. All rights reserved.'"
+msgstr ""
+"اختياري. السطر أسفل صفحة تسجيل الدخول، مثل '© 2026 Acme Cloud Ltd. All "
+"rights reserved.' الفارغ: '© <السنة> <اسم النظام>. All rights reserved.'"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__admin_logo
-msgid "Optional. The logo on the administration and platform screens; empty = the system logo."
+msgid ""
+"Optional. The logo on the administration and platform screens; empty = the "
+"system logo."
 msgstr "اختياري. الشعار على شاشات الإدارة والمنصة؛ الفارغ = شعار النظام."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__login_logo
-msgid "Optional. The logo on the sign-in and password pages; empty = the system logo."
-msgstr "اختياري. الشعار على صفحات تسجيل الدخول وكلمة المرور؛ الفارغ = شعار النظام."
+msgid ""
+"Optional. The logo on the sign-in and password pages; empty = the system "
+"logo."
+msgstr ""
+"اختياري. الشعار على صفحات تسجيل الدخول وكلمة المرور؛ الفارغ = شعار النظام."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__browser_title
@@ -1038,7 +1232,10 @@ msgstr "صفحات تسجيل الدخول وكلمة المرور. الفارغ
 
 #. module: ncollection_branding
 #. odoo-python
-#: code:addons/ncollection_branding/models/product_branding.py:0 model:ir.actions.server,name:ncollection_branding.action_product_branding model:ir.ui.menu,name:ncollection_branding.menu_product_branding model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+#: code:addons/ncollection_branding/models/product_branding.py:0
+#: model:ir.actions.server,name:ncollection_branding.action_product_branding
+#: model:ir.ui.menu,name:ncollection_branding.menu_product_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
 msgid "System Branding"
 msgstr "هوية النظام"
 
@@ -1053,7 +1250,9 @@ msgid "System colours"
 msgstr "ألوان النظام"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__logo model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_document_type__nc_logo_source__system
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__logo
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_document_type__nc_logo_source__system
 msgid "System logo"
 msgstr "شعار النظام"
 
@@ -1075,23 +1274,38 @@ msgstr "اللون الثانوي للنظام"
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/models/product_branding.py:0
-msgid "The system branding cannot be deleted: clear its fields for the defaults."
+msgid ""
+"The system branding cannot be deleted: clear its fields for the defaults."
 msgstr "لا يمكن حذف هوية النظام: أفرغ حقولها لاستخدام القيم الافتراضية."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__secondary_color
-msgid "The system's accent colour (links and highlights on the same surfaces). 6-digit hex, e.g. #2D7AB7."
-msgstr "لون النظام الثانوي (الروابط والتمييز في الأسطح نفسها). لون سداسي (Hex)، مثل #2D7AB7."
+msgid ""
+"The system's accent colour (links and highlights on the same surfaces). "
+"6-digit hex, e.g. #2D7AB7."
+msgstr ""
+"لون النظام الثانوي (الروابط والتمييز في الأسطح نفسها). لون سداسي (Hex)، مثل "
+"#2D7AB7."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__logo
-msgid "The system's logo. Also used for the login page and the administration screens unless they have their own below. NOT the company logo of a tenant."
-msgstr "شعار النظام. يُستخدم أيضًا في صفحة تسجيل الدخول وشاشات الإدارة ما لم يكن لها شعار خاص أدناه. وهو ليس شعار شركة المستأجر."
+msgid ""
+"The system's logo. Also used for the login page and the administration "
+"screens unless they have their own below. NOT the company logo of a tenant."
+msgstr ""
+"شعار النظام. يُستخدم أيضًا في صفحة تسجيل الدخول وشاشات الإدارة ما لم يكن لها"
+" شعار خاص أدناه. وهو ليس شعار شركة المستأجر."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__primary_color
-msgid "The system's main colour: the sign-in page, error pages, e-mail frame and the browser's theme colour, and the workspace colour wherever a tenant has not chosen its own. 6-digit hex, e.g. #1F5F8F."
-msgstr "اللون الرئيسي للنظام: صفحة تسجيل الدخول وصفحات الخطأ وإطار البريد ولون سمة المتصفح، ولون مساحة العمل حيث لم يختر المستأجر لونه. لون سداسي (Hex)، مثل #1F5F8F."
+msgid ""
+"The system's main colour: the sign-in page, error pages, e-mail frame and "
+"the browser's theme colour, and the workspace colour wherever a tenant has "
+"not chosen its own. 6-digit hex, e.g. #1F5F8F."
+msgstr ""
+"اللون الرئيسي للنظام: صفحة تسجيل الدخول وصفحات الخطأ وإطار البريد ولون سمة "
+"المتصفح، ولون مساحة العمل حيث لم يختر المستأجر لونه. لون سداسي (Hex)، مثل "
+"#1F5F8F."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
@@ -1099,7 +1313,10 @@ msgid ""
 "The system's own colours: the sign-in page, error\n"
 "                                pages, e-mail frame and the browser's theme colour. A workspace that has not chosen\n"
 "                                its own colours uses these too; a workspace's colours never repaint these pages."
-msgstr "ألوان النظام الخاصة: صفحة تسجيل الدخول وصفحات الخطأ وإطار البريد ولون سمة المتصفح. مساحة العمل التي لم تختر ألوانها تستخدم هذه الألوان أيضًا؛ أما ألوان مساحة العمل فلا تعيد صبغ هذه الصفحات."
+msgstr ""
+"ألوان النظام الخاصة: صفحة تسجيل الدخول وصفحات الخطأ وإطار البريد ولون سمة "
+"المتصفح. مساحة العمل التي لم تختر ألوانها تستخدم هذه الألوان أيضًا؛ أما "
+"ألوان مساحة العمل فلا تعيد صبغ هذه الصفحات."
 
 #. module: ncollection_branding
 #. odoo-python
@@ -1116,12 +1333,22 @@ msgid ""
 "                        a workspace) and from the <strong>company identity</strong> (the legal name, logo and stamp\n"
 "                        printed on its invoices); neither can change this and this cannot change them. Changes apply at\n"
 "                        the next page load."
-msgstr "هذه هي هوية <strong>النظام</strong>: اسمه وشعاره وأيقونته وعنوان المتصفح وسطر حقوق النشر وألوانه، كما تظهر في صفحة تسجيل الدخول وصفحات الخطأ والرسائل الإلكترونية وتبويب المتصفح. وهي منفصلة عن <strong>هوية المستأجر</strong> (ألوان مساحة العمل وخلفية تسجيل الدخول) وعن <strong>هوية الشركة</strong> (الاسم القانوني والشعار والختم المطبوعة على فواتيرها)؛ فلا يستطيع أي منهما تغيير هذه الهوية ولا تغيّرها هي. تُطبَّق التغييرات عند تحميل الصفحة التالي."
+msgstr ""
+"هذه هي هوية <strong>النظام</strong>: اسمه وشعاره وأيقونته وعنوان المتصفح "
+"وسطر حقوق النشر وألوانه، كما تظهر في صفحة تسجيل الدخول وصفحات الخطأ والرسائل"
+" الإلكترونية وتبويب المتصفح. وهي منفصلة عن <strong>هوية المستأجر</strong> "
+"(ألوان مساحة العمل وخلفية تسجيل الدخول) وعن <strong>هوية الشركة</strong> "
+"(الاسم القانوني والشعار والختم المطبوعة على فواتيرها)؛ فلا يستطيع أي منهما "
+"تغيير هذه الهوية ولا تغيّرها هي. تُطبَّق التغييرات عند تحميل الصفحة التالي."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__name
-msgid "What the system is called: browser title (unless one is set below), sign-in page, error pages, e-mails. NOT the name of a tenant company."
-msgstr "اسم النظام: عنوان المتصفح (ما لم يُحدَّد عنوان أدناه) وصفحة تسجيل الدخول وصفحات الخطأ والرسائل الإلكترونية. وهو ليس اسم شركة المستأجر."
+msgid ""
+"What the system is called: browser title (unless one is set below), sign-in "
+"page, error pages, e-mails. NOT the name of a tenant company."
+msgstr ""
+"اسم النظام: عنوان المتصفح (ما لم يُحدَّد عنوان أدناه) وصفحة تسجيل الدخول "
+"وصفحات الخطأ والرسائل الإلكترونية. وهو ليس اسم شركة المستأجر."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
@@ -1131,8 +1358,12 @@ msgstr "مثال: © 2026 Acme Cloud Ltd. All rights reserved."
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/models/product_branding.py:0
-msgid "%(label)s must be a %(kinds)s image%(found)s (the file's content is checked, not its name)."
-msgstr "يجب أن يكون %(label)s صورة من نوع %(kinds)s%(found)s (يُفحص محتوى الملف وليس اسمه)."
+msgid ""
+"%(label)s must be a %(kinds)s image%(found)s (the file's content is checked,"
+" not its name)."
+msgstr ""
+"يجب أن يكون %(label)s صورة من نوع %(kinds)s%(found)s (يُفحص محتوى الملف وليس"
+" اسمه)."
 
 #. module: ncollection_branding
 #. odoo-python
@@ -1143,7 +1374,9 @@ msgstr "؛ وهذا الملف من نوع %s"
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/models/product_branding.py:0
-msgid "%(label)s could not be read as a %(kind)s image: the file is damaged or incomplete."
+msgid ""
+"%(label)s could not be read as a %(kind)s image: the file is damaged or "
+"incomplete."
 msgstr "تعذّرت قراءة %(label)s كصورة %(kind)s: الملف تالف أو غير مكتمل."
 
 #. module: ncollection_branding
@@ -1183,7 +1416,8 @@ msgstr ""
 "- في %(system)s: تظهر الإشعارات في صندوق الوارد في %(system)s"
 
 #. module: ncollection_branding
-#: model:ir.actions.act_window,name:ncollection_branding.action_print_settings model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list
+#: model:ir.actions.act_window,name:ncollection_branding.action_print_settings
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list
 msgid "Print Settings"
 msgstr "إعدادات الطباعة"
 
@@ -1194,11 +1428,20 @@ msgstr "تنسيق الورق"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__paperformat_id
-msgid "The paper, orientation and margins this document prints on, in Preview and Print alike. Documents printed by the same report share it. Empty: the document paper sized for the letterhead, otherwise the company's paper format. A report that declares its own paper format (a cheque) keeps it."
-msgstr "الورق والاتجاه والهوامش التي يُطبع عليها هذا المستند، في المعاينة والطباعة على حد سواء. تشترك فيه المستندات التي يطبعها التقرير نفسه. إذا تُرك فارغاً: ورق المستندات المناسب للترويسة، وإلا فتنسيق ورق الشركة. التقرير الذي يحدد تنسيق ورقه بنفسه (الشيك) يحتفظ به."
+msgid ""
+"The paper, orientation and margins this document prints on, in Preview and "
+"Print alike. Documents printed by the same report share it. Empty: the "
+"document paper sized for the letterhead, otherwise the company's paper "
+"format. A report that declares its own paper format (a cheque) keeps it."
+msgstr ""
+"الورق والاتجاه والهوامش التي يُطبع عليها هذا المستند، في المعاينة والطباعة "
+"على حد سواء. تشترك فيه المستندات التي يطبعها التقرير نفسه. إذا تُرك فارغاً: "
+"ورق المستندات المناسب للترويسة، وإلا فتنسيق ورق الشركة. التقرير الذي يحدد "
+"تنسيق ورقه بنفسه (الشيك) يحتفظ به."
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form
 msgid "Document paper (default)"
 msgstr "ورق المستندات (افتراضي)"
 
@@ -1212,7 +1455,9 @@ msgstr "لا توجد مستندات قابلة للطباعة"
 msgid ""
 "Each printed document (invoice, receipt, quotation...) is listed here with its paper format and optional\n"
 "               sections. Preview and Print always use the same settings."
-msgstr "كل مستند مطبوع (فاتورة، إيصال، عرض سعر...) مدرج هنا مع تنسيق ورقه وأقسامه الاختيارية. تستخدم المعاينة والطباعة دائماً الإعدادات نفسها."
+msgstr ""
+"كل مستند مطبوع (فاتورة، إيصال، عرض سعر...) مدرج هنا مع تنسيق ورقه وأقسامه "
+"الاختيارية. تستخدم المعاينة والطباعة دائماً الإعدادات نفسها."
 
 #. module: ncollection_branding
 #. odoo-python
@@ -1353,8 +1598,13 @@ msgstr "اتجاه الكتابة"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__nc_title
-msgid "Printed as the document's title instead of the standard one (for example \"Tax Invoice\"). The number of the document follows it. Empty: the standard title."
-msgstr "يُطبع عنوانًا للمستند بدل العنوان القياسي (مثل \"فاتورة ضريبية\") ويليه رقم المستند. فارغ: العنوان القياسي."
+msgid ""
+"Printed as the document's title instead of the standard one (for example "
+"\"Tax Invoice\"). The number of the document follows it. Empty: the standard"
+" title."
+msgstr ""
+"يُطبع عنوانًا للمستند بدل العنوان القياسي (مثل \"فاتورة ضريبية\") ويليه رقم "
+"المستند. فارغ: العنوان القياسي."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__nc_header_text
@@ -1363,7 +1613,9 @@ msgstr "سطر يُطبع تحت بيانات الشركة أعلى كل صفح�
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__nc_footer_text
-msgid "Printed at the bottom of every page, instead of the company's report footer. Empty: the company footer."
+msgid ""
+"Printed at the bottom of every page, instead of the company's report footer."
+" Empty: the company footer."
 msgstr "يُطبع أسفل كل صفحة بدل تذييل تقارير الشركة. فارغ: تذييل الشركة."
 
 #. module: ncollection_branding
@@ -1402,7 +1654,13 @@ msgid "No logo (company name)"
 msgstr "بلا شعار (اسم الشركة)"
 
 #. module: ncollection_branding
-#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_document_type__nc_font__default model:ir.model.fields.selection,name:ncollection_branding.selection__account_move__nc_stamp_mode__default model:ir.model.fields.selection,name:ncollection_branding.selection__account_payment__nc_stamp_mode__default model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_print_mixin__nc_stamp_mode__default model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__default model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__default model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_document_type__nc_font__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_move__nc_stamp_mode__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_payment__nc_stamp_mode__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_print_mixin__nc_stamp_mode__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__default
 msgid "Default"
 msgstr "الافتراضي"
 
@@ -1462,12 +1720,14 @@ msgid "Print Template"
 msgstr "قالب الطباعة"
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list model:ir.actions.act_window,name:ncollection_branding.action_print_settings
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list
+#: model:ir.actions.act_window,name:ncollection_branding.action_print_settings
 msgid "Print Templates"
 msgstr "قوالب الطباعة"
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list
 msgid "Preview"
 msgstr "معاينة"
 
@@ -1493,7 +1753,8 @@ msgstr "الألوان والخطوط"
 
 #. module: ncollection_branding
 #. odoo-python
-#: code:addons/ncollection_branding/models/dashboard_pdf.py:0 model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form
+#: code:addons/ncollection_branding/models/dashboard_pdf.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form
 msgid "Page"
 msgstr "الصفحة"
 
@@ -1547,7 +1808,10 @@ msgstr "تذييل تقارير الشركة"
 msgid ""
 "Each printed document (invoice, receipt, quotation...) has its template here: title, logo, colours, page,\n"
 "               sections and language. Preview, View and Print always use the same template."
-msgstr "لكل مستند مطبوع (فاتورة، إيصال، عرض سعر...) قالبه هنا: العنوان والشعار والألوان والصفحة والأقسام واللغة. تستخدم المعاينة والعرض والطباعة القالب نفسه دائمًا."
+msgstr ""
+"لكل مستند مطبوع (فاتورة، إيصال، عرض سعر...) قالبه هنا: العنوان والشعار "
+"والألوان والصفحة والأقسام واللغة. تستخدم المعاينة والعرض والطباعة القالب "
+"نفسه دائمًا."
 
 #. module: ncollection_branding
 #. odoo-python
@@ -1582,7 +1846,9 @@ msgstr "لا يوجد تقرير لمعاينة %s."
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/models/document_print_template.py:0
-msgid "There is no %s yet to preview. Create one, and its preview shows these settings."
+msgid ""
+"There is no %s yet to preview. Create one, and its preview shows these "
+"settings."
 msgstr "لا يوجد %s بعد لمعاينته. أنشئ واحدًا وستعرض معاينته هذه الإعدادات."
 
 #. module: ncollection_branding
@@ -1612,8 +1878,14 @@ msgstr "0: حجم التنسيق نفسه (أكبر في العربية)."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_nc_document_stamp_mixin__nc_stamp_mode
-msgid "Default follows the Print Settings of this kind of document. On or Off applies to this document only. On draws the stamp chosen for this kind of document; with no stamp configured, nothing is drawn."
-msgstr "الافتراضي يتبع إعدادات الطباعة لهذا النوع من المستندات. التشغيل أو الإيقاف ينطبق على هذا المستند فقط. التشغيل يضع الختم المختار لهذا النوع من المستندات؛ وإن لم يُعدّ ختم فلا يُوضع شيء."
+msgid ""
+"Default follows the Print Settings of this kind of document. On or Off "
+"applies to this document only. On draws the stamp chosen for this kind of "
+"document; with no stamp configured, nothing is drawn."
+msgstr ""
+"الافتراضي يتبع إعدادات الطباعة لهذا النوع من المستندات. التشغيل أو الإيقاف "
+"ينطبق على هذا المستند فقط. التشغيل يضع الختم المختار لهذا النوع من "
+"المستندات؛ وإن لم يُعدّ ختم فلا يُوضع شيء."
 
 #. module: ncollection_branding
 #: model:ir.model,name:ncollection_branding.model_nc_document_stamp_mixin
@@ -1626,20 +1898,34 @@ msgid "Nc Stamp Mode Editable"
 msgstr "يمكن تغيير ختم المستند"
 
 #. module: ncollection_branding
-#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_move__nc_stamp_mode__off model:ir.model.fields.selection,name:ncollection_branding.selection__account_payment__nc_stamp_mode__off model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_print_mixin__nc_stamp_mode__off model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__off model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__off model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__off
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_move__nc_stamp_mode__off
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_payment__nc_stamp_mode__off
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_print_mixin__nc_stamp_mode__off
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__off
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__off
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__off
 msgid "Off"
 msgstr "إيقاف"
 
 #. module: ncollection_branding
-#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_move__nc_stamp_mode__on model:ir.model.fields.selection,name:ncollection_branding.selection__account_payment__nc_stamp_mode__on model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_print_mixin__nc_stamp_mode__on model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__on model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__on model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__on
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_move__nc_stamp_mode__on
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__account_payment__nc_stamp_mode__on
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_print_mixin__nc_stamp_mode__on
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__on
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__on
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__on
 msgid "On"
 msgstr "تشغيل"
 
 #. module: ncollection_branding
 #. odoo-python
 #: code:addons/ncollection_branding/models/document_stamp_mixin.py:0
-msgid "Only a Settings administrator or someone allowed to stamp %(kind)s may turn its Document Stamp on or off."
-msgstr "لا يمكن تشغيل ختم المستند أو إيقافه إلا لمسؤول الإعدادات أو لمن يُسمح له بختم %(kind)s."
+msgid ""
+"Only a Settings administrator or someone allowed to stamp %(kind)s may turn "
+"its Document Stamp on or off."
+msgstr ""
+"لا يمكن تشغيل ختم المستند أو إيقافه إلا لمسؤول الإعدادات أو لمن يُسمح له "
+"بختم %(kind)s."
 
 #. module: ncollection_branding
 #: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__nc_stamp_default_on
@@ -1652,32 +1938,41 @@ msgid "What Default means for this document: its kind's Print Setting."
 msgstr "معنى «الافتراضي» لهذا المستند: إعداد الطباعة لنوعه."
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__nc_footer_center model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_footer_center model_terms:ir.ui.view,arch_db:ncollection_branding.view_base_document_layout_nc_footer_zones
+#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__nc_footer_center
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_footer_center
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_base_document_layout_nc_footer_zones
 msgid "Center Footer"
 msgstr "التذييل الأوسط"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__nc_footer_left model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_footer_left model_terms:ir.ui.view,arch_db:ncollection_branding.view_base_document_layout_nc_footer_zones
+#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__nc_footer_left
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_footer_left
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_base_document_layout_nc_footer_zones
 msgid "Left Footer"
 msgstr "التذييل الأيسر"
 
 #. module: ncollection_branding
-#: model:ir.model.fields,help:ncollection_branding.field_base_document_layout__nc_footer_center model:ir.model.fields,help:ncollection_branding.field_res_company__nc_footer_center
+#: model:ir.model.fields,help:ncollection_branding.field_base_document_layout__nc_footer_center
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_footer_center
 msgid "Printed at the bottom centre of every page of the company's documents."
 msgstr "يُطبع في وسط أسفل كل صفحة من مستندات الشركة."
 
 #. module: ncollection_branding
-#: model:ir.model.fields,help:ncollection_branding.field_base_document_layout__nc_footer_left model:ir.model.fields,help:ncollection_branding.field_res_company__nc_footer_left
+#: model:ir.model.fields,help:ncollection_branding.field_base_document_layout__nc_footer_left
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_footer_left
 msgid "Printed at the bottom left of every page of the company's documents."
 msgstr "يُطبع في يسار أسفل كل صفحة من مستندات الشركة."
 
 #. module: ncollection_branding
-#: model:ir.model.fields,help:ncollection_branding.field_base_document_layout__nc_footer_right model:ir.model.fields,help:ncollection_branding.field_res_company__nc_footer_right
+#: model:ir.model.fields,help:ncollection_branding.field_base_document_layout__nc_footer_right
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_footer_right
 msgid "Printed at the bottom right of every page of the company's documents."
 msgstr "يُطبع في يمين أسفل كل صفحة من مستندات الشركة."
 
 #. module: ncollection_branding
-#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__nc_footer_right model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_footer_right model_terms:ir.ui.view,arch_db:ncollection_branding.view_base_document_layout_nc_footer_zones
+#: model:ir.model.fields,field_description:ncollection_branding.field_base_document_layout__nc_footer_right
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_footer_right
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_base_document_layout_nc_footer_zones
 msgid "Right Footer"
 msgstr "التذييل الأيمن"
 
@@ -1718,7 +2013,11 @@ msgstr "الرسالة"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__nc_show_stamp
-msgid "On: the Document Stamps that match this kind of document are printed on it (Print, View and Preview are the same render). Off: this kind prints without a stamp; the stamps and their placement are kept, and nothing already posted or archived changes."
+msgid ""
+"On: the Document Stamps that match this kind of document are printed on it "
+"(Print, View and Preview are the same render). Off: this kind prints without"
+" a stamp; the stamps and their placement are kept, and nothing already "
+"posted or archived changes."
 msgstr "تطبيق أختام المستندات المطابقة لهذا المستند."
 
 #. module: ncollection_branding
@@ -1788,13 +2087,23 @@ msgstr "حجم الصورة (مم)"
 
 #. module: ncollection_branding
 #: model:ir.model.fields,help:ncollection_branding.field_ncollection_document_type__nc_show_product_image
-msgid "A Product Image column on the lines, with each product's own picture (a line without a picture keeps an empty cell)."
-msgstr "عمود صورة المنتج في البنود، بصورة كل منتج (يبقى البند الذي لا صورة له بخلية فارغة)."
+msgid ""
+"A Product Image column on the lines, with each product's own picture (a line"
+" without a picture keeps an empty cell)."
+msgstr ""
+"عمود صورة المنتج في البنود، بصورة كل منتج (يبقى البند الذي لا صورة له بخلية "
+"فارغة)."
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.res_config_settings_view_form_email_servers_wording
-msgid "Send and receive this workspace's email through your own mail servers: an outgoing (SMTP) server and, optionally, an incoming (IMAP or POP) server, each with its own host, port, security and credentials."
-msgstr "أرسل بريد مساحة العمل هذه واستقبله عبر خوادم البريد الخاصة بك: خادم صادر (SMTP)، وخادم وارد (IMAP أو POP) اختياريًا، ولكلٍّ منهما المضيف والمنفذ والحماية وبيانات الدخول الخاصة به."
+msgid ""
+"Send and receive this workspace's email through your own mail servers: an "
+"outgoing (SMTP) server and, optionally, an incoming (IMAP or POP) server, "
+"each with its own host, port, security and credentials."
+msgstr ""
+"أرسل بريد مساحة العمل هذه واستقبله عبر خوادم البريد الخاصة بك: خادم صادر "
+"(SMTP)، وخادم وارد (IMAP أو POP) اختياريًا، ولكلٍّ منهما المضيف والمنفذ "
+"والحماية وبيانات الدخول الخاصة به."
 
 #. module: ncollection_branding
 #. odoo-python
@@ -1886,3 +2195,36 @@ msgstr "الحد الأقصى لـ%(label)s هو %(limit)s حرفًا."
 #: code:addons/ncollection_branding/models/login_content.py:0
 msgid "The sign-in content pushed by the platform is not valid."
 msgstr "محتوى تسجيل الدخول المرسل من المنصة غير صالح."
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid "Arabic"
+msgstr "العربية"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__brand_id
+msgid "Brand"
+msgstr "العلامة"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid "English"
+msgstr "الإنجليزية"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid ""
+"The headline, description and feature points beside the sign-in\n"
+"                        form. Empty: the standard text. Arabic empty: the English text. Plain text only (no HTML)."
+msgstr ""
+"العنوان والوصف ونقاط الميزات بجانب نموذج تسجيل الدخول. فارغ: النص القياسي. "
+"العربية فارغة: النص الإنجليزي. نص عادي فقط (بدون HTML)."
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid ""
+"Up to 8 points; drag to reorder, switch off to hide. No points: the\n"
+"                        standard three."
+msgstr ""
+"حتى 8 نقاط؛ اسحب لإعادة الترتيب، وأوقف التشغيل للإخفاء. بدون نقاط: النقاط "
+"الثلاث القياسية."

@@ -33,6 +33,9 @@ MAX_BYTES = 128 * 1024
 HTML_BYTES = 256 * 1024
 MAX_LINKS = 4
 TIME_BUDGET = 50          # seconds of fetching per cron run; the cron then re-runs itself (Odoo progress)
+# wall-clock seconds for ALL requests of one domain: a slow-drip server cannot hold the shared, server-wide cron
+# thread (TIMEOUT alone is per socket read)
+DOMAIN_DEADLINE = 10
 MAX_REDIRECTS = 3
 BATCH = 40
 MAGIC = (b'\x00\x00\x01\x00', b'\x89PNG', b'GIF8', b'\xff\xd8\xff', b'RIFF')
@@ -88,10 +91,17 @@ def check_public_host(host):
             raise UnsafeUrl('non-public address')
 
 
-def _get(url, limit):
+class FetchDeadline(Exception):
+    """The domain's wall-clock deadline passed: the icon counts as not found."""
+
+
+def _get(url, limit, deadline=None):
     """GET ``url`` under the SSRF rules (public host on every hop, ports 80 / 443, at most MAX_REDIRECTS redirects,
-    TIMEOUT, ``limit`` bytes). Returns ``(final_url, content_type, bytes)`` or None. Raises UnsafeUrl."""
+    TIMEOUT, ``limit`` bytes). Returns ``(final_url, content_type, bytes)`` or None. Raises UnsafeUrl.
+    ``deadline`` (time.monotonic()) is checked before every hop and while reading: raises FetchDeadline."""
     for _hop in range(MAX_REDIRECTS + 1):
+        if deadline is not None and time.monotonic() > deadline:
+            raise FetchDeadline()
         parts = urlsplit(url)
         if parts.scheme not in ('http', 'https') or not parts.hostname:
             raise UnsafeUrl('scheme')
@@ -109,6 +119,8 @@ def _get(url, limit):
             data = b''
             for chunk in resp.iter_content(8192):
                 data += chunk
+                if deadline is not None and time.monotonic() > deadline:
+                    raise FetchDeadline()
                 if len(data) > limit:
                     return None
             return url, (resp.headers.get('Content-Type') or '').split(';')[0].strip().lower(), data
@@ -151,18 +163,18 @@ def fetch_favicon(domain):
 
     N11: ``/favicon.ico`` first; when that is not an image, the icons the home page declares (many sites serve their
     icon only that way). Every request goes through ``_get`` (same SSRF rules on every hop)."""
-    data = _image(_get('https://%s/favicon.ico' % domain, MAX_BYTES))
+    deadline = time.monotonic() + DOMAIN_DEADLINE
+    data = _image(_get('https://%s/favicon.ico' % domain, MAX_BYTES, deadline))
     if data:
         return data
-    page = _get('https://%s/' % domain, HTML_BYTES)
+    page = _get('https://%s/' % domain, HTML_BYTES, deadline)
     if not page or 'html' not in page[1]:
         return None
     for url in icon_links(page[2], page[0]):
-        data = _image(_get(url, MAX_BYTES))
+        data = _image(_get(url, MAX_BYTES, deadline))
         if data:
             return data
     return None
-
 
 
 class ResPartnerFavicon(models.Model):
@@ -214,18 +226,23 @@ class ResPartnerFavicon(models.Model):
             batch = Partner.search(QUEUE_DOMAIN, limit=limit, order='nc_favicon_state desc, id')
             if not batch:
                 break
-            batch._nc_fetch_batch()
-            total += len(batch)
+            fetched = batch._nc_fetch_batch(stop_at=started + TIME_BUDGET)
+            total += len(fetched)
             remaining = Partner.search_count(QUEUE_DOMAIN)
-            left = self.env['ir.cron']._commit_progress(len(batch), remaining=remaining) if under_cron else 1
+            left = self.env['ir.cron']._commit_progress(len(fetched), remaining=remaining) if under_cron else 1
             if not remaining or left <= 0 or time.monotonic() - started > TIME_BUDGET:
                 break
         return total
 
-    def _nc_fetch_batch(self):
+    def _nc_fetch_batch(self, stop_at=None):
+        """Fetch this batch; with ``stop_at`` (time.monotonic()) the budget is checked before EVERY domain, the rest
+        stays pending for the next run. Returns the partners handled."""
         done = {}
+        handled = self.browse()
         for partner in self:
             domain = partner.nc_favicon_domain
+            if stop_at is not None and domain not in done and time.monotonic() > stop_at:
+                break
             if domain not in done:
                 known = self.sudo().with_context(active_test=False).search(
                     [('nc_favicon_domain', '=', domain), ('nc_favicon_state', 'in', ('ok', 'missing', 'blocked')),
@@ -243,6 +260,8 @@ class ResPartnerFavicon(models.Model):
                         done[domain] = ('missing', False)
             state, icon = done[domain]
             partner.write({'nc_favicon_state': state, 'nc_favicon': icon})
+            handled |= partner
+        return handled
 
     @api.model
     def nc_favicon_queue(self, ids):

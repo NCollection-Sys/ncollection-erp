@@ -193,3 +193,29 @@ class TestFaviconRetrieval(TransactionCase):
         partner.website = 'https://cdn.example'
         self.assertEqual(partner.nc_favicon_state, 'pending')
         self.assertFalse(partner.nc_favicon)
+
+
+@tagged('post_install', '-at_install', 'nc_contacts')
+class TestFaviconDeadline(TransactionCase):
+    """A slow-drip site cannot hold the server-wide cron thread: one wall-clock deadline per domain, and the run's
+    budget is checked before every domain (tenant-isolation review, MEDIUM)."""
+
+    def test_slow_drip_body_stops_at_the_deadline(self):
+        clock = iter(range(0, 1000, 4))   # every monotonic() call advances 4 s
+        slow = _resp(body=b'x')
+        slow.iter_content = lambda n: (b'\x89' for _ in range(10 ** 6))
+        with patch('socket.getaddrinfo', _resolver({'slow.example': '93.184.216.34'})), \
+                patch.object(fav.requests, 'get', return_value=slow), \
+                patch.object(fav.time, 'monotonic', lambda: next(clock)):
+            with self.assertRaises(fav.FetchDeadline):
+                fav.fetch_favicon('slow.example')
+
+    def test_budget_is_checked_per_domain(self):
+        partners = self.env['res.partner'].create([
+            {'name': 'P%d' % i, 'website': 'https://site%d.example' % i} for i in range(3)])
+        with patch.object(fav, 'fetch_favicon', return_value=None) as fetch, \
+                patch.object(fav.time, 'monotonic', return_value=100.0):
+            handled = partners._nc_fetch_batch(stop_at=50.0)
+        self.assertFalse(handled, 'the budget is already spent: nothing is fetched')
+        fetch.assert_not_called()
+        self.assertEqual(set(partners.mapped('nc_favicon_state')), {'pending'})
