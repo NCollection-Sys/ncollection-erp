@@ -13,6 +13,10 @@
             </xpath>
             <xpath expr="//field[@name='invoice_date']" position="after">
                 <field name="nc_stock_mode" invisible="1"/>
+                <field name="nc_stock_status" widget="badge" invisible="not nc_stock_status"
+                       decoration-success="nc_stock_status == 'done'"
+                       decoration-warning="nc_stock_status in ('awaiting_receipt', 'awaiting_delivery', 'return_required')"
+                       decoration-danger="nc_stock_status == 'partially_available'"/>
                 <field name="nc_stock_warehouse_id" groups="stock.group_stock_multi_warehouses"
                        invisible="nc_stock_mode == 'off' or move_type == 'entry'"
                        readonly="state != 'draft'"/>

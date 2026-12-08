@@ -66,6 +66,10 @@ APP_SETTINGS = {
                              False),
     'product_weight_in_lbs': ('product', 'inventory', 'Weight unit of measure', 'native', False),
     'product_volume_volume_in_cubic_feet': ('product', 'inventory', 'Volume unit of measure', 'native', False),
+    # N09: direct invoices / bills move stock - the company switch was reachable only on the company form
+    'nc_invoice_stock_mode': ('ncollection_invoice_stock', 'inventory', 'Direct invoice stock', 'native', False),
+    'nc_invoice_stock_refund_mode': ('ncollection_invoice_stock', 'inventory', 'Credit notes and stock', 'native',
+                                     False),
     # ---- Business Settings section: the other applications
     'group_mrp_routings': ('mrp', 'business', 'Work Orders', 'effect', False),
     'group_mrp_workorder_dependencies': ('mrp', 'business', 'Work Order Dependencies', 'effect', False),
@@ -134,6 +138,7 @@ _TYPES = {
     'show_blacklist_buttons': 'boolean', 'mass_mailing_reports': 'boolean', 'snailmail_color': 'boolean',
     'snailmail_cover': 'boolean', 'snailmail_duplex': 'boolean', 'vat_check_vies': 'boolean',
     'l10n_gcc_dual_language_invoice': 'boolean', 'reconcile_aggregate': 'selection',
+    'nc_invoice_stock_mode': 'selection', 'nc_invoice_stock_refund_mode': 'selection',
 }
 
 # Upper bounds of the numeric settings (the native fields have none; the page already refuses a negative number).
@@ -167,6 +172,7 @@ COMPANY_FIELDS = {
     'snailmail_color': 'snailmail_color', 'snailmail_cover': 'snailmail_cover', 'snailmail_duplex': 'snailmail_duplex',
     'vat_check_vies': 'vat_check_vies', 'l10n_gcc_dual_language_invoice': 'l10n_gcc_dual_language_invoice',
     'reconcile_aggregate': 'reconcile_aggregate',
+    'nc_invoice_stock_mode': 'nc_invoice_stock_mode', 'nc_invoice_stock_refund_mode': 'nc_invoice_stock_refund_mode',
 }
 TENANT_WIDE = frozenset(name for name in APP_SETTINGS if name not in COMPANY_FIELDS)
 ADMIN_ONLY_COMPANY_FIELDS = frozenset(COMPANY_FIELDS[name] for name, row in APP_SETTINGS.items()

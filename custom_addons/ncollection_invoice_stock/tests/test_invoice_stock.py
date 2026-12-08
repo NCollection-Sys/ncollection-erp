@@ -425,3 +425,76 @@ class TestInvoiceStockPartialAcceptance(TestInvoiceStockValuation):
         self.assertEqual(len(inv.nc_picking_ids), 1)
         self.assertNotIn(inv.nc_picking_ids.state, ('done', 'cancel'))
         self.assertEqual(self._qty(self.goods), 0, 'prepare moves no stock')
+
+
+@tagged('post_install', '-at_install', 'nc_invoice_stock')
+class TestInvoiceStockBusinessFlow(TestInvoiceStockValuation):
+    """N09 (corrective release): the business flow the tenant runs with direct invoices and bills."""
+
+    def _validate(self, picking):
+        picking.action_assign()
+        for move in picking.move_ids:
+            move.quantity = move.product_uom_qty
+        picking.move_ids.picked = True
+        picking.with_context(skip_backorder=True).button_validate()
+        self.assertEqual(picking.state, 'done')
+
+    def test_buy_10_sell_3_return_2_gives_9(self):
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_refund_mode': 'prepare'})
+        self.company.anglo_saxon_accounting = True
+        product = self.goods
+        self.assertEqual(product.qty_available, 0)
+        bill = self._doc('in_invoice', qty=10, price=12.0)
+        bill.action_post()
+        self.assertEqual(bill.nc_stock_status, 'awaiting_receipt')
+        self.assertEqual(product.with_context(warehouse_id=self.wh.id).virtual_available, 10, 'forecast, not on hand')
+        self.assertEqual(product.qty_available, 0, 'nothing is on hand before the receipt is validated')
+        self._validate(bill.nc_picking_ids)
+        bill.invalidate_recordset(['nc_stock_status'])
+        self.assertEqual(bill.nc_stock_status, 'done')
+        product.invalidate_recordset()
+        self.assertEqual(product.qty_available, 10)
+        self.assertAlmostEqual(product.standard_price, 12.0)
+        inv = self._doc('out_invoice', qty=3, price=30.0)
+        inv.action_post()
+        self.assertEqual(inv.nc_stock_status, 'awaiting_delivery')
+        cogs = inv.line_ids.filtered(lambda line: line.display_type == 'cogs')
+        self.assertAlmostEqual(sum(cogs.mapped('debit')), 36.0, msg='COGS 3 x 12, booked once')
+        self._validate(inv.nc_picking_ids)
+        product.invalidate_recordset()
+        self.assertEqual(product.qty_available, 7)
+        refund = self._doc('out_refund', qty=2, price=30.0)
+        refund.action_post()
+        self.assertEqual(refund.nc_stock_status, 'return_required')
+        self.assertEqual(refund.nc_picking_ids.picking_type_id, self.wh.in_type_id, 'goods come back in')
+        self._validate(refund.nc_picking_ids)
+        product.invalidate_recordset()
+        self.assertEqual(product.qty_available, 9)
+        # one movement per document, never twice
+        for doc in (bill, inv, refund):
+            doc._nc_sync_stock()
+            self.assertEqual(len(doc.nc_picking_ids.filtered(lambda p: p.state != 'cancel')), 1)
+        # every quantity is a real stock move (product Stock Moves report)
+        moves = self.env['stock.move'].search([('product_id', '=', product.id), ('state', '=', 'done')])
+        self.assertEqual(sorted(moves.mapped('product_uom_qty')), [2, 3, 10])
+
+    def test_partial_delivery_status(self):
+        self.company.nc_invoice_stock_mode = 'prepare'
+        self._doc('in_invoice', qty=2).action_post()
+        self._validate(self.env['account.move'].search([('move_type', '=', 'in_invoice')], order='id desc',
+                                                       limit=1).nc_picking_ids)
+        inv = self._doc('out_invoice', qty=5)
+        inv.action_post()
+        inv.nc_picking_ids.action_assign()
+        inv.invalidate_recordset(['nc_stock_status'])
+        self.assertEqual(inv.nc_stock_status, 'partially_available')
+
+    def test_settings_page_offers_the_switch(self):
+        """N09: the switch is on the tenant Settings page (Inventory), current company only - it used to be reachable
+        only on a tab of the company form."""
+        rows = self.env['ncollection.business.settings']._nc_app_settings()
+        self.assertIn('nc_invoice_stock_mode', rows)
+        self.assertIn('nc_invoice_stock_refund_mode', rows)
+        self.assertEqual(rows['nc_invoice_stock_mode'][1], 'inventory')
+        settings = self.env['res.config.settings'].create({})
+        self.assertEqual(settings.nc_invoice_stock_mode, self.company.nc_invoice_stock_mode)

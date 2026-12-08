@@ -56,6 +56,14 @@
                     <setting id="nc_stock_move_email_validation"><field name="stock_move_email_validation" readonly="nc_level_inventory == 'view'"/></setting>
                     <setting id="nc_group_lot_on_invoice" invisible="' stock_account ' not in nc_apps"><field name="group_lot_on_invoice" readonly="nc_level_inventory == 'view'"/></setting>
                 </block>
+                <block title="Invoices and Bills" invisible="' ncollection_invoice_stock ' not in nc_apps">
+                    <setting id="nc_invoice_stock_mode" help="Customer invoices and vendor bills NOT linked to a sales or purchase order. Off: accounting only. Prepare: a receipt / delivery the warehouse validates. Immediate: validated when the document is posted, only when the stock is fully available.">
+                        <field name="nc_invoice_stock_mode" widget="radio" readonly="nc_level_inventory == 'view'"/>
+                    </setting>
+                    <setting id="nc_invoice_stock_refund_mode" invisible="nc_invoice_stock_mode == 'off'">
+                        <field name="nc_invoice_stock_refund_mode" widget="radio" readonly="nc_level_inventory == 'view'"/>
+                    </setting>
+                </block>
                 <block title="Units of Measure">
                     <setting id="nc_product_weight_in_lbs"><field name="product_weight_in_lbs" readonly="nc_level_inventory == 'view'"/></setting>
                     <setting id="nc_product_volume_volume_in_cubic_feet"><field name="product_volume_volume_in_cubic_feet" readonly="nc_level_inventory == 'view'"/></setting>

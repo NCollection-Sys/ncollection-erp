@@ -57,10 +57,39 @@ class AccountMove(models.Model):
         'No stock from this document', copy=False,
         help='Set on a duplicate of an order-linked document and on documents whose goods another flow moves.')
 
+    # N09: what the warehouse still has to do, read from the real transfers (never a state of its own)
+    nc_stock_status = fields.Selection([
+        ('awaiting_receipt', 'Awaiting Receipt'), ('awaiting_delivery', 'Awaiting Delivery'),
+        ('partially_available', 'Partially Available'), ('return_required', 'Return Required'),
+        ('done', 'Completed'),
+    ], string='Stock', compute='_compute_nc_stock_status',
+        help='The linked receipt / delivery: what the warehouse still has to validate.')
+
     @api.depends('nc_picking_ids')
     def _compute_nc_picking_count(self):
         for move in self:
             move.nc_picking_count = len(move.nc_picking_ids)
+
+    @api.depends('nc_picking_ids.state', 'nc_picking_ids.move_ids.quantity', 'move_type')
+    def _compute_nc_stock_status(self):
+        for move in self:
+            pickings = move.sudo().nc_picking_ids.filtered(lambda p: p.state != 'cancel')
+            open_ = pickings.filtered(lambda p: p.state != 'done')
+            if not pickings:
+                move.nc_stock_status = False
+            elif not open_:
+                move.nc_stock_status = 'done'
+            elif move.move_type in ('out_refund', 'in_refund'):
+                move.nc_stock_status = 'return_required'
+            elif all(p.picking_type_code == 'incoming' for p in open_):
+                move.nc_stock_status = 'awaiting_receipt'
+            elif any(m.product_uom.compare(m.quantity, 0) > 0
+                     for m in open_.move_ids if m.state not in ('cancel', 'done')):
+                move.nc_stock_status = 'partially_available' if any(
+                    m.product_uom.compare(m.quantity, m.product_uom_qty) < 0
+                    for m in open_.move_ids if m.state not in ('cancel', 'done')) else 'awaiting_delivery'
+            else:
+                move.nc_stock_status = 'awaiting_delivery'
 
     # ------------------------------------------------------------------
     def _nc_warehouse(self):
