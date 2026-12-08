@@ -26,3 +26,28 @@ class IrUiMenu(models.Model):
             return False
         menu.update_field_translations('name', {code: value for code in langs})
         return True
+
+
+# N01: the apps whose tile IS the system itself. They carry no icon of their own, so Odoo fell back to the module's
+# packaged icon: the legacy NCollection mark inside a tenant of a white-labelled platform. They show the SYSTEM's app
+# icon instead (System Branding: favicon, else logo; synced from the platform to every tenant). A tenant company's
+# own logo is never used here: that is the company's identity, not the system's.
+SYSTEM_APP_MENUS = ('ncollection_core.menu_ncollection_home_root', 'ncollection_branding.menu_component_playground')
+
+
+class IrUiMenuSystemIcon(models.Model):
+    _inherit = 'ir.ui.menu'
+
+    @api.model
+    def _nc_system_app_icon_url(self):
+        return '/ncollection/brand/app-icon/192?v=%s' % self.env['ncollection.product.branding'].nc_brand()['version']
+
+    @api.model
+    def load_web_menus(self, debug):
+        menus = super().load_web_menus(debug)
+        url = None
+        for menu in menus.values():
+            if menu.get('xmlid') in SYSTEM_APP_MENUS and menu.get('id') == menu.get('appID'):
+                url = url or self._nc_system_app_icon_url()
+                menu.update(webIcon=False, webIconData=url, webIconDataMimetype='image/png')
+        return menus

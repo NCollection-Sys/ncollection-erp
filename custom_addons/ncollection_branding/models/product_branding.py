@@ -335,15 +335,34 @@ class ProductBranding(models.Model):
         system's favicon, else its logo, centred on a transparent square. Browsers require square PNG icons of
         fixed sizes, which a configured logo usually is not."""
         record = self.sudo().search([], limit=1)
-        kinds = ('favicon', 'logo') if record and record.favicon else ('logo',)
+        # N01: only an image the system CONFIGURED, never the packaged NCollection file: a white-labelled platform's
+        # tenant showed the legacy NC mark on its Home tile when the platform had no logo uploaded.
+        kinds = [kind for kind in ('favicon', 'logo') if record and record[kind]]
         for kind in kinds:
             raw, _mime = self._nc_image(kind)
             try:
                 return image_tools.image_process(raw, size=(size, size), expand=True, output_format='PNG')
             except (ValueError, UserError, OSError):
                 continue                            # a favicon PIL cannot open: the logo is the next candidate
-        with tools.file_open('ncollection_branding/static/src/img/logo.png', 'rb') as handle:
-            return image_tools.image_process(handle.read(), size=(size, size), expand=True, output_format='PNG')
+        return self._nc_monogram_icon(size)
+
+    @api.model
+    def _nc_monogram_icon(self, size):
+        """A square PNG built from the System Branding itself: the system's initials on its primary colour."""
+        from PIL import Image, ImageDraw, ImageFont
+        brand = self.nc_brand()
+        words = [word for word in (brand['name'] or '').split() if word[:1].isalnum()]
+        initials = (''.join(word[0] for word in words[:2]) or '?').upper()
+        colour = brand['primary_color'].lstrip('#')
+        image = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle((0, 0, size - 1, size - 1), radius=size // 5,
+                               fill=tuple(int(colour[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
+        font = ImageFont.load_default(size=int(size * (0.42 if len(initials) > 1 else 0.56)))
+        draw.text((size / 2, size / 2), initials, fill=(255, 255, 255, 255), font=font, anchor='mm')
+        out = io.BytesIO()
+        image.save(out, format='PNG')
+        return out.getvalue()
 
     # ------------------------------------------------------------------ writes
     @api.model
