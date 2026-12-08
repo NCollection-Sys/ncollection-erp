@@ -83,14 +83,17 @@ class NcMailbox(models.Model):
 
     @api.model
     def _nc_outgoing_server_selection(self):
-        servers = self.env['ir.mail_server'].sudo().search([], order='sequence, name, id')
+        servers = self.env['ir.mail_server'].sudo().with_context(active_test=False).search(
+            [('active', 'in', (True, False))], order='sequence, name, id')
         return [(str(s.id), s.name) for s in servers]
 
     @api.depends('fetchmail_server_id', 'mail_server_id')
     def _compute_nc_server_choice(self):
         for box in self:
             sbox = box.sudo()
-            box.nc_incoming_server = str(sbox.fetchmail_server_id.id) if sbox.fetchmail_server_id else False
+            server = sbox.fetchmail_server_id
+            # a server later switched away from IMAP is not a choice any more: shown empty, never an error
+            box.nc_incoming_server = str(server.id) if server and server.server_type == 'imap' else False
             box.nc_outgoing_server = str(sbox.mail_server_id.id) if sbox.mail_server_id else False
 
     def _nc_choice_id(self, value, allowed):
