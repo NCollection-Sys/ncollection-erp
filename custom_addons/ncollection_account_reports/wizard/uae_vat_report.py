@@ -121,12 +121,16 @@ class NcollectionUaeVatReport(models.TransientModel):
     def _nc_is_exempt_group(self, tax):
         if not tax.tax_group_id:
             return False
-        # resolved once per run (one query), not once per line
-        cache = self.__dict__.get('_nc_exempt_cache')
+        # resolved once per run (one query) by _nc_compute_lines, which puts the ids in the context; a record has
+        # no __dict__ in Odoo 19 (slots), so nothing may be cached on self
+        cache = self.env.context.get('nc_exempt_tax_groups')
         if cache is None:
-            cache = self.__dict__['_nc_exempt_cache'] = set(self.env['ir.model.data'].sudo().search([
-                ('model', '=', 'account.tax.group'), ('name', '=like', '%ae_tax_group_exempted')]).mapped('res_id'))
+            cache = self._nc_exempt_group_ids()
         return tax.tax_group_id.id in cache
+
+    def _nc_exempt_group_ids(self):
+        return frozenset(self.env['ir.model.data'].sudo().search([
+            ('model', '=', 'account.tax.group'), ('name', '=like', '%ae_tax_group_exempted')]).mapped('res_id'))
 
     def _get_partner_emirate(self, partner):
         """Map partner to one of the 7 Emirates based on state name or code."""
@@ -142,6 +146,8 @@ class NcollectionUaeVatReport(models.TransientModel):
     def _nc_compute_lines(self):
         """Compute the official FTA VAT 201 return rows from posted move lines."""
         self.ensure_one()
+        if 'nc_exempt_tax_groups' not in self.env.context:
+            return self.with_context(nc_exempt_tax_groups=self._nc_exempt_group_ids())._nc_compute_lines()
         AML = self.env['account.move.line']
         domain_base = self._nc_filter_domain() + [
             ('date', '>=', self.date_from),
