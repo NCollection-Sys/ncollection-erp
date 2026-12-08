@@ -50,6 +50,7 @@ class NcMailbox(models.Model):
         ('not_connected', 'Not connected'), ('ok', 'Synchronised'), ('error', 'Error')],
         default='not_connected', readonly=True)
     last_sync = fields.Datetime(readonly=True)
+    last_attempt = fields.Datetime('Last attempt', readonly=True)
     last_error = fields.Char(readonly=True)
     unread_count = fields.Integer(compute='_compute_unread_count')
 
@@ -68,6 +69,9 @@ class NcMailbox(models.Model):
                 vals['email'] = email_normalize(vals['email']) or vals['email']
         for vals in vals_list:
             self._nc_check_server_vals(vals)
+            # N02: a mailbox created with no member was shown to nobody: its creator reads it from the start
+            if not vals.get('user_ids') and not self.env.su and not self.env.user._is_public():
+                vals['user_ids'] = [(4, self.env.uid)]
         boxes = super().create(vals_list)
         boxes._nc_ensure_local_folders()
         return boxes
@@ -171,6 +175,15 @@ class NcMailbox(models.Model):
     @api.model
     def _nc_my_mailboxes(self):
         return self.search([('user_ids', 'in', self.env.uid)])
+
+    def nc_join(self):
+        """N02: a Mailbox Manager adds himself to a mailbox of his companies (what the form's Members tab already
+        allows him), so a mailbox nobody had joined becomes readable in the Inbox."""
+        if not self.env.user.has_group(MANAGER):
+            raise UserError(self.env._('Only a Mailbox Manager can join a mailbox.'))
+        self.check_access('write')
+        self.write({'user_ids': [(4, self.env.uid)]})
+        return True
 
     def _nc_check_member(self):
         """Server-side membership check (being a manager does not make one a sender)."""

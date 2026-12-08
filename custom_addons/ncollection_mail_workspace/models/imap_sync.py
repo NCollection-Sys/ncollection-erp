@@ -11,13 +11,20 @@
 """
 import email
 import email.policy
+import encodings.aliases
+import imaplib
 import logging
 import re
+import socket
 
 from odoo import fields, models
 from odoo.tools import email_normalize
 
 _logger = logging.getLogger(__name__)
+
+# N02: Japanese mail announces "windows-31j", Microsoft's name for cp932, which Python does not know: the message
+# could not be decoded at all. The alias makes the standard codec answer for it.
+encodings.aliases.aliases.setdefault('windows_31j', 'cp932')
 
 BATCH = 100              # messages fetched per folder per run
 MAX_ATTACHMENT = 25 * 1024 * 1024
@@ -56,11 +63,14 @@ class NcMailboxSync(models.Model):
             'tls': self.env._('A secure (SSL/TLS) connection to the mail server could not be established.'),
             'timeout': self.env._('The mail server did not answer in time. The next synchronisation will try again.'),
             'connect': self.env._('The mail server could not be reached.'),
+            'dns': self.env._('The name of the mail server could not be found. Check the server address.'),
+            'mailbox': self.env._('The mail server refused to open this mailbox or one of its folders.'),
         }.get(_nc_error_kind(exc), self.env._('Synchronisation failed. The details are in the server log.'))
 
     def _nc_sync(self):
         """Runs as superuser (cron / after the caller's checks)."""
         self.ensure_one()
+        self.write({'last_attempt': fields.Datetime.now()})
         if not self._nc_is_connected():
             self.write({'sync_state': 'not_connected'})
             return False
@@ -129,7 +139,15 @@ class NcMailboxSync(models.Model):
                 continue
             meta, raw = parts[0]
             flags = meta.decode('utf-8', 'replace').lower() if isinstance(meta, bytes) else str(meta).lower()
-            self._nc_store(folder, uid, raw, flags)
+            # N02: ONE message never stops the mailbox. A storage error used to abort the whole sync, roll back every
+            # message imported before it, and leave last_uid where it was: the same message failed on every run and
+            # the Inbox never received anything newer.
+            try:
+                with self.env.cr.savepoint():
+                    self._nc_store(folder, uid, raw, flags)
+            except Exception as exc:  # noqa: BLE001 - logged with its type, the folder continues
+                _logger.warning('mail workspace: cannot store UID %s in folder %s: %s', uid, folder.id,
+                                type(exc).__name__)
             folder.last_uid = uid
         self._nc_refresh_flags(conn, folder)
         self._nc_retry_pending(conn, folder)
@@ -163,8 +181,9 @@ class NcMailboxSync(models.Model):
         try:
             parsed = email.message_from_bytes(raw, policy=email.policy.SMTP)
             vals = self.env['mail.thread'].message_parse(parsed, save_original=False)
-        except Exception:  # noqa: BLE001 - one unreadable e-mail must not stop the folder
-            _logger.warning('mail workspace: cannot parse UID %s in folder %s', uid, folder.id)
+        except Exception as exc:  # noqa: BLE001 - one unreadable e-mail must not stop the folder
+            _logger.warning('mail workspace: cannot parse UID %s in folder %s: %s: %s', uid, folder.id,
+                            type(exc).__name__, str(exc)[:120])
             return
         message_id = (vals.get('message_id') or '').strip()
         existing = Message.search([('mailbox_id', '=', self.id), ('message_id', '=', message_id),
@@ -201,7 +220,7 @@ class NcMailboxSync(models.Model):
             parent.replied = True
         attachments = []
         for att in vals.get('attachments') or []:
-            content = att.content if isinstance(att.content, bytes) else (att.content or '').encode()
+            content = _nc_attachment_bytes(att.content)
             if len(content) > MAX_ATTACHMENT:
                 continue
             attachments.append({'name': (att.fname or self.env._('attachment'))[:200], 'raw': content,
@@ -296,7 +315,19 @@ class NcMailboxRetry(models.Model):
             conn.select(_quote(folder.imap_name), readonly=True)
 
 
+def _nc_attachment_bytes(content):
+    """An attachment as bytes. A forwarded e-mail (message/rfc822) arrives as an EmailMessage: N02, its .encode()
+    crashed the whole synchronisation."""
+    if isinstance(content, bytes):
+        return content
+    if isinstance(content, email.message.Message):
+        return content.as_bytes(policy=email.policy.SMTP)
+    return (content or '').encode()
+
+
 def _nc_error_kind(exc):
+    if isinstance(exc, socket.gaierror):
+        return 'dns'
     text = str(exc).lower()
     if 'auth' in text or 'login' in text or 'credential' in text or 'password' in text:
         return 'auth'
@@ -306,4 +337,6 @@ def _nc_error_kind(exc):
         return 'timeout'
     if isinstance(exc, (OSError, ConnectionError)) or 'connect' in text or 'resolve' in text:
         return 'connect'
+    if isinstance(exc, imaplib.IMAP4.error):
+        return 'mailbox'
     return 'other'

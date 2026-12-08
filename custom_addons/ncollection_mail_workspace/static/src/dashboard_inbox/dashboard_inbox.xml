@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="ncollection_mass_mailing.Dashboard" t-inherit-mode="extension">
+        <xpath expr="//nav[hasclass('nc-mkt-hero-actions')]/button[1]" position="before">
+            <button t-if="ncCanInbox" class="btn btn-primary o_nc_mkt_inbox_btn" t-on-click="() => this.openInbox()">
+                <i class="fa fa-inbox" aria-hidden="true"/> Inbox</button>
+        </xpath>
+    </t>
+</templates>

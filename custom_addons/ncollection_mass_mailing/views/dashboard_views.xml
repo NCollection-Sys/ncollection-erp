@@ -9,5 +9,5 @@
     </record>
 
     <menuitem id="menu_nc_marketing_dashboard" name="Dashboard" parent="mass_mailing.mass_mailing_menu_root"
-              action="action_nc_marketing_dashboard" sequence="0" groups="mass_mailing.group_mass_mailing_user"/>
+              action="action_nc_marketing_dashboard" sequence="-1" groups="mass_mailing.group_mass_mailing_user"/>
 </odoo>

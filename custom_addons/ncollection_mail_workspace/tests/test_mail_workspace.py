@@ -361,3 +361,115 @@ class TestMailWorkspace(MailCommon):
             box.write({'fetchmail_server_id': pop.id})
         with self.assertRaises(AccessError, msg='a mailbox user still cannot configure a mailbox'):
             self.box.with_user(self.operator).write({'nc_incoming_server': False})
+
+    # ---------------------------------------------------------------- N02 / N03 (corrective release)
+    def _forwarded_mail(self, uid):
+        inner = EmailMessage()
+        inner['From'] = 'origin@example.com'
+        inner['Subject'] = 'Original'
+        inner['Message-ID'] = '<inner%s@example.com>' % uid
+        inner.set_content('inner body')
+        outer = EmailMessage()
+        outer['From'] = 'client@example.com'
+        outer['To'] = 'sales@nc.test'
+        outer['Subject'] = 'Fwd: Original'
+        outer['Message-ID'] = '<fwd%s@example.com>' % uid
+        outer.set_content('see below')
+        outer.add_attachment(inner)          # message/rfc822: message_parse returns an EmailMessage as content
+        return outer.as_bytes()
+
+    def _japanese_mail(self, uid):
+        body = 'お見積もり'.encode('cp932')
+        return (b'From: jp@example.com\r\nTo: sales@nc.test\r\nSubject: Quote\r\nMessage-ID: <jp%d@example.com>\r\n'
+                b'MIME-Version: 1.0\r\nContent-Type: text/plain; charset=windows-31j\r\n'
+                b'Content-Transfer-Encoding: 8bit\r\n\r\n' % uid) + body
+
+    def test_n02_forwarded_and_japanese_mail_do_not_block_the_mailbox(self):
+        """N02 (production fresh, 2026-12-08): a forwarded e-mail (message/rfc822 attachment) crashed the whole sync
+        ('EmailMessage' object has no attribute 'encode'); everything imported in the run was rolled back and the
+        Inbox never moved past it. windows-31j (cp932) mail could not be decoded at all."""
+        fake = FakeImap({'INBOX': {'validity': '1', 'msgs': {
+            1: [raw_mail(1, 'Before'), []],
+            2: [self._forwarded_mail(2), []],
+            3: [self._japanese_mail(3), []],
+            4: [raw_mail(4, 'After'), []],
+        }}})
+        self.assertTrue(self._sync(fake))
+        self.assertEqual(self.box.sync_state, 'ok')
+        msgs = self.env['nc.mail.message'].search([('mailbox_id', '=', self.box.id)])
+        self.assertEqual(set(msgs.mapped('subject')), {'Before', 'Fwd: Original', 'Quote', 'After'})
+        fwd = msgs.filtered(lambda m: m.subject == 'Fwd: Original')
+        self.assertEqual(len(fwd.attachment_ids), 1, 'the forwarded e-mail is kept as an attachment')
+        self.assertIn(b'inner body', fwd.attachment_ids.raw)
+        self.assertIn('お見積もり', msgs.filtered(lambda m: m.subject == 'Quote').body_html)
+        self.assertTrue(self.box.last_attempt)
+        # second run: nothing duplicated
+        self.assertTrue(self._sync(fake))
+        self.assertEqual(self.env['nc.mail.message'].search_count([('mailbox_id', '=', self.box.id)]), 4)
+
+    def test_n02_one_failing_message_never_rolls_back_the_others(self):
+        fake = FakeImap({'INBOX': {'validity': '1', 'msgs': {
+            1: [raw_mail(1, 'One'), []], 2: [raw_mail(2, 'Two'), []], 3: [raw_mail(3, 'Three'), []]}}})
+        Mailbox = type(self.env['nc.mail.mailbox'])
+        real = Mailbox._nc_store
+
+        def flaky(box, folder, uid, raw, flags):
+            if uid == 2:
+                raise RuntimeError('storage failure')
+            return real(box, folder, uid, raw, flags)
+        with patch.object(Mailbox, '_nc_store', flaky):
+            self.assertTrue(self._sync(fake))
+        subjects = self.env['nc.mail.message'].search([('mailbox_id', '=', self.box.id)]).mapped('subject')
+        self.assertEqual(sorted(subjects), ['One', 'Three'])
+        inbox = self.box.folder_ids.filtered(lambda f: f.kind == 'inbox')
+        self.assertEqual(inbox.last_uid, 3, 'the folder moves on')
+
+    def test_n02_error_kinds_are_distinct_and_never_leak(self):
+        import imaplib
+        import socket
+        box = self.box
+        cases = {
+            socket.gaierror(-2, 'Name or service not known imap.secret.lan'): 'could not be found',
+            imaplib.IMAP4.error('SELECT failed: mailbox does not exist'): 'refused to open',
+            imaplib.IMAP4.error('[AUTHENTICATIONFAILED] Invalid credentials sales@nc.test'): 'refused the sign-in',
+            TimeoutError('timed out'): 'did not answer',
+        }
+        for exc, expected in cases.items():
+            text = box._nc_public_error(exc)
+            self.assertIn(expected, text)
+            self.assertNotIn('secret.lan', text)
+            self.assertNotIn('sales@nc.test', text)
+
+    def test_n02_creator_is_member_and_manager_can_join(self):
+        manager = self.env['res.users'].create({
+            'name': 'Box Manager', 'login': 'nc_box_mgr', 'email': 'boxmgr@nc.test',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('ncollection_mail_workspace.group_mail_workspace_manager').id])]})
+        Box = self.env['nc.mail.mailbox'].with_user(manager)
+        mine = Box.create({'name': 'Created', 'email': 'created@nc.test'})
+        self.assertIn(manager, mine.user_ids, 'the creator reads the mailbox he created')
+        state = self.env['nc.mail.message'].with_user(manager).nc_workspace_state()
+        self.assertIn(mine.id, [b['id'] for b in state['mailboxes']])
+        nobody = self.env['nc.mail.mailbox'].create({'name': 'Nobody', 'email': 'nobody@nc.test'})
+        self.assertFalse(nobody.user_ids, 'superuser creation adds no member')
+        state = self.env['nc.mail.message'].with_user(manager).nc_workspace_state()
+        self.assertIn(nobody.id, [u['id'] for u in state['unjoined']])
+        nobody.with_user(manager).nc_join()
+        state = self.env['nc.mail.message'].with_user(manager).nc_workspace_state()
+        self.assertIn(nobody.id, [b['id'] for b in state['mailboxes']])
+        # a plain mailbox user can neither see unjoined mailboxes nor join
+        self.assertEqual(self.env['nc.mail.message'].with_user(self.outsider).nc_workspace_state()['unjoined'], [])
+        with self.assertRaises(UserError):
+            nobody.with_user(self.outsider).nc_join()
+
+    def test_n03_inbox_is_a_top_level_entry_before_mailings(self):
+        root = self.env.ref('mass_mailing.mass_mailing_menu_root')
+        inbox = self.env.ref('ncollection_mail_workspace.menu_nc_mail_inbox')
+        self.assertEqual(inbox.parent_id, root)
+        self.assertEqual(inbox.action, self.env.ref('ncollection_mail_workspace.action_nc_mail_workspace'))
+        order = root.child_id.sorted(lambda m: (m.sequence, m.id))
+        names = [m.get_external_id()[m.id] for m in order]
+        self.assertLess(names.index('ncollection_mail_workspace.menu_nc_mail_inbox'),
+                        names.index('mass_mailing.mass_mailing_menu'))
+        self.assertLess(names.index('ncollection_mass_mailing.menu_nc_marketing_dashboard'),
+                        names.index('ncollection_mail_workspace.menu_nc_mail_inbox'))

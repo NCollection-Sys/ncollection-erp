@@ -481,11 +481,17 @@ class NcMailMessage(models.Model):
                 'state': ('not_connected' if not b._nc_is_connected()
                           else 'pending' if b.sync_state == 'not_connected' else b.sync_state),
                 'last_sync': fields.Datetime.to_string(b.last_sync) if b.last_sync else False,
+                'last_attempt': fields.Datetime.to_string(b.last_attempt) if b.last_attempt else False,
+                'unread': b.unread_count,
                 'error': b.last_error or False, 'can_send': bool(b.mail_server_id),
                 'folders': [{'id': f.id, 'name': f.name, 'kind': f.kind, 'unread': f.unread_count,
                              'total': f.total_count} for f in b.folder_ids],
             } for b in boxes],
             'is_manager': self.env.user.has_group('ncollection_mail_workspace.group_mail_workspace_manager'),
+            # N02: a manager sees the mailboxes of his companies he has not joined (names only), with "Join"
+            'unjoined': [{'id': b.id, 'name': b.name, 'email': b.email} for b in self.env['nc.mail.mailbox'].search(
+                [('user_ids', 'not in', self.env.uid)])] if self.env.user.has_group(
+                    'ncollection_mail_workspace.group_mail_workspace_manager') else [],
         }
 
     @api.model

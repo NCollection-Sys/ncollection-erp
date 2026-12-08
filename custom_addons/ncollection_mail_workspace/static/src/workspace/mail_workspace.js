@@ -23,7 +23,7 @@ export class NcMailWorkspace extends Component {
         this.notification = useService("notification");
         const params = this.props.action?.params || {};
         this.state = useState({
-            loading: true, mailboxes: [], isManager: false,
+            loading: true, mailboxes: [], isManager: false, unjoined: [],
             mailboxId: params.mailbox_id || false, kind: "inbox", folderId: false,
             search: "", flt: "", rows: [], hasMore: false, offset: 0,
             selected: new Set(), openId: params.message_id || false, thread: [],
@@ -48,6 +48,7 @@ export class NcMailWorkspace extends Component {
             ...b, folders: [...b.folders].sort((a, c) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(c.kind)),
         }));
         this.state.isManager = res.is_manager;
+        this.state.unjoined = res.unjoined || [];
         this.state.loading = false;
     }
 
@@ -234,6 +235,11 @@ img{max-width:100%;height:auto}</style></head><body>${html}</body></html>`;
         }
         await this.orm.call("nc.mail.mailbox", "action_sync_now", [boxes]);
         await this.refresh();
+    }
+
+    async joinMailbox(box) {
+        await this.orm.call("nc.mail.mailbox", "nc_join", [[box.id]]);
+        await this.loadState();
     }
 
     openMailboxes() {

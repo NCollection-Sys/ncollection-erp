@@ -21,6 +21,7 @@
     'assets': {
         'web.assets_backend': [
             'ncollection_mail_workspace/static/src/workspace/*',
+            'ncollection_mail_workspace/static/src/dashboard_inbox/*',
         ],
     },
     'auto_install': ['mass_mailing'],

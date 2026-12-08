@@ -322,6 +322,7 @@ msgstr "رداً على"
 #. module: ncollection_mail_workspace
 #. odoo-javascript
 #: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.js:0
+#: code:addons/ncollection_mail_workspace/static/src/dashboard_inbox/dashboard_inbox.xml:0
 #: model:ir.actions.client,name:ncollection_mail_workspace.action_nc_mail_workspace
 #: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_folder__kind__inbox
 #: model:ir.ui.menu,name:ncollection_mail_workspace.menu_nc_mail_inbox
@@ -987,3 +988,44 @@ msgid ""
 msgstr ""
 "خادم البريد هذا مؤرشف أو مستخدم في صندوق بريد آخر. اطلب من مسؤول "
 "الإعدادات ربطه."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_mailbox__last_attempt
+msgid "Last attempt"
+msgstr "آخر محاولة"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "The name of the mail server could not be found. Check the server address."
+msgstr "تعذّر العثور على اسم خادم البريد. تحقّق من عنوان الخادم."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/imap_sync.py:0
+msgid "The mail server refused to open this mailbox or one of its folders."
+msgstr "رفض خادم البريد فتح صندوق البريد هذا أو أحد مجلداته."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/mailbox.py:0
+msgid "Only a Mailbox Manager can join a mailbox."
+msgstr "يمكن لمدير صناديق البريد فقط الانضمام إلى صندوق بريد."
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Synced"
+msgstr "تمت المزامنة"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Mailboxes you are not a member of"
+msgstr "صناديق بريد لست عضواً فيها"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Join"
+msgstr "انضمام"

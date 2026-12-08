@@ -31,6 +31,12 @@
                         <span t-elif="box.state === 'pending'" class="badge text-bg-info ms-auto">Not synced yet</span>
                         <span t-elif="box.state === 'error'" class="badge text-bg-danger ms-auto" t-att-title="box.error">Error</span>
                     </div>
+                    <div class="small text-muted text-truncate o_nc_mail_box_meta" t-att-title="box.error or ''">
+                        <span t-esc="box.email"/>
+                        <t t-if="box.last_sync"> · <span>Synced</span> <t t-esc="shortDate(box.last_sync)"/></t>
+                        <t t-if="box.state === 'error' and box.last_attempt"> · <span>Failed</span> <t t-esc="shortDate(box.last_attempt)"/></t>
+                    </div>
+                    <div t-if="box.state === 'error' and box.error" class="small text-danger mb-1" t-esc="box.error"/>
                     <t t-foreach="box.folders" t-as="f" t-key="f.id">
                         <a href="#" class="o_nc_mail_link"
                            t-att-class="{active: state.mailboxId === box.id and (f.kind === 'custom' ? state.folderId === f.id : (!state.folderId and state.kind === f.kind))}"
@@ -45,6 +51,13 @@
                     You are not a member of any mailbox yet.
                     <t t-if="state.isManager"><a href="#" t-on-click.prevent="openMailboxes">Create a mailbox</a></t>
                     <t t-else="">Ask a Mailbox Manager to add you.</t>
+                </div>
+                <div t-if="state.unjoined and state.unjoined.length" class="mt-3 small">
+                    <div class="text-muted mb-1">Mailboxes you are not a member of</div>
+                    <div t-foreach="state.unjoined" t-as="u" t-key="u.id" class="d-flex align-items-center mb-1">
+                        <span class="text-truncate" t-att-title="u.email" t-esc="u.name"/>
+                        <a href="#" class="ms-auto o_nc_mail_join" t-on-click.prevent="() => this.joinMailbox(u)">Join</a>
+                    </div>
                 </div>
                 <a t-if="state.isManager and state.mailboxes.length" href="#" class="small d-block mt-3"
                    t-on-click.prevent="openMailboxes"><i class="fa fa-cog me-1"/>Manage mailboxes</a>
