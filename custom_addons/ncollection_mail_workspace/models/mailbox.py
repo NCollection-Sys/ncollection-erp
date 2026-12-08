@@ -66,6 +66,8 @@ class NcMailbox(models.Model):
         for vals in vals_list:
             if vals.get('email'):
                 vals['email'] = email_normalize(vals['email']) or vals['email']
+        for vals in vals_list:
+            self._nc_check_server_vals(vals)
         boxes = super().create(vals_list)
         boxes._nc_ensure_local_folders()
         return boxes
@@ -73,7 +75,27 @@ class NcMailbox(models.Model):
     def write(self, vals):
         if vals.get('email'):
             vals['email'] = email_normalize(vals['email']) or vals['email']
+        self._nc_check_server_vals(vals)
         return super().write(vals)
+
+    def _nc_check_server_vals(self, vals):
+        """D3 review: who may attach which server, on EVERY path (form choice, RPC on the raw field). A Settings
+        administrator may attach any server. A Mailbox Manager only an ACTIVE server that no other mailbox uses:
+        servers are database-wide (no company), so attaching one already read or sent through by another mailbox
+        would let this mailbox read that mail or send as it."""
+        if self.env.su or self.env.user.has_group('base.group_system'):
+            return
+        for field, model in (('fetchmail_server_id', 'fetchmail.server'), ('mail_server_id', 'ir.mail_server')):
+            server_id = vals.get(field)
+            if not server_id or (self and all(box.sudo()[field].id == server_id for box in self)):
+                continue        # cleared, or unchanged on every record written
+            server = self.env[model].sudo().with_context(active_test=False).browse(server_id).exists()
+            taken = self.sudo().with_context(active_test=False).search_count(
+                [(field, '=', server_id), ('id', 'not in', self.ids)])
+            if not server or not server.active or taken:
+                raise ValidationError(self.env._(
+                    'This mail server is archived or already used by another mailbox. '
+                    'Ask a Settings administrator to attach it.'))
 
     @api.model
     def _nc_incoming_server_selection(self):
