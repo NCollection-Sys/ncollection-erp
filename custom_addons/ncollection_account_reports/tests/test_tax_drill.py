@@ -139,3 +139,52 @@ class TestTaxDrill(TestUaeVatReport):
             detail = self._drill(wizard, box, column)
             self.assertEqual(detail.move_id, bill, (box, column))
             self.assertAlmostEqual(sum(detail.mapped('amount')), rows[box][column], 2, msg=(box, column))
+
+    def _chart_tax(self, name, xmlid_suffix):
+        """A tax carrying the UAE chart's own identity (account.<company>_<suffix>) and name, as the Odoo UAE chart
+        loads it: no keyword in the name, a 5 % rate, +100 % / -100 % repartition."""
+        Account = self.env['account.account']
+        acc_out = Account.search([('company_ids', 'in', self.company.id), ('account_type', '=', 'liability_current')],
+                                 limit=1)
+        acc_in = Account.search([('company_ids', 'in', self.company.id), ('account_type', '=', 'asset_current')],
+                                limit=1)
+
+        def rep():
+            return [(5, 0, 0), (0, 0, {'repartition_type': 'base'}),
+                    (0, 0, {'repartition_type': 'tax', 'factor_percent': 100, 'account_id': acc_in.id}),
+                    (0, 0, {'repartition_type': 'tax', 'factor_percent': -100, 'account_id': acc_out.id})]
+        tax = self.env['account.tax'].create({
+            'name': name, 'amount_type': 'percent', 'amount': 5.0, 'type_tax_use': 'purchase',
+            'company_id': self.company.id,
+            'invoice_repartition_line_ids': rep(), 'refund_repartition_line_ids': rep()})
+        self.env['ir.model.data'].create({'module': 'account', 'model': 'account.tax', 'res_id': tax.id,
+                                          'name': '%d_%s' % (self.company.id, xmlid_suffix)})
+        return tax
+
+    def test_uae_chart_reverse_charge_and_postponed_import(self):
+        """D1 (post-release a545af4a): the UAE chart's "5% R C" and "5% EX P" were read as standard purchases by
+        their 5 % rate (Box 9) and Box 3 / 6 / 10 stayed empty. Their identity decides now."""
+        rc = self._chart_tax('5% R C', 'uae_purchase_tax_reverse_charge')
+        pp = self._chart_tax('5% EX P', 'uae_purchase_postponed_tax')
+        Report = self.env['ncollection.account.report.uae.vat']
+        self.assertEqual(Report._nc_vat_kind(rc), 'reverse')
+        self.assertEqual(Report._nc_vat_kind(pp), 'postponed')
+        self.assertEqual(Report._nc_vat_kind(self.tax_purchase_5), 'standard')
+        self._move('in_invoice', self.partner_vendor, rc, 1000.0, '2026-03-21')
+        self._move('in_invoice', self.partner_vendor, pp, 400.0, '2026-03-22')
+        self._move('in_invoice', self.partner_vendor, self.tax_purchase_5, 200.0, '2026-03-23')
+        wizard = Report.create({'company_id': self.company.id, 'date_from': '2026-03-01', 'date_to': '2026-03-31',
+                                'target_move': 'posted'})
+        rows = {r['box']: r for r in wizard._nc_compute_lines() if r.get('box')}
+        self.assertAlmostEqual(rows['3']['balance'], 1000.0, 2)
+        self.assertAlmostEqual(rows['3']['vat_amount'], 50.0, 2)
+        self.assertAlmostEqual(rows['6']['balance'], 400.0, 2)
+        self.assertAlmostEqual(rows['6']['vat_amount'], 20.0, 2)
+        self.assertAlmostEqual(rows['9']['balance'], 200.0, 2)
+        self.assertAlmostEqual(rows['9']['vat_amount'], 10.0, 2)
+        self.assertAlmostEqual(rows['10']['balance'], 1400.0, 2)
+        self.assertAlmostEqual(rows['10']['vat_amount'], 70.0, 2)
+        self.assertAlmostEqual(rows['14']['vat_amount'], -10.0, 2, 'self-accounted VAT offsets; Box 9 is due back')
+        for box, column in (('3', 'vat_amount'), ('6', 'vat_amount'), ('10', 'balance'), ('10', 'vat_amount')):
+            self.assertAlmostEqual(sum(self._drill(wizard, box, column).mapped('amount')), rows[box][column], 2,
+                                   msg=(box, column))

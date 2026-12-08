@@ -306,3 +306,38 @@ class TestMailWorkspace(MailCommon):
         clean = html_sanitize(dirty, sanitize_style=True, strip_classes=False)
         self.assertNotIn('<script', clean)
         self.assertNotIn('onerror', clean)
+
+    def test_mailbox_manager_selects_servers_without_server_access(self):
+        """D3 (post-release a545af4a): a Mailbox Manager who is not a Settings administrator could not open the
+        server picker (fetchmail.server / ir.mail_server are group_system only). The choices give id + name only."""
+        from odoo.exceptions import AccessError, ValidationError
+        manager = self.env['res.users'].create({
+            'name': 'Mailbox Manager', 'login': 'nc_mail_mgr', 'email': 'mgr@nc.test',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('ncollection_mail_workspace.group_mail_workspace_manager').id])]})
+        self.assertFalse(manager.has_group('base.group_system'))
+        pop = self.env['fetchmail.server'].create({
+            'name': 'NC test POP', 'server_type': 'pop', 'server': 'pop.nc.test'})
+        Box = self.env['nc.mail.mailbox'].with_user(manager)
+        with self.assertRaises(AccessError, msg='the server records themselves stay closed'):
+            self.env['fetchmail.server'].with_user(manager).search_read([], ['password'])
+        fields_info = Box.fields_get(['nc_incoming_server', 'nc_outgoing_server'], ['selection'])
+        incoming = dict(fields_info['nc_incoming_server']['selection'])
+        self.assertEqual(incoming.get(str(self.imap_server.id)), 'NC test IMAP')
+        self.assertNotIn(str(pop.id), incoming, 'only IMAP servers are offered')
+        self.assertNotIn('secret-never-shown', repr(fields_info))
+        self.assertNotIn('imap.nc.test', repr(fields_info))
+        self.assertIn(str(self.smtp.id), dict(fields_info['nc_outgoing_server']['selection']))
+        box = Box.create({'name': 'Support', 'email': 'support@nc.test',
+                          'nc_incoming_server': str(self.imap_server.id), 'nc_outgoing_server': str(self.smtp.id)})
+        self.assertEqual(box.sudo().fetchmail_server_id, self.imap_server)
+        self.assertEqual(box.sudo().mail_server_id, self.smtp)
+        self.assertEqual(box.nc_incoming_server, str(self.imap_server.id))
+        box.nc_incoming_server = False
+        self.assertFalse(box.sudo().fetchmail_server_id)
+        with self.assertRaises(ValidationError, msg="a server outside the offered choices"):
+            box.write({'nc_incoming_server': str(pop.id)})
+        with self.assertRaises(ValidationError):
+            box.write({'fetchmail_server_id': pop.id})
+        with self.assertRaises(AccessError, msg='a mailbox user still cannot configure a mailbox'):
+            self.box.with_user(self.operator).write({'nc_incoming_server': False})

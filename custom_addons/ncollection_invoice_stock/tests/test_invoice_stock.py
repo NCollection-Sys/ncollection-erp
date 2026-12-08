@@ -116,6 +116,10 @@ class TestInvoiceStockValuation(TestInvoiceStock):
 
     def test_bill_price_drives_avco_and_cogs(self):
         self.company.nc_invoice_stock_mode = 'immediate'
+        # D2: perpetual (real-time, Anglo-Saxon) valuation, so the COGS assertion below always runs
+        self.company.anglo_saxon_accounting = True
+        self.goods.categ_id.write({'property_cost_method': 'average', 'property_valuation': 'real_time'})
+        self.assertEqual(self.goods.valuation, 'real_time')
         bill = self._doc('in_invoice', qty=4, price=12.0)
         bill.action_post()
         self.assertEqual(bill.nc_picking_ids.state, 'done')
@@ -123,9 +127,9 @@ class TestInvoiceStockValuation(TestInvoiceStock):
         inv = self._doc('out_invoice', qty=1, price=30.0)
         inv.action_post()
         cogs = inv.line_ids.filtered(lambda line: line.display_type == 'cogs')
-        if cogs:
-            self.assertAlmostEqual(sum(cogs.mapped('debit')), 12.0, msg='COGS = 1 x average cost 12')
-            self.assertAlmostEqual(sum(cogs.mapped('debit')), sum(cogs.mapped('credit')))
+        self.assertTrue(cogs, 'a real-time valued sale books COGS')
+        self.assertAlmostEqual(sum(cogs.mapped('debit')), 12.0, msg='COGS = 1 x average cost 12')
+        self.assertAlmostEqual(sum(cogs.mapped('debit')), sum(cogs.mapped('credit')))
         # one delivery only, no second movement for the invoice
         self.assertEqual(len(inv.nc_picking_ids), 1)
         self.assertEqual(sum(inv.nc_picking_ids.move_ids.mapped('quantity')), 1)
@@ -289,6 +293,20 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         self.assertEqual(len(inv.nc_picking_ids), 1)
         self.assertNotEqual(inv.nc_picking_ids.state, 'done')
         self.assertGreaterEqual(self._onhand(), 0)
+
+    def test_immediate_partial_stock_never_negative(self):
+        """D2 (post-release a545af4a): a PARTLY available delivery is 'assigned' as well; it was forced to the full
+        quantity and drove stock negative. It now waits for the warehouse, stock untouched."""
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self._doc('in_invoice', qty=3).action_post()
+        self.assertEqual(self._onhand(), 3)
+        inv = self._doc('out_invoice', qty=7)
+        inv.action_post()
+        picking = inv.nc_picking_ids
+        self.assertEqual(len(picking), 1)
+        self.assertNotEqual(picking.state, 'done')
+        self.assertEqual(self._onhand(), 3, 'nothing delivered automatically from a short stock')
+        self.assertIn('not enough stock', ' '.join(inv.message_ids.mapped('body')))
 
     def test_review_cron_one_failure_does_not_stop_the_rest(self):
         """Review M2: in the auto-post cron a stock problem is reported on the document, the others continue."""
