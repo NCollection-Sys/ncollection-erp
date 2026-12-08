@@ -83,3 +83,17 @@ class TestSystemBrandingSync(TransactionCase):
         self.assertIn('ncollection_sale_documents', self.tenant.nc_release_required)
         self.assertIn('installs ncollection_purchase_documents, ncollection_sale_documents',
                       self.tenant._nc_release_action_text('upgrade_required', body))
+
+    def test_login_content_only_to_a_tenant_that_advertised_it(self):
+        """N04: a tenant whose code predates the sign-in content is never sent the key (its whitelist would refuse)."""
+        Brand = self.env['ncollection.product.branding'].sudo()
+        Brand._nc_record().write({'login_headline_en': 'Platform headline',
+                                  'login_point_ids': [(5, 0, 0), (0, 0, {'text_en': 'One'})]})
+        self.tenant._record_sync_capabilities({'accepts_system_branding': True})
+        self.assertNotIn('nc_login_content', self.tenant._config_sync_vals())
+        self.tenant._record_sync_capabilities({'accepts_system_branding': True, 'accepts_login_content': True})
+        login = self.tenant._config_sync_vals()['nc_login_content']
+        self.assertEqual(login['login_headline_en'], 'Platform headline')
+        self.assertEqual(login['points'], [['One', False, True]])
+        self.tenant._config_sync_record('transient', error='boom')
+        self.assertFalse(self.tenant.config_sync_accepts_login_content)

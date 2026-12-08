@@ -1801,3 +1801,88 @@ msgstr "أرسل بريد مساحة العمل هذه واستقبله عبر �
 #: code:addons/ncollection_branding/models/document_print_template.py:0
 msgid "Printing user's language"
 msgstr "لغة المستخدم الذي يطبع"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_headline_en
+msgid "Headline (English)"
+msgstr "العنوان (الإنجليزية)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_headline_ar
+msgid "Headline (Arabic)"
+msgstr "العنوان (العربية)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_description_en
+msgid "Description (English)"
+msgstr "الوصف (الإنجليزية)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_description_ar
+msgid "Description (Arabic)"
+msgstr "الوصف (العربية)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_point_ids
+msgid "Feature points"
+msgstr "نقاط المزايا"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__text_en
+msgid "Point (English)"
+msgstr "النقطة (الإنجليزية)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__text_ar
+msgid "Point (Arabic)"
+msgstr "النقطة (العربية)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__visible
+msgid "Shown"
+msgstr "ظاهرة"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid "Login Page Content"
+msgstr "محتوى صفحة تسجيل الدخول"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid "Preview sign-in page"
+msgstr "معاينة صفحة تسجيل الدخول"
+
+#. module: ncollection_branding
+#: model:ir.model,name:ncollection_branding.model_ncollection_login_point
+msgid "Sign-in page feature point"
+msgstr "نقطة مزايا صفحة تسجيل الدخول"
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/login_content.py:0
+msgid "A point"
+msgstr "نقطة"
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/login_content.py:0
+msgid "The sign-in page shows at most %s points."
+msgstr "تعرض صفحة تسجيل الدخول %s نقاط كحد أقصى."
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/login_content.py:0
+msgid "%s contains characters that cannot be shown."
+msgstr "يحتوي %s على أحرف لا يمكن عرضها."
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/login_content.py:0
+msgid "%(label)s is limited to %(limit)s characters."
+msgstr "الحد الأقصى لـ%(label)s هو %(limit)s حرفًا."
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/login_content.py:0
+msgid "The sign-in content pushed by the platform is not valid."
+msgstr "محتوى تسجيل الدخول المرسل من المنصة غير صالح."

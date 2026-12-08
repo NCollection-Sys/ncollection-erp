@@ -51,12 +51,27 @@
                                  t-att-alt="nc_brand['name']" style="max-height:44px; width:auto;"/>
                             <span class="o_nc_login__wordmark-text" t-out="nc_brand['name']"/>
                         </span>
+                        <!-- N04: System Branding > Login Page Content (plain text, t-out escapes it); empty = these
+                             defaults. -->
+                        <t t-set="nc_login" t-value="request.env['ncollection.product.branding'].sudo()._nc_login_content(request.env.lang)"/>
                         <div class="o_nc_login__brand-copy">
-                            <h1>The unified business platform for GCC companies.</h1>
-                            <p>Sales, inventory, invoicing, and people — one workspace, your brand,
+                            <h1 t-if="nc_login['headline']" t-out="nc_login['headline']"/>
+                            <h1 t-else="">The unified business platform for GCC companies.</h1>
+                            <p t-if="nc_login['description']" t-out="nc_login['description']" style="white-space: pre-line;"/>
+                            <p t-else="">Sales, inventory, invoicing, and people — one workspace, your brand,
                                running on infrastructure built for the region.</p>
                         </div>
-                        <ul class="o_nc_login__points">
+                        <ul class="o_nc_login__points" t-if="nc_login['custom_points']">
+                            <li t-foreach="nc_login['points']" t-as="point">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                                     stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5"/>
+                                </svg>
+                                <span t-out="point"/>
+                            </li>
+                        </ul>
+                        <ul class="o_nc_login__points" t-else="">
                             <li>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                                      stroke="currentColor" stroke-width="2.4" stroke-linecap="round"

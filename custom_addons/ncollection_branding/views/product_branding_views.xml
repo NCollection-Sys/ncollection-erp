@@ -60,6 +60,32 @@
                     </group>
                     <p class="text-muted">Images are checked by their content: PNG, JPEG or WebP for logos (PNG or ICO for the
                         favicon), up to 2 MB. SVG is not accepted.</p>
+                    <!-- N04: the sign-in page content (plain text, escaped; English and Arabic). -->
+                    <h2 class="mt-4">Login Page Content</h2>
+                    <div class="text-muted small mb-2">The headline, description and feature points beside the sign-in
+                        form. Empty: the standard text. Arabic empty: the English text. Plain text only (no HTML).</div>
+                    <group>
+                        <group string="English">
+                            <field name="login_headline_en" placeholder="The unified business platform for GCC companies."/>
+                            <field name="login_description_en"/>
+                        </group>
+                        <group string="Arabic">
+                            <field name="login_headline_ar" class="text-end" dir="rtl"/>
+                            <field name="login_description_ar" class="text-end" dir="rtl"/>
+                        </group>
+                    </group>
+                    <field name="login_point_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="text_en"/>
+                            <field name="text_ar"/>
+                            <field name="visible" widget="boolean_toggle"/>
+                        </list>
+                    </field>
+                    <div class="text-muted small">Up to 8 points; drag to reorder, switch off to hide. No points: the
+                        standard three.</div>
+                    <button name="action_preview_login" type="object" string="Preview sign-in page"
+                            class="btn-secondary mt-2" icon="fa-eye"/>
                 </sheet>
             </form>
         </field>

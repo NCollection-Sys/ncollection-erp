@@ -51,6 +51,9 @@ _RATE_APPLY_FIELDS = frozenset({'ecb_usd_per_eur', 'ecb_rate_date'})
 # platform's, so every tenant shows the platform's, not the defaults it was seeded with. Applied by
 # ncollection_branding's own whitelisted, validated write, then dropped before the licensing whitelist runs.
 _SYSTEM_BRANDING_KEY = 'nc_system_branding'
+# N04: the platform's sign-in page content (System Branding > Login Page Content), sent only to a tenant that
+# advertised accepts_login_content; applied by ncollection_branding's own validated write.
+_LOGIN_CONTENT_KEY = 'nc_login_content'
 
 # The company's contact details as entered on the platform's Tenants record. Applied override-if-placeholder: only a
 # field that is empty or still holds what ncollection_branding shipped (data/res_company_data.xml) is written, so a
@@ -213,6 +216,7 @@ class WorkspaceConfig(models.Model):
         rate = {k: vals.pop(k) for k in list(vals) if k in _RATE_APPLY_FIELDS}
         system_identity = vals.pop(_SYSTEM_BRANDING_KEY, None)
         company_identity = vals.pop(_COMPANY_IDENTITY_KEY, None)
+        login_content = vals.pop(_LOGIN_CONTENT_KEY, None)
         rejected = set(vals) - _SYNCABLE_FIELDS
         if rejected:
             raise UserError(self.env._(
@@ -235,6 +239,8 @@ class WorkspaceConfig(models.Model):
             self.env['ncollection.product.branding']._nc_apply_platform_identity(system_identity)
         if company_identity:
             self._nc_apply_company_identity(company_identity)
+        if login_content:
+            self.env['ncollection.product.branding']._nc_apply_login_content(login_content)
         return {'ok': True, 'plan_code': config.plan_code,
                 'subscription_status': config.subscription_status,
                 'required_crons': self._required_cron_health(),
@@ -244,7 +250,8 @@ class WorkspaceConfig(models.Model):
                 # guard and take licensing sync down with it.
                 'accepts_rate': True,
                 # Same rule for the platform's System Branding (one dict under _SYSTEM_BRANDING_KEY).
-                'accepts_system_branding': True}
+                'accepts_system_branding': True,
+                'accepts_login_content': True}
 
     @api.model
     def _nc_apply_pushed_rate(self, rate):

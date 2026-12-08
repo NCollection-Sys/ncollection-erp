@@ -28,22 +28,33 @@ class TenantSystemBrandingSync(models.Model):
         string='Accepts Pushed System Branding', readonly=True, copy=False,
         help="Set from the tenant's own sync RESPONSE. The platform sends its System Branding only after a tenant has "
              "advertised it.")
+    # N04: the sign-in page content travels under its own key and its own capability, so a tenant whose code predates
+    # it (its whitelist would refuse the key and take licensing sync down) is never sent it.
+    config_sync_accepts_login_content = fields.Boolean(
+        string='Accepts Pushed Login Content', readonly=True, copy=False,
+        help="Set from the tenant's own sync RESPONSE (accepts_login_content).")
 
     def _record_sync_capabilities(self, payload):
         result = super()._record_sync_capabilities(payload)
         accepts = bool(isinstance(payload, dict) and payload.get('accepts_system_branding'))
         if accepts != self.config_sync_accepts_system_branding:
             self.sudo().write({'config_sync_accepts_system_branding': accepts})
+        login = bool(isinstance(payload, dict) and payload.get('accepts_login_content'))
+        if login != self.config_sync_accepts_login_content:
+            self.sudo().write({'config_sync_accepts_login_content': login})
         return result
 
     def sync_workspace_config(self):
         """A tenant that advertises the capability for the first time on THIS push (a workspace just provisioned, or
         just upgraded) receives the system's identity in a second push now, not at the next reconciliation hours
         later: until then it showed the seeded default name to its first users. Only on that change: never a loop."""
-        before = {tenant.id: tenant.config_sync_accepts_system_branding for tenant in self}
+        before = {tenant.id: (tenant.config_sync_accepts_system_branding, tenant.config_sync_accepts_login_content)
+                  for tenant in self}
         result = super().sync_workspace_config()
         for tenant in self:
-            if (not before[tenant.id] and tenant.config_sync_accepts_system_branding
+            gained = ((not before[tenant.id][0] and tenant.config_sync_accepts_system_branding)
+                      or (not before[tenant.id][1] and tenant.config_sync_accepts_login_content))
+            if (gained
                     and tenant.database_status == 'ready' and tenant.database_name):
                 tenant._config_sync_push(tenant.database_name, tenant._config_sync_vals())
         return result
@@ -52,12 +63,17 @@ class TenantSystemBrandingSync(models.Model):
         # Same self-healing rule as the rate: a failed push drops the key, so the next attempt is the payload that
         # is known to work.
         if state != 'ok':
-            self.filtered('config_sync_accepts_system_branding').sudo().write(
-                {'config_sync_accepts_system_branding': False})
+            self.filtered(lambda t: t.config_sync_accepts_system_branding or t.config_sync_accepts_login_content
+                          ).sudo().write({'config_sync_accepts_system_branding': False,
+                                         'config_sync_accepts_login_content': False})
         return super()._config_sync_record(state, error=error)
 
     def _config_sync_vals(self):
         vals = super()._config_sync_vals()
+        if self.config_sync_accepts_login_content:
+            login = self.env['ncollection.product.branding'].sudo()._nc_login_payload()
+            if login:
+                vals['nc_login_content'] = login
         if not self.config_sync_accepts_system_branding:
             return vals
         identity = self.env['ncollection.product.branding'].sudo()._nc_platform_identity()
@@ -88,3 +104,24 @@ class PlatformSystemBranding(models.Model):
             ('database_status', '=', 'ready'), ('database_name', '!=', False)])
         if tenants:
             tenants._config_sync_enqueue()
+
+
+class PlatformLoginPoint(models.Model):
+    """N04: a sign-in page point changed on its own (not through the System Branding form) re-syncs the tenants too."""
+    _inherit = 'ncollection.login.point'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        self.env['ncollection.product.branding']._nc_resync_tenants()
+        return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        self.env['ncollection.product.branding']._nc_resync_tenants()
+        return result
+
+    def unlink(self):
+        result = super().unlink()
+        self.env['ncollection.product.branding']._nc_resync_tenants()
+        return result
