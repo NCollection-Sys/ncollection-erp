@@ -122,3 +122,74 @@ class TestFavicon(TransactionCase):
         self.assertEqual(len(calls), 1, 'one fetch per domain')
         a.website = 'https://other.example'
         self.assertEqual((a.nc_favicon_state, bool(a.nc_favicon)), ('pending', False))
+
+
+def _routes(table):
+    """requests.get stand-in answering by URL: {url: _resp(...)}; anything else is a 404."""
+    def get(url, **_kwargs):
+        return table.get(url) or _resp(404, b'')
+    return get
+
+
+def _typed(body, ctype, status=200):
+    r = _resp(status, body)
+    r.headers = {'Content-Type': ctype}
+    return r
+
+
+@tagged('post_install', '-at_install')
+class TestFaviconRetrieval(TransactionCase):
+    """N11: the real icon for real sites (rajfoods.com style and <link rel=icon> sites), still SSRF-safe."""
+
+    HOME = b'<html><head><link rel="shortcut icon" href="/assets/fav.png?v=2"><link rel="icon" href="/x.svg"></head>'
+
+    def _get(self, table, hosts=None):
+        hosts = hosts or {'shop.example': '93.184.216.34', 'cdn.example': '93.184.216.35', 'evil.example': '10.0.0.5'}
+        return (patch.object(fav.socket, 'getaddrinfo', side_effect=_resolver(hosts)),
+                patch.object(fav.requests, 'get', side_effect=_routes(table)))
+
+    def test_home_page_icon_link_when_favicon_ico_is_missing(self):
+        a, b = self._get({'https://shop.example/': _typed(self.HOME, 'text/html; charset=utf-8'),
+                          'https://shop.example/assets/fav.png?v=2': _typed(PNG, 'image/png')})
+        with a, b:
+            self.assertEqual(fav.fetch_favicon('shop.example'), PNG)
+
+    def test_favicon_ico_served_as_html_or_svg_is_not_an_icon(self):
+        a, b = self._get({'https://shop.example/favicon.ico': _typed(b'<html>nope</html>', 'text/html'),
+                          'https://shop.example/': _typed(b'<link rel="icon" href="/i.svg">', 'text/html'),
+                          'https://shop.example/i.svg': _typed(b'<svg onload="x()"/>', 'image/svg+xml')})
+        with a, b:
+            self.assertIsNone(fav.fetch_favicon('shop.example'))
+
+    def test_icon_link_to_a_private_address_is_refused(self):
+        a, b = self._get({'https://shop.example/': _typed(b'<link rel=icon href="https://evil.example/i.png">',
+                                                          'text/html'),
+                          'https://evil.example/i.png': _typed(PNG, 'image/png')})
+        with a, b, self.assertRaises(fav.UnsafeUrl):
+            fav.fetch_favicon('shop.example')
+
+    def test_legacy_rows_never_queued_are_fetched_and_shared_per_domain(self):
+        partners = self.env['res.partner'].create([{'name': 'N11 %s' % i, 'website': 'https://shop.example'}
+                                                   for i in range(3)])
+        partners.write({'nc_favicon_state': 'none'})          # what 3,650 Atlas contacts look like today
+        a, b = self._get({'https://shop.example/favicon.ico': _typed(PNG, 'image/x-icon')})
+        with a, b as get:
+            self.env['res.partner']._cron_nc_fetch_favicons()
+        self.assertEqual(set(partners.mapped('nc_favicon_state')), {'ok'})
+        self.assertEqual(get.call_count, 1, 'one fetch for the domain, reused by every contact')
+
+    def test_lazy_queue_only_touches_unqueued_rows_the_user_can_read(self):
+        partner = self.env['res.partner'].create({'name': 'N11 lazy', 'website': 'https://shop.example'})
+        partner.write({'nc_favicon_state': 'none'})
+        done = self.env['res.partner'].create({'name': 'N11 done', 'website': 'https://shop.example'})
+        done.write({'nc_favicon_state': 'ok'})
+        self.assertEqual(self.env['res.partner'].nc_favicon_queue([partner.id, done.id, 'x']), 1)
+        self.assertEqual(partner.nc_favicon_state, 'pending')
+        self.assertEqual(done.nc_favicon_state, 'ok')
+
+    def test_website_change_invalidates_the_icon(self):
+        partner = self.env['res.partner'].create({'name': 'N11 inv', 'website': 'https://shop.example'})
+        partner.write({'nc_favicon_state': 'ok', 'nc_favicon': fav.base64.b64encode(PNG)})
+        partner.website = 'https://cdn.example'
+        self.assertEqual(partner.nc_favicon_state, 'pending')
+        self.assertFalse(partner.nc_favicon)
