@@ -7,7 +7,7 @@
             <form>
                 <header>
                     <button name="action_sync_now" type="object" string="Synchronise now" class="btn-primary"
-                            invisible="not fetchmail_server_id"/>
+                            invisible="not nc_incoming_server"/>
                     <field name="sync_state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -27,8 +27,8 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group>
-                            <field name="fetchmail_server_id" options="{'no_create': True}"/>
-                            <field name="mail_server_id" options="{'no_create': True}"/>
+                            <field name="nc_incoming_server"/>
+                            <field name="nc_outgoing_server"/>
                             <field name="last_sync"/>
                         </group>
                     </group>
