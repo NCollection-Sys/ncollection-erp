@@ -19,6 +19,7 @@ import { useService } from "@web/core/utils/hooks";
 import { ListRenderer } from "@web/views/list/list_renderer";
 
 const MODEL = "ncollection.list.column.pref";
+export const MAX_PINNED = 6; // the server keeps at most 6 too (list_column_pref.nc_save)
 
 export class NcManageColumnsDialog extends Component {
     static template = "ncollection_core.ManageColumnsDialog";
@@ -44,7 +45,21 @@ export class NcManageColumnsDialog extends Component {
         return delta < 0 ? _t("Move %s up", row.label) : _t("Move %s down", row.label);
     }
     freezeLabel(row) {
-        return _t("Freeze %s", row.label);
+        if (!row.visible) {
+            return _t("Show %s to pin it", row.label);
+        }
+        if (!row.frozen && this.pinLimitReached) {
+            return _t("At most %s columns can be pinned", MAX_PINNED);
+        }
+        return row.frozen ? _t("Unpin %s", row.label) : _t("Pin %s (keep it in view while scrolling sideways)", row.label);
+    }
+    get pinLimitReached() {
+        return this.state.rows.filter((r) => r.frozen && r.visible).length >= MAX_PINNED;
+    }
+    togglePin(row) {
+        if (row.visible && (row.frozen || !this.pinLimitReached)) {
+            row.frozen = !row.frozen;
+        }
     }
     widthLabel(row) {
         return _t("Width of %s in pixels", row.label);
@@ -257,7 +272,9 @@ patch(ListRenderer.prototype, {
     ncLoadColPref() {
         const key = this.ncColumnKey;
         if (!prefCache.has(key)) {
-            prefCache.set(key, this.orm.call(MODEL, "nc_get", [key]).catch(() => null));
+            // the cache outlives this renderer: use the raw ORM service, never the component-bound one (whose promise
+            // stays pending forever once its component is destroyed, leaving the NEXT list stuck in willStart)
+            prefCache.set(key, this.env.services.orm.call(MODEL, "nc_get", [key]).catch(() => null));
         }
         return prefCache.get(key);
     },
@@ -347,14 +364,14 @@ patch(ListRenderer.prototype, {
             this.saveOptionalActiveFields();
         }
         const key = this.ncColumnKey;
-        prefCache.set(key, this.orm.call(MODEL, "nc_save", [key, payload.order, payload.hidden, payload.widths, scope, payload.frozen || [], payload.textMode || "truncate"]));
+        prefCache.set(key, this.env.services.orm.call(MODEL, "nc_save", [key, payload.order, payload.hidden, payload.widths, scope, payload.frozen || [], payload.textMode || "truncate"]));
         this.ncColPref = await prefCache.get(key);
         this.render(true);
     },
 
     async ncResetColumns(scope) {
         const key = this.ncColumnKey;
-        prefCache.set(key, this.orm.call(MODEL, "nc_reset", [key, scope]));
+        prefCache.set(key, this.env.services.orm.call(MODEL, "nc_reset", [key, scope]));
         this.ncColPref = await prefCache.get(key);
         this.render(true);
     },

@@ -13,7 +13,7 @@
                     <option value="truncate" t-att-selected="state.textMode !== 'wrap'">Truncate (one line)</option>
                     <option value="wrap" t-att-selected="state.textMode === 'wrap'">Wrap (full text)</option>
                 </select>
-                <span class="small text-muted">Pin (<i class="fa fa-thumb-tack" aria-hidden="true"/>) keeps a column in view while scrolling sideways (at most 6).</span>
+                <span class="small text-muted">Pin keeps a column in view while scrolling sideways (at most 6).</span>
             </div>
             <ul class="list-group nc-cols-list">
                 <li t-foreach="state.rows" t-as="row" t-key="row.name"
@@ -26,11 +26,15 @@
                     <input type="checkbox" class="form-check-input m-0" t-att-checked="row.visible"
                            t-att-aria-label="row.label" t-on-change="(ev) => { row.visible = ev.target.checked; }"/>
                     <span class="flex-grow-1 nc-cols-label" t-esc="row.label"/>
-                    <label class="d-flex align-items-center gap-1 small text-muted mb-0 nc-cols-freeze" t-att-title="freezeLabel(row)">
-                        <input type="checkbox" class="form-check-input m-0" t-att-checked="row.frozen"
-                               t-att-aria-label="freezeLabel(row)" t-on-change="(ev) => { row.frozen = ev.target.checked; }"/>
-                        <i class="fa fa-thumb-tack" aria-hidden="true"/>
-                    </label>
+                    <!-- N12: a visible Pin / Unpin toggle (pressed = pinned); off for a hidden column or at the limit -->
+                    <button type="button" class="btn btn-sm nc-cols-pin text-nowrap"
+                            t-att-class="row.frozen and row.visible ? 'btn-primary' : 'btn-outline-secondary'"
+                            t-att-aria-pressed="row.frozen and row.visible ? 'true' : 'false'"
+                            t-att-disabled="!row.visible or (!row.frozen and pinLimitReached)"
+                            t-att-title="freezeLabel(row)" t-on-click="() => this.togglePin(row)">
+                        <i class="fa fa-thumb-tack me-1" aria-hidden="true"/>
+                        <t t-if="row.frozen and row.visible">Unpin</t><t t-else="">Pin</t>
+                    </button>
                     <input type="number" min="40" max="1200" step="10" class="form-control form-control-sm nc-cols-width"
                            placeholder="Auto" t-att-value="row.width or ''" t-att-aria-label="widthLabel(row)"
                            t-on-change="(ev) => this.onWidth(row, ev)"/>

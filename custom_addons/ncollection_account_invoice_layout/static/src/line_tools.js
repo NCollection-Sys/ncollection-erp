@@ -38,7 +38,7 @@ export class NcLineImage extends Component {
         this.box = { image_width_px: 113, image_height_px: 76 };
         onWillStart(async () => {
             const parent = this.props.record.model.root;
-            this.box = await lineSettings(this.orm, parent && parent.data && parent.data.move_type);
+            this.box = await lineSettings(this.env.services.orm, parent && parent.data && parent.data.move_type);
         });
     }
     get productId() {
@@ -141,7 +141,7 @@ patch(ListRenderer.prototype, {
             return;
         }
         root._ncPlaceholdersDone = true;
-        const s = await lineSettings(this.orm || this.env.services.orm, root.data.move_type);
+        const s = await lineSettings(this.env.services.orm, root.data.move_type);
         const wanted = Math.min(s.empty_lines || 0, 30);
         const missing = wanted - list.records.length;
         if (missing <= 0) {

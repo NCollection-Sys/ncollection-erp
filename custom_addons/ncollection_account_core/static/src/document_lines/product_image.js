@@ -64,7 +64,6 @@ export class NcProductImageDialog extends Component {
 patch(ProductLabelSectionAndNoteField.prototype, {
     setup() {
         super.setup(...arguments);
-        this.ncOrm = useService("orm");
         this.ncDialog = useService("dialog");
         this.ncImage = useState({ productId: false });
         onWillStart(() => this.ncCheckImage(this.props));
@@ -83,7 +82,7 @@ patch(ProductLabelSectionAndNoteField.prototype, {
             return;
         }
         // not awaited: the line renders at once and the button appears when the (batched) answer arrives
-        hasImage(this.ncOrm, productId).then((yes) => {
+        hasImage(this.env.services.orm, productId).then((yes) => {
             if (this.ncProductIdOf(this.props) === productId) {
                 this.ncImage.productId = yes ? productId : false;
             }
