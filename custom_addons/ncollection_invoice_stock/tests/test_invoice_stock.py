@@ -329,3 +329,99 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         self.assertFalse(a.nc_picking_ids)
         self.assertEqual(len(b.nc_picking_ids), 1)
         self.assertIn('no warehouse', a.message_ids[:1].body)
+
+
+@tagged('post_install', '-at_install', 'nc_invoice_stock')
+class TestInvoiceStockPartialAcceptance(TestInvoiceStockValuation):
+    """D2 acceptance (post-release a545af4a): Immediate mode with partly available stock, several lines, a second
+    warehouse, tracked products and Prepare mode."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.goods2 = cls.env['product.product'].create({
+            'name': 'NC Goods 2', 'is_storable': True, 'type': 'consu', 'categ_id': cls.goods.categ_id.id,
+            'standard_price': 5.0, 'list_price': 9.0})
+        cls.company.anglo_saxon_accounting = True
+
+    def _qty(self, product, location=None):
+        return sum(self.env['stock.quant'].search([
+            ('product_id', '=', product.id),
+            ('location_id', 'child_of', (location or self.stock_loc).id)]).mapped('quantity'))
+
+    def _lines_doc(self, move_type, lines, warehouse=None):
+        doc = self.env['account.move'].create({
+            'move_type': move_type, 'partner_id': self.partner_a.id, 'invoice_date': fields.Date.today(),
+            'invoice_line_ids': [Command.create({'product_id': p.id, 'quantity': q, 'price_unit': pr, 'tax_ids': []})
+                                 for p, q, pr in lines]})
+        if warehouse:
+            doc.nc_stock_warehouse_id = warehouse
+        return doc
+
+    def test_multi_line_one_short_line_holds_the_whole_delivery(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self._lines_doc('in_invoice', [(self.goods, 3, 12.0), (self.goods2, 10, 5.0)]).action_post()
+        self.assertEqual((self._qty(self.goods), self._qty(self.goods2)), (3, 10))
+        inv = self._lines_doc('out_invoice', [(self.goods, 5, 30.0), (self.goods2, 2, 9.0)])
+        inv.action_post()
+        picking = inv.nc_picking_ids
+        self.assertEqual(len(picking), 1, 'one pending warehouse operation')
+        self.assertEqual(len(picking.move_ids), 2)
+        self.assertNotEqual(picking.state, 'done')
+        self.assertEqual((self._qty(self.goods), self._qty(self.goods2)), (3, 10), 'nothing delivered, never negative')
+        self.assertIn('not enough stock', ' '.join(inv.message_ids.mapped('body')))
+        # idempotent: a second sync never adds a transfer or a move
+        inv._nc_sync_stock()
+        self.assertEqual(len(inv.nc_picking_ids.filtered(lambda p: p.state != 'cancel')), 1)
+        self.assertEqual(len(inv.nc_picking_ids.move_ids), 2)
+        # COGS of the invoice is the average cost, whatever the delivery timing
+        cogs = inv.line_ids.filtered(lambda line: line.display_type == 'cogs')
+        self.assertAlmostEqual(sum(cogs.mapped('debit')), 5 * 12.0 + 2 * 5.0)
+        self.assertAlmostEqual(sum(cogs.mapped('debit')), sum(cogs.mapped('credit')))
+        # the goods arrive; the warehouse validates the pending delivery itself
+        self._lines_doc('in_invoice', [(self.goods, 2, 12.0)]).action_post()
+        picking.action_assign()
+        self.assertEqual(picking.state, 'assigned')
+        picking.move_ids.picked = True
+        picking.button_validate()
+        self.assertEqual(picking.state, 'done')
+        self.assertEqual((self._qty(self.goods), self._qty(self.goods2)), (0, 8))
+
+    def test_second_warehouse_partial(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self._lines_doc('in_invoice', [(self.goods, 1, 12.0)], warehouse=self.wh2).action_post()
+        self.assertEqual(self._qty(self.goods, self.wh2.lot_stock_id), 1)
+        inv = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)], warehouse=self.wh2)
+        inv.action_post()
+        self.assertEqual(inv.nc_picking_ids.picking_type_id, self.wh2.out_type_id)
+        self.assertNotEqual(inv.nc_picking_ids.state, 'done')
+        self.assertEqual(self._qty(self.goods, self.wh2.lot_stock_id), 1)
+
+    def test_full_stock_still_validates_once(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self._lines_doc('in_invoice', [(self.goods, 4, 12.0), (self.goods2, 4, 5.0)]).action_post()
+        inv = self._lines_doc('out_invoice', [(self.goods, 4, 30.0), (self.goods2, 1, 9.0)])
+        inv.action_post()
+        self.assertEqual(inv.nc_picking_ids.state, 'done')
+        self.assertEqual((self._qty(self.goods), self._qty(self.goods2)), (0, 3))
+        inv._nc_sync_stock()
+        self.assertEqual(len(inv.nc_picking_ids), 1, 'no second movement')
+
+    def test_tracked_outgoing_waits(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self.goods2.tracking = 'lot'
+        inv = self._lines_doc('out_invoice', [(self.goods2, 2, 9.0)])
+        inv.action_post()
+        self.assertNotEqual(inv.nc_picking_ids.state, 'done')
+        self.assertEqual(self._qty(self.goods2), 0)
+
+    def test_prepare_mode_partial_is_unchanged(self):
+        self.company.nc_invoice_stock_mode = 'prepare'
+        bill = self._lines_doc('in_invoice', [(self.goods, 3, 12.0)])
+        bill.action_post()
+        self.assertNotEqual(bill.nc_picking_ids.state, 'done', 'prepare never validates')
+        inv = self._lines_doc('out_invoice', [(self.goods, 5, 30.0)])
+        inv.action_post()
+        self.assertEqual(len(inv.nc_picking_ids), 1)
+        self.assertNotIn(inv.nc_picking_ids.state, ('done', 'cancel'))
+        self.assertEqual(self._qty(self.goods), 0, 'prepare moves no stock')
