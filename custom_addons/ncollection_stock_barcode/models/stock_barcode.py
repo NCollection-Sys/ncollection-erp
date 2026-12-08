@@ -373,7 +373,7 @@ class NcStockBarcode(models.AbstractModel):
             raise UserError(self.env._("This location no longer exists."))
         # Odoo's own inventory screen offers "Apply" to inventory managers only; the ORM would let a warehouse user
         # through, so this screen keeps the stricter rule rather than widening it.
-        if not self.env.user.has_group('stock.group_stock_manager'):
+        if not self.env.user.has_group('ncollection_stock_barcode.group_inventory_adjustment_apply'):
             raise AccessError(self.env._("Only an inventory manager can apply a count. Your count is saved."))
         quants = self._quants(location)
         if not quants:

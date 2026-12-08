@@ -556,3 +556,41 @@ msgstr "وحدات القياس"
 #: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
 msgid "Warehouse"
 msgstr "المستودع"
+
+#. module: ncollection_stock_barcode
+#: model:res.groups.privilege,name:ncollection_stock_barcode.privilege_inventory_adjustment
+msgid "Inventory Adjustments"
+msgstr "تسويات المخزون"
+
+#. module: ncollection_stock_barcode
+#: model:res.groups,name:ncollection_stock_barcode.group_inventory_adjustment_view
+msgid "View Quantities and Adjustments"
+msgstr "عرض الكميات والتسويات"
+
+#. module: ncollection_stock_barcode
+#: model:res.groups,name:ncollection_stock_barcode.group_inventory_adjustment_count
+msgid "Create and Edit Draft Counts"
+msgstr "إنشاء وتعديل الجرد المبدئي"
+
+#. module: ncollection_stock_barcode
+#: model:res.groups,name:ncollection_stock_barcode.group_inventory_adjustment_apply
+msgid "Apply, Validate and Correct Adjustments"
+msgstr "تطبيق التسويات واعتمادها وتصحيحها"
+
+#. module: ncollection_stock_barcode
+#. odoo-python
+#: code:addons/ncollection_stock_barcode/models/stock_quant.py:0
+msgid "You are not allowed to %(what)s. Ask for the Inventory Adjustments permission."
+msgstr "غير مسموح لك بـ%(what)s. اطلب صلاحية تسويات المخزون."
+
+#. module: ncollection_stock_barcode
+#. odoo-python
+#: code:addons/ncollection_stock_barcode/models/stock_quant.py:0
+msgid "count inventory"
+msgstr "جرد المخزون"
+
+#. module: ncollection_stock_barcode
+#. odoo-python
+#: code:addons/ncollection_stock_barcode/models/stock_quant.py:0
+msgid "apply an inventory adjustment"
+msgstr "تطبيق تسوية مخزون"
