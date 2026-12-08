@@ -1,0 +1,34 @@
+// N05: the Chart of Accounts tree in the ERP's own theme: the body font and the --nc-color-* tokens (no monospace, no
+// fixed widths), the whole content width, logical properties so Arabic mirrors itself.
+.o_nc_coa_tree {
+    inline-size: 100%;
+    padding: 1rem 1.25rem 2rem;
+    font-family: inherit;
+    .o_nc_coa_toolbar {
+        position: sticky; inset-block-start: 0; z-index: 2;
+        padding-block: .5rem .75rem; background: var(--body-bg, #fff);
+        .o_nc_coa_search { max-inline-size: 360px; }
+    }
+    .o_nc_coa_table {
+        inline-size: 100%;
+        thead th {
+            position: sticky; inset-block-start: 3.25rem; z-index: 1;
+            background: var(--body-bg, #fff); color: $text-muted; font-weight: 600; font-size: .8125rem;
+            text-transform: none; border-block-end: 2px solid $border-color; white-space: nowrap;
+        }
+        td { padding-block: .45rem; }
+    }
+    .o_nc_coa_category > td {
+        background-color: rgba(var(--nc-color-primary-rgb, 31, 95, 143), .07);
+        color: var(--nc-color-primary, #{$primary}); letter-spacing: .02em;
+    }
+    .o_nc_coa_group > td { background-color: rgba(0, 0, 0, .015); }
+    .o_nc_coa_code {
+        display: inline-block; min-inline-size: 5.5ch; margin-inline-end: .6rem;
+        font-variant-numeric: tabular-nums; font-weight: 600; color: $body-color; unicode-bidi: isolate;
+    }
+    .o_nc_coa_name { unicode-bidi: isolate; }
+    .o_nc_coa_account { text-decoration: none; color: var(--nc-color-primary, #{$primary}); }
+    .o_nc_coa_account:hover .o_nc_coa_name { text-decoration: underline; }
+    .o_nc_coa_toggle { color: $text-muted; }
+}

@@ -25,6 +25,13 @@ export class NcAccountListController extends ListController {
         });
     }
 
+    // N05: the 1-9 code panel (Odoo's search panel) belongs to the table; the tree has its own search and grouping,
+    // so it is not shown in Tree mode (Classic keeps it exactly as before).
+    get display() {
+        const display = super.display;
+        return this.ncCoa.mode === "tree" ? { ...display, searchPanel: false } : display;
+    }
+
     async onNcNewGroup() {
         await this.actionService.doAction({
             type: "ir.actions.act_window", res_model: "ncollection.account.group",

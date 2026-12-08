@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """R01: optional hierarchical Chart of Accounts - classic by default, per company, real groups, nothing written."""
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.tests import tagged
+from odoo.tests import TransactionCase, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -75,3 +75,19 @@ class TestCoaTree(AccountTestInvoicingCommon):
         self.env.flush_all()
         self.env.cr.execute("SELECT count(*), coalesce(sum(balance), 0) FROM account_move_line")
         self.assertEqual(self.env.cr.fetchone(), before)
+
+
+@tagged('post_install', '-at_install')
+class TestCoaTreePresentation(TransactionCase):
+    """N05: Tree mode hides the 1-9 code panel, fills the width and uses the theme (browser proof: six_evidence/n05)."""
+
+    def test_tree_hides_the_search_panel_and_ships_its_theme(self):
+        from odoo.tools import file_open
+        with file_open('ncollection_account_core/static/src/account_group/account_list.js') as handle:
+            js = handle.read()
+        self.assertIn('searchPanel: false', js)
+        self.assertIn('this.ncCoa.mode === "tree"', js)
+        with file_open('ncollection_account_core/static/src/account_group/coa_tree.xml') as handle:
+            self.assertNotIn('font-monospace', handle.read())
+        assets = self.env['ir.qweb']._get_asset_bundle('web.assets_backend', css=True, js=False)
+        self.assertTrue(any('coa_tree.scss' in (f.get('url') or f.get('filename') or '') for f in assets.files))

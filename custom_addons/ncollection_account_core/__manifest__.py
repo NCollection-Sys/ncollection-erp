@@ -77,6 +77,7 @@
             'ncollection_account_core/static/src/txn_type/txn_type.xml',
             'ncollection_account_core/static/src/account_group/coa_tree.js',
             'ncollection_account_core/static/src/account_group/coa_tree.xml',
+            'ncollection_account_core/static/src/account_group/coa_tree.scss',
             'ncollection_account_core/static/src/account_group/account_list.js',
             'ncollection_account_core/static/src/account_group/account_list.xml',
         ],

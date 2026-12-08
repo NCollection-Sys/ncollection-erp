@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="ncollection_account_core.NcCoaTree">
-        <div class="o_nc_coa_tree p-3">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <div class="o_nc_coa_tree">
+            <div class="o_nc_coa_toolbar d-flex flex-wrap align-items-center gap-2">
                 <input type="search" class="form-control o_nc_coa_search" style="max-width: 360px"
                        placeholder="Search code, account or group" t-model="state.query" aria-label="Search the chart"/>
                 <button type="button" class="btn btn-secondary o_nc_coa_expand" t-on-click="() => this.setAll(true)">
@@ -12,7 +12,7 @@
                 <span class="text-muted ms-auto small"><t t-esc="state.company"/> · <t t-esc="state.total"/> accounts</span>
             </div>
             <div t-if="state.loading" class="text-muted">Loading…</div>
-            <table t-else="" class="table table-sm table-hover o_nc_coa_table align-middle">
+            <table t-else="" class="table table-hover o_nc_coa_table align-middle mb-0">
                 <thead>
                     <tr>
                         <th>Account</th>
@@ -41,8 +41,8 @@
                                 </t>
                                 <t t-else="">
                                     <a href="#" class="o_nc_coa_account" t-on-click.prevent="() => this.openRecord(node)">
-                                        <span class="font-monospace fw-semibold o_nc_coa_code" style="margin-inline-end: .5rem; unicode-bidi: isolate" t-esc="node.code"/>
-                                        <span style="unicode-bidi: isolate" t-esc="node.label"/>
+                                        <span class="o_nc_coa_code" t-esc="node.code"/>
+                                        <span class="o_nc_coa_name" t-esc="node.label"/>
                                     </a>
                                 </t>
                             </td>
