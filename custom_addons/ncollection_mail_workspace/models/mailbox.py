@@ -6,7 +6,7 @@ No second server configuration: reading uses an existing incoming mail server
 returned to the browser; a mailbox only points at them."""
 import logging
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import email_normalize
 
@@ -51,7 +51,7 @@ class NcMailbox(models.Model):
     def _check_email(self):
         for box in self:
             if not email_normalize(box.email or ''):
-                raise ValidationError(_('"%s" is not a valid e-mail address.', box.email))
+                raise ValidationError(self.env._('"%s" is not a valid e-mail address.', box.email))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -101,7 +101,7 @@ class NcMailbox(models.Model):
         """Server-side membership check (being a manager does not make one a sender)."""
         for box in self:
             if self.env.user not in box.sudo().user_ids:
-                raise UserError(_('You are not a member of the mailbox %s.', box.email))
+                raise UserError(self.env._('You are not a member of the mailbox %s.', box.email))
 
     def action_sync_now(self):
         self.check_access('read')
@@ -117,7 +117,7 @@ class NcMailbox(models.Model):
         for box in self.sudo().search([('fetchmail_server_id', '!=', False)]):
             try:
                 box._nc_sync()
-                self.env.cr.commit()
+                self.env['ir.cron']._commit_progress(1)
             except Exception:  # noqa: BLE001 - one bad mailbox must not stop the others
                 self.env.cr.rollback()
                 _logger.exception('mail workspace: sync of mailbox %s failed', box.id)

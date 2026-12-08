@@ -10,7 +10,7 @@ Who may change it (server-side, not only in the view):
   one they own. Never to give a contact to someone else.
 Only active internal users of this database can be owners (one tenant = one
 database, so a user of another tenant cannot even be named)."""
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 MANAGER_GROUPS = ('base.group_partner_manager', 'sales_team.group_sale_manager')
@@ -33,13 +33,14 @@ class ResPartnerOwner(models.Model):
             allowed = (not current and new_owner_id in (False, me.id)) or \
                       (current == me and new_owner_id in (False, me.id))
             if not allowed:
-                raise AccessError(_('Only a Contact Manager can change the owner of %s.', partner.display_name))
+                raise AccessError(self.env._('Only a Contact Manager can change the owner of %s.',
+                                             partner.display_name))
 
     @api.constrains('user_id')
     def _check_nc_owner_internal(self):
         for partner in self:
             if partner.user_id and (partner.user_id.share or not partner.user_id.active):
-                raise ValidationError(_('The Contact Owner must be an active internal user.'))
+                raise ValidationError(self.env._('The Contact Owner must be an active internal user.'))
 
     # create is not restricted: Odoo's own flows (CRM conversion, imports, the
     # parent's owner computed onto a new person) name the owner at creation.

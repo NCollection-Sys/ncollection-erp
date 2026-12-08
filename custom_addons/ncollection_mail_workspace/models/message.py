@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from markupsafe import Markup
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import email_normalize, email_split, html_sanitize
 from odoo.tools.mail import html_to_inner_content
@@ -72,12 +72,12 @@ class NcMailSendLog(models.Model):
 
     def write(self, vals):
         if not self.env.su:
-            raise AccessError(_('The send log cannot be changed.'))
+            raise AccessError(self.env._('The send log cannot be changed.'))
         return super().write(vals)
 
     def unlink(self):
         if not self.env.su:
-            raise AccessError(_('The send log cannot be deleted.'))
+            raise AccessError(self.env._('The send log cannot be deleted.'))  # pylint: disable=no-raise-unlink
         return super().unlink()
 
 
@@ -149,12 +149,12 @@ class NcMailMessage(models.Model):
         for msg in self:
             for value in (msg.subject, msg.email_to, msg.email_cc, msg.email_bcc):
                 if value and ('\r' in value or '\n' in value):
-                    raise ValidationError(_('Line breaks are not allowed in e-mail headers.'))
+                    raise ValidationError(self.env._('Line breaks are not allowed in e-mail headers.'))
             if msg.direction == 'out':
                 for value in (msg.email_to, msg.email_cc, msg.email_bcc):
                     for chunk in filter(None, (c.strip() for c in (value or '').split(','))):
                         if not email_split(chunk):
-                            raise ValidationError(_('"%s" is not a valid e-mail address.', chunk))
+                            raise ValidationError(self.env._('"%s" is not a valid e-mail address.', chunk))
 
     def _nc_recipients(self):
         self.ensure_one()
@@ -173,7 +173,7 @@ class NcMailMessage(models.Model):
                 for key in ('parent_id', 'mailbox_id'):
                     if key not in vals and self.env.context.get('default_' + key):
                         vals[key] = self.env.context['default_' + key]
-            self = self.with_context(ctx)  # noqa: PLW0642
+            self = self.with_context(**ctx)  # noqa: PLW0642
         for vals in vals_list:
             if not self.env.su:
                 vals['direction'] = 'out'
@@ -201,10 +201,10 @@ class NcMailMessage(models.Model):
             editable = {'email_to', 'email_cc', 'email_bcc', 'subject', 'body_arch', 'body_html',
                         'attachment_ids', 'scheduled_at', 'mailbox_id', 'partner_id', 'mailing_model_id'}
             if set(vals) - editable:
-                raise AccessError(_('Use the mailbox actions to change this e-mail.'))
+                raise AccessError(self.env._('Use the mailbox actions to change this e-mail.'))
             for msg in self:
                 if msg.direction == 'in' or msg.state not in ('draft', 'failed'):
-                    raise UserError(_('Only a draft can be edited.'))
+                    raise UserError(self.env._('Only a draft can be edited.'))
                 msg.mailbox_id._nc_check_member()
             if vals.get('mailbox_id'):
                 self.env['nc.mail.mailbox'].browse(vals['mailbox_id'])._nc_check_member()
@@ -212,7 +212,8 @@ class NcMailMessage(models.Model):
 
     def unlink(self):
         if not self.env.su and any(m.direction == 'in' or m.state in ('sent', 'scheduled') for m in self):
-            raise UserError(_('Received and sent e-mails are moved to Trash, not deleted.'))
+            # pylint: disable-next=no-raise-unlink
+            raise UserError(self.env._('Received and sent e-mails are moved to Trash, not deleted.'))
         return super().unlink()
 
     # --- sending --------------------------------------------------------
@@ -222,22 +223,22 @@ class NcMailMessage(models.Model):
         logs = self.env['nc.mail.send.log'].sudo().search([
             ('user_id', '=', self.env.uid), ('action', 'in', ('send', 'schedule')), ('create_date', '>=', since)])
         if sum(logs.mapped('recipients')) + count > limit:
-            raise UserError(_('Hourly sending limit reached (%s recipients). Try again later.', limit))
+            raise UserError(self.env._('Hourly sending limit reached (%s recipients). Try again later.', limit))
 
     def _nc_validate_send(self):
         self.ensure_one()
         if self.direction != 'out' or self.state not in ('draft', 'failed', 'scheduled'):
-            raise UserError(_('This e-mail cannot be sent.'))
+            raise UserError(self.env._('This e-mail cannot be sent.'))
         self.mailbox_id._nc_check_member()
         if not self.mailbox_id.mail_server_id:
-            raise UserError(_('Mailbox %s has no outgoing mail server. Ask a Mailbox Manager to connect one.',
-                              self.mailbox_id.email))
+            raise UserError(self.env._('Mailbox %s has no outgoing mail server. Ask a Mailbox Manager to connect one.',
+                                       self.mailbox_id.email))
         recipients = self._nc_recipients()
         if not recipients:
-            raise UserError(_('Add at least one recipient.'))
+            raise UserError(self.env._('Add at least one recipient.'))
         if len(recipients) > MAX_RECIPIENTS:
-            raise UserError(_('An individual e-mail has at most %s recipients. Use a mailing for more.',
-                              MAX_RECIPIENTS))
+            raise UserError(self.env._('An individual e-mail has at most %s recipients. Use a mailing for more.',
+                                       MAX_RECIPIENTS))
         return recipients
 
     def _nc_back(self):
@@ -254,7 +255,7 @@ class NcMailMessage(models.Model):
         for msg in self:
             recipients = msg._nc_validate_send()
             if not msg.scheduled_at or msg.scheduled_at <= fields.Datetime.now():
-                raise UserError(_('Choose a date and time in the future.'))
+                raise UserError(self.env._('Choose a date and time in the future.'))
             msg._nc_check_rate(len(recipients))
             msg.sudo().write({'state': 'scheduled', 'folder_id': msg.mailbox_id._nc_folder('scheduled').id})
             self.env['nc.mail.send.log'].sudo().create({
@@ -266,7 +267,7 @@ class NcMailMessage(models.Model):
         for msg in self.filtered(lambda m: m.state == 'scheduled'):
             msg.mailbox_id._nc_check_member()
             if msg.create_uid != self.env.user:
-                raise UserError(_('Only the author can cancel a scheduled e-mail.'))
+                raise UserError(self.env._('Only the author can cancel a scheduled e-mail.'))
             msg.sudo().write({'state': 'draft', 'folder_id': msg.mailbox_id._nc_folder('drafts').id})
         return True
 
@@ -326,11 +327,11 @@ class NcMailMessage(models.Model):
             author = msg.create_uid
             try:
                 if author not in msg.mailbox_id.user_ids or not author.active:
-                    raise AccessError(_('The author is no longer a member of this mailbox.'))
+                    raise AccessError(self.env._('The author is no longer a member of this mailbox.'))
                 msg._nc_deliver(author)
             except Exception as exc:  # noqa: BLE001
                 msg.write({'state': 'failed', 'failure_reason': str(exc)[:250]})
-            self.env.cr.commit()
+            self.env['ir.cron']._commit_progress(1)
 
     # --- reply / forward / compose --------------------------------------
     def _nc_composer_action(self, vals):
@@ -340,14 +341,14 @@ class NcMailMessage(models.Model):
         return {
             'type': 'ir.actions.act_window', 'res_model': 'nc.mail.message',
             'views': [(self.env.ref('ncollection_mail_workspace.view_nc_mail_message_composer').id, 'form')],
-            'target': 'current', 'name': _('New Message'), 'context': context,
+            'target': 'current', 'name': self.env._('New Message'), 'context': context,
         }
 
     @api.model
     def nc_compose(self, to='', partner_id=False, mailbox_id=False):
         boxes = self.env['nc.mail.mailbox']._nc_my_mailboxes()
         if not boxes:
-            raise UserError(_('You are not a member of any mailbox yet. Ask a Mailbox Manager to add you.'))
+            raise UserError(self.env._('You are not a member of any mailbox yet. Ask a Mailbox Manager to add you.'))
         box = boxes.filtered(lambda b: b.id == mailbox_id)[:1] or boxes.filtered('is_default')[:1] or boxes[:1]
         partner = self.env['res.partner'].browse(int(partner_id)).exists() if partner_id else self.env['res.partner']
         if partner:
@@ -359,8 +360,8 @@ class NcMailMessage(models.Model):
         self.ensure_one()
         return Markup('<p><br/></p><blockquote style="border-left:2px solid #ccc;padding-left:8px;margin-left:0">'
                       '<p>%s</p>%s</blockquote>') % (
-            _('On %(date)s, %(sender)s wrote:', date=fields.Datetime.to_string(self.date),
-              sender=self.email_from or ''),
+            self.env._('On %(date)s, %(sender)s wrote:', date=fields.Datetime.to_string(self.date),
+                       sender=self.email_from or ''),
             Markup(REMOTE_IMG.sub('', str(self.body_html or ''))))
 
     def action_reply(self, reply_all=False):
@@ -431,10 +432,10 @@ class NcMailMessage(models.Model):
         self._nc_member_check_all()
         folder = self.env['nc.mail.folder'].browse(int(folder_id)).exists()
         if not folder:
-            raise UserError(_('Folder not found.'))
+            raise UserError(self.env._('Folder not found.'))
         folder.check_access('read')
         if any(m.mailbox_id != folder.mailbox_id for m in self):
-            raise UserError(_('An e-mail can only be moved within its own mailbox.'))
+            raise UserError(self.env._('An e-mail can only be moved within its own mailbox.'))
         self.sudo()._nc_push_move(folder)
         return True
 

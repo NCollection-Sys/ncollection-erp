@@ -1,3 +1,5 @@
+# pylint: disable=manifest-required-author
+# (C8101 wants the OCA as author; this is a proprietary NCollection module.)
 {
     'name': 'NCollection Direct Invoice Stock',
     'version': '19.0.1.2.0',
@@ -14,5 +16,4 @@
         'views/history_views.xml',
     ],
     'auto_install': ['account', 'stock_account'],
-    'installable': True,
 }

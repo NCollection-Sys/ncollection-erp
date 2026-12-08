@@ -14,7 +14,7 @@ import email.policy
 import logging
 import re
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.tools import email_normalize
 
 _logger = logging.getLogger(__name__)
@@ -51,11 +51,12 @@ class NcMailboxSync(models.Model):
 
     def _nc_public_error(self, exc):
         return {
-            'auth': _('The mail server refused the sign-in. Ask an administrator to check the incoming mail server.'),
-            'tls': _('A secure (SSL/TLS) connection to the mail server could not be established.'),
-            'timeout': _('The mail server did not answer in time. The next synchronisation will try again.'),
-            'connect': _('The mail server could not be reached.'),
-        }.get(_nc_error_kind(exc), _('Synchronisation failed. The details are in the server log.'))
+            'auth': self.env._(
+                'The mail server refused the sign-in. Ask an administrator to check the incoming mail server.'),
+            'tls': self.env._('A secure (SSL/TLS) connection to the mail server could not be established.'),
+            'timeout': self.env._('The mail server did not answer in time. The next synchronisation will try again.'),
+            'connect': self.env._('The mail server could not be reached.'),
+        }.get(_nc_error_kind(exc), self.env._('Synchronisation failed. The details are in the server log.'))
 
     def _nc_sync(self):
         """Runs as superuser (cron / after the caller's checks)."""
@@ -83,7 +84,7 @@ class NcMailboxSync(models.Model):
                 try:
                     conn.logout()
                 except Exception:  # noqa: BLE001
-                    pass
+                    _logger.debug('mail workspace: IMAP logout failed', exc_info=True)
 
     def _nc_sync_folders(self, conn):
         typ, data = conn.list()
@@ -203,7 +204,7 @@ class NcMailboxSync(models.Model):
             content = att.content if isinstance(att.content, bytes) else (att.content or '').encode()
             if len(content) > MAX_ATTACHMENT:
                 continue
-            attachments.append({'name': (att.fname or _('attachment'))[:200], 'raw': content,
+            attachments.append({'name': (att.fname or self.env._('attachment'))[:200], 'raw': content,
                                 'res_model': 'nc.mail.message', 'res_id': msg.id})
         if attachments:
             msg.attachment_ids = [(6, 0, self.env['ir.attachment'].create(attachments).ids)]
@@ -227,7 +228,7 @@ class NcMailMessageImap(models.Model):
                 try:
                     conn.logout()
                 except Exception:  # noqa: BLE001
-                    pass
+                    _logger.debug('mail workspace: IMAP logout failed', exc_info=True)
 
     def _nc_push_flags(self, flag, value):
         """Superuser, after the caller's membership check."""

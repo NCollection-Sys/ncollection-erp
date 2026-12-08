@@ -1,3 +1,5 @@
+# pylint: disable=manifest-required-author
+# (C8101 wants the OCA as author; this is a proprietary NCollection module.)
 {
     'name': 'NCollection Mail Workspace',
     'version': '19.0.1.0.0',
@@ -22,5 +24,4 @@
         ],
     },
     'auto_install': ['mass_mailing'],
-    'installable': True,
 }

@@ -9,5 +9,4 @@
     'depends': ['ncollection_contacts_product', 'ncollection_mass_mailing'],
     'data': ['views/mailing_contact_views.xml'],
     'auto_install': True,
-    'installable': True,
 }

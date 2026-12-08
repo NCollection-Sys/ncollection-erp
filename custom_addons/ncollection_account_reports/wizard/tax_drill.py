@@ -31,28 +31,28 @@ class NcTaxDrillLine(models.TransientModel):
 
     run_key = fields.Char(index=True, readonly=True)
     report_label = fields.Char(string='Report Figure', readonly=True)
-    box = fields.Char(string='Box', readonly=True)
+    box = fields.Char(readonly=True)
     move_line_id = fields.Many2one('account.move.line', string='Journal Item', readonly=True, ondelete='cascade')
     move_id = fields.Many2one('account.move', string='Journal Entry', readonly=True, ondelete='cascade')
     move_name = fields.Char(string='Document Number', readonly=True)
-    document_type = fields.Char(string='Document Type', readonly=True)
+    document_type = fields.Char(readonly=True)
     partner_id = fields.Many2one('res.partner', string='Customer / Supplier', readonly=True)
     invoice_date = fields.Date(string='Invoice / Bill Date', readonly=True)
     date = fields.Date(string='Accounting Date', readonly=True)
-    tax_id = fields.Many2one('account.tax', string='Tax', readonly=True)
+    tax_id = fields.Many2one('account.tax', readonly=True)
     tax_rate = fields.Float(string='Tax Rate (%)', readonly=True, digits=(16, 4))
-    tax_group_id = fields.Many2one('account.tax.group', string='Tax Group', readonly=True)
+    tax_group_id = fields.Many2one('account.tax.group', readonly=True)
     kind = fields.Selection([('base', 'Taxable base'), ('tax', 'Tax amount'), ('recoverable', 'Recoverable tax')],
                             string='Figure', readonly=True)
     amount = fields.Monetary(string='Contribution', readonly=True, currency_field='company_currency_id',
                              help="What this journal item adds to the figure clicked, in the company currency, with "
                                   "the sign it enters with.")
-    company_currency_id = fields.Many2one('res.currency', string='Company Currency', readonly=True)
+    company_currency_id = fields.Many2one('res.currency', readonly=True)
     currency_id = fields.Many2one('res.currency', string='Document Currency', readonly=True)
     amount_currency = fields.Monetary(string='Amount in Currency', readonly=True, currency_field='currency_id')
     state = fields.Selection([('draft', 'Draft'), ('posted', 'Posted'), ('cancel', 'Cancelled')],
                              string='Posting State', readonly=True)
-    journal_id = fields.Many2one('account.journal', string='Journal', readonly=True)
+    journal_id = fields.Many2one('account.journal', readonly=True)
     is_difference = fields.Boolean(string='Unreconciled Difference', readonly=True)
     note = fields.Char(readonly=True)
 

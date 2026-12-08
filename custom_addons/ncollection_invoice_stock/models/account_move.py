@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 # move_type -> (direction, picking type field on the warehouse)
@@ -69,8 +69,8 @@ class AccountMove(models.Model):
         if not wh:
             wh = self.env['stock.warehouse'].search([('company_id', '=', self.company_id.id)], limit=1)
         if not wh:
-            raise UserError(_('Company %s has no warehouse; direct-invoice stock cannot be prepared.',
-                              self.company_id.display_name))
+            raise UserError(self.env._('Company %s has no warehouse; direct-invoice stock cannot be prepared.',
+                                       self.company_id.display_name))
         return wh
 
     def _nc_sync_stock(self):
@@ -134,7 +134,7 @@ class AccountMove(models.Model):
             picking.action_assign()
             if mode == 'immediate' and not is_refund:
                 inv._nc_validate_now(picking)
-            inv.message_post(body=_('Transfer %s created from this document.', picking._get_html_link()))
+            inv.message_post(body=self.env._('Transfer %s created from this document.', picking._get_html_link()))
 
     def copy(self, default=None):
         new = super().copy(default)
@@ -148,13 +148,14 @@ class AccountMove(models.Model):
         """Explicitly configured immediate movement. Tracked products need a
         lot / serial a human must choose: the transfer then stays ready."""
         if any(m.product_id.tracking != 'none' for m in picking.move_ids):
-            self.message_post(body=_('Transfer %s waits for lot / serial numbers before it can be validated.',
-                                     picking._get_html_link()))
+            self.message_post(body=self.env._('Transfer %s waits for lot / serial numbers before it can be validated.',
+                                              picking._get_html_link()))
             return
         if picking.picking_type_code == 'outgoing' and picking.state != 'assigned':
             # never drive stock negative silently (review M3): a short delivery waits for the warehouse
-            self.message_post(body=_('Transfer %s is not validated automatically: not enough stock is available. '
-                                     'The warehouse validates it when the goods are there.', picking._get_html_link()))
+            self.message_post(body=self.env._(
+                'Transfer %s is not validated automatically: not enough stock is available. '
+                'The warehouse validates it when the goods are there.', picking._get_html_link()))
             return
         for move in picking.move_ids:
             move.quantity = move.product_uom_qty
@@ -175,7 +176,7 @@ class AccountMove(models.Model):
                 with self.env.cr.savepoint():
                     inv.sudo().with_company(inv.company_id)._nc_sync_stock()
             except UserError as exc:
-                inv.message_post(body=_('No stock transfer was prepared for this document: %s', exc.args[0]))
+                inv.message_post(body=self.env._('No stock transfer was prepared for this document: %s', exc.args[0]))
 
     def action_post(self):
         res = super().action_post()
@@ -197,7 +198,7 @@ class AccountMove(models.Model):
                 pending.action_cancel()
             done = inv.nc_picking_ids.filtered(lambda p: p.state == 'done')
             if done:
-                inv.message_post(body=_(
+                inv.message_post(body=self.env._(
                     'This document was reset or cancelled; its validated transfers (%s) are NOT reversed '
                     'automatically. Create a return from the transfer if the goods really came back.',
                     ', '.join(done.mapped('name'))))

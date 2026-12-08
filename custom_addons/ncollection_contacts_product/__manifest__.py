@@ -11,5 +11,4 @@
     'depends': ['ncollection_contacts', 'product'],
     'data': ['views/res_partner_views.xml'],
     'auto_install': True,
-    'installable': True,
 }

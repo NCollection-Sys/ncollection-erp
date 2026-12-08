@@ -302,7 +302,7 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         def flaky(recs):
             if a in recs:
                 from odoo.exceptions import UserError
-                raise UserError('no warehouse')
+                raise UserError(recs.env._('no warehouse'))
             return real(recs)
         with patch.object(type(self.env['ir.cron']), '_commit_progress', return_value=1.0), \
                 patch.object(Move, '_nc_sync_stock', flaky):

@@ -7,7 +7,7 @@ Synchronisation policy (same as the other contact data):
 * a mailing contact NOT linked keeps its own owner, under the same rule.
 Stored (computed from the contact, with an inverse) so the list can sort,
 filter and group by it over the whole result set."""
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
 
@@ -39,6 +39,6 @@ class MailingContactOwner(models.Model):
                 for contact in unlinked:
                     current = contact.nc_owner_id.id
                     if not (current in (False, me) and vals['nc_owner_id'] in (False, me)):
-                        raise AccessError(_('Only a Contact Manager can change the owner of %s.',
-                                            contact.display_name))
+                        raise AccessError(self.env._('Only a Contact Manager can change the owner of %s.',
+                                                     contact.display_name))
         return super().write(vals)
