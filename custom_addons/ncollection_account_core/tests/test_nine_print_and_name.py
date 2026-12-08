@@ -68,3 +68,29 @@ class TestNinePrintAndName(AccountTestInvoicingCommon):
         self.assertEqual(menu.with_context(lang='ar_SY').name, 'المحاسبة')
         self.assertEqual(menu.with_context(lang='ar_001').name, 'المحاسبة')
         self.assertEqual(menu.with_context(lang='en_US').name, 'Accounting')
+
+
+@tagged('post_install', '-at_install')
+class TestPrintLanguageFollowsUser(TestNinePrintAndName):
+    """N07: with no explicit choice an invoice prints in the PRINTING USER's language, whatever the customer's."""
+
+    def _as(self, lang):
+        self.env.user.lang = lang
+        self.invoice.partner_id.lang = 'en_US'
+        return self._html(self.invoice)
+
+    def test_same_invoice_prints_arabic_for_arabic_user_and_english_for_english_user(self):
+        self.assertEqual(self.env['ncollection.document.type']._fields['nc_print_lang'].default(None), 'user')
+        text, html = self._as('ar_001')
+        self.assertEqual(self.invoice._nc_print_langs(), ('ar_001', False))
+        self.assertNotIn('Due Date', text)
+        self.assertIn('dir="rtl"', html)
+        text, html = self._as('en_US')
+        self.assertIn('Due Date', text)
+        self.assertIn('dir="ltr"', html)
+
+    def test_explicit_language_override_is_kept(self):
+        self._setting(self.invoice, print_lang='en_US', language_mode='single')
+        text, html = self._as('ar_001')
+        self.assertIn('Due Date', text)
+        self.assertIn('dir="ltr"', html)

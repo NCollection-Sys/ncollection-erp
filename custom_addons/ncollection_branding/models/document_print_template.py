@@ -115,9 +115,10 @@ class NcDocumentPrintTemplate(models.Model):
         ('single', "Document language only"),
     ], string='Labels', default='single', required=True)
     nc_print_lang = fields.Selection(
-        selection="_nc_print_lang_selection", string="Print language", default="partner", required=True,
-        help="The language the document's labels print in. Customer's language is the standard rule; a fixed language "
-             "prints every document of this kind in it. User-entered text (descriptions, notes) is never translated.")
+        selection="_nc_print_lang_selection", string="Print language", default="user", required=True,
+        help="The language the document's labels print in. The printing user's language is the standard rule "
+             "(N07); a fixed language prints every document of this kind in it. User-entered text (descriptions, "
+             "notes) is never translated.")
     nc_direction = fields.Selection([
         ('auto', "Follow the document language"), ('ltr', "Left to right"), ('rtl', "Right to left"),
     ], string='Direction', default='auto', required=True)
@@ -245,7 +246,7 @@ class NcDocumentPrintTemplate(models.Model):
             'show_payment_reference': kind.nc_show_payment_reference if kind else True,
             'single_language': bool(kind and kind.nc_language_mode == 'single'),
             'direction': kind.nc_direction if kind else 'auto',
-            'print_lang': kind.nc_print_lang if kind else 'partner',
+            'print_lang': kind.nc_print_lang if kind else 'user',
             'language_mode': kind.nc_language_mode if kind else 'single',
             'hidden_cells': hidden,
             'image_w': image_w,
@@ -289,7 +290,8 @@ class DocumentTypePrintLanguage(models.Model):
 
     @api.model
     def _nc_print_lang_selection(self):
-        return [('partner', self.env._("Customer's language")), ('company', self.env._("Company language"))] + [
+        return [('user', self.env._("Printing user's language")),
+                ('partner', self.env._("Customer's language")), ('company', self.env._("Company language"))] + [
             (code, name) for code, name in self.env['res.lang'].get_installed()]
 
     @api.model
@@ -301,11 +303,14 @@ class DocumentTypePrintLanguage(models.Model):
         English / Arabic, only when bilingual is chosen and that language is installed."""
         installed = [code for code, _name in self.env['res.lang'].get_installed()]
         company = company or (record.company_id if record and 'company_id' in record._fields else self.env.company)
-        choice = options.get('print_lang') or 'partner'
+        choice = options.get('print_lang') or 'user'
         partner = record.partner_id if record and 'partner_id' in record._fields else False
         candidates = []
-        if choice not in ('partner', 'company'):
+        if choice not in ('partner', 'company', 'user'):
             candidates.append(choice)
+        if choice == 'user':
+            # N07: the ERP language of the person printing (never the render context, which the report itself sets)
+            candidates.append(self.env.user.lang)
         if choice == 'partner' and partner:
             candidates.append(partner.lang)
         candidates += [company.partner_id.lang, self.env.lang, 'en_US']

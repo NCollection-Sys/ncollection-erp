@@ -1795,3 +1795,9 @@ msgstr "عمود صورة المنتج في البنود، بصورة كل من�
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.res_config_settings_view_form_email_servers_wording
 msgid "Send and receive this workspace's email through your own mail servers: an outgoing (SMTP) server and, optionally, an incoming (IMAP or POP) server, each with its own host, port, security and credentials."
 msgstr "أرسل بريد مساحة العمل هذه واستقبله عبر خوادم البريد الخاصة بك: خادم صادر (SMTP)، وخادم وارد (IMAP أو POP) اختياريًا، ولكلٍّ منهما المضيف والمنفذ والحماية وبيانات الدخول الخاصة به."
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/document_print_template.py:0
+msgid "Printing user's language"
+msgstr "لغة المستخدم الذي يطبع"
