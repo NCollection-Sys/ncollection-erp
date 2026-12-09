@@ -483,6 +483,7 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_properties_base_definition__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -700,6 +701,7 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_settings_coverage__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__id
+#: model:ir.model.fields,field_description:ncollection_core.field_properties_base_definition__id
 msgid "ID"
 msgstr "المعرّف"
 
