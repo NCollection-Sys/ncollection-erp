@@ -62,3 +62,4 @@ from . import test_list_column_pref
 from . import test_list_pin_control
 from . import test_permission_profiles
 from . import test_api_model_overrides
+from . import test_owner_import
