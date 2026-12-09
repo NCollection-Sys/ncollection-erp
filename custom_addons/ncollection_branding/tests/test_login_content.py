@@ -57,8 +57,12 @@ class TestLoginContent(HttpCase):
             self.brand.sudo().write({'login_point_ids': [(0, 0, {'text_en': 'p%s' % i}) for i in range(9)]})
 
     def test_only_platform_staff_edit_it(self):
+        # The TENANT Owner (Option A: no group_system). base.group_system is not used: in a database that also
+        # carries ncollection_subscription it implies Platform Admin, i.e. platform staff, who MAY edit.
+        owner_group = self.env.ref('ncollection_core.group_role_owner', raise_if_not_found=False) \
+            or self.env.ref('base.group_erp_manager')
         owner = self.env['res.users'].create({'name': 'N04 owner', 'login': 'n04owner',
-                                              'group_ids': [(6, 0, [self.env.ref('base.group_system').id])]})
+                                              'group_ids': [(6, 0, [owner_group.id])]})
         with self.assertRaises(AccessError):
             self.brand.with_user(owner).write({'login_headline_en': 'Hijack'})
         with self.assertRaises(AccessError):

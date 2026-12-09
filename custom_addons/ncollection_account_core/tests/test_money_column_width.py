@@ -16,4 +16,7 @@ class TestMoneyColumnWidth(TransactionCase):
             lines = arch.xpath("//field[@name='invoice_line_ids']/list")[0]
             for name in ('price_unit', 'price_subtotal'):
                 self.assertTrue(lines.xpath(f"field[@name='{name}'][@width]"), (move_type, name))
-            self.assertTrue(lines.xpath("field[@name='price_total'][@string='Total incl. Tax'][@width='150px']"))
+            # ncollection_account_invoice_layout, when installed, replaces price_total with its editable nc_total_incl
+            # under the same label and width: either one carries the reserved width.
+            self.assertTrue(lines.xpath("field[@name='price_total' or @name='nc_total_incl']"
+                                        "[@string='Total incl. Tax'][@width='150px']"), move_type)

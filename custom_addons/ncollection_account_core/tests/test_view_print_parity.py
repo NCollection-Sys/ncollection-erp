@@ -79,6 +79,10 @@ class TestViewIsPrintOnTheRealPdf(HttpCase, _Common):
             if admin.lang not in TestViewIsPrintOnTheRealPdf._warmed_up:
                 self.env.flush_all()
                 self.url_open(move._nc_view_url())
+                # the print path also loads the LTR bundles for its header / footer: warm them too, or their first
+                # generation happens inside the read-only test transaction (HTTP 500, footer lost) - an artefact
+                self.env.flush_all()
+                self.url_open(print_url)
                 TestViewIsPrintOnTheRealPdf._warmed_up.add(admin.lang)
             self.env.flush_all()
             viewed = self.url_open(move._nc_view_url())

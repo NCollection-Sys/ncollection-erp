@@ -575,8 +575,9 @@ class TestViewEqualsPrintInBothLanguages(HttpCase, _Common):
         self.assertEqual(response.status_code, 200)
         action = print_action.get('context', {}).get('report_action') or print_action
         context = {k: v for k, v in (action.get('context') or {}).items() if k == 'proforma_invoice'}
-        body, _kind = self.env['ir.actions.report'].with_context(**context)._render_qweb_pdf(
-            action['report_name'], record.ids)
+        # rendered AS the printing user (Print runs in their session; N07 prints in their language)
+        Report = self.env['ir.actions.report'].with_user(self.env.ref('base.user_admin')).with_context(**context)
+        body, _kind = Report._render_qweb_pdf(action['report_name'], record.ids)
         viewed, printed = self._words(response.content), self._words(body)
         self.assertTrue(viewed)
         self.assertEqual(viewed, printed)
@@ -589,8 +590,11 @@ class TestViewEqualsPrintInBothLanguages(HttpCase, _Common):
             ['account', 'ncollection_account_core'], ['ar_001'], overwrite=True)
         self.env.ref('base.user_admin').write({'company_ids': [Command.link(self.env.company.id)]})
         for lang in ('en_US', 'ar_001'):
-            self.customer.lang = lang
-            self.vendor.lang = lang
+            # N07: the PRINTING USER's language decides, not the partner's - the partner gets the other one
+            other = 'en_US' if lang == 'ar_001' else 'ar_001'
+            self.customer.lang = other
+            self.vendor.lang = other
+            self.env.ref('base.user_admin').lang = lang
             invoice = self._doc('out_invoice', 80.0)
             bill = self._doc('in_invoice', 40.0)
             payment = self._payment(80.0, self.customer, first=invoice)
@@ -601,5 +605,8 @@ class TestViewEqualsPrintInBothLanguages(HttpCase, _Common):
                                          (payment, payment.action_nc_print())):
                 with self.subTest(lang=lang, model=record._name, record=record.display_name):
                     words = self._same(record, print_action)
-                    self.assertEqual(bool(re.search('[؀-ۿ]', words)), lang == 'ar_001',
-                                     "the document is in the partner language, the same in View and Print")
+                    # invoices and bills follow the printing user (N07); the payment receipt keeps its own rule, the
+                    # partner's language (unchanged by N07)
+                    expected = other if record._name == 'account.payment' else lang
+                    self.assertEqual(bool(re.search('[؀-ۿ]', words)), expected == 'ar_001',
+                                     "the document's language, the same in View and Print")
