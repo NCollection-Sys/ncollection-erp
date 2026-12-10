@@ -520,3 +520,193 @@ class TestInvoiceStockOwnerSettings(TestInvoiceStock):
         # the stamp itself stays out of the Owner's direct reach
         with self.assertRaises(Exception):
             self.company.with_user(owner).write({'nc_invoice_stock_since': '2020-01-01'})
+
+
+@tagged('post_install', '-at_install', 'nc_invoice_stock')
+class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
+    """N09 final policy: invoicing before stock is a company decision. Default 'allow' = unchanged behaviour; 'warn'
+    posts and records an advance invoice; 'block' refuses unless the user holds Advance invoicing before stock.
+    Odoo's own accounting (COGS at posting) is never changed - the timing difference is measured and reconciled."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.service = cls.env['product.product'].create({'name': 'NC Service', 'type': 'service', 'list_price': 50})
+        cls.clerk = cls.env['res.users'].create({
+            'name': 'N09 Clerk', 'login': 'n09_clerk', 'company_id': cls.company.id,
+            'company_ids': [Command.set(cls.company.ids)],
+            'group_ids': [Command.set([cls.env.ref('account.group_account_invoice').id,
+                                       cls.env.ref('base.group_user').id])]})
+        cls.advance_group = cls.env.ref('ncollection_invoice_stock.group_advance_invoice')
+
+    def _receive(self, qty, price=16.0, warehouse=None):
+        bill = self._lines_doc('in_invoice', [(self.goods, qty, price)], warehouse=warehouse)
+        bill.action_post()
+        if bill.nc_picking_ids.state != 'done':
+            self._validate(bill.nc_picking_ids)
+        return bill
+
+    def _validate(self, picking, qty=None):
+        picking.action_assign()
+        for move in picking.move_ids:
+            move.quantity = move.product_uom_qty if qty is None else qty
+        picking.move_ids.picked = True
+        return picking.button_validate()
+
+    def _valuation_gap(self):
+        """Stock account balance minus the physical stock value (qty x average cost): the timing difference."""
+        account = self.goods.categ_id.property_stock_valuation_account_id or \
+            self.goods._get_product_accounts()['stock_valuation']
+        lines = self.env['account.move.line'].search([('account_id', '=', account.id), ('parent_state', '=', 'posted'),
+                                                      ('product_id', '=', self.goods.id)])
+        self.goods.invalidate_recordset()
+        goods = self.goods.with_company(self.company)
+        value = goods.qty_available * goods.standard_price
+        return self.company.currency_id.round(sum(lines.mapped('balance')) - value)
+
+    def test_default_allow_is_unchanged(self):
+        self.company.nc_invoice_stock_mode = 'immediate'
+        self.assertEqual(self.company.nc_invoice_stock_post_policy, 'allow')
+        inv = self._lines_doc('out_invoice', [(self.goods, 5, 30.0)])
+        inv.with_user(self.clerk).action_post()
+        self.assertEqual(inv.state, 'posted')
+        self.assertFalse(inv.nc_stock_advance, 'allow never marks anything')
+        self.assertNotEqual(inv.nc_picking_ids.state, 'done', 'still never forced negative')
+
+    def test_block_refuses_unauthorised_and_explains(self):
+        self.company.write({'nc_invoice_stock_mode': 'immediate', 'nc_invoice_stock_post_policy': 'block'})
+        self._receive(3)
+        inv = self._lines_doc('out_invoice', [(self.goods, 5, 30.0)])
+        self.assertIn('NC Goods', inv.nc_stock_shortfall, 'the draft warns before posting')
+        with self.assertRaisesRegex(Exception, 'cannot be posted'):
+            inv.with_user(self.clerk).action_post()
+        self.assertEqual(inv.state, 'draft')
+        self.assertEqual(self._qty(self.goods), 3)
+        # with enough stock the same clerk posts and Immediate delivers
+        inv.invoice_line_ids.quantity = 3
+        self.assertFalse(inv.nc_stock_shortfall)
+        inv.with_user(self.clerk).action_post()
+        self.assertEqual(inv.nc_picking_ids.state, 'done')
+        self.assertEqual(self._qty(self.goods), 0)
+        self.assertFalse(inv.nc_stock_advance)
+        self.assertEqual(self._valuation_gap(), 0)
+
+    def test_block_authorised_advance_invoice_is_traced_and_reconciles(self):
+        self.company.write({'nc_invoice_stock_mode': 'immediate', 'nc_invoice_stock_post_policy': 'block'})
+        self.company.anglo_saxon_accounting = True
+        self._receive(3, price=16.0)
+        self.clerk.group_ids = [Command.link(self.advance_group.id)]
+        inv = self._lines_doc('out_invoice', [(self.goods, 5, 30.0)])
+        inv.with_user(self.clerk).action_post()
+        self.assertTrue(inv.nc_stock_advance)
+        self.assertEqual(inv.nc_stock_advance_user_id, self.clerk)
+        self.assertIn('5', inv.nc_stock_advance_note)
+        self.assertIn('Advance invoice', ' '.join(inv.message_ids.mapped('body')))
+        picking = inv.nc_picking_ids
+        self.assertNotEqual(picking.state, 'done', 'never forced negative, even when authorised')
+        self.assertEqual(self._qty(self.goods), 3)
+        cogs = sum(inv.line_ids.filtered(lambda line: line.display_type == 'cogs').mapped('debit'))
+        self.assertAlmostEqual(cogs, 80.0, msg='Odoo standard: COGS 5 x 16 at posting, unchanged')
+        inv.invalidate_recordset(['nc_stock_status', 'nc_stock_timing_note'])
+        self.assertTrue(inv.nc_stock_timing_note, 'the posted invoice shows the timing difference')
+        # partial delivery of the 3 on hand, backorder for 2, then the goods arrive and the backorder ships
+        res = self._validate(picking, qty=3)
+        if isinstance(res, dict) and res.get('res_model') == 'stock.backorder.confirmation':
+            self.env['stock.backorder.confirmation'].with_context(res['context']).create({}).process()
+        backorder = inv.nc_picking_ids.filtered(lambda p: p.state not in ('done', 'cancel'))
+        self.assertEqual(len(backorder), 1, 'the remaining 2 wait as a backorder of the same invoice')
+        self.assertEqual(backorder.move_ids.nc_invoice_line_id, inv.invoice_line_ids)
+        self._receive(2, price=16.0)
+        self._validate(backorder)
+        self.assertEqual(self._qty(self.goods), 0)
+        inv._nc_sync_stock()
+        self.assertEqual(sum(inv.nc_picking_ids.filtered(lambda p: p.state == 'done').move_ids.mapped('quantity')), 5,
+                         'delivered exactly once in total')
+        self.assertEqual(self._valuation_gap(), 0, 'stock account and physical stock reconcile after fulfilment')
+
+    def test_warn_posts_records_and_return_reconciles(self):
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'warn',
+                            'nc_invoice_stock_refund_mode': 'prepare'})
+        self.company.anglo_saxon_accounting = True
+        self._receive(10, price=16.0)                                   # 0 -> 10
+        sale = self._lines_doc('out_invoice', [(self.goods, 3, 30.0)])
+        sale.with_user(self.clerk).action_post()
+        self.assertFalse(sale.nc_stock_advance, 'enough stock: an ordinary invoice')
+        self._validate(sale.nc_picking_ids)                             # 10 -> 7
+        refund = self._lines_doc('out_refund', [(self.goods, 2, 30.0)])
+        refund.action_post()
+        self._validate(refund.nc_picking_ids)                           # 7 -> 9
+        self.assertEqual(self._qty(self.goods), 9)
+        self.assertEqual(self._valuation_gap(), 0)
+        over = self._lines_doc('out_invoice', [(self.goods, 12, 30.0)])
+        over.with_user(self.clerk).action_post()
+        self.assertEqual(over.state, 'posted', 'warn never blocks')
+        self.assertTrue(over.nc_stock_advance)
+        self.assertEqual(self._qty(self.goods), 9, 'prepare moves nothing by itself')
+        self.assertAlmostEqual(self._valuation_gap(), -192.0, msg='COGS booked for all 12 units, none delivered yet')
+        res = self._validate(over.nc_picking_ids, qty=9)                # the 9 on hand leave, 3 backordered
+        if isinstance(res, dict) and res.get('res_model') == 'stock.backorder.confirmation':
+            self.env['stock.backorder.confirmation'].with_context(res['context']).create({}).process()
+        self.assertEqual(self._qty(self.goods), 0, 'never negative')
+        self.assertAlmostEqual(self._valuation_gap(), -48.0, msg='only the 3 undelivered units remain a timing gap')
+
+    def test_services_and_order_linked_are_never_checked(self):
+        self.company.write({'nc_invoice_stock_mode': 'immediate', 'nc_invoice_stock_post_policy': 'block'})
+        inv = self._lines_doc('out_invoice', [(self.service, 4, 50.0)])
+        inv.with_user(self.clerk).action_post()
+        self.assertEqual(inv.state, 'posted')
+        skipped = self._lines_doc('out_invoice', [(self.goods, 4, 30.0)])
+        skipped.nc_stock_skip = True                 # the same path an order-linked line takes (_nc_is_order_linked)
+        self.assertFalse(skipped.nc_stock_shortfall)
+        skipped.with_user(self.clerk).action_post()
+        self.assertFalse(skipped.nc_picking_ids)
+
+    def test_policy_is_per_warehouse(self):
+        self.company.write({'nc_invoice_stock_mode': 'immediate', 'nc_invoice_stock_post_policy': 'block'})
+        self._receive(4, warehouse=self.wh2)
+        main = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        with self.assertRaises(Exception):
+            main.with_user(self.clerk).action_post()
+        second = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)], warehouse=self.wh2)
+        second.with_user(self.clerk).action_post()
+        self.assertEqual(second.nc_picking_ids.state, 'done')
+        self.assertEqual(self._qty(self.goods, self.wh2.lot_stock_id), 2)
+
+    def test_bills_and_other_companies_untouched(self):
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'block'})
+        bill = self._lines_doc('in_invoice', [(self.goods, 5, 16.0)])
+        bill.with_user(self.clerk).action_post()
+        self.assertEqual(bill.state, 'posted', 'a bill is never stock-checked')
+        bill.invalidate_recordset(['nc_stock_status', 'nc_stock_timing_note'])
+        self.assertTrue(bill.nc_stock_timing_note, 'but its receipt timing is shown')
+        other = self.company_data_2['company'] if hasattr(self, 'company_data_2') else None
+        if other:
+            self.assertEqual(other.nc_invoice_stock_post_policy, 'allow')
+
+    def test_autopost_is_held_under_block(self):
+        self.company.write({'nc_invoice_stock_mode': 'immediate', 'nc_invoice_stock_post_policy': 'block'})
+        inv = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        inv.write({'auto_post': 'at_date', 'date': fields.Date.today()})
+        from unittest.mock import patch  # noqa: PLC0415
+        with patch.object(type(self.env['ir.cron']), '_commit_progress', lambda *a, **k: 1):
+            self.env['account.move']._autopost_draft_entries()
+        self.assertEqual(inv.state, 'draft')
+        self.assertEqual(inv.auto_post, 'no')
+
+    def test_review_engine_post_is_checked_and_trail_is_server_only(self):
+        """Review HIGH 1/2: _post itself (RPC, other modules) is checked; the advance trail cannot be forged or
+        cleared by a client."""
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'block'})
+        inv = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        with self.assertRaisesRegex(Exception, 'cannot be posted'):
+            inv.with_user(self.clerk)._post(soft=False)
+        self.assertEqual(inv.state, 'draft')
+        self.clerk.group_ids = [Command.link(self.advance_group.id)]
+        inv.with_user(self.clerk)._post(soft=False)
+        self.assertTrue(inv.nc_stock_advance)
+        inv.with_user(self.clerk).write({'nc_stock_advance': False, 'nc_stock_advance_note': 'forged'})
+        self.assertTrue(inv.nc_stock_advance, 'a client cannot clear the trail')
+        self.assertNotEqual(inv.nc_stock_advance_note, 'forged')
+        plain = self._lines_doc('out_invoice', [(self.service, 1, 50.0)])
+        plain.with_user(self.clerk).write({'nc_stock_advance': True})
+        self.assertFalse(plain.nc_stock_advance, 'nor forge it')

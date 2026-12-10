@@ -9,3 +9,5 @@ class ResConfigSettings(models.TransientModel):
     nc_invoice_stock_mode = fields.Selection(related='company_id.nc_invoice_stock_mode', readonly=False)
     nc_invoice_stock_refund_mode = fields.Selection(related='company_id.nc_invoice_stock_refund_mode',
                                                     readonly=False)
+    nc_invoice_stock_post_policy = fields.Selection(related='company_id.nc_invoice_stock_post_policy',
+                                                    readonly=False)

@@ -71,6 +71,9 @@ APP_SETTINGS = {
     'nc_invoice_stock_mode': ('ncollection_invoice_stock', 'inventory', 'Direct invoice stock', 'native', True),
     'nc_invoice_stock_refund_mode': ('ncollection_invoice_stock', 'inventory', 'Credit notes and stock', 'native',
                                      False),
+    # N09 final policy: when cost of goods sold may be booked before the goods leave - an accounting control
+    'nc_invoice_stock_post_policy': ('ncollection_invoice_stock', 'inventory', 'Invoicing before stock', 'native',
+                                     True),
     # ---- Business Settings section: the other applications
     'group_mrp_routings': ('mrp', 'business', 'Work Orders', 'effect', False),
     'group_mrp_workorder_dependencies': ('mrp', 'business', 'Work Order Dependencies', 'effect', False),
@@ -140,6 +143,7 @@ _TYPES = {
     'snailmail_cover': 'boolean', 'snailmail_duplex': 'boolean', 'vat_check_vies': 'boolean',
     'l10n_gcc_dual_language_invoice': 'boolean', 'reconcile_aggregate': 'selection',
     'nc_invoice_stock_mode': 'selection', 'nc_invoice_stock_refund_mode': 'selection',
+    'nc_invoice_stock_post_policy': 'selection',
 }
 
 # Upper bounds of the numeric settings (the native fields have none; the page already refuses a negative number).
@@ -174,6 +178,7 @@ COMPANY_FIELDS = {
     'vat_check_vies': 'vat_check_vies', 'l10n_gcc_dual_language_invoice': 'l10n_gcc_dual_language_invoice',
     'reconcile_aggregate': 'reconcile_aggregate',
     'nc_invoice_stock_mode': 'nc_invoice_stock_mode', 'nc_invoice_stock_refund_mode': 'nc_invoice_stock_refund_mode',
+    'nc_invoice_stock_post_policy': 'nc_invoice_stock_post_policy',
 }
 TENANT_WIDE = frozenset(name for name in APP_SETTINGS if name not in COMPANY_FIELDS)
 ADMIN_ONLY_COMPANY_FIELDS = frozenset(COMPANY_FIELDS[name] for name, row in APP_SETTINGS.items()

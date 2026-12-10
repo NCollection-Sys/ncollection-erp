@@ -63,6 +63,9 @@
                     <setting id="nc_invoice_stock_refund_mode" invisible="nc_invoice_stock_mode == 'off'">
                         <field name="nc_invoice_stock_refund_mode" widget="radio" readonly="nc_level_inventory == 'view'"/>
                     </setting>
+                    <setting id="nc_invoice_stock_post_policy" invisible="nc_invoice_stock_mode == 'off'" help="Customer invoices for storable products when the warehouse does not have the quantity free. Posting books the cost of goods sold now, before the goods leave. Services are never checked.">
+                        <field name="nc_invoice_stock_post_policy" widget="radio" readonly="nc_level_inventory == 'view'"/>
+                    </setting>
                 </block>
                 <block title="Units of Measure">
                     <setting id="nc_product_weight_in_lbs"><field name="product_weight_in_lbs" readonly="nc_level_inventory == 'view'"/></setting>

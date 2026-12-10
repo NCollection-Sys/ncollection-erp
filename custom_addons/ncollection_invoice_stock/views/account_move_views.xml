@@ -11,6 +11,22 @@
                     <field name="nc_picking_count" widget="statinfo" string="Transfers"/>
                 </button>
             </xpath>
+            <xpath expr="//sheet" position="before">
+                <field name="nc_stock_advance" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not nc_stock_shortfall">
+                    <strong>Not enough stock for this invoice.</strong>
+                    Posting books the cost of goods sold now, before the goods leave the warehouse.
+                    <field name="nc_stock_shortfall" nolabel="1" class="d-block mt-1"/>
+                </div>
+                <div class="alert alert-info mb-0" role="status" invisible="not nc_stock_timing_note">
+                    <field name="nc_stock_timing_note" nolabel="1"/>
+                </div>
+                <div class="alert alert-secondary mb-0" role="status" invisible="not nc_stock_advance or state != 'posted'">
+                    <strong>Advance invoice</strong> — posted before the goods were available, by
+                    <field name="nc_stock_advance_user_id" nolabel="1" readonly="1" class="d-inline"/>.
+                    <field name="nc_stock_advance_note" nolabel="1" class="d-block mt-1"/>
+                </div>
+            </xpath>
             <xpath expr="//field[@name='invoice_date']" position="after">
                 <field name="nc_stock_mode" invisible="1"/>
                 <field name="nc_stock_status" widget="badge" invisible="not nc_stock_status"

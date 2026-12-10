@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260609\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 23:40+0000\n"
-"PO-Revision-Date: 2026-12-07 23:40+0000\n"
+"POT-Creation-Date: 2026-12-10 03:46+0000\n"
+"PO-Revision-Date: 2026-12-10 03:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -17,14 +17,73 @@ msgstr ""
 
 #. module: ncollection_invoice_stock
 #. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "%(product)s: %(needed)s %(unit)s needed, %(free)s free"
+msgstr "%(product)s: المطلوب %(needed)s %(unit)s، المتاح %(free)s"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
 #: code:addons/ncollection_invoice_stock/models/stock.py:0
 msgid "%(value)s for %(quantity)s %(unit)s from %(bill)s"
 msgstr "%(value)s مقابل %(quantity)s %(unit)s من %(bill)s"
 
 #. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_move_form_nc_invoice_stock
+msgid ""
+"<strong>Advance invoice</strong> — posted before the goods were available, "
+"by"
+msgstr "<strong>فاتورة مسبقة</strong> — رُحّلت قبل توفر البضاعة، بواسطة"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_move_form_nc_invoice_stock
+msgid ""
+"<strong>Not enough stock for this invoice.</strong>\n"
+"                    Posting books the cost of goods sold now, before the goods leave the warehouse."
+msgstr ""
+"<strong>المخزون غير كافٍ لهذه الفاتورة.</strong>\n"
+"                    الترحيل يسجّل تكلفة البضاعة المباعة الآن، قبل خروج البضاعة من المستودع."
+
+#. module: ncollection_invoice_stock
 #: model:ir.model,name:ncollection_invoice_stock.model_account_move_reversal
 msgid "Account Move Reversal"
 msgstr "عكس حركة الحساب"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_advance
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_advance
+msgid "Advance invoice (before stock)"
+msgstr "فاتورة مسبقة (قبل توفر المخزون)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_advance_user_id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_advance_user_id
+msgid "Advance invoice posted by"
+msgstr "رحّل الفاتورة المسبقة"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"Advance invoice: posted by %(user)s before the goods were available (policy: %(policy)s). Cost of goods sold is booked now; the delivery follows when the stock arrives.\n"
+"%(lines)s"
+msgstr ""
+"فاتورة مسبقة: رحّلها %(user)s قبل توفر البضاعة (السياسة: %(policy)s). سُجّلت تكلفة البضاعة المباعة الآن؛ ويتبعها التسليم عند وصول المخزون.\n"
+"%(lines)s"
+
+#. module: ncollection_invoice_stock
+#: model:res.groups,name:ncollection_invoice_stock.group_advance_invoice
+msgid "Advance invoicing before stock"
+msgstr "الفوترة المسبقة قبل توفر المخزون"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_post_policy__allow
+msgid "Allow posting (no stock check)"
+msgstr "السماح بالترحيل (بدون فحص المخزون)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_post_policy__warn
+msgid "Allow posting, warn and record it as an advance invoice"
+msgstr "السماح بالترحيل مع تنبيه وتسجيلها كفاتورة مسبقة"
 
 #. module: ncollection_invoice_stock
 #: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_company_form_nc_invoice_stock
@@ -36,6 +95,26 @@ msgstr ""
 "ينطبق فقط على فواتير العملاء وفواتير الموردين وإشعاراتها الدائنة غير "
 "المرتبطة بأمر بيع أو شراء. لا تُحرَّك المستندات الأقدم بأثر رجعي أبدًا: "
 "راجعها في المخزون &gt; التقارير &gt; الفواتير المباشرة بدون حركة مخزون."
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"Automatic posting held: the warehouse does not have these goods free.\n"
+"%s"
+msgstr ""
+"أُوقف الترحيل التلقائي: لا تتوفر هذه البضاعة في المستودع.\n"
+"%s"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__awaiting_delivery
+msgid "Awaiting Delivery"
+msgstr "بانتظار التسليم"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__awaiting_receipt
+msgid "Awaiting Receipt"
+msgstr "بانتظار الاستلام"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model,name:ncollection_invoice_stock.model_res_company
@@ -52,6 +131,26 @@ msgstr "الشركة"
 #: code:addons/ncollection_invoice_stock/models/account_move.py:0
 msgid "Company %s has no warehouse; direct-invoice stock cannot be prepared."
 msgstr "لا يوجد مستودع للشركة %s؛ لا يمكن تجهيز مخزون الفاتورة المباشرة."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__done
+msgid "Completed"
+msgstr "مكتمل"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_res_config_settings
+msgid "Config Settings"
+msgstr "تهيئة الإعدادات"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"Cost of goods sold is already booked; the goods have not left the warehouse "
+"yet. Validate the delivery to align stock with the books."
+msgstr ""
+"تكلفة البضاعة المباعة مسجّلة بالفعل؛ ولم تخرج البضاعة من المستودع بعد. اعتمد"
+" التسليم لمطابقة المخزون مع الدفاتر."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_refund_mode
@@ -73,6 +172,23 @@ msgstr "إشعار دائن للعميل"
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_history__move_type__out_invoice
 msgid "Customer Invoice"
 msgstr "فاتورة العميل"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_post_policy
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_post_policy
+msgid ""
+"Customer invoices NOT linked to a sales order, for storable products, when "
+"the warehouse does not have the quantity free. Posting such an invoice books"
+" the cost of goods sold now (Odoo standard), before the goods leave. "
+"\"Warn\" posts it and marks it as an advance invoice; \"Require available "
+"stock\" refuses it unless the user holds \"Advance invoicing before stock\"."
+" Services and consumables are never checked."
+msgstr ""
+"فواتير العملاء غير المرتبطة بأمر بيع، للمنتجات المخزنية، عندما لا تتوفر "
+"الكمية في المستودع. ترحيل هذه الفاتورة يسجّل تكلفة البضاعة المباعة الآن "
+"(سلوك Odoo القياسي) قبل خروج البضاعة. \"التنبيه\" يرحّلها ويعلّمها كفاتورة "
+"مسبقة؛ و\"اشتراط توفر المخزون\" يرفضها ما لم يملك المستخدم صلاحية \"الفوترة "
+"المسبقة قبل توفر المخزون\". لا تُفحص الخدمات والمواد الاستهلاكية أبداً."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_mode
@@ -120,6 +236,11 @@ msgid "Direct invoice stock"
 msgstr "مخزون الفواتير المباشرة"
 
 #. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_since
+msgid "Direct invoice stock since"
+msgstr "مخزون الفواتير المباشرة منذ"
+
+#. module: ncollection_invoice_stock
 #: model:ir.model,name:ncollection_invoice_stock.model_ncollection_invoice_stock_history
 msgid "Direct invoices without stock movement (history)"
 msgstr "الفواتير المباشرة بدون حركة مخزون (السجل)"
@@ -132,10 +253,10 @@ msgstr "الفواتير المباشرة بدون حركة مخزون (السج
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_product__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_template__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__display_name
-#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -145,6 +266,14 @@ msgid "Document type"
 msgstr "نوع المستند"
 
 #. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_shortfall
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_shortfall
+msgid ""
+"Draft customer invoice: storable products the warehouse does not have free "
+"for this invoice."
+msgstr "فاتورة عميل مسودة: منتجات مخزنية لا تتوفر في المستودع لهذه الفاتورة."
+
+#. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move_line__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move_reversal__id
@@ -152,12 +281,32 @@ msgstr "نوع المستند"
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_product__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_product_template__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__id
-#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__id
 msgid "ID"
 msgstr "المُعرف"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"Invoice %(name)s cannot be posted: the warehouse does not have these goods free.\n"
+"%(lines)s\n"
+"\n"
+"Posting would book the cost of goods sold before the goods leave. Receive the goods first, reduce the quantity, or ask a user with \"Advance invoicing before stock\" to post it."
+msgstr ""
+"لا يمكن ترحيل الفاتورة %(name)s: هذه البضاعة غير متوفرة في المستودع.\n"
+"%(lines)s\n"
+"\n"
+"الترحيل سيسجّل تكلفة البضاعة المباعة قبل خروج البضاعة. استلم البضاعة أولاً، أو خفّض الكمية، أو اطلب من مستخدم لديه صلاحية \"الفوترة المسبقة قبل توفر المخزون\" ترحيلها."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_post_policy
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_post_policy
+msgid "Invoicing before stock"
+msgstr "الفوترة قبل توفر المخزون"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model,name:ncollection_invoice_stock.model_account_move
@@ -167,12 +316,23 @@ msgstr "قيد اليومية"
 #. module: ncollection_invoice_stock
 #: model:ir.model,name:ncollection_invoice_stock.model_account_move_line
 msgid "Journal Item"
-msgstr "بند اليومية"
+msgstr "عنصر اليومية"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__line_id
 msgid "Line"
 msgstr "البند"
+
+#. module: ncollection_invoice_stock
+#: model:res.groups,comment:ncollection_invoice_stock.group_advance_invoice
+msgid ""
+"May post a direct customer invoice for goods the warehouse does not have "
+"free, when the company policy requires available stock. Every such invoice "
+"is marked as an advance invoice with the user and the shortfall."
+msgstr ""
+"يمكنه ترحيل فاتورة عميل مباشرة لبضاعة غير متوفرة في المستودع عندما تشترط "
+"سياسة الشركة توفر المخزون. تُعلَّم كل فاتورة كهذه كفاتورة مسبقة مع المستخدم "
+"والنقص."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__move_id
@@ -196,15 +356,32 @@ msgid "Nc Picking Count"
 msgstr "عدد التحويلات"
 
 #. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_timing_note
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_timing_note
+msgid "Nc Stock Timing Note"
+msgstr "ملاحظة توقيت المخزون"
+
+#. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_skip
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_skip
 msgid "No stock from this document"
 msgstr "لا مخزون من هذا المستند"
 
 #. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "No stock transfer was prepared for this document: %s"
+msgstr "لم يتم تجهيز أي تحويل مخزون لهذا المستند: %s"
+
+#. module: ncollection_invoice_stock
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__off
 msgid "Off (accounting only)"
 msgstr "متوقف (محاسبة فقط)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__partially_available
+msgid "Partially Available"
+msgstr "متوفر جزئياً"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__partner_id
@@ -219,6 +396,16 @@ msgid ""
 msgstr ""
 "فواتير مرحّلة لمنتجات مخزنية بدون أمر بيع / شراء وبدون حركة مخزون. للقراءة "
 "فقط: راجعها وصحّحها بتسوية مخزون عند الحاجة؛ لا يُعاد بناء أي شيء."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_advance
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_advance
+msgid ""
+"Posted while the warehouse did not have the full quantity free: cost of "
+"goods sold was booked before the goods left."
+msgstr ""
+"رُحّلت والكمية الكاملة غير متوفرة في المستودع: سُجّلت تكلفة البضاعة المباعة "
+"قبل خروج البضاعة."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__prepare
@@ -248,6 +435,16 @@ msgid "Quantity"
 msgstr "الكمية"
 
 #. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_post_policy__block
+msgid "Require available stock; only authorised users may invoice in advance"
+msgstr "اشتراط توفر المخزون؛ الفوترة المسبقة للمستخدمين المخوّلين فقط"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__return_required
+msgid "Return Required"
+msgstr "يلزم الإرجاع"
+
+#. module: ncollection_invoice_stock
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_skip
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_skip
 msgid ""
@@ -258,6 +455,15 @@ msgstr ""
 " آخر."
 
 #. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_since
+msgid ""
+"Set when direct invoice stock is switched on. Documents dated before this "
+"day never move stock."
+msgstr ""
+"يُحدَّد عند تفعيل مخزون الفواتير المباشرة. المستندات المؤرخة قبل هذا اليوم "
+"لا تحرّك المخزون أبدًا."
+
+#. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__nc_invoice_id
 msgid "Source invoice / bill"
 msgstr "الفاتورة المصدر"
@@ -266,6 +472,12 @@ msgstr "الفاتورة المصدر"
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__nc_invoice_line_id
 msgid "Source invoice line"
 msgstr "بند الفاتورة المصدر"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_status
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_status
+msgid "Stock"
+msgstr "المخزون"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model,name:ncollection_invoice_stock.model_stock_move
@@ -283,6 +495,18 @@ msgid "Stock moves"
 msgstr "حركات المخزون"
 
 #. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_shortfall
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_shortfall
+msgid "Stock shortfall"
+msgstr "نقص المخزون"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_advance_note
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_advance_note
+msgid "Stock shortfall at posting"
+msgstr "نقص المخزون عند الترحيل"
+
+#. module: ncollection_invoice_stock
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_history__move_type__in_invoice
 msgid "Supplier Bill"
 msgstr "فاتورة المورد"
@@ -291,6 +515,23 @@ msgstr "فاتورة المورد"
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_history__move_type__in_refund
 msgid "Supplier Refund"
 msgstr "إشعار دائن من المورد"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_status
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_status
+msgid ""
+"The linked receipt / delivery: what the warehouse still has to validate."
+msgstr "الاستلام / التسليم المرتبط: ما لا يزال على المستودع اعتماده."
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"The stock account is already debited; the goods have not been received yet. "
+"Validate the receipt to align stock with the books."
+msgstr ""
+"حساب المخزون مدين بالفعل؛ ولم تُستلم البضاعة بعد. اعتمد الاستلام لمطابقة "
+"المخزون مع الدفاتر."
 
 #. module: ncollection_invoice_stock
 #. odoo-python
@@ -318,6 +559,16 @@ msgstr "تحويل"
 #: code:addons/ncollection_invoice_stock/models/account_move.py:0
 msgid "Transfer %s created from this document."
 msgstr "تم إنشاء التحويل %s من هذا المستند."
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid ""
+"Transfer %s is not validated automatically: not enough stock is available. "
+"The warehouse validates it when the goods are there."
+msgstr ""
+"لم يتم اعتماد التحويل %s تلقائيًا: لا يتوفر مخزون كافٍ. يعتمده المستودع عند "
+"توفر البضاعة."
 
 #. module: ncollection_invoice_stock
 #. odoo-python
@@ -356,69 +607,7 @@ msgid ""
 msgstr "المستودع الذي يستخدمه تحويل الفاتورة المباشرة. فارغ = افتراضي الشركة."
 
 #. module: ncollection_invoice_stock
-#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_since
-msgid "Direct invoice stock since"
-msgstr "مخزون الفواتير المباشرة منذ"
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_since
-msgid ""
-"Set when direct invoice stock is switched on. Documents dated before this "
-"day never move stock."
-msgstr ""
-"يُحدَّد عند تفعيل مخزون الفواتير المباشرة. المستندات المؤرخة قبل هذا اليوم "
-"لا تحرّك المخزون أبدًا."
-
-#. module: ncollection_invoice_stock
 #. odoo-python
-#: code:addons/ncollection_invoice_stock/models/account_move.py:0
-msgid "No stock transfer was prepared for this document: %s"
-msgstr "لم يتم تجهيز أي تحويل مخزون لهذا المستند: %s"
-
-#. module: ncollection_invoice_stock
-#. odoo-python
-#: code:addons/ncollection_invoice_stock/models/account_move.py:0
-msgid ""
-"Transfer %s is not validated automatically: not enough stock is available. "
-"The warehouse validates it when the goods are there."
+#: code:addons/ncollection_invoice_stock/tests/test_invoice_stock.py:0
+msgid "no warehouse"
 msgstr ""
-"لم يتم اعتماد التحويل %s تلقائيًا: لا يتوفر مخزون كافٍ. يعتمده المستودع عند "
-"توفر البضاعة."
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_move__nc_stock_status
-#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_status
-msgid "Stock"
-msgstr "المخزون"
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_move__nc_stock_status
-#: model:ir.model.fields,help:ncollection_invoice_stock.field_account_bank_statement_line__nc_stock_status
-msgid ""
-"The linked receipt / delivery: what the warehouse still has to validate."
-msgstr "الاستلام / التسليم المرتبط: ما لا يزال على المستودع اعتماده."
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__awaiting_receipt
-msgid "Awaiting Receipt"
-msgstr "بانتظار الاستلام"
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__awaiting_delivery
-msgid "Awaiting Delivery"
-msgstr "بانتظار التسليم"
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__partially_available
-msgid "Partially Available"
-msgstr "متوفر جزئياً"
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__return_required
-msgid "Return Required"
-msgstr "يلزم الإرجاع"
-
-#. module: ncollection_invoice_stock
-#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_status__done
-msgid "Completed"
-msgstr "مكتمل"

@@ -65,6 +65,138 @@ class AccountMove(models.Model):
     ], string='Stock', compute='_compute_nc_stock_status',
         help='The linked receipt / delivery: what the warehouse still has to validate.')
 
+    # N09 final policy: an invoice posted while the warehouse did not have the goods free. Odoo books COGS at posting
+    # (anglo-saxon), so such an invoice recognises cost before the delivery: it is marked, by whom, and why - never
+    # hidden, never re-valued. The accounting entries themselves are Odoo's own and unchanged.
+    nc_stock_advance = fields.Boolean(
+        'Advance invoice (before stock)', readonly=True, copy=False, tracking=True,
+        help='Posted while the warehouse did not have the full quantity free: cost of goods sold was booked before '
+             'the goods left.')
+    nc_stock_advance_user_id = fields.Many2one('res.users', 'Advance invoice posted by', readonly=True, copy=False)
+    nc_stock_advance_note = fields.Text('Stock shortfall at posting', readonly=True, copy=False)
+    nc_stock_shortfall = fields.Text(
+        'Stock shortfall', compute='_compute_nc_stock_shortfall',
+        help='Draft customer invoice: storable products the warehouse does not have free for this invoice.')
+    nc_stock_timing_note = fields.Char(compute='_compute_nc_stock_timing_note')
+
+    @api.depends('state', 'move_type', 'invoice_line_ids.product_id', 'invoice_line_ids.quantity',
+                 'invoice_line_ids.product_uom_id', 'nc_stock_warehouse_id', 'company_id')
+    def _compute_nc_stock_shortfall(self):
+        for move in self:
+            move.nc_stock_shortfall = False
+            if move.state == 'draft' and move._nc_policy_applies():
+                short = move._nc_shortfalls()
+                move.nc_stock_shortfall = move._nc_shortfall_text(short) if short else False
+
+    @api.depends('nc_stock_status', 'move_type', 'state')
+    def _compute_nc_stock_timing_note(self):
+        for move in self:
+            note = False
+            if move.state == 'posted' and move.nc_stock_status in ('awaiting_delivery', 'partially_available') \
+                    and move.move_type == 'out_invoice':
+                note = self.env._('Cost of goods sold is already booked; the goods have not left the warehouse yet. '
+                                  'Validate the delivery to align stock with the books.')
+            elif move.state == 'posted' and move.nc_stock_status == 'awaiting_receipt' \
+                    and move.move_type == 'in_invoice':
+                note = self.env._('The stock account is already debited; the goods have not been received yet. '
+                                  'Validate the receipt to align stock with the books.')
+            move.nc_stock_timing_note = note
+
+    # ------------------------------------------------------------------ N09 final policy
+    def _nc_policy_applies(self):
+        """A direct CUSTOMER invoice under a stock mode: the only document whose posting books COGS before delivery."""
+        self.ensure_one()
+        company = self.company_id
+        if self.move_type != 'out_invoice' or company.nc_invoice_stock_mode == 'off':
+            return False
+        since = company.nc_invoice_stock_since
+        # the POSTING date decides (review M7): a backdated invoice_date cannot dodge the check
+        return not (since and (self.date or fields.Date.context_today(self)) < since)
+
+    def _nc_shortfalls(self):
+        """[(product, needed, free)] in the product's unit, for the eligible lines' quantity not yet covered by a
+        transfer, against what the invoice's warehouse has FREE (on hand minus reservations)."""
+        self.ensure_one()
+        needed = {}
+        for line in self.invoice_line_ids._nc_stock_eligible():
+            missing = line.quantity - line._nc_covered_qty()
+            if line.product_uom_id.compare(missing, 0) <= 0:
+                continue
+            qty = line.product_uom_id._compute_quantity(missing, line.product_id.uom_id, rounding_method='HALF-UP')
+            needed[line.product_id] = needed.get(line.product_id, 0.0) + qty
+        if not needed:
+            return []
+        try:
+            wh = self._nc_warehouse()
+        except UserError:
+            return [(product, qty, 0.0) for product, qty in needed.items()]
+        result = []
+        for product, qty in needed.items():
+            free = product.sudo().with_company(self.company_id).with_context(location=wh.lot_stock_id.id).free_qty
+            if product.uom_id.compare(qty, free) > 0:
+                result.append((product, qty, free))
+        return result
+
+    def _nc_shortfall_text(self, shortfalls):
+        return '\n'.join(self.env._('%(product)s: %(needed)s %(unit)s needed, %(free)s free',
+                                    product=product.display_name, needed=round(needed, 4), free=round(free, 4),
+                                    unit=product.uom_id.name)
+                         for product, needed, free in shortfalls)
+
+    _NC_ADVANCE_FIELDS = ('nc_stock_advance', 'nc_stock_advance_user_id', 'nc_stock_advance_note')
+
+    def write(self, vals):
+        # the advance-invoice trail is written by the posting check only (sudo); a client can neither set nor clear it
+        if not self.env.su and any(f in vals for f in self._NC_ADVANCE_FIELDS):
+            vals = {k: v for k, v in vals.items() if k not in self._NC_ADVANCE_FIELDS}
+        return super().write(vals)
+
+    def _nc_check_post_policy(self):
+        """Before posting: refuse an invoice that would book COGS for goods the warehouse does not have, unless the
+        user is authorised. Returns {invoice: shortfall text} to mark as advance invoices once actually posted.
+        'allow' (the default) changes nothing. Runs inside _post, so every posting path (button, wizard, cron, RPC)
+        is checked - it never alters what _post books."""
+        authorised = self.env.user.has_group('ncollection_invoice_stock.group_advance_invoice')
+        to_mark = {}
+        for inv in self:
+            policy = inv.company_id.nc_invoice_stock_post_policy
+            if policy == 'allow' or inv.state != 'draft' or not inv._nc_policy_applies():
+                continue
+            short = inv._nc_shortfalls()
+            if not short:
+                continue
+            text = inv._nc_shortfall_text(short)
+            if policy == 'block' and not authorised:
+                raise UserError(self.env._(
+                    'Invoice %(name)s cannot be posted: the warehouse does not have these goods free.\n%(lines)s\n\n'
+                    'Posting would book the cost of goods sold before the goods leave. Receive the goods first, '
+                    'reduce the quantity, or ask a user with "Advance invoicing before stock" to post it.',
+                    name=inv.display_name, lines=text))
+            to_mark[inv] = text
+        return to_mark
+
+    def _nc_mark_advance(self, to_mark):
+        for inv, text in to_mark.items():
+            if inv.state != 'posted':
+                continue        # skipped or not posted by the engine: no trail on a draft
+            policy = inv.company_id.nc_invoice_stock_post_policy
+            inv.sudo().write({'nc_stock_advance': True, 'nc_stock_advance_user_id': self.env.user.id,
+                              'nc_stock_advance_note': text})
+            inv.message_post(body=self.env._(
+                'Advance invoice: posted by %(user)s before the goods were available (policy: %(policy)s). '
+                'Cost of goods sold is booked now; the delivery follows when the stock arrives.\n%(lines)s',
+                user=self.env.user.name, lines=text,
+                policy=dict(inv.company_id._fields['nc_invoice_stock_post_policy']._description_selection(
+                    self.env))[policy]))
+
+    def _post(self, soft=True):
+        # N09 review (HIGH 1): the stock policy is a control, so it sits on the one method every posting path reaches
+        # (Rule 4). It only refuses or records; the accounting _post produces is untouched.
+        to_mark = self._nc_check_post_policy()
+        res = super()._post(soft=soft)
+        self._nc_mark_advance(to_mark)
+        return res
+
     @api.depends('nc_picking_ids')
     def _compute_nc_picking_count(self):
         for move in self:
@@ -219,6 +351,21 @@ class AccountMove(models.Model):
     def _autopost_draft_entries(self, batch_size=100):
         candidates = self.search([('state', '=', 'draft'), ('auto_post', '!=', 'no'),
                                   ('date', '<=', fields.Date.context_today(self))])
+        # N09: a scheduled post is nobody's authorisation. Under "Require available stock" a short invoice is held
+        # (auto-post switched off, reason on the document) instead of booking COGS unattended; under "Warn" it posts
+        # and is recorded as an advance invoice.
+        for inv in candidates:
+            policy = inv.company_id.nc_invoice_stock_post_policy
+            if policy == 'allow' or not inv._nc_policy_applies():
+                continue
+            short = inv._nc_shortfalls()
+            if not short:
+                continue
+            text = inv._nc_shortfall_text(short)
+            if policy == 'block':
+                inv.sudo().auto_post = 'no'
+                inv.message_post(body=self.env._(
+                    'Automatic posting held: the warehouse does not have these goods free.\n%s', text))
         res = super()._autopost_draft_entries(batch_size=batch_size)
         candidates.exists()._nc_after_post(tolerant=True)
         return res

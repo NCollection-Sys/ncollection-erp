@@ -6,3 +6,46 @@ per company and opt-in (Off / Prepare / Immediate). Never retroactive: documents
 mode was switched on never move stock. Never negative: an outgoing transfer without enough stock is left
 for the warehouse. Credit notes return the goods. Older documents are listed under Inventory > Reporting >
 Direct Invoices Without Stock for review, never moved automatically.
+
+Invoicing before stock (N09 final policy, 19.0.1.4.0)
+=====================================================
+
+Setting: Settings › Inventory › Invoices and Bills › **Invoicing before stock** (per company, Workspace
+Administrator / Owner). Shown only when the stock mode is not Off.
+
+==================  ===========================================================================================
+Policy              What happens when a direct customer invoice asks for more than the warehouse has FREE
+==================  ===========================================================================================
+Allow (default)     Unchanged behaviour of every existing company: posts; Immediate still never forces a delivery
+                    the stock cannot cover (it stays ready for the warehouse).
+Warn                Posts; the draft shows the shortfall before posting; the posted invoice is marked
+                    **Advance invoice** with the user and the shortfall (field + chatter).
+Require stock       Refused with the shortfall listed, unless the user holds the group **Advance invoicing before
+                    stock** (given on purpose through a role / profile); then posted and marked as above.
+                    A scheduled auto-post is nobody's authorisation: it is held (auto-post off, reason on the
+                    document).
+==================  ===========================================================================================
+
+Scope: only customer invoices (``out_invoice``) not linked to a sales order (or POS / skip flag), only storable
+product lines, only the quantity not already covered by a transfer of the same line, measured against the free
+quantity (on hand minus reservations) of the invoice's warehouse. Services, consumables, vendor bills, credit notes
+and order-linked lines are never checked. Order-linked documents keep following their order; nothing is moved twice
+(existing idempotency per invoice line).
+
+Accounting analysis (no core change)
+------------------------------------
+Odoo 19 (real-time / Anglo-Saxon) books COGS when the customer invoice is posted and debits the stock account when
+the vendor bill is posted; the transfer itself books nothing further. Consequence: between posting and the physical
+movement the stock account and the physical stock value differ by exactly the undelivered (or unreceived) quantity
+× cost. This module does **not** alter those entries. It:
+
+* lets the company forbid that timing difference for unauthorised users (Require stock);
+* makes it visible: shortfall banner on the draft, **Advance invoice** mark on the posted invoice, and a timing banner
+  on every posted invoice whose delivery (or bill whose receipt) is still open;
+* is proven by tests that measure ``stock account balance − qty on hand × average cost``: −192 after an advance
+  invoice of 12 @ 16 with nothing delivered, −48 after 9 delivered with 3 back-ordered, 0 once fulfilled.
+
+Closing / month end: list posted customer invoices with an open delivery (Stock = Awaiting Delivery / Partially
+Available) and posted bills with Stock = Awaiting Receipt; their quantity × cost is the timing difference to explain
+or accrue. A goods-in-transit / deferred-COGS posting would change Odoo's accounting and needs a separate accounting
+decision and approval; it is not built.

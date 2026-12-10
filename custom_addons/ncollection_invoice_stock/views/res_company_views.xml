@@ -10,6 +10,7 @@
                     <group>
                         <field name="nc_invoice_stock_mode" widget="radio"/>
                         <field name="nc_invoice_stock_refund_mode" widget="radio" invisible="nc_invoice_stock_mode == 'off'"/>
+                        <field name="nc_invoice_stock_post_policy" widget="radio" invisible="nc_invoice_stock_mode == 'off'"/>
                         <field name="nc_invoice_stock_since" invisible="not nc_invoice_stock_since"/>
                         <field name="nc_invoice_stock_warehouse_id" invisible="nc_invoice_stock_mode == 'off'"/>
                     </group>

@@ -21,6 +21,17 @@ class ResCompany(models.Model):
         ('none', 'Credit notes never move stock'),
         ('prepare', 'Prepare a return transfer, validated by the warehouse'),
     ], string='Credit notes', default='none', required=True)
+    # N09 final policy: what may be posted when a direct customer invoice asks for more than the warehouse has free.
+    # Default 'allow' = the behaviour every company had before this setting existed (no silent tightening).
+    nc_invoice_stock_post_policy = fields.Selection([
+        ('allow', 'Allow posting (no stock check)'),
+        ('warn', 'Allow posting, warn and record it as an advance invoice'),
+        ('block', 'Require available stock; only authorised users may invoice in advance'),
+    ], string='Invoicing before stock', default='allow', required=True,
+        help='Customer invoices NOT linked to a sales order, for storable products, when the warehouse does not have '
+             'the quantity free. Posting such an invoice books the cost of goods sold now (Odoo standard), before the '
+             'goods leave. "Warn" posts it and marks it as an advance invoice; "Require available stock" refuses it '
+             'unless the user holds "Advance invoicing before stock". Services and consumables are never checked.')
     nc_invoice_stock_warehouse_id = fields.Many2one(
         'stock.warehouse', string='Default warehouse for direct invoices',
         check_company=True)
