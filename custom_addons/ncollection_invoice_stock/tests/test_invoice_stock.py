@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import Command, fields
 from odoo.tests import tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -233,7 +235,7 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
     def test_duplicate_flag_and_skip(self):
         self.company.nc_invoice_stock_mode = 'immediate'
         bill = self._doc('in_invoice', qty=1)
-        bill.nc_stock_skip = True
+        bill.sudo().nc_stock_skip = True
         bill.action_post()
         self.assertFalse(bill.nc_picking_ids)
 
@@ -656,7 +658,7 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         inv.with_user(self.clerk).action_post()
         self.assertEqual(inv.state, 'posted')
         skipped = self._lines_doc('out_invoice', [(self.goods, 4, 30.0)])
-        skipped.nc_stock_skip = True                 # the same path an order-linked line takes (_nc_is_order_linked)
+        skipped.sudo().nc_stock_skip = True  # same path an order-linked line takes (_nc_is_order_linked)
         self.assertFalse(skipped.nc_stock_shortfall)
         skipped.with_user(self.clerk).action_post()
         self.assertFalse(skipped.nc_picking_ids)
@@ -710,3 +712,42 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         plain = self._lines_doc('out_invoice', [(self.service, 1, 50.0)])
         plain.with_user(self.clerk).write({'nc_stock_advance': True})
         self.assertFalse(plain.nc_stock_advance, 'nor forge it')
+
+    def test_r16_review_bypasses_are_closed(self):
+        """r16 re-review: the stock opt-out, create, backdating, a shared batch and other invoices' unreserved demand
+        cannot get a short invoice past 'block'; a reset-to-draft clears the trail."""
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'block'})
+        self._receive(3)
+        clerk_moves = self.env['account.move'].with_user(self.clerk)
+        # H1: the opt-out is server-only
+        inv = self._lines_doc('out_invoice', [(self.goods, 5, 30.0)])
+        inv.with_user(self.clerk).write({'nc_stock_skip': True})
+        self.assertFalse(inv.nc_stock_skip)
+        with self.assertRaisesRegex(Exception, 'cannot be posted'):
+            inv.with_user(self.clerk).action_post()
+        # create cannot forge the trail or the opt-out
+        forged = clerk_moves.create({
+            'move_type': 'out_invoice', 'partner_id': inv.partner_id.id, 'nc_stock_skip': True,
+            'nc_stock_advance': True, 'nc_stock_advance_user_id': self.env.user.id, 'nc_stock_advance_note': 'x',
+            'invoice_line_ids': [Command.create({'product_id': self.service.id, 'quantity': 1, 'price_unit': 5})]})
+        self.assertFalse(forged.nc_stock_skip or forged.nc_stock_advance or forged.nc_stock_advance_note)
+        # M2: an accounting date before the stock mode does not dodge the check
+        inv.date = (inv.company_id.nc_invoice_stock_since or fields.Date.today()) - timedelta(days=30)
+        with self.assertRaisesRegex(Exception, 'cannot be posted'):
+            inv.with_user(self.clerk).action_post()
+        # M1: two invoices of 2 in one batch cannot share the 3 free units
+        a = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        b = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        with self.assertRaisesRegex(Exception, 'cannot be posted'):
+            (a | b).with_user(self.clerk).action_post()
+        self.assertEqual((a | b).mapped('state'), ['draft', 'draft'])
+        # ... nor one after the other: a's Prepare transfer promises 2 of the 3 units
+        a.with_user(self.clerk).action_post()
+        with self.assertRaisesRegex(Exception, 'cannot be posted'):
+            b.with_user(self.clerk).action_post()
+        # reset to draft clears the advance trail; the chatter keeps the history
+        self.clerk.group_ids = [Command.link(self.advance_group.id)]
+        b.with_user(self.clerk).action_post()
+        self.assertTrue(b.nc_stock_advance)
+        b.button_draft()
+        self.assertFalse(b.nc_stock_advance or b.nc_stock_advance_user_id or b.nc_stock_advance_note)

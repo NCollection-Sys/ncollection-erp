@@ -49,3 +49,17 @@ Closing / month end: list posted customer invoices with an open delivery (Stock 
 Available) and posted bills with Stock = Awaiting Receipt; their quantity × cost is the timing difference to explain
 or accrue. A goods-in-transit / deferred-COGS posting would change Odoo's accounting and needs a separate accounting
 decision and approval; it is not built.
+
+The policy is a posting **control**, not a valuation or reconciliation method. It narrows when the timing difference
+can arise and records who created it; it does not remove the need to reconcile the stock account with the physical
+stock value at every closing.
+
+Limits (r16 review, accepted and documented)
+--------------------------------------------
+* Free stock = on hand − reservations − the unreserved demand of other direct invoices (Prepare transfers) − what
+  earlier invoices of the same posting batch took. It is read without a database lock: two users posting the same
+  last units in the same second can both pass. The warehouse still never goes negative (Immediate never forces).
+* An invoice line linked to a sales order line follows the order and is not checked; linking one needs sales rights.
+* The shortfall message shows the free quantity of the invoice's warehouse to the invoicing user, even without
+  Inventory rights (the check needs it; the figures are company-scoped).
+* The stock opt-out (``nc_stock_skip``) and the advance trail are written by the server only (create and write).

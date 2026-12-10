@@ -109,14 +109,30 @@ class AccountMove(models.Model):
         company = self.company_id
         if self.move_type != 'out_invoice' or company.nc_invoice_stock_mode == 'off':
             return False
-        since = company.nc_invoice_stock_since
-        # the POSTING date decides (review M7): a backdated invoice_date cannot dodge the check
-        return not (since and (self.date or fields.Date.context_today(self)) < since)
+        # r16 security review M2: neither invoice_date nor the (editable) accounting date can dodge the check - the
+        # policy is about posting NOW, so it applies to every draft posted while a stock mode is on.
+        return True
 
-    def _nc_shortfalls(self):
+    def _nc_pending_direct_demand(self, product, wh):
+        """Units of `product` (product unit) that OTHER direct invoices already promised from `wh` but that are not
+        reserved yet (Prepare-mode transfers wait unreserved): free_qty does not subtract them (r16 review M1)."""
+        moves = self.env['stock.move'].sudo().search([
+            ('product_id', '=', product.id), ('nc_invoice_line_id', '!=', False),
+            ('nc_invoice_line_id.move_id', 'not in', self.ids),
+            ('state', 'not in', ('done', 'cancel', 'draft')),
+            ('location_id', 'child_of', wh.lot_stock_id.id),
+            ('location_dest_id.usage', 'in', ('customer', 'transit', 'inventory')),
+        ])
+        return sum(max(m.product_qty - m.product_uom._compute_quantity(m.quantity, product.uom_id), 0.0)
+                   for m in moves)
+
+    def _nc_shortfalls(self, consumed=None):
         """[(product, needed, free)] in the product's unit, for the eligible lines' quantity not yet covered by a
-        transfer, against what the invoice's warehouse has FREE (on hand minus reservations)."""
+        transfer, against what the invoice's warehouse has FREE (on hand minus reservations, minus the unreserved
+        demand of other direct invoices, minus what earlier invoices of the same posting batch took: `consumed`,
+        {(product, warehouse): qty}, updated in place)."""
         self.ensure_one()
+        consumed = {} if consumed is None else consumed
         needed = {}
         for line in self.invoice_line_ids._nc_stock_eligible():
             missing = line.quantity - line._nc_covered_qty()
@@ -132,7 +148,11 @@ class AccountMove(models.Model):
             return [(product, qty, 0.0) for product, qty in needed.items()]
         result = []
         for product, qty in needed.items():
+            key = (product.id, wh.id)
             free = product.sudo().with_company(self.company_id).with_context(location=wh.lot_stock_id.id).free_qty
+            free -= self._nc_pending_direct_demand(product, wh) + consumed.get(key, 0.0)
+            free = max(free, 0.0)
+            consumed[key] = consumed.get(key, 0.0) + qty
             if product.uom_id.compare(qty, free) > 0:
                 result.append((product, qty, free))
         return result
@@ -145,10 +165,21 @@ class AccountMove(models.Model):
 
     _NC_ADVANCE_FIELDS = ('nc_stock_advance', 'nc_stock_advance_user_id', 'nc_stock_advance_note')
 
+    # server-only fields: the advance trail, and the stock opt-out (r16 security review H1: a client setting
+    # nc_stock_skip would take the invoice out of the posting check with no trail at all)
+    _NC_SERVER_FIELDS = _NC_ADVANCE_FIELDS + ('nc_stock_skip',)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # r16 review: create (RPC, import, default_ context) could forge the trail as well as write
+        if not self.env.su:
+            vals_list = [{k: v for k, v in vals.items() if k not in self._NC_SERVER_FIELDS} for vals in vals_list]
+        return super().create(vals_list)
+
     def write(self, vals):
         # the advance-invoice trail is written by the posting check only (sudo); a client can neither set nor clear it
-        if not self.env.su and any(f in vals for f in self._NC_ADVANCE_FIELDS):
-            vals = {k: v for k, v in vals.items() if k not in self._NC_ADVANCE_FIELDS}
+        if not self.env.su and any(f in vals for f in self._NC_SERVER_FIELDS):
+            vals = {k: v for k, v in vals.items() if k not in self._NC_SERVER_FIELDS}
         return super().write(vals)
 
     def _nc_check_post_policy(self):
@@ -158,11 +189,12 @@ class AccountMove(models.Model):
         is checked - it never alters what _post books."""
         authorised = self.env.user.has_group('ncollection_invoice_stock.group_advance_invoice')
         to_mark = {}
+        consumed = {}       # one posting batch cannot promise the same free units twice (r16 review M1)
         for inv in self:
             policy = inv.company_id.nc_invoice_stock_post_policy
             if policy == 'allow' or inv.state != 'draft' or not inv._nc_policy_applies():
                 continue
-            short = inv._nc_shortfalls()
+            short = inv._nc_shortfalls(consumed)
             if not short:
                 continue
             text = inv._nc_shortfall_text(short)
@@ -302,7 +334,7 @@ class AccountMove(models.Model):
         for old, dup in zip(self, new):
             # a duplicate of an order-linked document is not a direct sale or purchase
             if any(line._nc_is_order_linked() for line in old.invoice_line_ids):
-                dup.nc_stock_skip = True
+                dup.sudo().nc_stock_skip = True
         return new
 
     def _nc_validate_now(self, picking):
@@ -326,8 +358,9 @@ class AccountMove(models.Model):
             move.picked = True
         picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
 
-    # The engine's _post() is never overridden (engine boundary, FPA §6): stock follows the WORKFLOW entry points
-    # that post an invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
+    # refuses or records without altering the entries): stock follows the WORKFLOW entry points that post an
+    # invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
+    # refuses or records without altering the entries): stock follows the WORKFLOW entry points that post an invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
     # _nc_sync_stock is idempotent, so a document reached twice still gets one transfer.
     def _nc_after_post(self, tolerant=False):
         for inv in self.filtered(lambda m: m.state == 'posted' and m.company_id.nc_invoice_stock_mode != 'off'):
@@ -351,21 +384,20 @@ class AccountMove(models.Model):
     def _autopost_draft_entries(self, batch_size=100):
         candidates = self.search([('state', '=', 'draft'), ('auto_post', '!=', 'no'),
                                   ('date', '<=', fields.Date.context_today(self))])
+        held = candidates.filtered(lambda m: m.move_type == 'out_invoice'
+                                   and m.company_id.nc_invoice_stock_post_policy == 'block'
+                                   and m.company_id.nc_invoice_stock_mode != 'off')
         # N09: a scheduled post is nobody's authorisation. Under "Require available stock" a short invoice is held
         # (auto-post switched off, reason on the document) instead of booking COGS unattended; under "Warn" it posts
         # and is recorded as an advance invoice.
-        for inv in candidates:
-            policy = inv.company_id.nc_invoice_stock_post_policy
-            if policy == 'allow' or not inv._nc_policy_applies():
-                continue
-            short = inv._nc_shortfalls()
-            if not short:
-                continue
-            text = inv._nc_shortfall_text(short)
-            if policy == 'block':
+        consumed = {}
+        for inv in held:
+            short = inv._nc_shortfalls(consumed)
+            if short:
                 inv.sudo().auto_post = 'no'
                 inv.message_post(body=self.env._(
-                    'Automatic posting held: the warehouse does not have these goods free.\n%s', text))
+                    'Automatic posting held: the warehouse does not have these goods free.\n%s',
+                    inv._nc_shortfall_text(short)))
         res = super()._autopost_draft_entries(batch_size=batch_size)
         candidates.exists()._nc_after_post(tolerant=True)
         return res
@@ -386,6 +418,9 @@ class AccountMove(models.Model):
         res = super().button_draft()
         for inv in self:
             inv.sudo().with_company(inv.company_id)._nc_cancel_pending_stock()
+        # r16 review: a re-post is judged afresh; the earlier advance posting stays in the chatter
+        self.filtered('nc_stock_advance').sudo().write(
+            {'nc_stock_advance': False, 'nc_stock_advance_user_id': False, 'nc_stock_advance_note': False})
         return res
 
     def button_cancel(self):
