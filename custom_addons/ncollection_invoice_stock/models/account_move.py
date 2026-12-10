@@ -187,8 +187,8 @@ class AccountMove(models.Model):
     def _nc_check_post_policy(self):
         """Before posting: refuse an invoice that would book COGS for goods the warehouse does not have, unless the
         user is authorised. Returns {invoice: shortfall text} to mark as advance invoices once actually posted.
-        'allow' (the default) changes nothing. Called by every workflow entry point that posts a direct invoice (button,
-        "Post entries" wizard, auto-post cron); it never alters what the engine books."""
+        'allow' (the default) changes nothing. Called by every workflow entry point that posts a direct invoice (the
+        button, "Post entries" wizard, auto-post cron); it never alters what the engine books."""
         authorised = self.env.user.has_group('ncollection_invoice_stock.group_advance_invoice')
         to_mark = {}
         consumed = {}       # one posting batch cannot promise the same free units twice (r16 review M1)
