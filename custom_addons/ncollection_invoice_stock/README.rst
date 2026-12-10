@@ -63,3 +63,4 @@ Limits (r16 review, accepted and documented)
 * The shortfall message shows the free quantity of the invoice's warehouse to the invoicing user, even without
   Inventory rights (the check needs it; the figures are company-scoped).
 * The stock opt-out (``nc_stock_skip``) and the advance trail are written by the server only (create and write).
+  The opt-out only stops transfer creation; the posting check ignores it and honours real order links only.

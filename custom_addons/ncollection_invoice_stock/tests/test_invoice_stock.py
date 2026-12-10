@@ -658,10 +658,14 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         inv.with_user(self.clerk).action_post()
         self.assertEqual(inv.state, 'posted')
         skipped = self._lines_doc('out_invoice', [(self.goods, 4, 30.0)])
-        skipped.sudo().nc_stock_skip = True  # same path an order-linked line takes (_nc_is_order_linked)
-        self.assertFalse(skipped.nc_stock_shortfall)
+        skipped.sudo().nc_stock_skip = True  # e.g. a duplicate of an order-linked invoice (r16 review)
+        self.assertTrue(skipped.nc_stock_shortfall, "the opt-out never exempts from the posting check")
+        with self.assertRaisesRegex(Exception, "cannot be posted"):
+            skipped.with_user(self.clerk).action_post()
+        self.clerk.group_ids = [Command.link(self.advance_group.id)]
         skipped.with_user(self.clerk).action_post()
-        self.assertFalse(skipped.nc_picking_ids)
+        self.assertFalse(skipped.nc_picking_ids, "but it still creates no transfer")
+        self.assertTrue(skipped.nc_stock_advance)
 
     def test_policy_is_per_warehouse(self):
         self.company.write({'nc_invoice_stock_mode': 'immediate', 'nc_invoice_stock_post_policy': 'block'})

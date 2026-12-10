@@ -15,7 +15,7 @@ class AccountMoveLine(models.Model):
 
     nc_stock_move_ids = fields.One2many('stock.move', 'nc_invoice_line_id', string='Stock moves')
 
-    def _nc_is_order_linked(self):
+    def _nc_is_order_linked(self, real_only=False):
         self.ensure_one()
         if 'sale_line_ids' in self._fields and self.sale_line_ids:
             return True
@@ -25,13 +25,15 @@ class AccountMoveLine(models.Model):
         # flows that move stock themselves (Point of Sale), or an explicit opt-out
         if 'pos_order_ids' in move._fields and move.pos_order_ids:
             return True
-        return bool(move.nc_stock_skip)
+        # the opt-out only stops TRANSFER creation; the posting check honours real links only (r16 review: a
+        # duplicate of an order-linked invoice carries the flag but its edited lines are linked to nothing)
+        return not real_only and bool(move.nc_stock_skip)
 
-    def _nc_stock_eligible(self):
+    def _nc_stock_eligible(self, for_policy=False):
         """Product lines of a storable product that no order already moves."""
         return self.filtered(
             lambda line: line.display_type == 'product' and line.product_id.is_storable
-            and line.quantity > 0 and not line._nc_is_order_linked())
+            and line.quantity > 0 and not line._nc_is_order_linked(real_only=for_policy))
 
     def _nc_covered_qty(self):
         """Quantity (in the line's unit) already planned or moved for this line."""
@@ -134,7 +136,7 @@ class AccountMove(models.Model):
         self.ensure_one()
         consumed = {} if consumed is None else consumed
         needed = {}
-        for line in self.invoice_line_ids._nc_stock_eligible():
+        for line in self.invoice_line_ids._nc_stock_eligible(for_policy=True):
             missing = line.quantity - line._nc_covered_qty()
             if line.product_uom_id.compare(missing, 0) <= 0:
                 continue
