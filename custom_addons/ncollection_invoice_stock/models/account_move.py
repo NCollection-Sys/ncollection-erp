@@ -358,9 +358,9 @@ class AccountMove(models.Model):
             move.picked = True
         picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
 
+    # Stock creation never hooks _post() (engine boundary, FPA §6; only the N09 posting CHECK sits there, and it
     # refuses or records without altering the entries): stock follows the WORKFLOW entry points that post an
     # invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
-    # refuses or records without altering the entries): stock follows the WORKFLOW entry points that post an invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
     # _nc_sync_stock is idempotent, so a document reached twice still gets one transfer.
     def _nc_after_post(self, tolerant=False):
         for inv in self.filtered(lambda m: m.state == 'posted' and m.company_id.nc_invoice_stock_mode != 'off'):
