@@ -614,7 +614,7 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         # partial delivery of the 3 on hand, backorder for 2, then the goods arrive and the backorder ships
         res = self._validate(picking, qty=3)
         if isinstance(res, dict) and res.get('res_model') == 'stock.backorder.confirmation':
-            self.env['stock.backorder.confirmation'].with_context(res['context']).create({}).process()
+            self.env['stock.backorder.confirmation'].with_context(**res['context']).create({}).process()
         backorder = inv.nc_picking_ids.filtered(lambda p: p.state not in ('done', 'cancel'))
         self.assertEqual(len(backorder), 1, 'the remaining 2 wait as a backorder of the same invoice')
         self.assertEqual(backorder.move_ids.nc_invoice_line_id, inv.invoice_line_ids)
@@ -648,7 +648,7 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         self.assertAlmostEqual(self._valuation_gap(), -192.0, msg='COGS booked for all 12 units, none delivered yet')
         res = self._validate(over.nc_picking_ids, qty=9)                # the 9 on hand leave, 3 backordered
         if isinstance(res, dict) and res.get('res_model') == 'stock.backorder.confirmation':
-            self.env['stock.backorder.confirmation'].with_context(res['context']).create({}).process()
+            self.env['stock.backorder.confirmation'].with_context(**res['context']).create({}).process()
         self.assertEqual(self._qty(self.goods), 0, 'never negative')
         self.assertAlmostEqual(self._valuation_gap(), -48.0, msg='only the 3 undelivered units remain a timing gap')
 
