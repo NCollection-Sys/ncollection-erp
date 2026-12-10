@@ -69,3 +69,7 @@ Limits (r16 review, accepted and documented)
   Warn). The accounting engine's ``_post`` is NOT overridden (FPA §6, ``TestEngineBoundary``); it is private, so
   no client can call it remotely. Server code of another module that called ``_post`` directly on a direct
   invoice would not be checked; no such caller exists in the installed modules today.
+* Also checked: the list action "Validate" / journal dashboard (``action_validate_moves_with_confirmation``). A
+  hold by the auto-post cron is committed before the engine runs, so a rollback of the cron batch cannot undo it.
+* Online payment of a DRAFT direct invoice by a customer (portal) under Require stock is refused like any
+  unauthorised posting; customers normally pay posted invoices, so this only affects unusual set-ups.

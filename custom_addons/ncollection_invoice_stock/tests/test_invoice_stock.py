@@ -772,3 +772,16 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
             self.env['account.move']._autopost_draft_entries()
         self.assertEqual(inv.state, 'posted')
         self.assertTrue(inv.nc_stock_advance, 'a scheduled post under Warn is recorded as an advance invoice')
+
+    def test_list_validate_action_is_checked(self):
+        """The list action "Validate" / journal dashboard post through the engine directly: checked too."""
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'block'})
+        inv = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        with self.assertRaisesRegex(Exception, 'cannot be posted'):
+            inv.with_user(self.clerk).action_validate_moves_with_confirmation()
+        self.assertEqual(inv.state, 'draft')
+        self.clerk.group_ids = [Command.link(self.advance_group.id)]
+        inv.with_user(self.clerk).action_validate_moves_with_confirmation()
+        self.assertEqual(inv.state, 'posted')
+        self.assertTrue(inv.nc_stock_advance)
+        self.assertTrue(inv.nc_picking_ids, 'and stock follows, as on every other posting path')

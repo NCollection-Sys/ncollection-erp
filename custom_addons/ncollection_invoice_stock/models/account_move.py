@@ -379,6 +379,15 @@ class AccountMove(models.Model):
         self._nc_after_post()
         return res
 
+    def action_validate_moves_with_confirmation(self):
+        # N09 review: the list action "Validate" and the journal dashboard post drafts through the engine directly
+        drafts = self.filtered(lambda m: m.state == 'draft')
+        to_mark = drafts._nc_check_post_policy()
+        res = super().action_validate_moves_with_confirmation()
+        drafts._nc_mark_advance(to_mark)
+        drafts._nc_after_post()
+        return res
+
     @api.model
     def _autopost_draft_entries(self, batch_size=100):
         candidates = self.search([('state', '=', 'draft'), ('auto_post', '!=', 'no'),
@@ -390,6 +399,7 @@ class AccountMove(models.Model):
         # (auto-post switched off, reason on the document) instead of booking COGS unattended; under "Warn" it posts
         # and is recorded as an advance invoice.
         consumed = {}
+        held_any = False
         for inv in held:
             short = inv._nc_shortfalls(consumed)
             if short:
@@ -397,6 +407,11 @@ class AccountMove(models.Model):
                 inv.message_post(body=self.env._(
                     'Automatic posting held: the warehouse does not have these goods free.\n%s',
                     inv._nc_shortfall_text(short)))
+                held_any = True
+        # review M3b: Odoo's cron rolls back a batch when one move fails, which would undo the hold and let the
+        # engine post a short invoice unchecked. The hold is committed first (as the cron itself commits per batch).
+        if held_any:
+            self.env["ir.cron"]._commit_progress()   # Odoo's own cron commit (no progress counted)
         warn = candidates.filtered(lambda m: m.move_type == 'out_invoice' and m.auto_post != 'no'
                                    and m.company_id.nc_invoice_stock_post_policy == 'warn'
                                    and m.company_id.nc_invoice_stock_mode != 'off')
