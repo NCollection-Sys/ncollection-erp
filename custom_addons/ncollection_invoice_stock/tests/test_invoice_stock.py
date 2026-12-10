@@ -785,3 +785,17 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         self.assertEqual(inv.state, 'posted')
         self.assertTrue(inv.nc_stock_advance)
         self.assertTrue(inv.nc_picking_ids, 'and stock follows, as on every other posting path')
+
+    def test_invoicing_user_without_stock_rights_reads_the_banners(self):
+        """r16 browser acceptance: a billing user with neither Inventory nor Point of Sale rights opens the invoice
+        list and form (the shortfall / status / timing fields compute server-side)."""
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'warn'})
+        self._receive(1)
+        posted = self._lines_doc('out_invoice', [(self.goods, 1, 30.0)])
+        posted.action_post()
+        draft = self._lines_doc('out_invoice', [(self.goods, 4, 30.0)])
+        both = (posted | draft).with_user(self.clerk)
+        both.invalidate_recordset()
+        values = both.read(['nc_stock_shortfall', 'nc_stock_status', 'nc_stock_timing_note', 'nc_stock_advance'])
+        self.assertTrue(values[1]['nc_stock_shortfall'])
+        self.assertEqual(values[0]['nc_stock_status'], 'awaiting_delivery')

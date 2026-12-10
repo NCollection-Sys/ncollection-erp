@@ -134,9 +134,12 @@ class AccountMove(models.Model):
         demand of other direct invoices, minus what earlier invoices of the same posting batch took: `consumed`,
         {(product, warehouse): qty}, updated in place)."""
         self.ensure_one()
+        # read-only lookup of order links, transfers and warehouse stock: an invoicing user may hold neither
+        # Inventory nor Point of Sale rights (found in the r16 browser acceptance: the form failed on pos_order_ids)
+        inv = self.sudo().with_company(self.company_id)
         consumed = {} if consumed is None else consumed
         needed = {}
-        for line in self.invoice_line_ids._nc_stock_eligible(for_policy=True):
+        for line in inv.invoice_line_ids._nc_stock_eligible(for_policy=True):
             missing = line.quantity - line._nc_covered_qty()
             if line.product_uom_id.compare(missing, 0) <= 0:
                 continue
@@ -145,14 +148,14 @@ class AccountMove(models.Model):
         if not needed:
             return []
         try:
-            wh = self._nc_warehouse()
+            wh = inv._nc_warehouse()
         except UserError:
             return [(product, qty, 0.0) for product, qty in needed.items()]
         result = []
         for product, qty in needed.items():
             key = (product.id, wh.id)
             free = product.sudo().with_company(self.company_id).with_context(location=wh.lot_stock_id.id).free_qty
-            free -= self._nc_pending_direct_demand(product, wh) + consumed.get(key, 0.0)
+            free -= inv._nc_pending_direct_demand(product, wh) + consumed.get(key, 0.0)
             free = max(free, 0.0)
             consumed[key] = consumed.get(key, 0.0) + qty
             if product.uom_id.compare(qty, free) > 0:
