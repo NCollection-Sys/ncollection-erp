@@ -5769,3 +5769,8 @@ msgstr "الإشعارات الدائنة والمخزون"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_mode
 msgid "Direct invoice stock"
 msgstr "مخزون الفواتير المباشرة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_post_policy
+msgid "Invoicing before stock"
+msgstr "الفوترة قبل توفر المخزون"

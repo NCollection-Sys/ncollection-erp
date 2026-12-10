@@ -641,3 +641,14 @@ msgstr ""
 "فواتير العملاء وفواتير الموردين غير المرتبطة بأمر بيع أو شراء. متوقف: محاسبة"
 " فقط. تجهيز: استلام / تسليم يعتمده المستودع. فوري: يُعتمد عند ترحيل المستند،"
 " فقط عند توفر المخزون بالكامل."
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid ""
+"Customer invoices for storable products when the warehouse does not have "
+"the quantity free. Posting books the cost of goods sold now, before the "
+"goods leave. Services are never checked."
+msgstr ""
+"فواتير العملاء للمنتجات المخزنية عندما لا تتوفر الكمية حرة في المستودع. "
+"الترحيل يقيّد تكلفة البضاعة المباعة الآن، قبل خروج البضاعة. الخدمات لا "
+"تُفحص أبداً."

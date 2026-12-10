@@ -7,7 +7,10 @@ class AccountValidateMove(models.TransientModel):
     _inherit = 'validate.account.move'
 
     def validate_move(self):
+        # N09: the "Post entries" wizard posts through the engine directly, so the posting policy is checked here
+        to_mark = self.move_ids._nc_check_post_policy()
         res = super().validate_move()
+        self.move_ids._nc_mark_advance(to_mark)
         self.move_ids._nc_after_post()
         return res
 

@@ -610,4 +610,4 @@ msgstr "المستودع الذي يستخدمه تحويل الفاتورة ا�
 #. odoo-python
 #: code:addons/ncollection_invoice_stock/tests/test_invoice_stock.py:0
 msgid "no warehouse"
-msgstr ""
+msgstr "لا يوجد مستودع"

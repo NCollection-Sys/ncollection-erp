@@ -64,3 +64,8 @@ Limits (r16 review, accepted and documented)
   Inventory rights (the check needs it; the figures are company-scoped).
 * The stock opt-out (``nc_stock_skip``) and the advance trail are written by the server only (create and write).
   The opt-out only stops transfer creation; the posting check ignores it and honours real order links only.
+* Where the check runs: on the workflow entry points that post a direct invoice - the Post button
+  (``action_post``), the "Post entries" wizard and the auto-post cron (held under Require stock, recorded under
+  Warn). The accounting engine's ``_post`` is NOT overridden (FPA §6, ``TestEngineBoundary``); it is private, so
+  no client can call it remotely. Server code of another module that called ``_post`` directly on a direct
+  invoice would not be checked; no such caller exists in the installed modules today.

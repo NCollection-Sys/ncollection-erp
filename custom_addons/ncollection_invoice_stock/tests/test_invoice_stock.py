@@ -700,15 +700,22 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         self.assertEqual(inv.auto_post, 'no')
 
     def test_review_engine_post_is_checked_and_trail_is_server_only(self):
-        """Review HIGH 1/2: _post itself (RPC, other modules) is checked; the advance trail cannot be forged or
-        cleared by a client."""
+        """Every posting path of a direct invoice is checked (button, "Post entries" wizard; the cron is covered
+        above); the engine's _post is private, so no client can call it remotely; the trail is server-only."""
         self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'block'})
         inv = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        from odoo.exceptions import AccessError  # noqa: PLC0415
+        from odoo.service.model import get_public_method  # noqa: PLC0415
+        with self.assertRaises(AccessError):
+            get_public_method(inv.with_user(self.clerk), '_post')
+        wizard = self.env['validate.account.move'].with_user(self.clerk).with_context(
+            active_model='account.move', active_ids=inv.ids).create({})
         with self.assertRaisesRegex(Exception, 'cannot be posted'):
-            inv.with_user(self.clerk)._post(soft=False)
+            wizard.validate_move()
         self.assertEqual(inv.state, 'draft')
         self.clerk.group_ids = [Command.link(self.advance_group.id)]
-        inv.with_user(self.clerk)._post(soft=False)
+        wizard.validate_move()
+        self.assertEqual(inv.state, 'posted')
         self.assertTrue(inv.nc_stock_advance)
         inv.with_user(self.clerk).write({'nc_stock_advance': False, 'nc_stock_advance_note': 'forged'})
         self.assertTrue(inv.nc_stock_advance, 'a client cannot clear the trail')
@@ -755,3 +762,13 @@ class TestInvoiceStockPostPolicy(TestInvoiceStockPartialAcceptance):
         self.assertTrue(b.nc_stock_advance)
         b.button_draft()
         self.assertFalse(b.nc_stock_advance or b.nc_stock_advance_user_id or b.nc_stock_advance_note)
+
+    def test_autopost_under_warn_posts_and_marks(self):
+        self.company.write({'nc_invoice_stock_mode': 'prepare', 'nc_invoice_stock_post_policy': 'warn'})
+        inv = self._lines_doc('out_invoice', [(self.goods, 2, 30.0)])
+        inv.write({'auto_post': 'at_date', 'date': fields.Date.today()})
+        from unittest.mock import patch  # noqa: PLC0415
+        with patch.object(type(self.env['ir.cron']), '_commit_progress', lambda *a, **k: 1):
+            self.env['account.move']._autopost_draft_entries()
+        self.assertEqual(inv.state, 'posted')
+        self.assertTrue(inv.nc_stock_advance, 'a scheduled post under Warn is recorded as an advance invoice')

@@ -187,8 +187,8 @@ class AccountMove(models.Model):
     def _nc_check_post_policy(self):
         """Before posting: refuse an invoice that would book COGS for goods the warehouse does not have, unless the
         user is authorised. Returns {invoice: shortfall text} to mark as advance invoices once actually posted.
-        'allow' (the default) changes nothing. Runs inside _post, so every posting path (button, wizard, cron, RPC)
-        is checked - it never alters what _post books."""
+        'allow' (the default) changes nothing. Called by every workflow entry point that posts a direct invoice (button,
+        "Post entries" wizard, auto-post cron); it never alters what the engine books."""
         authorised = self.env.user.has_group('ncollection_invoice_stock.group_advance_invoice')
         to_mark = {}
         consumed = {}       # one posting batch cannot promise the same free units twice (r16 review M1)
@@ -222,14 +222,6 @@ class AccountMove(models.Model):
                 user=self.env.user.name, lines=text,
                 policy=dict(inv.company_id._fields['nc_invoice_stock_post_policy']._description_selection(
                     self.env))[policy]))
-
-    def _post(self, soft=True):
-        # N09 review (HIGH 1): the stock policy is a control, so it sits on the one method every posting path reaches
-        # (Rule 4). It only refuses or records; the accounting _post produces is untouched.
-        to_mark = self._nc_check_post_policy()
-        res = super()._post(soft=soft)
-        self._nc_mark_advance(to_mark)
-        return res
 
     @api.depends('nc_picking_ids')
     def _compute_nc_picking_count(self):
@@ -377,8 +369,13 @@ class AccountMove(models.Model):
             except UserError as exc:
                 inv.message_post(body=self.env._('No stock transfer was prepared for this document: %s', exc.args[0]))
 
+    # N09 posting policy: checked on the WORKFLOW entry points that post a direct invoice (action_post, the
+    # auto-post cron, the "Post entries" wizard) - the same ones stock follows. _post itself is the accounting engine
+    # (FPA §6, guarded by TestEngineBoundary) and is private: no client can call it remotely.
     def action_post(self):
+        to_mark = self._nc_check_post_policy()
         res = super().action_post()
+        self._nc_mark_advance(to_mark)
         self._nc_after_post()
         return res
 
@@ -400,7 +397,16 @@ class AccountMove(models.Model):
                 inv.message_post(body=self.env._(
                     'Automatic posting held: the warehouse does not have these goods free.\n%s',
                     inv._nc_shortfall_text(short)))
+        warn = candidates.filtered(lambda m: m.move_type == 'out_invoice' and m.auto_post != 'no'
+                                   and m.company_id.nc_invoice_stock_post_policy == 'warn'
+                                   and m.company_id.nc_invoice_stock_mode != 'off')
+        consumed, to_mark = {}, {}
+        for inv in warn:
+            short = inv._nc_shortfalls(consumed)
+            if short:
+                to_mark[inv] = inv._nc_shortfall_text(short)
         res = super()._autopost_draft_entries(batch_size=batch_size)
+        self._nc_mark_advance({inv: text for inv, text in to_mark.items() if inv.exists()})
         candidates.exists()._nc_after_post(tolerant=True)
         return res
 
