@@ -1,0 +1,7 @@
+2026-12-11 19:51:18,623 1 INFO dev19m odoo.upgrade.ncollection_invoice_stock.19.0.1.5.0.pre-migrate: directive four: nc_invoice_stock_out_mode copied from nc_invoice_stock_mode for 1 companies 
+2026-12-11 19:51:18,626 1 INFO dev19m odoo.upgrade.ncollection_invoice_stock.19.0.1.5.0.pre-migrate: directive four: nc_invoice_stock_in_mode copied from nc_invoice_stock_mode for 1 companies 
+ id |    name    | old_column | nc_invoice_stock_out_mode | nc_invoice_stock_in_mode 
+----+------------+------------+---------------------------+--------------------------
+  1 | My Company | immediate  | immediate                 | immediate
+(1 row)
+

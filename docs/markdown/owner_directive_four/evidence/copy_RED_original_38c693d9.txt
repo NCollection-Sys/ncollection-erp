@@ -1,0 +1,76 @@
+
+Running 2 tests using 1 worker
+
+  x  1 [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: invoice en_US (46.5s)
+  x  2 [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: bill en_US (43.9s)
+
+
+  1) [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: invoice en_US 
+
+    Error: pass 0, after clicking row 10
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('div[name="invoice_line_ids"] .o_data_row')
+    Expected: 12
+    Received: 11
+    Timeout:  10000ms
+
+    Call log:
+      - pass 0, after clicking row 10 with timeout 10000ms
+      - waiting for locator('div[name="invoice_line_ids"] .o_data_row')
+        14 × locator resolved to 11 elements
+           - unexpected value "11"
+
+
+      74 |         for (let j = 0; j < 12; j++) {
+      75 |           await lines(page).nth(j).locator('td[name="product_id"]').click();
+    > 76 |           await expect(lines(page), `pass ${pass}, after clicking row ${j}`).toHaveCount(12);
+         |                                                                              ^
+      77 |         }
+      78 |       }
+      79 |       const dump = await page.evaluate(() => { const root = (window as any).odoo.__WOWL_DEBUG__.root; let list: any; const seen = new Set();
+        at D:\Projects\ncollection-erp\e2e\tests\owner_directive\invoice_line_copy.spec.ts:76:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\owner_directive\invoice_line_copy-copy-lin-4898f-ve-and-reload-invoice-en-US-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\owner_directive\invoice_line_copy-copy-lin-4898f-ve-and-reload-invoice-en-US-chromium\error-context.md
+
+  2) [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: bill en_US 
+
+    Error: pass 0, after clicking row 4
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('div[name="invoice_line_ids"] .o_data_row')
+    Expected: 12
+    Received: 11
+    Timeout:  10000ms
+
+    Call log:
+      - pass 0, after clicking row 4 with timeout 10000ms
+      - waiting for locator('div[name="invoice_line_ids"] .o_data_row')
+        14 × locator resolved to 11 elements
+           - unexpected value "11"
+
+
+      74 |         for (let j = 0; j < 12; j++) {
+      75 |           await lines(page).nth(j).locator('td[name="product_id"]').click();
+    > 76 |           await expect(lines(page), `pass ${pass}, after clicking row ${j}`).toHaveCount(12);
+         |                                                                              ^
+      77 |         }
+      78 |       }
+      79 |       const dump = await page.evaluate(() => { const root = (window as any).odoo.__WOWL_DEBUG__.root; let list: any; const seen = new Set();
+        at D:\Projects\ncollection-erp\e2e\tests\owner_directive\invoice_line_copy.spec.ts:76:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\owner_directive\invoice_line_copy-copy-lin-a7b21--save-and-reload-bill-en-US-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\owner_directive\invoice_line_copy-copy-lin-a7b21--save-and-reload-bill-en-US-chromium\error-context.md
+
+  2 failed
+    [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: invoice en_US 
+    [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: bill en_US 

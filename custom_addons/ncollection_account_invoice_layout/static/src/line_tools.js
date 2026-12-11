@@ -4,9 +4,10 @@
 //   default 30 x 20 mm), the WHOLE image fitted without distortion (object-fit: contain), centred, lazy-loaded; no
 //   image = an empty cell, never a broken placeholder.
 // * Default lines: a NEW invoice opens with N REAL editable lines (see the patch at the end of this file).
-// * Duplicate Line: copies the line's editable values (product, description, quantity, unit, unit price, discount,
-//   taxes, analytic) into a NEW line right below it, on a draft invoice only; no id, journal or reconciliation link
-//   is copied, and taxes / totals are recomputed by Odoo.
+// * Duplicate Line: copies the line (product, description, account, quantity, unit, unit price, discount, taxes,
+//   analytic distribution and every other editable value) into a NEW line right below it, on a draft invoice only,
+//   through Odoo's own StaticList.duplicateRecords; no id, journal item or reconciliation link is copied, and taxes /
+//   totals are recomputed by Odoo.
 import { Component, onMounted, onWillStart } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -74,28 +75,22 @@ export class NcDuplicateLine extends Component {
     async duplicate(ev) {
         ev.stopPropagation();
         const record = this.props.record;
-        const parent = record._parentRecord;
-        const list = parent.data.invoice_line_ids;
-        const index = list.records.indexOf(record);
-        const d = record.data;
-        const m2o = (v) => (v && v.id) || false;
-        const context = {
-            default_product_id: m2o(d.product_id),
-            default_name: d.name || "",
-            default_quantity: d.quantity,
-            default_product_uom_id: m2o(d.product_uom_id),
-            default_price_unit: d.price_unit,
-            default_discount: d.discount,
-            default_tax_ids: [[6, 0, d.tax_ids ? d.tax_ids.currentIds : []]],
-            default_sequence: d.sequence,
-        };
-        if (d.analytic_distribution) {
-            context.default_analytic_distribution = d.analytic_distribution;
-        }
-        if (d.account_id) {
-            context.default_account_id = m2o(d.account_id);
-        }
-        await list.addNewRecordAtIndex(index + 1, { context, mode: "readonly" });
+        const list = record._parentRecord.data.invoice_line_ids;
+        // Odoo's OWN x2many duplication (StaticList.duplicateRecords, the API behind the list view's "Duplicate";
+        // present unchanged in Odoo 19 and 20). The copy is built from the line's values by the server
+        // (onchange_batch: taxes, totals and the account recomputed by Odoo) and inserted right below the original
+        // with a fresh sequence.
+        //
+        // ROOT CAUSE of "copied lines disappear one by one" (Owner directive, requirement 2): the previous version
+        // inserted the copy with StaticList.addNewRecordAtIndex, which marks a record as MANUALLY ADDED and clean.
+        // Odoo treats such a record as an untouched blank row (Record.canBeAbandoned) and silently drops it in
+        // StaticList.leaveEditMode as soon as the user clicks into it and then on another line. A record made by
+        // duplicateRecords is not "manually added", so it is never abandoned; it is an ordinary new line until saved.
+        await list.duplicateRecords([record], {
+            targetIndex: list.records.indexOf(record) + 1,
+            // values kept even where the line view shows them read-only or hidden (Odoo copies the editable ones)
+            copyFields: ["account_id", "analytic_distribution", "product_uom_id", "tax_ids", "discount"],
+        });
     }
 }
 registry.category("view_widgets").add("nc_duplicate_line", {

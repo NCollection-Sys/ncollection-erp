@@ -1,0 +1,13 @@
+
+Running 4 tests using 1 worker
+
+STATE [{"i":11,"edit":true,"dirty":false,"valid":true,"inval":[],"p":"Widget B"}]
+  ok 1 [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: invoice en_US (53.5s)
+STATE [{"i":11,"edit":true,"dirty":false,"valid":true,"inval":[],"p":"Widget B"}]
+  ok 2 [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: bill en_US (44.4s)
+STATE [{"i":11,"edit":true,"dirty":false,"valid":true,"inval":[],"p":"Widget B"}]
+  ok 3 [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: invoice ar_001 (42.2s)
+STATE [{"i":11,"edit":true,"dirty":false,"valid":true,"inval":[],"p":"Widget B"}]
+  ok 4 [chromium] › tests\owner_directive\invoice_line_copy.spec.ts:42:9 › copy lines survive clicks, save and reload: bill ar_001 (45.5s)
+
+  4 passed (3.1m)
