@@ -8,6 +8,15 @@ class StockPicking(models.Model):
         'account.move', string='Source invoice / bill', index='btree_not_null',
         readonly=True, copy=True, check_company=True)
 
+    def _action_done(self):
+        res = super()._action_done()
+        # audit (directive four, 4.8): every validated operation of a direct invoice / bill, automatic or by the warehouse
+        Event = self.env['ncollection.invoice.stock.event']
+        for picking in self.filtered(lambda p: p.nc_invoice_id and p.state == 'done'):
+            Event._nc_log(picking.nc_invoice_id, 'validated', picking,
+                          automatic=bool(self.env.context.get('nc_stock_automatic')))
+        return res
+
 
 class StockMove(models.Model):
     _inherit = 'stock.move'

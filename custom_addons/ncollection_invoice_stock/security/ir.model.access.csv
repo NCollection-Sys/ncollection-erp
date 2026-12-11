@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_nc_invoice_stock_history,nc.invoice.stock.history,model_ncollection_invoice_stock_history,account.group_account_readonly,1,0,0,0
 access_nc_invoice_stock_history_stock,nc.invoice.stock.history.stock,model_ncollection_invoice_stock_history,stock.group_stock_manager,1,0,0,0
+access_nc_invoice_stock_event_account,nc.invoice.stock.event.account,model_ncollection_invoice_stock_event,account.group_account_readonly,1,0,0,0
+access_nc_invoice_stock_event_stock,nc.invoice.stock.event.stock,model_ncollection_invoice_stock_event,stock.group_stock_user,1,0,0,0

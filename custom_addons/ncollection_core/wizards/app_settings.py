@@ -69,6 +69,12 @@ APP_SETTINGS = {
     # N09: direct invoices / bills move stock - the company switch was reachable only on the company form
     # admin only: Immediate books stock valuation and COGS from every posted direct invoice (an accounting policy)
     'nc_invoice_stock_mode': ('ncollection_invoice_stock', 'inventory', 'Direct invoice stock', 'native', True),
+    # directive four: the two directions chosen independently (customer invoices out / vendor bills in); the row above
+    # stays as the compatibility summary (writing it sets both)
+    'nc_invoice_stock_out_mode': ('ncollection_invoice_stock', 'inventory', 'Customer invoices: outgoing stock',
+                                  'native', True),
+    'nc_invoice_stock_in_mode': ('ncollection_invoice_stock', 'inventory', 'Vendor bills: incoming stock', 'native',
+                                 True),
     'nc_invoice_stock_refund_mode': ('ncollection_invoice_stock', 'inventory', 'Credit notes and stock', 'native',
                                      False),
     # N09 final policy: when cost of goods sold may be booked before the goods leave - an accounting control
@@ -143,6 +149,7 @@ _TYPES = {
     'snailmail_cover': 'boolean', 'snailmail_duplex': 'boolean', 'vat_check_vies': 'boolean',
     'l10n_gcc_dual_language_invoice': 'boolean', 'reconcile_aggregate': 'selection',
     'nc_invoice_stock_mode': 'selection', 'nc_invoice_stock_refund_mode': 'selection',
+    'nc_invoice_stock_out_mode': 'selection', 'nc_invoice_stock_in_mode': 'selection',
     'nc_invoice_stock_post_policy': 'selection',
 }
 
@@ -178,6 +185,7 @@ COMPANY_FIELDS = {
     'vat_check_vies': 'vat_check_vies', 'l10n_gcc_dual_language_invoice': 'l10n_gcc_dual_language_invoice',
     'reconcile_aggregate': 'reconcile_aggregate',
     'nc_invoice_stock_mode': 'nc_invoice_stock_mode', 'nc_invoice_stock_refund_mode': 'nc_invoice_stock_refund_mode',
+    'nc_invoice_stock_out_mode': 'nc_invoice_stock_out_mode', 'nc_invoice_stock_in_mode': 'nc_invoice_stock_in_mode',
     'nc_invoice_stock_post_policy': 'nc_invoice_stock_post_policy',
 }
 TENANT_WIDE = frozenset(name for name in APP_SETTINGS if name not in COMPANY_FIELDS)

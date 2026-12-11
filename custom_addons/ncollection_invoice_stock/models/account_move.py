@@ -54,7 +54,10 @@ class AccountMove(models.Model):
     nc_stock_warehouse_id = fields.Many2one(
         'stock.warehouse', string='Warehouse', check_company=True, copy=False,
         help='Warehouse the direct-invoice transfer uses. Empty = the company default.')
-    nc_stock_mode = fields.Selection(related='company_id.nc_invoice_stock_mode')
+    # the setting that governs THIS document: outgoing for customer invoices / credit notes, incoming for vendor bills
+    nc_stock_mode = fields.Selection(
+        [('off', 'Off'), ('prepare', 'Warehouse operation'), ('immediate', 'Automatic')],
+        compute='_compute_nc_stock_mode', string='Direct invoice stock')
     nc_stock_skip = fields.Boolean(
         'No stock from this document', copy=False,
         help='Set on a duplicate of an order-linked document and on documents whose goods another flow moves.')
@@ -80,6 +83,11 @@ class AccountMove(models.Model):
         'Stock shortfall', compute='_compute_nc_stock_shortfall',
         help='Draft customer invoice: storable products the warehouse does not have free for this invoice.')
     nc_stock_timing_note = fields.Char(compute='_compute_nc_stock_timing_note')
+
+    @api.depends('move_type', 'company_id.nc_invoice_stock_out_mode', 'company_id.nc_invoice_stock_in_mode')
+    def _compute_nc_stock_mode(self):
+        for move in self:
+            move.nc_stock_mode = move.company_id._nc_stock_mode_for(move.move_type) if move.company_id else 'off'
 
     @api.depends('state', 'move_type', 'invoice_line_ids.product_id', 'invoice_line_ids.quantity',
                  'invoice_line_ids.product_uom_id', 'nc_stock_warehouse_id', 'company_id')
@@ -109,7 +117,7 @@ class AccountMove(models.Model):
         """A direct CUSTOMER invoice under a stock mode: the only document whose posting books COGS before delivery."""
         self.ensure_one()
         company = self.company_id
-        if self.move_type != 'out_invoice' or company.nc_invoice_stock_mode == 'off':
+        if self.move_type != 'out_invoice' or company.nc_invoice_stock_out_mode == 'off':
             return False
         # r16 security review M2: neither invoice_date nor the (editable) accounting date can dodge the check - the
         # policy is about posting NOW, so it applies to every draft posted while a stock mode is on.
@@ -270,7 +278,7 @@ class AccountMove(models.Model):
         of the same line is added, so posting twice, a reset + re-post, or an
         edit never duplicates stock."""
         for inv in self:
-            mode = inv.company_id.nc_invoice_stock_mode
+            mode = inv.company_id._nc_stock_mode_for(inv.move_type)
             if mode == 'off' or inv.move_type not in DIRECTION or inv.state != 'posted':
                 continue
             since = inv.company_id.nc_invoice_stock_since
@@ -322,8 +330,12 @@ class AccountMove(models.Model):
             })
             picking.action_confirm()
             picking.action_assign()
+            Event = self.env['ncollection.invoice.stock.event']
+            Event._nc_log(inv, 'created', picking)
             if mode == 'immediate' and not is_refund:
-                inv._nc_validate_now(picking)
+                reason = inv._nc_validate_now(picking)
+                if reason:
+                    Event._nc_log(inv, 'pending', picking, reason=reason)
             inv.message_post(body=self.env._('Transfer %s created from this document.', picking._get_html_link()))
 
     def copy(self, default=None):
@@ -340,7 +352,7 @@ class AccountMove(models.Model):
         if any(m.product_id.tracking != 'none' for m in picking.move_ids):
             self.message_post(body=self.env._('Transfer %s waits for lot / serial numbers before it can be validated.',
                                               picking._get_html_link()))
-            return
+            return self.env._('Lot / serial numbers must be chosen by the warehouse.')
         if picking.picking_type_code == 'outgoing' and (picking.state != 'assigned' or any(
                 m.product_uom.compare(m.quantity, m.product_uom_qty) < 0
                 for m in picking.move_ids if m.state not in ('cancel', 'done'))):
@@ -349,18 +361,31 @@ class AccountMove(models.Model):
             self.message_post(body=self.env._(
                 'Transfer %s is not validated automatically: not enough stock is available. '
                 'The warehouse validates it when the goods are there.', picking._get_html_link()))
-            return
+            return self.env._('Not enough stock available: %s', self._nc_shortfall_text(self._nc_picking_shortfalls(picking))
+                              or picking.name)
         for move in picking.move_ids:
             move.quantity = move.product_uom_qty
             move.picked = True
-        picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
+        picking.with_context(skip_backorder=True, skip_sms=True, nc_stock_automatic=True).button_validate()
+        return None
+
+    def _nc_picking_shortfalls(self, picking):
+        """[(product, needed, reserved)] of a delivery that is not fully reserved (product unit)."""
+        result = []
+        for move in picking.move_ids.filtered(lambda m: m.state not in ('cancel', 'done')):
+            if move.product_uom.compare(move.quantity, move.product_uom_qty) < 0:
+                uom = move.product_id.uom_id
+                result.append((move.product_id, move.product_uom._compute_quantity(move.product_uom_qty, uom),
+                               move.product_uom._compute_quantity(move.quantity, uom)))
+        return result
 
     # Stock creation never hooks _post() (engine boundary, FPA §6; only the N09 posting CHECK sits there, and it
     # refuses or records without altering the entries): stock follows the WORKFLOW entry points that post an
     # invoice - action_post, the auto-post cron, the "Post entries" wizard and the reversal wizard.
     # _nc_sync_stock is idempotent, so a document reached twice still gets one transfer.
     def _nc_after_post(self, tolerant=False):
-        for inv in self.filtered(lambda m: m.state == 'posted' and m.company_id.nc_invoice_stock_mode != 'off'):
+        for inv in self.filtered(
+                lambda m: m.state == 'posted' and m.company_id._nc_stock_mode_for(m.move_type) != 'off'):
             if not tolerant:
                 inv.sudo().with_company(inv.company_id)._nc_sync_stock()
                 continue
@@ -371,6 +396,7 @@ class AccountMove(models.Model):
                     inv.sudo().with_company(inv.company_id)._nc_sync_stock()
             except UserError as exc:
                 inv.message_post(body=self.env._('No stock transfer was prepared for this document: %s', exc.args[0]))
+                self.env['ncollection.invoice.stock.event']._nc_log(inv, 'failed', reason=exc.args[0])
 
     # N09 posting policy: checked on the WORKFLOW entry points that post a direct invoice (action_post, the
     # auto-post cron, the "Post entries" wizard) - the same ones stock follows. _post itself is the accounting engine
@@ -397,7 +423,7 @@ class AccountMove(models.Model):
                                   ('date', '<=', fields.Date.context_today(self))])
         held = candidates.filtered(lambda m: m.move_type == 'out_invoice'
                                    and m.company_id.nc_invoice_stock_post_policy == 'block'
-                                   and m.company_id.nc_invoice_stock_mode != 'off')
+                                   and m.company_id.nc_invoice_stock_out_mode != 'off')
         # N09: a scheduled post is nobody's authorisation. Under "Require available stock" a short invoice is held
         # (auto-post switched off, reason on the document) instead of booking COGS unattended; under "Warn" it posts
         # and is recorded as an advance invoice.
@@ -417,7 +443,7 @@ class AccountMove(models.Model):
             self.env["ir.cron"]._commit_progress()   # Odoo's own cron commit (no progress counted)
         warn = candidates.filtered(lambda m: m.move_type == 'out_invoice' and m.auto_post != 'no'
                                    and m.company_id.nc_invoice_stock_post_policy == 'warn'
-                                   and m.company_id.nc_invoice_stock_mode != 'off')
+                                   and m.company_id.nc_invoice_stock_out_mode != 'off')
         consumed, to_mark = {}, {}
         for inv in warn:
             short = inv._nc_shortfalls(consumed)
@@ -433,6 +459,9 @@ class AccountMove(models.Model):
             pending = inv.nc_picking_ids.filtered(lambda p: p.state not in ('done', 'cancel'))
             if pending:
                 pending.action_cancel()
+                for picking in pending:
+                    self.env['ncollection.invoice.stock.event']._nc_log(
+                        inv, 'cancelled', picking, reason=self.env._('Document reset to draft or cancelled.'))
             done = inv.nc_picking_ids.filtered(lambda p: p.state == 'done')
             if done:
                 inv.message_post(body=self.env._(
