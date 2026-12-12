@@ -42,20 +42,32 @@ for (const lang of ['en_US', 'ar_001']) {
     test(`copy lines survive clicks, save and reload: ${kind} ${lang}`, async ({ page, browser }) => {
       await login(page);
       await page.goto(`/odoo/action-${action}/new${lang === 'ar_001' ? '' : ''}`);
-      if (lang === 'ar_001') {
-        await page.evaluate(async () => {
-          await fetch('/web/dataset/call_kw/res.users/write', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: { model: 'res.users', method: 'write', args: [[2], { lang: 'ar_001' }], kwargs: {} } }) });
-        });
-        await page.reload();
-      }
-      // setup by RPC (not under test): a draft document with two product lines
+      // the signed-in user's own language, set for BOTH runs (a previous Arabic run must not leak into an English one)
+      await page.evaluate(async (lang) => {
+        const post = async (url: string, params: any) => (await (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params }) })).json()).result;
+        const { uid } = await post('/web/session/get_session_info', {});
+        await post('/web/dataset/call_kw', { model: 'res.users', method: 'write', args: [[uid], { lang }], kwargs: {} });
+      }, lang);
+      await page.reload();
+      // setup by RPC (not under test): a draft document with two product lines. DETERMINISTIC: the partner and the two
+      // products are found or created here, so the spec does not depend on one database's seed data; any RPC error
+      // fails the setup loudly instead of producing an empty document.
       const moveId = await page.evaluate(async (moveType) => {
-        const call = async (model, method, args, kwargs = {}) => (await (await fetch('/web/dataset/call_kw', { method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: { model, method, args, kwargs } }) })).json()).result;
-        const [partner] = await call('res.partner', 'search', [[['name', '=', 'Test Customer LLC']]]);
+        const call = async (model: string, method: string, args: any[], kwargs: any = {}) => {
+          const out = await (await fetch('/web/dataset/call_kw', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: { model, method, args, kwargs } }) })).json();
+          if (out.error) throw new Error(model + '.' + method + ': ' + JSON.stringify(out.error.data?.message || out.error));
+          return out.result;
+        };
+        const findOrCreate = async (model: string, name: string, vals: any) => (await call(model, 'search', [[['name', '=', name]]], { limit: 1 }))[0]
+          || call(model, 'create', [{ name, ...vals }]);
+        const partner = await findOrCreate('res.partner', 'Test Customer LLC', { is_company: true });
+        for (const [name, price] of [['Widget A', 120], ['Widget B', 80]]) {
+          await findOrCreate('product.product', name, { list_price: price, standard_price: price / 2, type: 'consu' });
+        }
         const prods = await call('product.product', 'search_read', [[['name', 'in', ['Widget A', 'Widget B']]]], { fields: ['name'], order: 'name' });
+        if (prods.length !== 2) throw new Error('setup: expected Widget A and Widget B, got ' + JSON.stringify(prods));
         return await call('account.move', 'create', [{ move_type: moveType, partner_id: partner, invoice_date: '2026-12-11',
           invoice_line_ids: prods.map((p) => [0, 0, { product_id: p.id, quantity: 1 }]) }]);
       }, kind === 'invoice' ? 'out_invoice' : 'in_invoice');
