@@ -252,8 +252,8 @@ class TestPayroll(PayrollCase):
         self.assertEqual(menu.with_context(lang='ar_001').name, 'الرواتب')
         Profile = self.env['ncollection.permission.profile']
         Profile._nc_discover(force=True)
-        levels = Profile.search([('source_group_id', 'in', [self.env.ref('payroll.group_payroll_user').id,
-                                                              self.env.ref('payroll.group_payroll_manager').id])])
+        level_groups = [self.env.ref(x).id for x in ('payroll.group_payroll_user', 'payroll.group_payroll_manager')]
+        levels = Profile.search([('source_group_id', 'in', level_groups)])
         self.assertEqual(len(levels), 2)
         for level in levels.with_context(lang='ar_001'):
             self.assertTrue(level.name.startswith('الرواتب: '), level.name)
@@ -316,8 +316,8 @@ class TestPayroll(PayrollCase):
             other.action_payslip_cancel()
         self.assertEqual(other.move_id.state, 'posted')
 
-    # P17 a REVOKED Payroll is refused at the ORM (Ring 2), not only hidden: the OCA models the native layer extends and
-    # the native ncollection.payroll.* models both follow the licence; data is kept and is reachable again on re-grant
+    # P17 a REVOKED Payroll is refused at the ORM (Ring 2), not only hidden: the OCA models the native layer extends
+    # and the native ncollection.payroll.* models both follow the licence; data is kept and reachable on re-grant
     def test_p17_revoked_licence_refused_at_orm(self):
         Config = self.env['ncollection.workspace.config'].sudo()
         Config.search([]).unlink()

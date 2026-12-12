@@ -180,7 +180,8 @@ class HrPayslip(models.Model):
         for slip in self.filtered(lambda s: s.move_id.state == 'posted'):
             if slip._nc_salary_payable_lines().filtered(lambda ln: ln.matched_debit_ids):
                 raise UserError(self.env._(
-                    'Payslip %s is already paid. Unreconcile its payment before cancelling it.', slip.number or slip.name))
+                    'Payslip %s is already paid. Unreconcile its payment before cancelling it.',
+                    slip.number or slip.name))
             reversal = slip.move_id._reverse_moves(
                 [{'ref': self.env._('Reversal of %s', slip.move_id.name)}], cancel=True)
             slip.message_post(body=self.env._('Salary entry %(move)s reversed by %(rev)s.',
