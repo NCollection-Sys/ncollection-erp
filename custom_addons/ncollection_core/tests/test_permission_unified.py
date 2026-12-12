@@ -210,3 +210,14 @@ class TestPermissionUnified(TransactionCase):
         level = self._discovered(self.partner_manager).with_context(lang='ar_001')
         group = self.partner_manager.with_context(lang='ar_001')
         self.assertEqual(level.name, '%s: %s' % (group.privilege_id.name, group.name))
+
+    def test_13_names_follow_a_later_translation_load(self):
+        """Arabic terms of a newly installed module arrive AFTER discovery: the next translation load renames."""
+        if not self.env['res.lang']._lang_get('ar_001'):
+            self.env['res.lang']._activate_lang('ar_001')
+        self.Profile._nc_discover(force=True)
+        level = self._discovered(self.partner_manager)
+        level.with_context(lang='ar_001', nc_discovery=True).name = 'stale English name'
+        self.env['ir.module.module']._load_module_terms(['base'], ['ar_001'])
+        group = self.partner_manager.with_context(lang='ar_001')
+        self.assertEqual(level.with_context(lang='ar_001').name, '%s: %s' % (group.privilege_id.name, group.name))

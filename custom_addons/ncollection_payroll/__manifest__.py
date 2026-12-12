@@ -3,7 +3,7 @@
     'name': 'NCollection Payroll',
     'summary': 'Community payroll on OCA payroll: loans, advances, overtime, unpaid leave, batch approval, '
                'salary journal, payroll register, dated localization parameters',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Payroll',
     'license': 'LGPL-3',
     'author': 'NCollection',

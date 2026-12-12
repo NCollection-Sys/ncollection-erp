@@ -184,6 +184,21 @@ class PermissionProfile(models.Model):
 
     # ------------------------------------------------------------------ automatic discovery
     @api.model
+    def _nc_refresh_names(self):
+        """Name every discovered level in every installed language from Odoo's own translated privilege and
+        group names. Called by discovery and after every translation load (ir.module.module._load_module_terms):
+        on install the module's Arabic terms arrive AFTER discovery ran, so a name built then stayed English."""
+        langs = [code for code, _name in self.env['res.lang'].get_installed() if code != 'en_US']
+        profiles = self.sudo().with_context(active_test=False).search(
+            [('discovered', '=', True), ('source_group_id', '!=', False)])
+        for profile in profiles:
+            for lang in langs:
+                group = profile.source_group_id.with_context(lang=lang)
+                name = '%s: %s' % (group.privilege_id.name, group.name)
+                if profile.with_context(lang=lang).name != name:
+                    profile.with_context(lang=lang, nc_discovery=True).name = name
+
+    @api.model
     def _nc_discovery_signature(self):
         self.env.cr.execute(
             "SELECT md5(coalesce(string_agg(name, ',' ORDER BY name), '')) FROM ir_module_module "
@@ -235,13 +250,8 @@ class PermissionProfile(models.Model):
             except Exception:   # noqa: BLE001 - logged, discovery continues
                 _logger.warning('permission discovery: group %s not offered', one.get('source_group_id'),
                                 exc_info=True)
-        # the name in every installed language, from Odoo's own translated privilege and group names
-        langs = [code for code, _name in self.env['res.lang'].get_installed() if code != 'en_US']
-        for profile in Profile.search([('discovered', '=', True), ('source_group_id', '!=', False)]) if (
-                created or force) else created:
-            for lang in langs:
-                group = profile.source_group_id.with_context(lang=lang)
-                profile.with_context(lang=lang).name = '%s: %s' % (group.privilege_id.name, group.name)
+        if created or force:
+            Profile._nc_refresh_names()
         stale = Profile.search([('discovered', '=', True), ('active', '=', True)]).filtered(
             lambda p: p.source_group_id.id not in seen and not p.role_ids)
         if stale:

@@ -61,6 +61,13 @@ _BLOCKED_MODULE_OPERATIONS = (
 class IrModuleModule(models.Model):
     _inherit = 'ir.module.module'
 
+    def _load_module_terms(self, modules, langs, overwrite=False):
+        """After Odoo loads translations, rename the discovered permission levels in those languages."""
+        res = super()._load_module_terms(modules, langs, overwrite=overwrite)
+        if 'ncollection.permission.profile' in self.env:
+            self.env['ncollection.permission.profile'].sudo()._nc_refresh_names()
+        return res
+
     def _nc_assert_module_management_allowed(self, operation):
         """Refuse module management to anyone inside a tenant workspace.
 

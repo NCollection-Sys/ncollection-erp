@@ -238,3 +238,23 @@ class TestPayroll(PayrollCase):
         with self.assertRaises(UserError):
             self.env['ncollection.payroll.loan'].create({'employee_id': emp.id, 'company_id': self.company.id,
                                                          'amount': 10.0})
+
+    def test_p14_arabic_application_and_level_names(self):
+        """Payroll is "الرواتب" in Arabic, and so are its two levels in Roles & Permissions."""
+        if not self.env['res.lang']._lang_get('ar_001'):
+            self.env['res.lang']._activate_lang('ar_001')
+        privilege = self.env.ref('payroll.res_groups_privilege_payroll')
+        privilege.with_context(lang='ar_001').name = 'الأجور'
+        self.env['ir.module.module']._load_module_terms(['ncollection_payroll'], ['ar_001'])
+        self.assertEqual(privilege.with_context(lang='ar_001').name, 'الرواتب')
+        Profile = self.env['ncollection.permission.profile']
+        Profile._nc_discover(force=True)
+        levels = Profile.search([('source_group_id', 'in', [self.env.ref('payroll.group_payroll_user').id,
+                                                              self.env.ref('payroll.group_payroll_manager').id])])
+        self.assertEqual(len(levels), 2)
+        for level in levels.with_context(lang='ar_001'):
+            self.assertTrue(level.name.startswith('الرواتب: '), level.name)
+        # a name the tenant changed is left alone
+        privilege.with_context(lang='ar_001').name = 'رواتبنا'
+        self.env['ir.module.module']._load_module_terms(['ncollection_payroll'], ['ar_001'])
+        self.assertEqual(privilege.with_context(lang='ar_001').name, 'رواتبنا')
