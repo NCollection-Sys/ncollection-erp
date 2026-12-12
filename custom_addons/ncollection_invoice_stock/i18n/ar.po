@@ -611,3 +611,272 @@ msgstr "المستودع الذي يستخدمه تحويل الفاتورة ا�
 #: code:addons/ncollection_invoice_stock/tests/test_invoice_stock.py:0
 msgid "no warehouse"
 msgstr "لا يوجد مستودع"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_mode__immediate
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__mode__immediate
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_event_search
+msgid "Automatic"
+msgstr "تلقائي"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_in_mode__immediate
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__immediate
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_out_mode__immediate
+msgid "Automatic (validated when the document is posted)"
+msgstr "تلقائي"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__automatic
+msgid "Automatic validation"
+msgstr "اعتماد تلقائي"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__event__cancelled
+msgid "Cancelled"
+msgstr "ملغاة"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__event__created
+msgid "Created"
+msgstr "أُنشئت"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_out_mode
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_out_mode
+msgid ""
+"Customer invoices NOT linked to a sales order (storable products). "
+"\"Warehouse operation\" creates a delivery that a warehouse user validates; "
+"on-hand stock changes only then. \"Automatic\" creates and validates the "
+"delivery when the invoice is posted, only if the whole quantity is available"
+" (and no lot / serial must be chosen); otherwise the delivery waits for the "
+"warehouse. Invoices linked to a sales order always follow the order's own "
+"delivery."
+msgstr "فواتير العملاء غير المرتبطة بأمر بيع (منتجات مخزنية). \"عملية مستودع\" تنشئ أمر تسليم يعتمده مستخدم المستودع؛ ولا يتغير المخزون المتاح إلا عندها. \"تلقائي\" ينشئ التسليم ويعتمده عند ترحيل الفاتورة، فقط إذا كانت الكمية كاملة متوفرة (ولا يلزم اختيار رقم دفعة / تسلسلي)؛ وإلا ينتظر التسليم المستودع. الفواتير المرتبطة بأمر بيع تتبع دائمًا تسليم الأمر نفسه."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_out_mode
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_out_mode
+msgid "Customer invoices: outgoing stock"
+msgstr "فواتير العملاء: المخزون الصادر"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__operation__customer_return
+msgid "Customer return (credit note)"
+msgstr "مرتجع عميل (إشعار دائن)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__operation__delivery
+msgid "Delivery (customer invoice)"
+msgstr "تسليم (فاتورة عميل)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__mixed
+msgid "Different for invoices and bills"
+msgstr "مختلف للفواتير وفواتير الموردين"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__document
+msgid "Document"
+msgstr "المستند"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "Document reset to draft or cancelled."
+msgstr "أعيد المستند إلى مسودة أو أُلغي."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__event
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_event_search
+msgid "Event"
+msgstr "الحدث"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.actions.act_window,help:ncollection_invoice_stock.action_nc_invoice_stock_event
+msgid ""
+"Every delivery and receipt created from a direct customer invoice or vendor bill:\n"
+"            created, validated (automatically or by the warehouse), left pending and why, cancelled, or failed. Read-only."
+msgstr "كل تسليم واستلام أُنشئ من فاتورة عميل أو فاتورة مورد مباشرة: أُنشئ، اعتُمد (تلقائيًا أو من المستودع)، تُرك معلقًا ولماذا، أُلغي، أو فشل. للقراءة فقط."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__event__failed
+msgid "Failed"
+msgstr "فشل"
+
+#. module: ncollection_invoice_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_event_search
+msgid "Failed or pending"
+msgstr "فاشلة أو معلقة"
+
+#. module: ncollection_invoice_stock
+#: model:ir.actions.act_window,name:ncollection_invoice_stock.action_nc_invoice_stock_event
+#: model:ir.ui.menu,name:ncollection_invoice_stock.menu_nc_invoice_stock_event
+msgid "Invoice Stock Automation Log"
+msgstr "سجل أتمتة مخزون الفواتير"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model,name:ncollection_invoice_stock.model_ncollection_invoice_stock_event
+msgid "Invoice stock automation event"
+msgstr "حدث أتمتة مخزون الفواتير"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__event__pending
+msgid "Left pending"
+msgstr "تُرك معلقًا"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "Lot / serial numbers must be chosen by the warehouse."
+msgstr "يجب أن يختار المستودع أرقام الدفعات / الأرقام التسلسلية."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__mode
+msgid "Mode"
+msgstr "الوضع"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/account_move.py:0
+msgid "Not enough stock available: %s"
+msgstr "المخزون المتوفر غير كافٍ: %s"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_ncollection_invoice_stock_event__document
+msgid "Number of the origin document, kept if it is deleted."
+msgstr "رقم المستند الأصلي، يُحفظ حتى إذا حُذف."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_mode__off
+msgid "Off"
+msgstr "متوقف"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__operation
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_event_search
+msgid "Operation"
+msgstr "العملية"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__state
+msgid "Operation status"
+msgstr "حالة العملية"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__move_id
+msgid "Origin document"
+msgstr "المستند الأصلي"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__operation__receipt
+msgid "Receipt (supplier bill)"
+msgstr "استلام (فاتورة مورد)"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__user_id
+msgid "Responsible user"
+msgstr "المستخدم المسؤول"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__operation__vendor_return
+msgid "Return to supplier (supplier refund)"
+msgstr "مرتجع إلى المورد (إشعار دائن من المورد)"
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/stock_event.py:0
+msgid "Stock automation events are recorded by the system only."
+msgstr "أحداث أتمتة المخزون يسجلها النظام فقط."
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/stock_event.py:0
+msgid "Stock automation events cannot be changed."
+msgstr "لا يمكن تعديل أحداث أتمتة المخزون."
+
+#. module: ncollection_invoice_stock
+#. odoo-python
+#: code:addons/ncollection_invoice_stock/models/stock_event.py:0
+msgid "Stock automation events cannot be deleted."
+msgstr "لا يمكن حذف أحداث أتمتة المخزون."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__picking_id
+msgid "Stock operation"
+msgstr "عملية المخزون"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_mode
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_mode
+msgid ""
+"Summary of the two direct-invoice stock settings. Setting it applies the "
+"same mode to customer invoices and supplier bills."
+msgstr "ملخص إعدادَي مخزون الفواتير المباشرة. تعيينه يطبق الوضع نفسه على فواتير العملاء وفواتير الموردين."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_in_mode
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_in_mode
+msgid ""
+"Supplier bills NOT linked to a purchase order (storable products). "
+"\"Warehouse operation\" creates a receipt that a warehouse user validates; "
+"on-hand stock changes only then. \"Automatic\" creates and validates the "
+"receipt when the bill is posted (a lot / serial product waits for the "
+"warehouse: numbers are never invented). Bills linked to a purchase order "
+"always follow the order's own receipts."
+msgstr "فواتير الموردين غير المرتبطة بأمر شراء (منتجات مخزنية). \"عملية مستودع\" تنشئ استلامًا يعتمده مستخدم المستودع؛ ولا يتغير المخزون المتاح إلا عندها. \"تلقائي\" ينشئ الاستلام ويعتمده عند ترحيل الفاتورة (المنتج ذو الدفعة / الرقم التسلسلي ينتظر المستودع: لا تُختلق الأرقام أبدًا). الفواتير المرتبطة بأمر شراء تتبع دائمًا استلامات الأمر نفسه."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_in_mode
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_config_settings__nc_invoice_stock_in_mode
+msgid "Supplier bills: incoming stock"
+msgstr "فواتير الموردين: المخزون الوارد"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields,help:ncollection_invoice_stock.field_ncollection_invoice_stock_event__quantity
+msgid "Total quantity of the operation, in the units of its lines."
+msgstr "إجمالي كمية العملية بوحدات بنودها."
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__event__validated
+msgid "Validated"
+msgstr "اعتُمدت"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__account_move__nc_stock_mode__prepare
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__mode__prepare
+msgid "Warehouse operation"
+msgstr "عملية مستودع"
+
+#. module: ncollection_invoice_stock
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_in_mode__prepare
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__prepare
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_out_mode__prepare
+msgid "Warehouse operation (validated by the warehouse)"
+msgstr "عملية مستودع"
+

@@ -1,0 +1,15 @@
+OCA payroll_account 19.0 @ 29747b30e9af4405741f19a59595e44f35af47f0 - the 3 test errors, root cause
+
+Symptom: "null value in column journal_id of relation hr_payslip" in test_00_hr_payslip,
+test_action_payslip_cancel_reverses_move_when_hash_restricted, test_hr_payslip_no_accounts.
+
+1. Reproduced WITHOUT any NCollection module (dev19q: -i payroll,payroll_account --test-tags, nothing else):
+   0 failed, 3 error(s) of 43 tests.  -> upstream, not caused by our code.
+2. Same database, same code, tests re-run after the install finished (-u payroll_account --test-tags /payroll_account):
+   0 failed, 0 error(s) of 16 tests.
+3. Outside tests, hr.payslip.default_get(['journal_id']) = {'journal_id': 25} and a payslip with a contract journal
+   creates fine.
+Cause: the Salary Journal default is "first general journal"; when the tests run inside the installing process the
+company has no general journal yet, the default is empty and the column is NOT NULL. Every tenant database has a chart
+(general journals) before payroll is installed, so posting is not affected.
+Mitigation in ncollection_payroll: the salary journal is set explicitly per company (never relies on that default).

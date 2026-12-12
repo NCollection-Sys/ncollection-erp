@@ -652,3 +652,54 @@ msgstr ""
 "فواتير العملاء للمنتجات المخزنية عندما لا تتوفر الكمية حرة في المستودع. "
 "الترحيل يقيّد تكلفة البضاعة المباعة الآن، قبل خروج البضاعة. الخدمات لا "
 "تُفحص أبداً."
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid ""
+"Customer invoices NOT linked to a sales order. Off: accounting only. "
+"Warehouse operation: a delivery is created and on-hand stock changes only "
+"when a warehouse user validates it. Automatic: the delivery is created and "
+"validated when the invoice is posted, only if the whole quantity is "
+"available; otherwise it waits for the warehouse (never negative stock)."
+msgstr "فواتير العملاء غير المرتبطة بأمر بيع. متوقف: محاسبة فقط. عملية مستودع: يُنشأ تسليم ولا يتغير المخزون المتاح إلا عندما يعتمده مستخدم المستودع. تلقائي: يُنشأ التسليم ويُعتمد عند ترحيل الفاتورة، فقط إذا كانت الكمية كاملة متوفرة؛ وإلا ينتظر المستودع (لا مخزون سالب أبدًا)."
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid "Customer invoices: outgoing stock"
+msgstr "فواتير العملاء: المخزون الصادر"
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid ""
+"Supplier bills NOT linked to a purchase order. Off: accounting only. "
+"Warehouse operation: a receipt is created and on-hand stock changes only "
+"when a warehouse user validates it. Automatic: the receipt is created and "
+"validated when the bill is posted; a lot or serial product waits for the "
+"warehouse (numbers are never invented)."
+msgstr "فواتير الموردين غير المرتبطة بأمر شراء. متوقف: محاسبة فقط. عملية مستودع: يُنشأ استلام ولا يتغير المخزون المتاح إلا عندما يعتمده مستخدم المستودع. تلقائي: يُنشأ الاستلام ويُعتمد عند ترحيل الفاتورة؛ والمنتج ذو الدفعة أو الرقم التسلسلي ينتظر المستودع (لا تُختلق الأرقام أبدًا)."
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid ""
+"Vendor bills NOT linked to a purchase order. Off: accounting only. "
+"Warehouse operation: a receipt is created and on-hand stock changes only "
+"when a warehouse user validates it. Automatic: the receipt is created and "
+"validated when the bill is posted; a lot or serial product waits for the "
+"warehouse (numbers are never invented)."
+msgstr "فواتير الموردين غير المرتبطة بأمر شراء. متوقف: محاسبة فقط. عملية مستودع: يُنشأ استلام ولا يتغير المخزون المتاح إلا عندما يعتمده مستخدم المستودع. تلقائي: يُنشأ الاستلام ويُعتمد عند ترحيل الفاتورة؛ والمنتج ذو الدفعة أو الرقم التسلسلي ينتظر المستودع (لا تُختلق الأرقام أبدًا)."
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid "Supplier bills: incoming stock"
+msgstr "فواتير الموردين: المخزون الوارد"
+
+#. module: ncollection_stock_barcode
+#: model_terms:ir.ui.view,arch_db:ncollection_stock_barcode.view_nc_business_settings_form_inventory_apps
+msgid "Vendor bills: incoming stock"
+msgstr "فواتير الموردين: المخزون الوارد"
+
+#. module: ncollection_stock_barcode
+#: model:ir.model,name:ncollection_stock_barcode.model_ncollection_stock_barcode
+msgid "Warehouse barcode service"
+msgstr "خدمة باركود المستودع"
+

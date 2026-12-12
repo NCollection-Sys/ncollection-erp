@@ -1,0 +1,16 @@
+install(old code) rc=0 err=0
+SEED [('My Company', 'immediate'), ('Mig Co Prepare', 'prepare'), ('Mig Co Off', 'off'), ('Mig Co Immediate', 'immediate')]
+-- before upgrade
+1|My Company|immediate
+2|Mig Co Prepare|prepare
+3|Mig Co Off|off
+4|Mig Co Immediate|immediate
+19.0.1.4.0
+RES 6939 load=1.20
+rc=0 err=0
+-- after upgrade (id|name|legacy column|out|in)
+1|My Company|immediate|immediate|immediate
+2|Mig Co Prepare|prepare|prepare|prepare
+3|Mig Co Off|off|off|off
+4|Mig Co Immediate|immediate|immediate|immediate
+19.0.1.5.0
