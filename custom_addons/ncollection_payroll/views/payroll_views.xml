@@ -58,6 +58,8 @@
         <field name="res_model">ncollection.payroll.loan</field>
         <field name="view_mode">list,form</field>
     </record>
+    <!-- Payroll is its own application: the Arabic name the owner chose is "الرواتب" (OCA ships "الأجور"). -->
+    <menuitem id="payroll.payroll_menu_root" name="Payroll" sequence="45" web_icon="payroll,static/description/icon.png"/>
     <menuitem id="menu_payroll_loan" name="Loans and Advances" parent="payroll.payroll_menu_root"
               action="action_payroll_loan" sequence="40" groups="payroll.group_payroll_user"/>
 

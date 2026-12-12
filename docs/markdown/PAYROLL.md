@@ -39,6 +39,19 @@ Second upstream defect found while building: `hr.payslip.action_payslip_done` is
 safe (it reads `self.prevent_compute_on_confirm`). NCollection confirms payslips one by one.
 Evidence: `docs/markdown/owner_directive_four/evidence/payroll_account_test_errors.txt`.
 
+## 2a. Payroll is its own application
+
+Payroll (Arabic: **الرواتب**) is a top-level app in the launcher and the sidebar, with its own icon (OCA's root menu
+`payroll.payroll_menu_root`). Menus: Employee Payslips, Payslips Batches, Loans and Advances, Payroll Register,
+Configuration (structures, rules, categories, Payroll Parameters, Settings). It holds NO employee record of its own:
+payslips, loans and contracts point at the Employees app's `hr.employee` / `hr.version`; overtime is read from
+Attendances, unpaid days from Time Off, and confirmation posts a normal `account.move` on the company's salary journal.
+OCA ships the Arabic app name "الأجور"; `ncollection_payroll` re-declares the root menu and translates it "الرواتب".
+Like every new Arabic term, an EXISTING database shows it only after the release's translation reload step
+(`-u` alone keeps the old translation). Its two access levels (Payroll: Officer / Manager) are discovered automatically
+by Roles & Permissions; their names are not yet translated to Arabic (they come from OCA's English group names).
+Screenshots: `owner_directive_four/evidence/screenshots/payroll_app_*` (English and Arabic).
+
 ## 3. Workflow
 
 Employee → contract (`hr.version`: wage, allowances, structure) → payslip or batch → **Compute**

@@ -341,6 +341,7 @@ msgid "Parameters used"
 msgstr "المعلمات المستخدمة"
 
 #. module: ncollection_payroll
+#: model:ir.ui.menu,name:payroll.payroll_menu_root
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_company_form_payroll
 msgid "Payroll"
 msgstr "الرواتب"
