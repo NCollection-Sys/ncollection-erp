@@ -82,9 +82,10 @@ class ResUsers(models.Model):
 
     def _nc_current_roles(self, held=None):
         """The roles this user is shown with, and which a role change compares against: STANDARD roles derived from
-        the groups (as before), CUSTOM roles from the stored assignments - the record of what was given. Deriving custom
-        roles from groups hid them whenever another role covered the same groups (two custom roles with identical
-        groups hid each other), and a hidden role could then never be removed (directive four, req 1)."""
+        the groups (as before), CUSTOM roles from the stored assignments - the record of what was given.
+        Deriving custom roles from groups hid them whenever another role covered the same groups (two custom roles
+        with identical groups hid each other), and a hidden role could then never be removed
+        (directive four, req 1)."""
         self.ensure_one()
         held = self._nc_held_roles() if held is None else held
         assigned = self.env['ncollection.role.assignment'].sudo().search([('user_id', '=', self.id)]).role_id

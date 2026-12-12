@@ -106,7 +106,7 @@ class ResCompany(models.Model):
         companies = super().create(vals_list)
         on = companies.filtered(lambda c: c._nc_stock_any_on() and not c.nc_invoice_stock_since)
         if on:
-            super(ResCompany, on.sudo()).write({'nc_invoice_stock_since': fields.Date.context_today(self)})
+            on.sudo().write({'nc_invoice_stock_since': fields.Date.context_today(self)})
         return companies
 
     def write(self, vals):

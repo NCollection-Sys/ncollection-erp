@@ -361,7 +361,8 @@ class AccountMove(models.Model):
             self.message_post(body=self.env._(
                 'Transfer %s is not validated automatically: not enough stock is available. '
                 'The warehouse validates it when the goods are there.', picking._get_html_link()))
-            return self.env._('Not enough stock available: %s', self._nc_shortfall_text(self._nc_picking_shortfalls(picking))
+            return self.env._('Not enough stock available: %s',
+                              self._nc_shortfall_text(self._nc_picking_shortfalls(picking))
                               or picking.name)
         for move in picking.move_ids:
             move.quantity = move.product_uom_qty

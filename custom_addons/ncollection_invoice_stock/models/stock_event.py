@@ -25,7 +25,7 @@ class InvoiceStockEvent(models.Model):
 
     move_id = fields.Many2one('account.move', string='Origin document', readonly=True, index=True,
                               ondelete='set null')
-    document = fields.Char('Document', readonly=True, help='Number of the origin document, kept if it is deleted.')
+    document = fields.Char(readonly=True, help='Number of the origin document, kept if it is deleted.')
     picking_id = fields.Many2one('stock.picking', string='Stock operation', readonly=True, index=True,
                                  ondelete='set null')
     company_id = fields.Many2one('res.company', readonly=True, required=True, index=True)
@@ -37,7 +37,7 @@ class InvoiceStockEvent(models.Model):
         ('cancelled', 'Cancelled'), ('failed', 'Failed'),
     ], readonly=True, required=True)
     automatic = fields.Boolean('Automatic validation', readonly=True)
-    quantity = fields.Float('Quantity', readonly=True, digits='Product Unit',
+    quantity = fields.Float(readonly=True, digits='Product Unit',
                             help='Total quantity of the operation, in the units of its lines.')
     state = fields.Char('Operation status', readonly=True)
     reason = fields.Text(readonly=True)
@@ -53,7 +53,8 @@ class InvoiceStockEvent(models.Model):
         picking = picking or self.env['stock.picking']
         mode = invoice.company_id._nc_stock_mode_for(invoice.move_type)
         return self.sudo().create({
-            'move_id': invoice.id, 'document': invoice.name, 'picking_id': picking.id, 'company_id': invoice.company_id.id,
+            'move_id': invoice.id, 'document': invoice.name, 'picking_id': picking.id,
+            'company_id': invoice.company_id.id,
             'user_id': self.env.user.id, 'operation': self._nc_operation(invoice.move_type),
             'mode': mode if mode in ('prepare', 'immediate') else False, 'event': event, 'automatic': automatic,
             'quantity': sum(m.quantity if picking.state == 'done' else m.product_uom_qty
@@ -68,7 +69,9 @@ class InvoiceStockEvent(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        raise UserError(self.env._('Stock automation events cannot be changed.'))
+        if vals:
+            raise UserError(self.env._('Stock automation events cannot be changed.'))
+        return super().write(vals)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_never(self):

@@ -5,6 +5,8 @@ The old column ``nc_invoice_stock_mode`` is left in place, untouched, as the rec
 (reversible: a downgrade reads it back; the field itself is now a computed summary)."""
 import logging
 
+from psycopg2 import sql
+
 _logger = logging.getLogger(__name__)
 
 
@@ -14,7 +16,8 @@ def migrate(cr, version):
     if not cr.fetchone():
         return
     for column in ('nc_invoice_stock_out_mode', 'nc_invoice_stock_in_mode'):
-        cr.execute(f"ALTER TABLE res_company ADD COLUMN IF NOT EXISTS {column} varchar")  # noqa: S608 - constant names
-        cr.execute(f"UPDATE res_company SET {column} = COALESCE(nc_invoice_stock_mode, 'off') "  # noqa: S608
-                   f"WHERE {column} IS NULL")
+        ident = sql.Identifier(column)
+        cr.execute(sql.SQL("ALTER TABLE res_company ADD COLUMN IF NOT EXISTS {} varchar").format(ident))
+        cr.execute(sql.SQL("UPDATE res_company SET {col} = COALESCE(nc_invoice_stock_mode, 'off') WHERE {col} IS NULL")
+                   .format(col=ident))
         _logger.info('directive four: %s copied from nc_invoice_stock_mode for %s companies', column, cr.rowcount)

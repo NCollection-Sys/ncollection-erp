@@ -178,7 +178,8 @@ class TestPermissionUnified(TransactionCase):
             'name': 'U1 twin A', 'profile_ids': [Command.set((contacts | other).ids)]})
         twin_b = self.Role.with_user(self.owner).create({
             'name': 'U1 twin B', 'profile_ids': [Command.set((contacts | other).ids)]})
-        small = self.Role.with_user(self.owner).create({'name': 'U1 small', 'profile_ids': [Command.set(contacts.ids)]})
+        small = self.Role.with_user(self.owner).create(
+            {'name': 'U1 small', 'profile_ids': [Command.set(contacts.ids)]})
         self.member.with_user(self.owner).nc_set_roles((twin_a | twin_b | small).ids)
         self.member.invalidate_recordset()
         self.assertEqual(self.member.nc_role_ids & (twin_a | twin_b | small), twin_a | twin_b | small)

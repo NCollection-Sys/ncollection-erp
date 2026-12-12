@@ -10,7 +10,8 @@ class StockPicking(models.Model):
 
     def _action_done(self):
         res = super()._action_done()
-        # audit (directive four, 4.8): every validated operation of a direct invoice / bill, automatic or by the warehouse
+        # audit (directive four, 4.8): every validated operation of a direct invoice / bill,
+        # automatic or by the warehouse
         Event = self.env['ncollection.invoice.stock.event']
         for picking in self.filtered(lambda p: p.nc_invoice_id and p.state == 'done'):
             Event._nc_log(picking.nc_invoice_id, 'validated', picking,
