@@ -26,6 +26,7 @@ OCA repo, because the pins are commit hashes, not branch names.
 | `OCA/queue` | 19.0 (pinned `ebb87ea4`) | `queue_job` | `ncollection_saas` provisioning runner (P2-T01) | keep |
 | `OCA/account-reconcile` | 19.0 (pinned `e3d99f3d`) | `account_reconcile_oca`, `account_statement_base` | `ncollection_bank_reconciliation` (Bank Transactions & Matching) | keep — engine-level accounting Community lacks; see `BANK_RECONCILIATION.md` |
 | `OCA/bank-statement-import` | 19.0 (pinned `aa647ee5`) | `account_statement_import_base`, `_file`, `_file_reconcile_oca`, `_camt`, `_sheet_file`, `_sheet_file_xlsx`, `_qif` (NOT the `_online_*` providers) | `ncollection_bank_reconciliation` | keep |
+| `OCA/payroll` | 19.0 (pinned `29747b30`) | `payroll`, `payroll_account` | `ncollection_payroll`, `ncollection_payroll_uae`, `ncollection_payroll_egypt` | keep — Community has no payroll; see `PAYROLL.md` |
 
 Exact hashes live in `repos.yml` (one block per repo — delete the block to drop the repo).
 

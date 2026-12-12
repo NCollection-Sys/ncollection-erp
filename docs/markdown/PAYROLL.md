@@ -1,0 +1,119 @@
+# Payroll (Community)
+
+Owner directive four, requirement 4. Status: **built and tested on synthetic data; not legally certified.**
+
+## 1. Decision: ADOPT OCA payroll, build the gaps natively
+
+Odoo's own Payroll is Enterprise-only and is not used (no Enterprise code). OCA `payroll` (LGPL-3,
+`OCA/payroll` 19.0, pinned `29747b30` in `repos.yml`) owns the payslip engine: structures, salary
+rules, contracts (`hr.version`), payslips, batches, and through `payroll_account` the salary journal
+entry. NCollection adds what OCA lacks, in three modules:
+
+| Module | Adds |
+|---|---|
+| `ncollection_payroll` | base structure and categories as data, allowances on the contract, loans and salary advances, overtime from attendance, unpaid leave from time off, batch four-eyes approval, per-company salary journal, Payroll Register, dated legal parameters |
+| `ncollection_payroll_uae` | end-of-service gratuity (Federal Decree-Law 33/2021, Art. 51) |
+| `ncollection_payroll_egypt` | social insurance (Law 148/2019) and salary income tax (Law 91/2005 as amended by Law 7/2024) |
+
+No Odoo core and no OCA file is modified; everything is `_inherit`. The same three modules are the
+unit to port to Odoo 20 once OCA payroll has a 20.0 branch.
+
+## 2. The three `payroll_account` test errors (resolved: environment, not posting)
+
+Upstream at the pin, with **no NCollection module** installed (database `dev19q`):
+`-i payroll,payroll_account --test-tags` gives `0 failed, 3 error(s) of 43 tests` —
+`test_00_hr_payslip`, `test_action_payslip_cancel_reverses_move_when_hash_restricted`,
+`test_hr_payslip_no_accounts`, each `NotNullViolation` on `hr_payslip.journal_id`.
+
+- Same database, same code, tests re-run after the install finished: `0 failed, 0 error(s) of 16 tests`.
+- Outside tests, `hr.payslip.default_get(['journal_id'])` returns a journal and the test's own
+  payslip creation succeeds.
+
+Cause: the salary journal default is "the first general journal". While the tests run inside the
+installing process the company has no general journal yet, the default is empty and the column is
+NOT NULL. A tenant always has its chart (general journals) before payroll is installed, so posting is
+not affected. **Mitigation:** `res.company.nc_payroll_journal_id` sets the journal explicitly on every
+payslip; nothing relies on that default.
+
+Second upstream defect found while building: `hr.payslip.action_payslip_done` is not multi-record
+safe (it reads `self.prevent_compute_on_confirm`). NCollection confirms payslips one by one.
+Evidence: `docs/markdown/owner_directive_four/evidence/payroll_account_test_errors.txt`.
+
+## 3. Workflow
+
+Employee → contract (`hr.version`: wage, allowances, structure) → payslip or batch → **Compute**
+(inputs refreshed from real records) → batch **Submit for approval** → **Approve** (a payroll
+manager who is not the submitter; refused while any parameter used is unverified) → **Confirm
+payslips and post** (OCA `payroll_account` posts the salary entry in the company's salary journal).
+
+Inputs filled automatically on every Compute:
+
+| Input | Source |
+|---|---|
+| `LOAN` / `ADVANCE` | unpaid installments of approved loans / advances due by the period end |
+| `OVERTIME_HOURS` | `validated_overtime_hours` of the employee's attendances in the period |
+| `UNPAID_DAYS` | validated time off of an unpaid leave type, pro rata to the part inside the period |
+
+Base rules: `BASIC` (wage) · `HOUSING` / `TRANSPORT` / `OTHER_ALW` · `OVERTIME` (hours × wage / month
+days / day hours × company multiplier, default 1.25) · `GROSS` · `UNPAID` (days × wage / month days) ·
+`LOAN` · `ADVANCE` · `NET`. Month days (30) and day hours (8) are company settings.
+
+**Loans:** draft → submitted → approved (manager, not the submitter; installments planned) → repaid.
+An installment is reserved by the payslip that computes it, marked paid on confirmation, released if
+that payslip is cancelled; it is never deducted twice. An approved loan cannot be edited or cancelled.
+
+## 4. Legal parameters — never hard-coded, never silently trusted
+
+`ncollection.payroll.parameter`: country, code, value, start date, legal source, **verified** (by,
+on). A rule reads `payroll.param('CODE')`: the value in force at the payslip's end date; a missing
+value is an error, never 0. Each payslip records the parameters it used. Shipped values are
+**unverified** (they come from secondary summaries); a batch using one cannot be approved until a
+payroll manager records the source and marks it verified; changing a value clears its verification.
+
+### UAE gratuity
+
+Service < 1 year → 0; 21 days of basic wage per year for the first 5 years, 30 days per year after;
+fractions pro rata (days / 365); capped at 2 years of basic wage; daily wage = basic / 30 (some
+calculators use basic × 12 / 365 — to confirm). Paid on the payslip whose period contains the
+contract end date (structure `NC_AE`). **Not covered:** unpaid absence excluded from service,
+deductions owed by the employee, GPSSA pension for UAE / GCC nationals, DEWS.
+
+### Egypt
+
+Insurable wage = BASIC + ALW clamped to [2 700, 16 700] (2026); employee 11 %, employer 18.75 %
+(company contribution, not in net). Annual taxable = 12 × (gross − employee insurance) − 20 000.
+Bands 0 % to 40 000, 10 % to 55 000, 15 % to 70 000, 20 % to 200 000, 22.5 % to 400 000, 25 % to
+1 200 000, 27.5 % above. Phase-out: above 600 000 / 700 000 / 800 000 / 900 000 / 1 200 000 the
+lowest 2 / 3 / 4 / 5 / 6 bands are taxed at the rate of the highest of them. Monthly tax = annual / 12
+(structure `NC_EG`). **Not covered:** bonuses, exempt allowances, martyrs' fund levy, year-end
+settlement, part-month joiners.
+
+**Compliance statement:** the tests prove that the implementation computes the formulas above with
+the shipped values. They do not prove the values or the formulas are the law. Before live use a
+qualified payroll specialist must verify every parameter against the official text (MOHRE / UAE
+Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
+
+## 5. Security and confidentiality
+
+- OCA groups: Payroll Officer (`payroll.group_payroll_user`), Payroll Manager. Discovered
+  automatically by the unified permission screen as the application "Payroll"; a custom role can carry
+  them. An ordinary employee reads no payslip, payslip line, batch, loan or parameter (ACL).
+- Allowance fields on the contract carry `groups=` (payroll officer, HR manager): the ORM refuses them
+  to anyone else.
+- Approvals (loan, batch) and parameter verification check the manager group server-side, and the
+  four-eyes rule (submitter ≠ approver) server-side; superuser excepted for data migration only.
+- Loans and installments: global company rules; OCA ships the payslip / structure / rule company rules.
+- Installment rows have no user write right; they are written only by the approval and payslip code.
+
+## 6. Tests (synthetic data; tag `nc_payroll`)
+
+`ncollection_payroll` P1–P10 (gross / net, overtime, unpaid leave, loan four-eyes and single
+deduction, advance, cancel releases + reverses, batch four-eyes and balanced posting, parameter gate,
+confidentiality, company isolation) · `ncollection_payroll_uae` AE1–AE5 · `ncollection_payroll_egypt`
+EG1–EG5. Result on a fresh database: `0 failed, 0 error(s) of 20 tests`.
+
+## 7. Not built (honest list)
+
+Payslip e-mail is OCA's; no bank salary transfer file (WPS SIF for the UAE) yet; no leave-encashment
+or air-ticket rules; no payroll dashboard beyond the register pivot; Arabic payslip report layout is
+OCA's report translated, not redesigned.

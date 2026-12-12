@@ -1,0 +1,50 @@
+# Arabic translation of NCollection payroll.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: ncollection_payroll_uae
+#: model:hr.salary.rule,name:ncollection_payroll_uae.rule_gratuity
+msgid "End-of-service gratuity"
+msgstr "مكافأة نهاية الخدمة"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_cap
+msgid "Gratuity: cap in years of wage"
+msgstr "المكافأة: الحد الأقصى بسنوات الأجر"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_div
+msgid "Gratuity: days in a month for the daily wage"
+msgstr "المكافأة: أيام الشهر لحساب الأجر اليومي"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_days2
+msgid "Gratuity: days of basic wage per year (after)"
+msgstr "المكافأة: أيام الأجر الأساسي عن كل سنة (بعد ذلك)"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_days1
+msgid "Gratuity: days of basic wage per year (first years)"
+msgstr "المكافأة: أيام الأجر الأساسي عن كل سنة (السنوات الأولى)"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_min
+msgid "Gratuity: minimum years of continuous service"
+msgstr "المكافأة: الحد الأدنى لسنوات الخدمة المتصلة"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_tier
+msgid "Gratuity: years at the first rate"
+msgstr "المكافأة: عدد السنوات بالمعدل الأول"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_hr_payslip
+msgid "Payslip"
+msgstr "قسيمة الراتب"
+

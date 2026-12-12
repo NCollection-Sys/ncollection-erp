@@ -165,3 +165,17 @@
   merges:
     - oca aa647ee5ea71187b81d3f52241b9f948908e6dd2
   target: oca aggregated
+
+# --- Payroll (Owner directive four, req 4. Consumed: payroll, payroll_account. Consumer: ncollection_payroll (+ the
+# --- _uae / _egypt localizations), which adds loans / advances, attendance overtime, unpaid leave, batch four-eyes
+# --- approval, the salary journal, the payroll register and dated, verifiable legal parameters. NOT a sunset pin:
+# --- Community ships no payroll at all (Odoo's own is Enterprise-only). LGPL-3. Known upstream defects at this
+# --- pin: payroll_account tests error when run inside the installing process (no general journal yet - see
+# --- docs/markdown/PAYROLL.md), action_payslip_done is not multi-record safe (worked around per slip).
+# --- Decision record: docs/markdown/PAYROLL.md.)
+./oca/payroll:
+  remotes:
+    oca: https://github.com/OCA/payroll.git
+  merges:
+    - oca 29747b30e9af4405741f19a59595e44f35af47f0
+  target: oca aggregated

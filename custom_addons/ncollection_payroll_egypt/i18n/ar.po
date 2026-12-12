@@ -1,0 +1,155 @@
+# Arabic translation of NCollection payroll.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: ncollection_payroll_egypt
+#: model:ir.model,name:ncollection_payroll_egypt.model_hr_payslip
+msgid "Payslip"
+msgstr "قسيمة الراتب"
+
+#. module: ncollection_payroll_egypt
+#: model:hr.salary.rule,name:ncollection_payroll_egypt.rule_tax
+msgid "Salary income tax"
+msgstr "ضريبة كسب العمل"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_exempt
+msgid "Salary tax: annual personal exemption"
+msgstr "ضريبة الرواتب: الإعفاء الشخصي السنوي"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b1_rate
+msgid "Salary tax: band 1 rate"
+msgstr "ضريبة الرواتب: نسبة الشريحة 1"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b1_upto
+msgid "Salary tax: band 1 upper limit (annual)"
+msgstr "ضريبة الرواتب: الحد الأعلى للشريحة 1 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b2_rate
+msgid "Salary tax: band 2 rate"
+msgstr "ضريبة الرواتب: نسبة الشريحة 2"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b2_upto
+msgid "Salary tax: band 2 upper limit (annual)"
+msgstr "ضريبة الرواتب: الحد الأعلى للشريحة 2 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b3_rate
+msgid "Salary tax: band 3 rate"
+msgstr "ضريبة الرواتب: نسبة الشريحة 3"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b3_upto
+msgid "Salary tax: band 3 upper limit (annual)"
+msgstr "ضريبة الرواتب: الحد الأعلى للشريحة 3 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b4_rate
+msgid "Salary tax: band 4 rate"
+msgstr "ضريبة الرواتب: نسبة الشريحة 4"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b4_upto
+msgid "Salary tax: band 4 upper limit (annual)"
+msgstr "ضريبة الرواتب: الحد الأعلى للشريحة 4 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b5_rate
+msgid "Salary tax: band 5 rate"
+msgstr "ضريبة الرواتب: نسبة الشريحة 5"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b5_upto
+msgid "Salary tax: band 5 upper limit (annual)"
+msgstr "ضريبة الرواتب: الحد الأعلى للشريحة 5 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b6_rate
+msgid "Salary tax: band 6 rate"
+msgstr "ضريبة الرواتب: نسبة الشريحة 6"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b6_upto
+msgid "Salary tax: band 6 upper limit (annual)"
+msgstr "ضريبة الرواتب: الحد الأعلى للشريحة 6 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_b7_rate
+msgid "Salary tax: band 7 rate"
+msgstr "ضريبة الرواتب: نسبة الشريحة 7"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_bands
+msgid "Salary tax: number of bands"
+msgstr "ضريبة الرواتب: عدد الشرائح"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_phases
+msgid "Salary tax: number of phase-out thresholds"
+msgstr "ضريبة الرواتب: عدد حدود إلغاء الشرائح"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_p1_from
+msgid "Salary tax: phase-out threshold 1 (annual)"
+msgstr "ضريبة الرواتب: حد إلغاء الشرائح 1 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_p2_from
+msgid "Salary tax: phase-out threshold 2 (annual)"
+msgstr "ضريبة الرواتب: حد إلغاء الشرائح 2 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_p3_from
+msgid "Salary tax: phase-out threshold 3 (annual)"
+msgstr "ضريبة الرواتب: حد إلغاء الشرائح 3 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_p4_from
+msgid "Salary tax: phase-out threshold 4 (annual)"
+msgstr "ضريبة الرواتب: حد إلغاء الشرائح 4 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_tax_p5_from
+msgid "Salary tax: phase-out threshold 5 (annual)"
+msgstr "ضريبة الرواتب: حد إلغاء الشرائح 5 (سنوي)"
+
+#. module: ncollection_payroll_egypt
+#: model:hr.salary.rule,name:ncollection_payroll_egypt.rule_si_ee
+msgid "Social insurance (employee)"
+msgstr "التأمينات الاجتماعية (حصة الموظف)"
+
+#. module: ncollection_payroll_egypt
+#: model:hr.salary.rule,name:ncollection_payroll_egypt.rule_si_er
+msgid "Social insurance (employer)"
+msgstr "التأمينات الاجتماعية (حصة صاحب العمل)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_ee
+msgid "Social insurance: employee share"
+msgstr "التأمينات الاجتماعية: حصة الموظف"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_er
+msgid "Social insurance: employer share"
+msgstr "التأمينات الاجتماعية: حصة صاحب العمل"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_max
+msgid "Social insurance: maximum monthly insurable wage"
+msgstr "التأمينات الاجتماعية: الحد الأقصى للأجر التأميني الشهري"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_min
+msgid "Social insurance: minimum monthly insurable wage"
+msgstr "التأمينات الاجتماعية: الحد الأدنى للأجر التأميني الشهري"
+

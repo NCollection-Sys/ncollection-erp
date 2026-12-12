@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Values from secondary summaries of Law 148/2019 (2026 limits) and Law 7/2024; shipped UNVERIFIED. -->
+        <record id="p_eg_si_min" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_MIN</field>
+            <field name="name">Social insurance: minimum monthly insurable wage</field><field name="value">2700</field>
+            <field name="date_from">2026-01-01</field>
+            <field name="source">Social Insurance and Pensions Law No. 148 of 2019 and the NOSI annual limits for 2026 (secondary source; confirm with NOSI).</field>
+        </record>
+        <record id="p_eg_si_max" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_MAX</field>
+            <field name="name">Social insurance: maximum monthly insurable wage</field><field name="value">16700</field>
+            <field name="date_from">2026-01-01</field>
+            <field name="source">Social Insurance and Pensions Law No. 148 of 2019 and the NOSI annual limits for 2026 (secondary source; confirm with NOSI).</field>
+        </record>
+        <record id="p_eg_si_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.11</field>
+            <field name="date_from">2026-01-01</field>
+            <field name="source">Social Insurance and Pensions Law No. 148 of 2019 and the NOSI annual limits for 2026 (secondary source; confirm with NOSI).</field>
+        </record>
+        <record id="p_eg_si_er" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1875</field>
+            <field name="date_from">2026-01-01</field>
+            <field name="source">Social Insurance and Pensions Law No. 148 of 2019 and the NOSI annual limits for 2026 (secondary source; confirm with NOSI).</field>
+        </record>
+        <record id="p_eg_tax_exempt" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_EXEMPT</field>
+            <field name="name">Salary tax: annual personal exemption</field><field name="value">20000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_bands" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_BANDS</field>
+            <field name="name">Salary tax: number of bands</field><field name="value">7</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b1_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B1_UPTO</field>
+            <field name="name">Salary tax: band 1 upper limit (annual)</field><field name="value">40000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B1_RATE</field>
+            <field name="name">Salary tax: band 1 rate</field><field name="value">0</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b2_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B2_UPTO</field>
+            <field name="name">Salary tax: band 2 upper limit (annual)</field><field name="value">55000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B2_RATE</field>
+            <field name="name">Salary tax: band 2 rate</field><field name="value">0.10</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b3_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B3_UPTO</field>
+            <field name="name">Salary tax: band 3 upper limit (annual)</field><field name="value">70000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B3_RATE</field>
+            <field name="name">Salary tax: band 3 rate</field><field name="value">0.15</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b4_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B4_UPTO</field>
+            <field name="name">Salary tax: band 4 upper limit (annual)</field><field name="value">200000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B4_RATE</field>
+            <field name="name">Salary tax: band 4 rate</field><field name="value">0.20</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b5_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B5_UPTO</field>
+            <field name="name">Salary tax: band 5 upper limit (annual)</field><field name="value">400000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b5_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B5_RATE</field>
+            <field name="name">Salary tax: band 5 rate</field><field name="value">0.225</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b6_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B6_UPTO</field>
+            <field name="name">Salary tax: band 6 upper limit (annual)</field><field name="value">1200000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b6_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B6_RATE</field>
+            <field name="name">Salary tax: band 6 rate</field><field name="value">0.25</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_b7_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_B7_RATE</field>
+            <field name="name">Salary tax: band 7 rate</field><field name="value">0.275</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_phases" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_PHASES</field>
+            <field name="name">Salary tax: number of phase-out thresholds</field><field name="value">5</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_p1_from" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_P1_FROM</field>
+            <field name="name">Salary tax: phase-out threshold 1 (annual)</field><field name="value">600000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_p2_from" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_P2_FROM</field>
+            <field name="name">Salary tax: phase-out threshold 2 (annual)</field><field name="value">700000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_p3_from" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_P3_FROM</field>
+            <field name="name">Salary tax: phase-out threshold 3 (annual)</field><field name="value">800000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_p4_from" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_P4_FROM</field>
+            <field name="name">Salary tax: phase-out threshold 4 (annual)</field><field name="value">900000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+        <record id="p_eg_tax_p5_from" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_TAX_P5_FROM</field>
+            <field name="name">Salary tax: phase-out threshold 5 (annual)</field><field name="value">1200000</field>
+            <field name="date_from">2024-03-01</field>
+            <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+
+        <record id="rule_si_ee" model="hr.salary.rule">
+            <field name="name">Social insurance (employee)</field><field name="code">EG_SI_EE</field><field name="sequence">130</field>
+            <field name="category_id" ref="ncollection_payroll.cat_ded"/><field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -payroll.egypt.employee_insurance()</field>
+        </record>
+        <record id="rule_tax" model="hr.salary.rule">
+            <field name="name">Salary income tax</field><field name="code">EG_TAX</field><field name="sequence">135</field>
+            <field name="category_id" ref="ncollection_payroll.cat_ded"/><field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -payroll.egypt.monthly_tax()</field>
+        </record>
+        <record id="rule_si_er" model="hr.salary.rule">
+            <field name="name">Social insurance (employer)</field><field name="code">EG_SI_ER</field><field name="sequence">210</field>
+            <field name="category_id" ref="ncollection_payroll.cat_comp"/><field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.egypt.employer_insurance()</field>
+        </record>
+        <record id="structure_egypt" model="hr.payroll.structure">
+            <field name="name">Egypt monthly</field>
+            <field name="code">NC_EG</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="parent_id" ref="ncollection_payroll.structure_base"/>
+            <field name="rule_ids" eval="[(6, 0, [ref('rule_si_ee'), ref('rule_tax'), ref('rule_si_er')])]"/>
+        </record>
+    </data>
+</odoo>

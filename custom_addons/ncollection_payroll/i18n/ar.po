@@ -1,0 +1,526 @@
+# Arabic translation of NCollection payroll.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "A salary advance is repaid in one installment."
+msgstr "تُسدَّد السلفة على الراتب في قسط واحد."
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_alw
+msgid "Allowance"
+msgstr "بدل"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__amount
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__amount
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "An approved loan cannot be cancelled; its installments are payroll."
+msgstr "لا يمكن إلغاء قرض معتمد؛ أقساطه جزء من الرواتب."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_overtime_rate
+msgid "Applied to the hourly wage for validated overtime hours."
+msgstr "يُطبَّق على أجر الساعة لساعات العمل الإضافي المعتمدة."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_approval_state
+msgid "Approval"
+msgstr "الاعتماد"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_run_form_approval
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "Approve the batch first."
+msgstr "اعتمد الدفعة أولاً."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_payslip_run__nc_approval_state__approved
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__state__approved
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__approved_by
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_approved_by
+msgid "Approved By"
+msgstr "اعتمده"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__balance
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_basic
+msgid "Basic"
+msgstr "أساسي"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_basic
+msgid "Basic salary"
+msgstr "الراتب الأساسي"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_parameter__verified
+msgid "Checked by a payroll manager against the official text."
+msgstr "تحقّق منه مدير الرواتب مقابل النص الرسمي."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__code
+msgid "Code"
+msgstr "الرمز"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__company_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_comp
+msgid "Company contribution"
+msgstr "مساهمة الشركة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_run_form_approval
+msgid "Confirm payslips and post"
+msgstr "تأكيد قسائم الرواتب وترحيلها"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__country_code
+msgid "Country Code"
+msgstr "رمز الدولة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__currency_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__date_from
+msgid "Date From"
+msgstr "تاريخ البدء"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_month_days
+msgid "Days in a payroll month"
+msgstr "عدد أيام شهر الرواتب"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_ded
+msgid "Deduction"
+msgstr "استقطاع"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_payroll_month_days
+msgid "Divisor for the daily wage (unpaid leave, hourly rate)."
+msgstr "مقسوم الأجر اليومي (الإجازة غير المدفوعة، أجر الساعة)."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__employee_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__employee_id
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_ncollection_payroll_loan
+msgid "Employee loan or salary advance"
+msgstr "قرض موظف أو سلفة على الراتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__date_start
+msgid "First deduction month"
+msgstr "شهر أول استقطاع"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "Generate the payslips first."
+msgstr "أنشئ قسائم الرواتب أولاً."
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_gross
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_gross
+msgid "Gross"
+msgstr "الإجمالي"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_day_hours
+msgid "Hours in a working day"
+msgstr "ساعات يوم العمل"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_housing
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_housing_allowance
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_housing_allowance
+msgid "Housing allowance"
+msgstr "بدل السكن"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_parameter__country_code
+msgid "ISO country code, e.g. AE, EG."
+msgstr "رمز الدولة وفق ISO، مثل AE أو EG."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__installment_count
+msgid "Installment Count"
+msgstr "عدد الأقساط"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__kind
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__line_ids
+msgid "Line"
+msgstr "السطر"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__loan_id
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__kind__loan
+msgid "Loan"
+msgstr "قرض"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_loan
+#: model:ir.model,name:ncollection_payroll.model_ncollection_payroll_loan_line
+msgid "Loan installment"
+msgstr "قسط القرض"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
+msgid "Loan or advance"
+msgstr "قرض أو سلفة"
+
+#. module: ncollection_payroll
+#: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_loan
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_loan
+msgid "Loans and Advances"
+msgstr "القروض والسلف"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_list
+msgid "Loans and advances"
+msgstr "القروض والسلف"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_parameter_list
+msgid "Mark verified"
+msgstr "تأكيد التحقق"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_net
+msgid "Net"
+msgstr "الصافي"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_net
+msgid "Net salary"
+msgstr "صافي الراتب"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/parameter.py:0
+msgid "No payroll parameter %(code)s (%(country)s) in force on %(date)s."
+msgstr "لا توجد معلمة رواتب %(code)s (%(country)s) سارية في %(date)s."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_payslip_run__nc_approval_state__draft
+msgid "Not submitted"
+msgstr "لم يُقدَّم"
+
+#. module: ncollection_payroll
+#: model:ir.model.constraint,message:ncollection_payroll.constraint_ncollection_payroll_parameter_code_date_unique
+msgid "One value per parameter and start date."
+msgstr "قيمة واحدة لكل معلمة وتاريخ بدء."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "Only a draft loan can be changed."
+msgstr "لا يمكن تعديل إلا القرض في حالة المسودة."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "Only a draft or cancelled loan can be deleted."
+msgstr "لا يمكن حذف إلا القرض المسودة أو الملغى."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Only a draft payslip can be computed."
+msgstr "لا يمكن احتساب إلا قسيمة الراتب المسودة."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "Only a payroll manager approves a payroll batch."
+msgstr "مدير الرواتب وحده يعتمد دفعة الرواتب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "Only a payroll manager approves loans and advances."
+msgstr "مدير الرواتب وحده يعتمد القروض والسلف."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/parameter.py:0
+msgid "Only a payroll manager can verify a payroll parameter."
+msgstr "مدير الرواتب وحده يمكنه التحقق من معلمة رواتب."
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_other_alw
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_other_allowance
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_other_allowance
+msgid "Other allowance"
+msgstr "بدلات أخرى"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_overtime
+msgid "Overtime"
+msgstr "العمل الإضافي"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_overtime_rate
+msgid "Overtime multiplier"
+msgstr "معامل العمل الإضافي"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__paid
+msgid "Paid"
+msgstr "مدفوع"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_parameter_ids
+msgid "Parameters used"
+msgstr "المعلمات المستخدمة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_company_form_payroll
+msgid "Payroll"
+msgstr "الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_parameter
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_parameter
+msgid "Payroll Parameters"
+msgstr "معلمات الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_register
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_register
+msgid "Payroll Register"
+msgstr "سجل الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_ncollection_payroll_parameter
+msgid "Payroll parameter (dated, sourced)"
+msgstr "معلمة رواتب (مؤرخة وموثقة المصدر)"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_parameter_list
+msgid "Payroll parameters"
+msgstr "معلمات الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_hr_payslip
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__payslip_id
+msgid "Payslip"
+msgstr "قسيمة الراتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__reason
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
+msgid "Reason"
+msgstr "السبب"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/parameter.py:0
+msgid "Record the legal source first: %s"
+msgstr "سجّل المصدر القانوني أولاً: %s"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__state__repaid
+msgid "Repaid"
+msgstr "مُسدَّد"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__kind__advance
+msgid "Salary advance"
+msgstr "سلفة على الراتب"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_advance
+msgid "Salary advance repayment"
+msgstr "سداد السلفة على الراتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_journal_id
+msgid "Salary journal"
+msgstr "دفتر يومية الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__source
+msgid "Source"
+msgstr "المصدر"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
+msgid "Submit"
+msgstr "تقديم"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_run_form_approval
+msgid "Submit for approval"
+msgstr "تقديم للاعتماد"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "Submit the batch before approving it."
+msgstr "قدّم الدفعة قبل اعتمادها."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "Submit the loan before approving it."
+msgstr "قدّم القرض قبل اعتماده."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__state__submitted
+msgid "Submitted"
+msgstr "مُقدَّم"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__submitted_by
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_submitted_by
+msgid "Submitted By"
+msgstr "قدّمه"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "The amount and the number of installments must be positive."
+msgstr "يجب أن يكون المبلغ وعدد الأقساط موجبين."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "The batch %s is not approved yet."
+msgstr "الدفعة %s لم تُعتمد بعد."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "The person who submitted a batch cannot approve it."
+msgstr "لا يمكن لمن قدّم الدفعة أن يعتمدها."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "The person who submitted a loan cannot approve it."
+msgstr "لا يمكن لمن قدّم القرض أن يعتمده."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_total_gross
+msgid "Total gross"
+msgstr "إجمالي الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_total_net
+msgid "Total net"
+msgstr "إجمالي الصافي"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_transport
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_transport_allowance
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_transport_allowance
+msgid "Transport allowance"
+msgstr "بدل المواصلات"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_unpaid
+msgid "Unpaid leave"
+msgstr "إجازة غير مدفوعة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_unverified_parameters
+msgid "Unverified parameters"
+msgstr "معلمات غير متحقق منها"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__value
+msgid "Value"
+msgstr "القيمة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__verified
+msgid "Verified"
+msgstr "متحقق منه"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__verified_by
+msgid "Verified By"
+msgstr "تحقّق منه"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__verified_on
+msgid "Verified On"
+msgstr "تاريخ التحقق"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_payslip_run__nc_approval_state__submitted
+msgid "Waiting approval"
+msgstr "بانتظار الاعتماد"
+
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_loan_line_ids
+msgid "Loan installments"
+msgstr "أقساط القروض"

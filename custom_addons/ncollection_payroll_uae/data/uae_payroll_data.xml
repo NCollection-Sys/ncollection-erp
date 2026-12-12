@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Values from Federal Decree-Law 33/2021 Art. 51 as summarised by MOHRE / u.ae; shipped UNVERIFIED. -->
+        <record id="p_min" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GRAT_MIN_YEARS</field>
+            <field name="name">Gratuity: minimum years of continuous service</field><field name="value">1</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 51(1). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_tier" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GRAT_TIER_YEARS</field>
+            <field name="name">Gratuity: years at the first rate</field><field name="value">5</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 51(1)(a).</field>
+        </record>
+        <record id="p_days1" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GRAT_DAYS_1</field>
+            <field name="name">Gratuity: days of basic wage per year (first years)</field><field name="value">21</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 51(1)(a).</field>
+        </record>
+        <record id="p_days2" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GRAT_DAYS_2</field>
+            <field name="name">Gratuity: days of basic wage per year (after)</field><field name="value">30</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 51(1)(b).</field>
+        </record>
+        <record id="p_cap" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GRAT_CAP_YEARS</field>
+            <field name="name">Gratuity: cap in years of wage</field><field name="value">2</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 51(3).</field>
+        </record>
+        <record id="p_div" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GRAT_DAY_DIVISOR</field>
+            <field name="name">Gratuity: days in a month for the daily wage</field><field name="value">30</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Daily wage basis per the Executive Regulations (Cabinet Resolution 1/2022) - to confirm; some calculators use basic x 12 / 365.</field>
+        </record>
+
+        <record id="rule_gratuity" model="hr.salary.rule">
+            <field name="name">End-of-service gratuity</field><field name="code">AE_GRATUITY</field><field name="sequence">90</field>
+            <field name="category_id" ref="ncollection_payroll.cat_alw"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.contract_date_end) and payslip.date_from &lt;= contract.contract_date_end &lt;= payslip.date_to</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.uae.gratuity()</field>
+        </record>
+        <record id="structure_uae" model="hr.payroll.structure">
+            <field name="name">UAE monthly (gratuity on the last payslip)</field>
+            <field name="code">NC_AE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="parent_id" ref="ncollection_payroll.structure_base"/>
+            <field name="rule_ids" eval="[(6, 0, [ref('rule_gratuity')])]"/>
+        </record>
+    </data>
+</odoo>

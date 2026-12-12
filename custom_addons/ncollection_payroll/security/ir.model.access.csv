@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_loan_user,ncollection.payroll.loan.user,model_ncollection_payroll_loan,payroll.group_payroll_user,1,1,1,0
+access_loan_manager,ncollection.payroll.loan.manager,model_ncollection_payroll_loan,payroll.group_payroll_manager,1,1,1,1
+access_loan_line_user,ncollection.payroll.loan.line.user,model_ncollection_payroll_loan_line,payroll.group_payroll_user,1,0,0,0
+access_loan_line_manager,ncollection.payroll.loan.line.manager,model_ncollection_payroll_loan_line,payroll.group_payroll_manager,1,0,0,0
+access_param_user,ncollection.payroll.parameter.user,model_ncollection_payroll_parameter,payroll.group_payroll_user,1,0,0,0
+access_param_manager,ncollection.payroll.parameter.manager,model_ncollection_payroll_parameter,payroll.group_payroll_manager,1,1,1,0

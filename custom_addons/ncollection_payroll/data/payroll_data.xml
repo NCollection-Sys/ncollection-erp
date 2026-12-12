@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_payroll_loan" model="ir.sequence">
+        <field name="name">Payroll loans</field>
+        <field name="code">ncollection.payroll.loan</field>
+        <field name="prefix">LOAN/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Categories (OCA ships them as demo data only). -->
+    <record id="cat_basic" model="hr.salary.rule.category"><field name="name">Basic</field><field name="code">BASIC</field></record>
+    <record id="cat_alw" model="hr.salary.rule.category"><field name="name">Allowance</field><field name="code">ALW</field></record>
+    <record id="cat_gross" model="hr.salary.rule.category"><field name="name">Gross</field><field name="code">GROSS</field></record>
+    <record id="cat_ded" model="hr.salary.rule.category"><field name="name">Deduction</field><field name="code">DED</field></record>
+    <record id="cat_net" model="hr.salary.rule.category"><field name="name">Net</field><field name="code">NET</field></record>
+    <record id="cat_comp" model="hr.salary.rule.category"><field name="name">Company contribution</field><field name="code">COMP</field></record>
+
+    <data noupdate="1">
+        <record id="rule_basic" model="hr.salary.rule">
+            <field name="name">Basic salary</field><field name="code">BASIC</field><field name="sequence">1</field>
+            <field name="category_id" ref="cat_basic"/><field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.wage</field>
+        </record>
+        <record id="rule_housing" model="hr.salary.rule">
+            <field name="name">Housing allowance</field><field name="code">HOUSING</field><field name="sequence">10</field>
+            <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
+            <field name="condition_python">result = contract.nc_housing_allowance > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.nc_housing_allowance</field>
+        </record>
+        <record id="rule_transport" model="hr.salary.rule">
+            <field name="name">Transport allowance</field><field name="code">TRANSPORT</field><field name="sequence">11</field>
+            <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
+            <field name="condition_python">result = contract.nc_transport_allowance > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.nc_transport_allowance</field>
+        </record>
+        <record id="rule_other_alw" model="hr.salary.rule">
+            <field name="name">Other allowance</field><field name="code">OTHER_ALW</field><field name="sequence">12</field>
+            <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
+            <field name="condition_python">result = contract.nc_other_allowance > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.nc_other_allowance</field>
+        </record>
+        <record id="rule_overtime" model="hr.salary.rule">
+            <field name="name">Overtime</field><field name="code">OVERTIME</field><field name="sequence">20</field>
+            <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.OVERTIME_HOURS) and inputs.OVERTIME_HOURS.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result_qty = inputs.OVERTIME_HOURS.amount
+result_rate = payroll.overtime_rate * 100
+result = contract.wage / payroll.month_days / payroll.day_hours</field>
+        </record>
+        <record id="rule_gross" model="hr.salary.rule">
+            <field name="name">Gross</field><field name="code">GROSS</field><field name="sequence">100</field>
+            <field name="category_id" ref="cat_gross"/><field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.BASIC + categories.ALW</field>
+        </record>
+        <record id="rule_unpaid" model="hr.salary.rule">
+            <field name="name">Unpaid leave</field><field name="code">UNPAID</field><field name="sequence">110</field>
+            <field name="category_id" ref="cat_ded"/><field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.UNPAID_DAYS) and inputs.UNPAID_DAYS.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result_qty = inputs.UNPAID_DAYS.amount
+result = -(contract.wage / payroll.month_days)</field>
+        </record>
+        <record id="rule_loan" model="hr.salary.rule">
+            <field name="name">Loan installment</field><field name="code">LOAN</field><field name="sequence">120</field>
+            <field name="category_id" ref="cat_ded"/><field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.LOAN) and inputs.LOAN.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -inputs.LOAN.amount</field>
+        </record>
+        <record id="rule_advance" model="hr.salary.rule">
+            <field name="name">Salary advance repayment</field><field name="code">ADVANCE</field><field name="sequence">121</field>
+            <field name="category_id" ref="cat_ded"/><field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.ADVANCE) and inputs.ADVANCE.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -inputs.ADVANCE.amount</field>
+        </record>
+        <record id="rule_net" model="hr.salary.rule">
+            <field name="name">Net salary</field><field name="code">NET</field><field name="sequence">200</field>
+            <field name="category_id" ref="cat_net"/><field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.BASIC + categories.ALW + categories.DED</field>
+        </record>
+
+        <record id="structure_base" model="hr.payroll.structure">
+            <field name="name">NCollection base structure</field>
+            <field name="code">NC_BASE</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="rule_ids" eval="[(6, 0, [ref('rule_basic'), ref('rule_housing'), ref('rule_transport'),
+                ref('rule_other_alw'), ref('rule_overtime'), ref('rule_gross'), ref('rule_unpaid'), ref('rule_loan'),
+                ref('rule_advance'), ref('rule_net')])]"/>
+        </record>
+    </data>
+</odoo>
