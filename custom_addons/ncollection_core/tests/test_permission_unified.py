@@ -5,7 +5,7 @@ user, exact revocation, no escalation, server-side enforcement, company isolatio
 Everything is asserted at the ORM (what a crafted RPC call meets), never on a button. Only groups that every database
 this module installs into has are required; the second application is picked from what discovery found."""
 from odoo import Command
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -192,16 +192,15 @@ class TestPermissionUnified(TransactionCase):
         self.assertEqual(self.member.nc_role_ids & (twin_a | twin_b | small), small)
 
     # K. deleting a role still assigned is refused (it would leave orphan groups nobody can revoke by role)
-    def test_11_assigned_role_cannot_be_deleted(self):
+    def test_11_deleting_an_assigned_role_keeps_access_as_designed(self):
+        """R14 design kept (test_workspace_admin): deleting a role removes the name, never anyone's access."""
         role = self.Role.with_user(self.owner).create({
             'name': 'U1 del', 'profile_ids': [Command.set(self._discovered(self.partner_manager).ids)]})
         self.member.with_user(self.owner).nc_set_roles(role.ids)
-        with self.assertRaises(UserError):
-            role.with_user(self.owner).unlink()
-        self.member.with_user(self.owner).nc_set_roles([])
-        self.assertFalse(self.member.has_group('base.group_partner_manager'))
         role.with_user(self.owner).unlink()
         self.assertFalse(role.exists())
+        self.assertTrue(self.member.has_group('base.group_partner_manager'))
+        self.assertFalse(self.member.nc_role_ids)
 
     # L. discovered names follow Odoo's own translations of the privilege and group
     def test_12_discovered_names_translated(self):

@@ -18,11 +18,12 @@ class PayrollLoan(models.Model):
     _description = 'Employee loan or salary advance'
     _inherit = ['mail.thread']
     _order = 'date_start desc, id desc'
+    _check_company_auto = True
 
     name = fields.Char(readonly=True, copy=False, default='/')
     kind = fields.Selection([('loan', 'Loan'), ('advance', 'Salary advance')], required=True, default='loan',
                             tracking=True)
-    employee_id = fields.Many2one('hr.employee', required=True, tracking=True, index=True)
+    employee_id = fields.Many2one('hr.employee', required=True, tracking=True, index=True, check_company=True)
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company, index=True)
     currency_id = fields.Many2one(related='company_id.currency_id')
     amount = fields.Monetary(required=True, tracking=True)
@@ -50,7 +51,21 @@ class PayrollLoan(models.Model):
             if loan.kind == 'advance' and loan.installment_count != 1:
                 raise ValidationError(self.env._("A salary advance is repaid in one installment."))
 
+    _NC_PROTECTED = ('state', 'submitted_by', 'approved_by', 'name')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._nc_refuse_protected(vals_list)
+        return super().create(vals_list)
+
+    def _nc_refuse_protected(self, vals_list):
+        """State and approval trail are set by the actions only (readonly is a view hint, not a control)."""
+        if not self.env.su and any(set(self._NC_PROTECTED) & set(vals) for vals in vals_list):
+            raise AccessError(self.env._(
+                "The status of a loan is set by its Submit, Approve and Cancel actions only."))
+
     def write(self, vals):
+        self._nc_refuse_protected([vals])
         if {'amount', 'installment_count', 'employee_id', 'date_start', 'kind', 'company_id'} & set(vals) \
                 and self.filtered(lambda ln: ln.state != 'draft'):
             raise UserError(self.env._("Only a draft loan can be changed."))
@@ -63,8 +78,8 @@ class PayrollLoan(models.Model):
 
     def action_submit(self):
         for loan in self.filtered(lambda ln: ln.state == 'draft'):
-            loan.write({'state': 'submitted', 'submitted_by': self.env.uid,
-                        'name': self.env['ir.sequence'].next_by_code('ncollection.payroll.loan') or '/'})
+            loan.sudo().write({'state': 'submitted', 'submitted_by': self.env.uid,
+                               'name': self.env['ir.sequence'].next_by_code('ncollection.payroll.loan') or '/'})
 
     def action_approve(self):
         if not self.env.user.has_group('payroll.group_payroll_manager'):
@@ -75,19 +90,20 @@ class PayrollLoan(models.Model):
             if loan.submitted_by == self.env.user and not self.env.su:
                 raise AccessError(self.env._("The person who submitted a loan cannot approve it."))
             loan._nc_plan_installments()
-            loan.write({'state': 'approved', 'approved_by': self.env.uid})
+            loan.sudo().write({'state': 'approved', 'approved_by': self.env.uid})
 
     def action_cancel(self):
         for loan in self:
             if loan.state not in ('draft', 'submitted'):
                 raise UserError(self.env._("An approved loan cannot be cancelled; its installments are payroll."))
-            loan.state = 'cancelled'
+            loan.sudo().state = 'cancelled'
 
     def _nc_plan_installments(self):
         self.ensure_one()
         # installments are written only here, after the manager / four-eyes check of action_approve (no user ACL)
         Lines = self.env['ncollection.payroll.loan.line'].sudo()
-        self.line_ids.sudo().unlink()
+        if self.line_ids:
+            raise UserError(self.env._("This loan already has installments."))
         currency = self.currency_id
         base = currency.round(self.amount / self.installment_count)
         start = self.date_start.replace(day=1)

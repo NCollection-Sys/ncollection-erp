@@ -14,23 +14,22 @@ settlement, part-month joiners. See docs/markdown/PAYROLL.md.
 from odoo import models
 
 
-class _Egypt:
-    def __init__(self, slip, param, categories):
-        self._slip, self._p, self._cat = slip, param, categories
+def _egypt_functions(slip, p, cat):
+    """The Egypt helpers as closures: a salary rule sees only functions returning floats, no attribute leading to the
+    payslip, its env or sudo (safe_eval blocks only dunder names)."""
+    rnd = slip.company_id.currency_id.round
 
-    def insurable_wage(self):
-        p = self._p
-        gross = self._cat.BASIC + self._cat.ALW
+    def insurable_wage():
+        gross = cat.BASIC + cat.ALW
         return min(max(gross, p('EG_SI_MIN', 'EG')), p('EG_SI_MAX', 'EG'))
 
-    def employee_insurance(self):
-        return self._slip.company_id.currency_id.round(self.insurable_wage() * self._p('EG_SI_EE', 'EG'))
+    def employee_insurance():
+        return rnd(insurable_wage() * p('EG_SI_EE', 'EG'))
 
-    def employer_insurance(self):
-        return self._slip.company_id.currency_id.round(self.insurable_wage() * self._p('EG_SI_ER', 'EG'))
+    def employer_insurance():
+        return rnd(insurable_wage() * p('EG_SI_ER', 'EG'))
 
-    def annual_tax(self, taxable):
-        p = self._p
+    def annual_tax(taxable):
         count = int(p('EG_TAX_BANDS', 'EG'))
         bands = [(p('EG_TAX_B%d_UPTO' % i, 'EG') if i < count else float('inf'), p('EG_TAX_B%d_RATE' % i, 'EG'))
                  for i in range(1, count + 1)]
@@ -49,12 +48,15 @@ class _Egypt:
             lower = upto
         return tax
 
-    def monthly_tax(self):
-        gross = self._cat.BASIC + self._cat.ALW
-        annual = 12 * (gross - self.employee_insurance()) - self._p('EG_TAX_EXEMPT', 'EG')
+    def monthly_tax():
+        gross = cat.BASIC + cat.ALW
+        annual = 12 * (gross - employee_insurance()) - p('EG_TAX_EXEMPT', 'EG')
         if annual <= 0:
             return 0.0
-        return self._slip.company_id.currency_id.round(self.annual_tax(annual) / 12)
+        return rnd(annual_tax(annual) / 12)
+
+    return {'egypt_employee_insurance': employee_insurance, 'egypt_employer_insurance': employer_insurance,
+            'egypt_monthly_tax': monthly_tax}
 
 
 class HrPayslip(models.Model):
@@ -64,5 +66,5 @@ class HrPayslip(models.Model):
         localdict = super()._get_baselocaldict(contracts)
         params = localdict['payroll'].dict.get('param') if hasattr(localdict['payroll'], 'dict') else None
         if params is not None:
-            localdict['payroll'].dict['egypt'] = _Egypt(self, params, localdict['categories'])
+            localdict['payroll'].dict.update(_egypt_functions(self, params, localdict['categories']))
         return localdict

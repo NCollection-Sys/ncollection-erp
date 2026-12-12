@@ -212,6 +212,27 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         bill.button_draft()
         self.assertEqual(bill.sudo().nc_picking_ids.state, 'cancel')
 
+    def test_storekeeper_without_accounting_rights_can_validate(self):
+        """Review H1: the automation log reads the invoice as a system record; a storekeeper validates the receipt."""
+        self.company.nc_invoice_stock_mode = 'prepare'
+        keeper = self.env['res.users'].create({
+            'name': 'NC Storekeeper', 'login': 'nc_stock_only', 'company_id': self.company.id,
+            'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('stock.group_stock_user').id, self.env.ref('base.group_user').id])]})
+        self.assertFalse(keeper.has_group('account.group_account_invoice'))
+        bill = self._doc('in_invoice', qty=3)
+        bill.action_post()
+        picking = bill.nc_picking_ids.with_user(keeper)
+        for move in picking.move_ids:
+            move.quantity = move.product_uom_qty
+        picking.button_validate()
+        self.assertEqual(picking.state, 'done')
+        self.assertEqual(self._onhand(), 3)
+        event = self.env['ncollection.invoice.stock.event'].search(
+            [('picking_id', '=', picking.id), ('event', '=', 'validated')])
+        self.assertEqual(len(event), 1)
+        self.assertFalse(event.automatic, 'a manual validation is never logged as automatic')
+
     def test_backorder_keeps_link_value_and_idempotency(self):
         self.company.nc_invoice_stock_mode = 'prepare'
         bill = self._doc('in_invoice', qty=10, price=7.0)

@@ -45,7 +45,7 @@
             <field name="condition_select">python</field>
             <field name="condition_python">result = bool(contract.contract_date_end) and payslip.date_from &lt;= contract.contract_date_end &lt;= payslip.date_to</field>
             <field name="amount_select">code</field>
-            <field name="amount_python_compute">result = payroll.uae.gratuity()</field>
+            <field name="amount_python_compute">result = payroll.uae_gratuity()</field>
         </record>
         <record id="structure_uae" model="hr.payroll.structure">
             <field name="name">UAE monthly (gratuity on the last payslip)</field>

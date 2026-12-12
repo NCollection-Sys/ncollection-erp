@@ -16,26 +16,21 @@ GPSSA pension for UAE / GCC nationals, the DEWS savings scheme. See docs/markdow
 from odoo import models
 
 
-class _UAE:
-    def __init__(self, slip, param):
-        self._slip, self._param = slip, param
-
-    def gratuity(self, contract=None):
-        slip = self._slip
-        version = contract or slip.contract_id
-        start, end = version.contract_date_start, version.contract_date_end or slip.date_to
-        if not start or end < start:
-            return 0.0
-        years = ((end - start).days + 1) / 365.0
-        p = self._param
-        if years < p('AE_GRAT_MIN_YEARS', 'AE'):
-            return 0.0
-        daily = version.wage / p('AE_GRAT_DAY_DIVISOR', 'AE')
-        tier = p('AE_GRAT_TIER_YEARS', 'AE')
-        amount = (min(years, tier) * p('AE_GRAT_DAYS_1', 'AE') + max(years - tier, 0.0) * p('AE_GRAT_DAYS_2', 'AE')) \
-            * daily
-        cap = p('AE_GRAT_CAP_YEARS', 'AE') * 12 * version.wage
-        return slip.company_id.currency_id.round(min(amount, cap))
+def _gratuity(slip, p):
+    """The gratuity of the payslip's contract (closure body; rules see only the function)."""
+    version = slip.contract_id
+    start, end = version.contract_date_start, version.contract_date_end or slip.date_to
+    if not start or end < start:
+        return 0.0
+    years = ((end - start).days + 1) / 365.0
+    if years < p('AE_GRAT_MIN_YEARS', 'AE'):
+        return 0.0
+    daily = version.wage / p('AE_GRAT_DAY_DIVISOR', 'AE')
+    tier = p('AE_GRAT_TIER_YEARS', 'AE')
+    amount = (min(years, tier) * p('AE_GRAT_DAYS_1', 'AE') + max(years - tier, 0.0) * p('AE_GRAT_DAYS_2', 'AE')) \
+        * daily
+    cap = p('AE_GRAT_CAP_YEARS', 'AE') * 12 * version.wage
+    return slip.company_id.currency_id.round(min(amount, cap))
 
 
 class HrPayslip(models.Model):
@@ -43,5 +38,6 @@ class HrPayslip(models.Model):
 
     def get_payroll_dict(self, contracts):
         res = super().get_payroll_dict(contracts)
-        res['uae'] = _UAE(self, res['param'])
+        param = res['param']
+        res['uae_gratuity'] = lambda: _gratuity(self, param)   # a closure: no attribute leads to the payslip
         return res

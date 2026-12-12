@@ -15,6 +15,9 @@ def migrate(cr, version):
                "AND column_name = 'nc_invoice_stock_mode'")
     if not cr.fetchone():
         return
+    # the old column becomes the record of the pre-upgrade value; its field is now computed, so new companies must
+    # not need a value in it
+    cr.execute("ALTER TABLE res_company ALTER COLUMN nc_invoice_stock_mode DROP NOT NULL")
     for column in ('nc_invoice_stock_out_mode', 'nc_invoice_stock_in_mode'):
         ident = sql.Identifier(column)
         cr.execute(sql.SQL("ALTER TABLE res_company ADD COLUMN IF NOT EXISTS {} varchar").format(ident))

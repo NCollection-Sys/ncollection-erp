@@ -68,7 +68,9 @@ that payslip is cancelled; it is never deducted twice. An approved loan cannot b
 on). A rule reads `payroll.param('CODE')`: the value in force at the payslip's end date; a missing
 value is an error, never 0. Each payslip records the parameters it used. Shipped values are
 **unverified** (they come from secondary summaries); a batch using one cannot be approved until a
-payroll manager records the source and marks it verified; changing a value clears its verification.
+payroll manager other than the person who entered the value records the source and marks it verified (four
+eyes); changing a value clears its verification. Approval, verification and the parameters a payslip used are set by
+their actions only: a direct write of those fields is refused at the ORM, and only a payroll manager confirms a payslip.
 
 ### UAE gratuity
 
@@ -88,6 +90,10 @@ lowest 2 / 3 / 4 / 5 / 6 bands are taxed at the rate of the highest of them. Mon
 (structure `NC_EG`). **Not covered:** bonuses, exempt allowances, martyrs' fund levy, year-end
 settlement, part-month joiners.
 
+**Upgrades:** salary rules, structures and legal parameters are `noupdate` data so a tenant's own edits and a
+manager's verification survive an upgrade. A corrected rule or parameter in a later release therefore needs its own
+migration script; it never reaches an installed database by itself.
+
 **Compliance statement:** the tests prove that the implementation computes the formulas above with
 the shipped values. They do not prove the values or the formulas are the law. Before live use a
 qualified payroll specialist must verify every parameter against the official text (MOHRE / UAE
@@ -104,6 +110,9 @@ Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
   four-eyes rule (submitter ≠ approver) server-side; superuser excepted for data migration only.
 - Loans and installments: global company rules; OCA ships the payslip / structure / rule company rules.
 - Installment rows have no user write right; they are written only by the approval and payslip code.
+
+**OCA setting fixed:** "Confirm payslips without recomputing" defaulted to ticked while the engine recomputed (the bare
+parameter is read); unticking it could not be saved. `ncollection_payroll` sets the default to what the engine does.
 
 ## 6. Tests (synthetic data; tag `nc_payroll`)
 

@@ -156,17 +156,17 @@
         <record id="rule_si_ee" model="hr.salary.rule">
             <field name="name">Social insurance (employee)</field><field name="code">EG_SI_EE</field><field name="sequence">130</field>
             <field name="category_id" ref="ncollection_payroll.cat_ded"/><field name="amount_select">code</field>
-            <field name="amount_python_compute">result = -payroll.egypt.employee_insurance()</field>
+            <field name="amount_python_compute">result = -payroll.egypt_employee_insurance()</field>
         </record>
         <record id="rule_tax" model="hr.salary.rule">
             <field name="name">Salary income tax</field><field name="code">EG_TAX</field><field name="sequence">135</field>
             <field name="category_id" ref="ncollection_payroll.cat_ded"/><field name="amount_select">code</field>
-            <field name="amount_python_compute">result = -payroll.egypt.monthly_tax()</field>
+            <field name="amount_python_compute">result = -payroll.egypt_monthly_tax()</field>
         </record>
         <record id="rule_si_er" model="hr.salary.rule">
             <field name="name">Social insurance (employer)</field><field name="code">EG_SI_ER</field><field name="sequence">210</field>
             <field name="category_id" ref="ncollection_payroll.cat_comp"/><field name="amount_select">code</field>
-            <field name="amount_python_compute">result = payroll.egypt.employer_insurance()</field>
+            <field name="amount_python_compute">result = payroll.egypt_employer_insurance()</field>
         </record>
         <record id="structure_egypt" model="hr.payroll.structure">
             <field name="name">Egypt monthly</field>

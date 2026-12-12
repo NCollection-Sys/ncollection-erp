@@ -10,7 +10,7 @@ They are refreshed on every Compute, so a figure on a payslip is always the one 
 from datetime import datetime, time
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 NC_INPUTS = {
     'LOAN': 'Loan installment', 'ADVANCE': 'Salary advance repayment',
@@ -18,17 +18,17 @@ NC_INPUTS = {
 }
 
 
-class _Params:
-    """``payroll.param('CODE')`` inside a salary rule: the value in force at the payslip's end date."""
+def _nc_param_function(slip, country, used):
+    """``payroll.param('CODE')`` inside a salary rule: the value in force at the payslip's end date, as a plain float.
+    A closure, not an object: a rule sees no attribute to reach the payslip, its env or sudo (safe_eval blocks only
+    dunder names). The parameters used are collected in ``used`` (a list held outside the rule context)."""
+    Param = slip.env['ncollection.payroll.parameter']
 
-    def __init__(self, slip, country):
-        self._slip, self._country, self.used = slip, country, slip.env['ncollection.payroll.parameter']
-
-    def __call__(self, code, country=None):
-        param = self._slip.env['ncollection.payroll.parameter']._nc_get(
-            country or self._country, code, self._slip.date_to)
-        self.used |= param
-        return param.value
+    def param(code, country_code=None):
+        record = Param._nc_get(country_code or country, code, slip.date_to)
+        used.append(record.id)
+        return float(record.value)
+    return param
 
 
 class HrPayslip(models.Model):
@@ -48,6 +48,7 @@ class HrPayslip(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            self._nc_check_run_open(vals.get('payslip_run_id'))
             if not vals.get('journal_id'):
                 company = self.env['res.company'].browse(vals.get('company_id')) if vals.get('company_id') \
                     else self.env.company
@@ -55,13 +56,26 @@ class HrPayslip(models.Model):
                     vals['journal_id'] = company.nc_payroll_journal_id.id
         return super().create(vals_list)
 
+    def write(self, vals):
+        if 'nc_parameter_ids' in vals and not self.env.su:
+            raise AccessError(self.env._("The parameters used are recorded by the computation only."))
+        if vals.get('payslip_run_id'):
+            self._nc_check_run_open(vals['payslip_run_id'])
+        return super().write(vals)
+
+    def _nc_check_run_open(self, run_id):
+        """A batch under review or approved is frozen: no payslip joins it (it would be confirmed unreviewed)."""
+        run = self.env['hr.payslip.run'].browse(run_id) if run_id else self.env['hr.payslip.run']
+        if run and run.nc_approval_state != 'draft':
+            raise UserError(self.env._("The batch %s is submitted or approved; set it back to draft first.", run.name))
+
     # ------------------------------------------------------------------ parameters for the rules
     def get_payroll_dict(self, contracts):
         res = super().get_payroll_dict(contracts)
         country = (self.company_id.country_id.code or '').upper()
-        params = _Params(self, country)
-        self.env.cr.cache.setdefault('nc_payroll_params', {})[self.id] = params
-        res['param'] = params
+        used = self.env.cr.cache.setdefault('nc_payroll_params', {}).setdefault(self.id, [])
+        used.clear()
+        res['param'] = _nc_param_function(self, country, used)
         res['month_days'] = self.company_id.nc_payroll_month_days or 30.0
         res['day_hours'] = self.company_id.nc_payroll_day_hours or 8.0
         res['overtime_rate'] = self.company_id.nc_overtime_rate or 1.0
@@ -71,11 +85,14 @@ class HrPayslip(models.Model):
         for slip in self:
             if slip.state not in ('draft', 'verify'):
                 raise UserError(self.env._("Only a draft payslip can be computed."))
+            if slip.payslip_run_id.nc_approval_state == 'approved':
+                raise UserError(self.env._("The batch %s is approved; set it back to draft to recompute.",
+                                           slip.payslip_run_id.name))
             slip._nc_refresh_inputs()
         result = super().compute_sheet()
         for slip in self:
-            params = self.env.cr.cache.get('nc_payroll_params', {}).pop(slip.id, None)
-            slip.nc_parameter_ids = [(6, 0, params.used.ids if params else [])]
+            used = self.env.cr.cache.get('nc_payroll_params', {}).pop(slip.id, [])
+            slip.sudo().nc_parameter_ids = [(6, 0, sorted(set(used)))]
         return result
 
     # ------------------------------------------------------------------ inputs from real records
@@ -83,8 +100,12 @@ class HrPayslip(models.Model):
         return (datetime.combine(self.date_from, time.min), datetime.combine(self.date_to, time.max))
 
     def _nc_due_loan_lines(self):
+        # serialise two payslips of the same employee computed at once: an installment is reserved by one only
+        self.env.cr.execute("SELECT id FROM ncollection_payroll_loan_line WHERE employee_id = %s AND paid IS NOT TRUE "
+                            "FOR UPDATE", [self.employee_id.id])
         return self.env['ncollection.payroll.loan.line'].sudo().search([
-            ('employee_id', '=', self.employee_id.id), ('loan_id.state', '=', 'approved'), ('paid', '=', False),
+            ('employee_id', '=', self.employee_id.id), ('company_id', '=', self.company_id.id),
+            ('loan_id.state', '=', 'approved'), ('paid', '=', False),
             ('date', '<=', self.date_to), '|', ('payslip_id', '=', False), ('payslip_id', '=', self.id)])
 
     def _nc_input_amounts(self):
@@ -129,11 +150,14 @@ class HrPayslip(models.Model):
 
     # ------------------------------------------------------------------ confirmation / cancellation
     def action_payslip_done(self):
+        if not self.env.user.has_group('payroll.group_payroll_manager') and not self.env.su:
+            raise AccessError(self.env._("Only a payroll manager confirms payslips."))
         run = self.mapped('payslip_run_id').filtered(lambda r: r.nc_approval_state != 'approved')
         if run:
             raise UserError(self.env._("The batch %s is not approved yet.", ', '.join(run.mapped('name'))))
-        if not self.env.context.get('nc_batch_approved') and self.filtered(
-                lambda s: not s.payslip_run_id and s.nc_unverified_parameters):
+        # a batch's slips were checked when the batch was approved; a slip outside a batch is checked here.
+        # (no context switch: a client could send one over RPC)
+        if self.filtered(lambda s: not s.payslip_run_id and s.nc_unverified_parameters):
             raise UserError(self.env._(
                 "This payslip uses payroll parameters nobody has verified against the official text yet."))
         for slip in self:   # OCA action_payslip_done is not multi-record safe (reads a field of self)

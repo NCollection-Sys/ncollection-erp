@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from . import parameter
 from . import res_company
+from . import res_config_settings
 from . import hr_version
 from . import loan
 from . import hr_payslip

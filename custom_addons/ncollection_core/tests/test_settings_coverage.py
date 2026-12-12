@@ -6,7 +6,9 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 
 OWNER = 'base.group_user,ncollection_core.group_role_owner'
 APP_MANAGERS = ['account.group_account_manager', 'sales_team.group_sale_manager', 'hr.group_hr_manager',
-                'helpdesk_mgmt.group_helpdesk_manager', 'point_of_sale.group_pos_manager']
+                'helpdesk_mgmt.group_helpdesk_manager', 'point_of_sale.group_pos_manager',
+                'payroll.group_payroll_manager',               # OCA payroll adds base.user_admin on install
+                'hr_attendance.group_hr_attendance_manager']   # so does Odoo's own Attendances
 
 
 @tagged('post_install', '-at_install')

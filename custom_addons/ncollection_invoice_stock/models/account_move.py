@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from .stock import AUTOMATIC
 
 # move_type -> (direction, picking type field on the warehouse)
 DIRECTION = {
@@ -367,7 +368,7 @@ class AccountMove(models.Model):
         for move in picking.move_ids:
             move.quantity = move.product_uom_qty
             move.picked = True
-        picking.with_context(skip_backorder=True, skip_sms=True, nc_stock_automatic=True).button_validate()
+        picking.with_context(skip_backorder=True, skip_sms=True, nc_stock_automatic=AUTOMATIC).button_validate()
         return None
 
     def _nc_picking_shortfalls(self, picking):

@@ -18,8 +18,12 @@ Guarantees, enforced here at the ORM whichever way the call arrives:
   * a profile a role still uses cannot be deleted (archive it, or take it out of the role first);
   * every create / change / delete is in the administrative audit.
 """
+import logging
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 class PermissionProfile(models.Model):
@@ -52,6 +56,12 @@ class PermissionProfile(models.Model):
                                 help="Found automatically from an installed application; its group is fixed.")
     source_group_id = fields.Many2one('res.groups', readonly=True, copy=False, ondelete='set null', index=True,
                                       string='Discovered from')
+    nc_retired = fields.Boolean(readonly=True, copy=False,
+                                help="Archived by discovery because its application was removed "
+                                     "(an administrator's own archiving is kept).")
+
+    _source_group_unique = models.Constraint('unique(source_group_id)',
+                                             'An application access level is discovered once.')
 
     # ------------------------------------------------------------------ helpers
     @api.model
@@ -128,8 +138,12 @@ class PermissionProfile(models.Model):
             self._nc_require_administrator()
         for vals in vals_list:
             vals.pop('role_ids', None)          # composition is made on the role (review finding 3)
+            if not self.env.su:
+                for key in ('discovered', 'source_group_id', 'nc_retired'):   # set by discovery only
+                    vals.pop(key, None)
         profiles = super().create(vals_list)
-        profiles._nc_audit('created')
+        if not self.env.context.get('nc_discovery'):   # discovery is not an administrator's act
+            profiles._nc_audit('created')
         return profiles
 
     def write(self, vals):
@@ -141,6 +155,7 @@ class PermissionProfile(models.Model):
                     "access level to combine groups."))
             vals.pop('discovered', None)
             vals.pop('source_group_id', None)
+            vals.pop('nc_retired', None)
         vals.pop('role_ids', None)                      # composition is edited on the role, never from here
         roles = self.role_ids if ('group_ids' in vals or 'active' in vals) else self.env['ncollection.role']
         before = roles._nc_snapshot_holders()
@@ -186,7 +201,9 @@ class PermissionProfile(models.Model):
         signature = self._nc_discovery_signature()
         if not force and Param.get_param('ncollection_core.permission_discovery') == signature:
             return 0, 0
-        Profile = self.sudo().with_context(active_test=False)
+        # one worker at a time: every worker runs this on registry load (no duplicate levels)
+        self.env.cr.execute("SELECT pg_advisory_xact_lock(hashtext('ncollection_core.permission_discovery'))")
+        Profile = self.sudo().with_context(active_test=False, nc_discovery=True)
         forbidden = self.env['ncollection.role']._nc_forbidden_groups()
         technical = self._nc_technical_categories()
         # user types (internal / portal / public) and the product's standard roles are not application access levels
@@ -203,14 +220,21 @@ class PermissionProfile(models.Model):
             seen.add(group.id)
             profile = existing.get(group.id)
             if profile:
-                if not profile.active:
-                    profile.active = True
+                if not profile.active and profile.nc_retired:   # its application is back
+                    profile.write({'active': True, 'nc_retired': False})
                 continue
             vals.append({
                 'name': '%s: %s' % (group.privilege_id.name, group.name), 'category_id': category.id,
                 'group_ids': [(6, 0, group.ids)], 'discovered': True, 'source_group_id': group.id,
                 'sequence': 100})
-        created = Profile.create(vals) if vals else Profile
+        created = Profile
+        for one in vals:   # one by one: a group refused by the checks is skipped and logged, never blocks the rest
+            try:
+                with self.env.cr.savepoint():
+                    created |= Profile.create(one)
+            except Exception:   # noqa: BLE001 - logged, discovery continues
+                _logger.warning('permission discovery: group %s not offered', one.get('source_group_id'),
+                                exc_info=True)
         # the name in every installed language, from Odoo's own translated privilege and group names
         langs = [code for code, _name in self.env['res.lang'].get_installed() if code != 'en_US']
         for profile in Profile.search([('discovered', '=', True), ('source_group_id', '!=', False)]) if (
@@ -221,7 +245,7 @@ class PermissionProfile(models.Model):
         stale = Profile.search([('discovered', '=', True), ('active', '=', True)]).filtered(
             lambda p: p.source_group_id.id not in seen and not p.role_ids)
         if stale:
-            stale.write({'active': False})
+            stale.write({'active': False, 'nc_retired': True})
         Param.set_param('ncollection_core.permission_discovery', signature)
         return len(created), len(stale)
 

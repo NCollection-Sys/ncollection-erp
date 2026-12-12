@@ -5849,8 +5849,3 @@ msgstr ""
 "يمكن للشخص أن يحمل عدة أدوار؛ ويحصل على كل صلاحية يمنحها أي منها. إزالة دور تسحب فقط ما لا يمنحه دور آخر لديه. "
 "لا يمنح الدور المخصص صلاحيات الإدارة أبدًا."
 
-#. module: ncollection_core
-#. odoo-python
-#: code:addons/ncollection_core/models/role.py:0
-msgid "This role is still assigned to users. Remove it from them first, then delete it."
-msgstr "هذا الدور ما زال مسندًا إلى مستخدمين. أزله منهم أولًا، ثم احذفه."

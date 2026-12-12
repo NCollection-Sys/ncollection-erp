@@ -17,11 +17,20 @@ async function login(page: Page, login = 'admin', password = 'admin') {
 }
 
 async function rpc(page: Page, model: string, method: string, args: unknown[], kwargs = {}) {
-  const r = await page.evaluate(async ([model, method, args, kwargs]) => (await (await fetch('/web/dataset/call_kw', {
+  // the settings save reloads the page; a call caught by that navigation is retried once the page has settled
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const r = await page.evaluate(async ([model, method, args, kwargs]) => (await (await fetch('/web/dataset/call_kw', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: { model, method, args, kwargs } }) })).json()),
   [model, method, args, kwargs] as const);
-  return r;
+      return r;
+    } catch (e) {
+      if (attempt >= 4 || !String(e).includes('Execution context was destroyed')) throw e;
+      await page.waitForLoadState('domcontentloaded');
+      await page.waitForTimeout(1000);
+    }
+  }
 }
 const ok = async (page: Page, model: string, method: string, args: unknown[], kwargs = {}) => {
   const r = await rpc(page, model, method, args, kwargs);
@@ -57,7 +66,7 @@ for (const lang of ['en_US', 'ar_001']) {
       ['nc_invoice_stock_out_mode', 'nc_invoice_stock_in_mode']]))[0]).toMatchObject(
       { nc_invoice_stock_out_mode: 'immediate', nc_invoice_stock_in_mode: 'prepare' });
     // saving reloads the settings page: wait for it, then reopen and check what is shown is what was stored
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(6000);   // the settings save reloads the page; wait it out
     await page.goto('/odoo/action-ncollection_stock_barcode.action_nc_inventory_settings');
     await expect(page.locator('div[name="nc_invoice_stock_out_mode"] input:checked')).toHaveAttribute('data-value', 'immediate');
     await expect(page.locator('div[name="nc_invoice_stock_in_mode"] input:checked')).toHaveAttribute('data-value', 'prepare');

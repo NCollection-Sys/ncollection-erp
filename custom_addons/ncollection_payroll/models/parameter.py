@@ -25,14 +25,29 @@ class PayrollParameter(models.Model):
                               help="Checked by a payroll manager against the official text.")
     verified_by = fields.Many2one('res.users', readonly=True, copy=False)
     verified_on = fields.Datetime(readonly=True, copy=False)
+    value_set_by = fields.Many2one('res.users', readonly=True, copy=False, string='Value entered by')
 
     _code_date_unique = models.Constraint('unique(country_code, code, date_from)',
                                           'One value per parameter and start date.')
 
+    _NC_PROTECTED = ('verified', 'verified_by', 'verified_on', 'value_set_by')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._nc_refuse_protected(vals_list)
+        vals_list = [dict(vals, value_set_by=self.env.uid) for vals in vals_list]
+        return super().create(vals_list)
+
     def write(self, vals):
+        self._nc_refuse_protected([vals])
         if {'value', 'date_from', 'code', 'country_code'} & set(vals):
-            vals = dict(vals, verified=False, verified_by=False, verified_on=False)   # a changed value is re-checked
+            # a changed value is checked again, by someone else
+            vals = dict(vals, verified=False, verified_by=False, verified_on=False, value_set_by=self.env.uid)
         return super().write(vals)
+
+    def _nc_refuse_protected(self, vals_list):
+        if not self.env.su and any(set(self._NC_PROTECTED) & set(vals) for vals in vals_list):
+            raise AccessError(self.env._("A parameter is verified by its Mark verified action only."))
 
     def action_verify(self):
         if not self.env.user.has_group('payroll.group_payroll_manager'):
@@ -40,6 +55,8 @@ class PayrollParameter(models.Model):
         missing = self.filtered(lambda p: not (p.source or '').strip())
         if missing:
             raise UserError(self.env._("Record the legal source first: %s", ', '.join(missing.mapped('code'))))
+        if not self.env.su and self.filtered(lambda p: p.value_set_by == self.env.user):
+            raise AccessError(self.env._("The person who entered a value cannot verify it."))
         self.sudo().write({'verified': True, 'verified_by': self.env.uid, 'verified_on': fields.Datetime.now()})
 
     @api.model

@@ -174,3 +174,67 @@ class TestPayroll(PayrollCase):
         self.payroll_manager.write({'company_ids': [(6, 0, self.company.ids)], 'company_id': self.company.id})
         found = self.env['ncollection.payroll.loan'].with_user(self.payroll_manager).search([('id', '=', loan.id)])
         self.assertFalse(found)
+
+    # P11 confirmation needs a payroll manager; an approved batch is frozen; no context key skips the parameter gate
+    def test_p11_confirmation_rights_and_frozen_batch(self):
+        slip = self._slip()
+        with self.assertRaises(AccessError):
+            slip.with_user(self.payroll_user).action_payslip_done()
+        run = self.env['hr.payslip.run'].create({'name': 'Frozen (test)', 'date_start': self.period[0],
+                                                 'date_end': self.period[1]})
+        in_run = self._slip(run=run)
+        run.with_user(self.payroll_manager).action_nc_submit()
+        with self.assertRaises(UserError):
+            self._slip(self.employee_b, run=run)                         # no slip joins a submitted batch
+        run.with_user(self.payroll_manager2).action_nc_approve()
+        with self.assertRaises(UserError):
+            in_run.compute_sheet()                                       # approved figures cannot be recomputed
+        Param = self.env['ncollection.payroll.parameter']
+        Param.create({'country_code': 'ZZ', 'code': 'ZZ_X', 'name': 'X', 'value': 1.0, 'date_from': date(2026, 1, 1)})
+        rule = self.env['hr.salary.rule'].create({
+            'name': 'X', 'code': 'ZZX', 'sequence': 150, 'category_id': self.env.ref('ncollection_payroll.cat_ded').id,
+            'amount_select': 'code', 'amount_python_compute': "result = -payroll.param('ZZ_X', 'ZZ')"})
+        self.structure.rule_ids = [(4, rule.id)]
+        lone = self._slip(self.employee_b)
+        self.assertTrue(lone.nc_unverified_parameters)
+        with self.assertRaises(UserError):
+            lone.with_user(self.payroll_manager).with_context(nc_batch_approved=True).action_payslip_done()
+
+    # P12 the review's bypasses: direct RPC-style writes of approval fields are refused; a value's author cannot verify
+    def test_p12_no_direct_approval_writes(self):
+        Loan = self.env['ncollection.payroll.loan'].with_user(self.payroll_user)
+        with self.assertRaises(AccessError):
+            Loan.create({'employee_id': self.employee.id, 'amount': 10.0, 'state': 'approved'})
+        loan = Loan.create({'employee_id': self.employee.id, 'amount': 10.0})
+        loan.action_submit()
+        for vals in ({'state': 'approved'}, {'approved_by': self.payroll_manager.id},
+                     {'submitted_by': self.payroll_manager2.id}):
+            with self.assertRaises(AccessError):
+                loan.write(vals)
+        run = self.env['hr.payslip.run'].create({'name': 'Direct (test)', 'date_start': self.period[0],
+                                                 'date_end': self.period[1]})
+        with self.assertRaises(AccessError):
+            run.with_user(self.payroll_manager).write({'nc_approval_state': 'approved'})
+        slip = self._slip()
+        with self.assertRaises(AccessError):
+            slip.with_user(self.payroll_manager).write({'nc_parameter_ids': [(5, 0, 0)]})
+        Param = self.env['ncollection.payroll.parameter'].with_user(self.payroll_manager)
+        with self.assertRaises(AccessError):
+            Param.create({'country_code': 'ZZ', 'code': 'ZZ_V', 'name': 'V', 'value': 1, 'date_from': date(2026, 1, 1),
+                          'verified': True})
+        param = Param.create({'country_code': 'ZZ', 'code': 'ZZ_V', 'name': 'V', 'value': 1,
+                              'date_from': date(2026, 1, 1), 'source': 'Test'})
+        with self.assertRaises(AccessError):
+            param.write({'verified': True})
+        with self.assertRaises(AccessError):
+            param.action_verify()                                        # the author of the value
+        param.with_user(self.payroll_manager2).action_verify()
+        self.assertTrue(param.verified)
+
+    # P13 a loan cannot name an employee of another company
+    def test_p13_loan_employee_company(self):
+        other = self.env['res.company'].create({'name': 'Loan Other Co (test)'})
+        emp = self.env['hr.employee'].create({'name': 'Other Co Employee 2', 'company_id': other.id})
+        with self.assertRaises(UserError):
+            self.env['ncollection.payroll.loan'].create({'employee_id': emp.id, 'company_id': self.company.id,
+                                                         'amount': 10.0})

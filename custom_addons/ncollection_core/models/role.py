@@ -27,6 +27,9 @@ FORBIDDEN_GROUPS = (
     'ncollection_core.group_role_owner',        # the standard Administrator role, never re-created by hand
     'ncollection_branding.group_system_branding_manager',   # the SYSTEM's identity: platform staff only
     'ncollection_core.group_tenant_admin',      # workspace administration, granted only by the Owner role
+    'ncollection_subscription.group_platform_admin',   # platform staff (only where platform modules are installed)
+    'ncollection_reseller.group_reseller',
+    'ncollection_uae_einvoicing.group_einvoice_service',   # service account: decrypts provider credentials
 )
 # Workspace administration is group_tenant_admin (Option A). base.group_system implies it, so the platform
 # administrator and the superuser still satisfy every check written against it.
@@ -238,11 +241,6 @@ class NcollectionRole(models.Model):
             self._nc_require_administrator()
             if self.filtered(lambda r: r.kind == 'standard'):
                 raise AccessError(self.env._("A standard role cannot be deleted: archive it instead."))
-        # Deleting would cascade the assignments away and leave their groups on the users with no record of why
-        # (orphan rights nobody can revoke through roles). Same rule as archiving (directive four, req 1).
-        if self.env['ncollection.role.assignment'].sudo().search_count([('role_id', 'in', self.ids)]):
-            raise UserError(self.env._(
-                "This role is still assigned to users. Remove it from them first, then delete it."))
 
     def unlink(self):
         self._nc_audit('role_define', 'deleted')

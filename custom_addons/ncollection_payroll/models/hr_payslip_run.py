@@ -2,12 +2,14 @@
 """Batch approval (four eyes): a batch is computed, submitted, then approved by a payroll MANAGER who is not the
 submitter; only then can its payslips be confirmed (which posts the salary entry through OCA payroll_account).
 Approval is refused while any payslip of the batch used an unverified payroll parameter."""
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 
 class HrPayslipRun(models.Model):
     _inherit = 'hr.payslip.run'
+
+    _NC_PROTECTED = ('nc_approval_state', 'nc_submitted_by', 'nc_approved_by')
 
     nc_approval_state = fields.Selection([('draft', 'Not submitted'), ('submitted', 'Waiting approval'),
                                           ('approved', 'Approved')], default='draft', required=True,
@@ -16,6 +18,20 @@ class HrPayslipRun(models.Model):
     nc_approved_by = fields.Many2one('res.users', string='Approved By', readonly=True, copy=False)
     nc_total_net = fields.Float(compute='_compute_nc_totals', string='Total net')
     nc_total_gross = fields.Float(compute='_compute_nc_totals', string='Total gross')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._nc_refuse_protected(vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._nc_refuse_protected([vals])
+        return super().write(vals)
+
+    def _nc_refuse_protected(self, vals_list):
+        """The approval fields are set by the approval actions only (readonly is a view hint, not a control)."""
+        if not self.env.su and any(set(self._NC_PROTECTED) & set(vals) for vals in vals_list):
+            raise AccessError(self.env._("The approval of a batch is set by its Submit and Approve actions only."))
 
     def _compute_nc_totals(self):
         for run in self:
@@ -28,7 +44,7 @@ class HrPayslipRun(models.Model):
             if not run.slip_ids:
                 raise UserError(self.env._("Generate the payslips first."))
             run.slip_ids.filtered(lambda s: s.state == 'draft').compute_sheet()
-            run.write({'nc_approval_state': 'submitted', 'nc_submitted_by': self.env.uid})
+            run.sudo().write({'nc_approval_state': 'submitted', 'nc_submitted_by': self.env.uid})
 
     def action_nc_approve(self):
         if not self.env.user.has_group('payroll.group_payroll_manager'):
@@ -43,17 +59,17 @@ class HrPayslipRun(models.Model):
                 raise UserError(self.env._(
                     "These payroll parameters were not verified against the official text: %s",
                     ', '.join(sorted(set(unverified.mapped('code'))))))
-            run.write({'nc_approval_state': 'approved', 'nc_approved_by': self.env.uid})
+            run.sudo().write({'nc_approval_state': 'approved', 'nc_approved_by': self.env.uid})
 
     def action_nc_confirm_payslips(self):
         for run in self:
             if run.nc_approval_state != 'approved':
                 raise UserError(self.env._("Approve the batch first."))
-            # one by one, so the four-eyes context reaches each slip
+            # one by one: OCA action_payslip_done is not multi-record safe
             for slip in run.slip_ids.filtered(lambda s: s.state in ('draft', 'verify')):
-                slip.with_context(nc_batch_approved=True).action_payslip_done()
+                slip.with_context(without_compute_sheet=True).action_payslip_done()   # the approved figures
         return self.close_payslip_run()
 
     def draft_payslip_run(self):
-        self.write({'nc_approval_state': 'draft', 'nc_submitted_by': False, 'nc_approved_by': False})
+        self.sudo().write({'nc_approval_state': 'draft', 'nc_submitted_by': False, 'nc_approved_by': False})
         return super().draft_payslip_run()

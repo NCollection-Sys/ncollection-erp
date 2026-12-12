@@ -1,5 +1,9 @@
 from odoo import fields, models
 
+# Marks the validation made by the posting of an invoice. An object, compared by identity: a client can put any
+# JSON value in a context over RPC, never this one, so a manual validation cannot be logged as automatic.
+AUTOMATIC = object()
+
 
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
@@ -14,8 +18,9 @@ class StockPicking(models.Model):
         # automatic or by the warehouse
         Event = self.env['ncollection.invoice.stock.event']
         for picking in self.filtered(lambda p: p.nc_invoice_id and p.state == 'done'):
-            Event._nc_log(picking.nc_invoice_id, 'validated', picking,
-                          automatic=bool(self.env.context.get('nc_stock_automatic')))
+            # the invoice is read as a system record: a storekeeper validating has no accounting rights
+            Event._nc_log(picking.nc_invoice_id.sudo(), 'validated', picking,
+                          automatic=self.env.context.get('nc_stock_automatic') is AUTOMATIC)
         return res
 
 
