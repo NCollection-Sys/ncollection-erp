@@ -128,6 +128,33 @@ class IrUiMenuLicenseCache(models.Model):
             return frozenset(), frozenset()
 
     @api.model
+    def _ncollection_blocked_dependents(self, blocked_modules):
+        """Installed non-native modules that depend, directly or transitively, on a blocked module.
+
+        Licensing is a DEPENDENCY CLOSURE (_ncollection_expand_dependencies), so such a module can never be licensed
+        while what it depends on is not. It is not in the blocked-module set itself only because that set is derived
+        from root menus, and a bridge has none (payroll_account: it extends hr.payslip, which therefore looked
+        'owned by a licensed module' and stayed readable after Payroll was revoked). Ownership only: this never adds
+        a namespace by module name and never names an ncollection_* module (those follow NATIVE_FOLLOWS_LICENCE)."""
+        rows = self.env['ir.module.module'].sudo().search_read(
+            [('state', '=', 'installed')], ['name', 'dependencies_id'])
+        dep_rows = self.env['ir.module.module.dependency'].sudo().browse(
+            [d for r in rows for d in r['dependencies_id']]).read(['name'])
+        dep_name = {d['id']: d['name'] for d in dep_rows}
+        depends = {r['name']: {dep_name.get(d) for d in r['dependencies_id']} for r in rows}
+        closed, dependents = set(blocked_modules), set()
+        changed = True
+        while changed:
+            changed = False
+            for name, deps in depends.items():
+                if name in closed or name.startswith('ncollection') or not deps & closed:
+                    continue
+                closed.add(name)
+                dependents.add(name)
+                changed = True
+        return frozenset(dependents)
+
+    @api.model
     def _ncollection_compute_blocked_access(self):
         blocked_modules = self.sudo()._ncollection_blocked_module_names()
         if not blocked_modules:
@@ -139,6 +166,13 @@ class IrUiMenuLicenseCache(models.Model):
         model_name = {
             m.id: m.model for m in self.env['ir.model'].sudo().browse(
                 [r['res_id'] for r in rows]).exists()}
+        # A native module that follows a blocked app's licence (NATIVE_FOLLOWS_LICENCE, the Ring-1 table) counts as
+        # blocked when deciding who OWNS a model. Without this, a native module that extends an app's model (Payroll:
+        # ncollection_payroll on hr.payslip) made that model 'not exclusively owned by blocked modules', so a REVOKED
+        # app stayed readable over RPC while its menus were hidden (Rule 4). Its own ncollection.* models follow too.
+        from .ir_ui_menu import NATIVE_FOLLOWS_LICENCE
+        followers = frozenset(n for n, host in NATIVE_FOLLOWS_LICENCE.items() if host in blocked_modules)
+        owners_blocked = set(blocked_modules) | followers | self._ncollection_blocked_dependents(blocked_modules)
         ns_owners, model_owners = {}, {}
         for r in rows:
             name = model_name.get(r['res_id'])
@@ -159,7 +193,7 @@ class IrUiMenuLicenseCache(models.Model):
         #     shared namespace (`report.*`, defined by dozens of modules) is NOT
         #     added, so licensed features aren't denied (fail-closed).
         for ns, mods in ns_owners.items():
-            if mods <= blocked_modules:
+            if mods <= owners_blocked:
                 namespaces.add(ns)
         namespaces = frozenset(ns for ns in namespaces if blockable(ns))
         # (3) exact models EXCLUSIVELY owned by blocked modules whose namespace is
@@ -169,7 +203,9 @@ class IrUiMenuLicenseCache(models.Model):
         #     over-block: `account.move` (owned by `account`) is never gated.
         blocked_model_names = frozenset(
             name for name, mods in model_owners.items()
-            if mods <= blocked_modules
+            if mods <= owners_blocked
             and name.split('.', 1)[0] not in namespaces
-            and blockable(name.split('.', 1)[0]))
+            and (blockable(name.split('.', 1)[0])
+                 # a native ncollection.* model is gated only when EVERY owner follows a blocked app
+                 or (name.startswith('ncollection.') and followers and mods <= followers)))
         return namespaces, blocked_model_names

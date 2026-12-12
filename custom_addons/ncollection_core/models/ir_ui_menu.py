@@ -57,6 +57,12 @@ NATIVE_FOLLOWS_LICENCE = {
     'ncollection_stock_barcode': 'stock',
     'ncollection_sale_documents': 'account',
     'ncollection_purchase_documents': 'account',
+    # Payroll (Owner directive four, R4): the native layer EXTENDS the OCA app's models (hr.payslip, hr.payslip.run)
+    # and adds its own (ncollection.payroll.*). Ring 2 counts a follower as blocked when it judges who owns a model
+    # (license_enforcement), so a REVOKED Payroll is refused at the ORM, not only hidden from the menu.
+    'ncollection_payroll': 'payroll',
+    'ncollection_payroll_uae': 'payroll',
+    'ncollection_payroll_egypt': 'payroll',
 }
 # ...except their Settings pages: a Settings section follows ITS OWN application (Sales Settings: sale), through the
 # Settings policy's entitlement (ncollection_saas SECTION_MODULE -> hidden), not the module that happens to host it.

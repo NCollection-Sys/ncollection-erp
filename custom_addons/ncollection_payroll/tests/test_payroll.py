@@ -315,3 +315,25 @@ class TestPayroll(PayrollCase):
         with self.assertRaises(UserError):
             other.action_payslip_cancel()
         self.assertEqual(other.move_id.state, 'posted')
+
+    # P17 a REVOKED Payroll is refused at the ORM (Ring 2), not only hidden: the OCA models the native layer extends and
+    # the native ncollection.payroll.* models both follow the licence; data is kept and is reachable again on re-grant
+    def test_p17_revoked_licence_refused_at_orm(self):
+        Config = self.env['ncollection.workspace.config'].sudo()
+        Config.search([]).unlink()
+        loan = self.env['ncollection.payroll.loan'].create(
+            {'employee_id': self.employee.id, 'amount': 300.0, 'installment_count': 1})
+        Config.create({'allowed_module_names': 'hr'})  # Payroll NOT licensed
+        self.env.registry.clear_cache()
+        try:
+            for model in ('hr.payslip', 'hr.payslip.run', 'ncollection.payroll.loan', 'ncollection.payroll.parameter'):
+                with self.assertRaises(AccessError, msg=model):
+                    self.env[model].with_user(self.payroll_manager).check_access('read')
+            self.env['hr.employee'].with_user(self.payroll_manager).check_access('read')  # licensed hr stays open
+            self.assertTrue(loan.exists(), 'revocation never deletes data')
+            Config.search([]).allowed_module_names = 'hr,ncollection_payroll'
+            self.env.registry.clear_cache()
+            self.env['ncollection.payroll.loan'].with_user(self.payroll_manager).check_access('read')
+            self.env['hr.payslip'].with_user(self.payroll_manager).check_access('read')
+        finally:
+            self.env.registry.clear_cache()
