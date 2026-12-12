@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import fields, models
 
-_PAYROLL = 'payroll.group_payroll_user,hr.group_hr_manager'
+_PAYROLL = 'payroll.group_payroll_manager,hr.group_hr_manager'   # not every officer (confidentiality)
 
 
 class HrVersion(models.Model):

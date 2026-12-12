@@ -12,4 +12,63 @@
         <field name="global" eval="True"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+
+    <!-- Salary confidentiality: an OFFICER sees only the employees assigned to them (or their own / their department's);
+         a MANAGER sees all. The same scope on every model that carries a salary figure, so the ORM, RPC, export and the
+         Payroll Register (a pivot on hr.payslip.line) all answer the same. -->
+    <record id="rule_payslip_line_officer" model="ir.rule">
+        <field name="name">Payslip lines: officer scope</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.nc_payroll_officer_ids', 'in', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_payslip_line_manager" model="ir.rule">
+        <field name="name">Payslip lines: all (manager)</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_loan_officer" model="ir.rule">
+        <field name="name">Payroll loans: officer scope</field>
+        <field name="model_id" ref="model_ncollection_payroll_loan"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.nc_payroll_officer_ids', 'in', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_loan_manager" model="ir.rule">
+        <field name="name">Payroll loans: all (manager)</field>
+        <field name="model_id" ref="model_ncollection_payroll_loan"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_loan_line_officer" model="ir.rule">
+        <field name="name">Payroll loan installments: officer scope</field>
+        <field name="model_id" ref="model_ncollection_payroll_loan_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.nc_payroll_officer_ids', 'in', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_loan_line_manager" model="ir.rule">
+        <field name="name">Payroll loan installments: all (manager)</field>
+        <field name="model_id" ref="model_ncollection_payroll_loan_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- OCA's own officer rule on payslips (noupdate in OCA, so a <record> would be skipped on upgrade): rewritten
+         on every install / upgrade to the same scope, without the "no department = every officer" clause. -->
+    <function model="ir.rule" name="write">
+        <value eval="[ref('payroll.hr_payroll_rule_officer')]"/>
+        <value eval="{'domain_force': &quot;['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.nc_payroll_officer_ids', 'in', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id)]&quot;}"/>
+    </function>
+    <!-- Least privilege: OCA makes every Payroll Officer an HR ADMINISTRATOR (implies hr.group_hr_manager), which opens
+         every employee's contract and allowances. A Payroll Officer keeps HR Officer; HR administration is granted
+         separately when wanted. Re-applied on every install / upgrade (OCA's record is noupdate). -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('payroll.group_payroll_user')]"/>
+        <value eval="{'implied_ids': [(3, ref('hr.group_hr_manager'))]}"/>
+    </function>
+    <!-- ...while a Payroll MANAGER keeps it directly (computing a payslip reads the contract, which Odoo restricts to
+         HR administrators): only the officer level is narrowed. -->
+    <function model="res.groups" name="write">
+        <value eval="[ref('payroll.group_payroll_manager')]"/>
+        <value eval="{'implied_ids': [(4, ref('hr.group_hr_manager'))]}"/>
+    </function>
 </odoo>

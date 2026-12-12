@@ -13,9 +13,9 @@ class HrPayslipRun(models.Model):
 
     nc_approval_state = fields.Selection([('draft', 'Not submitted'), ('submitted', 'Waiting approval'),
                                           ('approved', 'Approved')], default='draft', required=True,
-                                         string='Approval', readonly=True, copy=False)
-    nc_submitted_by = fields.Many2one('res.users', string='Submitted By', readonly=True, copy=False)
-    nc_approved_by = fields.Many2one('res.users', string='Approved By', readonly=True, copy=False)
+                                         string='Approval', readonly=True, copy=False, tracking=True)
+    nc_submitted_by = fields.Many2one('res.users', string='Submitted By', readonly=True, copy=False, tracking=True)
+    nc_approved_by = fields.Many2one('res.users', string='Approved By', readonly=True, copy=False, tracking=True)
     nc_total_net = fields.Float(compute='_compute_nc_totals', string='Total net')
     nc_total_gross = fields.Float(compute='_compute_nc_totals', string='Total gross')
 
@@ -85,5 +85,20 @@ class HrPayslipRun(models.Model):
         return lines.action_register_payment()
 
     def draft_payslip_run(self):
+        """Reset for a correction: a payroll MANAGER only, never once a payslip is confirmed (cancel it: its entry is
+        reversed), and RECORDED - who submitted and approved stays in the chatter (the fields are tracked too), so
+        the history of the earlier approval is never erased. The corrected batch needs a new approval."""
+        if not self.env.user.has_group('payroll.group_payroll_manager') and not self.env.is_superuser():
+            raise AccessError(self.env._('Only a payroll manager sets a payroll batch back to draft.'))
+        for run in self:
+            if run.slip_ids.filtered(lambda s: s.state == 'done'):
+                raise UserError(self.env._('Batch %s has confirmed payslips: cancel them first (their salary entries '
+                                           'are reversed).', run.name))
+            if run.nc_approval_state != 'draft':
+                run.message_post(body=self.env._(
+                    'Approval reset to draft by %(user)s. Before: %(state)s, submitted by %(sub)s, '
+                    'approved by %(app)s.',
+                    user=self.env.user.name, state=run.nc_approval_state, sub=run.nc_submitted_by.name or '-',
+                    app=run.nc_approved_by.name or '-'))
         self.sudo().write({'nc_approval_state': 'draft', 'nc_submitted_by': False, 'nc_approved_by': False})
         return super().draft_payslip_run()

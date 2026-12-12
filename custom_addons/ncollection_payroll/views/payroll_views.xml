@@ -155,4 +155,18 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Salary confidentiality: which payroll officers may prepare this employee's payroll (managers only) -->
+    <record id="view_employee_form_payroll_officers" model="ir.ui.view">
+        <field name="name">hr.employee.form.nc.payroll.officers</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hr_settings']" position="inside">
+                <group string="Payroll" groups="payroll.group_payroll_manager">
+                    <field name="nc_payroll_officer_ids" widget="many2many_tags"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
 </odoo>

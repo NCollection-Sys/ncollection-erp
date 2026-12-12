@@ -43,6 +43,8 @@ class PayrollCase(TransactionCase):
             Command.set((base | ref('payroll.group_payroll_manager') | ref('account.group_account_manager')).ids)]})
         cls.plain = Users.create({'name': 'Plain Employee T', 'login': 'plain_t',
                                   'group_ids': [Command.set(base.ids)]})
+        # the officer prepares A and B (explicit grant; an unassigned employee is out of the officer's scope)
+        (cls.employee | cls.employee_b).nc_payroll_officer_ids = [Command.set([cls.payroll_user.id])]
         cls.period = (date(2026, 11, 1), date(2026, 11, 30))
 
     @classmethod

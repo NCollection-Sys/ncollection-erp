@@ -12,6 +12,22 @@ from datetime import datetime, time
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+# Internal marker for the module's own writes on a frozen payslip. It is an OBJECT: a client sends JSON over RPC and
+# cannot produce it, so no context key a caller can type opens the freeze (security review HIGH 1).
+NC_INTERNAL = object()
+
+# What drives the money on a payslip. Frozen once its batch is submitted (the approver reviews these figures) or the
+# payslip is confirmed / cancelled: a change needs the batch reset to draft (audited) and a new approval.
+NC_FROZEN_FIELDS = frozenset({
+    'line_ids', 'input_line_ids', 'worked_days_line_ids', 'contract_id', 'employee_id', 'struct_id', 'date_from',
+    'date_to', 'company_id', 'journal_id', 'credit_note', 'payslip_run_id', 'nc_loan_line_ids',
+})
+
+
+def nc_internal(env):
+    return env.context.get('nc_payroll_internal') is NC_INTERNAL
+
+
 NC_INPUTS = {
     'LOAN': 'Loan installment', 'ADVANCE': 'Salary advance repayment',
     'OVERTIME_HOURS': 'Validated overtime hours', 'UNPAID_DAYS': 'Unpaid leave days',
@@ -37,6 +53,8 @@ class HrPayslip(models.Model):
     nc_parameter_ids = fields.Many2many('ncollection.payroll.parameter', string='Parameters used', readonly=True,
                                         copy=False)
     nc_unverified_parameters = fields.Boolean(compute='_compute_nc_unverified', string='Unverified parameters')
+    nc_reversal_move_id = fields.Many2one('account.move', string='Reversal entry', readonly=True, copy=False,
+                                          help='Reversal of the salary entry (cancelled payslip).')
     nc_loan_line_ids = fields.One2many('ncollection.payroll.loan.line', 'payslip_id', string='Loan installments',
                                        readonly=True)
 
@@ -57,11 +75,36 @@ class HrPayslip(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        if not nc_internal(self.env):
+            if NC_FROZEN_FIELDS & set(vals):
+                self._nc_check_not_frozen()
+            if vals.get('state') in ('draft', 'verify') and self.filtered(lambda s: s.state == 'done'):
+                raise UserError(self.env._('A confirmed payslip goes back to draft only by being cancelled (its '
+                                           'salary entry is reversed), never directly.'))
         if 'nc_parameter_ids' in vals and not self.env.su:
             raise AccessError(self.env._("The parameters used are recorded by the computation only."))
         if vals.get('payslip_run_id'):
             self._nc_check_run_open(vals['payslip_run_id'])
         return super().write(vals)
+
+    def unlink(self):
+        self._nc_check_not_frozen()
+        return super().unlink()
+
+    def _nc_frozen(self):
+        # read as sudo: the batch's approval state decides the freeze whoever asks (an officer cannot read batches)
+        return self.filtered(lambda s: s.state in ('done', 'cancel')
+                             or s.sudo().payslip_run_id.nc_approval_state in ('submitted', 'approved'))
+
+    def _nc_check_not_frozen(self):
+        """Server-side four-eyes: the figures an approver saw cannot change afterwards, by any path (form, RPC,
+        import). Only the module's own writes (NC_INTERNAL) pass."""
+        frozen = self._nc_frozen()
+        if frozen and not nc_internal(self.env):
+            raise UserError(self.env._(
+                'Payslip %s is submitted, approved or confirmed: its figures are frozen. A payroll manager resets the '
+                'batch to draft (recorded), corrects it, and the batch is approved again.',
+                ', '.join(frozen.mapped(lambda s: s.number or s.name))))
 
     def _nc_check_run_open(self, run_id):
         """A batch under review or approved is frozen: no payslip joins it (it would be confirmed unreviewed)."""
@@ -85,8 +128,8 @@ class HrPayslip(models.Model):
         for slip in self:
             if slip.state not in ('draft', 'verify'):
                 raise UserError(self.env._("Only a draft payslip can be computed."))
-            if slip.payslip_run_id.nc_approval_state == 'approved':
-                raise UserError(self.env._("The batch %s is approved; set it back to draft to recompute.",
+            if slip.payslip_run_id.nc_approval_state in ('submitted', 'approved'):
+                raise UserError(self.env._("The batch %s is submitted or approved; set it back to draft to recompute.",
                                            slip.payslip_run_id.name))
             slip._nc_refresh_inputs()
         result = super().compute_sheet()
@@ -152,6 +195,10 @@ class HrPayslip(models.Model):
     def action_payslip_done(self):
         if not self.env.user.has_group('payroll.group_payroll_manager') and not self.env.su:
             raise AccessError(self.env._("Only a payroll manager confirms payslips."))
+        # four eyes for every salary: confirmed only through an approved batch (superuser scripts excepted)
+        if self.filtered(lambda s: not s.payslip_run_id) and not self.env.is_superuser():
+            raise UserError(self.env._('Put the payslip in a batch: a salary is confirmed only once a second payroll '
+                                       'manager has approved its batch.'))
         run = self.mapped('payslip_run_id').filtered(lambda r: r.nc_approval_state != 'approved')
         if run:
             raise UserError(self.env._("The batch %s is not approved yet.", ', '.join(run.mapped('name'))))
@@ -161,7 +208,7 @@ class HrPayslip(models.Model):
             raise UserError(self.env._(
                 "This payslip uses payroll parameters nobody has verified against the official text yet."))
         for slip in self:   # OCA action_payslip_done is not multi-record safe (reads a field of self)
-            super(HrPayslip, slip).action_payslip_done()
+            super(HrPayslip, slip.with_context(nc_payroll_internal=NC_INTERNAL)).action_payslip_done()
         result = True
         lines = self.env['ncollection.payroll.loan.line'].sudo().search([('payslip_id', 'in', self.ids)])
         lines.write({'paid': True})
@@ -175,19 +222,28 @@ class HrPayslip(models.Model):
             lambda ln: ln.account_id.account_type == 'liability_payable' and ln.partner_id and ln.credit > 0)
 
     def action_payslip_cancel(self):
-        """Never delete a posted salary entry (OCA unlinks it unless the journal is hash-locked): reverse it, and
-        refuse while the salary is already paid - unreconcile the payment first, as for any paid document."""
+        """Cancel = an audited CORRECTION by a payroll manager (security review HIGH 2).
+
+        Never deletes a posted salary entry (OCA unlinks it unless the journal is hash-locked): it is REVERSED, on the
+        first date the lock dates allow, and the reversal stays linked (nc_reversal_move_id). Refused while the salary
+        is paid: unreconcile the payment first, as for any paid document."""
+        if not self.env.user.has_group('payroll.group_payroll_manager') and not self.env.is_superuser():
+            raise AccessError(self.env._('Only a payroll manager cancels a payslip.'))
         for slip in self.filtered(lambda s: s.move_id.state == 'posted'):
             if slip._nc_salary_payable_lines().filtered(lambda ln: ln.matched_debit_ids):
                 raise UserError(self.env._(
                     'Payslip %s is already paid. Unreconcile its payment before cancelling it.',
                     slip.number or slip.name))
-            reversal = slip.move_id._reverse_moves(
-                [{'ref': self.env._('Reversal of %s', slip.move_id.name)}], cancel=True)
-            slip.message_post(body=self.env._('Salary entry %(move)s reversed by %(rev)s.',
-                                              move=slip.move_id.name, rev=reversal.name))
-            slip.move_id = False   # OCA's cancel then has nothing to delete
-        result = super().action_payslip_cancel()
+            move = slip.move_id
+            reversal_date = move._get_accounting_date(move.date, False)   # the lock dates decide, not the user
+            reversal = move._reverse_moves(
+                [{'ref': self.env._('Reversal of %s', move.name), 'date': reversal_date}], cancel=True)
+            slip.with_context(nc_payroll_internal=NC_INTERNAL).write(
+                {'move_id': False, 'nc_reversal_move_id': reversal.id})   # OCA's cancel then has nothing to delete
+            slip.message_post(body=self.env._('Salary entry %(move)s reversed by %(rev)s on %(date)s by %(user)s.',
+                                              move=move.name, rev=reversal.name, date=reversal_date,
+                                              user=self.env.user.name))
+        result = super(HrPayslip, self.with_context(nc_payroll_internal=NC_INTERNAL)).action_payslip_cancel()
         lines = self.env['ncollection.payroll.loan.line'].sudo().search([('payslip_id', 'in', self.ids)])
         lines.loan_id.filtered(lambda ln: ln.state == 'repaid').write({'state': 'approved'})
         lines.write({'paid': False, 'payslip_id': False})

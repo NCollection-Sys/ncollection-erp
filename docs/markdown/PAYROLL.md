@@ -117,8 +117,23 @@ Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
 - OCA groups: Payroll Officer (`payroll.group_payroll_user`), Payroll Manager. Discovered
   automatically by the unified permission screen as the application "Payroll"; a custom role can carry
   them. An ordinary employee reads no payslip, payslip line, batch, loan or parameter (ACL).
-- Allowance fields on the contract carry `groups=` (payroll officer, HR manager): the ORM refuses them
-  to anyone else.
+- **Salary confidentiality (security review 2026-12-12).** A Payroll Officer sees the payroll (payslips, payslip
+  lines = the Payroll Register and any export, loans, installments) only of employees assigned to them on the employee
+  (`Payroll officers`, set by a manager), their own, or their department's. OCA's rule also opened every employee
+  WITHOUT a department to every officer; it is rewritten on every upgrade. OCA made every officer an HR
+  **administrator** (all contracts); `ncollection_payroll` removes that implication and gives it to the Payroll
+  Manager directly. Consequence: an officer prepares inputs and loans, a MANAGER computes (contract data), submits,
+  and a SECOND manager approves. Allowances: payroll manager / HR manager only. Residual (Odoo core design): the
+  contract `wage` stays readable by HR officers.
+- **Approved figures are frozen (HIGH 1).** Once a batch is submitted or approved, or a payslip confirmed /
+  cancelled, no write / create / unlink of its lines, inputs, worked days or calculation fields, and no recompute -
+  by form, RPC, import or any context key (the module's own writes use an internal OBJECT marker a JSON client cannot
+  produce). A confirmed payslip never goes straight back to draft. Correction = a manager resets the batch to draft
+  (refused once a payslip is confirmed; the previous submitter / approver stay in the chatter and the fields are
+  tracked), corrects, and the batch is approved again by a second manager. No payslip is confirmed outside a batch.
+- **Cancel = audited reversal (HIGH 2).** Payroll managers only; the posted entry is REVERSED (never deleted) on the
+  first date the lock dates allow, linked on the payslip (`Reversal entry`) and recorded in the chatter; refused
+  while the salary is paid (unreconcile first). Negative tests: `tests/test_payroll_security.py` S1-S9.
 - Approvals (loan, batch) and parameter verification check the manager group server-side, and the
   four-eyes rule (submitter ≠ approver) server-side; superuser excepted for data migration only.
 - Loans and installments: global company rules; OCA ships the payslip / structure / rule company rules.
