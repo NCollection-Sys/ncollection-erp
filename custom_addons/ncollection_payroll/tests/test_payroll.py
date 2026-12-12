@@ -244,9 +244,12 @@ class TestPayroll(PayrollCase):
         if not self.env['res.lang']._lang_get('ar_001'):
             self.env['res.lang']._activate_lang('ar_001')
         privilege = self.env.ref('payroll.res_groups_privilege_payroll')
+        menu = self.env.ref('payroll.payroll_menu_root')
         privilege.with_context(lang='ar_001').name = 'الأجور'
-        self.env['ir.module.module']._load_module_terms(['ncollection_payroll'], ['ar_001'])
+        menu.with_context(lang='ar_001').name = 'الأجور'
+        self.env['ir.module.module']._load_module_terms(['payroll'], ['ar_001'])
         self.assertEqual(privilege.with_context(lang='ar_001').name, 'الرواتب')
+        self.assertEqual(menu.with_context(lang='ar_001').name, 'الرواتب')
         Profile = self.env['ncollection.permission.profile']
         Profile._nc_discover(force=True)
         levels = Profile.search([('source_group_id', 'in', [self.env.ref('payroll.group_payroll_user').id,

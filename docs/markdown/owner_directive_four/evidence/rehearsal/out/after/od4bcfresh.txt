@@ -1,0 +1,15 @@
+modules|149|b6f5760bd9a226bdfb7f7701ec0df118
+aml_md5|
+partial_reconcile|0|0
+quant|0|0
+groups_users_md5|40|57c7198b632482e4ffb5b2776c15f52b
+users|5|8
+companies|1
+partners|11
+auditlog|571|3270aff25081871930f22eab7b6e3273
+invoice_audit|0
+attachments_stored|622
+active_crons|0
+active_mail_servers|0
+stock_mode|1|off
+stock_modes_new|1|off|off

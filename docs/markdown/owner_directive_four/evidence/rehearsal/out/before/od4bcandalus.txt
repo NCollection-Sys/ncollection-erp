@@ -1,0 +1,17 @@
+modules|149|b6f5760bd9a226bdfb7f7701ec0df118
+moves|draft|2|4000.00
+moves|posted|14|-3742.00
+aml|1|32|16373.00|16373.00|0.00
+aml_md5|0375841313cd5593a2272c21c51f63ef
+partial_reconcile|7|5168.50
+quant|0|0
+groups_users_md5|40|f68b1959e4a6daeea1aed3d8ece59e5c
+users|5|8
+companies|1
+partners|14
+auditlog|703|2e94e469e3c9b3013b68e6eb2d6e5160
+invoice_audit|22
+attachments_stored|637
+active_crons|0
+active_mail_servers|0
+stock_mode|1|off

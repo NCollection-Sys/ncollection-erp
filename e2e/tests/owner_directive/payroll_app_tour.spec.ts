@@ -23,14 +23,15 @@ for (const lang of ['en_US', 'ar_001']) {
     const tag = lang === 'en_US' ? 'en' : 'ar';
     const shot = (name: string) => page.screenshot({ path: `${SHOTS}/payroll_app_${name}_${tag}.png`, fullPage: true });
     await page.goto(`/web/login?db=${DB}`);
-    await page.locator('input[name="login"]').fill('admin');
-    await page.locator('input[name="password"]').fill('admin');
+    await page.locator('input[name="login"]').fill(process.env.NC_ADMIN_LOGIN || 'admin');
+    await page.locator('input[name="password"]').fill(process.env.NC_ADMIN_PASSWORD || 'admin');
     await page.locator('button[type="submit"]').first().click();
     await page.waitForURL(/\/(odoo|atlas)/);
     await rpc(page, 'res.users', 'write', [[2], { lang }]);
     // dev database only: show full accounting features to admin so Odoo shows the Journal Items of the salary entry
-    const [g] = (await rpc(page, 'ir.model.data', 'search_read', [[['module', '=', 'account'], ['name', '=', 'group_account_user']]], { fields: ['res_id'] })).result;
-    await rpc(page, 'res.users', 'write', [[2], { group_ids: [[4, g.res_id]] }]);
+    // (a tenant Owner cannot read ir.model.data - least privilege - and already has the accounting features)
+    const imd = await rpc(page, 'ir.model.data', 'search_read', [[['module', '=', 'account'], ['name', '=', 'group_account_user']]], { fields: ['res_id'] });
+    if (imd.result?.length) await rpc(page, 'res.users', 'write', [[2], { group_ids: [[4, imd.result[0].res_id]] }]);
 
     // 1. the launcher: Payroll is a tile of its own
     await page.goto('/odoo');
@@ -49,7 +50,7 @@ for (const lang of ['en_US', 'ar_001']) {
     for (let i = 0; i < n; i++) {
       const s = sections.nth(i);
       names.push((await s.innerText()).trim());
-      await s.click();
+      await s.click({ force: true });
       await page.waitForTimeout(800);
       await shot(`03_menu_${i + 1}`);
       await page.keyboard.press('Escape');
