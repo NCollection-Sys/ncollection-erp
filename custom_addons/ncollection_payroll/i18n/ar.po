@@ -525,3 +525,43 @@ msgstr "بانتظار الاعتماد"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_loan_line_ids
 msgid "Loan installments"
 msgstr "أقساط القروض"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_run_form_approval
+msgid "Pay salaries"
+msgstr "دفع الرواتب"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "Only a payroll manager pays a payroll batch."
+msgstr "مدير الرواتب وحده يدفع دفعة الرواتب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid ""
+"Nothing to pay: no confirmed payslip has an open net salary on a Payable "
+"account. Set the NET rule credit account to a reconcilable Payable account "
+"(e.g. Salaries payable)."
+msgstr ""
+"لا يوجد ما يُدفع: لا توجد قسيمة مؤكدة بصافي راتب مفتوح على حساب دائن. "
+"اضبط حساب الدائن لقاعدة صافي الراتب على حساب دائنين قابل للتسوية (مثل الرواتب المستحقة)."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Payslip %s is already paid. Unreconcile its payment before cancelling it."
+msgstr "قسيمة الراتب %s مدفوعة. ألغِ تسوية الدفعة قبل إلغائها."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Reversal of %s"
+msgstr "عكس %s"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Salary entry %(move)s reversed by %(rev)s."
+msgstr "قيد الرواتب %(move)s عُكس بالقيد %(rev)s."

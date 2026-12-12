@@ -70,6 +70,20 @@ class HrPayslipRun(models.Model):
                 slip.with_context(without_compute_sheet=True).action_payslip_done()   # the approved figures
         return self.close_payslip_run()
 
+    def action_nc_register_payment(self):
+        """Pay the confirmed batch with Odoo's own Register Payment on the open net-salary lines (reconciled by
+        Odoo's reconcile()). Needs the NET rule's credit account to be a reconcilable Payable account."""
+        self.ensure_one()
+        if not self.env.user.has_group('payroll.group_payroll_manager'):
+            raise AccessError(self.env._('Only a payroll manager pays a payroll batch.'))
+        lines = self.slip_ids.filtered(lambda s: s.state == 'done')._nc_salary_payable_lines().filtered(
+            lambda ln: not ln.reconciled)
+        if not lines:
+            raise UserError(self.env._(
+                'Nothing to pay: no confirmed payslip has an open net salary on a Payable account. '
+                'Set the NET rule credit account to a reconcilable Payable account (e.g. Salaries payable).'))
+        return lines.action_register_payment()
+
     def draft_payslip_run(self):
         self.sudo().write({'nc_approval_state': 'draft', 'nc_submitted_by': False, 'nc_approved_by': False})
         return super().draft_payslip_run()

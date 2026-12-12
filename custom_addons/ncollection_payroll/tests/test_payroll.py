@@ -261,3 +261,57 @@ class TestPayroll(PayrollCase):
         privilege.with_context(lang='ar_001').name = 'رواتبنا'
         self.env['ir.module.module']._load_module_terms(['ncollection_payroll'], ['ar_001'])
         self.assertEqual(privilege.with_context(lang='ar_001').name, 'رواتبنا')
+
+    def _posted_batch_on_payable(self):
+        """A confirmed batch whose NET rule credits a reconcilable Payable account (how salaries get paid)."""
+        payable = self.env['account.account'].create({'name': 'Salaries payable (test)', 'code': 'TSALPP',
+                                                      'account_type': 'liability_payable', 'reconcile': True})
+        self.env.ref('ncollection_payroll.rule_net').account_credit = payable
+        run = self.env['hr.payslip.run'].create({'name': 'Pay (test)', 'date_start': self.period[0],
+                                                 'date_end': self.period[1]})
+        slips = self._slip(run=run) | self._slip(self.employee_b, run=run)
+        run.with_user(self.payroll_manager).action_nc_submit()
+        run.with_user(self.payroll_manager2).action_nc_approve()
+        run.with_user(self.payroll_manager2).action_nc_confirm_payslips()
+        return run, slips, payable
+
+    # P15 salaries are paid with Odoo's own Register Payment and reconciled; nothing left open
+    def test_p15_pay_salaries_and_reconcile(self):
+        run, slips, payable = self._posted_batch_on_payable()
+        with self.assertRaises(AccessError):
+            run.with_user(self.payroll_user).action_nc_register_payment()
+        action = run.with_user(self.payroll_manager2).action_nc_register_payment()
+        bank = self.env['account.journal'].search([('type', '=', 'bank'), ('company_id', '=', self.company.id)],
+                                                  limit=1)
+        wizard = self.env['account.payment.register'].with_context(action['context']).create(
+            {'journal_id': bank.id, 'group_payment': False})
+        wizard._create_payments()
+        lines = slips._nc_salary_payable_lines()
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(all(lines.mapped('reconciled')))
+        with self.assertRaises(UserError):   # nothing left to pay
+            run.with_user(self.payroll_manager2).action_nc_register_payment()
+
+    # P16 cancelling a confirmed payslip REVERSES its entry (never deletes it); refused once the salary is paid
+    def test_p16_cancel_reverses_never_deletes(self):
+        run, slips, payable = self._posted_batch_on_payable()
+        self.env['ir.config_parameter'].sudo().set_param('payroll.allow_cancel_payslips', 'True')
+        slip = slips[0]
+        move = slip.move_id
+        slip.action_payslip_cancel()
+        self.assertTrue(move.exists(), 'a posted salary entry must never be deleted')
+        self.assertEqual(move.state, 'posted')
+        self.assertTrue(all(move.line_ids.filtered(lambda ln: ln.account_id == payable).mapped('reconciled')))
+        reversal = self.env['account.move'].search([('reversed_entry_id', '=', move.id)])
+        self.assertEqual(reversal.state, 'posted')
+        self.assertEqual(slip.state, 'cancel')
+        # the other one is paid: cancelling it is refused until the payment is unreconciled
+        other = slips[1]
+        bank = self.env['account.journal'].search([('type', '=', 'bank'), ('company_id', '=', self.company.id)],
+                                                  limit=1)
+        self.env['account.payment.register'].with_context(
+            active_model='account.move.line', active_ids=other._nc_salary_payable_lines().ids).create(
+            {'journal_id': bank.id})._create_payments()
+        with self.assertRaises(UserError):
+            other.action_payslip_cancel()
+        self.assertEqual(other.move_id.state, 'posted')

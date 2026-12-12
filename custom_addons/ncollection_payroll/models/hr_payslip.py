@@ -169,7 +169,23 @@ class HrPayslip(models.Model):
             loan.state = 'repaid'
         return result
 
+    def _nc_salary_payable_lines(self):
+        """The open net-salary lines of the posted entries: reconcilable payable lines with a partner."""
+        return self.move_id.filtered(lambda m: m.state == 'posted').line_ids.filtered(
+            lambda ln: ln.account_id.account_type == 'liability_payable' and ln.partner_id and ln.credit > 0)
+
     def action_payslip_cancel(self):
+        """Never delete a posted salary entry (OCA unlinks it unless the journal is hash-locked): reverse it, and
+        refuse while the salary is already paid - unreconcile the payment first, as for any paid document."""
+        for slip in self.filtered(lambda s: s.move_id.state == 'posted'):
+            if slip._nc_salary_payable_lines().filtered(lambda ln: ln.matched_debit_ids):
+                raise UserError(self.env._(
+                    'Payslip %s is already paid. Unreconcile its payment before cancelling it.', slip.number or slip.name))
+            reversal = slip.move_id._reverse_moves(
+                [{'ref': self.env._('Reversal of %s', slip.move_id.name)}], cancel=True)
+            slip.message_post(body=self.env._('Salary entry %(move)s reversed by %(rev)s.',
+                                              move=slip.move_id.name, rev=reversal.name))
+            slip.move_id = False   # OCA's cancel then has nothing to delete
         result = super().action_payslip_cancel()
         lines = self.env['ncollection.payroll.loan.line'].sudo().search([('payslip_id', 'in', self.ids)])
         lines.loan_id.filtered(lambda ln: ln.state == 'repaid').write({'state': 'approved'})

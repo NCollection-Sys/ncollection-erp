@@ -113,6 +113,8 @@
                 <button name="action_nc_confirm_payslips" type="object" string="Confirm payslips and post"
                         class="oe_highlight" invisible="state != 'draft' or nc_approval_state != 'approved'"
                         groups="payroll.group_payroll_manager"/>
+                <button name="action_nc_register_payment" type="object" string="Pay salaries"
+                        invisible="state != 'close'" groups="payroll.group_payroll_manager"/>
                 <field name="nc_approval_state" widget="badge"/>
             </xpath>
             <xpath expr="//sheet/group" position="after">
