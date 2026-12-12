@@ -133,7 +133,12 @@ Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
   tracked), corrects, and the batch is approved again by a second manager. No payslip is confirmed outside a batch.
 - **Cancel = audited reversal (HIGH 2).** Payroll managers only; the posted entry is REVERSED (never deleted) on the
   first date the lock dates allow, linked on the payslip (`Reversal entry`) and recorded in the chatter; refused
-  while the salary is paid (unreconcile first). Negative tests: `tests/test_payroll_security.py` S1-S9.
+  while the salary is paid (unreconcile first). Negative tests: `tests/test_payroll_security.py` S1-S11.
+- **State is action-only (independent re-review).** `state`, `move_id`, `number`, `refunded_id` and the reversal link
+  are written only by Compute / Confirm / Cancel / back-to-draft (manager, from Cancelled only); a payslip is created
+  as a draft. OCA **Refund** is refused (it confirms a copy outside any batch, without the second approver): the
+  correction is Cancel + a new approved batch. Inputs, worked days and payslip lines carry the officer and company
+  rules too.
 - Approvals (loan, batch) and parameter verification check the manager group server-side, and the
   four-eyes rule (submitter ≠ approver) server-side; superuser excepted for data migration only.
 - Loans and installments: global company rules; OCA ships the payslip / structure / rule company rules.

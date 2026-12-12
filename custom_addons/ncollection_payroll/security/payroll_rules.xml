@@ -16,6 +16,12 @@
     <!-- Salary confidentiality: an OFFICER sees only the employees assigned to them (or their own / their department's);
          a MANAGER sees all. The same scope on every model that carries a salary figure, so the ORM, RPC, export and the
          Payroll Register (a pivot on hr.payslip.line) all answer the same. -->
+    <record id="rule_payslip_line_company" model="ir.rule">
+        <field name="name">Payslip lines: allowed companies</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('slip_id.company_id', '=', False), ('slip_id.company_id', 'in', company_ids)]</field>
+    </record>
     <record id="rule_payslip_line_officer" model="ir.rule">
         <field name="name">Payslip lines: officer scope</field>
         <field name="model_id" ref="payroll.model_hr_payslip_line"/>
@@ -49,6 +55,42 @@
     <record id="rule_loan_line_manager" model="ir.rule">
         <field name="name">Payroll loan installments: all (manager)</field>
         <field name="model_id" ref="model_ncollection_payroll_loan_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_hr_payslip_input_company" model="ir.rule">
+        <field name="name">Payslip inputs: allowed companies</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_input"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('payslip_id.company_id', '=', False), ('payslip_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_hr_payslip_input_officer" model="ir.rule">
+        <field name="name">Payslip inputs: officer scope</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_input"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('payslip_id.employee_id.user_id', '=', user.id), ('payslip_id.employee_id.nc_payroll_officer_ids', 'in', user.id), ('payslip_id.employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_hr_payslip_input_manager" model="ir.rule">
+        <field name="name">Payslip inputs: all (manager)</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_input"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_hr_payslip_worked_days_company" model="ir.rule">
+        <field name="name">Payslip worked days: allowed companies</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_worked_days"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('payslip_id.company_id', '=', False), ('payslip_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_hr_payslip_worked_days_officer" model="ir.rule">
+        <field name="name">Payslip worked days: officer scope</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_worked_days"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('payslip_id.employee_id.user_id', '=', user.id), ('payslip_id.employee_id.nc_payroll_officer_ids', 'in', user.id), ('payslip_id.employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_hr_payslip_worked_days_manager" model="ir.rule">
+        <field name="name">Payslip worked days: all (manager)</field>
+        <field name="model_id" ref="payroll.model_hr_payslip_worked_days"/>
         <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>

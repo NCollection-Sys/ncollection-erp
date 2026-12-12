@@ -24,6 +24,12 @@ NC_FROZEN_FIELDS = frozenset({
 })
 
 
+# Set ONLY by the payroll actions themselves (confirm, cancel, compute, back to draft): a direct write of these by any
+# client would confirm or cancel a salary without the approval, the posting, the reversal or the loan release
+# (independent re-review HIGH).
+NC_INTERNAL_ONLY_FIELDS = frozenset({'state', 'move_id', 'nc_reversal_move_id', 'refunded_id', 'number'})
+
+
 def nc_internal(env):
     return env.context.get('nc_payroll_internal') is NC_INTERNAL
 
@@ -66,6 +72,9 @@ class HrPayslip(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if not (nc_internal(self.env) or self.env.is_superuser()) and (
+                    set(vals) & (NC_INTERNAL_ONLY_FIELDS - {'state'}) or vals.get('state', 'draft') != 'draft'):
+                raise AccessError(self.env._('A payslip is created as a draft; its state comes from its actions.'))
             self._nc_check_run_open(vals.get('payslip_run_id'))
             if not vals.get('journal_id'):
                 company = self.env['res.company'].browse(vals.get('company_id')) if vals.get('company_id') \
@@ -76,6 +85,9 @@ class HrPayslip(models.Model):
 
     def write(self, vals):
         if not nc_internal(self.env):
+            if NC_INTERNAL_ONLY_FIELDS & set(vals) and not self.env.is_superuser():
+                raise AccessError(self.env._(
+                    'The state and entry of a payslip are set by its Compute, Confirm and Cancel actions only.'))
             if NC_FROZEN_FIELDS & set(vals):
                 self._nc_check_not_frozen()
             if vals.get('state') in ('draft', 'verify') and self.filtered(lambda s: s.state == 'done'):
@@ -132,7 +144,7 @@ class HrPayslip(models.Model):
                 raise UserError(self.env._("The batch %s is submitted or approved; set it back to draft to recompute.",
                                            slip.payslip_run_id.name))
             slip._nc_refresh_inputs()
-        result = super().compute_sheet()
+        result = super(HrPayslip, self.with_context(nc_payroll_internal=NC_INTERNAL)).compute_sheet()
         for slip in self:
             used = self.env.cr.cache.get('nc_payroll_params', {}).pop(slip.id, [])
             slip.sudo().nc_parameter_ids = [(6, 0, sorted(set(used)))]
@@ -220,6 +232,24 @@ class HrPayslip(models.Model):
         """The open net-salary lines of the posted entries: reconcilable payable lines with a partner."""
         return self.move_id.filtered(lambda m: m.state == 'posted').line_ids.filtered(
             lambda ln: ln.account_id.account_type == 'liability_payable' and ln.partner_id and ln.credit > 0)
+
+    def action_payslip_draft(self):
+        """Back to draft: a payroll manager, from a CANCELLED payslip only (a confirmed one is cancelled first, which
+        reverses its entry), and never inside a submitted / approved batch."""
+        if not self.env.user.has_group('payroll.group_payroll_manager') and not self.env.is_superuser():
+            raise AccessError(self.env._('Only a payroll manager sets a payslip back to draft.'))
+        if self.filtered(lambda s: s.state == 'done'):
+            raise UserError(self.env._('A confirmed payslip goes back to draft only by being cancelled (its '
+                                       'salary entry is reversed), never directly.'))
+        if self.filtered(lambda s: s.sudo().payslip_run_id.nc_approval_state in ('submitted', 'approved')):
+            raise UserError(self.env._('The batch is submitted or approved: a payroll manager resets it first.'))
+        return super(HrPayslip, self.with_context(nc_payroll_internal=NC_INTERNAL)).action_payslip_draft()
+
+    def refund_sheet(self):
+        """OCA's refund confirms a copy OUTSIDE any batch, i.e. without the second approver. The correction of a
+        confirmed salary is Cancel (an audited reversal of the posted entry) and a new payslip through a batch."""
+        raise UserError(self.env._('Use Cancel to correct a confirmed payslip: its salary entry is reversed and '
+                                   'recorded; then pay the right amount through a new approved batch.'))
 
     def action_payslip_cancel(self):
         """Cancel = an audited CORRECTION by a payroll manager (security review HIGH 2).

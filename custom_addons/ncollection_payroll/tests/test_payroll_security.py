@@ -191,3 +191,51 @@ class TestPayrollSecurity(PayrollCase):
         self.assertNotIn(loan, self.env['ncollection.payroll.loan'].with_user(self.payroll_manager).search([]))
         with self.assertRaises(AccessError):
             loan.with_user(self.payroll_manager).read(['amount'])
+
+    # S10 (re-review HIGH) state and entry come from the actions only: no direct confirm / cancel / draft / create
+    def test_s10_state_is_action_only(self):
+        self.env['ir.config_parameter'].sudo().set_param('payroll.allow_cancel_payslips', 'True')
+        run, slips = self._run()
+        for user in (self.payroll_user, self.payroll_manager):
+            for vals in ({'state': 'done'}, {'state': 'cancel'}, {'state': 'verify'}, {'move_id': False},
+                         {'number': 'FAKE/1'}):
+                with self.subTest(user=user.login, vals=vals), self.assertRaises(AccessError), self.env.cr.savepoint():
+                    slips[0].with_user(user).write(vals)
+            with self.subTest(user=user.login, create='done'), self.assertRaises(AccessError), self.env.cr.savepoint():
+                self.env['hr.payslip'].with_user(user).create({
+                    'employee_id': self.employee.id, 'contract_id': self.employee.version_id.id,
+                    'struct_id': self.structure.id, 'date_from': self.period[0], 'date_to': self.period[1],
+                    'state': 'done'})
+        run.with_user(self.payroll_manager).action_nc_submit()
+        run.with_user(self.payroll_manager2).action_nc_approve()
+        run.with_user(self.payroll_manager2).action_nc_confirm_payslips()
+        slip = slips[0]
+        move = slip.move_id
+        # the double-posting path: cancel by write, then back to draft - refused at the first step
+        with self.assertRaises(AccessError):
+            slip.with_user(self.payroll_user).write({'state': 'cancel'})
+        with self.assertRaises(UserError):
+            slip.with_user(self.payroll_manager).action_payslip_draft()       # done -> draft: only via Cancel
+        with self.assertRaises(UserError):
+            slip.with_user(self.payroll_manager).refund_sheet()               # refund would skip the approver
+        self.assertEqual((slip.state, slip.move_id), ('done', move))
+        # the legitimate correction: cancel (reversal), then a manager may set the cancelled slip back to draft
+        slip.with_user(self.payroll_manager).action_payslip_cancel()
+        with self.assertRaises(AccessError):
+            slip.with_user(self.payroll_user).action_payslip_draft()
+        with self.assertRaises(UserError):
+            slip.with_user(self.payroll_manager).action_payslip_draft()       # its batch is still approved
+        self.assertEqual(self.env['account.move'].search_count([('reversed_entry_id', '=', move.id)]), 1)
+
+    # S11 (re-review MEDIUM) inputs and worked days follow the officer scope and the company
+    def test_s11_inputs_worked_days_scope(self):
+        outsider = self._employee('Outsider D', 15000.0)
+        hidden = self._slip(outsider)
+        self.env['hr.payslip.input'].create({'payslip_id': hidden.id, 'name': 'Bonus', 'code': 'BONUS',
+                                             'amount': 7000.0, 'contract_id': hidden.contract_id.id})
+        for model in ('hr.payslip.input', 'hr.payslip.worked_days', 'hr.payslip.line'):
+            field = 'slip_id' if model == 'hr.payslip.line' else 'payslip_id'
+            with self.subTest(model=model):
+                self.assertFalse(self.env[model].with_user(self.payroll_user).search([(field, '=', hidden.id)]))
+                self.assertTrue(self.env[model].with_user(self.payroll_manager).search([(field, '=', hidden.id)])
+                                or model == 'hr.payslip.worked_days')
