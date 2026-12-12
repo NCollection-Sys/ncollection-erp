@@ -44,6 +44,14 @@ class PermissionProfile(models.Model):
     model_count = fields.Integer(compute='_compute_model_count', string='Models reachable')
     allowed_group_ids = fields.Many2many('res.groups', compute='_compute_allowed_group_ids',
                                          string='Groups of this application')
+    # Directive four, req 1 - AUTOMATIC DISCOVERY. One read-only "discovered" profile per permission group of every
+    # installed business application, kept in step on every registry load (so a module installed by the platform's
+    # loader registers itself with no click). Discovered profiles are DEFAULT DENY: nobody holds one until an
+    # administrator puts it in a role. Same model as hand-made profiles - one engine, one screen.
+    discovered = fields.Boolean(readonly=True, copy=False, index=True,
+                                help="Found automatically from an installed application; its group is fixed.")
+    source_group_id = fields.Many2one('res.groups', readonly=True, copy=False, ondelete='set null', index=True,
+                                      string='Discovered from')
 
     # ------------------------------------------------------------------ helpers
     @api.model
@@ -127,6 +135,12 @@ class PermissionProfile(models.Model):
     def write(self, vals):
         if not self.env.su:
             self._nc_require_administrator()
+            if self.filtered('discovered') and {'group_ids', 'category_id'} & set(vals):
+                raise ValidationError(self.env._(
+                    "A discovered access level mirrors one group of an installed application; create your own "
+                    "access level to combine groups."))
+            vals.pop('discovered', None)
+            vals.pop('source_group_id', None)
         vals.pop('role_ids', None)                      # composition is edited on the role, never from here
         roles = self.role_ids if ('group_ids' in vals or 'active' in vals) else self.env['ncollection.role']
         before = roles._nc_snapshot_holders()
@@ -152,6 +166,73 @@ class PermissionProfile(models.Model):
     def unlink(self):
         self._nc_audit('deleted')
         return super().unlink()
+
+    # ------------------------------------------------------------------ automatic discovery
+    @api.model
+    def _nc_discovery_signature(self):
+        self.env.cr.execute(
+            "SELECT md5(coalesce(string_agg(name, ',' ORDER BY name), '')) FROM ir_module_module "
+            "WHERE state = 'installed'")
+        return self.env.cr.fetchone()[0]
+
+    @api.model
+    def _nc_discover(self, force=False):
+        """Register every permission group of every installed business application as a discovered profile.
+
+        Idempotent, and a no-op unless the set of installed modules changed (``force`` skips that check). A group
+        that reaches administration, or of a technical category, is never offered. A discovered profile whose group
+        is gone (application uninstalled) and that no role uses is archived. Returns (created, archived)."""
+        Param = self.env['ir.config_parameter'].sudo()
+        signature = self._nc_discovery_signature()
+        if not force and Param.get_param('ncollection_core.permission_discovery') == signature:
+            return 0, 0
+        Profile = self.sudo().with_context(active_test=False)
+        forbidden = self.env['ncollection.role']._nc_forbidden_groups()
+        technical = self._nc_technical_categories()
+        # user types (internal / portal / public) and the product's standard roles are not application access levels
+        for xmlid in ('base.module_category_user_type', 'ncollection_core.module_category_ncollection_roles'):
+            category = self.env.ref(xmlid, raise_if_not_found=False)
+            if category:
+                technical |= category
+        existing = {p.source_group_id.id: p for p in Profile.search([('discovered', '=', True)]) if p.source_group_id}
+        vals, seen = [], set()
+        for group in self.env['res.groups'].sudo().search([('privilege_id.category_id', '!=', False)]):
+            category = group.privilege_id.category_id
+            if category in technical or (group | group.all_implied_ids) & forbidden:
+                continue
+            seen.add(group.id)
+            profile = existing.get(group.id)
+            if profile:
+                if not profile.active:
+                    profile.active = True
+                continue
+            vals.append({
+                'name': '%s: %s' % (group.privilege_id.name, group.name), 'category_id': category.id,
+                'group_ids': [(6, 0, group.ids)], 'discovered': True, 'source_group_id': group.id,
+                'sequence': 100})
+        created = Profile.create(vals) if vals else Profile
+        # the name in every installed language, from Odoo's own translated privilege and group names
+        langs = [code for code, _name in self.env['res.lang'].get_installed() if code != 'en_US']
+        for profile in Profile.search([('discovered', '=', True), ('source_group_id', '!=', False)]) if (
+                created or force) else created:
+            for lang in langs:
+                group = profile.source_group_id.with_context(lang=lang)
+                profile.with_context(lang=lang).name = '%s: %s' % (group.privilege_id.name, group.name)
+        stale = Profile.search([('discovered', '=', True), ('active', '=', True)]).filtered(
+            lambda p: p.source_group_id.id not in seen and not p.role_ids)
+        if stale:
+            stale.write({'active': False})
+        Param.set_param('ncollection_core.permission_discovery', signature)
+        return len(created), len(stale)
+
+    @api.model
+    def action_nc_discover(self):
+        """Button on Roles & Permissions: re-scan the installed applications now."""
+        self._nc_require_administrator()
+        created, archived = self._nc_discover(force=True)
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'success', 'sticky': False,
+            'message': self.env._("%(new)s new access level(s) found, %(old)s retired.", new=created, old=archived)}}
 
     def _nc_audit(self, what):
         log = self.env.get('ncollection.auth.log')

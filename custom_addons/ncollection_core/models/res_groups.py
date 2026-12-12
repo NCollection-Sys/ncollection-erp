@@ -118,4 +118,13 @@ class ResGroups(models.Model):
         except Exception:                                    # pragma: no cover
             # a registry that fails to load is an outage; a missing link is a gap
             _logger.exception("ncollection_core: syncing role implications failed")
+        try:
+            # Directive four, req 1: a module installed by ANY path (the platform's loader included) registers its
+            # permission groups as discovered access levels here. Default deny: nobody holds them until chosen.
+            with self.env.cr.savepoint():
+                created, archived = self.env['ncollection.permission.profile']._nc_discover()
+                if created or archived:
+                    _logger.info("ncollection_core: permission discovery: %d new, %d retired", created, archived)
+        except Exception:                                    # pragma: no cover
+            _logger.exception("ncollection_core: permission discovery failed (the Roles screen re-runs it)")
         return result

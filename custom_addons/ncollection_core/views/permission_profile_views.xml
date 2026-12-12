@@ -85,7 +85,4 @@
         </field>
     </record>
 
-    <menuitem id="menu_workspace_permission_profiles" name="Module Permission Profiles"
-              parent="menu_workspace_settings_root" action="action_permission_profile" sequence="24"
-              groups="ncollection_core.group_tenant_admin"/>
 </odoo>

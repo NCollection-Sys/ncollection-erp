@@ -55,7 +55,7 @@ class NcollectionRole(models.Model):
         help="Custom roles: the access groups this role grants.")
     profile_ids = fields.Many2many(
         'ncollection.permission.profile', 'ncollection_role_profile_rel', 'role_id', 'profile_id',
-        string='Module permission profiles',
+        string='Application access',
         help="Custom roles: the application access levels this role is made of (R14). Their groups are granted.")
 
     group_ids = fields.Many2many('res.groups', string='Groups granted', compute='_compute_group_ids')
@@ -238,6 +238,11 @@ class NcollectionRole(models.Model):
             self._nc_require_administrator()
             if self.filtered(lambda r: r.kind == 'standard'):
                 raise AccessError(self.env._("A standard role cannot be deleted: archive it instead."))
+        # Deleting would cascade the assignments away and leave their groups on the users with no record of why
+        # (orphan rights nobody can revoke through roles). Same rule as archiving (directive four, req 1).
+        if self.env['ncollection.role.assignment'].sudo().search_count([('role_id', 'in', self.ids)]):
+            raise UserError(self.env._(
+                "This role is still assigned to users. Remove it from them first, then delete it."))
 
     def unlink(self):
         self._nc_audit('role_define', 'deleted')
@@ -264,6 +269,10 @@ class NcollectionRole(models.Model):
             return
         for role in self:
             log._capture_admin(event, actor=self.env.user, detail='%s %s (%s)' % (role.kind, what, role.code))
+
+    def action_nc_discover(self):
+        """Roles & Permissions list: re-scan the installed applications (the registry load already does it)."""
+        return self.env['ncollection.permission.profile'].action_nc_discover()
 
     def action_view_access_matrix(self):
         """Open the role's access matrix: lines rebuilt from Odoo's access rows (see wizards/role_access_line.py)."""

@@ -106,3 +106,40 @@ a user cannot give itself roles, edit a profile or write its own groups; the eff
 and refused to non-administrators. Odoo Community has no "approve" step on invoices: approval workflows are
 `ncollection_approvals`, out of this matrix. Cross-tenant isolation is database-per-tenant (`db_filter`), covered
 by the routing and e2e suites, not by an in-database test.
+
+## Unified permission management (owner directive four, requirement 1 — `ncollection_core` 19.0.1.53.0)
+
+One engine, one screen. There is no second permission engine: everything below is the R14 chain
+(access level → role → user → real `res.groups` → Odoo's ACL rows and record rules).
+
+| Need | How |
+|---|---|
+| One screen | **Settings › Users & Access › Roles & Permissions**. The separate "Module Permission Profiles" menu is gone; a custom role's form lists its **Application access** (one line per application level), and a level can be opened or created from there. |
+| Every installed module discovered | `ncollection.permission.profile._nc_discover()` registers each permission group (with a privilege) of every installed business application as a read-only **discovered** level (`discovered=True`, `source_group_id`). Technical categories, user types, the product's standard-role groups and anything whose closure reaches administration (`FORBIDDEN_GROUPS`) are never offered. Names are written in every installed language from Odoo's own translations. |
+| New module registers itself | `res.groups._register_hook` runs discovery on every registry load (savepoint, no-op unless the set of installed modules changed — md5 in `ncollection_core.permission_discovery`), so a module installed by the platform's loader is registered with no click. "Find new applications" on the Roles list forces it. A module that goes away: its unused level is archived. |
+| Default deny | A discovered level is held by nobody until an administrator puts it in a role. Discovery never writes a user's groups (test `test_02`, `test_08`). |
+| Multi-application profiles | A custom role = a multi-application permission profile: any number of levels of any applications (`test_04`). |
+| Several per user | **Change roles** on the user form (dialog over the guarded `res.users.nc_set_roles`) — needed because the least-privileged Owner (Option A) cannot write `res.users` and the form is read-only for them. |
+| Effective permissions / revocation | Union of every role's groups; removing a role removes only what its assignment added and no other role still gives (`test_04`, `test_10`). |
+| No escalation | Unchanged R14 guards + a discovered level's groups can never be changed (`test_03`, `test_05`). |
+| Server-side | ORM / RPC / import (`load`) / company record rules are Odoo's, on the same groups (`test_06`, `test_07`); Playwright checks the restricted user's RPC before / after grant and after revoke. |
+
+Defects found and fixed while unifying (both pre-existing in R14):
+
+1. **A custom role could disappear from a user and become irrevocable.** `nc_role_ids` was derived from the groups and
+   two custom roles with the same groups each "covered" the other, so the user showed no role and removing it removed
+   nothing. Custom roles now come from the stored assignments (`_nc_current_roles`); standard roles stay derived; equal
+   roles are tie-broken by id. Regression test `test_10`.
+2. **Deleting an assigned custom role left orphan rights.** The assignments cascaded away and the groups stayed on the
+   users with no record of why. Delete is now refused while assigned (same rule as archive). Test `test_11`.
+
+Migration (19.0.1.53.0 `post-migrate`): adds discovered levels only; proof in
+`owner_directive_four/evidence/permission_migration_and_baseline.txt` (every user↔group link and every assignment
+byte-identical before / after; the previous code still starts on the upgraded database). Rollback: restore the
+pre-upgrade backup, or keep the database and run the previous code (the two new columns are ignored).
+
+Odoo 20: only public ORM APIs are used (`res.groups.privilege_id`, `ir.module.category`, `_register_hook`); the
+privilege model is the Odoo 19+ structure the Odoo 20 security migration keeps.
+
+Browser evidence: `owner_directive_four/evidence/screenshots/perm_*` (English and Arabic RTL; Owner builds a
+two-application role, gives it, the restricted user's server calls are refused → allowed → refused again).

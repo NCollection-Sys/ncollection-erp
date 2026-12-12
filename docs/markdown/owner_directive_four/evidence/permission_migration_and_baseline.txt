@@ -1,0 +1,19 @@
+== dev19n (old 19.0.1.52.0, seeded: 4 users, 2 custom roles incl. multi-app, multi-role user, standard role)
+-- before
+groups|f532dfaa763efe41d3efc505e2220393|29
+assign|77e63c2569971f3d4977d1bae1daa313|4
+roles|16
+version|19.0.1.52.0
+-- after upgrade to 19.0.1.53.0
+groups|f532dfaa763efe41d3efc505e2220393|29
+assign|77e63c2569971f3d4977d1bae1daa313|4
+roles|16
+version|19.0.1.53.0
+-- discovered levels after: 13 (default deny, held by nobody); hand-made profiles: 2 (unchanged)
+-- old 19.0.1.52.0 code started on the upgraded db: m_user_1 roles [M loose, M multi], profiles 15 (rollback path works)
+
+== baseline: full ncollection_core suite, fresh install
+old code failing tests: 65
+2026-12-12 02:19:43,382 1 ERROR dev19bold odoo.tests.result: 39 failed, 30 error(s) of 627 tests when loading database 'dev19bold' 
+2026-12-12 02:21:14,677 1 ERROR dev19bnew odoo.tests.result: 39 failed, 30 error(s) of 635 tests when loading database 'dev19bnew' 
+identical failing set old vs new (pre-existing, standalone env)

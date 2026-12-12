@@ -44,3 +44,4 @@ access_res_config_settings_nc_tenant_admin,res.config.settings tenant admin,base
 access_ir_mail_server_nc_tenant_admin,ir.mail_server tenant admin,base.model_ir_mail_server,ncollection_core.group_tenant_admin,1,1,1,1
 access_permission_profile_admin,ncollection.permission.profile.admin,model_ncollection_permission_profile,ncollection_core.group_tenant_admin,1,1,1,1
 access_role_assignment_admin,ncollection.role.assignment.admin,model_ncollection_role_assignment,ncollection_core.group_tenant_admin,1,0,0,0
+access_user_roles_admin,ncollection.user.roles.admin,model_ncollection_user_roles,ncollection_core.group_tenant_admin,1,1,1,1

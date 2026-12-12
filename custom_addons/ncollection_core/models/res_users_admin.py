@@ -73,16 +73,27 @@ class ResUsers(models.Model):
             mine = role.group_ids
             covered = any(
                 other != role and mine <= other.group_ids.all_implied_ids
-                and not (other.group_ids.all_implied_ids <= mine.all_implied_ids and other.sequence > role.sequence)
+                and not (other.group_ids.all_implied_ids <= mine.all_implied_ids
+                         and (other.sequence, other.id) > (role.sequence, role.id))   # equal roles: one survives
                 for other in held)
             if not covered:
                 primary |= role
         return primary
 
+    def _nc_current_roles(self, held=None):
+        """The roles this user is shown with, and which a role change compares against: STANDARD roles derived from
+        the groups (as before), CUSTOM roles from the stored assignments - the record of what was given. Deriving custom
+        roles from groups hid them whenever another role covered the same groups (two custom roles with identical
+        groups hid each other), and a hidden role could then never be removed (directive four, req 1)."""
+        self.ensure_one()
+        held = self._nc_held_roles() if held is None else held
+        assigned = self.env['ncollection.role.assignment'].sudo().search([('user_id', '=', self.id)]).role_id
+        return self._nc_primary_roles(held.filtered(lambda r: r.kind == 'standard')) | assigned.filtered('active')
+
     @api.depends('group_ids', 'all_group_ids')
     def _compute_nc_role_ids(self):
         for user in self:
-            primary = self._nc_primary_roles(user._nc_held_roles()) if user.id else self.env['ncollection.role']
+            primary = user._nc_current_roles() if user.id else self.env['ncollection.role']
             user.nc_role_ids = primary
             user.nc_role_summary = ', '.join(primary.mapped('name'))
 
@@ -112,7 +123,7 @@ class ResUsers(models.Model):
             self.env.cr.execute("SELECT id FROM ncollection_role WHERE id IN %s FOR UPDATE", [tuple(involved)])
         wanted = Role.browse(wanted.ids)
         held = self._nc_held_roles()
-        current = self._nc_primary_roles(held)
+        current = self._nc_current_roles(held)
         added, removed = wanted - held, current - wanted
         Assignment = self.env['ncollection.role.assignment'].sudo()
         mine = {a.role_id.id: a for a in Assignment.search([('user_id', '=', self.id)])}
@@ -323,6 +334,19 @@ class ResUsers(models.Model):
         wizard = self.env['ncollection.user.reset.password'].create({'user_id': self.id})
         return {
             'type': 'ir.actions.act_window', 'name': self.env._('Reset password'),
+            'res_model': wizard._name, 'res_id': wizard.id, 'view_mode': 'form', 'target': 'new',
+        }
+
+    def action_nc_open_roles(self):
+        """The user form's "Change roles" dialog (applied by the guarded ``nc_set_roles``)."""
+        self.ensure_one()
+        self.env['ncollection.role']._nc_require_administrator()
+        if self.share or self.nc_platform_proxy:
+            raise UserError(self.env._("Roles apply to the workspace's own users only."))
+        wizard = self.env['ncollection.user.roles'].create({
+            'user_id': self.id, 'role_ids': [(6, 0, self.sudo()._nc_current_roles().ids)]})
+        return {
+            'type': 'ir.actions.act_window', 'name': self.env._('Change roles'),
             'res_model': wizard._name, 'res_id': wizard.id, 'view_mode': 'form', 'target': 'new',
         }
 

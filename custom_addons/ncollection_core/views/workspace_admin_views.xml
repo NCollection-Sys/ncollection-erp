@@ -16,6 +16,8 @@
                 <header>
                     <button name="action_nc_open_reset_password" type="object" string="Reset password"
                             class="btn-primary" invisible="not active"/>
+                    <button name="action_nc_open_roles" type="object" string="Change roles"
+                            invisible="not active" groups="ncollection_core.group_tenant_admin"/>
                     <button name="action_ncollection_deactivate" type="object" string="Deactivate"
                             invisible="not active"
                             confirm="Deactivate this user? They will no longer be able to log in."/>
@@ -90,6 +92,10 @@
         <field name="model">ncollection.role</field>
         <field name="arch" type="xml">
             <list string="Roles" decoration-muted="not available or not active">
+                <header>
+                    <button name="action_nc_discover" type="object" string="Find new applications"
+                            display="always" class="btn-secondary"/>
+                </header>
                 <field name="name"/>
                 <field name="kind" widget="badge" decoration-info="kind == 'standard'" decoration-success="kind == 'custom'"/>
                 <field name="description" optional="show"/>
@@ -132,11 +138,19 @@
                             <field name="missing_apps" readonly="1" string="Needs" invisible="available"/>
                         </group>
                     </group>
-                    <group string="Module permission profiles" invisible="kind == 'standard'">
-                        <field name="profile_ids" widget="many2many_tags" nolabel="1"
-                               options="{'no_create': True}"/>
-                    </group>
-                    <group string="What it gives" invisible="kind == 'standard'">
+                    <!-- Directive four, req 1: ONE screen. A custom role is the multi-application permission
+                         profile; its access per application is listed here (discovered levels + your own). -->
+                    <separator string="Application access" invisible="kind == 'standard'"/>
+                    <field name="profile_ids" nolabel="1" invisible="kind == 'standard'">
+                        <list string="Application access">
+                            <field name="category_id"/>
+                            <field name="name" string="Access level"/>
+                            <field name="group_ids" widget="many2many_tags"/>
+                            <field name="discovered" string="Automatic" widget="boolean" optional="show"/>
+                            <field name="model_count" optional="hide"/>
+                        </list>
+                    </field>
+                    <group string="Other groups" invisible="kind == 'standard'">
                         <field name="custom_group_ids" widget="many2many_tags" nolabel="1"
                                options="{'no_create': True, 'no_open': True}"/>
                     </group>
@@ -340,6 +354,27 @@ action = {
     </record>
 
     <!-- ============ Reset password dialog ============ -->
+    <record id="view_user_roles_form" model="ir.ui.view">
+        <field name="name">ncollection.user.roles.form</field>
+        <field name="model">ncollection.user.roles</field>
+        <field name="arch" type="xml">
+            <form string="Change roles">
+                <group>
+                    <field name="user_id" options="{'no_open': True}"/>
+                    <field name="role_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <p class="text-muted">
+                    A person can hold several roles; they get every access any of them gives. Removing a role takes
+                    away only what no other role of theirs still gives. Administration is never given by a custom role.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <record id="view_user_reset_password_form" model="ir.ui.view">
         <field name="name">ncollection.user.reset.password.form</field>
         <field name="model">ncollection.user.reset.password</field>
