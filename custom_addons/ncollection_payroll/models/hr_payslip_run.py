@@ -43,7 +43,8 @@ class HrPayslipRun(models.Model):
         for run in self:
             if not run.slip_ids:
                 raise UserError(self.env._("Generate the payslips first."))
-            run.slip_ids.filtered(lambda s: s.state == 'draft').compute_sheet()
+            # EVERY open slip is recomputed: the approver sees what the rules give, never a figure typed before submit
+            run.slip_ids.filtered(lambda s: s.state in ('draft', 'verify')).compute_sheet()
             run.sudo().write({'nc_approval_state': 'submitted', 'nc_submitted_by': self.env.uid})
 
     def action_nc_approve(self):
@@ -83,6 +84,15 @@ class HrPayslipRun(models.Model):
                 'Nothing to pay: no confirmed payslip has an open net salary on a Payable account. '
                 'Set the NET rule credit account to a reconcilable Payable account (e.g. Salaries payable).'))
         return lines.action_register_payment()
+
+    def unlink(self):
+        """A batch that was submitted, or holds confirmed / cancelled payslips, is part of the payroll record: deleting
+        it would erase its approval history and unfreeze its payslips."""
+        if self.filtered(lambda r: r.nc_approval_state != 'draft'
+                         or r.slip_ids.filtered(lambda s: s.state in ('done', 'cancel'))):
+            raise UserError(self.env._('A submitted or approved batch, or one with confirmed or cancelled payslips, '
+                                       'is kept: reset it to draft instead, or cancel its payslips.'))
+        return super().unlink()
 
     def draft_payslip_run(self):
         """Reset for a correction: a payroll MANAGER only, never once a payslip is confirmed (cancel it: its entry is

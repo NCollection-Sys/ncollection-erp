@@ -233,6 +233,15 @@ class HrPayslip(models.Model):
         return self.move_id.filtered(lambda m: m.state == 'posted').line_ids.filtered(
             lambda ln: ln.account_id.account_type == 'liability_payable' and ln.partner_id and ln.credit > 0)
 
+    @api.depends_context('nc_payroll_internal')
+    def _compute_allow_cancel_payslips(self):
+        """Our Cancel is the audited correction (manager-only, reverses, never deletes): it works on every tenant, not
+        only where OCA's 'Allow Canceling Payslips' was switched on (off by default: Cancel then always failed)."""
+        super()._compute_allow_cancel_payslips()
+        if nc_internal(self.env):
+            for slip in self:
+                slip.allow_cancel_payslips = True
+
     def action_payslip_draft(self):
         """Back to draft: a payroll manager, from a CANCELLED payslip only (a confirmed one is cancelled first, which
         reverses its entry), and never inside a submitted / approved batch."""

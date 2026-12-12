@@ -114,7 +114,6 @@ class TestPayrollSecurity(PayrollCase):
 
     # S6 (HIGH 2) only a payroll manager cancels; the entry is reversed (never deleted), linked and recorded
     def test_s6_cancel_manager_only_reversed_and_linked(self):
-        self.env['ir.config_parameter'].sudo().set_param('payroll.allow_cancel_payslips', 'True')
         run, slips = self._run()
         run.with_user(self.payroll_manager).action_nc_submit()
         run.with_user(self.payroll_manager2).action_nc_approve()
@@ -134,7 +133,6 @@ class TestPayrollSecurity(PayrollCase):
 
     # S7 (HIGH 2) the lock date decides the reversal date: a locked period is reversed in the first open one
     def test_s7_cancel_respects_lock_date(self):
-        self.env['ir.config_parameter'].sudo().set_param('payroll.allow_cancel_payslips', 'True')
         run, slips = self._run()
         run.with_user(self.payroll_manager).action_nc_submit()
         run.with_user(self.payroll_manager2).action_nc_approve()
@@ -194,7 +192,6 @@ class TestPayrollSecurity(PayrollCase):
 
     # S10 (re-review HIGH) state and entry come from the actions only: no direct confirm / cancel / draft / create
     def test_s10_state_is_action_only(self):
-        self.env['ir.config_parameter'].sudo().set_param('payroll.allow_cancel_payslips', 'True')
         run, slips = self._run()
         for user in (self.payroll_user, self.payroll_manager):
             for vals in ({'state': 'done'}, {'state': 'cancel'}, {'state': 'verify'}, {'move_id': False},
@@ -239,3 +236,24 @@ class TestPayrollSecurity(PayrollCase):
                 self.assertFalse(self.env[model].with_user(self.payroll_user).search([(field, '=', hidden.id)]))
                 self.assertTrue(self.env[model].with_user(self.payroll_manager).search([(field, '=', hidden.id)])
                                 or model == 'hr.payslip.worked_days')
+
+    # S12 (second re-review MEDIUM) a kept batch cannot be deleted; submit recomputes typed figures; Cancel works on a
+    # default tenant (OCA's 'Allow Canceling Payslips' left off)
+    def test_s12_batch_kept_submit_recomputes_cancel_default(self):
+        self.env['ir.config_parameter'].sudo().set_param('payroll.allow_cancel_payslips', False)
+        run, slips = self._run()
+        net = slips[0].line_ids.filtered(lambda ln: ln.code == 'NET')
+        rule_net = net.total
+        net.with_user(self.payroll_manager).write({'amount': 1.0, 'total': 1.0})   # typed before submit
+        run.with_user(self.payroll_manager).action_nc_submit()
+        self.assertEqual(slips[0].line_ids.filtered(lambda ln: ln.code == 'NET').total, rule_net)
+        with self.assertRaises(UserError):
+            run.with_user(self.payroll_manager).unlink()
+        run.with_user(self.payroll_manager2).action_nc_approve()
+        run.with_user(self.payroll_manager2).action_nc_confirm_payslips()
+        move = slips[0].move_id
+        slips[0].with_user(self.payroll_manager).action_payslip_cancel()
+        self.assertEqual(slips[0].state, 'cancel')
+        self.assertTrue(move.exists())
+        with self.assertRaises(UserError):
+            run.with_user(self.payroll_manager).unlink()
