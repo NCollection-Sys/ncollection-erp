@@ -12,6 +12,9 @@
                 <field name="group_ids" widget="many2many_tags"/>
                 <field name="role_ids" widget="many2many_tags"/>
                 <field name="model_count"/>
+                <field name="nc_template" string="Template" widget="boolean" optional="show"/>
+                <field name="nc_template_modified" optional="show"/>
+                <field name="user_count" optional="show"/>
             </list>
         </field>
     </record>
@@ -23,6 +26,9 @@
             <form string="Module Permission Profile">
                 <header>
                     <button name="action_view_access_matrix" type="object" string="View access" class="btn-secondary"/>
+                    <button name="action_nc_restore_template" type="object" string="Restore template"
+                            class="btn-secondary" invisible="not nc_template_modified"
+                            confirm="Put back the groups this application template was generated with?"/>
                 </header>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
@@ -35,6 +41,9 @@
                             <field name="category_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="active" invisible="1"/>
                             <field name="model_count"/>
+                            <field name="nc_template" readonly="1" invisible="not nc_template"/>
+                            <field name="nc_template_modified" invisible="not nc_template"/>
+                            <field name="user_count"/>
                         </group>
                         <group>
                             <field name="description" placeholder="What this access level is for"/>
@@ -67,6 +76,7 @@
             <search string="Module Permission Profiles">
                 <field name="name"/>
                 <field name="category_id"/>
+                <filter name="templates" string="Application templates" domain="[('nc_template', '=', True)]"/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
                 <group>
                     <filter name="by_app" string="Application" context="{'group_by': 'category_id'}"/>

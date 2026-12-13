@@ -60,8 +60,56 @@ class PermissionProfile(models.Model):
                                 help="Archived by discovery because its application was removed "
                                      "(an administrator's own archiving is kept).")
 
+    # Directive five, req 01 - ONE READY-MADE TEMPLATE PER APPLICATION: the application's complete permission level
+    # (every top access group of the app that does not hand over administration), editable, duplicable, restorable.
+    # A template is a definition only: nobody holds it until it is put in a role or given to a user (default deny).
+    nc_template = fields.Boolean('Application template', readonly=True, copy=False, index=True)
+    nc_template_group_ids = fields.Many2many(
+        'res.groups', 'ncollection_permission_profile_template_rel', 'profile_id', 'group_id', readonly=True,
+        copy=False, string='Original groups', help='What the template was generated with; Restore puts these back.')
+    nc_template_modified = fields.Boolean(compute='_compute_template_modified', string='Customised')
+    user_count = fields.Integer(compute='_compute_user_count', string='Users (direct)')
+
     _source_group_unique = models.Constraint('unique(source_group_id)',
                                              'An application access level is discovered once.')
+
+    @api.depends('group_ids', 'nc_template_group_ids')
+    def _compute_template_modified(self):
+        for profile in self:
+            profile.nc_template_modified = bool(profile.nc_template and
+                                                profile.group_ids != profile.nc_template_group_ids)
+
+    def _compute_user_count(self):
+        Assignment = self.env['ncollection.role.assignment'].sudo()
+        for profile in self:
+            role = self.env['ncollection.role'].sudo().with_context(active_test=False).search(
+                [('nc_single_profile_id', '=', profile.id)], limit=1) if profile.id else False
+            profile.user_count = Assignment.search_count([('role_id', '=', role.id)]) if role else 0
+
+    def _nc_own_role(self):
+        """The hidden custom role that carries this profile when it is given straight to a user (created once)."""
+        self.ensure_one()
+        Role = self.env['ncollection.role'].sudo().with_context(active_test=False)
+        role = Role.search([('nc_single_profile_id', '=', self.id)], limit=1)
+        if not role:
+            role = Role.create({'name': self.name, 'kind': 'custom', 'profile_ids': [(6, 0, self.ids)],
+                                'nc_single_profile_id': self.id, 'sequence': 1000,
+                                'code': Role._nc_new_code('profile_%s' % self.id)})
+        return role
+
+    def action_nc_restore_template(self):
+        """Put back the groups the application template was generated with."""
+        self._nc_require_administrator()
+        for profile in self.filtered('nc_template'):
+            profile.write({'group_ids': [(6, 0, profile.nc_template_group_ids.ids)]})
+        return True
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default)
+        for profile, vals in zip(self, vals_list):
+            if 'name' not in (default or {}):
+                vals['name'] = self.env._('%s (copy)', profile.name)
+        return vals_list
 
     # ------------------------------------------------------------------ helpers
     @api.model
@@ -139,7 +187,7 @@ class PermissionProfile(models.Model):
         for vals in vals_list:
             vals.pop('role_ids', None)          # composition is made on the role (review finding 3)
             if not self.env.su:
-                for key in ('discovered', 'source_group_id', 'nc_retired'):   # set by discovery only
+                for key in ('discovered', 'source_group_id', 'nc_retired', 'nc_template', 'nc_template_group_ids'):
                     vals.pop(key, None)
         profiles = super().create(vals_list)
         if not self.env.context.get('nc_discovery'):   # discovery is not an administrator's act
@@ -156,6 +204,8 @@ class PermissionProfile(models.Model):
             vals.pop('discovered', None)
             vals.pop('source_group_id', None)
             vals.pop('nc_retired', None)
+            vals.pop('nc_template', None)
+            vals.pop('nc_template_group_ids', None)
         vals.pop('role_ids', None)                      # composition is edited on the role, never from here
         roles = self.role_ids if ('group_ids' in vals or 'active' in vals) else self.env['ncollection.role']
         before = roles._nc_snapshot_holders()
@@ -242,6 +292,7 @@ class PermissionProfile(models.Model):
                 'name': '%s: %s' % (group.privilege_id.name, group.name), 'category_id': category.id,
                 'group_ids': [(6, 0, group.ids)], 'discovered': True, 'source_group_id': group.id,
                 'sequence': 100})
+        vals += self._nc_template_vals(seen, technical, forbidden)
         created = Profile
         for one in vals:   # one by one: a group refused by the checks is skipped and logged, never blocks the rest
             try:
@@ -258,6 +309,28 @@ class PermissionProfile(models.Model):
             stale.write({'active': False, 'nc_retired': True})
         Param.set_param('ncollection_core.permission_discovery', signature)
         return len(created), len(stale)
+
+    @api.model
+    def _nc_template_vals(self, seen, technical, forbidden):
+        """One template per application that has offered groups and no template yet: the app's TOP groups (those no
+        other offered group of the same app implies), i.e. its complete level short of administration."""
+        Groups = self.env['res.groups'].sudo()
+        offered = Groups.browse(list(seen))
+        have = set(self.sudo().with_context(active_test=False).search([('nc_template', '=', True)]).category_id.ids)
+        vals = []
+        for category in offered.privilege_id.category_id:
+            if category.id in have or category in technical:
+                continue
+            groups = offered.filtered(lambda g: g.privilege_id.category_id == category)
+            top = groups.filtered(lambda g: not any(g in other.all_implied_ids for other in groups - g))
+            if not top or (top | top.all_implied_ids) & forbidden:
+                continue
+            vals.append({'name': self.env._('%s - complete', category.name), 'category_id': category.id,
+                         'group_ids': [(6, 0, top.ids)], 'nc_template': True,
+                         'nc_template_group_ids': [(6, 0, top.ids)], 'sequence': 1,
+                         'description': self.env._('Ready-made template: every permission of %s short of '
+                                                   'administration. Edit, duplicate or restore it.', category.name)})
+        return vals
 
     @api.model
     def action_nc_discover(self):

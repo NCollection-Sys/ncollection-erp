@@ -47,6 +47,12 @@ class ResUsers(models.Model):
         'ncollection.role', string='Roles', compute='_compute_nc_role_ids', inverse='_inverse_nc_role_ids',
         compute_sudo=True, help="The workspace roles this user holds. Derived from the user's access groups.")
     nc_role_summary = fields.Char(string='Role', compute='_compute_nc_role_ids', compute_sudo=True)
+    # Directive five, req 01/03: module permission profiles given STRAIGHT to the user (several at once). Each is
+    # carried by the profile's hidden one-profile role, so it is the same assignment engine as roles.
+    nc_profile_ids = fields.Many2many(
+        'ncollection.permission.profile', string='Permission profiles', compute='_compute_nc_role_ids',
+        inverse='_inverse_nc_profile_ids', compute_sudo=True,
+        help='Module permission profiles given directly to this user, on top of the roles.')
     nc_must_change_password = fields.Boolean(
         string='Must change password', copy=False, readonly=True,
         help="Set by a password reset: the next sign-in is sent to a page that makes the person choose their own "
@@ -94,13 +100,36 @@ class ResUsers(models.Model):
     @api.depends('group_ids', 'all_group_ids')
     def _compute_nc_role_ids(self):
         for user in self:
-            primary = user._nc_current_roles() if user.id else self.env['ncollection.role']
+            current = user._nc_current_roles() if user.id else self.env['ncollection.role']
+            primary = current.filtered(lambda r: not r.nc_single_profile_id)
             user.nc_role_ids = primary
+            user.nc_profile_ids = current.nc_single_profile_id
             user.nc_role_summary = ', '.join(primary.mapped('name'))
 
     def _inverse_nc_role_ids(self):
         for user in self:
-            user._nc_apply_roles(user.nc_role_ids)
+            kept = user.sudo()._nc_current_roles().filtered('nc_single_profile_id')
+            user._nc_apply_roles(user.nc_role_ids.filtered(lambda r: not r.nc_single_profile_id) | kept)
+
+    def _inverse_nc_profile_ids(self):
+        for user in self:
+            roles = user.sudo()._nc_current_roles().filtered(lambda r: not r.nc_single_profile_id)
+            user._nc_apply_roles(roles | user._nc_profile_roles(user.nc_profile_ids))
+
+    def _nc_profile_roles(self, profiles):
+        Role = self.env['ncollection.role'].sudo()
+        for profile in profiles.sudo():
+            Role |= profile._nc_own_role()
+        return Role
+
+    def nc_set_profiles(self, profile_ids):
+        """Make profile_ids the directly given profiles of these users (keeps their roles)."""
+        self.env['ncollection.settings.policy']._nc_require('users', 'edit')
+        profiles = self.env['ncollection.permission.profile'].browse(profile_ids).exists()
+        for user in self:
+            roles = user.sudo()._nc_current_roles().filtered(lambda r: not r.nc_single_profile_id)
+            user._nc_apply_roles(roles | user._nc_profile_roles(profiles))
+        return True
 
     def nc_set_roles(self, role_ids):
         """Make ``role_ids`` the roles of these users (public: the workspace user form and the platform service)."""
@@ -199,7 +228,8 @@ class ResUsers(models.Model):
         rules = self.env['ir.rule'].sudo().search(['|', ('groups', 'in', closure.ids), ('global', '=', True)])
         return {
             'user': user.display_name,
-            'assignments': [{'role': a.role_id.name, 'groups': a.role_id.group_ids.mapped('full_name'),
+            'assignments': [{'role': a.role_id.name, 'source': 'profile' if a.role_id.nc_single_profile_id else 'role',
+                             'groups': a.role_id.group_ids.mapped('full_name'),
                              'added_by_role': a.granted_group_ids.mapped('full_name'),
                              'provenance_known': a.provenance_known} for a in assignments],
             'standard_roles': [{'role': r.name, 'groups': r.group_ids.mapped('full_name')} for r in standard],
@@ -344,8 +374,10 @@ class ResUsers(models.Model):
         self.env['ncollection.role']._nc_require_administrator()
         if self.share or self.nc_platform_proxy:
             raise UserError(self.env._("Roles apply to the workspace's own users only."))
+        current = self.sudo()._nc_current_roles()
         wizard = self.env['ncollection.user.roles'].create({
-            'user_id': self.id, 'role_ids': [(6, 0, self.sudo()._nc_current_roles().ids)]})
+            'user_id': self.id, 'role_ids': [(6, 0, current.filtered(lambda r: not r.nc_single_profile_id).ids)],
+            'profile_ids': [(6, 0, current.nc_single_profile_id.ids)]})
         return {
             'type': 'ir.actions.act_window', 'name': self.env._('Change roles'),
             'res_model': wizard._name, 'res_id': wizard.id, 'view_mode': 'form', 'target': 'new',

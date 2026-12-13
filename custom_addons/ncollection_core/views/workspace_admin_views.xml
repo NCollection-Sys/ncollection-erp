@@ -41,6 +41,8 @@
                         <group string="Access">
                             <field name="nc_role_ids" string="Roles" widget="many2many_tags"
                                    options="{'no_create': True, 'no_open': True}"/>
+                            <field name="nc_profile_ids" string="Permission profiles" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_open': True}"/>
                             <field name="nc_must_change_password" string="Must choose a new password"/>
                         </group>
                     </group>
@@ -185,6 +187,7 @@
         <field name="name">Roles &amp; Permissions</field>
         <field name="res_model">ncollection.role</field>
         <field name="view_mode">list,form</field>
+        <field name="domain">[('nc_single_profile_id', '=', False)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Define a role</p>
             <p>A role names a set of permission groups so you can give the same access to several people.</p>
@@ -362,6 +365,7 @@ action = {
                 <group>
                     <field name="user_id" options="{'no_open': True}"/>
                     <field name="role_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="profile_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
                 </group>
                 <p class="text-muted">
                     A person can hold several roles; they get every access any of them gives. Removing a role takes

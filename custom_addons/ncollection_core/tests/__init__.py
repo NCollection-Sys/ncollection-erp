@@ -64,3 +64,4 @@ from . import test_permission_profiles
 from . import test_api_model_overrides
 from . import test_owner_import
 from . import test_permission_unified
+from . import test_profile_templates

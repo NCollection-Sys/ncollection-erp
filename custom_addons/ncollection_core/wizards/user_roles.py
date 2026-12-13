@@ -16,9 +16,13 @@ class UserRoles(models.TransientModel):
 
     user_id = fields.Many2one('res.users', required=True, readonly=True, ondelete='cascade',
                               domain=[('share', '=', False)])
-    role_ids = fields.Many2many('ncollection.role', string='Roles')  # unavailable roles: refused by nc_set_roles
+    role_ids = fields.Many2many('ncollection.role', string='Roles',
+                                domain=[('nc_single_profile_id', '=', False)])  # unavailable: refused by nc_set_roles
+    # directive five, req 01: several module permission profiles given straight to the user, same engine
+    profile_ids = fields.Many2many('ncollection.permission.profile', string='Permission profiles')
 
     def action_apply(self):
         self.ensure_one()
-        self.user_id.nc_set_roles(self.role_ids.ids)
+        profile_roles = self.user_id._nc_profile_roles(self.profile_ids)
+        self.user_id.nc_set_roles((self.role_ids.filtered(lambda r: not r.nc_single_profile_id) | profile_roles).ids)
         return {'type': 'ir.actions.act_window_close'}

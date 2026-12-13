@@ -61,6 +61,11 @@ class NcollectionRole(models.Model):
         string='Application access',
         help="Custom roles: the application access levels this role is made of (R14). Their groups are granted.")
 
+    # Directive five, req 01 - a profile given STRAIGHT to a user is carried by this hidden one-profile role, so
+    # direct profiles use the very same assignment / provenance / resync engine as roles (one engine, no second store).
+    nc_single_profile_id = fields.Many2one(
+        'ncollection.permission.profile', readonly=True, copy=False, index=True, ondelete='cascade',
+        string='Carries the profile', help='Set on the hidden role that carries one profile given directly to users.')
     group_ids = fields.Many2many('res.groups', string='Groups granted', compute='_compute_group_ids')
     available = fields.Boolean(compute='_compute_group_ids', string='Available in this workspace')
     missing_apps = fields.Char(compute='_compute_group_ids', string='Needs')
@@ -117,6 +122,8 @@ class NcollectionRole(models.Model):
                 groups |= group
         return groups
 
+    _single_profile_unique = models.Constraint('unique(nc_single_profile_id)', 'A profile is carried by one role.')
+
     @api.constrains('kind', 'custom_group_ids', 'profile_ids')
     def _check_custom_groups(self):
         forbidden = self._nc_forbidden_groups()
@@ -149,6 +156,9 @@ class NcollectionRole(models.Model):
             if self.filtered(lambda r: r.kind == 'standard') and set(vals) - _STANDARD_EDITABLE:
                 raise AccessError(self.env._(
                     "A standard role is defined by the product: you can rename or archive it, not change its groups."))
+            if self.filtered('nc_single_profile_id') and {'custom_group_ids', 'profile_ids'} & set(vals):
+                raise AccessError(self.env._("This role carries a profile given directly to users: edit the profile."))
+            vals.pop('nc_single_profile_id', None)
             if {'kind', 'code', 'group_xmlids'} & set(vals):
                 raise AccessError(self.env._("The type and code of a role cannot be changed."))
         if vals.get('active') is False:
