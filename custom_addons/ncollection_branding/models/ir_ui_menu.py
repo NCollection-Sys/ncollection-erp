@@ -43,9 +43,22 @@ class IrUiMenuSystemIcon(models.Model):
         return '/ncollection/brand/app-icon/192?v=%s' % self.env['ncollection.product.branding'].nc_brand()['version']
 
     @api.model
+    def _nc_tenant_app_icon_url(self):
+        """Directive five, R02 (owner decision, supersedes N01 inside a TENANT): the tenant's own logo on the tiles that
+        stand for the workspace itself, when the current company has one of its own. None on the platform database
+        (it runs the SaaS engine: its tile is the product's) and for a company still on Odoo's default logo."""
+        if 'ncollection.tenant' in self.env:
+            return None
+        company = self.env.company.sudo()
+        if not company.logo or company.uses_default_logo:
+            return None
+        return '/web/image/res.company/%d/logo?unique=%s' % (
+            company.id, (company.write_date and company.write_date.strftime('%Y%m%d%H%M%S')) or '0')
+
+    @api.model
     def load_web_menus(self, debug):
         menus = super().load_web_menus(debug)
-        url = None
+        url = self._nc_tenant_app_icon_url()
         for menu in menus.values():
             if menu.get('xmlid') in SYSTEM_APP_MENUS and menu.get('id') == menu.get('appID'):
                 url = url or self._nc_system_app_icon_url()

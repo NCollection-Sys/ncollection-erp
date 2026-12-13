@@ -70,6 +70,31 @@ export class NcAppSidebar extends Component {
         };
         this.env.bus.addEventListener("ACTION_MANAGER:UI-UPDATED", onUi);
         onMounted(onUi);
+        // Directive five, R02 - ROOT CAUSE of the bar covering Home: it was pinned at a fixed navbar height from the
+        // top of the WINDOW, but anything above the navbar (the Platform Admin strip after Enter Company, a browser
+        // zoom that changes the navbar's height, a wrapped navbar) moves the navbar down. The bar now starts at the
+        // navbar's real bottom edge, re-measured whenever the navbar or the window changes size.
+        const place = () => {
+            const navbar = document.querySelector(".o_main_navbar");
+            if (this.root.el && navbar) {
+                const bottom = Math.max(0, Math.round(navbar.getBoundingClientRect().bottom));
+                this.root.el.style.setProperty("--nc-sb-top", `${bottom}px`);   // on the bar: wins over defaults
+            }
+        };
+        let observer = null;
+        onMounted(() => {
+            place();
+            const navbar = document.querySelector(".o_main_navbar");
+            if (navbar && window.ResizeObserver) {
+                observer = new ResizeObserver(place);
+                observer.observe(navbar);
+                observer.observe(document.body);
+            }
+        });
+        useExternalListener(window, "resize", place);
+        onWillDestroy(() => {
+            observer?.disconnect();
+        });
         onWillDestroy(() => this.env.bus.removeEventListener("ACTION_MANAGER:UI-UPDATED", onUi));
         const onApp = () => {
             this.state.current = this.menu.getCurrentApp()?.id || false;

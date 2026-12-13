@@ -14,7 +14,8 @@ body:has(.nc-sb.nc-sb-is-collapsed) .o_action_manager { margin-inline-start: var
 
 .nc-sb {
     position: fixed; z-index: 10; inset-inline-start: 0; bottom: 0;
-    top: var(--o-navbar-height, 46px);
+    // the navbar's measured bottom edge (app_sidebar.js), so a strip above the navbar never puts the bar over it
+    top: var(--nc-sb-top, var(--o-navbar-height, 46px));
     width: var(--nc-sb-w); display: flex; flex-direction: column;
     background: $white; border-inline-end: 1px solid $border-color;
     transition: width 0.18s ease; overflow: hidden;

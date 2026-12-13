@@ -2,6 +2,7 @@
 import { Component, onMounted, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
+import { user } from "@web/core/user";
 
 /**
  * A strip across every screen while a Platform Administrator is inside a tenant:
@@ -15,8 +16,10 @@ export class NcPlatformModeBar extends Component {
 
     setup() {
         this.mode = session.nc_platform_mode || null;
-        // the administration logo of the SYSTEM (System Branding), not the company's
-        this.adminLogo = session.nc_product_brand?.admin_logo_url || "";
+        // Directive five, R02: inside a tenant the strip shows the TENANT's own logo (its current company), never the
+        // product's - the product identity belongs to the platform's own screens.
+        const company = user.activeCompany?.id;
+        this.adminLogo = company ? `/web/image/res.company/${company}/logo` : "";
         onMounted(() => document.body.classList.add("nc-platform-mode"));
         onWillUnmount(() => document.body.classList.remove("nc-platform-mode"));
     }

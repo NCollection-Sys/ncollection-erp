@@ -41,3 +41,14 @@ class TestSystemAppIcon(TransactionCase):
         self.brand.write({'logo': base64.b64encode(buf.getvalue())})
         image = Image.open(io.BytesIO(self.Brand._nc_app_icon(192))).convert('RGBA')
         self.assertEqual(image.getpixel((96, 96))[:3], (200, 10, 10))
+
+    def test_tenant_logo_wins_inside_a_tenant(self):
+        """Directive five, R02: inside a tenant the workspace tile carries the tenant company's own logo."""
+        if 'ncollection.tenant' in self.env:
+            self.skipTest('platform database: the tile is the product')
+        buf = io.BytesIO()
+        Image.new('RGB', (64, 64), (10, 200, 10)).save(buf, format='PNG')
+        self.env.company.sudo().logo = base64.b64encode(buf.getvalue())
+        menus = self.env['ir.ui.menu'].load_web_menus(False)
+        tile = next(m for m in menus.values() if m.get('xmlid') == 'ncollection_branding.menu_component_playground')
+        self.assertTrue(tile['webIconData'].startswith('/web/image/res.company/%d/logo' % self.env.company.id))
