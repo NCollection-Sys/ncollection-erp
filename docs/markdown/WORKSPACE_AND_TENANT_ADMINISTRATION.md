@@ -307,3 +307,32 @@ like Odoo's Settings: General Settings | Users & Access | Company | Workspace.
 ONE Home tile named "Settings" with Odoo's settings icon per user: a technical administrator (base.group_system,
 platform staff) sees Odoo's Settings (renamed back from "Technical Settings"), which carries "Workspace Settings"; every
 other user sees the workspace Settings app. Audit Log is its own Home app (companion of OCA `auditlog`).
+
+## Owner directive five (2026-12-13): application templates, profiles on users, Edit user
+
+### R01 One editable template per application (`ncollection_core` 19.0.1.55.0)
+* Discovery (`ncollection.permission.profile._nc_discover`, run on every change of the installed module set, and by
+  migration 19.0.1.55.0) creates, per installed application, **"<App> - complete"** (`nc_template = True`): the
+  application's TOP offered groups (those no other offered group of the app implies) = its complete level short of
+  administration. An app whose top level would reach administration gets no template (default deny). New modules get
+  theirs automatically; uninstalled ones are archived by the existing discovery.
+* Templates are ordinary profiles: edit, duplicate (" (copy)"), and **Restore template** puts back the generated
+  groups (`nc_template_group_ids`); **Customised** shows a template that differs from them. Arabic names come from the
+  same name refresh as the discovered levels, and a rename is never undone.
+* **Profiles straight to users**: `res.users.nc_profile_ids` (Users form, Change roles, Invite, Edit user). A profile
+  is given through a hidden one-profile carrier role (`ncollection.role.nc_single_profile_id`, unique; its groups can
+  not be re-pointed), so the ONE engine (roles -> real `res.groups`, `ncollection.role.assignment` provenance) applies
+  unchanged. Carrier roles are hidden from role lists.
+* Combination rule (deterministic): a user's groups = the union of every role's and profile's groups (plus implied
+  groups); nothing subtracts. **Effective access** lists every assignment with its source (`role` / `profile`).
+* Security: giving profiles needs the Settings policy users/edit; the administration groups can never be inside a
+  custom profile (existing constraint); existing permissions are unchanged by the migration (templates are new
+  records, assigned to nobody).
+
+### R03 Edit user (`ncollection.user.edit`)
+One dialog: name, username, e-mail, phone, language, roles and profiles, one save. `res.users.nc_update_profile`
+validates the username (format, unique among active AND archived users), refuses `__system__`, internal platform
+accounts (`@ncollection.internal`) and the superuser, requires an installed language, and audits
+`admin_user_update`. Roles / profiles go through `nc_set_roles` / `nc_set_profiles` (no self-elevation: the existing
+`_nc_check_password_target` / administrator rules). Activate / deactivate and password reset are the existing
+actions. Cross-tenant editing is impossible by construction (one database per tenant).

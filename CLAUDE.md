@@ -156,6 +156,7 @@ adding a module fails CI until someone updates this list.
   overridden), **Import from Contacts** (mailing contact linked to `res.partner`, never duplicated, consent untouched), the linked
   contact's data as optional columns / filters (read live, never copied), the contact source, and the **Email Marketing
   dashboard** (landing page; server-side aggregation of real traces, "n/a" rather than 0). `auto_install` with `mass_mailing`.
+  Also (directive five): campaign events per recipient in the chatter + Last Activity (`mailing_trace_activity.py`, cron, idempotent), the contact-form / import **Mailing Lists** (`|`), Manage Templates, the campaign template in the individual composer.
   Docs: `docs/markdown/TENANT_EMAIL_MARKETING.md`.
 - `ncollection_helpdesk` — SLA response/resolution timers on top of OCA
   `helpdesk_mgmt` (+ `helpdesk_mgmt_rating`), which is what P6-T03 adopts for the

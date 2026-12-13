@@ -159,3 +159,10 @@ EG1–EG5. Result on a fresh database: `0 failed, 0 error(s) of 20 tests`.
 Payslip e-mail is OCA's; no bank salary transfer file (WPS SIF for the UAE) yet; no leave-encashment
 or air-ticket rules; no payroll dashboard beyond the register pivot; Arabic payslip report layout is
 OCA's report translated, not redesigned.
+
+## 8. Arabic level names (owner directive five, §13, 2026-12-13)
+OCA's Arabic for the two levels was "موظف" (= employee) and "المدير". `models/ir_module.py` (the existing
+after-translation-load hook that already renames the application to "الرواتب") now also gives **مسؤول** (Officer) and
+**مدير** (Manager), only while the record still carries OCA's value; OCA source is untouched. Roles & Permissions read
+"الرواتب: مسؤول" / "الرواتب: مدير". Legal parameters are unchanged and remain UNVERIFIED (not certified). The
+`ncreh9_pg` rehearsal was not run.

@@ -160,3 +160,14 @@ error envelope (`"message": "Odoo Server Error"` in a JSON response, not shown a
 * Third-party OCA / core modules that are installed but not part of the product's screens may carry their own wording; the audit above covers the screens the product ships.
 * **The write check accepts the REAL superuser only** (`uid == SUPERUSER_ID`: install, migrations), never `env.su`: a tenant Owner holds `base.group_system` and can run `.sudo()` from a server action, which keeps the acting user. The proxy flags the System Branding exemption rests on (`nc_platform_proxy` / `nc_platform_ref`) follow the same rule (security review 2026-10-24).
 * **Known limit, stated: a tenant Owner is still a system administrator of their own database.** With `base.group_system` they can edit `ir.model.data` (re-point the `group_system_branding_manager` xmlid to a group they hold, then add an access row), or create an `ir.cron` that runs as the superuser. Both change only their own database's System Branding (sign-in, error and mail surfaces of that one workspace), never another tenant's or the platform's. Closing it needs the Owner to stop being `base.group_system`, an architecture decision outside this change.
+
+## Inside a tenant: the tenant's own logo (owner directive five, R02, 2026-12-13)
+* `ncollection_branding` 19.0.1.31.0: `ir.ui.menu._nc_tenant_app_icon_url()` - inside a TENANT database (no
+  `ncollection.tenant` model) whose company has its own logo (not Odoo's default), the system application tiles use
+  `/web/image/res.company/<id>/logo`; on the platform, or without a company logo, the System Branding icon stays.
+  This supersedes the earlier "system icon everywhere" rule inside tenants (owner decision).
+* The platform-mode strip (after Enter Company) shows the active company's logo (`user.activeCompany`).
+* Sidebar: `ncollection_core/static/src/app_sidebar` measures the real navbar bottom (`--nc-sb-top`, re-measured on
+  navbar / body resize and window resize), so the bar never covers the Home button or the navigation, with or
+  without the platform strip, expanded or collapsed, LTR and RTL, at any width or zoom. Verified in the browser at
+  1440 / 1024 / 800 px, EN and AR.

@@ -168,3 +168,104 @@ Last Activity timestamp (header "Open Activity" / "فتح النشاط"; sorting
 opens the exact message (`action_nc_open_last_activity`). Filters: Has a last activity / No recorded activity (a chatter
 message to open, or only the creation), plus the type and date filters. Email Blacklisted, Bounce and Opt Out remain
 optional columns (hidden by default); nothing about blacklisting, bounces or unsubscribing changed.
+
+## Owner directive five (2026-12-13): R04-R11
+
+Modules: `ncollection_contacts` (19.0.x, R04 wording), `ncollection_mass_mailing` **19.0.1.11.0**, `ncollection_core`
+19.0.1.55.0 (column menu entry). No new dependency, no Odoo / OCA source change.
+
+### R04 Account Owner, inline
+* The field is Odoo's own `res.partner.user_id` (labelled **Account Owner**, Arabic **مالك الحساب**); the mailing
+  contact's `nc_owner_id` is the same value (stored, inverse to the linked contact). No second owner field.
+* Contacts and Mailing List Contacts lists are `multi_edit`: select the row(s), click the cell, pick an internal user
+  (`share = False`; no create, no open). Odoo asks its usual confirmation and saves. The existing owner rule
+  (`_nc_check_owner_change`, active internal users only) runs on every write.
+
+### R05 Dashboard: Recent Incoming Emails & Replies
+* At most **5** rows, newest first (`inbox_feed.PAGE`, capped server-side, offset always 0); **Open the full Inbox**
+  opens the mail workspace (or the message list when that module is absent).
+* The filters (kind, mailbox, start, end) are saved per user in `res.users.settings.nc_inbox_filters` (Json) every time
+  they change and restored on every visit and refresh. Unknown values are dropped, not stored.
+
+### R06 / R07 Templates: one library, two kinds kept apart
+Odoo 19 has two template kinds, and they are not the same thing:
+
+| Kind | Model | Rendered with | Used by |
+|---|---|---|---|
+| Campaign template | `mailing.mailing` with `favorite = True` | QWeb (`body_html`) | campaign editor ("Favourite"), the individual composer (new) |
+| Message template | `mail.template` | inline / QWeb per field | Odoo's composer `template_id` |
+
+They are **not merged** (different models, fields, rendering engines and access rules; converting one into the other
+would lose data). Instead:
+* the individual composer (`mail.compose.message`, comment mode, on a mailing contact or a contact) gets **Campaign
+  template** (`nc_mailing_template_id`): choosing one renders its subject (inline) and body (QWeb) for the recipient
+  through Odoo's own `_render_field`, placeholders resolved; everything stays editable; sender and attachments are
+  untouched.
+* **Email Marketing > Configuration > Templates > Manage Templates** = the campaign library (create, edit, duplicate,
+  archive, delete, search, preview: Odoo's own mailing form); **Message Templates** = `mail.template` of contacts.
+
+### R08 Mailing List Contacts columns
+* Every column of the list is optional, so Odoo's ⇄ column menu lists every active column (Email, Company Name, Open
+  Activity were missing).
+* The ⇄ menu starts with **Manage, pin and order columns…**: the existing Manage Columns dialog
+  (`ncollection.list.column.pref`, also in the gear menu): show / hide, order, width, **pin** (up to 6, sticky on the
+  start side: left in LTR, right in RTL), per user or company default, reset. Verified in the browser in EN and AR,
+  and after a reload.
+* **"Mailing Contact Properties" / the property named "1"**: that section is Odoo's `mailing.contact.properties`
+  field, whose definition lives on the mailing list (`properties.base.definition`, Odoo 19). Every LOCAL database has
+  an empty definition, so the property exists only in production data. Not touched (no authorisation to read
+  production). Safe procedure, for approval: (1) read-only: list the definition and count contacts whose value for
+  that property is set; (2) if 0 and nobody owns it, remove it from the definition in the UI (Odoo drops the key; no
+  contact record is deleted); (3) if values exist, rename it instead and keep the data.
+
+### R09 Campaign activity on each recipient
+`models/mailing_trace_activity.py`. Source: Odoo's `mailing.trace` (one per recipient per mailing).
+
+| Event | From | Note |
+|---|---|---|
+| sent | `pending` / `sent` / `open` / `reply` (and `bounce` with a send time) | Odoo labels `sent` "Delivered" but sets it when the SMTP server ACCEPTS the message; recorded as **sent (accepted by the mail server)**, never as delivered |
+| opened / clicked / replied | `open_datetime` / `links_click_datetime` / `reply_datetime` | event time used |
+| bounced / failed | `trace_status` `bounce` / `error` (+ failure type) | |
+
+* `cancel`, `outgoing`, `process` (skipped, unsubscribed, blacklisted, not attempted) record **nothing**; test traces
+  are ignored.
+* One log note per (trace, event) in the recipient's chatter (`mailing.contact` or `res.partner`): no e-mail, no
+  follower notified. A partial unique index `mail_message (nc_trace_id, nc_trace_event)` makes it idempotent and
+  retry-safe; a second worker or a re-queue records nothing twice.
+* Last Activity (Date / Type / Summary) is recomputed by the existing engine from the chatter, newest event first by
+  the EVENT's time, so an older event processed later never overwrites a newer one. New types: Campaign e-mail sent /
+  opened / link clicked / reply received / bounced / failed.
+* Asynchronous: a trace is only MARKED (`nc_activity_pending`) inside the sending transaction; the cron
+  *Email Marketing: record campaign activity on recipients* (every 5 minutes) records batches of 500 and commits per
+  batch. Migration 19.0.1.11.0 queues the existing traces once (history back-filled).
+* Individual e-mails are already in the chatter (they ARE messages): one architecture for both.
+* Tested with 500 recipients (10 skipped), retries and a late older event. No real e-mail is sent by the tests.
+
+### R10 / R11 One contact, Mailing Lists in the form and in the import
+* **New Contact** / **Import Contacts** in Mailing List Contacts open the complete Contacts form and Odoo's Contacts
+  import (every standard, custom and module field, found by Odoo itself; nothing hardcoded). From inside a list, that
+  list is pre-selected.
+* Canonical record: the contact (`res.partner`); its mailing contact is created or linked by the same rule as
+  *Import from Contacts* (linked > same e-mail unlinked > new). An import row whose e-mail matches **exactly one**
+  existing contact updates it (no duplicate); several matches = created as Odoo does (nothing guessed).
+* **Mailing Lists** on the contact form (`nc_mailing_list_ids`, many2many tags, Email Marketing users): add / remove
+  memberships; adding a list the e-mail opted out of, or refused marketing, is refused with the list named.
+* **Import column "Mailing Lists"** (`nc_mailing_lists_import`): names separated by **`|`**, e.g.
+  `UAE Buyers | European Buyers`. Rules: additive (a blank cell or an omitted list never removes a membership); each
+  name must match exactly one existing list (case-insensitive), else the row is refused with the name (Odoo's import
+  shows the row); lists are never created; no duplicate membership; an unsubscribed e-mail is never re-subscribed.
+  Template *Import Template for Contacts with Mailing Lists* is offered next to Contacts' own.
+* Tested: 500 rows through Contacts, 500 through Email Marketing, unknown / ambiguous names, blank cell, opt-out.
+
+### Upgrade notes
+* `-u ncollection_core,ncollection_contacts,ncollection_mass_mailing,ncollection_mass_mailing_product` (+
+  `ncollection_payroll` where installed), then the release's translation reload (`--i18n-overwrite` on those modules):
+  a plain `-u` keeps the Arabic that already exists, so "Contact Owner" would stay "المسؤول عن جهة الاتصال".
+* The R09 back-fill writes one note per recorded event of every existing trace: on a database with many campaigns,
+  expect the first cron runs to take a while (500 traces per batch).
+
+### Limitations
+* "Delivered" is never recorded: Community has no reliable delivery confirmation (no provider webhooks wired).
+* The mail workspace's own composer ("Write message") needs a mailbox membership and is a different screen; the
+  campaign template picker is on Odoo's composer ("Send e-mail").
+* Manage Templates uses Odoo's mailing list view (it shows the mailing statistics columns).
