@@ -2607,3 +2607,18 @@ msgstr "فتح صندوق الوارد الكامل"
 #: model:ir.ui.menu,name:ncollection_mass_mailing.menu_nc_templates
 msgid "Templates"
 msgstr "القوالب"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.actions.act_window,help:ncollection_mass_mailing.action_nc_manage_templates
+msgid "Create your first e-mail template"
+msgstr "أنشئ أول قالب بريد إلكتروني"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.actions.act_window,help:ncollection_mass_mailing.action_nc_manage_templates
+msgid ""
+"A template saved here is offered when you prepare a campaign AND when you "
+"write to one contact. Placeholders such as the contact's name are filled in "
+"for each recipient."
+msgstr ""
+"القالب المحفوظ هنا متاح عند إعداد حملة وعند مراسلة جهة اتصال واحدة. تُملأ "
+"العناصر النائبة مثل اسم جهة الاتصال لكل مستلم."

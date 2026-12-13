@@ -25,8 +25,7 @@
         <field name="context">{'default_favorite': True, 'default_mailing_type': 'mail'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create your first e-mail template</p>
-            <p>A template saved here is offered when you prepare a campaign AND when you write to one contact.
-               Placeholders such as the contact's name are filled in for each recipient.</p>
+            <p>A template saved here is offered when you prepare a campaign AND when you write to one contact. Placeholders such as the contact's name are filled in for each recipient.</p>
         </field>
     </record>
 

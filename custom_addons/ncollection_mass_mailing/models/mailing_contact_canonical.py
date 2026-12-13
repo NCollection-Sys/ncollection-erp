@@ -11,21 +11,21 @@ class MailingContactCanonical(models.Model):
     @api.model
     def _nc_current_list_id(self):
         ctx = self.env.context
-        list_id = ctx.get('default_list_ids') or ctx.get('active_id') if ctx.get('active_model') == 'mailing.list' \
-            else ctx.get('default_list_ids')
+        list_id = ctx.get('default_list_ids')
+        if not list_id and ctx.get('active_model') == 'mailing.list':
+            list_id = ctx.get('active_id')
         if isinstance(list_id, (list, tuple)):
             list_id = list_id[0] if list_id else False
         return int(list_id) if list_id else False
 
-    @api.model
     def action_nc_new_full_contact(self):
+        # a list header button: called on the selected rows (possibly none); the selection is not used
         list_id = self._nc_current_list_id()
         ctx = {'default_nc_mailing_list_ids': [list_id]} if list_id else {}
         return {'type': 'ir.actions.act_window', 'res_model': 'res.partner', 'view_mode': 'form',
                 'views': [(False, 'form')], 'target': 'current', 'context': ctx,
                 'name': self.env._('New Contact')}
 
-    @api.model
     def action_nc_import_full_contacts(self):
         list_id = self._nc_current_list_id()
         ctx = {'nc_default_mailing_list_id': list_id} if list_id else {}

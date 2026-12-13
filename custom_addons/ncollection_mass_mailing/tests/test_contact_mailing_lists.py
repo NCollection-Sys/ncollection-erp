@@ -97,7 +97,12 @@ class TestContactMailingLists(TransactionCase):
         partner.invalidate_recordset()
         self.assertEqual(partner.nc_mailing_list_ids, self.uae)
         # created from inside a list: the list is pre-selected
-        action = self.env['mailing.contact'].with_context(default_list_ids=[self.eu.id]).action_nc_new_full_contact()
+        # exactly as the list header button calls it: on the (empty) selection, through call_kw
+        from odoo.service.model import call_kw
+        action = call_kw(self.env['mailing.contact'].with_context(default_list_ids=[self.eu.id]),
+                         'action_nc_new_full_contact', [[]], {})
+        self.assertEqual(call_kw(self.env['mailing.contact'], 'action_nc_import_full_contacts', [[]], {})['tag'],
+                         'import')
         self.assertEqual(action['res_model'], 'res.partner')
         self.assertEqual(action['context']['default_nc_mailing_list_ids'], [self.eu.id])
 
