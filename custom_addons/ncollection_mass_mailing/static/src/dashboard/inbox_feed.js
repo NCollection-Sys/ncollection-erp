@@ -26,8 +26,12 @@ export class NcInboxFeed extends Component {
         }
         try {
             const res = await this.orm.call("ncollection.marketing.dashboard", "nc_inbox_feed",
-                [{ ...this.state.filters, offset }]);
-            this.state.rows = offset ? [...this.state.rows, ...res.rows] : res.rows;
+                [this.loaded ? { ...this.state.filters } : null]);
+            this.loaded = true;
+            if (res.filters) {
+                Object.assign(this.state.filters, res.filters);   // the user's saved choice, restored
+            }
+            this.state.rows = res.rows;   // at most five (directive five, R05): the server caps it
             this.state.mailboxes = res.mailboxes;
             this.state.configured = res.inbound_configured;
             this.state.hasMore = res.has_more;
@@ -42,8 +46,9 @@ export class NcInboxFeed extends Component {
         this.state.filters[name] = value;
         this.load();
     }
-    more() {
-        this.load({ offset: this.state.offset + 20 });
+    async openInbox() {
+        const action = await this.orm.call("ncollection.marketing.dashboard", "nc_inbox_action", []);
+        this.action.doAction(action);
     }
     when(row) {
         return formatDateTime(deserializeDateTime(row.date));

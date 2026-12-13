@@ -1,4 +1,4 @@
-"""Product on Mailing Contacts: the same policy as the Contact Owner.
+"""Product on Mailing Contacts: the same policy as the Account Owner.
 Linked to a contact -> the contact's product (edited here = the contact is
 edited, as the user). Not linked -> its own. Stored, so the list sorts and
 filters over the whole result set."""

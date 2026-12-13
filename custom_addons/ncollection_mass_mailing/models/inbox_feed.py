@@ -18,7 +18,8 @@ from odoo import api, fields, models
 from odoo.tools import email_normalize
 from odoo.tools.mail import email_split_tuples
 
-PAGE = 20
+PAGE = 5   # directive five, R05: the dashboard never lists more than five e-mails; the Inbox has the rest
+FILTER_KEYS = ('kind', 'mailbox', 'date_from', 'date_to')
 
 
 class MarketingDashboardInbox(models.AbstractModel):
@@ -47,9 +48,49 @@ class MarketingDashboardInbox(models.AbstractModel):
         return next((a for a in addresses if a in boxes), addresses[0] if addresses else '')
 
     @api.model
-    def nc_inbox_feed(self, filters=None):
+    def _nc_inbox_settings(self):
+        return self.env['res.users.settings'].sudo()._find_or_create_for_user(self.env.user)
+
+    @api.model
+    def _nc_clean_filters(self, filters):
+        clean = {}
+        for key in FILTER_KEYS:
+            value = filters.get(key) if isinstance(filters, dict) else None
+            if not value or not isinstance(value, str):
+                continue
+            if key in ('date_from', 'date_to'):
+                try:
+                    value = fields.Date.to_string(fields.Date.to_date(value))
+                except (TypeError, ValueError):
+                    continue
+            elif key == 'kind' and value not in ('reply', 'new', 'unread'):
+                continue
+            clean[key] = value[:254]
+        return clean
+
+    @api.model
+    def nc_inbox_action(self):
+        """The full Inbox (the mail workspace) when installed, else the incoming e-mails in Odoo's message list."""
         self._nc_check()
-        filters = filters or {}
+        action = self.env.ref('ncollection_mail_workspace.action_nc_mail_workspace', raise_if_not_found=False)
+        if action:
+            return action._get_action_dict()
+        return {'type': 'ir.actions.act_window', 'res_model': 'mail.message', 'target': 'current',
+                'views': [(False, 'list'), (False, 'form')],
+                'domain': [('message_type', '=', 'email'), ('incoming_email_to', '!=', False)]}
+
+    @api.model
+    def nc_inbox_feed(self, filters=None):
+        """filters None = the user's saved choice (restored on every visit and refresh); a dict = a new choice,
+        saved for THIS user only (res.users.settings: one row per user, never shared)."""
+        self._nc_check()
+        settings = self._nc_inbox_settings()
+        if filters is None:
+            filters = self._nc_clean_filters(settings.nc_inbox_filters or {})
+        else:
+            filters = self._nc_clean_filters(filters)
+            if filters != (settings.nc_inbox_filters or {}):
+                settings.nc_inbox_filters = filters
         domain = [('message_type', '=', 'email'), ('incoming_email_to', '!=', False)]
         kind = filters.get('kind')
         if kind == 'reply':
@@ -65,7 +106,7 @@ class MarketingDashboardInbox(models.AbstractModel):
         mailbox = email_normalize(filters.get('mailbox') or '')
         if mailbox:
             domain += ['|', ('incoming_email_to', 'ilike', mailbox), ('incoming_email_cc', 'ilike', mailbox)]
-        offset = max(int(filters.get('offset') or 0), 0)
+        offset = 0
         Message = self.env['mail.message']
         messages = Message.search(domain, order='date desc, id desc', offset=offset, limit=PAGE * 3)
         boxes = self._nc_mailboxes()
@@ -99,6 +140,7 @@ class MarketingDashboardInbox(models.AbstractModel):
         return {
             'rows': rows, 'offset': offset, 'has_more': len(messages) >= PAGE * 3 or len(rows) >= PAGE,
             'mailboxes': sorted(boxes), 'inbound_configured': bool(servers),
+            'filters': {key: filters.get(key, '') for key in FILTER_KEYS},
         }
 
     @api.model

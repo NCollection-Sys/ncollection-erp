@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- R07 Contact Owner, R08 website + icon, R12 company name; all optional columns (Manage Columns) -->
+    <!-- R07 Account Owner, R08 website + icon, R12 company name; all optional columns (Manage Columns) -->
     <record id="view_partner_tree_nc_contact_columns" model="ir.ui.view">
         <field name="name">res.partner.list.nc.contact.columns</field>
         <field name="model">res.partner</field>
@@ -13,8 +13,16 @@
                 <field name="nc_favicon_state" column_invisible="1"/>
                 <field name="website" string="Website" widget="nc_website_favicon" optional="show"/>
             </xpath>
+            <!-- directive five, R04: select one or more rows and change the Account Owner in the list itself (Odoo's
+                 own multi-edit: the write goes through the ORM, so the owner rule in res_partner_owner.py applies) -->
+            <xpath expr="//list" position="attributes">
+                <attribute name="multi_edit">1</attribute>
+            </xpath>
             <xpath expr="//field[@name='user_id']" position="attributes">
-                <attribute name="string">Contact Owner</attribute>
+                <attribute name="string">Account Owner</attribute>
+                <attribute name="widget">many2one_avatar_user</attribute>
+                <attribute name="options">{'no_create': True, 'no_open': True}</attribute>
+                <attribute name="domain">[('share', '=', False)]</attribute>
                 <attribute name="optional">show</attribute>
             </xpath>
         </field>
@@ -32,7 +40,7 @@
                 <field name="nc_favicon_state" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='category_id']" position="after">
-                <field name="user_id" string="Contact Owner" widget="many2one_avatar_user"
+                <field name="user_id" string="Account Owner" widget="many2one_avatar_user"
                        domain="[('share', '=', False)]" options="{'no_create': True}"/>
             </xpath>
         </field>
@@ -44,10 +52,10 @@
         <field name="inherit_id" ref="base.view_res_partner_filter"/>
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
-                <field name="user_id" string="Contact Owner"/>
+                <field name="user_id" string="Account Owner"/>
                 <filter name="nc_my_contacts" string="My Contacts" domain="[('user_id', '=', uid)]"/>
                 <filter name="nc_no_owner" string="Without Owner" domain="[('user_id', '=', False)]"/>
-                <filter name="nc_group_owner" string="Contact Owner" context="{'group_by': 'user_id'}"/>
+                <filter name="nc_group_owner" string="Account Owner" context="{'group_by': 'user_id'}"/>
             </xpath>
         </field>
     </record>

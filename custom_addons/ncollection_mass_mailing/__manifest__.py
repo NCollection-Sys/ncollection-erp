@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Email Marketing',
-    'version': '19.0.1.10.0',
+    'version': '19.0.1.11.0',
     'category': 'Marketing/Email Marketing',
     'summary': 'Campaign include / exclude, Import from Contacts, linked contact data, and the Email Marketing '
                'dashboard',
@@ -15,11 +15,13 @@
     'depends': ['mass_mailing', 'ncollection_contacts'],
     'data': [
         'security/ir.model.access.csv',
+        'data/campaign_activity_cron.xml',
         'views/mailing_views.xml',
         'views/mailing_contact_company.xml',
         'views/dashboard_views.xml',
         'views/contact_workflow_views.xml',
         'views/email_settings_views.xml',
+        'views/mail_compose_template_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

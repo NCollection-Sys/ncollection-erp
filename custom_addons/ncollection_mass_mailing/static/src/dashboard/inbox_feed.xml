@@ -4,18 +4,18 @@
         <div class="nc-inbox">
             <div class="nc-inbox-filters" role="group" aria-label="Filter incoming emails">
                 <select class="form-select form-select-sm" aria-label="Show" t-on-change="(ev) => this.setFilter('kind', ev.target.value)">
-                    <option value="">All incoming</option>
-                    <option value="reply">Replies only</option>
-                    <option value="new">New emails</option>
-                    <option value="unread">Unread</option>
+                    <option value="" t-att-selected="!state.filters.kind">All incoming</option>
+                    <option value="reply" t-att-selected="state.filters.kind === 'reply'">Replies only</option>
+                    <option value="new" t-att-selected="state.filters.kind === 'new'">New emails</option>
+                    <option value="unread" t-att-selected="state.filters.kind === 'unread'">Unread</option>
                 </select>
                 <select class="form-select form-select-sm" aria-label="Mailbox" t-on-change="(ev) => this.setFilter('mailbox', ev.target.value)">
-                    <option value="">All mailboxes</option>
-                    <option t-foreach="state.mailboxes" t-as="box" t-key="box" t-att-value="box" t-esc="box"/>
+                    <option value="" t-att-selected="!state.filters.mailbox">All mailboxes</option>
+                    <option t-foreach="state.mailboxes" t-as="box" t-key="box" t-att-value="box" t-att-selected="state.filters.mailbox === box" t-esc="box"/>
                 </select>
-                <input type="date" class="form-control form-control-sm" aria-label="From date"
+                <input type="date" class="form-control form-control-sm" aria-label="From date" t-att-value="state.filters.date_from"
                        t-on-change="(ev) => this.setFilter('date_from', ev.target.value)"/>
-                <input type="date" class="form-control form-control-sm" aria-label="To date"
+                <input type="date" class="form-control form-control-sm" aria-label="To date" t-att-value="state.filters.date_to"
                        t-on-change="(ev) => this.setFilter('date_to', ev.target.value)"/>
             </div>
             <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
@@ -45,7 +45,7 @@
                     </button>
                 </li>
             </ul>
-            <button t-if="state.hasMore and state.rows.length" type="button" class="btn btn-link btn-sm" t-on-click="more">Show more</button>
+            <button type="button" class="btn btn-link btn-sm" t-on-click="openInbox">Open the full Inbox</button>
         </div>
     </t>
 </templates>

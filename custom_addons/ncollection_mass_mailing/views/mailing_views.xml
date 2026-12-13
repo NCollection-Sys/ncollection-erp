@@ -243,9 +243,19 @@
         <field name="model">mailing.contact</field>
         <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
         <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="multi_edit">1</attribute>
+            </xpath>
+            <!-- directive five, R08: every column is listed in the column menu (a column without 'optional' could never
+                 be switched off there, so the menu did not show all active columns) -->
+            <xpath expr="//field[@name='company_name']" position="attributes"><attribute name="optional">show</attribute></xpath>
+            <xpath expr="//field[@name='email']" position="attributes"><attribute name="optional">show</attribute></xpath>
+            <xpath expr="//field[@name='is_blacklisted']" position="attributes"><attribute name="optional">hide</attribute></xpath>
+            <xpath expr="//field[@name='message_bounce']" position="attributes"><attribute name="optional">hide</attribute></xpath>
             <xpath expr="//list" position="inside">
                 <field name="partner_id" optional="hide"/>
-                <field name="nc_owner_id" optional="show" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                <field name="nc_owner_id" optional="show" widget="many2one_avatar_user"
+                       options="{'no_create': True, 'no_open': True}" domain="[('share', '=', False)]"/>
                 <field name="nc_partner_company" optional="hide" class="o_nc_company_name"/>
                 <field name="nc_partner_favicon_state" column_invisible="1"/>
                 <field name="nc_phone" optional="hide"/>
@@ -281,7 +291,7 @@
                 <field name="nc_owner_id"/>
                 <filter string="My Contacts" name="nc_my_contacts" domain="[('nc_owner_id', '=', uid)]"/>
                 <filter string="Without Owner" name="nc_no_owner" domain="[('nc_owner_id', '=', False)]"/>
-                <filter string="Contact Owner" name="nc_group_owner" context="{'group_by': 'nc_owner_id'}"/>
+                <filter string="Account Owner" name="nc_group_owner" context="{'group_by': 'nc_owner_id'}"/>
                 <filter string="Has a Website" name="nc_website" domain="[('nc_website', '!=', False)]"/>
                 <filter string="Has a Social Profile" name="nc_social" domain="[('nc_has_social', '=', True)]"/>
                 <separator/>

@@ -67,7 +67,7 @@ class TestSocial(TransactionCase):
         self.assertEqual(headers[4:6], ['Phone', 'WhatsApp'])          # R06: WhatsApp right after Phone
         self.assertEqual(mapping[5], 'nc_whatsapp')
         self.assertEqual(headers[13:22], ['Website', 'LinkedIn', 'Facebook', 'Instagram', 'X (Twitter)', 'Tags',
-                                          'Contact Owner', 'Reference', 'Notes'])
+                                          'Account Owner', 'Reference', 'Notes'])
         self.assertEqual(mapping[19], 'nc_contact_owner_id')            # R07: owner column maps by its label
         self.assertEqual(mapping[14:18], ['nc_linkedin', 'nc_facebook', 'nc_instagram', 'nc_x'])
         imported = self.env['res.partner'].search([('name', '=', 'Timberloom')], order='id desc', limit=1)

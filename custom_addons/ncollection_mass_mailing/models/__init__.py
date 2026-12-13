@@ -7,3 +7,6 @@ from . import mail_sender
 from . import inbox_feed
 from . import fetchmail_delegated
 from . import mailing_contact_owner
+from . import res_users_settings
+from . import mail_compose_template
+from . import mailing_trace_activity

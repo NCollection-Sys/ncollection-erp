@@ -60,4 +60,17 @@
         </DropdownItem>
     </t>
 
+    <!-- directive five, R08: the list's own column menu (the adjust icon) also leads to Manage Columns, where columns
+         are pinned / frozen, reordered and sized (same dialog and preference as the gear menu entry) -->
+    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='optionalFieldGroups']" position="before">
+            <t t-if="ncManagesColumns">
+                <DropdownItem class="'nc-manage-columns-inline fw-bold'" onSelected="() => this.ncOpenManageColumns()">
+                    <i class="fa fa-fw fa-thumb-tack me-1" aria-hidden="true"/>Manage, pin and order columns…
+                </DropdownItem>
+                <div role="separator" class="dropdown-divider"/>
+            </t>
+        </xpath>
+    </t>
+
 </templates>

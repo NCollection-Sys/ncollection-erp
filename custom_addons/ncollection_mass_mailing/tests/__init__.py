@@ -8,3 +8,4 @@ from . import test_last_activity_and_senders
 from . import test_contact_list_columns
 from . import test_incoming_server_owner
 from . import test_email_settings_unified
+from . import test_directive_five_mail

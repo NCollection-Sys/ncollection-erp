@@ -25,6 +25,13 @@ LAST_ACTIVITY_TYPES = [
     ('note', 'Note'),
     ('activity', 'Activity done'),
     ('created', 'Created'),
+    # directive five, R09: campaign events (mailing_trace_activity.py)
+    ('campaign_sent', 'Campaign e-mail sent'),
+    ('campaign_opened', 'Campaign e-mail opened'),
+    ('campaign_clicked', 'Campaign link clicked'),
+    ('campaign_replied', 'Campaign reply received'),
+    ('campaign_bounced', 'Campaign e-mail bounced'),
+    ('campaign_failed', 'Campaign e-mail failed'),
 ]
 
 
@@ -106,6 +113,8 @@ class MailingContactWorkflow(models.Model):
 
     @api.model
     def _nc_activity_kind(self, message):
+        if message.nc_trace_event:
+            return 'campaign_%s' % message.nc_trace_event
         if message.mail_activity_type_id:
             return 'activity'
         if message.message_type == 'email':
@@ -128,6 +137,8 @@ class MailingContactWorkflow(models.Model):
         subject = (message.subject or '').strip()
         if subject and subject in (contact.name, contact.display_name, message.record_name):
             subject = ''
+        if message.nc_trace_event:
+            return (subject or text)[:200]
         if message.mail_activity_type_id:
             parts = [message.mail_activity_type_id.name, text]
             return ' — '.join(p for p in parts if p)[:200]
@@ -145,7 +156,7 @@ class MailingContactWorkflow(models.Model):
         self.env.cr.execute("""
             SELECT DISTINCT ON (res_id) res_id, id FROM mail_message
              WHERE model = 'mailing.contact' AND res_id = ANY(%s)
-               AND (message_type = ANY(%s) OR mail_activity_type_id IS NOT NULL)
+               AND (message_type = ANY(%s) OR mail_activity_type_id IS NOT NULL OR nc_trace_id IS NOT NULL)
           ORDER BY res_id, date DESC, id DESC""", [contacts.ids, list(self._NC_MEANINGFUL)])
         latest = dict(self.env.cr.fetchall())
         # one recordset: the winners share one prefetch (no query per contact)
@@ -212,6 +223,8 @@ class MailMessageLastActivity(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         messages = super().create(vals_list)
+        if self.env.context.get('nc_skip_last_activity'):   # the caller recomputes once for the whole batch
+            return messages
         if any(vals.get('model') == 'mailing.contact' for vals in vals_list):
             self._nc_contacts_of(messages)._nc_recompute_last_activity()
         return messages

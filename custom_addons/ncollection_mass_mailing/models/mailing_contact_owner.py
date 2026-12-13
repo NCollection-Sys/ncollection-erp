@@ -1,4 +1,4 @@
-"""Contact Owner on Mailing Contacts (R07), one value with the contact.
+"""Account Owner on Mailing Contacts (R07), one value with the contact.
 
 Synchronisation policy (same as the other contact data):
 * a mailing contact LINKED to a contact shows and edits the contact's own
@@ -15,7 +15,7 @@ class MailingContactOwner(models.Model):
     _inherit = 'mailing.contact'
 
     nc_owner_id = fields.Many2one(
-        'res.users', string='Contact Owner', compute='_compute_nc_owner_id', inverse='_inverse_nc_owner_id',
+        'res.users', string='Account Owner', compute='_compute_nc_owner_id', inverse='_inverse_nc_owner_id',
         store=True, readonly=False, index='btree_not_null', domain=[('share', '=', False)], tracking=False)
     nc_partner_favicon_state = fields.Selection(related='partner_id.nc_favicon_state', string='Website icon')
 

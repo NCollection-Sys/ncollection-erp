@@ -2314,8 +2314,8 @@ msgstr "اسم الشركة"
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_owner_id
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
-msgid "Contact Owner"
-msgstr "المسؤول عن جهة الاتصال"
+msgid "Account Owner"
+msgstr "مالك الحساب"
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__activity_type_icon

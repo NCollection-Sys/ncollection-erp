@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- directive five, R06: campaign templates (Email Marketing favourites) in the individual composer of a contact
+         or a mailing contact; Odoo's own message-template selector stays in the footer as before -->
+    <record id="view_mail_compose_message_nc_campaign_template" model="ir.ui.view">
+        <field name="name">mail.compose.message.form.nc.campaign.template</field>
+        <field name="model">mail.compose.message</field>
+        <field name="inherit_id" ref="mail.email_compose_message_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subject']" position="before">
+                <field name="nc_mailing_template_id" options="{'no_create': True, 'no_open': True}"
+                       placeholder="Choose a template from Email Marketing"
+                       invisible="composition_mode != 'comment' or model not in ('mailing.contact', 'res.partner')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- directive five, R07: Email Marketing > Configuration > Manage Templates = the ONE campaign template library
+         (Odoo's favourite mailings: what the campaign editor and the individual composer both offer) -->
+    <record id="action_nc_manage_templates" model="ir.actions.act_window">
+        <field name="name">Manage Templates</field>
+        <field name="res_model">mailing.mailing</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('favorite', '=', True), ('mailing_type', '=', 'mail')]</field>
+        <field name="context">{'default_favorite': True, 'default_mailing_type': 'mail'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first e-mail template</p>
+            <p>A template saved here is offered when you prepare a campaign AND when you write to one contact.
+               Placeholders such as the contact's name are filled in for each recipient.</p>
+        </field>
+    </record>
+
+    <record id="action_nc_message_templates" model="ir.actions.act_window">
+        <field name="name">Message Templates</field>
+        <field name="res_model">mail.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model', 'in', ('mailing.contact', 'res.partner'))]</field>
+        <field name="context">{'default_model': 'res.partner'}</field>
+    </record>
+
+    <menuitem id="menu_nc_templates" name="Templates" parent="mass_mailing.mass_mailing_configuration" sequence="5"/>
+    <menuitem id="menu_nc_manage_templates" name="Manage Templates" parent="menu_nc_templates" sequence="1"
+              action="action_nc_manage_templates"/>
+    <menuitem id="menu_nc_message_templates" name="Message Templates" parent="menu_nc_templates" sequence="2"
+              action="action_nc_message_templates" groups="mass_mailing.group_mass_mailing_user"/>
+</odoo>

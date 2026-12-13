@@ -1,4 +1,4 @@
-"""Contact Owner (R07) = Odoo's own ``res.partner.user_id`` ("Salesperson").
+"""Account Owner (R07) = Odoo's own ``res.partner.user_id`` ("Salesperson").
 
 No second ownership field: every Odoo feature that already reads ``user_id``
 (sales defaults, activities, CRM) keeps working, and the Mailing Contacts list
@@ -40,7 +40,7 @@ class ResPartnerOwner(models.Model):
     def _check_nc_owner_internal(self):
         for partner in self:
             if partner.user_id and (partner.user_id.share or not partner.user_id.active):
-                raise ValidationError(self.env._('The Contact Owner must be an active internal user.'))
+                raise ValidationError(self.env._('The Account Owner must be an active internal user.'))
 
     # create is not restricted: Odoo's own flows (CRM conversion, imports, the
     # parent's owner computed onto a new person) name the owner at creation.
@@ -54,6 +54,6 @@ class ResPartnerOwner(models.Model):
 class ResPartnerOwnerAlias(models.Model):
     _inherit = 'res.partner'
 
-    # the import / export column "Contact Owner" (writes user_id, under the same rule)
+    # the import / export column "Account Owner" (writes user_id, under the same rule)
     nc_contact_owner_id = fields.Many2one(
-        related='user_id', readonly=False, string='Contact Owner', domain=[('share', '=', False)])
+        related='user_id', readonly=False, string='Account Owner', domain=[('share', '=', False)])

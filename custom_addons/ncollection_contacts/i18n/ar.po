@@ -236,8 +236,8 @@ msgstr "اسم الشركة"
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_owner
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_tree_nc_contact_columns
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_res_partner_filter_nc_owner
-msgid "Contact Owner"
-msgstr "المسؤول عن جهة الاتصال"
+msgid "Account Owner"
+msgstr "مالك الحساب"
 
 #. module: ncollection_contacts
 #: model:ir.actions.server,name:ncollection_contacts.cron_nc_fetch_favicons_ir_actions_server
@@ -295,7 +295,7 @@ msgstr "مرفوضة (عنوان غير آمن)"
 #. module: ncollection_contacts
 #. odoo-python
 #: code:addons/ncollection_contacts/models/res_partner_owner.py:0
-msgid "The Contact Owner must be an active internal user."
+msgid "The Account Owner must be an active internal user."
 msgstr "يجب أن يكون المسؤول عن جهة الاتصال مستخدماً داخلياً نشطاً."
 
 #. module: ncollection_contacts
