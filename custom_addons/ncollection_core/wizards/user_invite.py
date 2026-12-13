@@ -40,6 +40,9 @@ class UserInvite(models.TransientModel):
         'ncollection.role', 'ncollection_user_invite_role_rel', 'invite_id', 'role_id', string='More roles',
         domain="[('id', 'in', available_role_ids), ('id', '!=', role_id)]",
         help='Workspace roles given in addition to the role above.')
+    profile_ids = fields.Many2many(
+        'ncollection.permission.profile', 'ncollection_user_invite_profile_rel', 'invite_id', 'profile_id',
+        string='Permission profiles', help='Module permission profiles given in addition to the roles.')
     mode = fields.Selection(
         [('temporary', 'Generate a temporary password'), ('explicit', 'Set a password myself')],
         string='Password', required=True, default='temporary')
@@ -48,7 +51,8 @@ class UserInvite(models.TransientModel):
 
     @api.depends_context('uid')
     def _compute_available_role_ids(self):
-        roles = self.env['ncollection.role'].search([('active', '=', True)]).filtered('available')
+        roles = self.env['ncollection.role'].search([('active', '=', True), ('nc_single_profile_id', '=', False)]
+                                                   ).filtered('available')
         for wizard in self:
             wizard.available_role_ids = roles
 
@@ -76,6 +80,8 @@ class UserInvite(models.TransientModel):
         user, temporary = self.env['res.users']._nc_create_workspace_user(
             self.name, self.username, email=self.email, role_ids=(self.role_id | self.role_ids).ids,
             password=typed, must_change=self.must_change)
+        if self.profile_ids:
+            user.nc_set_profiles(self.profile_ids.ids)
         if temporary:
             message = self.env._(
                 "%(user)s can sign in now as %(login)s with the temporary password %(password)s  -  give it to them "

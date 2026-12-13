@@ -15,7 +15,9 @@
             <form string="User" create="false" delete="false">
                 <header>
                     <button name="action_nc_open_reset_password" type="object" string="Reset password"
-                            class="btn-primary" invisible="not active"/>
+                            class="btn-secondary" invisible="not active"/>
+                    <button name="action_nc_open_edit" type="object" string="Edit user" class="btn-primary"
+                            invisible="not active" groups="ncollection_core.group_tenant_admin"/>
                     <button name="action_nc_open_roles" type="object" string="Change roles"
                             invisible="not active" groups="ncollection_core.group_tenant_admin"/>
                     <button name="action_ncollection_deactivate" type="object" string="Deactivate"
@@ -373,6 +375,38 @@ action = {
                 </p>
                 <footer>
                     <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_user_edit_form" model="ir.ui.view">
+        <field name="name">ncollection.user.edit.form</field>
+        <field name="model">ncollection.user.edit</field>
+        <field name="arch" type="xml">
+            <form string="Edit user">
+                <field name="user_id" invisible="1"/>
+                <group>
+                    <group string="Details">
+                        <field name="name"/>
+                        <field name="login"/>
+                        <field name="email" widget="email"/>
+                        <field name="phone" widget="phone"/>
+                        <field name="lang"/>
+                    </group>
+                    <group string="Access">
+                        <field name="role_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="profile_ids" widget="many2many_tags"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    Saving applies the details and the access at once. A person gets every right any of their roles and
+                    profiles gives; removing one takes away only what nothing else of theirs still gives.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Save" class="btn-primary"/>
                     <button string="Cancel" special="cancel"/>
                 </footer>
             </form>

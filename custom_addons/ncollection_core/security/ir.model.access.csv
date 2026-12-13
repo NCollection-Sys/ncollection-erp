@@ -45,3 +45,4 @@ access_ir_mail_server_nc_tenant_admin,ir.mail_server tenant admin,base.model_ir_
 access_permission_profile_admin,ncollection.permission.profile.admin,model_ncollection_permission_profile,ncollection_core.group_tenant_admin,1,1,1,1
 access_role_assignment_admin,ncollection.role.assignment.admin,model_ncollection_role_assignment,ncollection_core.group_tenant_admin,1,0,0,0
 access_user_roles_admin,ncollection.user.roles.admin,model_ncollection_user_roles,ncollection_core.group_tenant_admin,1,1,1,1
+access_user_edit_admin,ncollection.user.edit.admin,model_ncollection_user_edit,ncollection_core.group_tenant_admin,1,1,1,1

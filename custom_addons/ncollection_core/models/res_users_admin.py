@@ -296,8 +296,10 @@ class ResUsers(models.Model):
         return True
 
     # ------------------------------------------------------------------ profile
-    def nc_update_profile(self, name=None, email=None):
-        """Change the name and / or the contact email of ONE workspace user (never the login, never the groups)."""
+    def nc_update_profile(self, name=None, email=None, login=None, phone=None, lang=None):
+        """Change the details of ONE workspace user: name, contact email, username (directive five, R03: validated,
+        unique, never a protected / platform account), phone and language. Never the groups (roles have their own
+        guarded path)."""
         self.env['ncollection.settings.policy']._nc_require('users', 'edit')  # unified Settings policy
         self.ensure_one()
         self._nc_check_password_target()                    # the same rule as a reset: who may act on this account
@@ -311,6 +313,24 @@ class ResUsers(models.Model):
             if email and '@' not in email:
                 raise UserError(self.env._("Please enter a valid email address."))
             changes['email'] = email or False
+        if login is not None and login != self.login:
+            login = login.strip()
+            if not USERNAME_RE.fullmatch(login):
+                raise UserError(self.env._(
+                    'The username cannot be an email address. Use 3-64 letters, digits, dots, dashes or underscores.'))
+            if self.login == '__system__' or (self.login or '').endswith('@ncollection.internal') \
+                    or self.id == SUPERUSER_ID:
+                raise UserError(self.env._("That account is not managed here."))
+            if self.sudo().with_context(active_test=False).search_count([('login', '=ilike', login),
+                                                                         ('id', '!=', self.id)]):
+                raise UserError(self.env._("The username %s is already used.", login))
+            changes['login'] = login
+        if phone is not None:
+            changes['phone'] = (phone or '').strip()[:64] or False
+        if lang is not None:
+            if lang not in dict(self.env['res.lang'].get_installed()):
+                raise UserError(self.env._("That language is not installed."))
+            changes['lang'] = lang
         if changes:
             self.sudo().write(changes)
             self._nc_audit('admin_user_update', 'updated: %s' % ', '.join(sorted(changes)))
@@ -382,6 +402,15 @@ class ResUsers(models.Model):
             'type': 'ir.actions.act_window', 'name': self.env._('Change roles'),
             'res_model': wizard._name, 'res_id': wizard.id, 'view_mode': 'form', 'target': 'new',
         }
+
+    def action_nc_open_edit(self):
+        """The user form's Edit dialog (details + roles + profiles), applied by the guarded public methods."""
+        self.ensure_one()
+        self.env['ncollection.settings.policy']._nc_require('users', 'edit')
+        self._nc_check_password_target()            # who may act on this account (protected / admin targets)
+        wizard = self.env['ncollection.user.edit'].create(self.env['ncollection.user.edit']._nc_defaults_for(self))
+        return {'type': 'ir.actions.act_window', 'name': self.env._('Edit user'), 'res_model': wizard._name,
+                'res_id': wizard.id, 'view_mode': 'form', 'target': 'new'}
 
     def action_nc_activate(self):
         return self.nc_set_active(True)

@@ -30,6 +30,8 @@
                             <field name="role_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="role_ids" widget="many2many_tags"
                                    options="{'no_create': True, 'no_open': True}"/>
+                            <field name="profile_ids" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_open': True}"/>
                             <field name="mode" widget="radio"/>
                             <field name="new_password" password="True" invisible="mode != 'explicit'"
                                    required="mode == 'explicit'"/>
