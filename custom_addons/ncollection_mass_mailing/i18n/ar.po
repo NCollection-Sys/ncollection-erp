@@ -776,6 +776,9 @@ msgstr "القائمة البريدية"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__nc_mailing_lists_import
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users__nc_mailing_lists_import
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_partner_form_nc_mailing_lists
 msgid "Mailing Lists"
 msgstr "القوائم البريدية"
 
@@ -2413,3 +2416,194 @@ msgstr "https://www.linkedin.com/in/... أو الاسم"
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
 msgid "https://www.tiktok.com/@... or @name"
 msgstr "https://www.tiktok.com/@... أو @الاسم"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__nc_mailing_list_ids
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users__nc_mailing_list_ids
+msgid "Mailing List Memberships"
+msgstr "عضويات القوائم البريدية"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_partner_form_nc_mailing_lists
+msgid "Choose mailing lists"
+msgstr "اختر القوائم البريدية"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_full_contact
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_canonical.py:0
+msgid "New Contact"
+msgstr "جهة اتصال جديدة"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_full_contact
+msgid "Import Contacts"
+msgstr "استيراد جهات الاتصال"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
+msgid "Import Template for Contacts with Mailing Lists"
+msgstr "قالب استيراد جهات الاتصال مع القوائم البريدية"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
+msgid "%s needs a valid e-mail address to join a mailing list."
+msgstr "يحتاج %s إلى بريد إلكتروني صالح للانضمام إلى قائمة بريدية."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
+msgid "%(email)s unsubscribed from %(list)s (or refused marketing e-mail): it is not added back."
+msgstr "ألغى %(email)s اشتراكه في %(list)s (أو رفض البريد التسويقي): لن تتم إعادة إضافته."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
+msgid "%(email)s unsubscribed from %(list)s: it is not added back."
+msgstr "ألغى %(email)s اشتراكه في %(list)s: لن تتم إعادة إضافته."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
+msgid "The mailing list \\\"%s\\\" does not exist (create it first)."
+msgstr "القائمة البريدية \"%s\" غير موجودة (أنشئها أولاً)."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
+msgid "Several mailing lists are called \\\"%s\\\": rename one of them."
+msgstr "توجد عدة قوائم بريدية باسم \"%s\": أعد تسمية إحداها."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__campaign_sent
+msgid "Campaign e-mail sent"
+msgstr "تم إرسال بريد الحملة"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__campaign_opened
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Campaign e-mail opened"
+msgstr "تم فتح بريد الحملة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__campaign_clicked
+msgid "Campaign link clicked"
+msgstr "تم النقر على رابط الحملة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__campaign_replied
+msgid "Campaign reply received"
+msgstr "تم استلام رد على الحملة"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__campaign_bounced
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Campaign e-mail bounced"
+msgstr "ارتد بريد الحملة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__campaign_failed
+msgid "Campaign e-mail failed"
+msgstr "فشل بريد الحملة"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Campaign e-mail sent (accepted by the mail server)"
+msgstr "تم إرسال بريد الحملة (قبله خادم البريد)"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Link clicked in a campaign e-mail"
+msgstr "تم النقر على رابط في بريد الحملة"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Reply received to a campaign e-mail"
+msgstr "تم استلام رد على بريد الحملة"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Campaign e-mail could not be sent"
+msgstr "تعذر إرسال بريد الحملة"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Campaign: %s"
+msgstr "الحملة: %s"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Mailing: %s"
+msgstr "الرسالة الجماعية: %s"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Recipient: %s"
+msgstr "المستلم: %s"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Reason: %s"
+msgstr "السبب: %s"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_trace_activity.py:0
+msgid "Message reference: %s"
+msgstr "مرجع الرسالة: %s"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__nc_activity_pending
+msgid "Nc Activity Pending"
+msgstr "نشاط بانتظار التسجيل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__nc_trace_id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_mail__nc_trace_id
+msgid "Campaign trace"
+msgstr "أثر الحملة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_compose_message__nc_mailing_template_id
+msgid "Campaign template"
+msgstr "قالب الحملة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.actions.act_window,name:ncollection_mass_mailing.action_nc_manage_templates
+#: model:ir.ui.menu,name:ncollection_mass_mailing.menu_nc_manage_templates
+msgid "Manage Templates"
+msgstr "إدارة القوالب"
+
+#. module: ncollection_mass_mailing
+#: model:ir.actions.act_window,name:ncollection_mass_mailing.action_nc_message_templates
+#: model:ir.ui.menu,name:ncollection_mass_mailing.menu_nc_message_templates
+msgid "Message Templates"
+msgstr "قوالب الرسائل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.cron,cron_name:ncollection_mass_mailing.cron_nc_campaign_activity
+msgid "Email Marketing: record campaign activity on recipients"
+msgstr "التسويق عبر البريد: تسجيل نشاط الحملات لدى المستلمين"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Open the full Inbox"
+msgstr "فتح صندوق الوارد الكامل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.ui.menu,name:ncollection_mass_mailing.menu_nc_templates
+msgid "Templates"
+msgstr "القوالب"

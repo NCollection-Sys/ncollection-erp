@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- directive five, R11: Mailing Lists on the complete Contacts form (Contacts AND Email Marketing open this form) -->
+    <record id="view_partner_form_nc_mailing_lists" model="ir.ui.view">
+        <field name="name">res.partner.form.nc.mailing.lists</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="nc_mailing_list_ids" string="Mailing Lists" widget="many2many_tags"
+                       options="{'no_create': True}" placeholder="Choose mailing lists"
+                       groups="mass_mailing.group_mass_mailing_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- directive five, R10: New / Import inside Mailing Contacts use the complete Contacts form and import -->
+    <record id="view_mailing_contact_list_nc_full_contact" model="ir.ui.view">
+        <field name="name">mailing.contact.list.nc.full.contact</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="inside">
+                <button name="action_nc_new_full_contact" type="object" string="New Contact" display="always"
+                        class="btn-primary"/>
+                <button name="action_nc_import_full_contacts" type="object" string="Import Contacts" display="always"
+                        class="btn-secondary"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

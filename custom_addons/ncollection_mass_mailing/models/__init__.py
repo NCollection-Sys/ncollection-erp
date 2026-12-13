@@ -10,3 +10,5 @@ from . import mailing_contact_owner
 from . import res_users_settings
 from . import mail_compose_template
 from . import mailing_trace_activity
+from . import res_partner_mailing_lists
+from . import mailing_contact_canonical

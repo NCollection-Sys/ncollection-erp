@@ -22,6 +22,7 @@
         'views/contact_workflow_views.xml',
         'views/email_settings_views.xml',
         'views/mail_compose_template_views.xml',
+        'views/contact_mailing_lists_views.xml',
     ],
     'assets': {
         'web.assets_backend': [
