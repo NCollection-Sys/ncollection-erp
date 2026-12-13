@@ -247,6 +247,19 @@ class PermissionProfile(models.Model):
                 name = '%s: %s' % (group.privilege_id.name, group.name)
                 if profile.with_context(lang=lang).name != name:
                     profile.with_context(lang=lang, nc_discovery=True).name = name
+        # directive five: the application templates too, while their name is still the generated one (a template the
+        # customer renamed keeps its name)
+        templates = self.sudo().with_context(active_test=False, lang='en_US').search(
+            [('nc_template', '=', True), ('category_id', '!=', False)])
+        for profile in templates:
+            if profile.name != '%s - complete' % profile.category_id.name:
+                continue
+            for lang in langs:
+                env = profile.with_context(lang=lang).env
+                name = env._('%s - complete', profile.category_id.with_context(lang=lang).name)
+                # only while that language still shows the untranslated generated name: a rename is never undone
+                if profile.with_context(lang=lang).name == profile.name and name != profile.name:
+                    profile.with_context(lang=lang, nc_discovery=True).name = name
 
     @api.model
     def _nc_discovery_signature(self):

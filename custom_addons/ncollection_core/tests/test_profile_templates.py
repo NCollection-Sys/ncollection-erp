@@ -110,3 +110,16 @@ class TestProfileTemplates(TransactionCase):
             role.with_user(self.owner).write({'custom_group_ids': [(4, self.export.id)]})
         with self.assertRaises(ValidationError):
             contacts.with_user(self.owner).write({'group_ids': [(4, self.env.ref('base.group_system').id)]})
+
+    def test_09_templates_are_named_in_arabic_unless_renamed(self):
+        if not self.env['res.lang']._lang_get('ar_001'):
+            self.env['res.lang']._activate_lang('ar_001')
+        self.Profile._nc_refresh_names()
+        templates = self._templates()
+        self.assertTrue(templates)
+        for template in templates.with_context(lang='ar_001'):
+            self.assertIn('الصلاحيات الكاملة', template.name)
+        renamed = templates[:1]
+        renamed.with_context(lang='ar_001').name = 'اسمنا'
+        self.Profile._nc_refresh_names()
+        self.assertEqual(renamed.with_context(lang='ar_001').name, 'اسمنا', 'a rename is never undone')

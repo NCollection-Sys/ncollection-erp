@@ -565,3 +565,13 @@ msgstr "عكس %s"
 #: code:addons/ncollection_payroll/models/hr_payslip.py:0
 msgid "Salary entry %(move)s reversed by %(rev)s."
 msgstr "قيد الرواتب %(move)s عُكس بالقيد %(rev)s."
+
+#. module: ncollection_payroll
+#: model:res.groups,name:payroll.group_payroll_user
+msgid "Officer"
+msgstr "مسؤول"
+
+#. module: ncollection_payroll
+#: model:res.groups,name:payroll.group_payroll_manager
+msgid "Manager"
+msgstr "مدير"

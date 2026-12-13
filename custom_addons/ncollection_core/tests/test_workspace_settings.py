@@ -81,8 +81,8 @@ class TestWorkspaceSettings(TransactionCase):
         self.assertNotIn("group_ids", fields)
         self.assertEqual(
             sorted(f for f in fields if not f.startswith(("create_", "write_", "id", "display_"))),
-            ["available_role_ids", "email", "mode", "must_change", "name", "new_password", "role_id", "role_ids",
-             "username"],
+            ["available_role_ids", "email", "mode", "must_change", "name", "new_password", "profile_ids", "role_id",
+             "role_ids", "username"],
         )
 
     def test_non_owner_denied_wizard(self):

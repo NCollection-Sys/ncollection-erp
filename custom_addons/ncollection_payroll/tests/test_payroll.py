@@ -257,6 +257,14 @@ class TestPayroll(PayrollCase):
         self.assertEqual(len(levels), 2)
         for level in levels.with_context(lang='ar_001'):
             self.assertTrue(level.name.startswith('الرواتب: '), level.name)
+        # directive five, 13: Payroll Officer / Payroll Manager read as such in Arabic (OCA's 'موظف' = employee)
+        officer = self.env.ref('payroll.group_payroll_user')
+        officer.with_context(lang='ar_001').name = 'موظف'
+        self.env['ir.module.module']._load_module_terms(['payroll'], ['ar_001'])
+        self.assertEqual(officer.with_context(lang='ar_001').name, 'مسؤول')
+        self.assertEqual(self.env.ref('payroll.group_payroll_manager').with_context(lang='ar_001').name, 'مدير')
+        names = sorted(levels.with_context(lang='ar_001').mapped('name'))
+        self.assertEqual(names, ['الرواتب: مدير', 'الرواتب: مسؤول'])
         # a name the tenant changed is left alone
         privilege.with_context(lang='ar_001').name = 'رواتبنا'
         self.env['ir.module.module']._load_module_terms(['ncollection_payroll'], ['ar_001'])

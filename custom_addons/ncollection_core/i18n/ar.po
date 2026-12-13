@@ -5849,3 +5849,21 @@ msgstr ""
 "يمكن للشخص أن يحمل عدة أدوار؛ ويحصل على كل صلاحية يمنحها أي منها. إزالة دور تسحب فقط ما لا يمنحه دور آخر لديه. "
 "لا يمنح الدور المخصص صلاحيات الإدارة أبدًا."
 
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+msgid "Manage, pin and order columns…"
+msgstr "إدارة الأعمدة وتثبيتها وترتيبها…"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid "%s - complete"
+msgstr "%s - الصلاحيات الكاملة"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid "Ready-made template: every permission of %s short of administration. Edit, duplicate or restore it."
+msgstr "قالب جاهز: كل صلاحيات %s دون الإدارة. يمكنك تعديله أو نسخه أو استعادته."
