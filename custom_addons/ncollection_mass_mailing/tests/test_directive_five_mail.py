@@ -192,3 +192,19 @@ class TestDirectiveFiveMail(TransactionCase):
         body = self.env['mail.message'].search([('nc_trace_id', '=', traces.id)]).body
         self.assertNotIn('Campaign e-mail sent', body)
         self.assertIn('الحملة', body)
+
+    def test_r09_a_user_cannot_forge_or_preempt_a_campaign_event(self):
+        """Security review M2: only the engine ties a message to a trace."""
+        contact = self.Contact.create({'name': 'F1', 'email': 'f1@example.com', 'list_ids': [(4, self.mlist.id)]})
+        _mailing, trace = self._campaign(contact)
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'D5 forger', 'login': 'd5_forger', 'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id, self.env.ref('mass_mailing.group_mass_mailing_user').id])]})
+        forged = self.env['mail.message'].with_user(user).create({
+            'model': 'mailing.contact', 'res_id': contact.id, 'body': 'fake', 'message_type': 'comment',
+            'nc_trace_id': trace.id, 'nc_trace_event': 'sent'})
+        self.assertFalse(forged.sudo().nc_trace_id)
+        forged.with_user(user).write({'nc_trace_id': trace.id, 'nc_trace_event': 'sent'})
+        self.assertFalse(forged.sudo().nc_trace_id)
+        trace.write({'trace_status': 'sent', 'sent_datetime': fields.Datetime.now()})
+        self.assertEqual(self.env['mailing.trace']._cron_nc_record_activity(), 1, 'the real event is still recorded')

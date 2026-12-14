@@ -269,3 +269,11 @@ would lose data). Instead:
 * The mail workspace's own composer ("Write message") needs a mailbox membership and is a different screen; the
   campaign template picker is on Odoo's composer ("Send e-mail").
 * Manage Templates uses Odoo's mailing list view (it shows the mailing statistics columns).
+
+### Release notes: contacts import behaviour (directive five, final candidate)
+- **An import row merges into an existing contact** when its e-mail matches exactly ONE contact the importing
+  user can see and that is not protected (a user's, a company's or a platform proxy's partner): only the
+  non-empty cells update it; blank cells never erase. Two people sharing one mailbox therefore end up as one
+  contact; import them with distinct e-mails, or create the second by hand. Several matches -> a new contact.
+- **Column header renamed**: "Contact Owner" is now "Account Owner". A file from before this release with a
+  "Contact Owner" header is not mapped automatically; pick the field once in the import screen (Odoo remembers it).

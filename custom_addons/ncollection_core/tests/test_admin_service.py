@@ -180,3 +180,29 @@ class TestAdminService(TransactionCase):
         with self.assertRaises(AccessError):
             self.env['ncollection.role'].with_user(self.service_user).create({'name': 'Direct role',
                                                                               'custom_group_ids': [(6, 0, [])]})
+
+    def test_platform_set_roles_keeps_the_profiles_given_directly(self):
+        """Security review M1: the platform sends role codes only; a profile given straight to the user survives."""
+        partner_manager = self.env.ref('base.group_partner_manager')
+        profile = self.env['ncollection.permission.profile'].sudo().create({
+            'name': 'Svc kept profile', 'category_id': partner_manager.privilege_id.category_id.id,
+            'group_ids': [(6, 0, partner_manager.ids)]})
+        self.member.sudo().nc_set_profiles(profile.ids)
+        self.assertEqual(self.member.nc_profile_ids, profile)
+        self._call('set_roles', user_id=self.member.id, role_codes=['administrator'])
+        self._call('set_roles', user_id=self.member.id, role_codes=[])
+        self.member.invalidate_recordset()
+        self.assertEqual(self.member.nc_profile_ids, profile)
+        self.assertTrue(self.member.has_group('base.group_partner_manager'))
+
+    def test_platform_never_sees_or_assigns_hidden_carrier_roles(self):
+        """Architecture review M1: carrier roles stay hidden from the platform's role list and codes."""
+        partner_manager = self.env.ref('base.group_partner_manager')
+        profile = self.env['ncollection.permission.profile'].sudo().create({
+            'name': 'Svc hidden profile', 'category_id': partner_manager.privilege_id.category_id.id,
+            'group_ids': [(6, 0, partner_manager.ids)]})
+        carrier = profile.sudo()._nc_own_role()
+        listed = [r['code'] for r in self._call('list_roles')['roles']]
+        self.assertNotIn(carrier.code, listed)
+        with self.assertRaises(UserError):
+            self._call('set_roles', user_id=self.member.id, role_codes=[carrier.code])

@@ -97,7 +97,8 @@ class AdminService(models.AbstractModel):
         codes = [str(code) for code in (codes or [])]
         if any(not _CODE_RE.fullmatch(code) for code in codes):
             raise UserError(self.env._("Malformed request."))
-        roles = env['ncollection.role'].search([('code', 'in', codes)])
+        # hidden carrier roles (a profile given straight to a user) are never addressable by the platform as roles
+        roles = env['ncollection.role'].search([('code', 'in', codes), ('nc_single_profile_id', '=', False)])
         if set(roles.mapped('code')) != set(codes):
             raise UserError(self.env._("Unknown role."))
         return roles
@@ -129,7 +130,7 @@ class AdminService(models.AbstractModel):
     @api.model
     def list_roles(self, vals):
         env = self._service_only('list_roles', vals)
-        roles = env['ncollection.role'].search([], limit=200)
+        roles = env['ncollection.role'].search([('nc_single_profile_id', '=', False)], limit=200)
         return {'roles': [{
             'code': role.code, 'name': role.name, 'kind': role.kind, 'available': role.available,
             'needs': role.missing_apps or '', 'administrator': role.grants_administration,
@@ -170,7 +171,9 @@ class AdminService(models.AbstractModel):
     def set_roles(self, vals):
         env = self._service_only('set_roles', vals)
         user = self._target(env, vals.get('user_id'))
-        user.nc_set_roles(self._roles(env, vals.get('role_codes')).ids)
+        # the platform sends role codes only: the profiles given straight to the user (carrier roles) are kept
+        carriers = user.sudo()._nc_current_roles().filtered('nc_single_profile_id')
+        user.nc_set_roles((self._roles(env, vals.get('role_codes')) | carriers).ids)
         return {'ok': True, 'roles': user.nc_role_ids.mapped('name')}
 
     # ------------------------------------------------------------------ addresses (custom tenant domains)

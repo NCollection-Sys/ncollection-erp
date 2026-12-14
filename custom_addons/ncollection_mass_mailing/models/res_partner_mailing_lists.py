@@ -175,7 +175,6 @@ class ResPartnerImportMatch(models.Model):
     _inherit = 'res.partner'
 
     @api.model
-    @api.model
     def _nc_protected_partner_ids(self, partners):
         """Partners an import file never rewrites: a user's own (active or archived), a company's, a platform proxy."""
         partners = partners.sudo().with_context(active_test=False)

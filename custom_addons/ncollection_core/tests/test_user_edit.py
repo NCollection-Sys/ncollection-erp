@@ -50,6 +50,10 @@ class TestUserEdit(TransactionCase):
             self.member.with_user(self.owner).nc_update_profile(login='e_other')
         with self.assertRaises(UserError):
             self.member.with_user(self.owner).nc_update_profile(login='x@example.com')
+        # '_' is a literal character, not a wildcard: a_b is free even though axb exists (security review L5)
+        self.member.sudo().login = 'axb'
+        self.member.with_user(self.owner).nc_update_profile(login='a_b')
+        self.assertEqual(self.member.login, 'a_b')
 
     def test_03_protected_accounts_refused(self):
         root = self.env.ref('base.user_root')

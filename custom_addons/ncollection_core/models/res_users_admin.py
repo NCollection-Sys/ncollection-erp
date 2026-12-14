@@ -331,7 +331,9 @@ class ResUsers(models.Model):
             if self.login == '__system__' or (self.login or '').endswith('@ncollection.internal') \
                     or self.id == SUPERUSER_ID:
                 raise UserError(self.env._("That account is not managed here."))
-            if self.sudo().with_context(active_test=False).search_count([('login', '=ilike', login),
+            # case-insensitive but literal: '_' and '%' are allowed in a username and must not act as wildcards
+            literal = login.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+            if self.sudo().with_context(active_test=False).search_count([('login', '=ilike', literal),
                                                                          ('id', '!=', self.id)]):
                 raise UserError(self.env._("The username %s is already used.", login))
             changes['login'] = login

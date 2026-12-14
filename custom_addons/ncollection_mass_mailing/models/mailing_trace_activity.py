@@ -200,6 +200,21 @@ class MailMessageTrace(models.Model):
                                   copy=False, string='Campaign trace')
     nc_trace_event = fields.Selection([(e, e) for e in EVENTS], readonly=True, copy=False)
 
+    # only the campaign-activity engine (sudo) may tie a message to a trace: a user posting in a chatter must not
+    # forge a campaign event or pre-empt the real one through the unique index (security review M2)
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            for vals in vals_list:
+                vals.pop('nc_trace_id', None)
+                vals.pop('nc_trace_event', None)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and ('nc_trace_id' in vals or 'nc_trace_event' in vals):
+            vals = {k: v for k, v in vals.items() if k not in ('nc_trace_id', 'nc_trace_event')}
+        return super().write(vals)
+
     def init(self):
         super().init()
         self.env.cr.execute("""
