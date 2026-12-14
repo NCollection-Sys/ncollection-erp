@@ -143,6 +143,33 @@ class TestDirectiveFiveMail(TransactionCase):
         events = self.env['mail.message'].search([('nc_trace_id', '=', a.id)]).mapped('nc_trace_event')
         self.assertEqual(sorted(events), ['clicked', 'opened', 'sent'])
 
+    def test_r09_a_failing_event_is_retried_then_parked_never_lost(self):
+        from unittest.mock import patch
+        contacts = self.Contact.create([{'name': 'F%d' % i, 'email': 'f%d@example.com' % i} for i in range(3)])
+        _m, traces = self._campaign(contacts)
+        traces.write({'trace_status': 'sent', 'sent_datetime': fields.Datetime.now()})
+        Trace = self.env['mailing.trace']
+        bad = traces[1]
+        original = type(Trace)._nc_body
+
+        def broken(trace, event):
+            if trace.id == bad.id:
+                raise ValueError('render failed')
+            return original(trace, event)
+        with patch.object(type(Trace), '_nc_body', broken):
+            self.assertEqual(Trace._cron_nc_record_activity(), 2)
+            self.assertTrue(bad.nc_activity_pending, 'kept for a retry')
+            self.assertEqual((bad.nc_activity_attempts, bad.nc_activity_error), (1, 'render failed'))
+            Trace._cron_nc_record_activity()
+            Trace._cron_nc_record_activity()
+            self.assertFalse(bad.nc_activity_pending, 'parked after the attempts')
+            self.assertEqual(bad.nc_activity_attempts, 3)
+        self.assertFalse(self.env['mail.message'].search_count([('nc_trace_id', '=', bad.id)]))
+        bad.write({'nc_activity_pending': True})              # fixed: queued again by hand -> recorded once
+        self.assertEqual(Trace._cron_nc_record_activity(), 1)
+        self.assertEqual(Trace._cron_nc_record_activity(), 0)
+        self.assertFalse(bad.nc_activity_error)
+
     def test_r09_test_traces_are_ignored(self):
         contact = self.Contact.create({'name': 'T', 'email': 't@example.com'})
         _m, traces = self._campaign(contact)

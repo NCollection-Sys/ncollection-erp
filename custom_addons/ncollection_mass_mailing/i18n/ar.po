@@ -2622,3 +2622,13 @@ msgid ""
 msgstr ""
 "القالب المحفوظ هنا متاح عند إعداد حملة وعند مراسلة جهة اتصال واحدة. تُملأ "
 "العناصر النائبة مثل اسم جهة الاتصال لكل مستلم."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__nc_activity_attempts
+msgid "Activity Attempts"
+msgstr "محاولات تسجيل النشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__nc_activity_error
+msgid "Activity Error"
+msgstr "خطأ تسجيل النشاط"

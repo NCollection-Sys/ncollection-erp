@@ -21,6 +21,8 @@ traces are ignored. Unsubscribe / blacklist are untouched: a recipient Odoo skip
 """
 import logging
 
+from psycopg2.errors import UniqueViolation
+
 from markupsafe import Markup, escape
 
 from odoo import api, fields, models
@@ -28,6 +30,7 @@ from odoo import api, fields, models
 _logger = logging.getLogger(__name__)
 
 BATCH = 500
+MAX_ATTEMPTS = 3            # a trace whose event cannot be recorded is retried this many cron runs, then parked
 EVENTS = ('sent', 'opened', 'clicked', 'replied', 'bounced', 'failed')
 TRACKED = {'trace_status', 'open_datetime', 'reply_datetime', 'links_click_datetime', 'sent_datetime'}
 
@@ -37,6 +40,10 @@ class MailingTrace(models.Model):
 
     nc_activity_pending = fields.Boolean(index=True, copy=False, default=False,
                                          help='Changed since its recipient history was last recorded.')
+    nc_activity_attempts = fields.Integer(string='Activity Attempts', copy=False, default=0, readonly=True,
+                                          help='Failed attempts to record this trace\'s recipient history.')
+    nc_activity_error = fields.Char(string='Activity Error', copy=False, readonly=True,
+                                    help='Why the recipient history could not be recorded (after the last attempt).')
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -101,8 +108,10 @@ class MailingTrace(models.Model):
             parts.append(self.env._('Message reference: %s', self.message_id))
         return Markup('<br/>').join(escape(part) for part in parts)
 
-    def _nc_record_activity(self):
-        """Record every not-yet-recorded event of these traces (idempotent). Returns the number of new messages."""
+    def _nc_record_activity(self, failed=None):
+        """Record every not-yet-recorded event of these traces (idempotent). Returns the number of new messages.
+        A duplicate (unique index: another run recorded it first) is skipped; ANY other error is not swallowed as
+        "done": the trace id and the error go to ``failed`` (when given) so the cron retries it, or raise."""
         Message = self.env['mail.message'].sudo().with_context(nc_skip_last_activity=True, mail_notrack=True)
         note = self.env.ref('mail.mt_note')
         done = set()
@@ -121,20 +130,25 @@ class MailingTrace(models.Model):
             for event, when in trace._nc_events():
                 if (trace.id, event) in done:
                     continue
-                vals = {
-                    'model': target._name, 'res_id': target.id, 'message_type': 'notification',
-                    'subtype_id': note.id, 'body': trace._nc_body(event), 'date': when or fields.Datetime.now(),
-                    'author_id': trace.mass_mailing_id.user_id.partner_id.id or False,
-                    'record_name': target.display_name, 'nc_trace_id': trace.id, 'nc_trace_event': event,
-                    'subject': trace.mass_mailing_id.subject or False,
-                }
                 try:
+                    vals = {
+                        'model': target._name, 'res_id': target.id, 'message_type': 'notification',
+                        'subtype_id': note.id, 'body': trace._nc_body(event), 'date': when or fields.Datetime.now(),
+                        'author_id': trace.mass_mailing_id.user_id.partner_id.id or False,
+                        'record_name': target.display_name, 'nc_trace_id': trace.id, 'nc_trace_event': event,
+                        'subject': trace.mass_mailing_id.subject or False,
+                    }
                     with self.env.cr.savepoint():
                         Message.create(vals)
                     created += 1
                     touched.setdefault(target._name, set()).add(target.id)
-                except Exception:   # noqa: BLE001 - a concurrent run recorded it first (unique index)
+                except UniqueViolation:
                     _logger.info('campaign activity %s/%s already recorded', trace.id, event)
+                except Exception as error:   # noqa: BLE001 - kept for a retry, never marked done
+                    if failed is None:
+                        raise
+                    failed[trace.id] = str(error)[:250]
+                    break
         if 'mailing.contact' in touched:
             self.env['mailing.contact'].browse(sorted(touched['mailing.contact']))._nc_recompute_last_activity()
         return created
@@ -143,14 +157,29 @@ class MailingTrace(models.Model):
     def _cron_nc_record_activity(self, batch=BATCH):
         """Cron: record pending traces in batches (own transaction per batch when run by the scheduler)."""
         total = 0
+        tried = []                                   # each trace is attempted at most once per run
         while True:
-            traces = self.sudo().search([('nc_activity_pending', '=', True)], limit=batch, order='id')
+            traces = self.sudo().search([('nc_activity_pending', '=', True), ('id', 'not in', tried)],
+                                        limit=batch, order='id')
             if not traces:
                 break
-            total += traces._nc_record_activity()
-            self.env.cr.execute("UPDATE mailing_trace SET nc_activity_pending = FALSE WHERE id = ANY(%s)",
-                                [traces.ids])
-            traces.invalidate_recordset(['nc_activity_pending'])
+            failed = {}
+            tried += traces.ids
+            total += traces._nc_record_activity(failed)
+            ok = [tid for tid in traces.ids if tid not in failed]
+            self.env.cr.execute("UPDATE mailing_trace SET nc_activity_pending = FALSE, nc_activity_attempts = 0, "
+                                "nc_activity_error = NULL WHERE id = ANY(%s)", [ok])
+            for trace in traces.filtered(lambda t: t.id in failed):
+                attempts = trace.nc_activity_attempts + 1
+                parked = attempts >= MAX_ATTEMPTS
+                # retried by the next cron run; after MAX_ATTEMPTS it is parked (not pending) with its error kept
+                self.env.cr.execute(
+                    "UPDATE mailing_trace SET nc_activity_attempts = %s, nc_activity_error = %s, "
+                    "nc_activity_pending = %s WHERE id = %s", [attempts, failed[trace.id], not parked, trace.id])
+                (_logger.error if parked else _logger.warning)(
+                    'campaign activity of trace %s not recorded (attempt %s/%s): %s',
+                    trace.id, attempts, MAX_ATTEMPTS, failed[trace.id])
+            traces.invalidate_recordset(['nc_activity_pending', 'nc_activity_attempts', 'nc_activity_error'])
             if self.env.context.get('nc_activity_one_batch'):
                 break
             if self.env.context.get('nc_cron_commit') and hasattr(self.env['ir.cron'], '_commit_progress'):

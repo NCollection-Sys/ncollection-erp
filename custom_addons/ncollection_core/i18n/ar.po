@@ -5867,3 +5867,9 @@ msgstr "%s - الصلاحيات الكاملة"
 #: code:addons/ncollection_core/models/permission_profile.py:0
 msgid "Ready-made template: every permission of %s short of administration. Edit, duplicate or restore it."
 msgstr "قالب جاهز: كل صلاحيات %s دون الإدارة. يمكنك تعديله أو نسخه أو استعادته."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid "%(profiles)s is still given to users: take it away from them first, or archive it."
+msgstr "%(profiles)s لا يزال ممنوحاً لمستخدمين: أزله منهم أولاً أو قم بأرشفته."

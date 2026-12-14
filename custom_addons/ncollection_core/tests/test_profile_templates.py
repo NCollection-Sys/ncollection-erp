@@ -123,3 +123,20 @@ class TestProfileTemplates(TransactionCase):
         renamed.with_context(lang='ar_001').name = 'اسمنا'
         self.Profile._nc_refresh_names()
         self.assertEqual(renamed.with_context(lang='ar_001').name, 'اسمنا', 'a rename is never undone')
+
+    def test_10_a_profile_given_then_taken_back_can_be_deleted(self):
+        profile = self.Profile.with_user(self.owner).create({
+            'name': 'D5 deletable', 'category_id': self.partner_manager.privilege_id.category_id.id,
+            'group_ids': [(6, 0, self.partner_manager.ids)]})
+        self.member.with_user(self.owner).nc_set_profiles(profile.ids)
+        self.assertEqual(profile.user_count, 1)
+        with self.assertRaises(ValidationError):
+            profile.with_user(self.owner).unlink()
+        self.member.with_user(self.owner).nc_set_profiles([])
+        profile.invalidate_recordset(['user_count'])
+        self.assertEqual(profile.user_count, 0)
+        carrier = self.env['ncollection.role'].with_context(active_test=False).search(
+            [('nc_single_profile_id', '=', profile.id)])
+        self.assertTrue(carrier)
+        profile.with_user(self.owner).unlink()
+        self.assertFalse(carrier.exists())

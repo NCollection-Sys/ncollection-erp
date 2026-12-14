@@ -51,8 +51,8 @@ class UserInvite(models.TransientModel):
 
     @api.depends_context('uid')
     def _compute_available_role_ids(self):
-        roles = self.env['ncollection.role'].search([('active', '=', True), ('nc_single_profile_id', '=', False)]
-                                                   ).filtered('available')
+        roles = self.env['ncollection.role'].search(
+            [('active', '=', True), ('nc_single_profile_id', '=', False)]).filtered('available')
         for wizard in self:
             wizard.available_role_ids = roles
 

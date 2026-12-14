@@ -18,9 +18,9 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-_logger = logging.getLogger(__name__)
-
 from ..wizards.audience import _contact_for, _stats
+
+_logger = logging.getLogger(__name__)
 
 SEPARATOR = '|'
 
@@ -200,7 +200,8 @@ class ResPartnerImportMatch(models.Model):
         from odoo.tools import email_normalize  # noqa: PLC0415
         emails = [email_normalize(vals.get('email') or '') or False for vals in vals_list]
         wanted = sorted({e for e in emails if e})
-        found = self.search([('email_normalized', 'in', wanted), ('type', '=', 'contact')]) if wanted else self.browse()
+        found = self.search([('email_normalized', 'in', wanted), ('type', '=', 'contact')]) \
+            if wanted else self.browse()
         protected = self._nc_protected_partner_ids(found)
         by_email = {}
         for partner in found:

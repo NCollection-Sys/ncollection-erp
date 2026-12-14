@@ -146,7 +146,8 @@ class TestContactMailingLists(TransactionCase):
                                                   'nc_mailing_list_ids': [(6, 0, self.uae.ids)]})
 
     def test_10_blank_cells_keep_stored_values(self):
-        partner = self.Partner.create({'name': 'Keep Me', 'email': 'keepme@example.com', 'website': 'https://keep.example',
+        partner = self.Partner.create({'name': 'Keep Me', 'email': 'keepme@example.com',
+                                       'website': 'https://keep.example',
                                        'company_name': 'Keep Co'})
         result = self._import([['Keep Me', 'keepme@example.com', '', '', '']])
         self.assertEqual(result['ids'], [partner.id])

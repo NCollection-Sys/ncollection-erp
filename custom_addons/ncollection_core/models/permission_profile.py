@@ -80,11 +80,15 @@ class PermissionProfile(models.Model):
                                                 profile.group_ids != profile.nc_template_group_ids)
 
     def _compute_user_count(self):
-        Assignment = self.env['ncollection.role.assignment'].sudo()
+        """Users holding the profile directly (through its carrier role): two queries for the whole list."""
+        ids = [pid for pid in self.ids if isinstance(pid, int)]
+        roles = self.env['ncollection.role'].sudo().with_context(active_test=False).search(
+            [('nc_single_profile_id', 'in', ids)]) if ids else self.env['ncollection.role']
+        counts = dict(self.env['ncollection.role.assignment'].sudo()._read_group(
+            [('role_id', 'in', roles.ids)], ['role_id'], ['__count'])) if roles else {}
+        by_profile = {role.nc_single_profile_id.id: counts.get(role, 0) for role in roles}
         for profile in self:
-            role = self.env['ncollection.role'].sudo().with_context(active_test=False).search(
-                [('nc_single_profile_id', '=', profile.id)], limit=1) if profile.id else False
-            profile.user_count = Assignment.search_count([('role_id', '=', role.id)]) if role else 0
+            profile.user_count = by_profile.get(profile.id, 0)
 
     def _nc_own_role(self):
         """The hidden custom role that carries this profile when it is given straight to a user (created once)."""
@@ -222,11 +226,21 @@ class PermissionProfile(models.Model):
     def _unlink_except_used(self):
         if not self.env.su:
             self._nc_require_administrator()
-        used = self.filtered('role_ids')
+        # the hidden carrier role (profile given straight to users) is not a role the administrator sees: it never
+        # blocks by itself; it blocks only while users still hold the profile, and that is said in those words
+        Role = self.env['ncollection.role'].sudo().with_context(active_test=False)
+        carriers = Role.search([('nc_single_profile_id', 'in', self.ids)])
+        held = self.filtered('user_count')
+        if held:
+            raise ValidationError(self.env._(
+                "%(profiles)s is still given to users: take it away from them first, or archive it.",
+                profiles=', '.join(held.mapped('name'))))
+        used = self.filtered(lambda p: p.role_ids - carriers)
         if used:
             raise ValidationError(self.env._(
                 "%(profiles)s is still used by %(roles)s: take it out of those roles first, or archive it.",
-                profiles=', '.join(used.mapped('name')), roles=', '.join(used.role_ids.mapped('name'))))
+                profiles=', '.join(used.mapped('name')), roles=', '.join((used.role_ids - carriers).mapped('name'))))
+        carriers.unlink()                                  # unused carriers go with their profile
 
     def unlink(self):
         self._nc_audit('deleted')
