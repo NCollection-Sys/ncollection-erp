@@ -139,7 +139,8 @@ class MailingTrace(models.Model):
                 try:
                     vals = {
                         'model': target._name, 'res_id': target.id, 'message_type': 'notification',
-                        'subtype_id': note.id, 'body': trace._nc_localised()._nc_body(event), 'date': when or fields.Datetime.now(),
+                        'subtype_id': note.id, 'body': trace._nc_localised()._nc_body(event),
+                        'date': when or fields.Datetime.now(),
                         'author_id': trace.mass_mailing_id.user_id.partner_id.id or False,
                         'record_name': target.display_name, 'nc_trace_id': trace.id, 'nc_trace_event': event,
                         'subject': trace.mass_mailing_id.subject or False,
