@@ -331,9 +331,16 @@ class ResUsers(models.Model):
             if lang not in dict(self.env['res.lang'].get_installed()):
                 raise UserError(self.env._("That language is not installed."))
             changes['lang'] = lang
+        # only what really changes is written and audited; the username keeps its old value in the trail (never a
+        # secret: no password, no token)
+        current = self.sudo()
+        changes = {k: v for k, v in changes.items() if (current[k] or False) != (v or False)}
         if changes:
-            self.sudo().write(changes)
-            self._nc_audit('admin_user_update', 'updated: %s' % ', '.join(sorted(changes)))
+            detail = ', '.join(sorted(changes))
+            if 'login' in changes:
+                detail += ' (username %s -> %s)' % (current.login, changes['login'])
+            current.write(changes)
+            self._nc_audit('admin_user_update', 'updated: %s' % detail)
         return True
 
     # ------------------------------------------------------------------ password reset

@@ -203,8 +203,8 @@ msgid ""
 "the contacts instead (Actions > Archive): they disappear from lists and "
 "choices, and their history stays intact."
 msgstr ""
-"لا يمكن حذف جهات الاتصال هذه: لا تزال مستخدمة في %(records)s. لا تُحذف أبدًا "
-"السجلات المرتبطة بقيود محاسبية أو تاريخية. أرشف جهات الاتصال بدلًا من ذلك "
+"لا يمكن حذف جهات الاتصال هذه: لا تزال مستخدمة في %(records)s. لا تُحذف أبدًا"
+" السجلات المرتبطة بقيود محاسبية أو تاريخية. أرشف جهات الاتصال بدلًا من ذلك "
 "(إجراءات > أرشفة): تختفي من القوائم والاختيارات ويبقى سجلها كما هو."
 
 #. module: ncollection_contacts
@@ -223,7 +223,9 @@ msgstr "رابط تيك توك"
 #. module: ncollection_contacts
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_form_nc_social
 msgid "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"TikTok\"/>"
-msgstr "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"تيك توك\"/>"
+msgstr ""
+"<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"تيك "
+"توك\"/>"
 
 #. module: ncollection_contacts
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_partner_tree_nc_contact_columns
@@ -304,7 +306,9 @@ msgstr "يجب أن يكون المسؤول عن جهة الاتصال مستخ�
 msgid ""
 "The country '%(value)s' in field '%%(field)s' is ambiguous (it could be: "
 "%(names)s). Use the ISO code or the full country name."
-msgstr "الدولة '%(value)s' في الحقل '%%(field)s' غير محددة (قد تكون: %(names)s). استخدم رمز ISO أو الاسم الكامل للدولة."
+msgstr ""
+"الدولة '%(value)s' في الحقل '%%(field)s' غير محددة (قد تكون: %(names)s). "
+"استخدم رمز ISO أو الاسم الكامل للدولة."
 
 #. module: ncollection_contacts
 #: model:ir.model.fields,help:ncollection_contacts.field_res_partner__nc_contact_owner_id
@@ -342,7 +346,9 @@ msgstr "رابط واتساب"
 msgid ""
 "WhatsApp number, separate from Phone and Mobile. International form "
 "(+971...) gives a WhatsApp link; a leading 0 is kept."
-msgstr "رقم واتساب، منفصل عن الهاتف والجوال. الصيغة الدولية (+971...) تعطي رابط واتساب؛ ويُحتفظ بالصفر في البداية."
+msgstr ""
+"رقم واتساب، منفصل عن الهاتف والجوال. الصيغة الدولية (+971...) تعطي رابط "
+"واتساب؛ ويُحتفظ بالصفر في البداية."
 
 #. module: ncollection_contacts
 #. odoo-python
@@ -350,7 +356,9 @@ msgstr "رقم واتساب، منفصل عن الهاتف والجوال. ال�
 msgid ""
 "WhatsApp: enter a phone number (digits, optionally starting with + or 00), "
 "for example +971501234567 or 0501234567. Got: %(value)s"
-msgstr "واتساب: أدخل رقم هاتف (أرقام، يمكن أن يبدأ بـ + أو 00)، مثل +971501234567 أو 0501234567. القيمة المدخلة: %(value)s"
+msgstr ""
+"واتساب: أدخل رقم هاتف (أرقام، يمكن أن يبدأ بـ + أو 00)، مثل +971501234567 أو"
+" 0501234567. القيمة المدخلة: %(value)s"
 
 #. module: ncollection_contacts
 #: model_terms:ir.ui.view,arch_db:ncollection_contacts.view_res_partner_filter_nc_owner

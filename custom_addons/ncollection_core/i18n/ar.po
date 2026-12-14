@@ -257,6 +257,8 @@ msgstr "الرئيس التنفيذي"
 #: code:addons/ncollection_core/static/src/label_editor/label_editor.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
 #: code:addons/ncollection_core/static/src/list_columns/list_columns.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_edit_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_roles_form
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -357,6 +359,8 @@ msgstr "الدولة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -384,6 +388,8 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -801,6 +807,8 @@ msgstr "مؤشر الأداء"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -828,6 +836,8 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1613,6 +1623,8 @@ msgstr "استُخدم في"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_audit__user_id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__user_id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__user_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__user_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__user_id
 msgid "User"
 msgstr "المستخدم"
 
@@ -1632,6 +1644,7 @@ msgstr "تمت دعوة المستخدم"
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
 #: model:ir.model.fields,field_description:ncollection_core.field_ir_mail_server__smtp_user
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__login
 msgid "Username"
 msgstr "اسم المستخدم"
 
@@ -2028,6 +2041,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_properties_base_definition__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -2086,6 +2102,9 @@ msgstr "اسم العرض"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__id
+#: model:ir.model.fields,field_description:ncollection_core.field_properties_base_definition__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -2237,6 +2256,7 @@ msgstr "يحتاج المستخدم إلى اسم واسم مستخدم."
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_access_line_search
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_invite_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_edit_form
 msgid "Access"
 msgstr "الصلاحيات"
 
@@ -2349,6 +2369,7 @@ msgstr "تأكيد كلمة المرور الجديدة"
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_list
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__email
 msgid "Contact email"
 msgstr "البريد الإلكتروني للتواصل"
 
@@ -2470,6 +2491,7 @@ msgstr ""
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__name
 msgid "Full name"
 msgstr "الاسم الكامل"
 
@@ -2711,6 +2733,8 @@ msgstr "إعادة تعيين كلمة المرور"
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_list
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_role_search
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__role_ids
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__role_ids
 msgid "Roles"
 msgstr "الأدوار"
 
@@ -3293,6 +3317,7 @@ msgstr "لا يمكن تغيير إعدادات الأعمال إلا لمسؤو
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 #: code:addons/ncollection_core/static/src/label_editor/label_editor.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_settings_delegation_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_edit_form
 msgid "Save"
 msgstr "حفظ"
 
@@ -3680,6 +3705,7 @@ msgstr "التسميات"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_override__lang
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_label_rule__lang
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_label_override_search
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__lang
 msgid "Language"
 msgstr "اللغة"
 
@@ -4951,6 +4977,7 @@ msgstr "إضافة / إزالة لغات"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_language_manage_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_roles_form
 msgid "Apply"
 msgstr "تطبيق"
 
@@ -5829,8 +5856,8 @@ msgid ""
 "A discovered access level mirrors one group of an installed application; "
 "create your own access level to combine groups."
 msgstr ""
-"مستوى الوصول المكتشف يطابق مجموعة واحدة من تطبيق مثبت؛ أنشئ مستوى وصول خاصًا بك "
-"لدمج المجموعات."
+"مستوى الوصول المكتشف يطابق مجموعة واحدة من تطبيق مثبت؛ أنشئ مستوى وصول خاصًا"
+" بك لدمج المجموعات."
 
 #. module: ncollection_core
 #. odoo-python
@@ -5846,9 +5873,9 @@ msgid ""
 "A person can hold several roles; they get every access any of them gives. Removing a role takes\n"
 "                    away only what no other role of theirs still gives. Administration is never given by a custom role."
 msgstr ""
-"يمكن للشخص أن يحمل عدة أدوار؛ ويحصل على كل صلاحية يمنحها أي منها. إزالة دور تسحب فقط ما لا يمنحه دور آخر لديه. "
-"لا يمنح الدور المخصص صلاحيات الإدارة أبدًا."
-
+"يمكن للشخص أن يحمل عدة أدوار؛ ويحصل على كل صلاحية يمنحها أي منها. إزالة دور "
+"تسحب فقط ما لا يمنحه دور آخر لديه. لا يمنح الدور المخصص صلاحيات الإدارة "
+"أبدًا."
 
 #. module: ncollection_core
 #. odoo-javascript
@@ -5865,11 +5892,163 @@ msgstr "%s - الصلاحيات الكاملة"
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/permission_profile.py:0
-msgid "Ready-made template: every permission of %s short of administration. Edit, duplicate or restore it."
-msgstr "قالب جاهز: كل صلاحيات %s دون الإدارة. يمكنك تعديله أو نسخه أو استعادته."
+msgid ""
+"Ready-made template: every permission of %s short of administration. Edit, "
+"duplicate or restore it."
+msgstr ""
+"قالب جاهز: كل صلاحيات %s دون الإدارة. يمكنك تعديله أو نسخه أو استعادته."
 
 #. module: ncollection_core
 #. odoo-python
 #: code:addons/ncollection_core/models/permission_profile.py:0
-msgid "%(profiles)s is still given to users: take it away from them first, or archive it."
-msgstr "%(profiles)s لا يزال ممنوحاً لمستخدمين: أزله منهم أولاً أو قم بأرشفته."
+msgid ""
+"%(profiles)s is still given to users: take it away from them first, or "
+"archive it."
+msgstr ""
+"%(profiles)s لا يزال ممنوحاً لمستخدمين: أزله منهم أولاً أو قم بأرشفته."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/permission_profile.py:0
+msgid "%s (copy)"
+msgstr "%s (نسخة)"
+
+#. module: ncollection_core
+#: model:ir.model.constraint,message:ncollection_core.constraint_ncollection_role_single_profile_unique
+msgid "A profile is carried by one role."
+msgstr "كل ملف صلاحيات يحمله دور واحد."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__nc_template
+msgid "Application template"
+msgstr "قالب التطبيق"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_search
+msgid "Application templates"
+msgstr "قوالب التطبيقات"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__nc_single_profile_id
+msgid "Carries the profile"
+msgstr "يحمل ملف الصلاحيات"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_user_roles
+msgid "Change the roles of a workspace user"
+msgstr "تغيير أدوار مستخدم مساحة العمل"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__nc_template_modified
+msgid "Customised"
+msgstr "معدَّل"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_edit_form
+msgid "Details"
+msgstr "التفاصيل"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_user_edit
+msgid "Edit a workspace user"
+msgstr "تعديل مستخدم مساحة العمل"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/res_users_admin.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_edit_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+msgid "Edit user"
+msgstr "تعديل المستخدم"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_res_users__nc_profile_ids
+msgid ""
+"Module permission profiles given directly to this user, on top of the roles."
+msgstr ""
+"ملفات صلاحيات الوحدات الممنوحة لهذا المستخدم مباشرة، إضافة إلى الأدوار."
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_user_invite__profile_ids
+msgid "Module permission profiles given in addition to the roles."
+msgstr "ملفات صلاحيات الوحدات الممنوحة إضافة إلى الأدوار."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__nc_template_group_ids
+msgid "Original groups"
+msgstr "المجموعات الأصلية"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__profile_ids
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_invite__profile_ids
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__profile_ids
+#: model:ir.model.fields,field_description:ncollection_core.field_res_users__nc_profile_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_form
+msgid "Permission profiles"
+msgstr "ملفات الصلاحيات"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__phone
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "Put back the groups this application template was generated with?"
+msgstr "هل تريد إعادة المجموعات التي أُنشئ بها قالب التطبيق هذا؟"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_form
+msgid "Restore template"
+msgstr "استعادة القالب"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_role__nc_single_profile_id
+msgid ""
+"Set on the hidden role that carries one profile given directly to users."
+msgstr ""
+"يُضبط على الدور المخفي الذي يحمل ملف صلاحيات ممنوحاً للمستخدمين مباشرة."
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_list
+msgid "Template"
+msgstr "قالب"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/res_users_admin.py:0
+msgid "That language is not installed."
+msgstr "هذه اللغة غير مثبتة."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/res_users_admin.py:0
+msgid "The username %s is already used."
+msgstr "اسم المستخدم %s مستخدم بالفعل."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/res_users_admin.py:0
+msgid ""
+"The username cannot be an email address. Use 3-64 letters, digits, dots, "
+"dashes or underscores."
+msgstr ""
+"لا يمكن أن يكون اسم المستخدم بريداً إلكترونياً. استخدم من 3 إلى 64 حرفاً أو "
+"رقماً أو نقطة أو شرطة أو شرطة سفلية."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/role.py:0
+msgid "This role carries a profile given directly to users: edit the profile."
+msgstr ""
+"هذا الدور يحمل ملف صلاحيات ممنوحاً للمستخدمين مباشرة: عدّل ملف الصلاحيات."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__user_count
+msgid "Users (direct)"
+msgstr "المستخدمون (مباشرة)"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_permission_profile__nc_template_group_ids
+msgid "What the template was generated with; Restore puts these back."
+msgstr "ما أُنشئ به القالب؛ الاستعادة تعيدها."

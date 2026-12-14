@@ -292,6 +292,7 @@ msgstr "الشركة (جهة الاتصال)"
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__partner_id
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_form_nc
+#: model:ir.model,name:ncollection_mass_mailing.model_res_partner
 msgid "Contact"
 msgstr "جهة الاتصال"
 
@@ -437,6 +438,9 @@ msgstr "فشل التسليم"
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -606,6 +610,9 @@ msgstr "كيف أُضيفت جهة الاتصال هذه. فارغ: أُضيفت
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -1299,6 +1306,7 @@ msgstr "مستبعدة"
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mail_message__nc_trace_event__failed
 msgid "failed"
 msgstr "فاشلة"
 
@@ -1366,6 +1374,7 @@ msgstr "قيد الإرسال"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mail_message__nc_trace_event__sent
 msgid "sent"
 msgstr "مرسلة"
 
@@ -1518,8 +1527,8 @@ msgid ""
 "A refusal of marketing email is recorded only by the person's own "
 "unsubscribe and cannot be changed here."
 msgstr ""
-"لا يُسجَّل رفض البريد التسويقي إلا بإلغاء الشخص نفسه لاشتراكه، ولا يمكن تغييره "
-"هنا."
+"لا يُسجَّل رفض البريد التسويقي إلا بإلغاء الشخص نفسه لاشتراكه، ولا يمكن "
+"تغييره هنا."
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_ncollection_mailing_import_partner__consent_confirmed
@@ -1559,8 +1568,8 @@ msgid ""
 "This contact refused marketing email: it is kept so the refusal stays "
 "respected. Archive it instead."
 msgstr ""
-"رفضت جهة الاتصال هذه البريد التسويقي: يُحتفظ بها ليبقى الرفض محترمًا. أرشفها "
-"بدلًا من ذلك."
+"رفضت جهة الاتصال هذه البريد التسويقي: يُحتفظ بها ليبقى الرفض محترمًا. أرشفها"
+" بدلًا من ذلك."
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
@@ -1669,8 +1678,12 @@ msgstr "معدل الارتداد"
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
-msgid "Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are never counted."
-msgstr "تحميل صورة التتبع ÷ المسلّمة. ليس دليلاً مؤكداً على القراءة: الصور المحجوبة لا تُحتسب أبداً."
+msgid ""
+"Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are"
+" never counted."
+msgstr ""
+"تحميل صورة التتبع ÷ المسلّمة. ليس دليلاً مؤكداً على القراءة: الصور المحجوبة "
+"لا تُحتسب أبداً."
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_res_partner_search_nc_pick
@@ -1858,13 +1871,21 @@ msgstr "عنوان الإرسال الافتراضي"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
-msgid "Link this contact to a Contact to keep its social profiles (the Contact holds them)."
-msgstr "اربط جهة الاتصال هذه بجهة اتصال في دليل جهات الاتصال لحفظ حساباتها الاجتماعية (جهة الاتصال هي التي تحفظها)."
+msgid ""
+"Link this contact to a Contact to keep its social profiles (the Contact "
+"holds them)."
+msgstr ""
+"اربط جهة الاتصال هذه بجهة اتصال في دليل جهات الاتصال لحفظ حساباتها "
+"الاجتماعية (جهة الاتصال هي التي تحفظها)."
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
-msgid "<i class=\"fa fa-linkedin fa-fw text-muted\" aria-hidden=\"true\" title=\"LinkedIn\"/>"
-msgstr "<i class=\"fa fa-linkedin fa-fw text-muted\" aria-hidden=\"true\" title=\"لينكدإن\"/>"
+msgid ""
+"<i class=\"fa fa-linkedin fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"LinkedIn\"/>"
+msgstr ""
+"<i class=\"fa fa-linkedin fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"لينكدإن\"/>"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
@@ -1873,18 +1894,28 @@ msgstr "فتح"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
-msgid "<i class=\"fa fa-facebook fa-fw text-muted\" aria-hidden=\"true\" title=\"Facebook\"/>"
-msgstr "<i class=\"fa fa-facebook fa-fw text-muted\" aria-hidden=\"true\" title=\"فيسبوك\"/>"
+msgid ""
+"<i class=\"fa fa-facebook fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"Facebook\"/>"
+msgstr ""
+"<i class=\"fa fa-facebook fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"فيسبوك\"/>"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
-msgid "<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" title=\"Instagram\"/>"
-msgstr "<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" title=\"إنستغرام\"/>"
+msgid ""
+"<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"Instagram\"/>"
+msgstr ""
+"<i class=\"fa fa-instagram fa-fw text-muted\" aria-hidden=\"true\" "
+"title=\"إنستغرام\"/>"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
 msgid "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"TikTok\"/>"
-msgstr "<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"تيك توك\"/>"
+msgstr ""
+"<i class=\"fa fa-music fa-fw text-muted\" aria-hidden=\"true\" title=\"تيك "
+"توك\"/>"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_workflow
@@ -1939,8 +1970,12 @@ msgstr "فتح آخر نشاط"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
-msgid "The mailbox a new mailing is sent from (it can be changed on each mailing). Only the workspace's own outgoing mailboxes are offered."
-msgstr "صندوق البريد الذي تُرسل منه الحملة الجديدة (يمكن تغييره في كل حملة). لا تُعرض إلا صناديق البريد الصادرة الخاصة بمساحة العمل."
+msgid ""
+"The mailbox a new mailing is sent from (it can be changed on each mailing). "
+"Only the workspace's own outgoing mailboxes are offered."
+msgstr ""
+"صندوق البريد الذي تُرسل منه الحملة الجديدة (يمكن تغييره في كل حملة). لا "
+"تُعرض إلا صناديق البريد الصادرة الخاصة بمساحة العمل."
 
 #. module: ncollection_mass_mailing
 #. odoo-python
@@ -1952,8 +1987,12 @@ msgstr "ليس لجهة الاتصال هذه عنوان بريد إلكترون
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
 #, python-format
-msgid "%s is blacklisted (the person asked to receive no e-mail). Remove it from the blacklist first."
-msgstr "%s في القائمة السوداء (طلب صاحبه عدم استلام أي بريد). أزله من القائمة السوداء أولًا."
+msgid ""
+"%s is blacklisted (the person asked to receive no e-mail). Remove it from "
+"the blacklist first."
+msgstr ""
+"%s في القائمة السوداء (طلب صاحبه عدم استلام أي بريد). أزله من القائمة "
+"السوداء أولًا."
 
 #. module: ncollection_mass_mailing
 #. odoo-python
@@ -2062,8 +2101,11 @@ msgstr "البريد الوارد غير مربوط بعد."
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
-msgid "Replies appear here once an incoming mailbox (IMAP / POP) is set up for this workspace."
-msgstr "تظهر الردود هنا بعد إعداد صندوق بريد وارد (IMAP / POP) لمساحة العمل هذه."
+msgid ""
+"Replies appear here once an incoming mailbox (IMAP / POP) is set up for this"
+" workspace."
+msgstr ""
+"تظهر الردود هنا بعد إعداد صندوق بريد وارد (IMAP / POP) لمساحة العمل هذه."
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
@@ -2163,9 +2205,12 @@ msgstr "لا يوجد خادم صادر بعد: أضف خادمًا لإرسال
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
 msgid ""
-"Not sent: its sending configuration is no longer an active outgoing mail server. Choose another \"Send From\" and send it again. No other server was used."
+"Not sent: its sending configuration is no longer an active outgoing mail "
+"server. Choose another \"Send From\" and send it again. No other server was "
+"used."
 msgstr ""
-"لم تُرسل: إعداد الإرسال الخاص بها لم يعد خادم بريد صادرًا نشطًا. اختر \"الإرسال من\" آخر وأرسلها مجددًا. لم يُستخدم أي خادم آخر."
+"لم تُرسل: إعداد الإرسال الخاص بها لم يعد خادم بريد صادرًا نشطًا. اختر "
+"\"الإرسال من\" آخر وأرسلها مجددًا. لم يُستخدم أي خادم آخر."
 
 #. module: ncollection_mass_mailing
 #. odoo-python
@@ -2191,36 +2236,47 @@ msgstr "الخوادم الصادرة"
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
 msgid ""
-"The mailboxes replies and incoming e-mails are fetched from, and where they are routed. Use Test & Confirm on each one."
+"The mailboxes replies and incoming e-mails are fetched from, and where they "
+"are routed. Use Test & Confirm on each one."
 msgstr ""
-"صناديق البريد التي تُجلب منها الردود والرسائل الواردة، وإلى أين تُوجَّه. استخدم \"اختبار وتأكيد\" لكل منها."
+"صناديق البريد التي تُجلب منها الردود والرسائل الواردة، وإلى أين تُوجَّه. "
+"استخدم \"اختبار وتأكيد\" لكل منها."
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
 msgid ""
-"The outgoing server AND address a new mailing or e-mail is sent through (it can be changed on each one). Two servers with the same address are two configurations."
+"The outgoing server AND address a new mailing or e-mail is sent through (it "
+"can be changed on each one). Two servers with the same address are two "
+"configurations."
 msgstr ""
-"الخادم الصادر والعنوان اللذان تُرسل عبرهما الحملة أو الرسالة الجديدة (يمكن تغييرهما لكل واحدة). خادمان بالعنوان نفسه هما إعدادان منفصلان."
+"الخادم الصادر والعنوان اللذان تُرسل عبرهما الحملة أو الرسالة الجديدة (يمكن "
+"تغييرهما لكل واحدة). خادمان بالعنوان نفسه هما إعدادان منفصلان."
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_mailing__nc_sender
 msgid ""
-"The sending configuration (outgoing server and address) this mailing leaves through: it sets both the From address and the server. Empty: Odoo's own server choice."
+"The sending configuration (outgoing server and address) this mailing leaves "
+"through: it sets both the From address and the server. Empty: Odoo's own "
+"server choice."
 msgstr ""
-"إعداد الإرسال (الخادم الصادر والعنوان) الذي تخرج عبره هذه الحملة: يحدد عنوان المُرسِل والخادم معًا. فارغ: اختيار الخادم الافتراضي للنظام."
+"إعداد الإرسال (الخادم الصادر والعنوان) الذي تخرج عبره هذه الحملة: يحدد عنوان"
+" المُرسِل والخادم معًا. فارغ: اختيار الخادم الافتراضي للنظام."
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.res_config_settings_view_form_nc_default_sender
 msgid ""
-"The servers your mailings and e-mails leave through: host, port, encryption, authentication, the address they may send as. Test each one from its form."
+"The servers your mailings and e-mails leave through: host, port, encryption,"
+" authentication, the address they may send as. Test each one from its form."
 msgstr ""
-"الخوادم التي تخرج عبرها حملاتك ورسائلك: المضيف والمنفذ والتشفير والمصادقة والعنوان الذي يُسمح بالإرسال باسمه. اختبر كل خادم من نموذجه."
+"الخوادم التي تخرج عبرها حملاتك ورسائلك: المضيف والمنفذ والتشفير والمصادقة "
+"والعنوان الذي يُسمح بالإرسال باسمه. اختبر كل خادم من نموذجه."
 
 #. module: ncollection_mass_mailing
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/models/mail_sender.py:0
 msgid ""
-"This sending configuration is not one of the workspace's active outgoing mail servers."
+"This sending configuration is not one of the workspace's active outgoing "
+"mail servers."
 msgstr "إعداد الإرسال هذا ليس من خوادم البريد الصادر النشطة في مساحة العمل."
 
 #. module: ncollection_mass_mailing
@@ -2348,7 +2404,11 @@ msgid ""
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
-msgstr "الحالة حسب الأنشطة\nمتأخرة: تجاوز تاريخ الاستحقاق\nاليوم: تاريخ النشاط هو اليوم\nمخططة: أنشطة مستقبلية."
+msgstr ""
+"الحالة حسب الأنشطة\n"
+"متأخرة: تجاوز تاريخ الاستحقاق\n"
+"اليوم: تاريخ النشاط هو اليوم\n"
+"مخططة: أنشطة مستقبلية."
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__activity_exception_decoration
@@ -2375,14 +2435,18 @@ msgstr "واتساب (جهة الاتصال)"
 msgid ""
 "WhatsApp number of this mailing contact when it is not linked to a contact. "
 "A linked contact's own WhatsApp number takes precedence."
-msgstr "رقم واتساب لجهة اتصال المراسلة هذه عندما لا تكون مرتبطة بجهة اتصال. رقم واتساب جهة الاتصال المرتبطة له الأولوية."
+msgstr ""
+"رقم واتساب لجهة اتصال المراسلة هذه عندما لا تكون مرتبطة بجهة اتصال. رقم "
+"واتساب جهة الاتصال المرتبطة له الأولوية."
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_partner_whatsapp
 msgid ""
 "WhatsApp number, separate from Phone and Mobile. International form "
 "(+971...) gives a WhatsApp link; a leading 0 is kept."
-msgstr "رقم واتساب، منفصل عن الهاتف والجوال. الصيغة الدولية (+971...) تعطي رابط واتساب؛ ويُحتفظ بالصفر في البداية."
+msgstr ""
+"رقم واتساب، منفصل عن الهاتف والجوال. الصيغة الدولية (+971...) تعطي رابط "
+"واتساب؛ ويُحتفظ بالصفر في البداية."
 
 #. module: ncollection_mass_mailing
 #. odoo-python
@@ -2390,7 +2454,9 @@ msgstr "رقم واتساب، منفصل عن الهاتف والجوال. ال�
 msgid ""
 "WhatsApp: enter a phone number (digits, optionally starting with + or 00). "
 "Got: %(value)s"
-msgstr "واتساب: أدخل رقم هاتف (أرقام، يمكن أن يبدأ بـ + أو 00). القيمة المدخلة: %(value)s"
+msgstr ""
+"واتساب: أدخل رقم هاتف (أرقام، يمكن أن يبدأ بـ + أو 00). القيمة المدخلة: "
+"%(value)s"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
@@ -2455,8 +2521,12 @@ msgstr "يحتاج %s إلى بريد إلكتروني صالح للانضمام
 #. module: ncollection_mass_mailing
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
-msgid "%(email)s unsubscribed from %(list)s (or refused marketing e-mail): it is not added back."
-msgstr "ألغى %(email)s اشتراكه في %(list)s (أو رفض البريد التسويقي): لن تتم إعادة إضافته."
+msgid ""
+"%(email)s unsubscribed from %(list)s (or refused marketing e-mail): it is "
+"not added back."
+msgstr ""
+"ألغى %(email)s اشتراكه في %(list)s (أو رفض البريد التسويقي): لن تتم إعادة "
+"إضافته."
 
 #. module: ncollection_mass_mailing
 #. odoo-python
@@ -2594,6 +2664,7 @@ msgstr "قوالب الرسائل"
 
 #. module: ncollection_mass_mailing
 #: model:ir.cron,cron_name:ncollection_mass_mailing.cron_nc_campaign_activity
+#: model:ir.actions.server,name:ncollection_mass_mailing.cron_nc_campaign_activity_ir_actions_server
 msgid "Email Marketing: record campaign activity on recipients"
 msgstr "التسويق عبر البريد: تسجيل نشاط الحملات لدى المستلمين"
 
@@ -2632,3 +2703,47 @@ msgstr "محاولات تسجيل النشاط"
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__nc_activity_error
 msgid "Activity Error"
 msgstr "خطأ تسجيل النشاط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_trace__nc_activity_pending
+msgid "Changed since its recipient history was last recorded."
+msgstr "تغيّر منذ آخر تسجيل لسجل المستلم."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mail_compose_message_nc_campaign_template
+msgid "Choose a template from Email Marketing"
+msgstr "اختر قالباً من التسويق عبر البريد الإلكتروني"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__nc_inbox_filters
+msgid "Dashboard inbox filters"
+msgstr "فلاتر صندوق الوارد في لوحة المعلومات"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_trace__nc_activity_attempts
+msgid "Failed attempts to record this trace's recipient history."
+msgstr "المحاولات الفاشلة لتسجيل سجل المستلم لهذا الأثر."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_partner__nc_mailing_lists_import
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_users__nc_mailing_lists_import
+msgid ""
+"Import column: mailing list names separated by | (for example: UAE Buyers | "
+"European Buyers). Adds the contact to those existing lists; never removes a "
+"membership and never creates a list."
+msgstr ""
+"عمود الاستيراد: أسماء القوائم البريدية مفصولة بـ | (مثال: UAE Buyers | "
+"European Buyers). يضيف جهة الاتصال إلى تلك القوائم الموجودة؛ لا يزيل أي "
+"عضوية ولا ينشئ قائمة."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_partner__nc_mailing_list_ids
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_users__nc_mailing_list_ids
+msgid "The mailing lists this contact receives campaigns from."
+msgstr "القوائم البريدية التي تتلقى منها جهة الاتصال هذه الحملات."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_trace__nc_activity_error
+msgid ""
+"Why the recipient history could not be recorded (after the last attempt)."
+msgstr "سبب تعذر تسجيل سجل المستلم (بعد آخر محاولة)."

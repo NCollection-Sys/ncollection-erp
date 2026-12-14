@@ -41,7 +41,9 @@ class TestUserEdit(TransactionCase):
         # the change is audited when the audit module is there
         log = self.env.get('ncollection.auth.log')
         if log is not None:
-            self.assertTrue(log.sudo().search_count([('event_type', '=', 'admin_user_update')]))
+            entry = log.sudo().search([('event_type', '=', 'admin_user_update')], order='id desc', limit=1)
+            self.assertIn('username e_member -> edited.member', entry.detail)
+            self.assertNotIn('lang', entry.detail, 'only what changed is audited')
 
     def test_02_duplicate_or_email_username_refused(self):
         with self.assertRaises(UserError):
