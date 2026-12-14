@@ -85,6 +85,12 @@ class MailingTrace(models.Model):
             return record or None
         return None
 
+    def _nc_localised(self):
+        """The history is written once and read by everyone, so it is written in the language of the person who sent
+        the campaign (Odoo's own rule for tracking: the acting user's language), not the cron's."""
+        lang = self.mass_mailing_id.user_id.lang or self.mass_mailing_id.create_uid.lang
+        return self.with_context(lang=lang) if lang else self
+
     def _nc_body(self, event):
         mailing = self.mass_mailing_id
         labels = {
@@ -133,7 +139,7 @@ class MailingTrace(models.Model):
                 try:
                     vals = {
                         'model': target._name, 'res_id': target.id, 'message_type': 'notification',
-                        'subtype_id': note.id, 'body': trace._nc_body(event), 'date': when or fields.Datetime.now(),
+                        'subtype_id': note.id, 'body': trace._nc_localised()._nc_body(event), 'date': when or fields.Datetime.now(),
                         'author_id': trace.mass_mailing_id.user_id.partner_id.id or False,
                         'record_name': target.display_name, 'nc_trace_id': trace.id, 'nc_trace_event': event,
                         'subject': trace.mass_mailing_id.subject or False,

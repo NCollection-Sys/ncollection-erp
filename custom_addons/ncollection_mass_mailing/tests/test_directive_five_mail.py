@@ -175,3 +175,20 @@ class TestDirectiveFiveMail(TransactionCase):
         _m, traces = self._campaign(contact)
         traces.write({'is_test_trace': True, 'trace_status': 'sent', 'sent_datetime': fields.Datetime.now()})
         self.assertEqual(self.env['mailing.trace']._cron_nc_record_activity(), 0)
+
+    def test_r09_history_is_written_in_the_senders_language(self):
+        """The cron has no user: the history follows the language of whoever sent the campaign (Arabic here)."""
+        self.env['res.lang']._activate_lang('ar_001')
+        self.env['ir.module.module']._load_module_terms(['ncollection_mass_mailing'], ['ar_001'], overwrite=True)
+        sender = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'D5 AR sender', 'login': 'd5_ar_sender', 'lang': 'ar_001',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('mass_mailing.group_mass_mailing_user').id])]})
+        contact = self.Contact.create({'name': 'AR1', 'email': 'ar1@example.com', 'list_ids': [(4, self.mlist.id)]})
+        mailing, traces = self._campaign(contact)
+        mailing.user_id = sender
+        traces.write({'trace_status': 'sent', 'sent_datetime': fields.Datetime.now()})
+        self.env['mailing.trace']._cron_nc_record_activity()
+        body = self.env['mail.message'].search([('nc_trace_id', '=', traces.id)]).body
+        self.assertNotIn('Campaign e-mail sent', body)
+        self.assertIn('الحملة', body)
