@@ -2747,3 +2747,29 @@ msgstr "القوائم البريدية التي تتلقى منها جهة ال
 msgid ""
 "Why the recipient history could not be recorded (after the last attempt)."
 msgstr "سبب تعذر تسجيل سجل المستلم (بعد آخر محاولة)."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_res_config_settings
+msgid "Config Settings"
+msgstr "تهيئة الإعدادات"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_mail_compose_message
+msgid "Email composition wizard"
+msgstr "معالج تأليف رسالة بريد إلكتروني"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_fetchmail_server
+msgid "Incoming Mail Server"
+msgstr "خادم البريد الوارد"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_mail__nc_trace_event
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__nc_trace_event
+msgid "Nc Trace Event"
+msgstr "حدث التتبع"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_res_users_settings
+msgid "User Settings"
+msgstr "إعدادات المستخدم"

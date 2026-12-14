@@ -123,6 +123,7 @@ msgstr "الشركات"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__company_id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -208,6 +209,7 @@ msgstr ""
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__date
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__date
 msgid "Date"
 msgstr "التاريخ"
 
@@ -257,6 +259,7 @@ msgstr "الفواتير المباشرة بدون حركة مخزون (السج
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__display_name
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -285,6 +288,7 @@ msgstr "فاتورة عميل مسودة: منتجات مخزنية لا تتو�
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_move__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_stock_picking__id
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_validate_account_move__id
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -375,6 +379,8 @@ msgstr "لم يتم تجهيز أي تحويل مخزون لهذا المستن�
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_mode__off
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_in_mode__off
+#: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_out_mode__off
 msgid "Off (accounting only)"
 msgstr "متوقف (محاسبة فقط)"
 
@@ -431,6 +437,7 @@ msgstr "متغير المنتج"
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_history__quantity
+#: model:ir.model.fields,field_description:ncollection_invoice_stock.field_ncollection_invoice_stock_event__quantity
 msgid "Quantity"
 msgstr "الكمية"
 
@@ -546,6 +553,7 @@ msgstr ""
 
 #. module: ncollection_invoice_stock
 #: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_history_list
+#: model_terms:ir.ui.view,arch_db:ncollection_invoice_stock.view_nc_invoice_stock_event_list
 msgid "Total"
 msgstr "الإجمالي"
 
@@ -662,7 +670,12 @@ msgid ""
 " (and no lot / serial must be chosen); otherwise the delivery waits for the "
 "warehouse. Invoices linked to a sales order always follow the order's own "
 "delivery."
-msgstr "فواتير العملاء غير المرتبطة بأمر بيع (منتجات مخزنية). \"عملية مستودع\" تنشئ أمر تسليم يعتمده مستخدم المستودع؛ ولا يتغير المخزون المتاح إلا عندها. \"تلقائي\" ينشئ التسليم ويعتمده عند ترحيل الفاتورة، فقط إذا كانت الكمية كاملة متوفرة (ولا يلزم اختيار رقم دفعة / تسلسلي)؛ وإلا ينتظر التسليم المستودع. الفواتير المرتبطة بأمر بيع تتبع دائمًا تسليم الأمر نفسه."
+msgstr ""
+"فواتير العملاء غير المرتبطة بأمر بيع (منتجات مخزنية). \"عملية مستودع\" تنشئ "
+"أمر تسليم يعتمده مستخدم المستودع؛ ولا يتغير المخزون المتاح إلا عندها. "
+"\"تلقائي\" ينشئ التسليم ويعتمده عند ترحيل الفاتورة، فقط إذا كانت الكمية "
+"كاملة متوفرة (ولا يلزم اختيار رقم دفعة / تسلسلي)؛ وإلا ينتظر التسليم "
+"المستودع. الفواتير المرتبطة بأمر بيع تتبع دائمًا تسليم الأمر نفسه."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_out_mode
@@ -707,7 +720,9 @@ msgstr "الحدث"
 msgid ""
 "Every delivery and receipt created from a direct customer invoice or vendor bill:\n"
 "            created, validated (automatically or by the warehouse), left pending and why, cancelled, or failed. Read-only."
-msgstr "كل تسليم واستلام أُنشئ من فاتورة عميل أو فاتورة مورد مباشرة: أُنشئ، اعتُمد (تلقائيًا أو من المستودع)، تُرك معلقًا ولماذا، أُلغي، أو فشل. للقراءة فقط."
+msgstr ""
+"كل تسليم واستلام أُنشئ من فاتورة عميل أو فاتورة مورد مباشرة: أُنشئ، اعتُمد "
+"(تلقائيًا أو من المستودع)، تُرك معلقًا ولماذا، أُلغي، أو فشل. للقراءة فقط."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__ncollection_invoice_stock_event__event__failed
@@ -837,7 +852,9 @@ msgstr "عملية المخزون"
 msgid ""
 "Summary of the two direct-invoice stock settings. Setting it applies the "
 "same mode to customer invoices and supplier bills."
-msgstr "ملخص إعدادَي مخزون الفواتير المباشرة. تعيينه يطبق الوضع نفسه على فواتير العملاء وفواتير الموردين."
+msgstr ""
+"ملخص إعدادَي مخزون الفواتير المباشرة. تعيينه يطبق الوضع نفسه على فواتير "
+"العملاء وفواتير الموردين."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,help:ncollection_invoice_stock.field_res_company__nc_invoice_stock_in_mode
@@ -849,7 +866,12 @@ msgid ""
 "receipt when the bill is posted (a lot / serial product waits for the "
 "warehouse: numbers are never invented). Bills linked to a purchase order "
 "always follow the order's own receipts."
-msgstr "فواتير الموردين غير المرتبطة بأمر شراء (منتجات مخزنية). \"عملية مستودع\" تنشئ استلامًا يعتمده مستخدم المستودع؛ ولا يتغير المخزون المتاح إلا عندها. \"تلقائي\" ينشئ الاستلام ويعتمده عند ترحيل الفاتورة (المنتج ذو الدفعة / الرقم التسلسلي ينتظر المستودع: لا تُختلق الأرقام أبدًا). الفواتير المرتبطة بأمر شراء تتبع دائمًا استلامات الأمر نفسه."
+msgstr ""
+"فواتير الموردين غير المرتبطة بأمر شراء (منتجات مخزنية). \"عملية مستودع\" "
+"تنشئ استلامًا يعتمده مستخدم المستودع؛ ولا يتغير المخزون المتاح إلا عندها. "
+"\"تلقائي\" ينشئ الاستلام ويعتمده عند ترحيل الفاتورة (المنتج ذو الدفعة / "
+"الرقم التسلسلي ينتظر المستودع: لا تُختلق الأرقام أبدًا). الفواتير المرتبطة "
+"بأمر شراء تتبع دائمًا استلامات الأمر نفسه."
 
 #. module: ncollection_invoice_stock
 #: model:ir.model.fields,field_description:ncollection_invoice_stock.field_res_company__nc_invoice_stock_in_mode
@@ -879,4 +901,3 @@ msgstr "عملية مستودع"
 #: model:ir.model.fields.selection,name:ncollection_invoice_stock.selection__res_company__nc_invoice_stock_out_mode__prepare
 msgid "Warehouse operation (validated by the warehouse)"
 msgstr "عملية مستودع"
-

@@ -6052,3 +6052,52 @@ msgstr "المستخدمون (مباشرة)"
 #: model:ir.model.fields,help:ncollection_core.field_ncollection_permission_profile__nc_template_group_ids
 msgid "What the template was generated with; Restore puts these back."
 msgstr "ما أُنشئ به القالب؛ الاستعادة تعيدها."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_res_config_settings
+msgid "Config Settings"
+msgstr "تهيئة الإعدادات"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_out_mode
+msgid "Customer invoices: outgoing stock"
+msgstr "فواتير العملاء: المخزون الصادر"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ir_mail_server
+msgid "Mail Server"
+msgstr "خادم البريد الإلكتروني"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__nc_retired
+msgid "Nc Retired"
+msgstr "متقاعد"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ir_mail_server__smtp_user
+msgid "Optional username for SMTP authentication"
+msgstr "الاسم الاختياري للمستخدم لمُصادقة SMTP"
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_properties_base_definition
+msgid "Properties Base Definition"
+msgstr "تعريف قاعدة الخصائص"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_user_edit_form
+msgid ""
+"Saving applies the details and the access at once. A person gets every right any of their roles and\n"
+"                    profiles gives; removing one takes away only what nothing else of theirs still gives."
+msgstr ""
+"الحفظ يطبق التفاصيل والصلاحيات معاً. يحصل الشخص على كل صلاحية يمنحها أي من "
+"أدواره وملفات صلاحياته."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_in_mode
+msgid "Supplier bills: incoming stock"
+msgstr "فواتير الموردين: المخزون الوارد"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_in_mode
+msgid "Vendor bills: incoming stock"
+msgstr "فواتير الموردين: المخزون الوارد"

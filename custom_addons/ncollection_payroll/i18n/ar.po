@@ -160,6 +160,7 @@ msgstr "مسودة"
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__employee_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__employee_id
+#: model:ir.model,name:ncollection_payroll.model_hr_employee
 msgid "Employee"
 msgstr "الموظف"
 
@@ -343,6 +344,7 @@ msgstr "المعلمات المستخدمة"
 #. module: ncollection_payroll
 #: model:ir.ui.menu,name:payroll.payroll_menu_root
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_company_form_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_officers
 msgid "Payroll"
 msgstr "الرواتب"
 
@@ -520,7 +522,6 @@ msgstr "تاريخ التحقق"
 msgid "Waiting approval"
 msgstr "بانتظار الاعتماد"
 
-
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_loan_line_ids
 msgid "Loan installments"
@@ -545,13 +546,15 @@ msgid ""
 "account. Set the NET rule credit account to a reconcilable Payable account "
 "(e.g. Salaries payable)."
 msgstr ""
-"لا يوجد ما يُدفع: لا توجد قسيمة مؤكدة بصافي راتب مفتوح على حساب دائن. "
-"اضبط حساب الدائن لقاعدة صافي الراتب على حساب دائنين قابل للتسوية (مثل الرواتب المستحقة)."
+"لا يوجد ما يُدفع: لا توجد قسيمة مؤكدة بصافي راتب مفتوح على حساب دائن. اضبط "
+"حساب الدائن لقاعدة صافي الراتب على حساب دائنين قابل للتسوية (مثل الرواتب "
+"المستحقة)."
 
 #. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/hr_payslip.py:0
-msgid "Payslip %s is already paid. Unreconcile its payment before cancelling it."
+msgid ""
+"Payslip %s is already paid. Unreconcile its payment before cancelling it."
 msgstr "قسيمة الراتب %s مدفوعة. ألغِ تسوية الدفعة قبل إلغائها."
 
 #. module: ncollection_payroll
@@ -575,3 +578,394 @@ msgstr "مسؤول"
 #: model:res.groups,name:payroll.group_payroll_manager
 msgid "Manager"
 msgstr "مدير"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_res_config_settings
+msgid "Config Settings"
+msgstr "تهيئة الإعدادات"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__create_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__create_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__create_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__create_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_input__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_line__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_worked_days__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_frozen_child__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_follower_ids
+msgid "Followers"
+msgstr "المتابعين"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعين (الشركاء)"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_input__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_line__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_worked_days__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ir_module_module__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_frozen_child__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_config_settings__id
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة عليك رؤيتها."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__message_has_error
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__write_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__write_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__write_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__write_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسائل"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_ir_module_module
+msgid "Module"
+msgstr "التطبيق"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_payroll_officer_ids
+msgid "Payroll officers"
+msgstr "مسؤولو الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_reversal_move_id
+msgid "Reversal entry"
+msgstr "قيد العكس"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل النصية القصيرة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع الإلكتروني"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"A confirmed payslip goes back to draft only by being cancelled (its salary "
+"entry is reversed), never directly."
+msgstr ""
+"لا تعود قسيمة الراتب المؤكدة إلى المسودة إلا بإلغائها (يُعكس قيد الراتب)، "
+"وليس مباشرة أبداً."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/parameter.py:0
+msgid "A parameter is verified by its Mark verified action only."
+msgstr "لا يُعتمد المعامل إلا من خلال إجراء \"تعليم كمعتمد\"."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "A payslip is created as a draft; its state comes from its actions."
+msgstr "تُنشأ قسيمة الراتب كمسودة؛ وتأتي حالتها من إجراءاتها."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid ""
+"A submitted or approved batch, or one with confirmed or cancelled payslips, "
+"is kept: reset it to draft instead, or cancel its payslips."
+msgstr ""
+"الدفعة المقدَّمة أو المعتمدة، أو التي تحتوي على قسائم رواتب مؤكدة أو ملغاة، "
+"تُحفظ: أعدها إلى المسودة بدلاً من ذلك، أو ألغِ قسائمها."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid ""
+"Approval reset to draft by %(user)s. Before: %(state)s, submitted by "
+"%(sub)s, approved by %(app)s."
+msgstr ""
+"أُعيد الاعتماد إلى المسودة بواسطة %(user)s. قبل ذلك: %(state)s، قدّمها "
+"%(sub)s، واعتمدها %(app)s."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid ""
+"Batch %s has confirmed payslips: cancel them first (their salary entries are"
+" reversed)."
+msgstr ""
+"الدفعة %s تحتوي على قسائم رواتب مؤكدة: ألغها أولاً (تُعكس قيود رواتبها)."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_config_settings__prevent_compute_on_confirm
+msgid "Confirm payslips without recomputing"
+msgstr "تأكيد قسائم الرواتب دون إعادة الحساب"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Only a payroll manager cancels a payslip."
+msgstr "لا يلغي قسيمة الراتب إلا مدير الرواتب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Only a payroll manager confirms payslips."
+msgstr "لا يؤكد قسائم الرواتب إلا مدير الرواتب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "Only a payroll manager sets a payroll batch back to draft."
+msgstr "لا يعيد دفعة الرواتب إلى المسودة إلا مدير الرواتب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Only a payroll manager sets a payslip back to draft."
+msgstr "لا يعيد قسيمة الراتب إلى المسودة إلا مدير الرواتب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"Payslip %s is submitted, approved or confirmed: its figures are frozen. A "
+"payroll manager resets the batch to draft (recorded), corrects it, and the "
+"batch is approved again."
+msgstr ""
+"قسيمة الراتب %s مقدَّمة أو معتمدة أو مؤكدة: أرقامها مجمّدة. يعيد مدير "
+"الرواتب الدفعة إلى المسودة (يُسجَّل ذلك)، ويصححها، ثم تُعتمد الدفعة مجدداً."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"Put the payslip in a batch: a salary is confirmed only once a second payroll"
+" manager has approved its batch."
+msgstr ""
+"ضع قسيمة الراتب في دفعة: لا يُؤكَّد الراتب إلا بعد أن يعتمد مدير رواتب ثانٍ "
+"دفعتها."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "Salary entry %(move)s reversed by %(rev)s on %(date)s by %(user)s."
+msgstr ""
+"عُكس قيد الراتب %(move)s بالقيد %(rev)s بتاريخ %(date)s بواسطة %(user)s."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid "The approval of a batch is set by its Submit and Approve actions only."
+msgstr "لا يُحدَّد اعتماد الدفعة إلا من خلال إجراءي التقديم والاعتماد."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "The batch %s is submitted or approved; set it back to draft first."
+msgstr "الدفعة %s مقدَّمة أو معتمدة؛ أعدها إلى المسودة أولاً."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"The batch %s is submitted or approved; set it back to draft to recompute."
+msgstr "الدفعة %s مقدَّمة أو معتمدة؛ أعدها إلى المسودة لإعادة الحساب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "The batch is submitted or approved: a payroll manager resets it first."
+msgstr "الدفعة مقدَّمة أو معتمدة: يعيد مدير الرواتب ضبطها أولاً."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid "The parameters used are recorded by the computation only."
+msgstr "لا تُسجَّل المعاملات المستخدمة إلا من خلال عملية الحساب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/parameter.py:0
+msgid "The person who entered a value cannot verify it."
+msgstr "لا يمكن لمن أدخل القيمة أن يعتمدها."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"The state and entry of a payslip are set by its Compute, Confirm and Cancel "
+"actions only."
+msgstr ""
+"لا تُحدَّد حالة قسيمة الراتب وقيدها إلا من خلال إجراءات الحساب والتأكيد "
+"والإلغاء."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid ""
+"The status of a loan is set by its Submit, Approve and Cancel actions only."
+msgstr "لا تُحدَّد حالة القرض إلا من خلال إجراءات التقديم والاعتماد والإلغاء."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
+msgid ""
+"These payroll parameters were not verified against the official text: %s"
+msgstr "معاملات الرواتب هذه لم تُعتمد مقابل النص الرسمي: %s"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/loan.py:0
+msgid "This loan already has installments."
+msgstr "هذا القرض لديه أقساط بالفعل."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"This payslip uses payroll parameters nobody has verified against the "
+"official text yet."
+msgstr ""
+"تستخدم قسيمة الراتب هذه معاملات رواتب لم يعتمدها أحد بعد مقابل النص الرسمي."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"Use Cancel to correct a confirmed payslip: its salary entry is reversed and "
+"recorded; then pay the right amount through a new approved batch."
+msgstr ""
+"استخدم الإلغاء لتصحيح قسيمة راتب مؤكدة: يُعكس قيد راتبها ويُسجَّل؛ ثم ادفع "
+"المبلغ الصحيح من خلال دفعة جديدة معتمدة."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__value_set_by
+msgid "Value entered by"
+msgstr "أدخل القيمة"
