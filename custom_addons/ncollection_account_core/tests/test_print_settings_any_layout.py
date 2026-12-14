@@ -122,8 +122,7 @@ class TestPrintSettingsAnyLayout(AccountTestInvoicingCommon):
     def test_odoo_layouts_print_unchanged_for_other_documents(self):
         """Another report on the same layouts (no Print Settings variable) renders exactly as before."""
         self._use_layout('web.external_layout_standard')
-        report = self.env.ref('base.action_report_externalpreview', raise_if_not_found=False)
-        if not report:
-            self.skipTest('no external preview report')
+        # web (always installed) owns this report; the old 'base.' reference never resolved, so the test skipped
+        report = self.env.ref('web.action_report_externalpreview')
         html = report._render_qweb_html(report.report_name, self.env.company.ids)[0].decode()
         self.assertIn('COMPANY-FOOTER', html)
