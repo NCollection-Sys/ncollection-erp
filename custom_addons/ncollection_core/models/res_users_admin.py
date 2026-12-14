@@ -117,6 +117,16 @@ class ResUsers(models.Model):
             user._nc_apply_roles(roles | user._nc_profile_roles(user.nc_profile_ids))
 
     def _nc_profile_roles(self, profiles):
+        # authorise BEFORE the hidden carrier role is created (review M6): the same rule nc_set_roles applies, on
+        # the groups the profiles grant, so a refused caller leaves no role behind even outside a rolled-back request
+        if profiles:
+            self.env['ncollection.settings.policy']._nc_require('users', 'edit')
+            for user in self:
+                user._nc_check_role_change_allowed(self.env['ncollection.role'].browse())
+                if not (self.env.su and self.env.uid == SUPERUSER_ID) and not self.env.user.has_group(ADMIN_GROUP):
+                    if profiles.sudo().group_ids - self.env.user.all_group_ids:
+                        raise AccessError(self.env._(
+                            'You cannot give a role that carries rights you do not have yourself.'))
         Role = self.env['ncollection.role'].sudo()
         for profile in profiles.sudo():
             Role |= profile._nc_own_role()

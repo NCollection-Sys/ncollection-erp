@@ -140,3 +140,29 @@ class TestProfileTemplates(TransactionCase):
         self.assertTrue(carrier)
         profile.with_user(self.owner).unlink()
         self.assertFalse(carrier.exists())
+
+    def test_20_refused_caller_leaves_no_carrier_role(self):
+        """Review M6: authorisation runs BEFORE the hidden carrier role is created, on every path."""
+        Role = self.env['ncollection.role'].with_context(active_test=False)
+        profile = self.Profile.with_user(self.owner).create({
+            'name': 'D5 M6 profile', 'category_id': self.partner_manager.privilege_id.category_id.id,
+            'group_ids': [(6, 0, self.partner_manager.ids)]})
+        before = Role.search_count([('nc_single_profile_id', '=', profile.id)])
+        self.assertEqual(before, 0)
+        # direct RPC-style calls by a user without the right
+        with self.assertRaises(AccessError):
+            self.member.with_user(self.member).nc_set_profiles(profile.ids)
+        with self.assertRaises(AccessError):
+            self.member.with_user(self.member)._nc_profile_roles(profile)
+        # the two wizards
+        Wizard = self.env['ncollection.user.roles'].with_user(self.member)
+        with self.assertRaises(AccessError):
+            Wizard.create({'user_id': self.member.id, 'profile_ids': [(6, 0, profile.ids)]}).action_apply()
+        self.assertEqual(Role.search_count([('nc_single_profile_id', '=', profile.id)]), 0,
+                         'a refused caller must not leave a carrier role behind')
+        # the authorised path still creates exactly one, and deleting the unused profile removes it
+        self.member.with_user(self.owner).nc_set_profiles(profile.ids)
+        self.assertEqual(Role.search_count([('nc_single_profile_id', '=', profile.id)]), 1)
+        self.member.with_user(self.owner).nc_set_profiles([])
+        profile.with_user(self.owner).unlink()
+        self.assertEqual(Role.search_count([('nc_single_profile_id', '=', profile.id)]), 0, 'no orphan role')
