@@ -4,7 +4,7 @@ additive, validated, never re-subscribing); 500-row imports from Contacts and fr
 import csv
 import io
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, TransactionCase, tagged
 
 
@@ -99,15 +99,87 @@ class TestContactMailingLists(TransactionCase):
         # created from inside a list: the list is pre-selected
         # exactly as the list header button calls it: on the (empty) selection, through call_kw
         from odoo.service.model import call_kw
-        action = call_kw(self.env['mailing.contact'].with_context(default_list_ids=[self.eu.id]),
-                         'action_nc_new_full_contact', [[]], {})
+        # the web client sends the action's context as the 'context' kwarg (call_kw REPLACES the env context with it)
+        action = call_kw(self.env['mailing.contact'], 'action_nc_new_full_contact', [[]],
+                         {'context': {'default_list_ids': [self.eu.id]}})
         self.assertEqual(call_kw(self.env['mailing.contact'], 'action_nc_import_full_contacts', [[]], {})['tag'],
                          'import')
         self.assertEqual(action['res_model'], 'res.partner')
         self.assertEqual(action['context']['default_nc_mailing_list_ids'], [self.eu.id])
+        # the form opened by that action: list pre-selected, a second list the user adds is kept
+        form = Form(self.Partner.with_context(**action['context']))
+        form.name = 'From the list'
+        form.email = 'fromlist@example.com'
+        form.nc_mailing_list_ids.add(self.uae)
+        made = form.save()
+        self.assertEqual(made.nc_mailing_list_ids, self.uae | self.eu)
+        # opened from a mailing list record (active_model / active_id) works the same
+        action = call_kw(self.env['mailing.contact'], 'action_nc_new_full_contact', [[]],
+                         {'context': {'active_model': 'mailing.list', 'active_id': self.uae.id}})
+        self.assertEqual(action['context']['default_nc_mailing_list_ids'], [self.uae.id])
 
     def test_07_import_screen_offers_every_contact_field(self):
         fields_tree = self.env['base_import.import'].get_fields_tree('res.partner')
         names = {f['name'] for f in fields_tree}
         for name in ('nc_mailing_lists_import', 'user_id', 'website', 'category_id', 'country_id'):
             self.assertIn(name, names)
+
+    def test_08_import_never_rewrites_a_user_or_company_identity(self):
+        user = self.env['res.users'].create({'name': 'Real Person', 'login': 'd5_real', 'email': 'real@example.com',
+                                             'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        self._import([['Renamed By File', 'real@example.com', '', '', '']])
+        self.assertEqual(user.partner_id.name, 'Real Person')
+        company_mail = 'company-d5@example.com'
+        self.env.company.partner_id.email = company_mail
+        name = self.env.company.partner_id.name
+        self._import([['Renamed Company', company_mail, '', '', '']])
+        self.assertEqual(self.env.company.partner_id.name, name)
+
+    def test_09_no_mailing_right_no_error(self):
+        plain = self.env['res.users'].create({'name': 'Plain', 'login': 'd5_plain', 'group_ids': [
+            (6, 0, [self.env.ref('base.group_user').id, self.env.ref('base.group_partner_manager').id])]})
+        made = self.Partner.with_user(plain).create({'name': 'Made by plain', 'email': 'plain@example.com'})
+        self.assertFalse(made.sudo().nc_mailing_list_ids)
+        self.assertNotIn('nc_mailing_list_ids', self.Partner.with_user(plain).fields_get())
+        with self.assertRaises(AccessError):              # membership changes still need Email Marketing rights
+            self.Partner.with_user(plain).create({'name': 'Sneaky', 'email': 'sneaky@example.com',
+                                                  'nc_mailing_list_ids': [(6, 0, self.uae.ids)]})
+
+    def test_10_blank_cells_keep_stored_values(self):
+        partner = self.Partner.create({'name': 'Keep Me', 'email': 'keepme@example.com', 'website': 'https://keep.example',
+                                       'company_name': 'Keep Co'})
+        result = self._import([['Keep Me', 'keepme@example.com', '', '', '']])
+        self.assertEqual(result['ids'], [partner.id])
+        self.assertEqual((partner.website, partner.company_name), ('https://keep.example', 'Keep Co'))
+        self._import([['Keep Me', 'keepme@example.com', 'New Co', '', '']])
+        self.assertEqual(partner.company_name, 'New Co', 'a filled cell still updates')
+
+    def test_11_same_new_email_twice_in_one_file_is_one_contact(self):
+        result = self._import([['Twin', 'twin@example.com', '', 'UAE Buyers', ''],
+                               ['Twin Later', 'TWIN@example.com', '', 'European Buyers', 'https://twin.example']])
+        self.assertFalse([m for m in result['messages'] if m['type'] == 'error'])
+        twins = self.Partner.search([('email_normalized', '=', 'twin@example.com')])
+        self.assertEqual(len(twins), 1)
+        self.assertEqual(twins.name, 'Twin Later', 'later rows win, in file order')
+        self.assertEqual(twins.website, 'https://twin.example')
+        self.assertEqual(twins.nc_mailing_list_ids, self.uae | self.eu)
+        self.assertEqual(len(self.env['mailing.contact'].search([('partner_id', '=', twins.id)])), 1)
+
+    def test_12_matching_is_one_query_for_the_batch(self):
+        for i in range(50):
+            self.Partner.create({'name': 'Q%d' % i, 'email': 'q%d@example.com' % i})
+        from unittest.mock import patch
+        Partner = self.Partner.with_context(import_file=True)
+        Model = type(self.Partner)
+        original = Model.search
+        searched = []
+
+        def counting(model, domain, *a, **kw):
+            if model._name == 'res.partner' and any(isinstance(t, (list, tuple)) and t[0] == 'email_normalized'
+                                                    for t in domain):
+                searched.append(domain)
+            return original(model, domain, *a, **kw)
+        with patch.object(Model, 'search', counting):
+            Partner.create([{'name': 'Q%d new' % i, 'email': 'q%d@example.com' % i} for i in range(50)])
+        self.assertEqual(len(searched), 1, 'one e-mail search for the whole batch, not one per row')
+        self.assertEqual(self.Partner.search_count([('email', '=like', 'q%@example.com')]), 50)

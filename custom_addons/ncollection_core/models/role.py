@@ -146,6 +146,7 @@ class NcollectionRole(models.Model):
                     raise AccessError(self.env._("Standard roles are provided by the product."))
                 vals['kind'] = 'custom'
                 vals['code'] = self._nc_new_code(vals.get('name'))
+                vals.pop('nc_single_profile_id', None)     # carrier roles are made by _nc_own_role only
         roles = super().create(vals_list)
         roles._nc_audit('role_define', 'created')
         return roles

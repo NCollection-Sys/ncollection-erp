@@ -44,11 +44,15 @@ class TestSystemAppIcon(TransactionCase):
 
     def test_tenant_logo_wins_inside_a_tenant(self):
         """Directive five, R02: inside a tenant the workspace tile carries the tenant company's own logo."""
-        if 'ncollection.tenant' in self.env:
-            self.skipTest('platform database: the tile is the product')
+        from unittest.mock import patch
+        Menu = type(self.env['ir.ui.menu'])
         buf = io.BytesIO()
         Image.new('RGB', (64, 64), (10, 200, 10)).save(buf, format='PNG')
         self.env.company.sudo().logo = base64.b64encode(buf.getvalue())
-        menus = self.env['ir.ui.menu'].load_web_menus(False)
-        tile = next(m for m in menus.values() if m.get('xmlid') == 'ncollection_branding.menu_component_playground')
-        self.assertTrue(tile['webIconData'].startswith('/web/image/res.company/%d/logo' % self.env.company.id))
+        xmlid = 'ncollection_branding.menu_component_playground'
+        with patch.object(Menu, '_nc_is_platform_database', lambda self: False):      # a tenant database
+            menus = self.env['ir.ui.menu'].load_web_menus(False)
+            tile = next(m for m in menus.values() if m.get('xmlid') == xmlid)
+            self.assertTrue(tile['webIconData'].startswith('/web/image/res.company/%d/logo' % self.env.company.id))
+        with patch.object(Menu, '_nc_is_platform_database', lambda self: True):       # the platform: the product's
+            self.assertIsNone(self.env['ir.ui.menu']._nc_tenant_app_icon_url())

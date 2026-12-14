@@ -13,8 +13,12 @@ by ``partner_id``) carries the subscriptions, created or linked with the same ru
   read, else the row is refused with the name (Odoo's import reports the row); a list is never created by an import.
 Respects record rules (lists are read as the user) and one tenant = one database.
 """
+import logging
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
 
 from ..wizards.audience import _contact_for, _stats
 
@@ -27,9 +31,11 @@ class ResPartner(models.Model):
     nc_mailing_list_ids = fields.Many2many(
         'mailing.list', string='Mailing List Memberships', compute='_compute_nc_mailing_list_ids',
         inverse='_inverse_nc_mailing_list_ids', search='_search_nc_mailing_list_ids',
+        groups='mass_mailing.group_mass_mailing_user',
         help="The mailing lists this contact receives campaigns from.")
     nc_mailing_lists_import = fields.Char(
         string='Mailing Lists', compute='_compute_nc_mailing_lists_import', inverse='_inverse_nc_mailing_lists_import',
+        groups='mass_mailing.group_mass_mailing_user',
         help="Import column: mailing list names separated by | (for example: UAE Buyers | European Buyers). Adds the "
              "contact to those existing lists; never removes a membership and never creates a list.")
 
@@ -39,6 +45,9 @@ class ResPartner(models.Model):
 
     @api.depends_context('uid')
     def _compute_nc_mailing_list_ids(self):
+        if not self.env['mailing.subscription'].has_access('read'):
+            self.nc_mailing_list_ids = False                # no Email Marketing right: nothing shown, no error
+            return
         subs = self.env['mailing.subscription'].search([
             ('contact_id.partner_id', 'in', self.ids), ('opt_out', '=', False)]) if self.ids else []
         by_partner = {}
@@ -49,6 +58,7 @@ class ResPartner(models.Model):
             partner.nc_mailing_list_ids = by_partner.get(partner.id, self.env['mailing.list'])
 
     def _search_nc_mailing_list_ids(self, operator, value):
+        self.env['mailing.subscription'].check_access('read')
         subs = self.env['mailing.subscription'].search([('list_id', operator, value), ('opt_out', '=', False)])
         return [('id', 'in', subs.contact_id.partner_id.ids)]
 
@@ -57,16 +67,29 @@ class ResPartner(models.Model):
             partner.nc_mailing_lists_import = (' %s ' % SEPARATOR).join(partner.nc_mailing_list_ids.mapped('name'))
 
     # ------------------------------------------------------------------ applying memberships
-    def _nc_refused_emails(self, mlist):
+    def _nc_refused_emails(self, mlist, cache=None):
+        """E-mails that must never be (re)subscribed to this list: opted out of it, or refused marketing.
+        Computed once per list per operation (``cache``), not per row."""
+        if cache is not None and mlist.id in cache:
+            return cache[mlist.id]
         Subscription = self.env['mailing.subscription'].sudo()
         refused = set(Subscription.search([('list_id', '=', mlist.id), ('opt_out', '=', True)])
                       .contact_id.mapped('email_normalized'))
-        refused |= set(self.env['mailing.contact'].sudo().with_context(active_test=False).search(
-            [('nc_marketing_refused', '=', True), ('email_normalized', '!=', False)]).mapped('email_normalized'))
+        if cache is not None and 'refused_all' in cache:
+            refused |= cache['refused_all']
+        else:
+            everywhere = set(self.env['mailing.contact'].sudo().with_context(active_test=False).search(
+                [('nc_marketing_refused', '=', True), ('email_normalized', '!=', False)]).mapped('email_normalized'))
+            if cache is not None:
+                cache['refused_all'] = everywhere
+            refused |= everywhere
+        if cache is not None:
+            cache[mlist.id] = refused
         return refused
 
-    def _nc_add_to_lists(self, lists):
+    def _nc_add_to_lists(self, lists, cache=None):
         Subscription = self.env['mailing.subscription']
+        cache = {} if cache is None else cache
         for partner in self:
             if not lists:
                 continue
@@ -81,13 +104,19 @@ class ResPartner(models.Model):
                     "%(email)s unsubscribed from %(list)s: it is not added back.",
                     email=contact.email_normalized, list=', '.join(opted_out.mapped('name'))))
             for mlist in lists - current.list_id:
-                if contact.email_normalized in self._nc_refused_emails(mlist):
+                if contact.email_normalized in self._nc_refused_emails(mlist, cache):
                     raise UserError(self.env._(
                         "%(email)s unsubscribed from %(list)s (or refused marketing e-mail): it is not added back.",
                         email=contact.email_normalized, list=mlist.name))
                 Subscription.create({'contact_id': contact.id, 'list_id': mlist.id})
+        # not stored, no @api.depends (it reads another model): drop the cached value so this transaction sees it
+        self.invalidate_recordset(['nc_mailing_list_ids', 'nc_mailing_lists_import'])
 
     def _inverse_nc_mailing_list_ids(self):
+        if not self.env['mailing.subscription'].has_access('read'):
+            if any(partner.nc_mailing_list_ids for partner in self):
+                self.env['mailing.subscription'].check_access('create')    # raises: no Email Marketing right
+            return                                                       # nothing asked: nothing to do
         for partner in self:
             wanted = partner.nc_mailing_list_ids
             contacts = partner._nc_mailing_contacts()
@@ -97,6 +126,7 @@ class ResPartner(models.Model):
             for sub in subs:
                 if sub.list_id not in wanted and not sub.opt_out:
                     sub.unlink()                        # a membership taken away here, not an opt-out
+            partner.invalidate_recordset(['nc_mailing_list_ids', 'nc_mailing_lists_import'])
 
     @api.model
     def _nc_resolve_lists(self, text):
@@ -125,7 +155,7 @@ class ResPartner(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         default_list = self.env.context.get('nc_default_mailing_list_id')
-        if self.env.context.get('import_file'):
+        if self.env.context.get('import_file'):   # Odoo's import (base_import sets it); runs as the user
             return self._nc_import_create_or_update(vals_list, default_list)
         partners = super().create(vals_list)
         if default_list:
@@ -145,29 +175,67 @@ class ResPartnerImportMatch(models.Model):
     _inherit = 'res.partner'
 
     @api.model
+    @api.model
+    def _nc_protected_partner_ids(self, partners):
+        """Partners an import file never rewrites: a user's own (active or archived), a company's, a platform proxy."""
+        partners = partners.sudo().with_context(active_test=False)
+        protected = set(partners.filtered('user_ids').ids)
+        protected |= set(self.env['res.company'].sudo().with_context(active_test=False).search(
+            [('partner_id', 'in', partners.ids)]).partner_id.ids)
+        if 'nc_platform_proxy' in partners._fields:
+            protected |= set(partners.filtered('nc_platform_proxy').ids)
+        return protected
+
+    @api.model
     def _nc_import_create_or_update(self, vals_list, default_list=None):
-        from odoo.tools import email_normalize  # noqa: PLC0415 - local, the module imports it lazily
-        out = self.browse()
-        to_create = []
-        order = []
-        for vals in vals_list:
-            email = email_normalize(vals.get('email') or '')
-            match = self.search([('email_normalized', '=', email)], limit=2) if email else self.browse()
-            if len(match) == 1:
-                match.write(vals)
-                order.append(match)
+        """Odoo's import, one canonical contact per e-mail (deterministic):
+        * ONE search for every e-mail of the batch (not one per row), as the user (record rules apply);
+        * exactly one visible, unprotected contact with that e-mail -> UPDATED with the row's NON-EMPTY values only
+          (a blank cell never wipes what is stored);
+        * several matches -> a new record, as Odoo does (nothing guessed);
+        * the same new e-mail twice in one file -> created ONCE by its first row, later rows fill / override its
+          non-empty values in file order;
+        * no e-mail -> created as Odoo does.
+        Odoo's import runs it in a savepoint per batch, so a refused row rolls back with its batch."""
+        from odoo.tools import email_normalize  # noqa: PLC0415
+        emails = [email_normalize(vals.get('email') or '') or False for vals in vals_list]
+        wanted = sorted({e for e in emails if e})
+        found = self.search([('email_normalized', 'in', wanted), ('type', '=', 'contact')]) if wanted else self.browse()
+        protected = self._nc_protected_partner_ids(found)
+        by_email = {}
+        for partner in found:
+            by_email.setdefault(partner.email_normalized, self.browse())
+            by_email[partner.email_normalized] |= partner
+        Plain = super(ResPartnerImportMatch, self.with_context(import_file=False))
+        plan = []                        # per row: ('existing', record) | ('new', index into to_create) | ('again', i)
+        to_create, first_new = [], {}
+        for vals, email in zip(vals_list, emails):
+            match = by_email.get(email, self.browse()) if email else self.browse()
+            if len(match) == 1 and match.id not in protected:
+                plan.append(('existing', match, vals))
+            elif email and len(match) != 1 and email in first_new:
+                plan.append(('again', first_new[email], vals))
             else:
+                if email and len(match) != 1:
+                    first_new[email] = len(to_create)
+                plan.append(('new', len(to_create), vals))
                 to_create.append(vals)
-                order.append(None)
-        created = iter(super(ResPartnerImportMatch, self.with_context(import_file=False)).create(to_create)
-                       if to_create else [])
-        for item in order:
-            out += item if item is not None else next(created)   # one record per row, order kept
+        created = Plain.create(to_create) if to_create else self.browse()
+        out = self.browse()
+        for kind, ref, vals in plan:
+            record = ref if kind == 'existing' else created[ref]
+            if kind in ('existing', 'again'):
+                update = {k: v for k, v in vals.items() if v not in (False, None, '', [])}
+                if update:
+                    _logger.info('contact import: partner %s updated from a row with the same e-mail', record.id)
+                    record.write(update)
+            out += record                                    # one record per row, order kept
         if default_list:
             mlist = self.env['mailing.list'].browse(int(default_list)).exists()
+            cache = {}
             for partner in out:
                 if mlist and partner.email and mlist not in partner.nc_mailing_list_ids:
-                    partner._nc_add_to_lists(mlist)
+                    partner._nc_add_to_lists(mlist, cache)
         return out
 
 

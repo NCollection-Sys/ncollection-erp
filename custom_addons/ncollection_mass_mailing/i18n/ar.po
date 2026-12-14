@@ -2467,13 +2467,13 @@ msgstr "ألغى %(email)s اشتراكه في %(list)s: لن تتم إعادة 
 #. module: ncollection_mass_mailing
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
-msgid "The mailing list \\\"%s\\\" does not exist (create it first)."
+msgid "The mailing list \"%s\" does not exist (create it first)."
 msgstr "القائمة البريدية \"%s\" غير موجودة (أنشئها أولاً)."
 
 #. module: ncollection_mass_mailing
 #. odoo-python
 #: code:addons/ncollection_mass_mailing/models/res_partner_mailing_lists.py:0
-msgid "Several mailing lists are called \\\"%s\\\": rename one of them."
+msgid "Several mailing lists are called \"%s\": rename one of them."
 msgstr "توجد عدة قوائم بريدية باسم \"%s\": أعد تسمية إحداها."
 
 #. module: ncollection_mass_mailing
