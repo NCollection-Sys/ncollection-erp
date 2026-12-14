@@ -2522,3 +2522,8 @@ msgstr "المحدَّثة"
 #: model:ir.model.fields,help:ncollection_subscription.field_ncollection_module_discovery__offered
 msgid "What plans and tenants can be given after this run."
 msgstr "ما يمكن منحه للخطط والمستأجرين بعد هذه العملية."
+
+#. module: ncollection_subscription
+#: code:addons/ncollection_subscription/models/module_discovery.py:0
+msgid "Only a system administrator can run module discovery."
+msgstr "لا يمكن تشغيل اكتشاف الوحدات إلا لمسؤول النظام."

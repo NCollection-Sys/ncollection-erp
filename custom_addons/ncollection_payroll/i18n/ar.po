@@ -969,3 +969,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__value_set_by
 msgid "Value entered by"
 msgstr "أدخل القيمة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"

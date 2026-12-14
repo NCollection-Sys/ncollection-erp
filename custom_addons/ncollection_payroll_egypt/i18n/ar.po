@@ -153,3 +153,12 @@ msgstr "التأمينات الاجتماعية: الحد الأقصى للأج�
 msgid "Social insurance: minimum monthly insurable wage"
 msgstr "التأمينات الاجتماعية: الحد الأدنى للأجر التأميني الشهري"
 
+#. module: ncollection_payroll_egypt
+#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_hr_payslip__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_payroll_egypt
+#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_hr_payslip__id
+msgid "ID"
+msgstr "المعرف"

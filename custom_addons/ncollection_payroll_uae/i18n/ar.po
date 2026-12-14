@@ -48,3 +48,12 @@ msgstr "المكافأة: عدد السنوات بالمعدل الأول"
 msgid "Payslip"
 msgstr "قسيمة الراتب"
 
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__id
+msgid "ID"
+msgstr "المعرف"
