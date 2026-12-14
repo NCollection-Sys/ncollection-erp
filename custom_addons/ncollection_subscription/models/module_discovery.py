@@ -21,6 +21,7 @@ config_sync.py, ncollection_core permission discovery): a module that is offered
 import logging
 
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 from odoo.modules.module import get_manifest
 
 _logger = logging.getLogger(__name__)
@@ -57,7 +58,8 @@ class ModuleDiscovery(models.Model):
 
     @api.model
     def _nc_offered_names(self):
-        return sorted(e['name'] for e in self.env['ncollection.subscription.plan'].get_selectable_modules()['optional'])
+        catalog = self.env['ncollection.subscription.plan'].get_selectable_modules()['optional']
+        return sorted(e['name'] for e in catalog)
 
     @api.model
     def _nc_run(self, trigger='cron'):
@@ -94,6 +96,9 @@ class ModuleDiscovery(models.Model):
 
     def action_nc_discover_now(self):
         # a list header button: called with the selected rows (possibly none), so not @api.model
+        # Rule 4: the menu is system-admin only, and so is the method (a header button is callable over RPC by anyone)
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(self.env._('Only a system administrator can run module discovery.'))
         run = self._nc_run('manual')
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'view_mode': 'form', 'res_id': run.id,
                 'target': 'current'}

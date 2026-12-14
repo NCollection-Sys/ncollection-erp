@@ -157,7 +157,9 @@ class SubscriptionPlan(models.Model):
         candidates = Module.search([('state', '!=', 'uninstallable'), ('name', 'not in', never_offer)])
         metas = {m.name: nc_catalog_meta(m.name) for m in candidates}
         offered = candidates.filtered(lambda m: metas[m.name].get('offer', m.application))
-        replaced = {name for m in offered for name in (metas[m.name].get('replaces') or [])}
+        # an app hides the engine it wraps only while it can itself be installed; otherwise the engine stays pickable
+        replaced = {name for m in offered if self._nc_module_is_installable(m)
+                    for name in (metas[m.name].get('replaces') or [])}
         optional = offered.filtered(lambda m: m.name not in replaced).read(fields_)
 
         # search_read gives dicts; re-browse for the computed icon rather than

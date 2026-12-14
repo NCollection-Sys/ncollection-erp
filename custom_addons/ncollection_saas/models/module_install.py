@@ -231,7 +231,9 @@ class TenantEntitlementPush(models.Model):
         # not, so the tenant was licensed for an application that was never installed (owner addendum, Payroll).
         # Same queue, same identity keys: when the subscription path also fires, the jobs de-duplicate.
         before = {}
-        if 'plan_id' in vals and not self.env.context.get('nc_entitlement_delivered'):
+        # tenants the subscription path delivers itself: kept on the cursor, never in a client context
+        delivered = self.env.cr.cache.get('nc_entitlement_delivered', set())
+        if 'plan_id' in vals and not set(self.ids) <= delivered:
             before = {t.id: set(t._nc_effective_module_list()) for t in self}
         res = super().write(vals)
         if before:

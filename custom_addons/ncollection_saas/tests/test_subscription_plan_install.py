@@ -44,7 +44,8 @@ class TestSubscriptionPlanChangeInstalls(TransactionCase):
     def test_a_plan_changed_on_the_tenant_itself_installs_too(self):
         """Owner addendum (Payroll): the tenant form's plan field licensed the new app but never queued its install."""
         T = type(self.tenant)
-        with patch.object(T, '_config_sync_enqueue') as sync, patch.object(T, '_nc_enqueue_module_install') as install, \
+        with patch.object(T, '_config_sync_enqueue') as sync, \
+                patch.object(T, '_nc_enqueue_module_install') as install, \
                 patch.object(T, 'database_status', 'ready'):
             self.tenant.write({'plan_id': self.big.id})
         sync.assert_called_once()

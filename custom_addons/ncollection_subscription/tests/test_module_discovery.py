@@ -26,8 +26,6 @@ class TestModuleDiscovery(TransactionCase):
     def test_01_a_brand_new_application_is_offered_without_any_code_naming_it(self):
         self._new_module('nc_probe_future_app', application=True)
         self.assertIn('nc_probe_future_app', self._offered())
-        # and the tenant module wizard reads the same catalog
-        self.assertIn('nc_probe_future_app', self._offered())
 
     def test_02_a_technical_module_is_not_offered_unless_its_manifest_opts_in(self):
         self._new_module('nc_probe_technical', application=False)
@@ -56,8 +54,9 @@ class TestModuleDiscovery(TransactionCase):
         self.assertNotIn('nc_probe_engine', offered)
 
     def test_06_payroll_is_offered_as_one_application_not_the_bare_engine(self):
-        if not self.Module.search_count([('name', '=', 'ncollection_payroll'), ('state', '!=', 'uninstallable')]):
-            self.skipTest('ncollection_payroll is not on this addons path')
+        self.assertTrue(self.Module.search_count([('name', '=', 'ncollection_payroll'),
+                                                  ('state', '!=', 'uninstallable')]),
+                        'ncollection_payroll must be on the addons path (CI aggregates OCA payroll)')
         offered = self._offered()
         self.assertIn('ncollection_payroll', offered)
         self.assertNotIn('payroll', offered, "OCA's engine installs as Payroll's dependency; it is not sold alone")
@@ -76,3 +75,20 @@ class TestModuleDiscovery(TransactionCase):
             run = Discovery._nc_run('cron')
         self.assertIn('nc_probe_deployed', run.added)
         self.assertIn('nc_probe_deployed', run.newly_offered)
+
+    def test_08_only_a_system_administrator_can_run_discovery(self):
+        from odoo.exceptions import AccessError
+        user = self.env['res.users'].create({'name': 'Disc Probe', 'login': 'nc_disc_probe',
+                                             'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        with self.assertRaises(AccessError):
+            self.env['ncollection.module.discovery'].with_user(user).action_nc_discover_now()
+
+    def test_09_an_uninstallable_wrapper_does_not_hide_the_engine(self):
+        self._new_module('nc_probe_engine2', application=True)
+        wrapper = self._new_module('nc_probe_wrapper2', application=True)
+        self.env['ir.module.module.dependency'].sudo().create({'module_id': wrapper.id, 'name': 'nc_not_on_disk'})
+        with patch(META, side_effect=lambda n: {'offer': True, 'replaces': ['nc_probe_engine2']}
+                   if n == 'nc_probe_wrapper2' else {}):
+            offered = self._offered()
+        self.assertNotIn('nc_probe_wrapper2', offered)
+        self.assertIn('nc_probe_engine2', offered)

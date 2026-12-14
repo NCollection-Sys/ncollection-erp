@@ -100,7 +100,12 @@ class Subscription(models.Model):
                 # only the tenant's CURRENT subscription drives its plan
                 if tenant and tenant.subscription_id == sub and tenant.plan_id != sub.plan_id:
                     # this method delivers the change itself (below): the tenant hook must not deliver it twice
-                    tenant.with_context(nc_entitlement_delivered=True).plan_id = sub.plan_id
+                    marks = self.env.cr.cache.setdefault('nc_entitlement_delivered', set())
+                    marks.add(tenant.id)
+                    try:
+                        tenant.plan_id = sub.plan_id
+                    finally:
+                        marks.discard(tenant.id)
                 if tenant:
                     to_sync |= tenant
             to_sync._config_sync_enqueue()
