@@ -9,3 +9,4 @@ from . import provisioning_job
 from . import dashboard
 from . import tenant_module_override
 from . import tenant_module_matrix
+from . import module_discovery

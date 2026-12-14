@@ -17,3 +17,4 @@ from . import test_screen_titles
 from . import test_business_management
 from . import test_shipped_plans_fixture
 from . import test_dashboard_accuracy
+from . import test_module_discovery

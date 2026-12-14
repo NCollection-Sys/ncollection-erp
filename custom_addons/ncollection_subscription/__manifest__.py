@@ -1,6 +1,6 @@
 {
     'name': 'Management',
-    'version': '19.0.1.23.0',
+    'version': '19.0.1.24.0',
     'category': 'Services/SaaS',
     'summary': 'SaaS subscription, tenant and plan management for NCollection ERP',
     'description': """
@@ -29,6 +29,8 @@ SaaS management platform for NCollection ERP administrators:
         'views/provisioning_job_views.xml',
         'views/dashboard_views.xml',
         'views/menus.xml',
+        'views/module_discovery_views.xml',
+        'data/module_discovery_cron.xml',
         'data/demo_data.xml',
     ],
     # Sample tenants + subscriptions: demo databases only (installed WITHOUT demo by default in Odoo 19).

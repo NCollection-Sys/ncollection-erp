@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'NCollection Payroll - United Arab Emirates',
+    'name': 'Payroll - United Arab Emirates',
     'summary': 'UAE end-of-service gratuity (Federal Decree-Law 33/2021, Art. 51) on dated, verifiable parameters',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Payroll/Localization',
     'license': 'LGPL-3',
     'author': 'NCollection',
     'depends': ['ncollection_payroll'],
+    # offered to plans / tenants as an explicit add-on (legal parameters ship UNVERIFIED and block approval)
+    'nc_catalog': {'offer': True},
     'data': ['data/uae_payroll_data.xml'],
 }

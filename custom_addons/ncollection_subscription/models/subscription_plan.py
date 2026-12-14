@@ -4,6 +4,7 @@ from odoo.exceptions import ValidationError
 from .companions import COMPANION_MODULES
 from .gated_modules import GATED_MODULES
 from .localization import PLAN_EXCLUDED_MODULES
+from .module_discovery import nc_catalog_meta
 
 
 class SubscriptionPlan(models.Model):
@@ -150,11 +151,14 @@ class SubscriptionPlan(models.Model):
                        + list(self.LOCALIZATION_MODULES)
                        + list(COMPANION_MODULES)      # entitled by their host (companions.py), never ticked
                        + list(GATED_MODULES))         # entitled per tenant by an override only (gated_modules.py)
-        optional = Module.search_read([
-            ('application', '=', True),
-            ('state', '!=', 'uninstallable'),
-            ('name', 'not in', never_offer),
-        ], fields_)
+        # The offer is decided by each module's OWN manifest (module_discovery.py): 'application': True, or an
+        # explicit 'nc_catalog': {'offer': True}; {'offer': False} opts out; 'replaces' hides the engine an
+        # NCollection app wraps. No list of names lives here, so a new module needs no code to be offered.
+        candidates = Module.search([('state', '!=', 'uninstallable'), ('name', 'not in', never_offer)])
+        metas = {m.name: nc_catalog_meta(m.name) for m in candidates}
+        offered = candidates.filtered(lambda m: metas[m.name].get('offer', m.application))
+        replaced = {name for m in offered for name in (metas[m.name].get('replaces') or [])}
+        optional = offered.filtered(lambda m: m.name not in replaced).read(fields_)
 
         # search_read gives dicts; re-browse for the computed icon rather than
         # duplicating _get_icon_image's logic here.

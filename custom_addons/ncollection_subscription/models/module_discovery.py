@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""Automatic, audited module discovery for the platform catalog (owner addendum, module management).
+
+WHAT "DISCOVERED" MEANS. Odoo's own module table (``ir.module.module``) is the catalog: the plan picker and the tenant
+module wizard both read it live through ``get_selectable_modules`` (#457), so nothing is kept in step by hand and there
+is no whitelist. Odoo refreshes that table on every ``-i`` / ``-u`` of the platform database and from "Update Apps
+List". This model adds the missing piece: a SCHEDULED refresh (and a "Discover now" button) that records what appeared,
+disappeared or changed version, so a newly deployed module shows up without anyone running a command, and every change
+to the catalog is traceable.
+
+WHAT IS OFFERED (controlled, never "whatever is in a folder"). A module is offered to plans and tenants only if
+  * its manifest opts in: ``'application': True`` or ``'nc_catalog': {'offer': True}``; ``{'offer': False}`` opts out;
+  * it is installable and every dependency exists on this platform (``_nc_module_is_installable``);
+  * it is not core, platform-only, a localization, a companion or gated (those have their own rules);
+  * no other offered module declares ``'nc_catalog': {'replaces': [it]}`` (an NCollection app that wraps an engine,
+    e.g. Payroll over OCA's bare ``payroll``, is offered instead of the engine; the engine still installs as its
+    dependency, and a plan that already names it keeps it).
+Installation, entitlement, config sync and permission profiles are the EXISTING pipeline (module_install.py,
+config_sync.py, ncollection_core permission discovery): a module that is offered needs no code of its own to work.
+"""
+import logging
+
+from odoo import api, fields, models
+from odoo.modules.module import get_manifest
+
+_logger = logging.getLogger(__name__)
+
+
+def nc_catalog_meta(name):
+    """The module's own ``nc_catalog`` manifest block ({} when absent or unreadable)."""
+    try:
+        meta = (get_manifest(name) or {}).get('nc_catalog') or {}
+    except Exception:                       # pragma: no cover - a broken manifest is simply not offered
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
+class ModuleDiscovery(models.Model):
+    _name = 'ncollection.module.discovery'
+    _description = 'Module discovery run (platform catalog)'
+    _order = 'id desc'
+
+    run_at = fields.Datetime(default=fields.Datetime.now, readonly=True)
+    trigger = fields.Selection([('cron', 'Scheduled'), ('manual', 'Manual')], readonly=True, required=True)
+    user_id = fields.Many2one('res.users', readonly=True, default=lambda self: self.env.user)
+    added = fields.Text(readonly=True, help='Modules that appeared on the addons path.')
+    removed = fields.Text(readonly=True, help='Modules no longer on the addons path (kept by Odoo as uninstallable).')
+    updated = fields.Text(readonly=True, help='Modules whose available version changed.')
+    offered = fields.Text(readonly=True, help='What plans and tenants can be given after this run.')
+    newly_offered = fields.Text(readonly=True)
+    error = fields.Text(readonly=True)
+
+    @api.model
+    def _nc_snapshot(self):
+        Module = self.env['ir.module.module'].sudo().with_context(active_test=False)
+        return {m.name: (m.state, m.installed_version) for m in Module.search([])}
+
+    @api.model
+    def _nc_offered_names(self):
+        return sorted(e['name'] for e in self.env['ncollection.subscription.plan'].get_selectable_modules()['optional'])
+
+    @api.model
+    def _nc_run(self, trigger='cron'):
+        """Refresh Odoo's module list, then record the difference. Idempotent: a run with nothing new records nothing
+        (scheduled) or an empty line (manual, so the operator sees it ran)."""
+        before, offered_before = self._nc_snapshot(), set(self._nc_offered_names())
+        error = False
+        try:
+            with self.env.cr.savepoint():
+                self.env['ir.module.module'].sudo().update_list()
+        except Exception as exc:            # recorded, never raised into the scheduler
+            _logger.exception("module discovery: update_list failed")
+            error = str(exc)[:2000]
+        after = self._nc_snapshot()
+        offered = self._nc_offered_names()
+        added = sorted(set(after) - set(before))
+        removed = sorted(n for n in before if before[n][0] != 'uninstallable' and after.get(n, ('uninstallable',))[0]
+                         == 'uninstallable')
+        updated = sorted(n for n in set(after) & set(before) if after[n][1] != before[n][1])
+        newly = sorted(set(offered) - offered_before)
+        if trigger == 'cron' and not (added or removed or updated or newly or error):
+            return self.browse()
+        run = self.sudo().create({
+            'trigger': trigger, 'added': ', '.join(added) or False, 'removed': ', '.join(removed) or False,
+            'updated': ', '.join(updated) or False, 'offered': ', '.join(offered), 'newly_offered': ', '.join(newly)
+            or False, 'error': error})
+        _logger.info("module discovery: %d added, %d removed, %d updated, %d newly offered", len(added),
+                     len(removed), len(updated), len(newly))
+        return run
+
+    @api.model
+    def _cron_nc_discover_modules(self):
+        self._nc_run('cron')
+
+    def action_nc_discover_now(self):
+        # a list header button: called with the selected rows (possibly none), so not @api.model
+        run = self._nc_run('manual')
+        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'view_mode': 'form', 'res_id': run.id,
+                'target': 'current'}

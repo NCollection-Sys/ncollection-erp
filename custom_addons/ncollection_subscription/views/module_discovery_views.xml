@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_module_discovery_list" model="ir.ui.view">
+        <field name="name">ncollection.module.discovery.list</field>
+        <field name="model">ncollection.module.discovery</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_nc_discover_now" type="object" string="Discover now" class="btn-primary"
+                            display="always"/>
+                </header>
+                <field name="run_at"/>
+                <field name="trigger"/>
+                <field name="user_id"/>
+                <field name="added"/>
+                <field name="newly_offered"/>
+                <field name="updated" optional="hide"/>
+                <field name="removed" optional="hide"/>
+                <field name="error" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_module_discovery_form" model="ir.ui.view">
+        <field name="name">ncollection.module.discovery.form</field>
+        <field name="model">ncollection.module.discovery</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="run_at"/>
+                        <field name="trigger"/>
+                        <field name="user_id"/>
+                    </group>
+                    <group string="Changes">
+                        <field name="added"/>
+                        <field name="newly_offered"/>
+                        <field name="updated"/>
+                        <field name="removed"/>
+                        <field name="error" invisible="not error"/>
+                    </group>
+                    <group string="Offered to plans and tenants after this run">
+                        <field name="offered" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_module_discovery" model="ir.actions.act_window">
+        <field name="name">Module Discovery</field>
+        <field name="res_model">ncollection.module.discovery</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No discovery run yet</p>
+            <p>New modules on the server are found every hour; use Discover now after a deployment.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ncollection_saas_module_discovery" name="Module Discovery"
+              parent="menu_ncollection_saas_root" action="action_module_discovery" sequence="55"
+              groups="base.group_system"/>
+</odoo>

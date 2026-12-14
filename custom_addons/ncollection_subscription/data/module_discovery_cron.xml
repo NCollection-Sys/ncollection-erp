@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Owner addendum: a newly deployed module reaches the plan / tenant catalog without anyone running a command. -->
+    <record id="cron_nc_module_discovery" model="ir.cron">
+        <field name="name">Platform: discover modules (catalog)</field>
+        <field name="model_id" ref="model_ncollection_module_discovery"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_nc_discover_modules()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>
