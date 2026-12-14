@@ -225,6 +225,23 @@ class TenantEntitlementPush(models.Model):
     """
     _inherit = 'ncollection.tenant'
 
+    def write(self, vals):
+        # A plan changed straight on the tenant (the tenant form) is an entitlement change like any other: the
+        # subscription path (subscription.py) and a plan edit (config_sync.py) already deliver it; this one did
+        # not, so the tenant was licensed for an application that was never installed (owner addendum, Payroll).
+        # Same queue, same identity keys: when the subscription path also fires, the jobs de-duplicate.
+        before = {}
+        if 'plan_id' in vals and not self.env.context.get('nc_entitlement_delivered'):
+            before = {t.id: set(t._nc_effective_module_list()) for t in self}
+        res = super().write(vals)
+        if before:
+            changed = self.filtered(lambda t: set(t._nc_effective_module_list()) != before.get(t.id, set()))
+            changed.filtered(lambda t: t.database_status == 'ready' and t.database_name)._config_sync_enqueue()
+            gaining = changed.filtered(lambda t: set(t._nc_effective_module_list()) - before.get(t.id, set()))
+            if gaining:
+                gaining._nc_enqueue_module_install()
+        return res
+
     def _nc_push_entitlement_change(self):
         ready = self.filtered(
             lambda t: t.database_status == 'ready' and t.database_name)
