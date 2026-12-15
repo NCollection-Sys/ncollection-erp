@@ -2528,3 +2528,31 @@ msgstr "ما يمكن منحه للخطط والمستأجرين بعد هذه �
 #: code:addons/ncollection_subscription/models/module_discovery.py:0
 msgid "Only a system administrator can run module discovery."
 msgstr "لا يمكن تشغيل اكتشاف الوحدات إلا لمسؤول النظام."
+
+#. module: ncollection_subscription
+#. odoo-python
+#: code:addons/ncollection_subscription/models/module_discovery.py:0
+msgid "Another module discovery is running."
+msgstr "هناك عملية اكتشاف وحدات أخرى قيد التشغيل."
+
+#. module: ncollection_subscription
+#. odoo-python
+#: code:addons/ncollection_subscription/models/module_discovery.py:0
+msgid "A module installation or upgrade is in progress."
+msgstr "هناك تثبيت أو ترقية وحدة قيد التنفيذ."
+
+#. module: ncollection_subscription
+#. odoo-python
+#: code:addons/ncollection_subscription/models/module_discovery.py:0
+msgid "Module discovery did not run: %s Try again in a moment."
+msgstr "لم يتم تشغيل اكتشاف الوحدات: %s حاول مرة أخرى بعد قليل."
+
+#. module: ncollection_subscription
+#. odoo-python
+#: code:addons/ncollection_subscription/models/tenant_eligibility.py:0
+msgid ""
+"%(module)s is for %(countries)s tenants only; this tenant's country is "
+"%(actual)s."
+msgstr ""
+"%(module)s مخصّصة للمستأجرين في %(countries)s فقط؛ دولة هذا المستأجر هي "
+"%(actual)s."

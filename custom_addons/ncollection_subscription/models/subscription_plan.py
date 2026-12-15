@@ -1,3 +1,5 @@
+import logging
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -5,6 +7,8 @@ from .companions import COMPANION_MODULES
 from .gated_modules import GATED_MODULES
 from .localization import PLAN_EXCLUDED_MODULES
 from .module_discovery import nc_catalog_meta
+
+_logger = logging.getLogger(__name__)
 
 
 class SubscriptionPlan(models.Model):
@@ -158,8 +162,19 @@ class SubscriptionPlan(models.Model):
         metas = {m.name: nc_catalog_meta(m.name) for m in candidates}
         offered = candidates.filtered(lambda m: metas[m.name].get('offer', m.application))
         # an app hides the engine it wraps only while it can itself be installed; otherwise the engine stays pickable
-        replaced = {name for m in offered if self._nc_module_is_installable(m)
-                    for name in (metas[m.name].get('replaces') or [])}
+        # and only an engine it actually DEPENDS on (directly or transitively): a manifest can never hide an unrelated
+        # module from the catalog (security review: 'replaces': ['crm'] would otherwise make CRM unpickable)
+        replaced = set()
+        for m in offered:
+            wanted = metas[m.name].get('replaces') or []
+            if not wanted or not self._nc_module_is_installable(m):
+                continue
+            closure = self._nc_dependency_closure(m)
+            refused = [name for name in wanted if name not in closure]
+            if refused:
+                _logger.warning("catalog: %s may not replace %s (not among its dependencies); ignored",
+                                m.name, ', '.join(refused))
+            replaced |= {name for name in wanted if name in closure}
         optional = offered.filtered(lambda m: m.name not in replaced).read(fields_)
 
         # search_read gives dicts; re-browse for the computed icon rather than
@@ -175,6 +190,20 @@ class SubscriptionPlan(models.Model):
 
         return {'core': rows(core),
                 'optional': rows(optional, drop_uninstallable=True)}
+
+    @api.model
+    def _nc_dependency_closure(self, module):
+        """Names of every module ``module`` depends on, transitively (not itself)."""
+        Module = self.env['ir.module.module'].sudo()
+        seen, todo = set(), list(module.dependencies_id.mapped('name'))
+        while todo:
+            name = todo.pop()
+            if name in seen:
+                continue
+            seen.add(name)
+            dep = Module.search([('name', '=', name)], limit=1)
+            todo.extend(dep.dependencies_id.mapped('name'))
+        return seen
 
     @api.model
     def _nc_module_is_installable(self, module):

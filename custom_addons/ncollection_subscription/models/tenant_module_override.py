@@ -94,14 +94,14 @@ class TenantModuleOverride(models.Model):
         tenant whose books are not verified, or a non-UAE tenant, cannot be given UAE e-invoicing by mistake."""
         for override in self:
             name = (override.module_name or '').strip()
-            if not (override.active and override.mode == 'enable' and is_gated(name)):
+            if not (override.active and override.mode == 'enable'):
                 continue
             eligible, reasons = override.tenant_id._nc_module_eligibility(name)
             if not eligible:
                 raise ValidationError(self.env._(
                     "'%(module)s' cannot be enabled for tenant '%(tenant)s': %(reasons)s",
                     module=name, tenant=override.tenant_id.display_name, reasons=' '.join(reasons)))
-            if not (override.reason or '').strip():
+            if is_gated(name) and not (override.reason or '').strip():
                 # the same rule as the helper's: the decision to give a tenant a regulated capability is attributable
                 raise ValidationError(self.env._(
                     "A reason (a ticket or approval reference) is required to enable %s.", name))

@@ -5,6 +5,16 @@ from odoo import models
 from odoo.exceptions import UserError
 
 from .gated_modules import GATED_MODULES, gated_rule, is_gated
+from .module_discovery import nc_catalog_meta
+
+
+def nc_module_countries(module_name):
+    """Countries a module is for, from its OWN manifest (``'nc_catalog': {'countries': ['AE']}``); empty = any.
+
+    Statutory modules (payroll localizations) declare it, so a tenant of another country can never be entitled to
+    them by a plan or an override: the rule lives with the module, not in a list here."""
+    countries = nc_catalog_meta(module_name).get('countries') or []
+    return {str(c).upper() for c in countries} if isinstance(countries, (list, tuple, set)) else set()
 
 
 class TenantEligibility(models.Model):
@@ -26,6 +36,12 @@ class TenantEligibility(models.Model):
         self.ensure_one()
         rule = gated_rule(module_name)
         if not rule:
+            countries = nc_module_countries(module_name)
+            if countries and not self._nc_country_allows(module_name):
+                return False, [self.env._(
+                    "%(module)s is for %(countries)s tenants only; this tenant's country is %(actual)s.",
+                    module=module_name, countries=', '.join(sorted(countries)),
+                    actual=(self.country_id.code or '').upper() or self.env._("not set"))]
             return True, []
         reasons = []
         country = (self.country_id.code or '').upper()
@@ -67,7 +83,15 @@ class TenantEligibility(models.Model):
     def _nc_apply_eligibility_gate(self, modules):
         """``modules`` minus every gated module this tenant is not (or no longer) eligible for."""
         self.ensure_one()
-        return [name for name in modules if name not in GATED_MODULES or self._nc_module_eligibility(name)[0]]
+        return [name for name in modules
+                if (name not in GATED_MODULES or self._nc_module_eligibility(name)[0])
+                and self._nc_country_allows(name)]
+
+    def _nc_country_allows(self, module_name):
+        """False when the module's manifest names countries and this tenant's is not one of them (none set: False)."""
+        self.ensure_one()
+        countries = nc_module_countries(module_name)
+        return not countries or (self.country_id.code or '').upper() in countries
 
     # ------------------------------------------------------------------ explicit, per-tenant, idempotent, reversible
     def _nc_enable_gated_module(self, module_name, reason):

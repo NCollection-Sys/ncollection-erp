@@ -6,6 +6,8 @@ from unittest.mock import patch
 from odoo.tests import TransactionCase, tagged
 
 META = 'odoo.addons.ncollection_subscription.models.subscription_plan.nc_catalog_meta'
+ELIG_META = 'odoo.addons.ncollection_subscription.models.tenant_eligibility.nc_catalog_meta'
+FP = 'odoo.addons.ncollection_subscription.models.module_discovery.addons_fingerprint'
 
 
 @tagged('post_install', '-at_install', 'nc_module_discovery')
@@ -45,7 +47,8 @@ class TestModuleDiscovery(TransactionCase):
 
     def test_05_an_app_that_wraps_an_engine_replaces_it_in_the_catalog(self):
         self._new_module('nc_probe_engine', application=True)
-        self._new_module('nc_probe_wrapper', application=True)
+        wrapper = self._new_module('nc_probe_wrapper', application=True)
+        self.env['ir.module.module.dependency'].sudo().create({'module_id': wrapper.id, 'name': 'nc_probe_engine'})
         self.assertIn('nc_probe_engine', self._offered())
         with patch(META, side_effect=lambda n: {'offer': True, 'replaces': ['nc_probe_engine']}
                    if n == 'nc_probe_wrapper' else {}):
@@ -71,7 +74,8 @@ class TestModuleDiscovery(TransactionCase):
         self.assertFalse(Discovery._nc_run('cron'), 'a scheduled run with nothing new records nothing')
         # a module that appears between two runs is reported as added and newly offered
         with patch.object(type(self.Module), 'update_list',
-                          lambda m: self._new_module('nc_probe_deployed', application=True) and [0, 1]):
+                          lambda m: self._new_module('nc_probe_deployed', application=True) and [0, 1]), \
+                patch(FP, return_value='a-new-deployment'):
             run = Discovery._nc_run('cron')
         self.assertIn('nc_probe_deployed', run.added)
         self.assertIn('nc_probe_deployed', run.newly_offered)
@@ -92,3 +96,123 @@ class TestModuleDiscovery(TransactionCase):
             offered = self._offered()
         self.assertNotIn('nc_probe_wrapper2', offered)
         self.assertIn('nc_probe_engine2', offered)
+
+    # ---- A. 'replaces' can hide only an engine the app depends on -------------------------------------------------
+    def test_10_replaces_cannot_hide_an_unrelated_module(self):
+        self._new_module('nc_probe_victim', application=True)
+        self._new_module('nc_probe_hider', application=True)
+        with patch(META, side_effect=lambda n: {'offer': True, 'replaces': ['nc_probe_victim']}
+                   if n == 'nc_probe_hider' else {}):
+            offered = self._offered()
+        self.assertIn('nc_probe_victim', offered, 'a manifest must never hide a module it does not depend on')
+        self.assertIn('nc_probe_hider', offered)
+
+    def test_11_replaces_works_through_a_transitive_dependency(self):
+        engine = self._new_module('nc_probe_engine3', application=True)
+        middle = self._new_module('nc_probe_middle3')
+        wrapper = self._new_module('nc_probe_wrapper3', application=True)
+        Dep = self.env['ir.module.module.dependency'].sudo()
+        Dep.create({'module_id': middle.id, 'name': engine.name})
+        Dep.create({'module_id': wrapper.id, 'name': middle.name})
+        with patch(META, side_effect=lambda n: {'offer': True, 'replaces': ['nc_probe_engine3']}
+                   if n == 'nc_probe_wrapper3' else {}):
+            offered = self._offered()
+        self.assertNotIn('nc_probe_engine3', offered)
+        self.assertIn('nc_probe_wrapper3', offered)
+
+    # ---- B. country-specific modules follow the tenant's country ---------------------------------------------------
+    def _tenant(self, code):
+        plan = self.env['ncollection.subscription.plan'].create({
+            'name': 'Country plan ' + code, 'code': 'NCCTRY' + code, 'allowed_module_names': 'nc_probe_statutory',
+            'max_users': 3})
+        if not self.Module.search_count([('name', '=', 'nc_probe_statutory')]):
+            self._new_module('nc_probe_statutory')
+        return self.env['ncollection.tenant'].create({
+            'company_name': 'Country Co ' + code, 'database_name': 'ncctry' + code.lower(),
+            'email': 'o@ctry%s.example' % code.lower(), 'plan_id': plan.id,
+            'country_id': self.env.ref('base.' + code.lower()).id})
+
+    def test_12_a_statutory_module_reaches_only_tenants_of_its_country(self):
+        meta = (lambda n: {'offer': True, 'countries': ['AE']} if n == 'nc_probe_statutory' else {})
+        ae, eg = self._tenant('AE'), self._tenant('EG')
+        with patch(ELIG_META, side_effect=meta):
+            self.assertIn('nc_probe_statutory', ae._nc_effective_module_list())
+            self.assertNotIn('nc_probe_statutory', eg._nc_effective_module_list(),
+                             'a plan must never entitle an Egyptian tenant to UAE statutory rules')
+
+    def test_13_an_override_for_the_wrong_country_is_refused(self):
+        from odoo.exceptions import ValidationError
+        meta = (lambda n: {'offer': True, 'countries': ['AE']} if n == 'nc_probe_statutory' else {})
+        eg = self._tenant('EG')
+        with patch(ELIG_META, side_effect=meta), self.assertRaises(ValidationError):
+            self.env['ncollection.tenant.module.override'].create(
+                {'tenant_id': eg.id, 'module_name': 'nc_probe_statutory', 'mode': 'enable', 'reason': 'test'})
+
+    def test_14_the_shipped_payroll_localizations_declare_their_country(self):
+        from odoo.addons.ncollection_subscription.models.tenant_eligibility import nc_module_countries
+        self.assertEqual(nc_module_countries('ncollection_payroll_uae'), {'AE'})
+        self.assertEqual(nc_module_countries('ncollection_payroll_egypt'), {'EG'})
+
+    # ---- C. one discovery at a time, never during an install / upgrade --------------------------------------------
+    def test_15_a_second_concurrent_discovery_is_skipped_not_doubled(self):
+        from odoo.exceptions import UserError
+        from odoo.addons.ncollection_subscription.models.module_discovery import DISCOVERY_LOCK
+        Discovery = self.env['ncollection.module.discovery']
+        from odoo.sql_db import db_connect
+        with db_connect(self.env.cr.dbname).cursor() as other:
+            other.execute('SELECT pg_advisory_lock(%s)', [DISCOVERY_LOCK])
+            try:
+                self.assertFalse(Discovery._nc_run('cron'))
+                with self.assertRaises(UserError):
+                    Discovery._nc_run('manual')
+            finally:
+                other.execute('SELECT pg_advisory_unlock(%s)', [DISCOVERY_LOCK])
+        self.assertTrue(Discovery._nc_run('manual'), 'it runs again once the other one is done')
+
+    def test_16_discovery_waits_for_a_pending_install_or_upgrade(self):
+        probe = self._new_module('nc_probe_pending')
+        probe.state = 'to upgrade'
+        with patch.object(type(self.Module), 'update_list') as scan:
+            self.assertFalse(self.env['ncollection.module.discovery']._nc_run('cron'))
+        scan.assert_not_called()
+
+    def test_17_a_failed_scan_is_recorded_and_the_next_run_recovers(self):
+        Discovery = self.env['ncollection.module.discovery']
+
+        def boom(_):
+            raise RuntimeError('lock timeout')
+        with patch.object(type(self.Module), 'update_list', boom), patch(FP, return_value='fp-1'):
+            failed = Discovery._nc_run('cron')
+        self.assertIn('lock timeout', failed.error)
+        with patch(FP, return_value='fp-1'):
+            again = Discovery._nc_run('manual')
+        self.assertFalse(again.error, 'a failed scan did not record its fingerprint, so the next run scans again')
+
+    # ---- D. no registry work when nothing was deployed; never stale after a deployment ----------------------------
+    def test_18_the_scheduled_scan_runs_only_when_something_was_deployed(self):
+        Discovery = self.env['ncollection.module.discovery']
+        with patch(FP, return_value='fp-A'):
+            Discovery._nc_run('manual')
+            with patch.object(type(self.Module), 'update_list') as scan:
+                Discovery._nc_run('cron')
+            scan.assert_not_called()
+        with patch(FP, return_value='fp-B'), patch.object(type(self.Module), 'update_list') as scan:
+            Discovery._nc_run('cron')
+        scan.assert_called_once()
+
+    def test_19_the_fingerprint_changes_when_a_manifest_changes(self):
+        import os
+        import tempfile
+        from odoo.tools import config
+        from odoo.addons.ncollection_subscription.models import module_discovery as md
+        with tempfile.TemporaryDirectory() as root:
+            mod = os.path.join(root, 'nc_fp_probe')
+            os.mkdir(mod)
+            manifest = os.path.join(mod, '__manifest__.py')
+            with open(manifest, 'w') as fh:
+                fh.write("{'name': 'a'}")
+            with patch.dict(config.options, {'addons_path': root}):
+                first = md.addons_fingerprint()
+                with open(manifest, 'w') as fh:
+                    fh.write("{'name': 'a changed manifest'}")
+                self.assertNotEqual(first, md.addons_fingerprint())

@@ -18,13 +18,47 @@ WHAT IS OFFERED (controlled, never "whatever is in a folder"). A module is offer
 Installation, entitlement, config sync and permission profiles are the EXISTING pipeline (module_install.py,
 config_sync.py, ncollection_core permission discovery): a module that is offered needs no code of its own to work.
 """
+import hashlib
 import logging
+import os
+
+import odoo.addons
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
+from odoo.exceptions import UserError
 from odoo.modules.module import get_manifest
+from odoo.tools import config
 
 _logger = logging.getLogger(__name__)
+
+# One discovery at a time on this database (cron + button + a second worker): a transaction-scoped advisory lock.
+DISCOVERY_LOCK = 0x6E63_6D64      # 'ncmd'
+FINGERPRINT_PARAM = 'ncollection.module_discovery.fingerprint'
+
+
+def addons_fingerprint():
+    """A digest of what is DEPLOYED: every module folder on the addons path with its manifest's size and mtime.
+
+    Cheap (one directory listing per addons path, one stat per manifest), and it changes whenever a module is added,
+    removed or its manifest edited, so skipping a scheduled scan on an unchanged fingerprint can never leave the
+    catalog stale after a deployment."""
+    digest = hashlib.sha256()
+    raw = config.get('addons_path') or []
+    paths = set(raw.split(',') if isinstance(raw, str) else raw) | set(odoo.addons.__path__)
+    for path in sorted(p.strip() for p in paths if p and p.strip()):
+        try:
+            entries = sorted(os.scandir(path), key=lambda e: e.name)
+        except OSError:
+            continue
+        for entry in entries:
+            manifest = os.path.join(entry.path, '__manifest__.py')
+            try:
+                st = os.stat(manifest)
+            except OSError:
+                continue
+            digest.update(('%s|%s|%s|%s\n' % (path, entry.name, st.st_size, st.st_mtime_ns)).encode())
+    return digest.hexdigest()
 
 
 def nc_catalog_meta(name):
@@ -65,11 +99,26 @@ class ModuleDiscovery(models.Model):
     def _nc_run(self, trigger='cron'):
         """Refresh Odoo's module list, then record the difference. Idempotent: a run with nothing new records nothing
         (scheduled) or an empty line (manual, so the operator sees it ran)."""
+        cr = self.env.cr
+        cr.execute('SELECT pg_try_advisory_xact_lock(%s)', [DISCOVERY_LOCK])
+        if not cr.fetchone()[0]:
+            return self._nc_busy(trigger, self.env._('Another module discovery is running.'))
+        Module = self.env['ir.module.module'].sudo()
+        if Module.search_count([('state', 'in', ('to install', 'to upgrade', 'to remove'))]):
+            # an install / upgrade is underway on this database: its own loader refreshes the list when it finishes
+            return self._nc_busy(trigger, self.env._('A module installation or upgrade is in progress.'))
+        Params = self.env['ir.config_parameter'].sudo()
+        fingerprint = addons_fingerprint()
+        if trigger == 'cron' and fingerprint == Params.get_param(FINGERPRINT_PARAM):
+            return self.browse()            # nothing deployed since the last successful scan: no registry work
         before, offered_before = self._nc_snapshot(), set(self._nc_offered_names())
         error = False
         try:
-            with self.env.cr.savepoint():
-                self.env['ir.module.module'].sudo().update_list()
+            with cr.savepoint():
+                # never wait behind a concurrent -u holding the module rows: fail this run, the next one retries
+                cr.execute("SET LOCAL lock_timeout = '10s'")
+                Module.update_list()
+                Params.set_param(FINGERPRINT_PARAM, fingerprint)
         except Exception as exc:            # recorded, never raised into the scheduler
             _logger.exception("module discovery: update_list failed")
             error = str(exc)[:2000]
@@ -89,6 +138,13 @@ class ModuleDiscovery(models.Model):
         _logger.info("module discovery: %d added, %d removed, %d updated, %d newly offered", len(added),
                      len(removed), len(updated), len(newly))
         return run
+
+    @api.model
+    def _nc_busy(self, trigger, why):
+        _logger.info('module discovery skipped: %s', why)
+        if trigger == 'manual':
+            raise UserError(self.env._('Module discovery did not run: %s Try again in a moment.', why))
+        return self.browse()
 
     @api.model
     def _cron_nc_discover_modules(self):
