@@ -61,10 +61,27 @@ def addons_fingerprint():
     return digest.hexdigest()
 
 
+def nc_module_path(name):
+    """The module's folder if it is deployed NOW, else None.
+
+    A plain stat on purpose: Odoo caches manifest lookups per process (including 'not found'), and keeps a module's
+    row after its folder is gone, so neither can tell whether a module can still be installed."""
+    for root in odoo.addons.__path__:
+        path = os.path.join(root, name)
+        if os.path.isfile(os.path.join(path, '__manifest__.py')):
+            return path
+    return None
+
+
 def nc_catalog_meta(name):
-    """The module's own ``nc_catalog`` manifest block ({} when absent or unreadable)."""
+    """The module's own ``nc_catalog`` manifest block ({} when absent, unreadable or not deployed).
+
+    Read from the deployed file (never Odoo's per-process manifest cache), so a manifest edit counts at once."""
+    path = nc_module_path(name)
+    if not path:
+        return {}
     try:
-        meta = (get_manifest(name) or {}).get('nc_catalog') or {}
+        meta = (get_manifest(name, mod_path=path) or {}).get('nc_catalog') or {}
     except Exception:                       # pragma: no cover - a broken manifest is simply not offered
         return {}
     return meta if isinstance(meta, dict) else {}
@@ -125,8 +142,11 @@ class ModuleDiscovery(models.Model):
         after = self._nc_snapshot()
         offered = self._nc_offered_names()
         added = sorted(set(after) - set(before))
-        removed = sorted(n for n in before if before[n][0] != 'uninstallable' and after.get(n, ('uninstallable',))[0]
-                         == 'uninstallable')
+        # gone = was offered and its folder is no longer deployed (Odoo keeps the row, so this is the honest signal)
+        # compared with the LAST recorded run: the live catalog already hides a module whose folder is gone
+        last = self.sudo().search([('offered', '!=', False)], limit=1)
+        previously = set(last.offered.split(', ')) if last else offered_before
+        removed = sorted(n for n in previously | offered_before if n not in offered and not nc_module_path(n))
         updated = sorted(n for n in set(after) & set(before) if after[n][1] != before[n][1])
         newly = sorted(set(offered) - offered_before)
         if trigger == 'cron' and not (added or removed or updated or newly or error):

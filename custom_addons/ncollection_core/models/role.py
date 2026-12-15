@@ -129,6 +129,10 @@ class NcollectionRole(models.Model):
         forbidden = self._nc_forbidden_groups()
         for role in self.filtered(lambda r: r.kind == 'custom'):
             groups = role._nc_custom_groups()
+            if not groups and role.nc_single_profile_id:
+                # a hidden carrier role follows its one profile; once that profile's application is uninstalled it is
+                # empty and grants nothing. Refusing it would make the user's access impossible to edit, ever.
+                continue
             if not groups:
                 raise ValidationError(self.env._("The role %s needs at least one group.", role.name))
             reaches = (groups | groups.all_implied_ids) & forbidden

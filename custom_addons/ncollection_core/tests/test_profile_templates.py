@@ -166,3 +166,18 @@ class TestProfileTemplates(TransactionCase):
         self.member.with_user(self.owner).nc_set_profiles([])
         profile.with_user(self.owner).unlink()
         self.assertEqual(Role.search_count([('nc_single_profile_id', '=', profile.id)]), 0, 'no orphan role')
+
+    def test_21_a_profile_of_an_uninstalled_application_can_still_be_removed(self):
+        """Owner directive (synthetic module proof): after an application is uninstalled its groups are gone, so the
+        profile it gave a user is empty. Removing it from the user must still work, and it grants nothing meanwhile."""
+        app_group = self.env['res.groups'].create({
+            'name': 'Probe user', 'privilege_id': self.partner_manager.privilege_id.id})
+        profile = self.Profile.create({
+            'name': 'D5 probe profile', 'category_id': self.partner_manager.privilege_id.category_id.id,
+            'group_ids': [(6, 0, app_group.ids)]})
+        self.member.with_user(self.owner).nc_set_profiles(profile.ids)
+        self.assertIn(app_group, self.member.all_group_ids)
+        app_group.unlink()                                  # what uninstalling the application does to its groups
+        self.member.invalidate_recordset()
+        self.member.with_user(self.owner).nc_set_profiles([])
+        self.assertFalse(self.member.nc_profile_ids)

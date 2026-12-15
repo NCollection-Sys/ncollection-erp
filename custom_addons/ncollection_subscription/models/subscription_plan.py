@@ -6,7 +6,7 @@ from odoo.exceptions import ValidationError
 from .companions import COMPANION_MODULES
 from .gated_modules import GATED_MODULES
 from .localization import PLAN_EXCLUDED_MODULES
-from .module_discovery import nc_catalog_meta
+from .module_discovery import nc_catalog_meta, nc_module_path
 
 _logger = logging.getLogger(__name__)
 
@@ -159,6 +159,8 @@ class SubscriptionPlan(models.Model):
         # explicit 'nc_catalog': {'offer': True}; {'offer': False} opts out; 'replaces' hides the engine an
         # NCollection app wraps. No list of names lives here, so a new module needs no code to be offered.
         candidates = Module.search([('state', '!=', 'uninstallable'), ('name', 'not in', never_offer)])
+        # a module whose folder is gone stays in Odoo's table: offering it would license something that cannot install
+        candidates = candidates.filtered(lambda m: m.state == 'installed' or nc_module_path(m.name))
         metas = {m.name: nc_catalog_meta(m.name) for m in candidates}
         offered = candidates.filtered(lambda m: metas[m.name].get('offer', m.application))
         # an app hides the engine it wraps only while it can itself be installed; otherwise the engine stays pickable

@@ -8,6 +8,7 @@ from odoo.tests import TransactionCase, tagged
 META = 'odoo.addons.ncollection_subscription.models.subscription_plan.nc_catalog_meta'
 ELIG_META = 'odoo.addons.ncollection_subscription.models.tenant_eligibility.nc_catalog_meta'
 FP = 'odoo.addons.ncollection_subscription.models.module_discovery.addons_fingerprint'
+DISK = 'odoo.addons.ncollection_subscription.models.subscription_plan.nc_module_path'
 
 
 @tagged('post_install', '-at_install', 'nc_module_discovery')
@@ -15,6 +16,12 @@ class TestModuleDiscovery(TransactionCase):
 
     def setUp(self):
         super().setUp()
+        # probe rows have no folder on disk: treat them as deployed, everything else as it really is
+        from odoo.addons.ncollection_subscription.models import module_discovery as md
+        real = md.nc_module_path
+        patcher = patch(DISK, side_effect=lambda n: '/probe/' + n if n.startswith('nc_probe') else real(n))
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.Plan = self.env['ncollection.subscription.plan']
         self.Module = self.env['ir.module.module'].sudo()
 
@@ -216,3 +223,21 @@ class TestModuleDiscovery(TransactionCase):
                 with open(manifest, 'w') as fh:
                     fh.write("{'name': 'a changed manifest'}")
                 self.assertNotEqual(first, md.addons_fingerprint())
+
+    def test_20_a_module_whose_folder_is_gone_is_no_longer_offered(self):
+        self._new_module('nc_gone_app', application=True)          # a row Odoo kept, no folder deployed
+        self.assertNotIn('nc_gone_app', self._offered())
+
+    def test_21_a_module_removed_from_disk_is_reported_by_the_next_run(self):
+        Discovery = self.env['ncollection.module.discovery']
+        self._new_module('nc_probe_retired', application=True)
+        first = Discovery._nc_run('manual')
+        self.assertIn('nc_probe_retired', first.offered)
+        from odoo.addons.ncollection_subscription.models import module_discovery as md
+        real = md.nc_module_path
+        gone = (lambda n: None if n == 'nc_probe_retired'
+                else ('/probe/' + n if n.startswith('nc_probe') else real(n)))
+        with patch(DISK, side_effect=gone), patch.object(md, 'nc_module_path', side_effect=gone):
+            run = Discovery._nc_run('manual')
+        self.assertIn('nc_probe_retired', run.removed or '')
+        self.assertNotIn('nc_probe_retired', run.offered)
