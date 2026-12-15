@@ -241,3 +241,49 @@ class TestModuleDiscovery(TransactionCase):
             run = Discovery._nc_run('manual')
         self.assertIn('nc_probe_retired', run.removed or '')
         self.assertNotIn('nc_probe_retired', run.offered)
+
+    def test_22_a_tenant_with_no_country_never_gets_a_statutory_module(self):
+        """Fail-closed (directive: no accidental statutory rules), and logged so an operator can see why."""
+        meta = (lambda n: {'offer': True, 'countries': ['AE']} if n == 'nc_probe_statutory' else {})
+        tenant = self._tenant('AE')
+        tenant.country_id = False
+        with patch(ELIG_META, side_effect=meta), self.assertLogs(
+                'odoo.addons.ncollection_subscription.models.tenant_eligibility', level='WARNING') as logs:
+            self.assertNotIn('nc_probe_statutory', tenant._nc_effective_module_list())
+        self.assertIn('not set', '\n'.join(logs.output))
+
+    def test_23_a_manifest_edit_counts_without_a_restart(self):
+        import os
+        import tempfile
+        import odoo.addons
+        from odoo.addons.ncollection_subscription.models import module_discovery as md
+        with tempfile.TemporaryDirectory() as root:
+            mod = os.path.join(root, 'nc_meta_probe')
+            os.mkdir(mod)
+            manifest = os.path.join(mod, '__manifest__.py')
+            with open(manifest, 'w') as fh:
+                fh.write("{'name': 'p', 'nc_catalog': {'countries': ['AE']}}")
+            with patch.object(odoo.addons, '__path__', [root]):
+                self.assertEqual(md.nc_catalog_meta('nc_meta_probe').get('countries'), ['AE'])
+                with open(manifest, 'w') as fh:
+                    fh.write("{'name': 'p', 'nc_catalog': {'countries': ['EG', 'SA']}}")
+                os.utime(manifest, ns=(1, 10 ** 18))          # a different mtime, as a deployment gives it
+                self.assertEqual(md.nc_catalog_meta('nc_meta_probe').get('countries'), ['EG', 'SA'])
+
+    def test_24_the_same_failure_is_recorded_once_not_every_hour(self):
+        Discovery = self.env['ncollection.module.discovery']
+
+        def boom(_):
+            raise RuntimeError('lock timeout')
+        with patch.object(type(self.Module), 'update_list', boom), patch(FP, return_value='fp-x'):
+            first = Discovery._nc_run('cron')
+            second = Discovery._nc_run('cron')
+        self.assertTrue(first.error)
+        self.assertFalse(second, 'an identical failure does not add a second line')
+
+    def test_25_the_scan_timeout_does_not_outlive_the_scan(self):
+        self.env.cr.execute('SHOW lock_timeout')
+        before = self.env.cr.fetchone()[0]
+        self.env['ncollection.module.discovery']._nc_run('manual')
+        self.env.cr.execute('SHOW lock_timeout')
+        self.assertEqual(self.env.cr.fetchone()[0], before)

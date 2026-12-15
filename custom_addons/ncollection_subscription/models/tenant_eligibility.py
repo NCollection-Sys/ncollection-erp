@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """Eligibility of a tenant for a gated module (see gated_modules.py for the reasoning)."""
 
+import logging
+
 from odoo import models
 from odoo.exceptions import UserError
 
 from .gated_modules import GATED_MODULES, gated_rule, is_gated
 from .module_discovery import nc_catalog_meta
+
+_logger = logging.getLogger(__name__)
 
 
 def nc_module_countries(module_name):
@@ -14,7 +18,9 @@ def nc_module_countries(module_name):
     Statutory modules (payroll localizations) declare it, so a tenant of another country can never be entitled to
     them by a plan or an override: the rule lives with the module, not in a list here."""
     countries = nc_catalog_meta(module_name).get('countries') or []
-    return {str(c).upper() for c in countries} if isinstance(countries, (list, tuple, set)) else set()
+    if isinstance(countries, str):          # 'AE' written without brackets still restricts (never fail-open)
+        countries = [countries]
+    return {str(c).upper() for c in countries} if isinstance(countries, (list, tuple, set)) else {'(invalid)'}
 
 
 class TenantEligibility(models.Model):
@@ -91,7 +97,12 @@ class TenantEligibility(models.Model):
         """False when the module's manifest names countries and this tenant's is not one of them (none set: False)."""
         self.ensure_one()
         countries = nc_module_countries(module_name)
-        return not countries or (self.country_id.code or '').upper() in countries
+        allowed = not countries or (self.country_id.code or '').upper() in countries
+        if not allowed:
+            # fail-closed on purpose (statutory rules), never silently: an operator can see why a module is missing
+            _logger.warning('tenant %s: %s withheld (for %s; tenant country %s)', self.database_name or self.id,
+                            module_name, ', '.join(sorted(countries)), self.country_id.code or 'not set')
+        return allowed
 
     # ------------------------------------------------------------------ explicit, per-tenant, idempotent, reversible
     def _nc_enable_gated_module(self, module_name, reason):

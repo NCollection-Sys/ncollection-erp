@@ -196,15 +196,20 @@ class SubscriptionPlan(models.Model):
     @api.model
     def _nc_dependency_closure(self, module):
         """Names of every module ``module`` depends on, transitively (not itself)."""
-        Module = self.env['ir.module.module'].sudo()
+        # two queries for the whole graph, then an in-memory walk (no query per dependency)
+        Module = self.env['ir.module.module'].sudo().with_context(active_test=False)
+        names = {r['id']: r['name'] for r in Module.search_read([], ['name'])}
+        graph = {}
+        for row in self.env['ir.module.module.dependency'].sudo().search_read([], ['module_id', 'name']):
+            if row['module_id']:
+                graph.setdefault(names.get(row['module_id'][0]), []).append(row['name'])
         seen, todo = set(), list(module.dependencies_id.mapped('name'))
         while todo:
             name = todo.pop()
             if name in seen:
                 continue
             seen.add(name)
-            dep = Module.search([('name', '=', name)], limit=1)
-            todo.extend(dep.dependencies_id.mapped('name'))
+            todo.extend(graph.get(name, []))
         return seen
 
     @api.model

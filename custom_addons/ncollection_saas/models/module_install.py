@@ -233,7 +233,8 @@ class TenantEntitlementPush(models.Model):
         before = {}
         # tenants the subscription path delivers itself: kept on the cursor, never in a client context
         delivered = self.env.cr.cache.get('nc_entitlement_delivered', set())
-        if 'plan_id' in vals and not set(self.ids) <= delivered:
+        # the plan and the country both decide the entitlement (country-specific statutory modules)
+        if ('plan_id' in vals or 'country_id' in vals) and not set(self.ids) <= delivered:
             before = {t.id: set(t._nc_effective_module_list()) for t in self}
         res = super().write(vals)
         if before:

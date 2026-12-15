@@ -73,6 +73,11 @@ def nc_module_path(name):
     return None
 
 
+# parsed nc_catalog blocks keyed by the manifest file's identity (path, size, mtime): a deployment that changes the
+# file changes the key, so this can never serve a stale answer; it only avoids re-parsing an unchanged file.
+_META_CACHE = {}
+
+
 def nc_catalog_meta(name):
     """The module's own ``nc_catalog`` manifest block ({} when absent, unreadable or not deployed).
 
@@ -81,7 +86,15 @@ def nc_catalog_meta(name):
     if not path:
         return {}
     try:
+        st = os.stat(os.path.join(path, '__manifest__.py'))
+        key = (path, st.st_size, st.st_mtime_ns)
+        if key in _META_CACHE:
+            return _META_CACHE[key]
+        # get_manifest with mod_path reads the file itself (Manifest._from_path), not Odoo's per-process cache
         meta = (get_manifest(name, mod_path=path) or {}).get('nc_catalog') or {}
+        meta = meta if isinstance(meta, dict) else {}
+        _META_CACHE[key] = meta
+        return meta
     except Exception:                       # pragma: no cover - a broken manifest is simply not offered
         return {}
     return meta if isinstance(meta, dict) else {}
@@ -121,8 +134,11 @@ class ModuleDiscovery(models.Model):
         if not cr.fetchone()[0]:
             return self._nc_busy(trigger, self.env._('Another module discovery is running.'))
         Module = self.env['ir.module.module'].sudo()
-        if Module.search_count([('state', 'in', ('to install', 'to upgrade', 'to remove'))]):
-            # an install / upgrade is underway on this database: its own loader refreshes the list when it finishes
+        pending = Module.search([('state', 'in', ('to install', 'to upgrade', 'to remove'))])
+        if pending:
+            # an install / upgrade is underway on this database: its own loader refreshes the list when it finishes.
+            # WARNING, not INFO: rows left by a crashed -u would otherwise block the catalog silently forever.
+            _logger.warning('module discovery waits: modules pending %s', ', '.join(pending.mapped('name'))[:500])
             return self._nc_busy(trigger, self.env._('A module installation or upgrade is in progress.'))
         Params = self.env['ir.config_parameter'].sudo()
         fingerprint = addons_fingerprint()
@@ -135,6 +151,7 @@ class ModuleDiscovery(models.Model):
                 # never wait behind a concurrent -u holding the module rows: fail this run, the next one retries
                 cr.execute("SET LOCAL lock_timeout = '10s'")
                 Module.update_list()
+                cr.execute('SET LOCAL lock_timeout = DEFAULT')   # only the scan waits at most 10s
                 Params.set_param(FINGERPRINT_PARAM, fingerprint)
         except Exception as exc:            # recorded, never raised into the scheduler
             _logger.exception("module discovery: update_list failed")
@@ -151,6 +168,10 @@ class ModuleDiscovery(models.Model):
         newly = sorted(set(offered) - offered_before)
         if trigger == 'cron' and not (added or removed or updated or newly or error):
             return self.browse()
+        if trigger == 'cron' and error and not (added or removed or updated or newly):
+            last = self.sudo().search([], limit=1)
+            if last.error == error:
+                return self.browse()        # the same failure again: one line, not one per hour
         run = self.sudo().create({
             'trigger': trigger, 'added': ', '.join(added) or False, 'removed': ', '.join(removed) or False,
             'updated': ', '.join(updated) or False, 'offered': ', '.join(offered), 'newly_offered': ', '.join(newly)

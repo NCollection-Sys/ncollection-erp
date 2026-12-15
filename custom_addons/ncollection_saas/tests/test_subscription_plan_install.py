@@ -57,3 +57,18 @@ class TestSubscriptionPlanChangeInstalls(TransactionCase):
         with patch.object(T, '_config_sync_enqueue'), patch.object(T, '_nc_enqueue_module_install') as install:
             self.tenant.write({'plan_id': self.small.id})
         install.assert_not_called()
+
+    def test_a_country_change_that_changes_the_entitlement_resyncs(self):
+        """A country-specific module leaves (or joins) when the tenant's country changes: licensing must follow."""
+        T = type(self.tenant)
+        self.tenant.country_id = self.env.ref('base.ae')
+
+        def effective(tenant):
+            return ['crm', 'ncollection_payroll_uae'] if tenant.country_id.code == 'AE' else ['crm']
+        with patch.object(T, '_nc_effective_module_list', effective), \
+                patch.object(T, '_config_sync_enqueue') as sync, \
+                patch.object(T, '_nc_enqueue_module_install') as install, \
+                patch.object(T, 'database_status', 'ready'):
+            self.tenant.write({'country_id': self.env.ref('base.eg').id})
+        sync.assert_called_once()
+        install.assert_not_called()
