@@ -223,6 +223,26 @@ class TestReq05Outgoing(MailCommon):
         row = self._rows(subject='REQ05 odd name')
         self.assertEqual((len(row), row.message_id, row.email_to), (1, message.message_id, 'saini5@example.com'))
 
+    def test_an_inbox_copy_of_our_own_email_is_the_same_email(self):
+        # measured on Fresh Origin: the mailbox's own address was a recipient, so its Inbox got a copy of each
+        # Contact e-mail (same Message-ID). It is noted on our row, never listed a second time.
+        with self.mock_mail_gateway():
+            self._post('REQ05 inbox copy')
+        row = self._rows(subject='REQ05 inbox copy', direction='out')
+        self.assertEqual((len(row), row.nc_kind), (1, 'outgoing'))
+        copy = raw('REQ05 inbox copy', row.message_id, sender='Sales <sales@nc5.test>', to='sales@nc5.test')
+        self.box._nc_store(self.box._nc_folder('inbox'), 31, copy, [])
+        self.assertEqual(len(self._rows(subject='REQ05 inbox copy')), 1)
+        self.assertTrue(row.nc_provider_copy)
+        # stored before this release (no dedup then): the backfill marks it, keeps it, and it leaves the list
+        old = self.Msg.create({'mailbox_id': self.box.id, 'direction': 'in', 'state': 'received',
+                               'folder_id': self.box._nc_folder('inbox').id, 'message_id': row.message_id,
+                               'subject': 'REQ05 inbox copy'})
+        self.env['ir.config_parameter'].sudo().set_param('ncollection_mail_workspace.backfill_sent', '')
+        for _i in range(3):
+            self.Msg._cron_backfill_sent()
+        self.assertTrue(old.exists() and old.nc_duplicate)
+
     # ------------------------------------------------------------------ F: backfill
     def test_backfill_is_reliable_bounded_and_idempotent(self):
         with self.mock_mail_gateway():

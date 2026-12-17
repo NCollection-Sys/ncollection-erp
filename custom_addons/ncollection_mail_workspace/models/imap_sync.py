@@ -204,21 +204,21 @@ class NcMailboxSync(models.Model):
                 common['nc_kind'] = 'outgoing'
             existing.write(common)
             return
-        if folder.kind == 'sent':
-            # REQ-05: the provider's Sent-folder copy of an e-mail this database already recorded as sent (composer,
-            # Contact e-mail, campaign) is the SAME logical e-mail: it is noted on that row, never stored again.
-            # The provider row is not adopted (uid stays 0): deleting it on the server never empties our Sent view.
-            ours = Message.browse()
-            # message_parse INVENTS a Message-ID for a message that has none: only the real header identifies it
-            if (parsed.get('Message-ID') or '').strip():
-                ours = Message.search([('mailbox_id', '=', self.id), ('direction', '=', 'out'),
-                                       ('message_id', '=', message_id)], limit=1)
-            else:
-                ours = Message._nc_match_without_id(self, vals)
-            if ours:
-                if not ours.nc_provider_copy:
-                    ours.nc_provider_copy = True
-                return
+        # REQ-05: a provider copy of an e-mail this database already recorded as sent (composer, Contact e-mail,
+        # campaign) is the SAME logical e-mail: noted on that row, never stored again. That is the provider's Sent
+        # folder, and also the Inbox when the mailbox's own address was a recipient (measured on Fresh Origin: 342
+        # Inbox copies of its Contact e-mails). The provider row is not adopted (uid stays 0).
+        ours = Message.browse()
+        # message_parse INVENTS a Message-ID for a message that has none: only the real header identifies it
+        if (parsed.get('Message-ID') or '').strip():
+            ours = Message.search([('mailbox_id', '=', self.id), ('direction', '=', 'out'),
+                                   ('message_id', '=', message_id)], limit=1)
+        elif folder.kind == 'sent':
+            ours = Message._nc_match_without_id(self, vals)     # the weaker match: the Sent folder only
+        if ours:
+            if not ours.nc_provider_copy:
+                ours.nc_provider_copy = True
+            return
         in_reply_to = (vals.get('in_reply_to') or '').strip()
         references = (vals.get('references') or '').strip()
         refs = references.split()

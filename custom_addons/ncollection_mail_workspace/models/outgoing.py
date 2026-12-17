@@ -67,8 +67,10 @@ class NcMailMessageOutgoing(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get('direction', 'out') == 'out' and not vals.get('nc_origin'):
-                vals['nc_origin'] = 'workspace'    # the composer's own rows
+            if vals.get('direction', 'out') == 'out':
+                vals.setdefault('nc_kind', 'outgoing')
+                if not vals.get('nc_origin'):
+                    vals['nc_origin'] = 'workspace'    # the composer's own rows
         return super().create(vals_list)
 
     # ------------------------------------------------------------------ 05-C
@@ -276,11 +278,12 @@ class NcMailMessageBackfill(models.Model):
             return {}      # no mailbox yet: nothing marked done, a mailbox configured later still gets its backfill
         Message = self.sudo().with_context(mail_create_nolog=True)
         done = {}
-        # ---- 3b. provider Sent copies of our own rows (stored before the dedup existed)
+        # ---- 3b. provider copies of our own rows stored before the dedup existed: the same Message-ID in the same
+        # mailbox, in ANY folder (Sent, or the Inbox when the mailbox's own address was a recipient)
         last = cursor.get('dup', 0)
         # runs after stages 2 and 3 are complete, so it sees every row they add
         if last >= 0 and cursor.get('chatter', 0) == -1 and cursor.get('campaign', 0) == -1:
-            rows = Message.search([('id', '>', last), ('direction', '=', 'in'), ('folder_kind', '=', 'sent'),
+            rows = Message.search([('id', '>', last), ('direction', '=', 'in'),
                                    ('message_id', '!=', False), ('nc_duplicate', '=', False)],
                                   order='id', limit=BACKFILL_BATCH)
             for row in rows:

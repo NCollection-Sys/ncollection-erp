@@ -302,7 +302,7 @@ would lose data). Instead:
   an address shared by several companies with no clear owner is never guessed. Campaign rows keep no body.
 - **Internal Sent view vs the provider's Sent folder.** Sent is what this database recorded. The provider's own Sent
   folder (synced by IMAP) holds copies of the same e-mails: a copy whose Message-ID (or, without one: same mailbox,
-  subject, recipients, within 10 minutes, exactly one match) matches a recorded row is marked `nc_provider_copy` and
+  subject, recipients, within 10 minutes, exactly one match) matches a recorded row is noted on it (`nc_provider_copy`) and
   not listed twice; an unmatched copy is kept. Nothing crosses mailboxes; distinct messages are never merged.
 - **Statistics.** Source filter All (default) / Campaign / Individual. Individual e-mails count sent (accepted by the
   server), bounced, failed and queued. Server acceptance is **not** delivery; opens and clicks of individual e-mails are
@@ -324,3 +324,9 @@ migration container (`nc-mig-<db>`) still runs; each migration has a timeout. Ga
 taken while the platform is stopped, so mail that arrived after the baseline backup is reported in `drift.txt`, never
 mistaken for migration damage; the baseline stays untouched. Drilled on a disposable stack: failed migration, failed
 gate, timeout, killed script.
+
+Measured on the Fresh Origin rehearsal copy: the 700 provider Sent-folder messages were written in webmail / a mail
+client (provider Message-IDs, none from Odoo) and are distinct e-mails, kept and listed. The duplicates were 342
+**Inbox** copies of Odoo-sent Contact e-mails (the mailbox's own address was a recipient): the same Message-ID in the
+same mailbox is one e-mail in ANY folder, so those copies are noted on the recorded row and hidden from the list
+(kept, never deleted). The weaker no-Message-ID match applies to the Sent folder only.

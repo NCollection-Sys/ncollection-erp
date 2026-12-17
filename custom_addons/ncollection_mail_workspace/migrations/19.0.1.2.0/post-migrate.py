@@ -18,6 +18,8 @@ _logger = logging.getLogger(__name__)
 def migrate(cr, version):
     if not version:
         return
+    # rows written here (composer) are outgoing by definition
+    cr.execute("UPDATE nc_mail_message SET nc_kind = 'outgoing' WHERE direction = 'out' AND nc_kind IS NULL")
     env = api.Environment(cr, SUPERUSER_ID, {})
     Message = env['nc.mail.message'].with_context(active_test=False)
     todo = Message.search([('direction', '=', 'in'), ('nc_kind', '=', False)])
