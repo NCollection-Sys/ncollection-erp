@@ -159,6 +159,20 @@ class NcMailMailboxAddresses(models.Model):
         return result
 
 
+def _nc_bare(text):
+    """Recipients as bare addresses: a display name ("SAINI S.R.L., Arcore" <x@y>) never reaches the row."""
+    return ', '.join(email_split(text or ''))[:2000]
+
+
+def _nc_create_one(Message, vals, what):
+    """One backfill row in its own savepoint: a row that cannot be recorded is logged and skipped."""
+    try:
+        with Message.env.cr.savepoint():
+            Message.create(vals)
+    except Exception:  # noqa: BLE001 - backfill is best-effort per row, the cursor still advances
+        _logger.warning('sent backfill: %s not indexed', what, exc_info=True)
+
+
 class MailMailOutgoingIndex(models.Model):
     _inherit = 'mail.mail'
 
@@ -199,7 +213,7 @@ class MailMailOutgoingIndex(models.Model):
                 continue                                   # the composer's own row, or already recorded
             box = self.env['nc.mail.mailbox'].sudo().browse(box_id)
             campaign = 'mailing_id' in mail._fields and mail.mailing_id
-            to = mail.email_to or ', '.join(p.email_formatted for p in mail.recipient_ids if p.email)
+            to = _nc_bare(mail.email_to) or _nc_bare(', '.join(p.email for p in mail.recipient_ids if p.email))
             partner = mail.recipient_ids[:1]
             if not partner and mail.model == 'res.partner' and mail.res_id:
                 partner = self.env['res.partner'].sudo().browse(mail.res_id).exists()
@@ -213,7 +227,7 @@ class MailMailOutgoingIndex(models.Model):
                 'mailing_id': campaign.id if campaign else False,
                 'subject': (mail.subject or '').replace('\r', ' ').replace('\n', ' ')[:500],
                 'email_from': mail.email_from or '', 'email_to': (to or '')[:2000].replace('\n', ' '),
-                'email_cc': (mail.email_cc or '').replace('\n', ' ') or False,
+                'email_cc': _nc_bare(mail.email_cc) or False,
                 'body_html': False if campaign else mail.body_html,
                 'message_id': mail.message_id or False, 'thread_key': mail.message_id or False,
                 'mail_mail_id': mail.id, 'date': fields.Datetime.now(), 'is_read': True,
@@ -299,19 +313,20 @@ class NcMailMessageBackfill(models.Model):
                     continue                                   # never handed to a server: not a sent e-mail
                 box = self.env['nc.mail.mailbox'].sudo().browse(box_id)
                 partners = notifs.res_partner_id
-                Message.create({
+                vals = {
                     'mailbox_id': box_id, 'direction': 'out',
                     'state': 'sent' if statuses & {'sent', 'bounce'} else 'failed',
                     'folder_id': box._nc_folder('sent').id, 'nc_origin': 'chatter',
                     'subject': (mm.subject or mm.record_name or '').replace('\n', ' ')[:500],
                     'email_from': mm.email_from or '',
-                    'email_to': ', '.join(p.email_formatted for p in partners if p.email)[:2000],
+                    'email_to': _nc_bare(', '.join(p.email for p in partners if p.email)),
                     'body_html': mm.body, 'message_id': mm.message_id, 'thread_key': mm.message_id,
                     'date': mm.date, 'is_read': True, 'partner_id': partners[:1].id or False,
                     'nc_res_model': mm.model, 'nc_res_id': mm.res_id,
                     'nc_bounced': 'bounce' in statuses,
                     'attachment_ids': [(6, 0, mm.attachment_ids.ids)],
-                })
+                }
+                _nc_create_one(Message, vals, 'message %s' % mm.id)
             cursor['chatter'] = mails[-1].id if len(mails) == BACKFILL_BATCH else -1
             done['chatter'] = len(mails)
         elif last >= 0:
@@ -337,17 +352,18 @@ class NcMailMessageBackfill(models.Model):
                 partner = trace.model == 'res.partner' and self.env['res.partner'].sudo().browse(trace.res_id).exists()
                 if not partner and trace.model == 'mailing.contact':
                     partner = self.env['mailing.contact'].sudo().browse(trace.res_id).exists().partner_id
-                Message.create({
+                vals = {
                     'mailbox_id': box_id, 'direction': 'out',
                     'state': 'failed' if trace.trace_status == 'error' else 'sent',
                     'folder_id': box._nc_folder('sent').id, 'nc_origin': 'campaign', 'mailing_id': mailing.id,
                     'subject': (mailing.subject or '').replace('\n', ' ')[:500], 'email_from': mailing.email_from,
-                    'email_to': trace.email or '', 'message_id': trace.message_id, 'thread_key': trace.message_id,
+                    'email_to': _nc_bare(trace.email), 'message_id': trace.message_id, 'thread_key': trace.message_id,
                     'date': trace.sent_datetime or trace.create_date, 'is_read': True,
                     'partner_id': partner.id if partner else False,
                     'nc_res_model': trace.model or False, 'nc_res_id': trace.res_id or False,
                     'nc_bounced': trace.trace_status == 'bounce',
-                })
+                }
+                _nc_create_one(Message, vals, 'trace %s' % trace.id)
             cursor['campaign'] = traces[-1].id if len(traces) == BACKFILL_BATCH else -1
             done['campaign'] = len(traces)
         elif last >= 0:

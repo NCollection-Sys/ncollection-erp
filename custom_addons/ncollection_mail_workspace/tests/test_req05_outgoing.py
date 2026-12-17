@@ -208,6 +208,21 @@ class TestReq05Outgoing(MailCommon):
         f = D.with_user(self.member).nc_dashboard_data({'period': 'today', 'state': 'done'})['kpis']
         self.assertEqual(f['individual']['sent'], 0)
 
+    def test_a_display_name_with_a_comma_is_indexed_and_backfilled(self):
+        # measured on the Fresh Origin copy: "SAINI S.R.L., Arcore" <x@y> stopped the whole backfill run
+        odd = self.env['res.partner'].create({'name': 'SAINI S.R.L., Arcore', 'email': 'saini5@example.com'})
+        with self.mock_mail_gateway():
+            message = odd.with_user(self.user_admin).message_post(
+                body='<p>odd</p>', subject='REQ05 odd name', message_type='comment',
+                subtype_xmlid='mail.mt_comment', partner_ids=odd.ids, email_from='Sales <sales@nc5.test>')
+        row = self._rows(subject='REQ05 odd name')
+        self.assertEqual((len(row), row.email_to), (1, 'saini5@example.com'))
+        row.unlink()
+        self.env['ir.config_parameter'].sudo().set_param('ncollection_mail_workspace.backfill_sent', '')
+        self.Msg._cron_backfill_sent()
+        row = self._rows(subject='REQ05 odd name')
+        self.assertEqual((len(row), row.message_id, row.email_to), (1, message.message_id, 'saini5@example.com'))
+
     # ------------------------------------------------------------------ F: backfill
     def test_backfill_is_reliable_bounded_and_idempotent(self):
         with self.mock_mail_gateway():
