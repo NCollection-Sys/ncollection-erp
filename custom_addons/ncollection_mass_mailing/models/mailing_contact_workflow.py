@@ -119,6 +119,8 @@ class MailingContactWorkflow(models.Model):
             return 'activity'
         if message.message_type == 'email':
             return 'email_in'
+        if message.message_type == 'email_outgoing':
+            return 'email_out'          # REQ-05: an outgoing e-mail logged on the contact (subtype note) is an e-mail
         if message.message_type in ('comment', 'email_outgoing'):
             note = self.env.ref('mail.mt_note', raise_if_not_found=False)
             if note and message.subtype_id == note:

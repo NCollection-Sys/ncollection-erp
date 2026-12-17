@@ -62,10 +62,11 @@ class TestReq05Outgoing(MailCommon):
     def test_delivery_failure_evidence(self):
         import email
         import email.policy
-        hard = email.message_from_bytes((DSN % dict(n=1, rcpt='a@example.com', action='failed', status='5.1.1',
-                                                   orig='<o1@x>')).encode(), policy=email.policy.SMTP)
-        soft = email.message_from_bytes((DSN % dict(n=2, rcpt='a@example.com', action='delayed', status='4.4.1',
-                                                   orig='<o1@x>')).encode(), policy=email.policy.SMTP)
+
+        def report(n, action, status):
+            text = DSN % dict(n=n, rcpt='a@example.com', action=action, status=status, orig='<o1@x>')
+            return email.message_from_bytes(text.encode(), policy=email.policy.SMTP)
+        hard, soft = report(1, 'failed', '5.1.1'), report(2, 'delayed', '4.4.1')
         self.assertEqual(delivery_failure(hard), (True, ['a@example.com']))
         self.assertEqual(delivery_failure(soft)[0], False)
         self.assertEqual(returned_message_ids(hard), ['<o1@x>'])
@@ -97,7 +98,8 @@ class TestReq05Outgoing(MailCommon):
         self.assertEqual(len(self._rows(subject='REQ05 contact mail')), 1)
 
     def test_composer_one_row_and_contact_activity_once(self):
-        before = self.env['mail.message'].search_count([('model', '=', 'res.partner'), ('res_id', '=', self.client.id)])
+        chatter = [('model', '=', 'res.partner'), ('res_id', '=', self.client.id)]
+        before = self.env['mail.message'].search_count(chatter)
         draft = self.Msg.with_user(self.member).create({
             'mailbox_id': self.box.id, 'email_to': 'client5@example.com', 'subject': 'REQ05 composer',
             'body_html': '<p>x</p>'})
@@ -105,7 +107,7 @@ class TestReq05Outgoing(MailCommon):
             draft.action_send()
         self.assertEqual(len(self._rows(subject='REQ05 composer', direction='out')), 1)
         self.assertEqual(draft.nc_origin, 'workspace')
-        after = self.env['mail.message'].search_count([('model', '=', 'res.partner'), ('res_id', '=', self.client.id)])
+        after = self.env['mail.message'].search_count(chatter)
         self.assertEqual(after - before, 1)
 
     def test_smtp_failure_is_never_sent_and_retry_updates_the_same_row(self):

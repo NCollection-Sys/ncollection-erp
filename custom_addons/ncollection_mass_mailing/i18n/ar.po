@@ -293,6 +293,7 @@ msgstr "الشركة (جهة الاتصال)"
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__partner_id
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_form_nc
 #: model:ir.model,name:ncollection_mass_mailing.model_res_partner
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_canonical.py:0
 msgid "Contact"
 msgstr "جهة الاتصال"
 
@@ -476,6 +477,8 @@ msgstr "المؤهلون"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_canonical.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_partner_form_nc_mailing_lists
 msgid "Email Marketing"
 msgstr "التسويق عبر البريد الإلكتروني"
 
@@ -618,6 +621,7 @@ msgstr "المُعرف"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_nc_mailing_import_partner_form
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_full_contact
 msgid "Import"
 msgstr "استيراد"
 
@@ -770,6 +774,8 @@ msgstr "جهة اتصال بريدية"
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__contact_ids
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__nc_mailing_contact_count
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users__nc_mailing_contact_count
 msgid "Mailing Contacts"
 msgstr "جهات الاتصال البريدية"
 
@@ -2017,6 +2023,7 @@ msgstr "رد"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.js:0
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_full_contact
 msgid "New"
 msgstr "جديد"
 
@@ -2773,3 +2780,131 @@ msgstr "حدث التتبع"
 #: model:ir.model,name:ncollection_mass_mailing.model_res_users_settings
 msgid "User Settings"
 msgstr "إعدادات المستخدم"
+
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_link
+msgid ""
+"). Choose the right one in the Contact field below to work on it\n"
+"                        with the complete Contacts form; nothing is linked automatically."
+msgstr ""
+"). اختر جهة الاتصال الصحيحة في حقل جهة الاتصال أدناه للعمل عليها\n"
+"                        من نموذج جهات الاتصال الكامل؛ لا يتم الربط تلقائياً."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_link
+msgid ""
+"<span invisible=\"nc_partner_candidate_ids\">This mailing contact has no "
+"Contact yet.</span>"
+msgstr "<span invisible=\"nc_partner_candidate_ids\">جهة اتصال القائمة البريدية هذه ليس لها جهة اتصال بعد.</span>"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mail_compose_message__nc_mailing_template_id
+msgid ""
+"A template saved in Email Marketing (Manage Templates). Its subject and body"
+" are filled in for this recipient and can be edited before sending."
+msgstr "قالب محفوظ في التسويق بالبريد الإلكتروني (إدارة القوالب). يُملأ موضوعه ونصه لهذا المستلم ويمكن تعديلهما قبل الإرسال."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "All Emails"
+msgstr "كل الرسائل"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Automatic replies"
+msgstr "الردود التلقائية"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.js:0
+msgid "Automatic reply"
+msgstr "رد تلقائي"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "Campaign Emails"
+msgstr "رسائل الحملات"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_partner_candidate_ids
+msgid "Contacts with this e-mail"
+msgstr "جهات اتصال بهذا البريد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.js:0
+msgid "Delivery notification"
+msgstr "إشعار تسليم"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+msgid "Delivery notifications"
+msgstr "إشعارات التسليم"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Emails"
+msgstr "الرسائل"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "Individual Emails"
+msgstr "الرسائل الفردية"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_mailing_trace
+msgid "Mailing Statistics"
+msgstr "إحصائيات المراسلات"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_link
+msgid "Open the complete Contacts form"
+msgstr "فتح نموذج جهات الاتصال الكامل"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_link
+msgid ""
+"This mailing contact is not linked to a Contact,\n"
+"                        and existing Contacts use its e-mail ("
+msgstr ""
+"جهة اتصال القائمة البريدية هذه غير مرتبطة بجهة اتصال،\n"
+"                        وتستخدم جهات اتصال موجودة بريدها الإلكتروني ("
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mail_message__nc_trace_event__bounced
+msgid "bounced"
+msgstr "مرتد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "campaign e-mails only"
+msgstr "رسائل الحملات فقط"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mail_message__nc_trace_event__clicked
+msgid "clicked"
+msgstr "تم النقر"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "individual e-mails: delivery not tracked"
+msgstr "الرسائل الفردية: التسليم غير متتبَّع"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mail_message__nc_trace_event__opened
+msgid "opened"
+msgstr "تم الفتح"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mail_message__nc_trace_event__replied
+msgid "replied"
+msgstr "تم الرد"

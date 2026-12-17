@@ -25,7 +25,8 @@ class ResPartnerMailingContact(models.Model):
         campaign history and Last Activity live there."""
         self.ensure_one()
         contacts = self.env['mailing.contact'].search([('partner_id', '=', self.id)])
-        action = {'type': 'ir.actions.act_window', 'res_model': 'mailing.contact', 'name': self.env._('Email Marketing'),
+        action = {'type': 'ir.actions.act_window', 'res_model': 'mailing.contact',
+                  'name': self.env._('Email Marketing'),
                   'target': 'current', 'context': {'nc_stay_on_mailing_contact': True}}
         if len(contacts) == 1:
             return dict(action, res_id=contacts.id, views=[(False, 'form')])
@@ -56,6 +57,11 @@ class MailingContactCanonical(models.Model):
     def action_nc_new_full_contact(self):
         # a list header button: called on the selected rows (possibly none); the selection is not used
         list_id = self._nc_current_list_id()
+        if not self.env['res.partner'].has_access('create'):
+            # R02: a marketing user who may not create Contacts keeps Odoo's own New (a mailing contact)
+            return {'type': 'ir.actions.act_window', 'res_model': 'mailing.contact', 'view_mode': 'form',
+                    'views': [(False, 'form')], 'target': 'current', 'name': self.env._('New'),
+                    'context': {'default_list_ids': [list_id]} if list_id else {}}
         ctx = {'default_nc_mailing_list_ids': [list_id]} if list_id else {}
         return {'type': 'ir.actions.act_window', 'res_model': 'res.partner', 'view_mode': 'form',
                 'views': [(False, 'form')], 'target': 'current', 'context': ctx,
@@ -111,6 +117,11 @@ class MailingContactCanonical(models.Model):
 
     def action_nc_import_full_contacts(self):
         list_id = self._nc_current_list_id()
+        if not self.env['res.partner'].has_access('create'):
+            # R02: likewise Odoo's own mailing-contact import for a user who may not create Contacts
+            return {'type': 'ir.actions.client', 'tag': 'import',
+                    'params': {'model': 'mailing.contact',
+                               'context': {'default_list_ids': [list_id]} if list_id else {}}}
         ctx = {'nc_default_mailing_list_id': list_id} if list_id else {}
         return {'type': 'ir.actions.client', 'tag': 'import',
                 'params': {'model': 'res.partner', 'context': ctx}}

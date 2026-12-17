@@ -195,6 +195,7 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__display_name
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_ncollection_marketing_dashboard__display_name
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_mail_mail__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -296,6 +297,7 @@ msgstr "تم بلوغ حد الإرسال بالساعة (%s مستلم). حاو
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_send_log__id
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_ncollection_marketing_dashboard__id
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_mail_mail__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -347,6 +349,7 @@ msgstr "رد"
 #. module: ncollection_mail_workspace
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_folder__kind
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__folder_kind
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_kind
 msgid "Kind"
 msgstr "النوع"
 
@@ -645,6 +648,7 @@ msgstr "تم الرد"
 #. module: ncollection_mail_workspace
 #. odoo-javascript
 #: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_kind__reply
 msgid "Reply"
 msgstr "رد"
 
@@ -1035,3 +1039,123 @@ msgstr "انضمام"
 #: code:addons/ncollection_mail_workspace/models/mailbox.py:0
 msgid "This mail server feeds another application. Ask a Settings administrator to attach it."
 msgstr "خادم البريد هذا يغذي تطبيقاً آخر. اطلب من مسؤول الإعدادات ربطه."
+
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/outgoing.py:0
+msgid "(no subject)"
+msgstr "(بدون موضوع)"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,help:ncollection_mail_workspace.field_nc_mail_message__nc_duplicate
+msgid ""
+"A Sent-folder copy of an e-mail recorded here; kept, not listed."
+msgstr "نسخة من مجلد المرسل لرسالة سجّلتها قاعدة البيانات بنفسها؛ محفوظة ولا تُعرض."
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_provider_copy
+msgid "Also in the provider Sent folder"
+msgstr "موجودة أيضاً في مجلد المرسل لدى المزوّد"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_kind__auto
+msgid "Automatic reply"
+msgstr "رد تلقائي"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_bounced
+msgid "Bounced"
+msgstr "مرتدة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__mailing_id
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_origin__campaign
+msgid "Campaign"
+msgstr "الحملة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_origin__chatter
+msgid "Contact e-mail"
+msgstr "بريد جهة اتصال"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_kind__bounce
+msgid "Delivery notification"
+msgstr "إشعار تسليم"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_bounce_message_id
+msgid "Delivery report"
+msgstr "تقرير التسليم"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/outgoing.py:0
+msgid "E-mail sent from %(mailbox)s: %(subject)s"
+msgstr "تم إرسال بريد من %(mailbox)s: %(subject)s"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_origin__workspace
+msgid "Email Marketing composer"
+msgstr "محرر التسويق عبر البريد الإلكتروني"
+
+#. module: ncollection_mail_workspace
+#: model:ir.actions.server,name:ncollection_mail_workspace.cron_mail_workspace_backfill_sent_ir_actions_server
+msgid "Mail workspace: index historical sent e-mails"
+msgstr "مساحة البريد: فهرسة الرسائل المرسلة السابقة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_kind__new
+msgid "New email"
+msgstr "بريد جديد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_origin__system
+msgid "Other application e-mail"
+msgstr "بريد من تطبيق آخر"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model,name:ncollection_mail_workspace.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "الرسائل الصادرة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_origin__provider
+msgid "Provider copy"
+msgstr "نسخة المزوّد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_duplicate
+msgid "Provider copy of a recorded e-mail"
+msgstr "نسخة المزوّد من رسالة مسجلة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_res_id
+msgid "Related document"
+msgstr "المستند المرتبط"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_res_model
+msgid "Related document model"
+msgstr "نموذج المستند المرتبط"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_kind__outgoing
+msgid "Sent by this workspace"
+msgstr "أُرسلت من مساحة العمل هذه"
+
+#. module: ncollection_mail_workspace
+#. odoo-javascript
+#: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+msgid "Sent by you"
+msgstr "أُرسلت منك"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_origin
+msgid "Sent through"
+msgstr "أُرسلت عبر"

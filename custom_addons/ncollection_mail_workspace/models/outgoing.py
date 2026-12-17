@@ -1,6 +1,6 @@
 """REQ-05 (after e3c808bb): one Sent view and one outgoing history for every way the workspace sends e-mail.
 
-Root cause (measured on Fresh Origin): only the workspace's own composer wrote a row to the mailbox (``nc.mail.message``
+Root cause (measured on Fresh Origin): only the workspace composer wrote a row to the mailbox (``nc.mail.message``
 direction ``out``). An e-mail written from a Contact or a Mailing Contact (Odoo's composer -> ``mail.mail`` +
 ``mail.notification``) and every campaign e-mail (``mail.mail`` + ``mailing.trace``) left nothing in the mailbox, and
 Odoo deletes such a ``mail.mail`` after sending (auto_delete). The provider's own Sent folder holds a copy only if the
@@ -129,7 +129,7 @@ class NcMailMailboxAddresses(models.Model):
     def _nc_address_map(self):
         """{address: [(mailbox id, company id)]} of every active mailbox (cached; cleared on any mailbox change)."""
         result = {}
-        for box in self.sudo().search_read([], ['email', 'company_id']):
+        for box in self.sudo().search_read([('email', '!=', False)], ['email', 'company_id']):
             address = email_normalize(box['email'] or '')
             if address:
                 result.setdefault(address, []).append((box['id'], box['company_id'][0] if box['company_id'] else 0))
@@ -232,7 +232,7 @@ class NcMailMessageBackfill(models.Model):
     _inherit = 'nc.mail.message'
 
     nc_duplicate = fields.Boolean('Provider copy of a recorded e-mail', index=True, readonly=True,
-                                  help='A Sent-folder copy of an e-mail this database recorded itself; kept, not listed.')
+                                  help="A Sent-folder copy of an e-mail recorded here; kept, not listed.")
 
     @api.model
     def _cron_backfill_sent(self):
@@ -341,7 +341,8 @@ class NcMailMessageBackfill(models.Model):
         ICP.set_param(BACKFILL_PARAM, ';'.join('%s:%s' % kv for kv in sorted(cursor.items())))
         _logger.info('mail workspace: Sent-view backfill %s, cursor %s', done, cursor)
         if all(v == -1 for v in cursor.values()):
-            cron = self.env.ref('ncollection_mail_workspace.cron_mail_workspace_backfill_sent', raise_if_not_found=False)
+            cron = self.env.ref('ncollection_mail_workspace.cron_mail_workspace_backfill_sent',
+                                raise_if_not_found=False)
             if cron:
                 cron.sudo().active = False
         return cursor
