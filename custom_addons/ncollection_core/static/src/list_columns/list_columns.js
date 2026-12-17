@@ -20,6 +20,9 @@ import { ListRenderer } from "@web/views/list/list_renderer";
 
 const MODEL = "ncollection.list.column.pref";
 export const MAX_PINNED = 6; // the server keeps at most 6 too (list_column_pref.nc_save)
+// R01: the narrowest a column of an ARRANGED list gets before the table scrolls sideways (Odoo's own floor is 80px)
+const READABLE_MIN = { char: 140, many2one: 150, many2many: 170, one2many: 150, selection: 130, text: 170, html: 170,
+                       properties: 160, reference: 150 };
 
 export class NcManageColumnsDialog extends Component {
     static template = "ncollection_core.ManageColumnsDialog";
@@ -295,16 +298,37 @@ patch(ListRenderer.prototype, {
         return this.ncKeys.get(col) || col.name;
     },
 
+    /** Is this column shown under the saved arrangement? The arrangement decides, not Odoo's per-browser optional
+     * memory: a column ticked in Manage Columns appears on every browser and after every login (Email Marketing
+     * R01 - the optional memory used to drop it first, so a ticked "Phone" or "Mailing Lists" never rendered). */
+    ncShownByPref(col, pref, odooShown) {
+        if (col.type !== "field") {
+            return odooShown.has(col);
+        }
+        if (this.evalColumnInvisible(col.column_invisible)) {
+            return false;
+        }
+        const k = this.ncKeyOf(col);
+        if ((pref.hidden || []).includes(k)) {
+            return false;
+        }
+        if ((pref.order || []).includes(k)) {
+            return true;
+        }
+        return odooShown.has(col); // a column added to the view after the arrangement was saved: the view's default
+    },
+
     getActiveColumns() {
-        const columns = super.getActiveColumns(...arguments);
+        const odoo = super.getActiveColumns(...arguments);
         const pref = this.ncManagesColumns && this.ncColPref;
         const key = (col) => this.ncKeyOf(col);
         if (!pref || pref.source === "view") {
-            this.ncActiveKeys = columns.filter((c) => c.type === "field").map(key);
-            return columns;
+            this.ncActiveKeys = odoo.filter((c) => c.type === "field").map(key);
+            return odoo;
         }
-        const hidden = new Set(pref.hidden || []);
-        let result = columns.filter((col) => col.type !== "field" || !hidden.has(key(col)));
+        const odooShown = new Set(odoo);
+        const columns = this.allColumns.filter((col) => this.ncShownByPref(col, pref, odooShown));
+        let result = columns;
         const order = pref.order || [];
         if (order.length) {
             const movable = (col) => col.type === "field" && order.includes(key(col));
@@ -323,11 +347,22 @@ patch(ListRenderer.prototype, {
         }
         this.ncActiveKeys = result.filter((c) => c.type === "field").map(key);
         const widths = pref.widths || {};
-        return result.map((col) =>
-            col.type === "field" && widths[key(col)]
-                ? { ...col, attrs: { ...(col.attrs || {}), width: `${widths[key(col)]}px` } }
-                : col
-        );
+        return result.map((col) => {
+            if (col.type !== "field") {
+                return col;
+            }
+            if (widths[key(col)]) {
+                return { ...col, attrs: { ...(col.attrs || {}), width: `${widths[key(col)]}px` } };
+            }
+            // R01: an arranged list scrolls sideways rather than squeezing every column to Odoo's 80px minimum.
+            // Only the MINIMUM is raised (content still sizes the column); the column's own copy, never the shared
+            // field descriptor; types with their own fixed spec (dates, booleans, numbers) are left as they are.
+            const own = col.field && col.field.listViewWidth;
+            if (!own && !(col.attrs && col.attrs.width) && READABLE_MIN[col.fieldType]) {
+                return { ...col, field: { ...col.field, listViewWidth: [READABLE_MIN[col.fieldType]] } };
+            }
+            return col;
+        });
     },
 
     ncColumnRows() {
@@ -346,10 +381,14 @@ patch(ListRenderer.prototype, {
                   return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib);
               })
             : cols;
+        const managed = pref.source && pref.source !== "view";
         return sorted.map((col) => ({
             name: key(col),
             label: col.label || col.name,
-            visible: !hidden.has(key(col)) && (!col.optional || !!this.optionalActiveFields[col.name]),
+            // the same rule as getActiveColumns: what the dialog shows ticked is exactly what the table renders
+            visible: managed && order.includes(key(col))
+                ? !hidden.has(key(col))
+                : !hidden.has(key(col)) && (!col.optional || !!this.optionalActiveFields[col.name]),
             width: widths[key(col)] || null,
             frozen: (pref.frozen || []).includes(key(col)),
         }));

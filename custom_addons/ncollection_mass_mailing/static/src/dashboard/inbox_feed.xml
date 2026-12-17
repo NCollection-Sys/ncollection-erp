@@ -8,6 +8,8 @@
                     <option value="reply" t-att-selected="state.filters.kind === 'reply'">Replies only</option>
                     <option value="new" t-att-selected="state.filters.kind === 'new'">New emails</option>
                     <option value="unread" t-att-selected="state.filters.kind === 'unread'">Unread</option>
+                    <option t-if="state.kinds.includes('bounce')" value="bounce" t-att-selected="state.filters.kind === 'bounce'">Delivery notifications</option>
+                    <option t-if="state.kinds.includes('auto')" value="auto" t-att-selected="state.filters.kind === 'auto'">Automatic replies</option>
                 </select>
                 <select class="form-select form-select-sm" aria-label="Mailbox" t-on-change="(ev) => this.setFilter('mailbox', ev.target.value)">
                     <option value="" t-att-selected="!state.filters.mailbox">All mailboxes</option>
@@ -31,7 +33,7 @@
                 <li t-foreach="state.rows" t-as="row" t-key="row.id">
                     <button type="button" t-attf-class="nc-inbox-row #{row.unread ? 'nc-inbox-unread' : ''}"
                             t-on-click="() => this.open(row)">
-                        <span t-attf-class="nc-inbox-kind #{row.is_reply ? 'is-reply' : 'is-new'}" t-esc="kindLabel(row)"/>
+                        <span t-attf-class="nc-inbox-kind #{kindClass(row)}" t-esc="kindLabel(row)"/>
                         <span class="nc-inbox-main">
                             <span class="nc-inbox-subject" dir="auto" t-esc="row.subject or '(no subject)'"/>
                             <span class="nc-inbox-from" dir="auto"><t t-esc="row.sender_name"/> <span class="text-muted" dir="ltr">&lt;<t t-esc="row.sender_email"/>&gt;</span></span>

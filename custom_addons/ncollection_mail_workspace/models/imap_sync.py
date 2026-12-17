@@ -22,6 +22,8 @@ import psycopg2
 from odoo import fields, models
 from odoo.tools import email_normalize
 
+from .classify import classify
+
 _logger = logging.getLogger(__name__)
 
 # N02: Japanese mail announces "windows-31j", Microsoft's name for cp932, which Python does not know: the message
@@ -197,8 +199,26 @@ class NcMailboxSync(models.Model):
                                    ('direction', '=', 'in')], limit=1) if message_id else Message
         common = {'folder_id': folder.id, 'uid': uid, 'is_read': '\\seen' in flags, 'starred': '\\flagged' in flags}
         if existing:
+            # the same e-mail seen again (another folder, a re-sync): one row, never a second reply
+            if folder.kind in ('sent', 'drafts') and existing.nc_kind != 'outgoing':
+                common['nc_kind'] = 'outgoing'
             existing.write(common)
             return
+        if folder.kind == 'sent':
+            # REQ-05: the provider's Sent-folder copy of an e-mail this database already recorded as sent (composer,
+            # Contact e-mail, campaign) is the SAME logical e-mail: it is noted on that row, never stored again.
+            # The provider row is not adopted (uid stays 0): deleting it on the server never empties our Sent view.
+            ours = Message.browse()
+            # message_parse INVENTS a Message-ID for a message that has none: only the real header identifies it
+            if (parsed.get('Message-ID') or '').strip():
+                ours = Message.search([('mailbox_id', '=', self.id), ('direction', '=', 'out'),
+                                       ('message_id', '=', message_id)], limit=1)
+            else:
+                ours = Message._nc_match_without_id(self, vals)
+            if ours:
+                if not ours.nc_provider_copy:
+                    ours.nc_provider_copy = True
+                return
         in_reply_to = (vals.get('in_reply_to') or '').strip()
         references = (vals.get('references') or '').strip()
         refs = references.split()
@@ -206,6 +226,11 @@ class NcMailboxSync(models.Model):
                                 limit=1) if (in_reply_to or refs) else Message
         thread_key = parent.thread_key or (refs[0] if refs else in_reply_to) or message_id
         sender = email_normalize(vals.get('email_from') or '')
+        kind = classify(
+            sender=vals.get('email_from') or '', own_addresses=self._nc_own_addresses(), folder_kind=folder.kind,
+            has_parent=bool(parent), in_reply_to=in_reply_to, references=references, parsed=parsed,
+            same_id_written_here=bool(message_id) and bool(Message.search_count(
+                [('mailbox_id', '=', self.id), ('message_id', '=', message_id), ('direction', '=', 'out')], limit=1)))
         partner = self.env['res.partner']
         if sender:
             found = partner.search([('email_normalized', '=', sender),
@@ -221,10 +246,20 @@ class NcMailboxSync(models.Model):
             'email_from': vals.get('email_from') or '', 'email_to': vals.get('to') or '',
             'email_cc': vals.get('cc') or '', 'date': vals.get('date') or fields.Datetime.now(),
             'body_html': body, 'body_arch': body, 'is_read': common['is_read'], 'starred': common['starred'],
-            'partner_id': partner.id or False,
+            'partner_id': partner.id or False, 'nc_kind': kind,
         })
-        if parent and parent.direction == 'out':
+        if parent and parent.direction == 'out' and kind == 'reply':
             parent.replied = True
+        if kind == 'bounce':
+            # REQ-05: a delivery report names the e-mail it is about (In-Reply-To / References, or the returned
+            # headers inside the report). Only OUR outgoing rows in THIS mailbox are touched, and only on proof of a
+            # permanent failure (classify.delivery_failure).
+            from .classify import returned_message_ids
+            ids = [i for i in [in_reply_to] + refs + returned_message_ids(parsed) if i]
+            if ids:
+                sent = Message.search([('mailbox_id', '=', self.id), ('direction', '=', 'out'),
+                                       ('message_id', 'in', ids)])
+                sent._nc_apply_delivery_failure(msg, parsed, ids)
         attachments = []
         for att in vals.get('attachments') or []:
             content = _nc_attachment_bytes(att.content)

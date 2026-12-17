@@ -153,7 +153,8 @@ class NcMailbox(models.Model):
 
     def _compute_unread_count(self):
         groups = self.env['nc.mail.message']._read_group(
-            [('mailbox_id', 'in', self.ids), ('is_read', '=', False), ('folder_kind', '=', 'inbox')],
+            [('mailbox_id', 'in', self.ids), ('is_read', '=', False), ('folder_kind', '=', 'inbox'),
+             ('nc_kind', '!=', 'outgoing')],
             ['mailbox_id'], ['__count'])
         counts = {box.id: n for box, n in groups}
         for box in self:
@@ -167,6 +168,13 @@ class NcMailbox(models.Model):
             for seq, (kind, label) in enumerate(FOLDER_KINDS[:6]):
                 if kind not in have:
                     Folder.create({'mailbox_id': box.id, 'name': label, 'kind': kind, 'sequence': seq})
+
+    def _nc_own_addresses(self):
+        """The workspace's own sending addresses for this mailbox's company (R04-C): mail FROM one of them is the
+        company's own message coming back (a sent copy, the company address in To/Cc), never a customer's."""
+        self.ensure_one()
+        boxes = self.sudo().search([('company_id', 'in', [False, self.company_id.id])])
+        return {a for a in (email_normalize(b.email or '') for b in boxes) if a}
 
     def _nc_folder(self, kind):
         self.ensure_one()

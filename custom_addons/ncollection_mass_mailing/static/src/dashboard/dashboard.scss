@@ -236,7 +236,9 @@ html.o_dark .nc-mkt, .o_dark .nc-mkt {
     .nc-inbox-unread .nc-inbox-subject { font-weight: 700; }
     .nc-inbox-kind { font-size: .72rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; white-space: nowrap;
         &.is-reply { background: rgba($success, .12); color: darken($success, 10%); }
-        &.is-new { background: rgba($info, .12); color: darken($info, 15%); } }
+        &.is-new { background: rgba($info, .12); color: darken($info, 15%); }
+        &.is-bounce { background: rgba($warning, .16); color: darken($warning, 30%); }
+        &.is-auto { background: rgba($secondary, .16); color: darken($secondary, 25%); } }
     .nc-inbox-main { display: flex; flex-direction: column; min-inline-size: 0; gap: .1rem; }
     .nc-inbox-subject { overflow-wrap: anywhere; }
     .nc-inbox-from, .nc-inbox-preview { font-size: .82rem; color: var(--nc-mkt-muted); overflow-wrap: anywhere; }

@@ -18,6 +18,8 @@ const PERIODS = [
 ];
 const STATES = [["", _t("All Statuses")], ["draft", _t("Draft")], ["in_queue", _t("In Queue")],
     ["sending", _t("Sending")], ["done", _t("Sent")]];
+// REQ-05: which e-mails the figures cover
+const EMAIL_SOURCES = [["all", _t("All Emails")], ["campaign", _t("Campaign Emails")], ["individual", _t("Individual Emails")]];
 const SOURCES = [["", _t("All Sources")], ["manual", _t("Added manually")], ["import", _t("Imported from a file")],
     ["contacts", _t("Linked from Contacts")], ["crm", _t("From CRM")], ["none", _t("Not recorded")]];
 // calm palette, readable in both themes (the same tones as the KPI cards, dashboard.scss)
@@ -28,6 +30,8 @@ const LABELS = {
     queued: _t("queued"), byRule: _t("not sent by rule"), deliveryRate: _t("delivery rate"),
     openRate: _t("open rate"), clickRate: _t("click rate"), bounceRate: _t("bounce rate"), failed: _t("failed"),
     blacklisted: _t("blacklisted"), notTracked: _t("Not tracked"),
+    individualNotTracked: _t("individual e-mails: delivery not tracked"),
+    campaignOnly: _t("campaign e-mails only"),
     sentHint: _t("Handed to the mail server in the period"), deliveredHint: _t("Delivered ÷ Sent"),
     openedHint: _t("Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are never counted."),
     clickedHint: _t("A tracked link was clicked ÷ Delivered"), bouncedHint: _t("Bounced ÷ Sent"),
@@ -57,10 +61,11 @@ export class NcMarketingDashboard extends Component {
         this.periods = PERIODS;
         this.states = STATES;
         this.sources = SOURCES;
+        this.emailSources = EMAIL_SOURCES;
         this.labels = LABELS;
         this.state = useState({
             loading: true, error: "", data: null, options: { mailings: [], lists: [], users: [], tags: [] },
-            filters: { period: "last_30", date_from: "", date_to: "", state: "", source: "", mailing_ids: [],
+            filters: { period: "last_30", date_from: "", date_to: "", state: "", source: "", email_source: "all", mailing_ids: [],
                        list_ids: [], user_ids: [], tag_ids: [] },
             more: false, sort: "sent_date", direction: "desc",
         });
@@ -126,7 +131,7 @@ export class NcMarketingDashboard extends Component {
         }
     }
     reset() {
-        Object.assign(this.state.filters, { period: "last_30", date_from: "", date_to: "", state: "", source: "",
+        Object.assign(this.state.filters, { period: "last_30", date_from: "", date_to: "", state: "", source: "", email_source: "all",
                                             mailing_ids: [], list_ids: [], user_ids: [], tag_ids: [] });
         this.load();
     }
@@ -166,6 +171,18 @@ export class NcMarketingDashboard extends Component {
     // ---------------------------------------------------------------- formatting
     num(value) {
         return value === null || value === undefined ? "—" : formatInteger(Number(value));
+    }
+    /** A figure that has no evidence (null) is "Not tracked", never 0. */
+    tracked(value) {
+        return value === null || value === undefined ? this.labels.notTracked : this.num(value);
+    }
+    /** Footnote for Delivered / Opened / Clicked when individual e-mails are in the selection. */
+    trackedFoot(base) {
+        const k = this.state.data?.kpis;
+        if (!k || !k.individual || !k.individual.sent || k.email_source === "individual") {
+            return base;
+        }
+        return `${base} · ${this.labels.campaignOnly}`;
     }
     rate(value) {
         return value === null || value === undefined ? _t("n/a") : `${value}%`;

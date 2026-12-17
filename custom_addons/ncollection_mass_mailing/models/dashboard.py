@@ -110,7 +110,9 @@ class NcMarketingDashboard(models.AbstractModel):
         return dict(period=preset, date_from=date_from, date_to=date_to, ts_from=ts_from, ts_to=ts_to,
                     tz=tz.zone, date_error=date_error, companies=tuple(self.env.companies.ids) or (0,),
                     mailing_ids=ints('mailing_ids'), list_ids=ints('list_ids'), user_ids=ints('user_ids'),
-                    tag_ids=ints('tag_ids'), state=state, source=source, group=group)
+                    tag_ids=ints('tag_ids'), state=state, source=source, group=group,
+                    email_source=filters.get('email_source') if filters.get('email_source') in (
+                        'campaign', 'individual') else 'all')
 
     @api.model
     def _nc_mailing_where(self, f, alias='m'):
@@ -153,6 +155,55 @@ class NcMarketingDashboard(models.AbstractModel):
         return self.env.cr.dictfetchall()
 
     # ------------------------------------------------------------------ the page
+    # ------------------------------------------------------------------ REQ-05: one figure for every e-mail
+    @api.model
+    def _nc_individual_stats(self, f):
+        """Individual e-mails of the period: one per recipient of an e-mail written on a Contact or a mailing
+        contact (Odoo's composer: ``mail.notification`` of type email). Odoo records only the hand-off to the mail
+        server and a bounce it learns of - never a delivery, an open or a click - so those stay "not tracked".
+        Campaign-only filters (campaign, list, status, owner, tags) leave no individual e-mail in scope."""
+        empty = dict(sent=0, bounced=0, failed=0, queued=0)
+        if f['mailing_ids'] or f['list_ids'] or f['state'] or f['user_ids'] or f['tag_ids']:
+            return empty
+        row = self._q(SQL("""
+            SELECT count(*) FILTER (WHERE n.notification_status IN ('sent', 'bounce')) AS sent,
+                   count(*) FILTER (WHERE n.notification_status = 'bounce') AS bounced,
+                   count(*) FILTER (WHERE n.notification_status = 'exception') AS failed,
+                   count(*) FILTER (WHERE n.notification_status IN ('ready', 'process', 'pending')) AS queued
+              FROM mail_notification n JOIN mail_message mm ON mm.id = n.mail_message_id
+             WHERE n.notification_type = 'email' AND mm.message_type IN ('comment', 'email_outgoing')
+               AND mm.model IN ('res.partner', 'mailing.contact')
+               AND (mm.record_company_id IS NULL OR mm.record_company_id IN %s)
+               AND mm.date >= %s AND mm.date < %s""", f['companies'], f['ts_from'], f['ts_to']))[0]
+        return {k: row[k] or 0 for k in empty}
+
+    @api.model
+    def _nc_merge_sources(self, f, kpis):
+        """All / Campaign / Individual. Campaign figures are the traces' (unchanged); individual ones are added to
+        Sent / Bounced / Failed only, never to Delivered / Opened / Clicked (no evidence exists). Every rate keeps the
+        denominator its numerator is measured on: delivery / open / click over CAMPAIGN e-mails, bounce rate over all
+        sent e-mails of the selection."""
+        ind = self._nc_individual_stats(f) if f['email_source'] != 'campaign' else dict(
+            sent=0, bounced=0, failed=0, queued=0)
+        kpis['campaign_sent'] = kpis['sent'] if f['email_source'] != 'individual' else 0
+        kpis['individual'] = ind
+        kpis['email_source'] = f['email_source']
+        if f['email_source'] == 'individual':
+            for key in ('sent', 'delivered', 'opened', 'clicked', 'replied', 'bounced', 'failed', 'cancelled',
+                        'queued', 'expected', 'people', 'unsubscribed'):
+                kpis[key] = 0
+            for key in ('delivered', 'opened', 'clicked', 'unsubscribed'):
+                kpis[key] = None                      # not tracked for individual e-mails: never shown as 0
+            for key in ('delivery_rate', 'open_rate', 'click_rate', 'unsubscribe_rate'):
+                kpis[key] = None
+        kpis['sent'] += ind['sent']
+        kpis['bounced'] += ind['bounced']
+        kpis['failed'] += ind['failed']
+        kpis['queued'] += ind['queued']
+        if ind['sent'] or f['email_source'] == 'individual':
+            kpis['bounce_rate'] = _rate(kpis['bounced'], kpis['sent'])
+        return kpis
+
     @api.model
     def nc_dashboard_data(self, filters=None):
         self._nc_check()
@@ -192,6 +243,7 @@ class NcMarketingDashboard(models.AbstractModel):
             self._nc_mailing_where(f)))}
         kpis.update(campaigns=sum(status.values()), draft=status.get('draft', 0),
                     in_queue=status.get('in_queue', 0), sending=status.get('sending', 0), done=status.get('done', 0))
+        self._nc_merge_sources(f, kpis)
         # ---- companies contacted
         company_expr = SQL("COALESCE(NULLIF(p.commercial_company_name, ''), NULLIF(c.company_name, ''))")
         contact_from = SQL("""mailing_trace t JOIN mailing_mailing m ON m.id = t.mass_mailing_id

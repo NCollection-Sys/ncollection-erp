@@ -6,6 +6,13 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
+            <!-- Email Marketing R03: back to the mailing record (subscriptions, opt-out, campaign history) -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nc_open_mailing_contacts" type="object" class="oe_stat_button" icon="fa-envelope-o"
+                        invisible="not nc_mailing_contact_count" groups="mass_mailing.group_mass_mailing_user">
+                    <field name="nc_mailing_contact_count" widget="statinfo" string="Email Marketing"/>
+                </button>
+            </xpath>
             <xpath expr="//field[@name='category_id']" position="after">
                 <field name="nc_mailing_list_ids" string="Mailing Lists" widget="many2many_tags"
                        options="{'no_create': True}" placeholder="Choose mailing lists"
@@ -14,17 +21,46 @@
         </field>
     </record>
 
-    <!-- directive five, R10: New / Import inside Mailing Contacts use the complete Contacts form and import -->
+    <!-- Email Marketing R03: a mailing contact with no Contact - link one EXPLICITLY (never automatic: several
+         Contacts may share the e-mail), or open the complete Contacts form to create it from this row. -->
+    <record id="mailing_contact_view_form_nc_link" model="ir.ui.view">
+        <field name="name">mailing.contact.form.nc.link</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0 o_nc_mc_unlinked" role="status" invisible="partner_id or not id">
+                    <span invisible="not nc_partner_candidate_ids">This mailing contact is not linked to a Contact,
+                        and existing Contacts use its e-mail (<field name="nc_partner_candidate_ids" widget="many2many_tags"
+                        readonly="1" class="d-inline"/>). Choose the right one in the Contact field below to work on it
+                        with the complete Contacts form; nothing is linked automatically.</span>
+                    <span invisible="nc_partner_candidate_ids">This mailing contact has no Contact yet.</span>
+                    <button name="action_nc_open_contact" type="object" class="btn btn-link p-0 ms-2"
+                            string="Open the complete Contacts form" invisible="nc_partner_candidate_ids"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- directive five, R10: New / Import inside Mailing Contacts use the complete Contacts form and import.
+         Email Marketing R02 (after e3c808bb): exactly TWO buttons. The list's own New (create="0") and Odoo's
+         mailing-contact Import header button are removed from THIS list only; ours carry their names. Creating a
+         mailing contact elsewhere (the list form, RPC, Odoo's other views) is untouched. -->
     <record id="view_mailing_contact_list_nc_full_contact" model="ir.ui.view">
         <field name="name">mailing.contact.list.nc.full.contact</field>
         <field name="model">mailing.contact</field>
         <field name="inherit_id" ref="mass_mailing.mailing_contact_view_tree"/>
         <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="js_class">nc_mailing_contact_list</attribute>
+            </xpath>
+            <xpath expr="//list/header/button[@name='action_import']" position="replace"/>
             <xpath expr="//list/header" position="inside">
-                <button name="action_nc_new_full_contact" type="object" string="New Contact" display="always"
-                        class="btn-primary"/>
-                <button name="action_nc_import_full_contacts" type="object" string="Import Contacts" display="always"
-                        class="btn-secondary"/>
+                <button name="action_nc_new_full_contact" type="object" string="New" display="always"
+                        class="btn-primary o_nc_mc_new"/>
+                <button name="action_nc_import_full_contacts" type="object" string="Import" display="always"
+                        class="btn-secondary o_nc_mc_import"/>
             </xpath>
         </field>
     </record>

@@ -15,7 +15,7 @@ export class NcInboxFeed extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         this.state = useState({ rows: [], loading: true, error: "", mailboxes: [], configured: true,
-                                hasMore: false, offset: 0, filters: { kind: "", mailbox: "", date_from: "", date_to: "" } });
+                                hasMore: false, offset: 0, kinds: [], filters: { kind: "", mailbox: "", date_from: "", date_to: "" } });
         onWillStart(() => this.load());
         this.timer = setInterval(() => this.load({ silent: true }), 60000);
         onWillUnmount(() => clearInterval(this.timer));
@@ -33,6 +33,7 @@ export class NcInboxFeed extends Component {
             }
             this.state.rows = res.rows;   // at most five (directive five, R05): the server caps it
             this.state.mailboxes = res.mailboxes;
+            this.state.kinds = res.kinds || [];
             this.state.configured = res.inbound_configured;
             this.state.hasMore = res.has_more;
             this.state.offset = offset;
@@ -54,7 +55,17 @@ export class NcInboxFeed extends Component {
         return formatDateTime(deserializeDateTime(row.date));
     }
     kindLabel(row) {
+        // R04-C: the server's classification; a delivery report or an auto-reply is never called a Reply
+        if (row.kind === "bounce") {
+            return _t("Delivery notification");
+        }
+        if (row.kind === "auto") {
+            return _t("Automatic reply");
+        }
         return row.is_reply ? _t("Reply") : _t("New");
+    }
+    kindClass(row) {
+        return row.kind === "bounce" || row.kind === "auto" ? `is-${row.kind}` : row.is_reply ? "is-reply" : "is-new";
     }
     async open(row) {
         const action = await this.orm.call("ncollection.marketing.dashboard", "nc_open_message", [row.id]);

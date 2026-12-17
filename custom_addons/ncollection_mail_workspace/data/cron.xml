@@ -16,4 +16,13 @@
         <field name="interval_number">5</field>
         <field name="interval_type">minutes</field>
     </record>
+    <!-- REQ-05: bounded, resumable historical backfill of the Sent view; idle once complete -->
+    <record id="cron_mail_workspace_backfill_sent" model="ir.cron">
+        <field name="name">Mail workspace: index historical sent e-mails</field>
+        <field name="model_id" ref="model_nc_mail_message"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_backfill_sent()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+    </record>
 </odoo>

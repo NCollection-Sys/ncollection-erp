@@ -23,6 +23,16 @@ def _contact_for(env, partner, stats):
     contact = Contact.search([('partner_id', '=', partner.id)], order='id', limit=1)
     if contact:
         return contact
+    # Email Marketing R03: a Contact saved from an existing mailing contact's pre-filled form takes THAT row (the
+    # one the user opened), never another unlinked row that happens to share the e-mail
+    wanted = env.context.get('nc_link_mailing_contact_id')
+    if wanted:
+        contact = Contact.search([('id', '=', int(wanted)), ('partner_id', '=', False),
+                                  ('email_normalized', '=', email)], limit=1)
+        if contact:
+            contact.partner_id = partner
+            stats['linked'] += 1
+            return contact
     contact = Contact.search([('partner_id', '=', False), ('email_normalized', '=', email)], order='id', limit=1)
     if contact:
         contact.partner_id = partner          # linked; its own name, email and subscriptions are left as they are

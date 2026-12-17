@@ -116,6 +116,9 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-1">
                                     <i t-if="row.is_reply" class="fa fa-reply small text-muted" title="Reply"/>
+                                    <span t-if="row.kind === 'bounce'" class="badge text-bg-warning o_nc_mail_kind">Delivery notification</span>
+                                    <span t-elif="row.kind === 'auto'" class="badge text-bg-secondary o_nc_mail_kind">Automatic reply</span>
+                                    <span t-elif="row.kind === 'outgoing' and row.direction === 'in'" class="badge text-bg-light border o_nc_mail_kind">Sent by you</span>
                                     <i t-if="row.replied" class="fa fa-share small text-success" title="Answered"/>
                                     <span class="o_nc_mail_subject text-truncate" t-esc="row.subject or '(no subject)'"/>
                                     <i t-if="row.attachments" class="fa fa-paperclip ms-auto small text-muted"/>

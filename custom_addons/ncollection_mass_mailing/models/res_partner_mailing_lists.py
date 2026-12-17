@@ -158,6 +158,11 @@ class ResPartner(models.Model):
         if self.env.context.get('import_file'):   # Odoo's import (base_import sets it); runs as the user
             return self._nc_import_create_or_update(vals_list, default_list)
         partners = super().create(vals_list)
+        wanted = self.env.context.get('nc_link_mailing_contact_id')
+        if wanted and len(partners) == 1:
+            # R03: the Contact made from an unlinked mailing contact's form owns that row (a no-op when the
+            # Mailing Lists field already linked it through _contact_for)
+            _contact_for(self.env, partners, _stats())
         if default_list:
             mlist = self.env['mailing.list'].browse(int(default_list)).exists()
             for partner, vals in zip(partners, vals_list):

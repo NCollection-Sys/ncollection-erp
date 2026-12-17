@@ -123,8 +123,13 @@ class NcMailMessage(models.Model):
     has_attachments = fields.Boolean(compute='_compute_has_attachments', store=True)
     partner_id = fields.Many2one('res.partner', string='Contact', index='btree_not_null')
     is_reply = fields.Boolean(compute='_compute_is_reply', store=True)
+    # Email Marketing R04-C: what a RECEIVED row really is, decided from its headers when it is synced (Auto-Submitted,
+    # multipart/report, the sender against the workspace's own mailboxes, the folder) - never from the subject alone.
+    nc_kind = fields.Selection([
+        ('new', 'New email'), ('reply', 'Reply'), ('outgoing', 'Sent by this workspace'),
+        ('bounce', 'Delivery notification'), ('auto', 'Automatic reply')], string='Kind', index=True, readonly=True)
     replied = fields.Boolean(readonly=True)
-    mail_mail_id = fields.Many2one('mail.mail', readonly=True, ondelete='set null')
+    mail_mail_id = fields.Many2one('mail.mail', readonly=True, ondelete='set null', index='btree_not_null')
     failure_reason = fields.Char(readonly=True)
     pending_imap = fields.Char(readonly=True, help='A change not yet applied on the server (retried at sync).')
 
@@ -138,10 +143,14 @@ class NcMailMessage(models.Model):
         for msg in self:
             msg.has_attachments = bool(msg.attachment_ids)
 
-    @api.depends('in_reply_to', 'parent_id')
+    @api.depends('in_reply_to', 'parent_id', 'nc_kind')
     def _compute_is_reply(self):
         for msg in self:
-            msg.is_reply = bool(msg.in_reply_to or msg.parent_id)
+            if msg.direction == 'in' and msg.nc_kind:
+                # a bounce or an auto-reply quotes the original's Message-ID too; only a correspondent's answer is one
+                msg.is_reply = msg.nc_kind == 'reply'
+            else:
+                msg.is_reply = bool(msg.in_reply_to or msg.parent_id)
 
     # --- validation -----------------------------------------------------
     @api.constrains('subject', 'email_to', 'email_cc', 'email_bcc')
@@ -301,7 +310,8 @@ class NcMailMessage(models.Model):
         for bcc in email_split(self.email_bcc or ''):
             # Bcc: a separate copy per hidden recipient, never a visible header
             bcc_mails |= self.env['mail.mail'].create(dict(base, email_to=bcc))
-        (mail | bcc_mails).send(raise_exception=False)
+        # the composer records its own row below: the generic Sent index (outgoing.py) must not add a second one
+        (mail | bcc_mails).with_context(nc_workspace_send=True).send(raise_exception=False)
         if mail.state == 'exception':
             self.write({'state': 'failed', 'failure_reason': (mail.failure_reason or '')[:250],
                         'mail_mail_id': mail.id})
@@ -314,6 +324,7 @@ class NcMailMessage(models.Model):
             if self.parent_id:
                 self.parent_id.replied = True
             action = 'send'
+            self._nc_log_on_contacts()
         self.env['nc.mail.send.log'].create({
             'user_id': author.id, 'mailbox_id': box.id, 'message_id': self.id,
             'recipients': len(self._nc_recipients()), 'action': action,
@@ -496,7 +507,7 @@ class NcMailMessage(models.Model):
 
     @api.model
     def nc_list(self, mailbox_id=False, kind='inbox', folder_id=False, search='', flt='', offset=0, limit=50):
-        domain = [('mailbox_id.user_ids', 'in', self.env.uid)]
+        domain = [('mailbox_id.user_ids', 'in', self.env.uid), ('nc_duplicate', '=', False)]
         if mailbox_id:
             domain.append(('mailbox_id', '=', int(mailbox_id)))
         if folder_id:
@@ -522,6 +533,7 @@ class NcMailMessage(models.Model):
                 'is_read': m.is_read, 'starred': m.starred, 'important': m.important,
                 'attachments': m.has_attachments, 'mailbox': m.mailbox_id.email, 'state': m.state,
                 'is_reply': m.is_reply, 'replied': m.replied, 'direction': m.direction,
+                'kind': m.nc_kind or '',
             } for m in rows[:limit]],
             'has_more': len(rows) > limit,
         }
