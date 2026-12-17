@@ -277,3 +277,50 @@ would lose data). Instead:
   contact; import them with distinct e-mails, or create the second by hand. Several matches -> a new contact.
 - **Column header renamed**: "Contact Owner" is now "Account Owner". A file from before this release with a
   "Contact Owner" header is not mapped automatically; pick the field once in the import screen (Odoo remembers it).
+
+## Email Marketing four + REQ-05 (2026-12-17)
+
+### R01-R04
+- **R01** Mailing List Contacts columns: the column manager shows exactly the columns the table shows; frozen (pinned)
+  columns hold while the table scrolls horizontally (LTR and RTL); "Save for me" persists per user and database.
+- **R02** the Mailing List Contacts list offers only **New** and **Import** (Odoo's "Add to List" appears only with a
+  selection). Both open the complete Contacts form / import; a user without the right to create contacts gets the
+  mailing contact form / import instead (never an access error).
+- **R03** clicking a mailing contact opens its linked Contact. An unlinked row is **never** linked on e-mail alone: it
+  opens a prefilled new Contact whose save links exactly that row (memberships, consent, opt-outs and history kept), or,
+  when contacts with the same e-mail exist, the mailing contact form with the candidates shown and the existing
+  Contact field for a manual link. The Contact form shows an **Email Marketing** smart button.
+- **R04** Recent Incoming Emails & Replies: at most 5 rows chosen server-side after the filters; filters persist per user
+  (`res.users.settings`); each message is classified once (`nc_kind`: outgoing, bounce, auto-reply, reply, new; the
+  subject is never used). Outgoing and bounce rows are not hidden: they are classified and shown under their own kind.
+
+### REQ-05: one record of what was sent
+- **Outgoing index.** Every e-mail Odoo hands to a mail server from a mailbox's address (Contact / Mailing Contact
+  "Send Email", replies, campaigns, the workspace composer) gets ONE outgoing row in that mailbox's **Sent** view
+  (`nc_origin`). The row is written after the server accepted it; a refused submission is a **failed** row, a successful
+  retry turns that same row to sent. A mailbox only receives mail sent in its own company (or a company-less mailbox);
+  an address shared by several companies with no clear owner is never guessed. Campaign rows keep no body.
+- **Internal Sent view vs the provider's Sent folder.** Sent is what this database recorded. The provider's own Sent
+  folder (synced by IMAP) holds copies of the same e-mails: a copy whose Message-ID (or, without one: same mailbox,
+  subject, recipients, within 10 minutes, exactly one match) matches a recorded row is marked `nc_provider_copy` and
+  not listed twice; an unmatched copy is kept. Nothing crosses mailboxes; distinct messages are never merged.
+- **Statistics.** Source filter All (default) / Campaign / Individual. Individual e-mails count sent (accepted by the
+  server), bounced, failed and queued. Server acceptance is **not** delivery; opens and clicks of individual e-mails are
+  not tracked and show **Not tracked**, never 0. All = campaign + individual, each e-mail once; bounce rate over all sent.
+- **Contact activity.** A sent e-mail is logged once on the recipient Contact and its mailing contacts (Last Activity
+  type "Email sent"); company-sent mail is never classed as an incoming reply.
+- **Bounces.** Only a proven permanent failure counts: a delivery report from a mail system (MAILER-DAEMON / postmaster
+  sender or the null Return-Path) with `Action: failed` / `5.x.x` or `X-Failed-Recipients`. It marks this mailbox's own
+  outgoing row, the campaign trace and the Contact e-mail notification of the named recipients only. Delays (4.x.x),
+  auto-replies and genuine replies are kept apart. A forged "report" from an ordinary sender changes nothing.
+- **Backfill.** A cron (every 15 minutes, 500 per batch, resumable cursor in `ncollection_mail_workspace.backfill_sent`)
+  indexes earlier sent Contact e-mails and campaign traces with a reliable identity (Message-ID, unique mailbox, same
+  company), then marks provider copies already synced. Idempotent; nothing is fabricated or overwritten; it switches
+  itself off when done, and waits (marks nothing done) while no mailbox exists.
+
+### Release script failure path
+The release script restarts every container it stopped on ANY exit (error, gate failure, signal), never while a
+migration container (`nc-mig-<db>`) still runs; each migration has a timeout. Gates compare against a FINAL snapshot
+taken while the platform is stopped, so mail that arrived after the baseline backup is reported in `drift.txt`, never
+mistaken for migration damage; the baseline stays untouched. Drilled on a disposable stack: failed migration, failed
+gate, timeout, killed script.

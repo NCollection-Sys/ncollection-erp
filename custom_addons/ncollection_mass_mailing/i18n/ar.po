@@ -290,6 +290,7 @@ msgid "Company (Contact)"
 msgstr "الشركة (جهة الاتصال)"
 
 #. module: ncollection_mass_mailing
+#. odoo-python
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__partner_id
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_form_nc
 #: model:ir.model,name:ncollection_mass_mailing.model_res_partner
@@ -475,6 +476,7 @@ msgid "Eligible"
 msgstr "المؤهلون"
 
 #. module: ncollection_mass_mailing
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 #: code:addons/ncollection_mass_mailing/models/mailing_contact_canonical.py:0

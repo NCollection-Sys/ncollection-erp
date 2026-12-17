@@ -253,7 +253,7 @@ class NcMailboxSync(models.Model):
         if kind == 'bounce':
             # REQ-05: a delivery report names the e-mail it is about (In-Reply-To / References, or the returned
             # headers inside the report). Only OUR outgoing rows in THIS mailbox are touched, and only on proof of a
-            # permanent failure (classify.delivery_failure).
+            # permanent failure from a mail system (outgoing._nc_apply_delivery_failure).
             from .classify import returned_message_ids
             ids = [i for i in [in_reply_to] + refs + returned_message_ids(parsed) if i]
             if ids:

@@ -166,6 +166,22 @@ class TestReq05Outgoing(MailCommon):
                             'bounce')
         kinds = self.Msg.search([('subject', '=', 'Undelivered Mail')]).mapped('nc_kind')
         self.assertEqual(set(kinds), {'bounce'})
+        # Review MEDIUM: a "report" written by an ordinary sender proves nothing, even with 5.1.1 and the right id.
+        third = rows[2]
+        forged = (DSN % dict(n=12, rcpt=third.email_to, action='failed', status='5.1.1', orig=third.message_id))
+        forged = forged.replace('From: MAILER-DAEMON@example.com', 'From: someone@example.com', 1)
+        self.box._nc_store(inbox, 12, forged.encode(), [])
+        self.assertFalse(third.nc_bounced)
+        self.assertNotEqual(self.env['mailing.trace'].search([('message_id', '=', third.message_id)]).trace_status,
+                            'bounce')
+
+    def test_another_companys_mailbox_never_receives_the_mail(self):
+        other = self.env['res.company'].create({'name': 'REQ05 other company'})
+        self.box.sudo().company_id = other
+        before = self.Msg.search_count([('mailbox_id', '=', self.box.id)])
+        with self.mock_mail_gateway():
+            self._post('REQ05 sent in the main company')
+        self.assertEqual(self.Msg.search_count([('mailbox_id', '=', self.box.id)]), before)
 
     # ------------------------------------------------------------------ C: statistics
     def test_statistics_sources_never_invent_tracking(self):

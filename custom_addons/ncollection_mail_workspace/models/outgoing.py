@@ -93,19 +93,24 @@ class NcMailMessageOutgoing(models.Model):
     # ------------------------------------------------------------------ 05-B: bounce evidence
     def _nc_apply_delivery_failure(self, report, parsed, refs):
         """``self`` = the mailbox's outgoing rows named by the report. Only a PROVEN permanent failure counts."""
-        from .classify import delivery_failure
+        from .classify import delivery_failure, is_system_sender
         hard, recipients = delivery_failure(parsed)
-        if not hard:
+        # Trust: a report must come from a mail system (MAILER-DAEMON / postmaster ...) or carry the null
+        # Return-Path a real DSN has (RFC 3464); anyone else writing "5.1.1" proves nothing.
+        return_path = str(parsed.get('Return-Path', '') or '').strip()
+        trusted = is_system_sender(report.email_from) or return_path == '<>'
+        if not hard or not trusted or not recipients:
             return False
         sent = self.filtered(lambda m: m.direction == 'out' and not m.nc_bounced)
-        if sent:
-            sent.write({'nc_bounced': True, 'nc_bounce_message_id': report.id})
-        ids = [r for r in refs if r]
+        if not sent:
+            return False
+        sent.write({'nc_bounced': True, 'nc_bounce_message_id': report.id})
+        # Only the Message-IDs of THIS mailbox's own outgoing rows, never ids the report merely names (refs).
+        ids = [i for i in sent.mapped('message_id') if i]
         if ids and 'mailing.trace' in self.env:
             traces = self.env['mailing.trace'].sudo().search([('message_id', 'in', ids),
                                                               ('trace_status', '!=', 'bounce')])
-            if recipients:
-                traces = traces.filtered(lambda t: email_normalize(t.email or '') in recipients) or traces
+            traces = traces.filtered(lambda t: email_normalize(t.email or '') in recipients)
             if traces:
                 traces.set_bounced(bounce_message=(report.subject or '')[:250])
         if ids and recipients:
@@ -137,17 +142,21 @@ class NcMailMailboxAddresses(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        boxes = super().create(vals_list)
         self.env.registry.clear_cache()
-        return super().create(vals_list)
+        return boxes
 
     def write(self, vals):
         if {'email', 'company_id', 'active'} & set(vals):
+            result = super().write(vals)
             self.env.registry.clear_cache()
+            return result
         return super().write(vals)
 
     def unlink(self):
+        result = super().unlink()
         self.env.registry.clear_cache()
-        return super().unlink()
+        return result
 
 
 class MailMailOutgoingIndex(models.Model):
@@ -158,11 +167,13 @@ class MailMailOutgoingIndex(models.Model):
         boxes = address_map.get(email_normalize(self.email_from or '') or '')
         if not boxes:
             return False
-        if len(boxes) == 1:
-            return boxes[0][0]
-        company = self.sudo().record_company_id or self.sudo().author_id.user_ids[:1].company_id
-        match = [b for b, c in boxes if company and c == company.id]
-        return match[0] if len(match) == 1 else False   # shared by several companies, none chosen: never guessed
+        # The mailbox must belong to the company the e-mail was sent in (the record's company, else the
+        # sender's ACTIVE company) or to no company: another company's mailbox never receives it.
+        company = self.sudo().record_company_id or self.env.company
+        match = [b for b, c in boxes if c in (company.id, 0)]
+        if len(match) > 1:
+            match = [b for b, c in boxes if c == company.id]
+        return match[0] if len(match) == 1 else False   # ambiguous: never guessed
 
     def _nc_index_outgoing(self, failure_type=None, failure_reason=False):
         if self.env.context.get('nc_workspace_send'):
@@ -247,6 +258,8 @@ class NcMailMessageBackfill(models.Model):
         cursor = dict(part.split(':') for part in raw.split(';') if ':' in part)
         cursor = {k: int(v) for k, v in cursor.items() if v.lstrip('-').isdigit()}
         address_map = self.env['nc.mail.mailbox']._nc_address_map()
+        if not address_map:
+            return {}      # no mailbox yet: nothing marked done, a mailbox configured later still gets its backfill
         Message = self.sudo().with_context(mail_create_nolog=True)
         done = {}
         # ---- 3b. provider Sent copies of our own rows (stored before the dedup existed)
@@ -273,8 +286,9 @@ class NcMailMessageBackfill(models.Model):
                 ('notification_ids.notification_type', '=', 'email')], order='id', limit=BACKFILL_BATCH)
             for mm in mails:
                 boxes = address_map.get(email_normalize(mm.email_from or '') or '')
-                if not boxes or len(boxes) != 1:
-                    continue                                   # unknown or shared address: never guessed
+                company_id = mm.record_company_id.id
+                if not boxes or len(boxes) != 1 or not company_id or boxes[0][1] not in (company_id, 0):
+                    continue          # unknown / shared address, or another company's mailbox: never guessed
                 box_id = boxes[0][0]
                 if Message.search_count([('mailbox_id', '=', box_id), ('direction', '=', 'out'),
                                          ('message_id', '=', mm.message_id)], limit=1):
