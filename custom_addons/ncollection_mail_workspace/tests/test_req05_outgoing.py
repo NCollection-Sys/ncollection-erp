@@ -243,6 +243,20 @@ class TestReq05Outgoing(MailCommon):
             self.Msg._cron_backfill_sent()
         self.assertTrue(old.exists() and old.nc_duplicate)
 
+    def test_backfill_never_writes_its_own_running_cron(self):
+        # production 88405279: switching the cron off inside its run raised "This cron task is currently being
+        # executed" and rolled the last batch back every 15 minutes. Finishing must not touch ir.cron at all.
+        from odoo.exceptions import UserError
+
+        def locked(*args, **kwargs):
+            raise UserError('Record cannot be modified right now: This cron task is currently being executed')
+        self.env['ir.config_parameter'].sudo().set_param('ncollection_mail_workspace.backfill_sent', '')
+        with patch.object(type(self.env['ir.cron']), 'write', locked):
+            for _i in range(4):
+                cursor = self.Msg._cron_backfill_sent()
+        self.assertEqual({cursor[k] for k in ('chatter', 'campaign', 'dup')}, {-1})
+        self.assertEqual(self.Msg._cron_backfill_sent(), cursor)        # finished: a no-op
+
     # ------------------------------------------------------------------ F: backfill
     def test_backfill_is_reliable_bounded_and_idempotent(self):
         with self.mock_mail_gateway():
