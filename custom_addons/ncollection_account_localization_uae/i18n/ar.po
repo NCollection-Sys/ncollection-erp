@@ -51,7 +51,7 @@ msgstr "منشأة أعمال"
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,help:ncollection_account_localization_uae.field_res_partner__nc_einvoice_party_type
 #: model:ir.model.fields,help:ncollection_account_localization_uae.field_res_users__nc_einvoice_party_type
-msgid "Business and Government Entity transactions are in the scope of UAE e-invoicing; a natural person who is not in business is not (UAE Electronic Invoicing Guidelines V2.0 §6.2)."
+msgid "Business and Government Entity transactions are in the scope of UAE e-invoicing; a natural person who is not in business is not (UAE Electronic Invoicing Guidelines V2.1 §6.2)."
 msgstr "معاملات منشآت الأعمال والجهات الحكومية مشمولة بنطاق الفوترة الإلكترونية في الإمارات؛ أما الشخص الطبيعي الذي لا يمارس عملاً تجارياً فغير مشمول (إرشادات الفوترة الإلكترونية في الإمارات الإصدار 2.0، البند 6.2)."
 
 #. module: ncollection_account_localization_uae
@@ -241,8 +241,8 @@ msgstr "ملاحظات"
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,help:ncollection_account_localization_uae.field_product_product__nc_item_type
 #: model:ir.model.fields,help:ncollection_account_localization_uae.field_product_template__nc_item_type
-msgid "PINT-AE item type. Goods need an HS code, services a SAC code, 'Both' needs both, when the product is invoiced on a UAE e-invoice. Leave empty if the product is never e-invoiced."
-msgstr "نوع الصنف في PINT-AE. السلع تحتاج رمز HS، والخدمات رمز SAC، و'كلاهما' يحتاج الاثنين، عند فوترة المنتج في فاتورة إلكترونية إماراتية."
+msgid "PINT-AE item type. Goods, and items that are both goods and services, need an HS code when the product is invoiced on a UAE e-invoice. Leave empty if the product is never e-invoiced."
+msgstr "نوع الصنف في PINT-AE. السلع، والأصناف التي تجمع السلع والخدمات، تحتاج رمز HS عند فوترة المنتج في فاتورة إلكترونية إماراتية."
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_legal_reg_type__pas
@@ -290,8 +290,8 @@ msgstr "التسلسل"
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,help:ncollection_account_localization_uae.field_product_product__nc_sac_code
 #: model:ir.model.fields,help:ncollection_account_localization_uae.field_product_template__nc_sac_code
-msgid "Service accounting code (PINT-AE scheme 'SAC')."
-msgstr "رمز المحاسبة الخدمية (مخطط 'SAC' في PINT-AE)."
+msgid "Service accounting code (PINT-AE scheme 'SAC'). Optional."
+msgstr "رمز المحاسبة الخدمية (مخطط 'SAC' في PINT-AE). اختياري."
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__product_template__nc_item_type__s

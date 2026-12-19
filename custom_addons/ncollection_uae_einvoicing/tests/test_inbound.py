@@ -16,6 +16,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.queue_job.exception import RetryableJobError
 from odoo.addons.queue_job.tests.common import trap_jobs
 
 from ..lib import adapter_contract as contract
@@ -70,8 +71,8 @@ class InboundCase(EInvoiceCase):
         record.action_generate_xml()
         return record.xml_attachment_id.raw
 
-    def _receive(self, xml, document_id='IN-1', message_id=None):
-        self.adapter.receive(document_id, xml, message_id=message_id)
+    def _receive(self, xml, document_id='IN-1', message_id=None, receiver='0235:' + BUYER_TIN):
+        self.adapter.receive(document_id, xml, message_id=message_id, receiver_endpoint=receiver)
         Inbound = self.env['ncollection.einvoice.inbound']
         with trap_jobs():
             record = Inbound._nc_receive(self.provider, document_id)
@@ -288,12 +289,68 @@ class TestInboundValidation(InboundCase):
             record._nc_job_process()
         self.assertEqual(record.state, 'bill_created')
 
-    def test_a_document_for_another_company_is_rejected(self):
-        stranger = self._partner('Someone Else LLC', tin='1999999999', trn='199999999900003')
-        record = self._receive(self._xml(self._invoice(partner=stranger)))
-        self.assertEqual(record.state, 'rejected')
-        self.assertEqual(record.reason_code, 'NCOLLECTION:inbound_wrong_recipient')
+    def _refused(self, xml, document_id, receiver, code):
+        """Nothing of a document that is not proven ours may be stored: no record, no attachment, no bill."""
+        Inbound, Attachment = self.env['ncollection.einvoice.inbound'].sudo(), self.env['ir.attachment'].sudo()
+        before = Inbound.search_count([]), Attachment.search_count([])
+        with self.assertRaises(contract.AdapterError) as caught:
+            self._receive(xml, document_id, receiver=receiver)
+        self.assertEqual(caught.exception.code, code)
+        self.assertEqual((Inbound.search_count([]), Attachment.search_count([])), before)
         self.assertFalse(self._bills())
+
+    def test_a_document_of_another_taxpayer_is_never_stored(self):
+        stranger = self._partner('Someone Else LLC', tin='1999999999', trn='199999999900003')
+        theirs, ours = self._xml(self._invoice(partner=stranger)), self._xml()
+        # the provider names us, the document does not; the provider names somebody else; nobody names anyone
+        self._refused(theirs, 'IN-A', '0235:' + BUYER_TIN, 'inbound-not-ours')
+        self._refused(theirs, 'IN-B', None, 'inbound-not-ours')
+        self._refused(ours, 'IN-C', '0235:1999999999', 'inbound-not-ours')
+        self._refused(b'<broken', 'IN-D', None, 'inbound-owner-unproven')
+
+    def test_a_company_without_identity_receives_nothing(self):
+        xml = self._xml()
+        self.tenant.partner_id.write({'nc_tin': False, 'nc_trn': False})
+        self._refused(xml, 'IN-E', None, 'inbound-not-ours')
+
+    def test_a_fetch_that_fails_for_a_while_is_asked_again_never_dropped(self):
+        Inbound = self.env['ncollection.einvoice.inbound']
+        for category, retry_after in ((contract.ErrorCategory.TRANSIENT, 3600),
+                                      (contract.ErrorCategory.AUTHENTICATION, None)):
+            self.adapter.fetch_inbound = lambda asp_id, c=category, r=retry_after: (_ for _ in ()).throw(
+                contract.AdapterError(c, 'x', 'x', retry_after=r))
+            with self.assertRaises(RetryableJobError) as caught:
+                Inbound._nc_job_fetch(self.provider.id, 'IN-X')
+            self.assertGreaterEqual(caught.exception.seconds, retry_after or 900)
+
+    def test_a_foreign_or_vanished_document_ends_quietly_a_broken_one_loudly(self):
+        Inbound = self.env['ncollection.einvoice.inbound']
+        for code, status, raises in (('not-ours', None, False), ('404', 404, False),
+                                     ('inbound-too-large', None, True)):
+            self.adapter.fetch_inbound = lambda asp_id, c=code, s=status: (_ for _ in ()).throw(
+                contract.AdapterError(contract.ErrorCategory.PERMANENT, c, 'x', s))
+            if raises:
+                with self.assertRaises(contract.AdapterError):
+                    Inbound._nc_job_fetch(self.provider.id, 'IN-X')
+            else:
+                self.assertIn('not taken', Inbound._nc_job_fetch(self.provider.id, 'IN-X'))
+
+    def test_a_failed_poll_keeps_its_place(self):
+        self.provider.write({'nc_inbound_cursor': '3'})
+        self.adapter.list_inbound = lambda cursor=None: (_ for _ in ()).throw(
+            contract.AdapterError(contract.ErrorCategory.TRANSIENT, '429', 'x', 429, 3600))
+        Inbound = self.env['ncollection.einvoice.inbound']
+        self.assertIn('poll failed', Inbound._nc_job_poll(self.provider.id))
+        self.assertEqual(self.provider.nc_inbound_cursor, '3')
+        self.assertTrue(self.provider.nc_inbound_error)
+        self.assertGreater(self.provider.nc_inbound_polled_at, fields.Datetime.now() + timedelta(minutes=40))
+
+    def test_what_is_already_recorded_is_not_fetched_again(self):
+        self._receive(self._xml())
+        Inbound = self.env['ncollection.einvoice.inbound']
+        with trap_jobs() as trap:
+            Inbound._nc_job_poll(self.provider.id)
+        trap.assert_jobs_count(0, only=Inbound._nc_job_fetch)
 
     def test_wrong_totals_fail(self):
         xml = re.sub(rb'(<cbc:TaxInclusiveAmount currencyID="AED">)[^<]+', rb'\g<1>999.00', self._xml())

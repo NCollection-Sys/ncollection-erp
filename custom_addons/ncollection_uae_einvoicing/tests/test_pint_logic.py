@@ -338,8 +338,15 @@ class TestReconciliation(TransactionCase):
 
     def test_a_line_amount_that_is_not_quantity_times_net_price_is_blocked(self):
         payload = payloads.standard_payload()
-        payload['lines'][0]['net'] += D('0.01')
+        payload['lines'][0]['net'] += D('0.03')
         self.assertIn('OFFICIAL:ibr-147-ae', rules(reconcile.reconcile(payload).issues))
+
+    def test_the_line_amount_slack_is_the_releases_own(self):
+        payload = payloads.standard_payload()
+        payload['lines'][0]['net'] += D('0.02')
+        self.assertNotIn('OFFICIAL:ibr-147-ae', rules(reconcile.reconcile(payload).issues))
+        earlier = spec.PROFILES['pint-ae-1.0.4']
+        self.assertIn('OFFICIAL:ibr-147-ae', rules(reconcile.reconcile(payload, earlier).issues))
 
     def test_zero_tax_categories_must_carry_exactly_zero_tax(self):
         for category, rule in (
@@ -500,11 +507,21 @@ class TestReadiness(TransactionCase):
         )
 
     # ---- HS / SAC conditional on the declared item type
-    def test_goods_need_hs_services_need_sac_both_need_both(self):
+    def test_goods_need_hs_and_a_sac_is_optional(self):
+        """ibr-185-ae is withdrawn and ibr-186-ae asks for the HS code only."""
+        for item_type, hs, expected in (
+            ('S', None, set()), ('B', '123', set()), ('B', None, {'OFFICIAL:ibr-186-ae'}),
+            ('G', None, {'OFFICIAL:ibr-184-ae'}),
+        ):
+            snap = snapshot()
+            snap['lines'][0].update(item_type=item_type, hs=hs, sac=None)
+            self.assertEqual(rules(readiness.check(snap)), expected, (item_type, hs))
+
+    def test_the_earlier_release_needed_a_sac_for_services(self):
         def run(item_type, hs, sac):
             snap = snapshot()
             snap['lines'][0].update(item_type=item_type, hs=hs, sac=sac)
-            return rules(readiness.check(snap))
+            return rules(readiness.check(snap, spec.PROFILES['pint-ae-1.0.4']))
 
         self.assertEqual(run('G', '123', None), set())
         self.assertEqual(run('G', None, None), {'OFFICIAL:ibr-184-ae'})
@@ -574,12 +591,42 @@ class TestReadiness(TransactionCase):
         snap['buyer'].update(legal_type='PAS', legal_country=None)
         self.assertEqual(rules(readiness.check(snap)), {'OFFICIAL:ibr-010-ae'})
 
-    def test_advisory_trn_shape_is_a_warning_not_an_error(self):
+    def test_the_trn_shape_is_an_error_for_a_uae_party_and_a_warning_for_a_foreign_one(self):
         snap = snapshot()
         snap['seller'].update(trn='200000000000004', trn_advisory=True)
         found = readiness.check(snap)
-        self.assertEqual(rules(found), {'OFFICIAL:ibr-132-ae'})
-        self.assertEqual(_issues.errors(found), [])
+        self.assertEqual(rules(_issues.errors(found)), {'OFFICIAL:ibr-132-ae'}, "the official rule is fatal")
+        snap = snapshot()
+        snap['buyer'].update(trn='200000000000004', trn_advisory=True, country='SA')
+        found = [issue for issue in readiness.check(snap) if issue.rule == 'OFFICIAL:ibr-132-ae']
+        self.assertEqual([issue.severity for issue in found], [_issues.WARNING])
+
+    def test_the_principal_is_identified_by_its_trn(self):
+        def run(principal):
+            snap = snapshot()
+            snap['doc'].update(flags={'agent_billing': True}, principal_id=principal)
+            return rules(readiness.check(snap))
+
+        self.assertNotIn('OFFICIAL:ibr-132-ae', run('100000000000103'))
+        self.assertIn('OFFICIAL:ibr-132-ae', run('PRINCIPAL-1'))
+
+    def test_an_other_billing_frequency_needs_the_note(self):
+        snap = snapshot()
+        snap['doc'].update(billing_frequency='OTH')
+        self.assertEqual(rules(readiness.check(snap)), {'OFFICIAL:ibr-160-ae'})
+        snap['doc'].update(note='Billed every ten days')
+        self.assertEqual(rules(readiness.check(snap)), set())
+
+    def test_a_delivery_in_the_uae_needs_its_emirate(self):
+        snap = snapshot()
+        snap['doc'].update(delivery={'street': 'S', 'city': 'C', 'subdivision': None, 'country': 'AE'})
+        self.assertEqual(rules(readiness.check(snap)), {'OFFICIAL:ibr-128-ae'})
+
+    def test_a_predefined_buyer_needs_no_registration_details(self):
+        snap = snapshot()
+        snap['buyer'].update(tin=None, tin_state='missing', not_onboarded=True, legal_type=None, legal_authority=None)
+        self.assertEqual(rules(readiness.check(snap)), set())
+        self.assertIn('OFFICIAL:ibr-180-ae', rules(readiness.check(snap, spec.PROFILES['pint-ae-1.0.4'])))
 
     # ---- tax categories
     def test_category_and_rate_rules(self):
@@ -615,7 +662,7 @@ class TestReadiness(TransactionCase):
         )
         snap = snapshot()
         snap['lines'][0].update(category='AE', rate=D('5'), goods_type='DL8.48.3.1', gtin='324243424')
-        # Guidelines V2.0 §10.5.1 also requires the reverse-charge narrative (added with the re-baseline)
+        # Guidelines V2.1 §10.5.1 also requires the reverse-charge narrative (added with the re-baseline)
         self.assertEqual(rules(readiness.check(snap)), {'NCOLLECTION:rcm-narrative-required'})
         snap['lines'][0]['rc_narrative'] = 'Reverse charge: Cabinet Decision No. 91 of 2023'
         self.assertEqual(rules(readiness.check(snap)), set())

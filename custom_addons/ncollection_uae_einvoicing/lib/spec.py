@@ -2,7 +2,7 @@
 """The PINT-AE specification profile: the ONE place the specification version, identifiers and constants live.
 
 Why a profile and not constants scattered through the code: the official Schematron was revised six times in the first
-twelve months (1.0.0 → 1.0.4), so a future 1.0.5 must be "add a profile and a resource folder", not a code search. A
+eighteen months (1.0.0 → 1.0.5), so a new release must be "add a profile and a resource folder", not a code search. A
 guard test (tests/test_resources.py) fails if the version or the specification identifier appears anywhere in ``lib/``
 outside this file. The version actually used is stored on every e-invoice (``spec_version``) so a document can always
 be traced to the exact rules it was built and validated against.
@@ -23,10 +23,10 @@ RESOURCE_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '
 
 SB_RESOURCE_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'resources', 'pint_ae_sb'))
 
-ACTIVE_PROFILE_KEY = 'pint-ae-1.0.4'
-# PINT AE Self-Billing: the BUYER issues the document on behalf of the supplier (Guidelines V2.0 §10.3). Same data
+ACTIVE_PROFILE_KEY = 'pint-ae-1.0.5'
+# PINT AE Self-Billing: the BUYER issues the document on behalf of the supplier (Guidelines V2.1 §10.3). Same data
 # model as Billing, its own CustomizationID / ProfileID, type codes and official rule set (resources/pint_ae_sb/).
-SELF_BILLING_PROFILE_KEY = 'pint-ae-sb-1.0.4'
+SELF_BILLING_PROFILE_KEY = 'pint-ae-sb-1.0.5'
 
 
 @dataclass(frozen=True)
@@ -57,6 +57,15 @@ class SpecProfile:
     resource_root: str = RESOURCE_ROOT
     # the container variable naming the validator worker that holds THIS profile's official rule set
     validator_url_env: str = 'NC_EINVOICE_VALIDATOR_URL'
+    # --- what a release changed in the rules the engine mirrors (the defaults are the 1.0.4 behaviour, so the profile
+    # of an already issued document keeps describing the rules it was really built and validated against)
+    period_frequency_tag: str = 'cbc:Description'  # where IBT-008 is written (ibr-005-ae / ibr-160-ae test the Code)
+    line_slack: Decimal = Decimal(0)  # ibr-147-ae
+    adjustment_slack: Decimal = Decimal(0)  # ibr-131-ae / ibr-146-ae
+    sac_required: bool = True  # ibr-185-ae (withdrawn in 1.0.5) and the SAC half of ibr-186-ae
+    predefined_buyer_legal_relaxed: bool = False  # ibr-101/180/183-ae exempt 9900000098 and 9900000099
+    delivery_emirate_checked: bool = False  # ibr-128-ae reaches the deliver-to address
+    principal_is_trn: bool = False  # ibr-132-ae covers the Principal ID (BTAE-14)
 
     @property
     def resource_dir(self):
@@ -116,7 +125,7 @@ PROFILES = {
         profile_id='urn:peppol:bis:selfbilling',
         participant_scheme='0235',
         invoice_type_tax='389',
-        # 480 / 81 are in the Self-Billing code lists, but Guidelines V2.0 §10.3 allows self-billing only for VAT
+        # 480 / 81 are in the Self-Billing code lists, but Guidelines V2.1 §10.3 allows self-billing only for VAT
         # purposes ("there is no option for self-billing of Commercial Invoices"): the engine never emits them.
         invoice_type_out_of_scope='480',
         credit_type_tax='261',
@@ -136,19 +145,90 @@ PROFILES = {
         resource_root=SB_RESOURCE_ROOT,
         validator_url_env='NC_EINVOICE_VALIDATOR_SB_URL',
     ),
+    'pint-ae-1.0.5': SpecProfile(
+        key='pint-ae-1.0.5',
+        pint_version='1.0.5',
+        release_date='2026-11-17',
+        status='Final',
+        source_url='https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae/resources.zip',
+        source_zip_sha256='93197ec3f64e644a71ca0753e830a99f859054797d149556970e1e1c1741fbb9',
+        customization_id='urn:peppol:pint:billing-1@ae-1',
+        profile_id='urn:peppol:bis:billing',
+        participant_scheme='0235',
+        invoice_type_tax='380',
+        invoice_type_out_of_scope='480',
+        credit_type_tax='381',
+        credit_type_out_of_scope='81',
+        tax_categories=('S', 'E', 'O', 'AE', 'Z', 'N'),
+        standard_rate=Decimal('5.00'),
+        tax_slack=Decimal('0.02'),
+        max_exchange_rate_decimals=6,
+        amount_decimals=2,
+        emirate_codes=('AUH', 'DXB', 'SHJ', 'UAQ', 'FUJ', 'AJM', 'RAK'),
+        predefined_endpoints=(
+            ('not_onboarded', '9900000098'),  # buyer not subject to / not onboarded on UAE e-invoicing
+            ('deemed_supply', '9900000097'),  # deemed supply (transaction type X1XXXXXX)
+            ('export', '9900000099'),  # export, receiver not registered in Peppol (XXXXXXX1)
+        ),
+        period_frequency_tag='cbc:DescriptionCode',
+        line_slack=Decimal('0.02'),
+        adjustment_slack=Decimal('0.02'),
+        sac_required=False,
+        predefined_buyer_legal_relaxed=True,
+        delivery_emirate_checked=True,
+        principal_is_trn=True,
+    ),
+    'pint-ae-sb-1.0.5': SpecProfile(
+        key='pint-ae-sb-1.0.5',
+        pint_version='1.0.5',
+        release_date='2026-11-17',
+        status='Final',
+        source_url='https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae-sb/resources.zip',
+        source_zip_sha256='27041c5076da1b436a77b1171afc065c1f3cfbbe588869018c3f7f259db5c2a9',
+        customization_id='urn:peppol:pint:selfbilling-1@ae-1',
+        profile_id='urn:peppol:bis:selfbilling',
+        participant_scheme='0235',
+        invoice_type_tax='389',
+        # 480 / 81 are in the Self-Billing code lists, but Guidelines V2.1 §10.3 allows self-billing only for VAT
+        # purposes ("there is no option for self-billing of Commercial Invoices"): the engine never emits them.
+        invoice_type_out_of_scope='480',
+        credit_type_tax='261',
+        credit_type_out_of_scope='81',
+        tax_categories=('S', 'E', 'O', 'AE', 'Z', 'N'),
+        standard_rate=Decimal('5.00'),
+        tax_slack=Decimal('0.02'),
+        max_exchange_rate_decimals=6,
+        amount_decimals=2,
+        emirate_codes=('AUH', 'DXB', 'SHJ', 'UAQ', 'FUJ', 'AJM', 'RAK'),
+        predefined_endpoints=(
+            ('not_onboarded', '9900000098'),
+            ('deemed_supply', '9900000097'),
+            ('export', '9900000099'),
+        ),
+        self_billing=True,
+        resource_root=SB_RESOURCE_ROOT,
+        validator_url_env='NC_EINVOICE_VALIDATOR_SB_URL',
+        period_frequency_tag='cbc:DescriptionCode',
+        line_slack=Decimal('0.02'),
+        adjustment_slack=Decimal('0.02'),
+        sac_required=False,
+        predefined_buyer_legal_relaxed=True,
+        delivery_emirate_checked=True,
+        principal_is_trn=True,
+    ),
 }
 
 
 # The companion Peppol specifications of the same UAE release family. Recorded here (the only place release strings may
 # live) so documentation cites exact versions.
-#   * Self-billing is BUILT since 2026-10-29 (profile 'pint-ae-sb-1.0.4' above); this entry stays as its citation.
+#   * Self-billing is BUILT since 2026-10-29 (the 'pint-ae-sb-*' profiles above); this entry stays as its citation.
 #   * The UAE Tax Data Document is reported to the tax authority by the issuer's and the receiver's side; under the
-#     five-corner model that is the ASPs (Guidelines V2.0 §5.1 steps 4 and 7), never this engine (Corner 1).
+#     five-corner model that is the ASPs (Guidelines V2.1 §5.1 steps 4 and 7), never this engine (Corner 1).
 COMPANION_SPECS = {
     'pint-ae-sb': {
         'title': 'PINT AE Self-Billing',
-        'version': '1.0.4',
-        'url': 'https://docs.peppol.eu/poac/ae/upcoming/pint-ae-sb/',
+        'version': '1.0.5',
+        'url': 'https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae-sb/',
         'invoice_type_codes': ('389', '480'),
         'credit_type_codes': ('261', '81'),
     },

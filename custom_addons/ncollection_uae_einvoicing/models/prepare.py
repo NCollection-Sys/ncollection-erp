@@ -115,22 +115,7 @@ class EInvoicePrepare(models.Model):
                 )
             if record.local_state != 'ready':
                 raise UserError(self.env._("Only a ready e-invoice can be turned into XML; prepare it first."))
-            # the scope is decided again: a party's type or Tax Group may have changed since preparation
-            decided, scope_found = record._nc_decide_scope()
-            if decided.state == scope.NOT_REQUIRED or _issues.errors(scope_found):
-                raise UserError(
-                    self.env._(
-                        "Whether this document needs an e-invoice changed since it was prepared. Prepare it again."
-                    )
-                )
-            payload, found = record._nc_build_payload()
-            if _issues.errors(found) or canonical(payload) != record.payload_json:
-                raise UserError(
-                    self.env._(
-                        "The accounting document changed since this e-invoice was prepared, or it is not ready. "
-                        "Prepare it again."
-                    )
-                )
+            payload = record._nc_require_unchanged()
             try:
                 xml = build(payload, spec.get_profile(payload['spec']))
             except ValueError:
@@ -164,6 +149,7 @@ class EInvoicePrepare(models.Model):
         for record in self:
             if record.local_state not in ('locally_checked', 'validation_failed'):
                 raise UserError(self.env._("Generate the XML before validating it."))
+            record._nc_require_current_release()
             xml = record.xml_attachment_id.raw
             if hashlib.sha256(xml).hexdigest() != record.xml_sha256:
                 raise UserError(self.env._("The archived XML no longer matches its checksum."))
@@ -212,6 +198,40 @@ class EInvoicePrepare(models.Model):
                 },
             }
         return True
+
+    def _nc_require_unchanged(self):
+        """The payload rebuilt from the books, refused unless it is exactly the prepared one: what is turned into XML,
+        and what is handed to the ASP, is always what accounting says now."""
+        self.ensure_one()
+        # the scope is decided again: a party's type or Tax Group may have changed since preparation
+        decided, scope_found = self._nc_decide_scope()
+        if decided.state == scope.NOT_REQUIRED or _issues.errors(scope_found):
+            raise UserError(
+                self.env._("Whether this document needs an e-invoice changed since it was prepared. Prepare it again.")
+            )
+        payload, found = self._nc_build_payload()
+        if self.move_id.state != 'posted' or _issues.errors(found) or canonical(payload) != self.payload_json:
+            raise UserError(
+                self.env._(
+                    "The accounting document changed since this e-invoice was prepared, or it is not ready. "
+                    "Prepare it again."
+                )
+            )
+        return payload
+
+    def _nc_require_current_release(self):
+        """A document prepared for an earlier PINT-AE release is never validated or submitted against the current one:
+        it
+        is prepared again, so its XML, its findings and its release always belong together. A document that was already
+        submitted is not touched: it keeps the release, the XML and the evidence it was issued with."""
+        self.ensure_one()
+        if not self.locked and self.spec_version and self.spec_version != self._nc_profile().key:
+            raise UserError(
+                self.env._(
+                    "This e-invoice was prepared for an earlier PINT-AE release (%s). Prepare it again.",
+                    self.spec_version,
+                )
+            )
 
     # ------------------------------------------------------------------ preparation
     def _nc_ensure_editable(self):
@@ -367,6 +387,7 @@ class EInvoicePrepare(models.Model):
     def _nc_sync_lines(self):
         """One toggle line per product line of the document; existing toggles are kept."""
         self.ensure_one()
+        self.line_ids.filtered(lambda line: not line.move_line_id).sudo().unlink()  # its accounting line was deleted
         existing = {line.move_line_id.id: line for line in self.line_ids}
         sequence = 0
         for move_line in self.move_id.invoice_line_ids.filtered(lambda ml: ml.display_type == 'product'):
@@ -579,7 +600,7 @@ class EInvoicePrepare(models.Model):
         )
         preceding = []
         if not is_credit and self.advance_move_ids:
-            # Guidelines V2.0 App 5 §17.1: the final invoice references the advance invoice(s) in IBT-025 / IBT-026
+            # Guidelines V2.1 App 5 §17.1: the final invoice references the advance invoice(s) in IBT-025 / IBT-026
             preceding = [
                 {'number': adv.name, 'date': adv.invoice_date.isoformat() if adv.invoice_date else None}
                 for adv in self.advance_move_ids.sorted(lambda m: (m.invoice_date or fields.Date.today(), m.name))
@@ -631,6 +652,7 @@ class EInvoicePrepare(models.Model):
             'flags': flags,
             'transaction_type_code': txn_code,
             'credit_reason': self.credit_reason or None,
+            'note': (self.invoice_note or '').strip() or None,
             'preceding': preceding,
             'billing_frequency': self.billing_frequency or None,
             'period_start': self.period_start.isoformat() if self.period_start else None,
@@ -672,6 +694,7 @@ class EInvoicePrepare(models.Model):
                 'credit_reason': payload['credit_reason'],
                 'preceding': preceding,
                 'billing_frequency': payload['billing_frequency'],
+                'note': payload['note'],
                 'beneficiary_id': payload['beneficiary_id'],
                 'principal_id': payload['principal_id'],
                 'period_start': payload['period_start'],
@@ -694,7 +717,10 @@ class EInvoicePrepare(models.Model):
 
     # ------------------------------------------------------------------ profile, parties, self-billing, originals
     def _nc_profile(self):
-        """The PINT-AE profile of THIS document: Self-Billing for a self-billed one, else Billing."""
+        """The PINT-AE profile of THIS document: Self-Billing for a self-billed one, else Billing. A submitted document
+        keeps the release it was issued with, whatever release is active today."""
+        if self.locked and self.spec_version:
+            return spec.get_profile(self.spec_version)
         return spec.get_profile(spec.SELF_BILLING_PROFILE_KEY if self.self_billing else None)
 
     def _nc_parties(self):
@@ -706,7 +732,7 @@ class EInvoicePrepare(models.Model):
         return company.partner_id, move.commercial_partner_id
 
     def _nc_self_billing_facts(self, supplier):
-        """What Guidelines V2.0 §10.3 needs to know, as facts for lib/readiness.py (which decides)."""
+        """What Guidelines V2.1 §10.3 needs to know, as facts for lib/readiness.py (which decides)."""
         on_date = self._nc_transaction_date() or self.move_id.invoice_date
         agreements = self.env['ncollection.einvoice.self.billing.agreement'].sudo()._nc_for(
             self.company_id, supplier, on_date
@@ -762,6 +788,9 @@ class EInvoicePrepare(models.Model):
             # is allowed, and flagged unless the original predates the company's e-invoicing start
             facts['no_einvoice'] = not before_mandate
         else:
+            if einvoice._nc_is_refused():
+                # the network never accepted it: it is corrected and sent again, not credited
+                return dict(facts, state='refused')
             if bool(einvoice.self_billing) != bool(self.self_billing):
                 return dict(facts, state='other_profile')
             if CREDIT_PAIRS.get(type_code) != einvoice.type_code:
@@ -854,7 +883,7 @@ class EInvoicePrepare(models.Model):
         else:
             eas = partner.peppol_eas if 'peppol_eas' in partner._fields else None
             endpoint_value = partner.peppol_endpoint if 'peppol_endpoint' in partner._fields else None
-            # Guidelines V2.0 §18.2.3: a buyer OUTSIDE the UAE with only a foreign tax identifier (master data of the
+            # Guidelines V2.1 §18.2.3: a buyer OUTSIDE the UAE with only a foreign tax identifier (master data of the
             # localization module) - IBT-046 carries it with its ICD scheme, the endpoint is 9900000098
             foreign_id = (partner.nc_foreign_tax_id or '').strip() if 'nc_foreign_tax_id' in partner._fields else ''
             foreign_scheme = (partner.nc_foreign_tax_scheme or '').strip() if foreign_id else ''
@@ -873,7 +902,7 @@ class EInvoicePrepare(models.Model):
                 not_onboarded=self.buyer_not_onboarded,
                 foreign_identified=foreign_identified,
             )
-            # IBT-046 Buyer identifier (G2.0 §18.2.2-18.2.3): the foreign identifier, or - when the electronic
+            # IBT-046 Buyer identifier (G2.1 §18.2.2-18.2.3): the foreign identifier, or - when the electronic
             # address is a predefined one - the UAE TIN with scheme 0235 (it is then not the endpoint)
             if foreign_identified:
                 party.update(identifier=foreign_id, identifier_scheme=foreign_scheme)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The retention / offboarding evidence package (R46): a deterministic ZIP with a checksum manifest. No Odoo import.
 
-MD 243/2025 Art 11 (as amended by MD 197/2026) and Guidelines V2.0 §5.4 require a Person to retain its Electronic
+MD 243/2025 Art 11 (as amended by MD 197/2026) and Guidelines V2.1 §5.4 require a Person to retain its Electronic
 Invoices, Electronic Credit Notes and associated data electronically, so that they stay intact, accessible and
 reproducible for the retention period. This module turns what the engine archived into ONE file that proves that,
 independently of this system:

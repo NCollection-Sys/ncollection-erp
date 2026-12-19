@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """A document whose e-invoice has been submitted is final: it can no longer be reset to draft or cancelled.
 
-The correction is a credit note or a new invoice (MD 243 Art 6(2)). Until submission exists (``locked`` is set when a
+The correction is a credit note or a new invoice (MD 243 Art 6(2)). The exception is a document whose every submitted
+e-invoice was REFUSED: nothing was issued, so it may go back to draft, be corrected and be submitted again as a new
+revision (models/correction.py). It can be cancelled only when no ASP ever accepted it: a document refused later, by
+the receiving side, has already left this company. Until submission exists (``locked`` is set when a
 document leaves ``not_submitted``) nothing here changes how accounting behaves; the e-invoice is rebuilt from the books
 and ``action_generate_xml`` refuses a stale payload."""
 
@@ -40,9 +43,12 @@ class AccountMove(models.Model):
             'target': 'current',
         }
 
-    def _nc_refuse_if_einvoice_locked(self):
-        if self.ids and self.env['ncollection.einvoice'].sudo().search_count(
+    def _nc_refuse_if_einvoice_locked(self, cancel=False):
+        submitted = self.env['ncollection.einvoice'].sudo().search(
             [('move_id', 'in', self.ids), ('locked', '=', True)]
+        ) if self.ids else self.env['ncollection.einvoice']
+        if submitted.filtered(
+            lambda e: not e._nc_is_refused() or (cancel and e.submission_state == 'asp_accepted')
         ):
             raise UserError(
                 self.env._(
@@ -56,5 +62,5 @@ class AccountMove(models.Model):
         return super().button_draft()
 
     def button_cancel(self):
-        self._nc_refuse_if_einvoice_locked()
+        self._nc_refuse_if_einvoice_locked(cancel=True)
         return super().button_cancel()

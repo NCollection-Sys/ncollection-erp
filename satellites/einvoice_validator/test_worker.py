@@ -74,7 +74,7 @@ def make_rules(tmp):
 NONCE = 'ab' * 16
 
 
-def request_body(xml=INVOICE, kind='invoice', version='1.0.4', nonce=NONCE):
+def request_body(xml=INVOICE, kind='invoice', version='1.0.5', nonce=NONCE):
     body = {'kind': kind, 'spec_version': version, 'xml_b64': base64.b64encode(xml).decode()}
     if nonce is not None:
         body['nonce'] = nonce
@@ -106,7 +106,7 @@ class TestParsing(unittest.TestCase):
 
 class TestRequestDecoding(unittest.TestCase):
     def test_a_good_request(self):
-        self.assertEqual(worker.decode_request(request_body()), ('invoice', '1.0.4', INVOICE, NONCE))
+        self.assertEqual(worker.decode_request(request_body()), ('invoice', '1.0.5', INVOICE, NONCE))
         self.assertEqual(worker.decode_request(request_body(CREDIT, 'credit_note'))[0], 'credit_note')
 
     def test_malformed_requests_are_refused(self):
@@ -196,7 +196,7 @@ class TestRulesIntegrity(unittest.TestCase):
 
     def test_both_official_stylesheets_are_compiled_once_at_start(self):
         transformer = FakeTransformer()
-        worker.Validator(self.rules, '1.0.4', transformer)
+        worker.Validator(self.rules, '1.0.5', transformer)
         self.assertEqual(
             sorted(transformer.compiled),
             ['PINT-UBL-validation-preprocessed.xslt', 'PINT-jurisdiction-aligned-rules.xslt'],
@@ -211,7 +211,7 @@ class TestToken(unittest.TestCase):
         worker.require_token('x' * worker.TOKEN_MIN_LENGTH)
 
     def test_the_signature_covers_every_part_of_the_answer(self):
-        base = ('d' * 64, '1.0.4', 'm' * 64, 'Engine', [{'id': 'a', 'flag': 'fatal', 'location': '', 'text': ''}])
+        base = ('d' * 64, '1.0.5', 'm' * 64, 'Engine', [{'id': 'a', 'flag': 'fatal', 'location': '', 'text': ''}])
         base = base + (NONCE,)
         reference = worker.sign_answer(TOKEN, *base)
         message = json.dumps(
@@ -224,7 +224,7 @@ class TestToken(unittest.TestCase):
         variants = [
             (TOKEN + 'x',) + base,
             (TOKEN, 'e' * 64) + base[1:],
-            (TOKEN, base[0], '1.0.5') + base[2:],
+            (TOKEN, base[0], '9.9.9') + base[2:],
             (TOKEN, base[0], base[1], 'n' * 64) + base[3:],
             (TOKEN, base[0], base[1], base[2], 'Other') + base[4:],
             (TOKEN,) + base[:4] + ([],) + base[5:],
@@ -241,7 +241,7 @@ class TestToken(unittest.TestCase):
         self.assertNotEqual(bearer, signing_key.hex())
         # holding the bearer (as a sniffer would) lets nobody sign an answer
         forged = hmac.new(bearer.encode(), b'{}', hashlib.sha256).hexdigest()
-        self.assertNotEqual(forged, worker.sign_answer(TOKEN, 'd' * 64, '1.0.4', 'm' * 64, 'E', [], NONCE))
+        self.assertNotEqual(forged, worker.sign_answer(TOKEN, 'd' * 64, '1.0.5', 'm' * 64, 'E', [], NONCE))
 
 
 class TestValidatorAndHttp(unittest.TestCase):
@@ -249,7 +249,7 @@ class TestValidatorAndHttp(unittest.TestCase):
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
         self.transformer = FakeTransformer(SVRL)
-        self.validator = worker.Validator(make_rules(tmp), '1.0.4', self.transformer)
+        self.validator = worker.Validator(make_rules(tmp), '1.0.5', self.transformer)
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), worker.make_handler(self.validator, TOKEN))
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
@@ -276,7 +276,7 @@ class TestValidatorAndHttp(unittest.TestCase):
         status, data = self._post(request_body())
         self.assertEqual(status, 200)
         self.assertEqual(self.transformer.ran, 2)
-        self.assertEqual((data['engine'], data['spec_version']), ('Fake 1.0', '1.0.4'))
+        self.assertEqual((data['engine'], data['spec_version']), ('Fake 1.0', '1.0.5'))
         self.assertEqual(data['manifest_sha256'], self.validator.manifest_sha256)
         self.assertEqual(len(data['failures']), 4, "two stylesheets, two failed assertions each")
 
@@ -365,7 +365,7 @@ class TestValidatorAndHttp(unittest.TestCase):
 
     def test_health_is_open_and_says_nothing_secret_and_unknown_paths_are_404(self):
         status, data = self._call('GET', '/health')
-        self.assertEqual((status, data['spec_version']), (200, '1.0.4'))
+        self.assertEqual((status, data['spec_version']), (200, '1.0.5'))
         self.assertNotIn(TOKEN, json.dumps(data))
         self.assertEqual(self._post(b'{}', path='/nope')[0], 404)
         self.assertEqual(self._call('GET', '/validate')[0], 404)

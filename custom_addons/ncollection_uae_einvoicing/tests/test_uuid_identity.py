@@ -42,7 +42,11 @@ class TestUuidIdentity(TransportCase):
         submission, _trap = self._submit(record)
         key, correlation = submission.idempotency_key, submission.correlation_id
         self.assertEqual(self._run(submission), 'retry')
-        submission.sudo().write({'next_attempt_at': fields.Datetime.now() - timedelta(seconds=1)})
+        # the outcome was unknown: the ASP is asked first, and believed when the send is old enough to be listed
+        past = fields.Datetime.now() - timedelta(minutes=20)
+        self.env.cr.execute('UPDATE ncollection_einvoice_submission_send SET at = %s WHERE submission_id = %s',
+                            (past, submission.id))
+        submission.sudo().write({'next_attempt_at': past})
         self.assertEqual(self._run(submission), 'accepted')
         self.assertEqual((record.uuid, submission.idempotency_key, submission.correlation_id),
                          (uuid, key, correlation))

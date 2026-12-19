@@ -10,10 +10,12 @@ rules, the document is BLOCKED with the reason, and nothing is changed anywhere.
 The tolerances are not ours: they are exactly the ones in the pinned Schematron (so an official run agrees with this
 pre-check):
 
-* EXACT (no tolerance): ``ibr-147-ae`` line net = qty × net price (2 dp); ``ibr-co-13`` BT-109 = lines + charges −
-  allowances; ``ibr-co-14`` BT-110 = Σ breakdown tax; ``ibr-co-15`` BT-112 = BT-109 + BT-110; ``ibr-co-16`` payable;
+* EXACT (no tolerance): ``ibr-co-13`` BT-109 = lines + charges − allowances; ``ibr-co-14`` BT-110 = Σ breakdown tax;
+  ``ibr-co-15`` BT-112 = BT-109 + BT-110; ``ibr-co-16`` payable;
   ``aligned-ibrp-z-09 / e-09 / o-09 / ae-09-ae`` and ``ibr-108-ae``: tax of a Z/E/O/AE/N breakdown is zero;
   ``ibr-190-ae``: a Standard-rated rate is exactly the profile's standard rate;
+* SLACK (± ``profile.line_slack``: 0 in the older release, 0.02 since the rule was relaxed): ``ibr-147-ae`` line net =
+  qty × net price (2 dp);
 * SLACK (± ``profile.tax_slack``, AED 0.02): ``aligned-ibrp-s-09`` Standard-rated breakdown tax = round(taxable × rate
   / 100).
 
@@ -53,11 +55,20 @@ def reconcile(payload, profile=None):
     totals = payload['odoo_totals']
     checks = []
 
-    # --- lines: ibr-147-ae (exact)
+    # --- lines: ibr-147-ae (exact, or the release's own slack)
     for line in items:
         base_qty = dec(line.get('base_qty') or 1)
         expected = r2(dec(line['qty']) * dec(line['price_net']) / base_qty)
-        checks.append(_check('ibr-147-ae', 'exact', 'line %s' % line['id'], line['net'], expected))
+        checks.append(
+            _check(
+                'ibr-147-ae',
+                'slack' if profile.line_slack else 'exact',
+                'line %s' % line['id'],
+                line['net'],
+                expected,
+                profile.line_slack,
+            )
+        )
 
     line_sum = sum((dec(line['net']) for line in items), ZERO)
     allowance_sum = sum((dec(a['amount']) for a in adjustments if not a['charge']), ZERO)

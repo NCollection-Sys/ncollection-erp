@@ -8,7 +8,7 @@ in this registry has no business in the engine.
 Peppol technical specifications (PINT AE Billing, Self-Billing, the UAE TDD) live in ``lib/spec.py`` with the pinned
 release, because their version strings may appear nowhere else in ``lib/`` (tests/test_resources.py).
 
-Verification state (2026-10-28): every entry below was read from the PDF published on the Ministry of Finance
+Verification state (2026-12-19): every entry below was read from the PDF published on the Ministry of Finance
 eInvoicing page (https://mof.gov.ae/en/about-us/initiatives/einvoicing/). An instrument that is cited by an official
 document but could NOT be located is listed in :data:`UNVERIFIED` and is never cited as a fact.
 """
@@ -20,11 +20,11 @@ Source = namedtuple('Source', 'key title version date url')
 _MOF = 'https://mof.gov.ae/wp-content/uploads/'
 
 SOURCES = {
-    'G2.0': Source(
-        'G2.0',
+    'G2.1': Source(
+        'G2.1',
         'UAE Electronic Invoicing Guidelines',
-        'V2.0',
-        '2026-10',
+        'V2.1',
+        '2026-11-25',
         _MOF + '2026/10/UAE-Electronic-Invoicing-Guidelines_En.pdf',
     ),
     'MF1.1': Source(
@@ -78,17 +78,23 @@ SOURCES = {
         'CD106',
         'Cabinet Decision No. 106 of 2025 on the Violations and Administrative Penalties of the Electronic Invoicing '
         'System',
-        'final version',
+        'REPEALED by Cabinet Decision No. 173 of 2026 (kept only to explain an earlier citation)',
         '2025-12-08',
         _MOF + '2025/12/Cabinet-Decision-Violations-and-Penalties-eInvoicing-final-version-en-8.12.25.pdf',
+    ),
+    'CD173': Source(
+        'CD173',
+        'Cabinet Decision No. 173 of 2026 on the Violations and Administrative Penalties Resulting from Violation of '
+        'the Legislation Regulating the Electronic Invoicing System',
+        'repeals CD 106/2025 (the published text leaves its issue date blank)',
+        '2026-10',
+        _MOF + '2026/10/Cabinet-Decision-No.-173-of-2026-On-the-Violations-and-Administrative-Penalties-Resulting-'
+        'from-Violation-of-the-Legislation-Regulating-the-Electronic-Invoicing-System_En.pdf',
     ),
 }
 
 # Cited by an official document, but not located as a published instrument: never cited as a fact (OCQ-19).
-UNVERIFIED = {
-    'CD173': "Cabinet Decision No. 173 of 2026 (penalties), cited by Guidelines V2.0 §11.2; not published on the "
-    "MoF eInvoicing page as of 2026-10-28.",
-}
+UNVERIFIED = {}
 
 
 def cite(key, where=''):

@@ -52,9 +52,9 @@ REQUIRED_CASES = {
     'real-scenario-free-zone-ecommerce': ('invoice', 'pass', None),
     'real-scenario-summary-continuous': ('invoice', 'pass', None),
     # tests/test_self_billing.py: validated by the Self-Billing worker (the 4th element names the profile)
-    'real-self-billed-tax-invoice-389': ('invoice', 'pass', None, 'pint-ae-sb-1.0.4'),
-    'real-self-billed-tax-credit-note-261': ('credit_note', 'pass', None, 'pint-ae-sb-1.0.4'),
-    # tests/test_foreign_buyer.py (R05, Guidelines V2.0 §18.2.3)
+    'real-self-billed-tax-invoice-389': ('invoice', 'pass', None, 'pint-ae-sb-1.0.5'),
+    'real-self-billed-tax-credit-note-261': ('credit_note', 'pass', None, 'pint-ae-sb-1.0.5'),
+    # tests/test_foreign_buyer.py (R05, Guidelines V2.1 §18.2.3)
     'real-foreign-buyer-380': ('invoice', 'pass', None),
 }
 

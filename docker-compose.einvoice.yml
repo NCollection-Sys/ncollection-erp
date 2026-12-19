@@ -31,10 +31,10 @@ services:
     mem_limit: 512m
     cpus: 1.0
     environment:
-      NC_EINVOICE_SPEC_VERSION: "1.0.4"
+      NC_EINVOICE_SPEC_VERSION: "1.0.5"
       NC_EINVOICE_VALIDATOR_TOKEN: ${NC_EINVOICE_VALIDATOR_TOKEN:?set NC_EINVOICE_VALIDATOR_TOKEN (32+ chars) in .env}
     volumes:
-      - ./custom_addons/ncollection_uae_einvoicing/resources/pint_ae/1.0.4:/rules:ro
+      - ./custom_addons/ncollection_uae_einvoicing/resources/pint_ae/1.0.5:/rules:ro
     networks:
       - nc_einvoice
 
@@ -52,10 +52,10 @@ services:
     mem_limit: 512m
     cpus: 1.0
     environment:
-      NC_EINVOICE_SPEC_VERSION: "1.0.4"
+      NC_EINVOICE_SPEC_VERSION: "1.0.5"
       NC_EINVOICE_VALIDATOR_TOKEN: ${NC_EINVOICE_VALIDATOR_TOKEN:?set NC_EINVOICE_VALIDATOR_TOKEN (32+ chars) in .env}
     volumes:
-      - ./custom_addons/ncollection_uae_einvoicing/resources/pint_ae_sb/1.0.4:/rules:ro
+      - ./custom_addons/ncollection_uae_einvoicing/resources/pint_ae_sb/1.0.5:/rules:ro
     networks:
       - nc_einvoice
 

@@ -77,6 +77,8 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     port = server.server_address[1]
     client = validator.HttpValidatorClient('http://127.0.0.1:%d' % port, timeout=60, token=TOKEN)
+    earlier_profile = spec.PROFILES['pint-ae-1.0.4']
+    earlier = worker.Validator(earlier_profile.resource_dir, earlier_profile.pint_version, worker.SaxonTransformer())
     print('engine:', srv_validator.engine, '| rules manifest sha256:', srv_validator.manifest_sha256[:16])
     # PINT AE Self-Billing: its own worker over its own pinned rule set (as in docker-compose.einvoice.yml)
     sb_profile = spec.get_profile(spec.SELF_BILLING_PROFILE_KEY)
@@ -252,6 +254,28 @@ def main():
         ],
         odoo_totals=None,
     )
+    cases['metal scrap reverse charge (DL8.48.8.3, new in 1.0.5)'] = payloads.standard_payload(
+        lines=[payloads._line(1, 2, '1500.00', rate='5', category='AE', goods_type='DL8.48.8.3', gtin='4006381333931',
+                              rc_narrative='Reverse charge: Cabinet Decision No. 153 of 2025 (metal scrap)')],
+        odoo_totals=None,
+    )
+    _items, ae_adjs, found = adjustments.split_lines([
+        {'id': '2', 'name': 'Rebate', 'qty': D('1'), 'price_unit': D('-100'), 'net': D('-100'), 'category': 'AE',
+         'rate': D('5'), 'odoo_tax': D('0'), 'adjustment': 'allowance', 'reason_code': '95', 'reason': 'Discount'}])
+    assert not found, found
+    cases['reverse-charge document allowance (aligned-ibrp-ae-06-ae)'] = payloads.standard_payload(
+        lines=[payloads._line(1, 2, '1500.00', rate='5', category='AE', goods_type='DL8.48.8.2', gtin='4006381333931',
+                              rc_narrative='Reverse charge: Cabinet Decision No. 91 of 2023')],
+        adjustments=ae_adjs, odoo_totals=None,
+    )
+    cases['services without a SAC (ibr-185-ae withdrawn)'] = payloads.standard_payload(
+        lines=[payloads._line(1, 1, '100.00', item_type='S', hs=None, sac=None)], odoo_totals=None
+    )
+    for code, note in (('MTH', None), ('OTH', 'Billed every ten days')):
+        cases['continuous supply, frequency %s' % code] = payloads.standard_payload(
+            flags={'continuous_supply': True}, transaction_type_code='00001000', billing_frequency=code,
+            period_start='2026-09-01', period_end='2026-09-30', note=note,
+        )
     cases['mixed S + Z + E'] = payloads.standard_payload(
         lines=[
             payloads._line(1, 1, '100.00'),
@@ -309,6 +333,13 @@ def main():
     controls['exempt-only document typed 380'] = (build(exempt_380).decode('utf-8'), 'ibr-151-ae')
     no_delivery = copy.deepcopy(export)
     no_delivery['delivery'] = None
+    controls['frequency OTH without a note'] = (
+        build(dict(cases['continuous supply, frequency OTH'], note=None)).decode('utf-8'), 'ibr-160-ae')
+    bad_emirate = copy.deepcopy(export)
+    bad_emirate['delivery'].update(country='AE', subdivision='Dubai')
+    controls['delivery in the UAE without a valid emirate'] = (build(bad_emirate).decode('utf-8'), 'ibr-128-ae')
+    controls['seller TRN of the wrong shape'] = (
+        base.replace(payloads.standard_payload()['seller']['trn'], '200000000000004'), 'ibr-132-ae')
     controls['export without deliver-to address'] = (build(no_delivery).decode('utf-8'), 'ibr-152-ae')
     for label, (xml, rule) in controls.items():
         outcome = client.validate(xml.encode('utf-8'), 'invoice', profile)
@@ -341,12 +372,23 @@ def main():
                     'real-move %s is refused by %s' % (case, rule), not outcome.ok and rule in failed, str(failed[:8])
                 )
 
-    # ---- 3b. the official validator does NOT catch a bad seller emirate (rule shadowed, see lib/upstream.py)
+    # ---- 3b. the earlier release did NOT catch a bad seller emirate (rule shadowed, lib/upstream.py); this one does
     bad = base.replace('<cbc:CountrySubentity>DXB<', '<cbc:CountrySubentity>DU<')
     outcome = client.validate(bad.encode('utf-8'), 'invoice', profile)
-    expect(
-        'official ibr-128-ae is shadowed: an invalid seller emirate validates clean (recorded upstream)', outcome.ok
-    )
+    expect('an invalid seller emirate is refused by ibr-128-ae', 'ibr-128-ae' in {f.rule for f in outcome.failures})
+    expect('the earlier release let it through (recorded upstream)',
+           'ibr-128-ae' not in {f['id'] for f in earlier.validate(
+               'invoice', earlier_profile.pint_version, bad.encode('utf-8'))['failures']})
+    # an already issued document stays provable: the earlier rule set, its samples and its engine output still agree
+    for path in sorted(glob.glob(os.path.join(earlier_profile.examples_dir, 'invoice', '*.xml'))):
+        with open(path, 'rb') as handle:
+            answer = earlier.validate('invoice', earlier_profile.pint_version, handle.read())
+        fatal = [f['id'] for f in answer['failures'] if f['flag'] != 'warning']
+        expect('earlier release sample %s' % os.path.basename(path), not fatal, str(fatal))
+    old_xml = build(payloads.standard_payload(), earlier_profile)
+    old = [f['id'] for f in earlier.validate('invoice', earlier_profile.pint_version, old_xml)['failures']
+           if f['flag'] != 'warning']
+    expect('the earlier profile still builds what the earlier rules accept', not old, str(old))
 
     # ---- 3c. the worker authenticates its caller and signs its answers
     def post(path, body, headers):

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""R05: a buyer OUTSIDE the UAE with only a foreign tax identifier (Guidelines V2.0 §18.2.3).
+"""R05: a buyer OUTSIDE the UAE with only a foreign tax identifier (Guidelines V2.1 §18.2.3).
 
 IBT-046 carries the foreign identifier with its ISO/IEC 6523 ICD scheme, IBT-049 is the predefined 9900000098, and
 IBT-048 (VAT identifier) is not populated. The scheme must be on the ICD list the pinned rule ibr-cl-10 enforces."""

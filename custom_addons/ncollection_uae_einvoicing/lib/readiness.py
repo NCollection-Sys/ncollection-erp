@@ -22,11 +22,12 @@ from .spec import get_profile
 NOT_APPLICABLE = 'not_applicable'
 
 _DIGITS = re.compile(r'[0-9]+')
+_TRN = re.compile(r'1[0-9]{12}03')  # ibr-132-ae
 
 # Billing rules the pinned official files write ONLY for 380 / 381 / 81 and therefore never fire for a self-billed
 # 389 / 261 (verified 2026-10-29 in the byte-identical jurisdiction rules of both packages; lib/upstream.py
 # ``self-billing-credit-rules-not-applied``). A self-billed tax credit note is still a Tax Credit Note under the VAT
-# Decree-Law (Art 70; Guidelines V2.0 §10.3: it "should fulfil the criteria" of its standard counterpart), so the
+# Decree-Law (Art 70; Guidelines V2.1 §10.3: it "should fulfil the criteria" of its standard counterpart), so the
 # engine applies the same requirement to it, labelled as ITS OWN rule, never as the official one.
 SELF_BILLING_EXTENDED = frozenset({'ibr-055-ae', 'ibr-124-ae', 'ibr-151-ae', 'ibr-158-ae'})
 
@@ -43,6 +44,8 @@ ORIGINAL_PROBLEMS = {
                      "(or correct) the original first.",
     'type_mismatch': "The credit note's type does not correspond to the original's: a tax credit note corrects a tax "
                      "invoice (380 / 389), a commercial credit note a commercial invoice (480).",
+    'refused': "The original invoice's e-invoice was refused by the ASP or the receiving side: correct and resubmit "
+               "it first.",
     'other_profile': "A self-billed credit note corrects only a self-billed invoice, and a standard credit note only "
                      "a standard invoice.",
 }
@@ -69,13 +72,13 @@ def check(snapshot, profile=None):
     _party('seller', snapshot['seller'], doc, flags, profile, found)
     _party('buyer', snapshot['buyer'], doc, flags, profile, found)
     if flags.get('agent_billing'):
-        _agent(doc, snapshot['seller'], found)
+        _agent(doc, snapshot['seller'], profile, found)
     for line in snapshot.get('lines', []):
         _line(line, snapshot['buyer'], profile, found)
     return found
 
 
-def _agent(doc, seller, found):
+def _agent(doc, seller, profile, found):
     """Disclosed agent billing: the agent (the seller) must carry its TRN, and the principal is another Person."""
     if seller.get('trn_state') != 'valid':
         found.append(
@@ -87,6 +90,15 @@ def _agent(doc, seller, found):
                 'OFFICIAL:ibr-176-ae',
                 'document',
                 "The principal cannot be the agent itself: the principal ID equals the seller's TRN.",
+            )
+        )
+    principal = (doc.get('principal_id') or '').strip()
+    if profile.principal_is_trn and principal and not _TRN.fullmatch(principal):
+        found.append(
+            _issues.make(
+                'OFFICIAL:ibr-132-ae',
+                'document',
+                "The principal ID must be the principal's TRN: 15 digits starting with 1 and ending with 03.",
             )
         )
 
@@ -210,6 +222,27 @@ def _document(doc, flags, categories, profile, found):
         found.append(_issues.make('OFFICIAL:ibr-138-ae', 'document', "A summary invoice needs its invoicing period."))
     if doc.get('billing_frequency') and doc['billing_frequency'] not in codelists.codes('billing_frequency', profile):
         found.append(_issues.make('OFFICIAL:ibr-005-ae', 'document', "Billing frequency is not in the official list."))
+    if doc.get('billing_frequency') == 'OTH' and not (doc.get('note') or '').strip():
+        found.append(
+            _issues.make(
+                'OFFICIAL:ibr-160-ae',
+                'document',
+                "The billing frequency 'Others' must be explained in the invoice note.",
+            )
+        )
+    delivered = doc.get('delivery') or {}
+    if (
+        profile.delivery_emirate_checked
+        and (delivered.get('country') or '').upper() == 'AE'
+        and not delivered.get('subdivision')
+    ):
+        found.append(
+            _issues.make(
+                'OFFICIAL:ibr-128-ae',
+                'document',
+                "A delivery address in the UAE needs its emirate: set it on the document's delivery address.",
+            )
+        )
     if flags.get('export'):
         delivery = doc.get('delivery') or {}
         to_uae = (delivery.get('country') or '').upper() == 'AE'
@@ -240,7 +273,7 @@ def _document(doc, flags, categories, profile, found):
                 'NCOLLECTION:self-billing-export-not-applicable',
                 'document',
                 "A self-billed document cannot be an export: under self-billing this company is the BUYER, on the "
-                "UAE Electronic Invoicing System (Guidelines V2.0 §10.3), so the goods are not exported to it.",
+                "UAE Electronic Invoicing System (Guidelines V2.1 §10.3), so the goods are not exported to it.",
             )
         )
     if flags.get('margin_scheme') and categories - {'N'}:
@@ -296,7 +329,8 @@ def _party(role, party, doc, flags, profile, found):
                 subject,
                 "The %(role)s's TRN should be 15 digits starting with 1 and ending with 03.",
                 {'role': role},
-                severity=_issues.WARNING,
+                # the official rule is fatal for a UAE party; a foreign party's tax number is not a TRN
+                severity=_issues.ERROR if (party.get('country') or '').upper() == 'AE' else _issues.WARNING,
             )
         )
     if role == 'seller' and trn_state == 'missing' and not out_of_scope:
@@ -316,7 +350,7 @@ def _party(role, party, doc, flags, profile, found):
                 subject,
                 "The buyer's TRN or identifier is required. A buyer outside the UAE: record its foreign tax "
                 "identifier "
-                "and ICD scheme on the partner (Guidelines V2.0 §18.2.3).",
+                "and ICD scheme on the partner (Guidelines V2.1 §18.2.3).",
             )
         )
     if role == 'buyer' and party.get('foreign_scheme') and party['foreign_scheme'] not in codelists.icd_codes(profile):
@@ -340,7 +374,11 @@ def _party(role, party, doc, flags, profile, found):
                     {'role': role},
                 )
             )
-        if party.get('legal_id'):
+        predefined_buyer = role == 'buyer' and endpoint.id in (
+            profile.predefined_endpoint('not_onboarded'),
+            profile.predefined_endpoint('export'),
+        )
+        if party.get('legal_id') and not (predefined_buyer and profile.predefined_buyer_legal_relaxed):
             legal_type = party.get('legal_type')
             if not legal_type:
                 found.append(
@@ -469,7 +507,8 @@ def _line(line, buyer, profile, found):
                 {'line': line.get('id')},
             )
         )
-    # --- HS / SAC are CONDITIONAL on the declared item type (ibr-184/185/186-ae); never forced on an undeclared item
+    # --- HS / SAC are CONDITIONAL on the declared item type (ibr-184/185/186-ae); never forced on an undeclared item.
+    # A SAC is optional once the release withdrew ibr-185-ae and the SAC half of ibr-186-ae (profile.sac_required)
     item_type = line.get('item_type')
     if not item_type:
         found.append(
@@ -491,7 +530,7 @@ def _line(line, buyer, profile, found):
                     "Goods need an HS code.",
                 )
             )
-        if item_type in ('S', 'B') and not line.get('sac'):
+        if profile.sac_required and item_type in ('S', 'B') and not line.get('sac'):
             found.append(
                 _issues.make(
                     'OFFICIAL:ibr-185-ae' if item_type == 'S' else 'OFFICIAL:ibr-186-ae',
@@ -511,19 +550,9 @@ def _line(line, buyer, profile, found):
                     )
                 )
     if category == 'AE':
-        # Guidelines V2.0 §10.5.1: domestic reverse charge between two registrants; no VAT, the goods type and a
+        # Guidelines V2.1 §10.5.1: domestic reverse charge between two registrants; no VAT, the goods type and a
         # narrative of the reason on the invoice
-        if line.get('goods_type') == codelists.METAL_SCRAP:
-            found.append(
-                _issues.make(
-                    'NCOLLECTION:rcm-goods-type-not-in-release',
-                    subject,
-                    "Metal scrap is a reverse-charge goods type (Guidelines V2.0 §10.5.1) but the pinned PINT-AE "
-                    "release has no code for it (fatal rule ibr-006-ae accepts five codes only): this document cannot "
-                    "be issued as an e-invoice until a release adds the code.",
-                )
-            )
-        elif line.get('goods_type') not in codelists.codes('rcm_goods_type', profile):
+        if line.get('goods_type') not in codelists.codes('rcm_goods_type', profile):
             found.append(_issues.make('OFFICIAL:ibr-166-ae', subject, "A reverse-charge line needs its goods type."))
         if not (line.get('rc_narrative') or '').strip():
             found.append(
@@ -531,7 +560,7 @@ def _line(line, buyer, profile, found):
                     'NCOLLECTION:rcm-narrative-required',
                     subject,
                     "A reverse-charge e-invoice must state why the supply is subject to the reverse charge "
-                    "(Guidelines V2.0 §10.5.1): set the narrative on the tax map.",
+                    "(Guidelines V2.1 §10.5.1): set the narrative on the tax map.",
                 )
             )
         if dec(line.get('aed_vat') or 0) != 0:
@@ -553,7 +582,7 @@ def _line(line, buyer, profile, found):
 
 
 def _self_billing(doc, categories, profile, found):
-    """Guidelines V2.0 §10.3, decided from facts the model computed (``doc['self_billing']``): the BUYER may issue the
+    """Guidelines V2.1 §10.3, decided from facts the model computed (``doc['self_billing']``): the BUYER may issue the
     supplier's document only under an agreement with that supplier, only for a VAT-registered supplier, only while the
     buyer is on the Electronic Invoicing System, and only as a TAX document (no self-billed Commercial Invoice)."""
     if categories and categories <= {'E', 'O'}:
@@ -563,7 +592,7 @@ def _self_billing(doc, categories, profile, found):
                 'document',
                 "A self-billed document must be a tax invoice / tax credit note: self-billing applies only for VAT "
                 "purposes, so a document made only of Exempt / Not-subject lines cannot be self-billed (Guidelines "
-                "V2.0 §10.3). Ask the supplier to issue it.",
+                "V2.1 §10.3). Ask the supplier to issue it.",
             )
         )
     facts = doc.get('self_billing') or {}
@@ -589,7 +618,7 @@ def _self_billing(doc, categories, profile, found):
                 'NCOLLECTION:self-billing-supplier-not-registered',
                 'seller',
                 "Self-billing is not available for a supplier that is not registered for VAT: the supplier needs a "
-                "valid TRN (Guidelines V2.0 §10.3).",
+                "valid TRN (Guidelines V2.1 §10.3).",
             )
         )
     if not facts.get('buyer_on_system'):
@@ -598,7 +627,7 @@ def _self_billing(doc, categories, profile, found):
                 'NCOLLECTION:self-billing-buyer-not-on-system',
                 'buyer',
                 "Self-billing requires the buyer (this company) to be on the Electronic Invoicing System with its own "
-                "participant identifier (Guidelines V2.0 §10.3).",
+                "participant identifier (Guidelines V2.1 §10.3).",
             )
         )
 

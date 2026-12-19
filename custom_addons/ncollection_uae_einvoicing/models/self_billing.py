@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Self-billing agreements: the ONLY thing that lets this company (the buyer) issue its supplier's e-invoice.
 
-Guidelines V2.0 §10.3: "Subject to an agreement between the supplier and the buyer, the buyer may issue the Electronic
+Guidelines V2.1 §10.3: "Subject to an agreement between the supplier and the buyer, the buyer may issue the Electronic
 Invoice on behalf of the supplier"; self-billing applies only for VAT purposes and "is not available for suppliers who
 are not registered for VAT"; it "will require the buyer to be on the Electronic Invoicing System".
 
@@ -117,7 +117,7 @@ class SelfBillingAgreement(models.Model):
                 raise UserError(
                     self.env._(
                         "Self-billing is not available for a supplier that is not registered for VAT: %s has no "
-                        "valid TRN (Guidelines V2.0 §10.3).",
+                        "valid TRN (Guidelines V2.1 §10.3).",
                         supplier.display_name,
                     )
                 )

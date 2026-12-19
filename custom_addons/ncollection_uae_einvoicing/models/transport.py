@@ -6,17 +6,23 @@ credentials. What this file owns:
 
 * **One submission per document revision.** ``ncollection.einvoice.submission`` carries the contract's idempotency key
   under a database UNIQUE constraint, so two workers, a double click or a retried job can never create a second legal
-  submission of the same revision. The provider receives the same key on every attempt and must answer with the same
-  document id (the contract's own rule), so a timeout AFTER a successful send is resolved by sending again.
-* **Mutual exclusion.** A job locks its submission row (``FOR UPDATE NOWAIT``) before calling the adapter; a second
-  worker that finds the row locked does nothing.
+  submission of the same revision.
+* **No blind second send.** Not every ASP honours an idempotency key. So the intent to send is COMMITTED before the
+  provider is called (``ncollection.einvoice.submission.send``, its own transaction), and it stays open until it is
+  proven that the provider stored nothing. While an intent is open (a timeout, a 5xx, an unreadable answer, a worker
+  killed mid-send) the next run does not send: it ASKS the provider (``find_submission``). Found: its state is
+  recovered. Proven absent, and older than ``RECONCILE_GRACE`` (a provider may still be storing it): sent again. No
+  answer: an administrator is called; the document is never declared failed, so it cannot be corrected into a second
+  fiscal document either.
+* **Mutual exclusion.** A job locks its submission row (``FOR NO KEY UPDATE NOWAIT``) before calling the adapter; a
+  second worker that finds the row locked does nothing.
 * **Retries.** Only a TRANSIENT failure is retried, with the backoff of lib/backoff.py (exponential, capped,
   Retry-After honoured). After ``MAX_ATTEMPTS`` the submission is a dead letter: final, visible, never retried by
   itself. Credentials or configuration refused: nothing retries until an administrator acts.
 * **Events.** Every provider event (callback or poll) is stored once, keyed on (provider, message id), whatever
   arrives twice. An event that cannot apply YET (it arrived before the event it follows) is kept PENDING and applied
   as soon as the document reaches the state it needs; a stale or conflicting one is kept for audit and ignored.
-* **Confirmations are the ASP's.** The Tax Data Document and the FTA report are the ASP's acts (Guidelines V2.0 §5.1);
+* **Confirmations are the ASP's.** The Tax Data Document and the FTA report are the ASP's acts (Guidelines V2.1 §5.1);
   the engine stores the ASP's confirmation (``fta`` events) and the message level status (``mls`` events) on their own
   state dimensions, never on the business state of the invoice.
 
@@ -42,6 +48,14 @@ CHANNEL = 'root.einvoice'
 SERVICE_USER_XMLID = 'ncollection_uae_einvoicing.user_einvoice_service'
 POLL_INTERVAL = timedelta(minutes=15)
 LEASE = timedelta(minutes=10)
+RECONCILE_GRACE = timedelta(minutes=15)
+# how often an accepted document is polled while something is still open: quickly at first, then less and less. After
+# the last step only the Refresh button (or a callback) reads it again
+POLL_SCHEDULE = (
+    (timedelta(days=1), POLL_INTERVAL),
+    (timedelta(days=7), timedelta(hours=2)),
+    (timedelta(days=45), timedelta(hours=24)),
+)
 
 SUBMISSION_FLOW = [
     ('queued', 'Queued'),
@@ -58,15 +72,18 @@ OPEN_FLOW = ('queued', 'in_flight', 'retry_wait', 'attention')
 EVENT_MAP = {
     ('submission', 'accepted'): ('submission_state', 'asp_accepted'),
     ('submission', 'rejected'): ('submission_state', 'asp_rejected'),
+    ('exchange', 'retrying'): ('exchange_state', 'retrying'),
     ('exchange', 'delivered'): ('exchange_state', 'delivered'),
     ('exchange', 'rejected'): ('exchange_state', 'rejected_by_buyer_asp'),
     ('exchange', 'report_only'): ('exchange_state', 'report_only'),
+    ('fta', 'tdd_available'): ('fta_state', 'tdd_available'),
     ('fta', 'reported'): ('fta_state', 'reported'),
     ('fta', 'report_failed'): ('fta_state', 'report_failed'),
     ('fta', 'not_applicable'): ('fta_state', 'not_applicable'),
     ('mls', 'AP'): ('mls_state', 'accepted'),
     ('mls', 'AB'): ('mls_state', 'acknowledged'),
     ('mls', 'RE'): ('mls_state', 'rejected'),
+    ('mls', 'not_applicable'): ('mls_state', 'not_applicable'),
     ('buyer_response', 'AB'): ('business_state', 'acknowledged'),
     ('buyer_response', 'IP'): ('business_state', 'in_process'),
     ('buyer_response', 'UQ'): ('business_state', 'under_query'),
@@ -79,7 +96,7 @@ EVENT_MAP = {
 NEEDS_ACCEPTED = {'exchange_state', 'fta_state', 'mls_state', 'business_state'}
 # metadata keys an event may carry onto the e-invoice (reference fields only; never free text into a state)
 REFERENCE_KEYS = {'exchange_reference': 'exchange_reference', 'fta_reference': 'fta_reference',
-                  'tdd_reference': 'fta_reference'}
+                  'tdd_reference': 'tdd_reference'}
 
 
 def _safe_text(value, limit=500):
@@ -114,6 +131,11 @@ class EInvoiceSubmission(models.Model):
     error_message = fields.Char(readonly=True)
     http_status = fields.Integer(readonly=True)
     attempt_ids = fields.One2many('ncollection.einvoice.submission.attempt', 'submission_id', readonly=True)
+    outcome_unknown = fields.Boolean(
+        readonly=True, help="The answer to the last send was lost. The ASP is asked whether it holds the document "
+        "before anything is sent again.")
+    restarted_at_attempt = fields.Integer(readonly=True, help="Retries are counted from the last manual restart.")
+    next_poll_at = fields.Datetime(readonly=True, index=True)
 
     _key_unique = models.Constraint('unique(idempotency_key)', 'A document revision is submitted once.')
     _correlation_unique = models.Constraint('unique(correlation_id)', 'A correlation id identifies one submission.')
@@ -164,6 +186,64 @@ class EInvoiceSubmissionAttempt(models.Model):
     @api.ondelete(at_uninstall=False)
     def _nc_append_only(self):
         raise UserError(self.env._("Submission attempts are append-only."))
+
+
+class EInvoiceSubmissionSend(models.Model):
+    """The intent to call the provider, committed BEFORE the call in its own transaction, so that a worker killed
+    mid-send, or a transaction rolled back after the provider answered, still leaves proof that a document may exist.
+
+    Open = ``cleared_at`` empty. An intent is cleared only by a fact about the provider (it refused the request, or it
+    was asked and does not hold the document), which stays true whatever happens to the job's own transaction; that is
+    why clearing, too, is committed on its own."""
+
+    _name = 'ncollection.einvoice.submission.send'
+    _description = 'UAE e-invoice ASP send intent'
+    _order = 'id'
+
+    submission_id = fields.Many2one('ncollection.einvoice.submission', required=True, ondelete='restrict', index=True,
+                                    readonly=True)
+    company_id = fields.Many2one(related='submission_id.company_id', store=True, index=True)
+    at = fields.Datetime(default=fields.Datetime.now, required=True, readonly=True)
+    number = fields.Integer(readonly=True)
+    cleared_at = fields.Datetime(readonly=True)
+    cleared_reason = fields.Char(readonly=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            raise UserError(self.env._("Send intents are written by the e-invoicing engine only."))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su or set(vals) - {'cleared_at', 'cleared_reason'}:
+            raise UserError(self.env._("Send intents are written by the e-invoicing engine only."))
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _nc_never_delete(self):
+        raise UserError(self.env._("ASP submissions are part of the regulated archive and are never deleted."))
+
+    # Every method below uses its own cursor: it must read what other workers committed (the job's own transaction is
+    # REPEATABLE READ and may predate it) and commit whatever happens to the job afterwards.
+    @api.model
+    def _nc_open_since(self, submission):
+        """When the latest still-open send of ``submission`` started, or None."""
+        with self.env.registry.cursor() as cr:
+            cr.execute('SELECT max(at) FROM ncollection_einvoice_submission_send '
+                       'WHERE submission_id = %s AND cleared_at IS NULL', (submission.id,))
+            return cr.fetchone()[0]
+
+    @api.model
+    def _nc_open(self, submission, number):
+        with self.env.registry.cursor() as cr:
+            self.with_env(self.env(cr=cr)).sudo().create({'submission_id': submission.id, 'number': number})
+
+    @api.model
+    def _nc_clear(self, submission, reason):
+        with self.env.registry.cursor() as cr:
+            Send = self.with_env(self.env(cr=cr)).sudo()
+            Send.search([('submission_id', '=', submission.id), ('cleared_at', '=', False)]).write(
+                {'cleared_at': fields.Datetime.now(), 'cleared_reason': _safe_text(reason, 64)})
 
 
 class EInvoiceEvent(models.Model):
@@ -222,12 +302,24 @@ class EInvoiceTransport(models.Model):
     transport_attempts = fields.Integer(related='current_submission_id.attempt_count')
     transport_next_attempt = fields.Datetime(related='current_submission_id.next_attempt_at')
     transport_error = fields.Char(related='current_submission_id.error_message')
+    transport_outcome_unknown = fields.Boolean(related='current_submission_id.outcome_unknown')
     correlation_id = fields.Char(related='current_submission_id.correlation_id')
 
     @api.depends('submission_ids')
     def _compute_current_submission(self):
         for record in self:
             record.current_submission_id = record.submission_ids[:1]
+
+    def _nc_awaits_provider(self):
+        """Something about this accepted document may still change at the provider."""
+        self.ensure_one()
+        if self.mls_state == 'rejected' or self.exchange_state == 'rejected_by_buyer_asp':
+            return False
+        return (
+            self.exchange_state in ('pending', 'retrying')
+            or self.mls_state in ('pending', 'acknowledged')
+            or self.fta_state in ('pending', 'tdd_available', 'report_failed')
+        )
 
     # ------------------------------------------------------------------ helpers
     def _nc_service_user(self, company):
@@ -260,6 +352,11 @@ class EInvoiceTransport(models.Model):
                 raise UserError(self.env._("Only an officially validated e-invoice can be submitted."))
             if record.submission_state != 'not_submitted':
                 raise UserError(self.env._("This e-invoice was already submitted."))
+            record._nc_require_current_release()
+            # the document may have been reset, changed and posted again since it was validated; the lock makes a
+            # change running at this moment wait for this submission (and then meet the lock of a submitted document)
+            self.env.cr.execute('SELECT id FROM account_move WHERE id = %s FOR UPDATE', (record.move_id.id,))
+            record._nc_require_unchanged()
             engine = record.sudo()
             provider = engine._nc_provider()
             request = self.env['ncollection.einvoice.adapter'].sudo()._nc_submission_request(engine)
@@ -278,19 +375,26 @@ class EInvoiceTransport(models.Model):
         return True
 
     def action_retry_submission(self):
-        """A manager's restart of a submission that needs an administrator (credentials, configuration)."""
+        """A manager's restart of a submission that needs an administrator (credentials, configuration, an answer that
+        stayed unknown) or that ended without the ASP ever storing the document. An open send is still reconciled
+        first"""
         if not self.env.user.has_group('ncollection_uae_einvoicing.group_einvoice_manager'):
             raise UserError(self.env._("Only an e-invoicing manager can restart a submission."))
         for record in self:
+            record._nc_require_usable()
             submission = record.sudo().current_submission_id
-            if submission.state != 'attention':
+            if submission.state not in ('attention', 'dead') or record.superseded_by_id:
                 raise UserError(self.env._("Only a submission waiting for an administrator can be restarted."))
-            submission.sudo().write({'state': 'retry_wait', 'next_attempt_at': fields.Datetime.now()})
+            if submission.state == 'dead':
+                record.sudo()._transition('submission_state', 'queued', 'restarted')
+            submission.sudo().write({'state': 'retry_wait', 'next_attempt_at': fields.Datetime.now(),
+                                     'restarted_at_attempt': submission.attempt_count})
             record.sudo()._log('submission_restarted', 'by an administrator')
             submission._nc_enqueue()
         return True
 
     def action_poll_status(self):
+        self._nc_require_usable()
         for record in self:
             submission = record.sudo().current_submission_id
             if not submission.asp_document_id:
@@ -326,15 +430,14 @@ class EInvoiceSubmissionEngine(models.Model):
         Sub = self.sudo()
         for stale in Sub.search([('state', '=', 'in_flight'), ('lease_until', '<', now)]):
             stale.write({'state': 'retry_wait', 'next_attempt_at': now, 'lease_until': False})
-            stale.einvoice_id._log('lease_expired', 'a worker stopped mid-send; the same key is sent again')
+            stale.einvoice_id._log(
+                'lease_expired', 'a worker stopped mid-send; the ASP is asked before anything is sent')
         due = Sub.search([('state', 'in', ('queued', 'retry_wait')), ('next_attempt_at', '<=', now)])
         due._nc_enqueue()
         polls = Sub.search([
             ('state', '=', 'done'), ('asp_document_id', '!=', False),
-            '|', ('last_polled_at', '=', False), ('last_polled_at', '<', now - POLL_INTERVAL),
-            '|', '|', ('einvoice_id.exchange_state', '=', 'pending'), ('einvoice_id.fta_state', '=', 'pending'),
-            ('einvoice_id.mls_state', '=', 'pending'),
-        ], limit=200)
+            ('next_poll_at', '<=', now),
+        ], order='next_poll_at', limit=200)
         polls._nc_enqueue_poll()
         return True
 
@@ -344,7 +447,9 @@ class EInvoiceSubmissionEngine(models.Model):
         try:
             with self.env.cr.savepoint(flush=False):
                 self.env.cr.execute(
-                    'SELECT id FROM ncollection_einvoice_submission WHERE id = %s FOR UPDATE NOWAIT', (self.id,))
+                    # NO KEY: the send intent, written from its own transaction, references this row
+                    'SELECT id FROM ncollection_einvoice_submission WHERE id = %s FOR NO KEY UPDATE NOWAIT',
+                    (self.id,))
         except psycopg2.errors.LockNotAvailable:
             return False
         self.invalidate_recordset()
@@ -365,6 +470,9 @@ class EInvoiceSubmissionEngine(models.Model):
         number = sub.attempt_count + 1
         sub.write({'state': 'in_flight', 'attempt_count': number, 'last_attempt_at': now, 'lease_until': now + LEASE})
         einvoice._transition('submission_state', 'submitting', 'submitting', 'attempt %d' % number)
+        # until the intent is committed nothing has left: a failure here is certain, not unknown
+        result, called, reconciling = None, False, False
+        sends = self.env['ncollection.einvoice.submission.send']
         try:
             adapter = einvoice._nc_adapter(sub.provider_id)
             request = self.env['ncollection.einvoice.adapter'].sudo()._nc_submission_request(einvoice)
@@ -372,18 +480,49 @@ class EInvoiceSubmissionEngine(models.Model):
             if request.idempotency_key != sub.idempotency_key:
                 raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'document-changed',
                                             'the archived XML is not the one that was queued')
-            result = adapter.submit(request)
+            since = sends._nc_open_since(sub)
+            if since:
+                called = reconciling = True
+                result = sub._nc_reconcile(adapter, request, since, sends)
+            if result is None:
+                reconciling = False
+                sends._nc_open(sub, number)
+                called = True
+                result = adapter.submit(request)
         except contract.AdapterError as exc:
             result = contract.SubmissionResult(status='failed', correlation_id=sub.correlation_id,
-                                               idempotency_key=sub.idempotency_key, error=exc)
+                                               idempotency_key=sub.idempotency_key, error=exc,
+                                               not_stored=not called)
         except Exception as exc:  # noqa: BLE001 - an adapter bug is a transient failure, never an unhandled job crash
             _logger.exception('ASP adapter raised during submit of %s', einvoice.name)
             result = contract.SubmissionResult(
                 status='failed', correlation_id=sub.correlation_id, idempotency_key=sub.idempotency_key,
-                error=contract.AdapterError(contract.ErrorCategory.TRANSIENT, type(exc).__name__, 'adapter failure'))
-        return sub._nc_apply_result(result, number)
+                error=contract.AdapterError(contract.ErrorCategory.TRANSIENT, type(exc).__name__, 'adapter failure'),
+                not_stored=not called)
+        return sub._nc_apply_result(result, number, reconciling)
 
-    def _nc_apply_result(self, result, number):
+    def _nc_reconcile(self, adapter, request, since, sends):
+        """An earlier send has no known outcome: ask the provider, never send blind. Returns the recovered result, a
+        TRANSIENT 'outcome-unknown' while it is too early to trust an absence, or None when the provider provably does
+        not hold the document (its open intents are cleared and it may be sent)."""
+        self.ensure_one()
+        found = adapter.find_submission(request)
+        if found is not None:
+            self.einvoice_id._log('reconciled', 'the ASP already holds the document: %s' % found.asp_document_id)
+            return found
+        waited = fields.Datetime.now() - since
+        if waited < RECONCILE_GRACE:
+            return contract.SubmissionResult(
+                status='failed', correlation_id=request.correlation_id, idempotency_key=request.idempotency_key,
+                error=contract.AdapterError(
+                    contract.ErrorCategory.TRANSIENT, 'outcome-unknown',
+                    'the ASP does not show the document yet; it is asked again before anything is sent',
+                    retry_after=int((RECONCILE_GRACE - waited).total_seconds()) + 1))
+        sends._nc_clear(self, 'absent')
+        self.einvoice_id._log('reconciled', 'the ASP does not hold the document; it is sent again')
+        return None
+
+    def _nc_apply_result(self, result, number, reconciling=False):
         sub, einvoice = self, self.einvoice_id
         error = result.error
         attempt = {'submission_id': sub.id, 'number': number, 'response_sha256': result.response_sha256,
@@ -401,9 +540,16 @@ class EInvoiceSubmissionEngine(models.Model):
             common.update(error_category='permanent', error_code='correlation-mismatch',
                           error_message=error.message)
             attempt.update(error_category='permanent', error_code='correlation-mismatch')
+        # a failed LOOKUP (even refused credentials) says nothing about the earlier send: it stays unknown
+        unknown = result.status == 'failed' and (reconciling or result.outcome_unknown)
+        common['outcome_unknown'] = unknown
+        if not unknown and result.status != 'accepted':
+            # the provider provably holds nothing of this submission: the intent is closed
+            self.env['ncollection.einvoice.submission.send']._nc_clear(sub, error.code if error else result.status)
         if result.status == 'accepted' and result.asp_document_id:
             self.env['ncollection.einvoice.submission.attempt'].create({**attempt, 'outcome': 'accepted'})
             sub.write({**common, 'state': 'done', 'asp_document_id': result.asp_document_id,
+                       'next_poll_at': fields.Datetime.now() + timedelta(minutes=1),
                        'received_at': result.received_at, 'duplicate_seen': result.duplicate})
             einvoice.write({'asp_reference': result.asp_document_id})
             einvoice._transition('submission_state', 'submitted', 'asp_received',
@@ -420,9 +566,10 @@ class EInvoiceSubmissionEngine(models.Model):
                                  error and str(error) or 'rejected', response_digest=result.response_sha256)
             return 'rejected'
         category = error.category if error else contract.ErrorCategory.PERMANENT
-        if category == contract.ErrorCategory.TRANSIENT and not backoff.exhausted(number):
+        tries = max(1, number - sub.restarted_at_attempt)
+        if category == contract.ErrorCategory.TRANSIENT and not backoff.exhausted(tries):
             retry_at = fields.Datetime.now() + timedelta(
-                seconds=backoff.delay(number, sub.idempotency_key, error.retry_after))
+                seconds=backoff.delay(tries, sub.idempotency_key, error.retry_after))
             self.env['ncollection.einvoice.submission.attempt'].create(
                 {**attempt, 'outcome': 'transient', 'retry_at': retry_at})
             sub.write({**common, 'state': 'retry_wait', 'next_attempt_at': retry_at})
@@ -430,7 +577,8 @@ class EInvoiceSubmissionEngine(models.Model):
                                  '%s; retry at %s' % (error, retry_at))
             sub._nc_enqueue()
             return 'retry'
-        if category in (contract.ErrorCategory.AUTHENTICATION, contract.ErrorCategory.CONFIGURATION):
+        if unknown or category in (contract.ErrorCategory.AUTHENTICATION, contract.ErrorCategory.CONFIGURATION):
+            # an unknown outcome is never 'failed': the document may exist at the ASP, so a person decides
             self.env['ncollection.einvoice.submission.attempt'].create({**attempt, 'outcome': 'attention'})
             sub.write({**common, 'state': 'attention', 'next_attempt_at': False})
             einvoice._transition('submission_state', 'transient_failure', 'needs_administrator', str(error))
@@ -457,7 +605,10 @@ class EInvoiceSubmissionEngine(models.Model):
         sub = self.sudo()
         if not sub.asp_document_id:
             return 'not acknowledged'
-        sub.write({'last_polled_at': fields.Datetime.now()})
+        now = fields.Datetime.now()
+        age = now - (sub.create_date or now)
+        interval = next((every for until, every in POLL_SCHEDULE if age < until), None)
+        sub.write({'last_polled_at': now, 'next_poll_at': now + interval if interval else False})
         try:
             status = sub.einvoice_id._nc_adapter(sub.provider_id).fetch_status(sub.asp_document_id,
                                                                                sub.correlation_id)
@@ -465,6 +616,8 @@ class EInvoiceSubmissionEngine(models.Model):
             sub.einvoice_id._log('status_poll_failed', str(exc))
             return 'poll failed'
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
+        if status.settled or not sub.einvoice_id._nc_awaits_provider():
+            sub.write({'next_poll_at': False})
         return 'polled'
 
 
@@ -477,6 +630,9 @@ class EInvoiceEventEngine(models.Model):
         stored = self.browse()
         for event in events:
             if not isinstance(event, contract.CallbackEvent) or not event.message_id:
+                continue
+            if event.kind == 'trigger':
+                self._nc_trigger(provider, event)
                 continue
             Event = self.sudo()
             if Event.search_count([('provider_id', '=', provider.id), ('message_id', '=', event.message_id)]):
@@ -503,6 +659,19 @@ class EInvoiceEventEngine(models.Model):
                 record._nc_apply()
                 self._nc_reapply_pending(einvoice)
         return stored
+
+    @api.model
+    def _nc_trigger(self, provider, event):
+        """"Something happened to this document": read it from the provider in a job. A trigger is not evidence and may
+        concern a document of somebody else, so it is never stored; a lost one is made good by the polls."""
+        if not event.asp_document_id:
+            return
+        if event.status == 'inbound':
+            self.env['ncollection.einvoice.inbound']._nc_enqueue_fetch(provider, event.asp_document_id)
+            return
+        self.env['ncollection.einvoice.submission'].sudo().search(
+            [('provider_id', '=', provider.id), ('asp_document_id', '=', event.asp_document_id)], limit=1
+        )._nc_enqueue_poll()
 
     @api.model
     def _nc_ingest_inbound(self, provider, event, source):

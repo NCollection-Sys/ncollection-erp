@@ -3,12 +3,12 @@
 
 Every outcome names its official source (``lib/sources.py``). The rules, in the order they are applied:
 
-1. **B2C** (Guidelines V2.0 §6.2): supplies to natural persons who are not in Business are outside the scope. The
+1. **B2C** (Guidelines V2.1 §6.2): supplies to natural persons who are not in Business are outside the scope. The
    buyer's party type is master data the accountant declares (``res.partner.nc_einvoice_party_type``); a person who
    is not a company is NEVER assumed to be a consumer (a sole trader is in Business).
 2. **Tax Group** (MD 243 Art 4(1)(f) as inserted by MD 197 Art 2): transactions between members of the same Tax Group
    are Excluded Transactions for 24 months starting 1 January 2027, i.e. a transaction dated 2027-01-01 through
-   2028-12-31. Both parties must carry the SAME Tax Group TRN. Guidelines V2.0 §6.3.2.1 calls the same window a grace
+   2028-12-31. Both parties must carry the SAME Tax Group TRN. Guidelines V2.1 §6.3.2.1 calls the same window a grace
    period that changes timing only (OCQ-22): either way no e-invoice is required inside it, and one is required on
    either side of it.
 3. **A declared exclusion** (MD 243 Art 4(1)(a)–(e)), chosen per document by an e-invoicing manager and verified here
@@ -103,7 +103,7 @@ def classify(
                 NOT_REQUIRED,
                 'b2c-natural-person',
                 "The buyer is a natural person who is not in Business: outside the scope of e-invoicing.",
-                cite('G2.0', '§6.2'),
+                cite('G2.1', '§6.2'),
                 None,
             ),
             found,
@@ -117,7 +117,7 @@ def classify(
                     'tax-group-member',
                     "A transaction between members of the same Tax Group inside the temporary exclusion window.",
                     '%s; %s; %s'
-                    % (cite('MD243', 'Art 4(1)(f)'), cite('MD197', 'Art 2'), cite('G2.0', '§6.3.2.1')),
+                    % (cite('MD243', 'Art 4(1)(f)'), cite('MD197', 'Art 2'), cite('G2.1', '§6.3.2.1')),
                     '%s..%s' % (TAX_GROUP_START.isoformat(), TAX_GROUP_END.isoformat()),
                 ),
                 found,

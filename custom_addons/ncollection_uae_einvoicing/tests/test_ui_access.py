@@ -65,11 +65,14 @@ class TestOperationalWorkflow(EInvoiceCase):
         self.assertEqual(record.ui_status, 'ready')
         self.assertEqual(record.submission_state, 'not_submitted')
 
-    def test_the_status_has_exactly_five_values_and_none_says_transmitted(self):
+    def test_the_status_values_before_submission_never_say_transmitted_and_none_says_reported(self):
         values = dict(self.env['ncollection.einvoice']._fields['ui_status'].selection)
-        self.assertEqual(set(values), {'not_required', 'draft', 'ready', 'invalid', 'validated'})
-        for label in values.values():
-            self.assertNotRegex(label.lower(), 'sent|transmit|submit|deliver|report')
+        before = {'not_required', 'draft', 'ready', 'invalid', 'validated'}
+        self.assertEqual(set(values), before | {'submitted', 'accepted', 'rejected', 'superseded'})
+        for value, label in values.items():
+            self.assertNotRegex(label.lower(), 'report|fta', 'the headline never claims what only the FTA can say')
+            if value in before:
+                self.assertNotRegex(label.lower(), 'sent|transmit|submit|deliver|accept')
 
     def test_status_mapping(self):
         record = self._einvoice()

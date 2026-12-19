@@ -6,7 +6,7 @@ point outside this database. What the engine checks about it (models/prepare.py 
 lib/readiness.py ``_original`` → findings): same company, same direction (a customer credit note corrects a customer
 invoice), same counterparty, posted, its own e-invoice officially validated with the corresponding type (381 ↔ 380,
 81 ↔ 480, 261 ↔ 389), and every posted credit note of that original together crediting no more amount and no more VAT
-than it carried (VAT Decree-Law Art 70). Guidelines V2.0 §12.2 #4: a credit note may cover part of the invoice."""
+than it carried (VAT Decree-Law Art 70). Guidelines V2.1 §12.2 #4: a credit note may cover part of the invoice."""
 
 import json
 import os

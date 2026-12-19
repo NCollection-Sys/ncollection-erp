@@ -3,7 +3,7 @@
 
 Classification follows the DECISION of 2026-10-28 (upstream finding ``exempt-only-tax-invoice-refused``, OCQ-20): the
 fatal PINT-AE rule ibr-151-ae refuses a 380 / 381 made only of Exempt / Not-subject lines, so such a document is 480 /
-81; anything with an S, Z, AE or N line is 380 / 381 (Guidelines V2.0 App 6 §18.3.1: zero-rated is never 480)."""
+81; anything with an S, Z, AE or N line is 380 / 381 (Guidelines V2.1 App 6 §18.3.1: zero-rated is never 480)."""
 
 from datetime import date
 
@@ -32,12 +32,12 @@ class TestDocumentType(TransactionCase):
         self.assertEqual(doctype.type_code('credit_note', {'E'}, self.profile), '81')
 
     def test_out_of_scope_only_is_480(self):
-        """ibr-122-ae / Guidelines V2.0 App 6 §18.3.1: 480 is for supplies outside the scope of VAT."""
+        """ibr-122-ae / Guidelines V2.1 App 6 §18.3.1: 480 is for supplies outside the scope of VAT."""
         self.assertEqual(doctype.type_code('invoice', {'O'}, self.profile), '480')
         self.assertEqual(doctype.type_code('invoice', {'E', 'O'}, self.profile), '480')
 
     def test_zero_rated_only_is_380(self):
-        """Guidelines V2.0 App 6 §18.3.1: 480 must not be used for zero-rated supplies."""
+        """Guidelines V2.1 App 6 §18.3.1: 480 must not be used for zero-rated supplies."""
         self.assertEqual(doctype.type_code('invoice', {'Z'}, self.profile), '380')
         self.assertEqual(doctype.type_code('credit_note', {'Z'}, self.profile), '381')
 
@@ -86,7 +86,7 @@ class TestClassificationOnRealDocuments(EInvoiceCase):
         self.assertEqual(record.type_code, '380')
 
     def test_the_final_invoice_references_its_advance_invoice(self):
-        """Guidelines V2.0 App 5 §17.1: IBT-025 / IBT-026 carry the advance invoice."""
+        """Guidelines V2.1 App 5 §17.1: IBT-025 / IBT-026 carry the advance invoice."""
         advance = self._invoice(invoice_date=date(2026, 10, 1), invoice_date_due=date(2026, 10, 31))
         final = self._invoice(invoice_date=date(2026, 10, 20), invoice_date_due=date(2026, 11, 20))
         record = self._einvoice(final, advance_move_ids=[Command.set(advance.ids)])

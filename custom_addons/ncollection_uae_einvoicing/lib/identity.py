@@ -15,7 +15,7 @@ Buyer endpoint, in this order (each branch is traced in ``source``):
 5. the buyer is EXPLICITLY marked "not on UAE e-invoicing" → the predefined not-onboarded endpoint (report-only);
    never assumed from a missing TIN;
 6. the buyer is located OUTSIDE the UAE (its country is recorded and is not AE) and has a recorded FOREIGN tax
-   identifier → the predefined not-onboarded endpoint as well (Guidelines V2.0 §18.2.3: "IBT-049 - Buyer Electronic
+   identifier → the predefined not-onboarded endpoint as well (Guidelines V2.1 §18.2.3: "IBT-049 - Buyer Electronic
    Address: Populate with 9900000098"); its identifier then goes to IBT-046 with its ICD scheme;
 7. otherwise → an error: the buyer identity is missing.
 """

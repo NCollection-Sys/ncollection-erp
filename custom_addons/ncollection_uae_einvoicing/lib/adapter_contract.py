@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The contract between the engine and an Accredited Service Provider (ASP) adapter. Pure: no Odoo, no network.
 
-Why a contract and no ASP: NCollection is Corner 1 (Guidelines V2.0 §5.1). The ASP (Corner 2) transmits to the buyer's
+Why a contract and no ASP: NCollection is Corner 1 (Guidelines V2.1 §5.1). The ASP (Corner 2) transmits to the buyer's
 ASP and reports the tax data to the FTA; the Person appoints ONE ASP for sending and receiving (§6.1). Which ASP a
 tenant uses is the tenant's choice, so the core knows only this contract. A provider module
 (``ncollection_uae_einvoicing_<asp>``) subclasses :class:`AdapterBase`, registers it with :func:`register`, and owns
@@ -12,13 +12,16 @@ What the contract fixes:
 * **Idempotency.** Every submission carries :func:`idempotency_key` (the e-invoice UUID, its revision and the sha256 of
   the exact XML): submitting the same document twice must yield the SAME provider document id and never a second
   document at the ASP.
+* **An unknown outcome is never a failure.** A timeout, a 5xx or an unreadable answer after the send leaves a document
+  that MAY exist at the provider. The adapter says what it can prove (``SubmissionResult.not_stored``); in every other
+  case the engine does not send again: it asks first, through :meth:`AdapterBase.find_submission`.
 * **Correlation.** The engine's correlation id travels with every request and must come back on every result and
   callback event, so a response is always attributable to one e-invoice.
 * **Error classification.** Every failure is an :class:`AdapterError` with an :class:`ErrorCategory`; only TRANSIENT
   is retryable. Nothing is retried on a guess.
 * **Callbacks.** An adapter verifies a callback's authenticity (signature, freshness, replay) BEFORE parsing it; an
   unverified callback is never turned into a state change.
-* **Confirmations.** The ASP reports the tax data to the FTA (Guidelines V2.0 §5.1 steps 4, 7-11) and must tell the
+* **Confirmations.** The ASP reports the tax data to the FTA (Guidelines V2.1 §5.1 steps 4, 7-11) and must tell the
   Person, event-driven, that documents were transmitted (App 4 §16.2.4); the contract carries those confirmations as
   :class:`CallbackEvent` / :class:`StatusResult` kinds. The engine never generates a Tax Data Document itself.
 """
@@ -38,9 +41,12 @@ class ErrorCategory(enum.Enum):
 
 
 RETRYABLE = frozenset({ErrorCategory.TRANSIENT})
+# refused before the document was looked at: the provider cannot hold it
+NEVER_PROCESSED = frozenset({ErrorCategory.AUTHENTICATION, ErrorCategory.CONFIGURATION})
 
 SUBMISSION_STATUSES = ('accepted', 'rejected', 'failed')
-EVENT_KINDS = ('submission', 'exchange', 'fta', 'mls', 'buyer_response', 'inbound')
+# 'trigger' carries no fact: it says only "something happened to this document, read it again" (an unsigned webhook)
+EVENT_KINDS = ('submission', 'exchange', 'fta', 'mls', 'buyer_response', 'inbound', 'trigger')
 
 
 @dataclass(eq=False)  # not frozen: the interpreter writes __traceback__ / __context__ on a raised exception
@@ -88,10 +94,20 @@ class SubmissionResult:
     error: Optional[AdapterError] = None
     response_sha256: Optional[str] = None  # digest of the raw provider response, for the audit trail
     duplicate: bool = False  # True when the provider recognised an earlier submission of the same key
+    # True ONLY when it is certain that the provider holds no document of this submission (nothing was sent, or the
+    # provider refused the request before processing it, e.g. 429). Left False, a failure is an UNKNOWN outcome.
+    not_stored: bool = False
 
     @property
     def retryable(self):
         return bool(self.error and self.error.retryable)
+
+    @property
+    def outcome_unknown(self):
+        """The provider may hold the document although no usable answer was received."""
+        if self.status != 'failed' or self.not_stored:
+            return False
+        return not (self.error and self.error.category in NEVER_PROCESSED)
 
 
 @dataclass(frozen=True)
@@ -111,6 +127,7 @@ class StatusResult:
     asp_document_id: str
     correlation_id: Optional[str]
     events: tuple  # of CallbackEvent, oldest first
+    settled: bool = False  # True when the provider has nothing further to report: the engine stops polling by itself
 
 
 @dataclass(frozen=True)
@@ -168,6 +185,14 @@ class AdapterBase:
         """Send ONE document. Returns a :class:`SubmissionResult`; never raises for a provider answer (an answer is a
         result with ``error`` set). Must be idempotent on ``request.idempotency_key``."""
         raise NotImplementedError
+
+    def find_submission(self, request):
+        """Whether the provider already holds THIS document (read only, sends nothing): an 'accepted'
+        :class:`SubmissionResult` with ``duplicate=True``, or None when it is PROVEN that it does not. Raises
+        :class:`AdapterError` when that cannot be established; a provider without a lookup keeps this default, and an
+        unknown outcome then waits for an administrator instead of being sent again."""
+        raise AdapterError(ErrorCategory.CONFIGURATION, 'lookup-unsupported',
+                           'this provider cannot say whether it holds a document')
 
     def fetch_status(self, asp_document_id, correlation_id=None):
         """Poll the provider for what happened to a document. Returns a :class:`StatusResult` or raises

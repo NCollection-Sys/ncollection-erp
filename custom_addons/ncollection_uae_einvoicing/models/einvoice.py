@@ -14,7 +14,10 @@ has done), ``exchange_state`` (the buyer's ASP), ``fta_state`` (tax-authority re
 separate and move independently; a document that validated locally says nothing about delivery.
 
 IMMUTABILITY. Once a document leaves ``not_submitted`` it is ``locked``: its snapshot, its identity and its XML can no
-longer change; corrections are a credit note or a new invoice (MD 243 Art 6(2)), never an edit. The history is
+longer change; corrections are a credit note or a new invoice (MD 243 Art 6(2)), never an edit. A document the ASP or
+the
+receiving side REFUSED is corrected by a new revision with its own UUID (models/correction.py); the refused one stays
+as it was sent. The history is
 append-only, the XML attachments cannot be modified or deleted, and the record itself is never deleted.
 """
 
@@ -23,6 +26,7 @@ import uuid as uuid_lib
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.fields import Domain
 
 from ..lib import codelists
 from ..lib.identity import FLAG_ORDER, transaction_type_code
@@ -48,12 +52,15 @@ SUBMISSION_STATES = [
 ]
 EXCHANGE_STATES = [
     ('pending', 'Pending'),
+    ('retrying', 'Delivery failed, the ASP is retrying'),
     ('delivered', 'Delivered'),
     ('rejected_by_buyer_asp', 'Rejected by buyer ASP'),
-    ('report_only', 'Reported to the tax authority only'),
+    ('report_only', 'Not exchanged (tax reporting only)'),
 ]
 FTA_STATES = [
     ('pending', 'Pending'),
+    # the ASP generated the Tax Data Document; whether the FTA received and accepted it is NOT known from that
+    ('tdd_available', 'Tax data prepared by the ASP'),
     ('reported', 'Reported'),
     ('report_failed', 'Report failed'),
     ('not_applicable', 'Not applicable'),
@@ -64,6 +71,7 @@ MLS_STATES = [
     ('acknowledged', 'Acknowledged'),
     ('accepted', 'Accepted'),
     ('rejected', 'Rejected'),
+    ('not_applicable', 'Not applicable'),
 ]
 # the buyer's Invoice Response (Peppol UNCL4343 subset): the business answer, distinct from transport and tax states
 BUSINESS_STATES = [
@@ -97,25 +105,29 @@ TRANSITIONS = {
         'transient_failure': {'queued', 'permanent_failure'},
         'asp_accepted': set(),
         'asp_rejected': set(),
-        'permanent_failure': set(),
+        # only a manager's explicit restart of a document the ASP provably never stored
+        'permanent_failure': {'queued'},
     },
     'exchange_state': {
-        'pending': {'delivered', 'rejected_by_buyer_asp', 'report_only'},
+        'pending': {'retrying', 'delivered', 'rejected_by_buyer_asp', 'report_only'},
+        'retrying': {'delivered', 'rejected_by_buyer_asp', 'report_only'},
         'delivered': set(),
         'rejected_by_buyer_asp': set(),
         'report_only': set(),
     },
     'fta_state': {
-        'pending': {'reported', 'report_failed', 'not_applicable'},
+        'pending': {'tdd_available', 'reported', 'report_failed', 'not_applicable'},
+        'tdd_available': {'reported', 'report_failed'},
         'report_failed': {'reported'},
         'reported': set(),
         'not_applicable': set(),
     },
     'mls_state': {
-        'pending': {'acknowledged', 'accepted', 'rejected'},
+        'pending': {'acknowledged', 'accepted', 'rejected', 'not_applicable'},
         'acknowledged': {'accepted', 'rejected'},
         'accepted': set(),
         'rejected': set(),
+        'not_applicable': set(),
     },
     # a buyer may move between the open answers; rejected and paid are final
     'business_state': {
@@ -129,6 +141,7 @@ TRANSITIONS = {
 USER_FIELDS = {'flag_' + name for name in FLAG_ORDER} | {
     'buyer_not_onboarded',
     'billing_frequency',
+    'invoice_note',
     'period_start',
     'period_end',
     'beneficiary_id',
@@ -194,7 +207,7 @@ LOCKED_FIELDS = (
 # fields only an adapter result / the state machine may write
 STATE_FIELDS = {'local_state', 'submission_state', 'exchange_state', 'fta_state', 'mls_state', 'business_state',
                 'locked'}
-NETWORK_FIELDS = {'asp_participant_id', 'asp_reference', 'exchange_reference', 'fta_reference'}
+NETWORK_FIELDS = {'asp_participant_id', 'asp_reference', 'exchange_reference', 'fta_reference', 'tdd_reference'}
 
 
 class EInvoice(models.Model):
@@ -213,7 +226,7 @@ class EInvoice(models.Model):
         "('state', '=', 'posted')]",
     )
     # a vendor bill / vendor refund is e-invoiced ONLY as a self-billed document (PINT AE Self-Billing, 389 / 261):
-    # this company, the buyer, issues it for the supplier under a self-billing agreement (Guidelines V2.0 §10.3)
+    # this company, the buyer, issues it for the supplier under a self-billing agreement (Guidelines V2.1 §10.3)
     self_billing = fields.Boolean(string='Self-billed', readonly=True, copy=False)
     self_billing_agreement_id = fields.Many2one(
         'ncollection.einvoice.self.billing.agreement',
@@ -224,6 +237,22 @@ class EInvoice(models.Model):
         help="The agreement with the supplier under which this company issued the document (decided at preparation).",
     )
     revision = fields.Integer(default=1, readonly=True)
+    supersedes_id = fields.Many2one(
+        'ncollection.einvoice',
+        string='Corrects',
+        readonly=True,
+        copy=False,
+        ondelete='restrict',
+        index=True,
+        help="The refused e-invoice this one replaces. It keeps its XML, its findings and its history unchanged.",
+    )
+    superseded_by_id = fields.Many2one(
+        'ncollection.einvoice', string='Corrected by', readonly=True, copy=False, ondelete='restrict'
+    )
+    needs_correction = fields.Boolean(
+        compute='_compute_needs_correction',
+        help="The document was refused and nothing has replaced it yet: correct the data and submit it again.",
+    )
     document_kind = fields.Selection([('invoice', 'Invoice'), ('credit_note', 'Credit note')], required=True)
     direction = fields.Selection([('outbound', 'Outbound')], default='outbound', required=True)  # 'inbound' reserved
     type_code = fields.Char(readonly=True)
@@ -247,6 +276,12 @@ class EInvoice(models.Model):
     asp_reference = fields.Char(readonly=True, copy=False)
     exchange_reference = fields.Char(readonly=True, copy=False)
     fta_reference = fields.Char(readonly=True, copy=False)
+    tdd_reference = fields.Char(
+        string='Tax Data Document',
+        readonly=True,
+        copy=False,
+        help="Digest of the Tax Data Document the ASP generated. It is not a confirmation by the FTA.",
+    )
 
     # --- per-document PINT data (editable until the document is locked)
     flag_free_zone = fields.Boolean()
@@ -266,6 +301,10 @@ class EInvoice(models.Model):
     billing_frequency = fields.Selection(
         lambda self: [(c, r.get('name', c)) for c, r in sorted(codelists.load('billing_frequency').rows.items())]
     )
+    invoice_note = fields.Char(
+        string='Invoice note',
+        help="Free text printed on the e-invoice (IBT-022). Required when the billing frequency is 'Others'.",
+    )
     period_start = fields.Date()
     period_end = fields.Date()
     beneficiary_id = fields.Char()
@@ -281,7 +320,7 @@ class EInvoice(models.Model):
         'move_id',
         string='Advance invoices',
         help="The tax invoices already issued for advance payments of this supply. The final invoice references them "
-        "(IBT-025 / IBT-026) and covers only the remaining balance (UAE Electronic Invoicing Guidelines V2.0 App 5 "
+        "(IBT-025 / IBT-026) and covers only the remaining balance (UAE Electronic Invoicing Guidelines V2.1 App 5 "
         "§17.1).",
     )
 
@@ -329,7 +368,8 @@ class EInvoice(models.Model):
     is_overdue = fields.Boolean(
         compute='_compute_is_overdue',
         search='_search_is_overdue',
-        help="The issue deadline has passed (in the UAE time zone) and the e-invoice has not been submitted.",
+        help="The issue deadline has passed (in the UAE time zone) and the e-invoice has not been submitted, or it "
+        "was refused and not corrected.",
     )
     payment_means_code = fields.Char(readonly=True)
     vat_point_date = fields.Date(readonly=True)
@@ -353,8 +393,8 @@ class EInvoice(models.Model):
     business_state = fields.Selection(BUSINESS_STATES, default='unknown', required=True, readonly=True)
     locked = fields.Boolean(readonly=True, copy=False)
     headline = fields.Char(compute='_compute_headline')
-    # What the operator sees in this phase. Deliberately only five values: nothing here can say "sent" or
-    # "transmitted", because no transmission exists yet (the submission dimensions stay 'not submitted').
+    # What the operator sees, in one word. The five preparation values never say "sent"; the rest speak only of what
+    # the ASP really answered. Whether the FTA was told is NOT here: it has its own dimension (fta_state).
     ui_status = fields.Selection(
         [
             ('not_required', 'Not required'),
@@ -362,12 +402,18 @@ class EInvoice(models.Model):
             ('ready', 'Ready'),
             ('invalid', 'Invalid'),
             ('validated', 'Validated'),
+            ('submitted', 'Submitted'),
+            ('accepted', 'Accepted'),
+            ('rejected', 'Rejected'),
+            ('superseded', 'Corrected'),
         ],
         string='Status',
         compute='_compute_ui_status',
         help="Not required: no e-invoice obligation (see Scope). Draft: not prepared yet. Invalid: blocking findings "
         "or failed official validation. Ready: prepared (and possibly turned into XML), not yet officially "
-        "validated. Validated: the official PINT-AE rules passed. Nothing has been transmitted.",
+        "validated. Validated: the official PINT-AE rules passed, nothing has been transmitted. Submitted: handed to "
+        "the ASP. Accepted: the receiving side answered positively, or the document is reported without being "
+        "exchanged. Rejected: the ASP or the receiving side refused it. Corrected: a newer e-invoice replaced it.",
     )
 
     line_ids = fields.One2many('ncollection.einvoice.line', 'einvoice_id')
@@ -422,11 +468,34 @@ class EInvoice(models.Model):
             else:
                 record.headline = dict(SUBMISSION_STATES)[record.submission_state]
 
-    @api.depends('local_state', 'validation_ids.severity')
+    def _nc_is_refused(self):
+        """The ASP, or the receiving side, refused this document, or it was provably never stored by the ASP."""
+        self.ensure_one()
+        return (
+            self.submission_state in ('asp_rejected', 'permanent_failure')
+            or self.mls_state == 'rejected'
+            or self.exchange_state == 'rejected_by_buyer_asp'
+        )
+
+    @api.depends('submission_state', 'mls_state', 'exchange_state', 'superseded_by_id')
+    def _compute_needs_correction(self):
+        for record in self:
+            record.needs_correction = not record.superseded_by_id and record._nc_is_refused()
+
+    @api.depends('local_state', 'validation_ids.severity', 'submission_state', 'mls_state', 'exchange_state',
+                 'superseded_by_id')
     def _compute_ui_status(self):
         for record in self:
             state = record.local_state
-            if state == 'not_required':
+            if record.superseded_by_id:
+                record.ui_status = 'superseded'
+            elif record._nc_is_refused():
+                record.ui_status = 'rejected'
+            elif record.mls_state == 'accepted' or record.exchange_state == 'report_only':
+                record.ui_status = 'accepted'
+            elif record.submission_state != 'not_submitted':
+                record.ui_status = 'submitted'
+            elif state == 'not_required':
                 record.ui_status = 'not_required'
             elif state == 'validated':
                 record.ui_status = 'validated'
@@ -443,28 +512,32 @@ class EInvoice(models.Model):
         """Today in the UAE (Asia/Dubai), whatever the server's or the user's time zone."""
         return fields.Date.context_today(self.with_context(tz=UAE_TZ))
 
-    @api.depends('issue_deadline', 'submission_state', 'local_state')
+    @api.depends(
+        'issue_deadline', 'submission_state', 'local_state', 'mls_state', 'exchange_state', 'superseded_by_id')
     def _compute_is_overdue(self):
         today = self._nc_today()
         for record in self:
             record.is_overdue = bool(
                 record.issue_deadline
                 and record.issue_deadline < today
-                and record.submission_state == 'not_submitted'
+                and (record.submission_state == 'not_submitted' or record.needs_correction)
                 and record.local_state != 'not_required'
+                and not record.superseded_by_id
             )
 
     def _search_is_overdue(self, operator, value):
         if operator not in ('=', '!=') or not isinstance(value, bool):
             raise UserError(self.env._("Unsupported search on overdue."))
-        overdue = [
-            ('issue_deadline', '<', self._nc_today()),
-            ('submission_state', '=', 'not_submitted'),
-            ('local_state', '!=', 'not_required'),
-        ]
-        if (operator == '=') == value:
-            return overdue
-        return ['!', '&', '&'] + overdue
+        overdue = Domain.AND([
+            [('issue_deadline', '<', self._nc_today()), ('local_state', '!=', 'not_required'),
+             ('superseded_by_id', '=', False)],
+            Domain.OR([
+                [('submission_state', 'in', ('not_submitted', 'asp_rejected', 'permanent_failure'))],
+                [('mls_state', '=', 'rejected')],
+                [('exchange_state', '=', 'rejected_by_buyer_asp')],
+            ]),
+        ])
+        return overdue if (operator == '=') == value else ~overdue
 
     @api.depends('retention_class', 'retention_anchor_date', 'company_id')
     def _compute_retain_until(self):
@@ -584,7 +657,7 @@ class EInvoice(models.Model):
                 raise UserError(
                     self.env._(
                         "This e-invoice has been submitted and is locked: its content cannot change. Issue a credit "
-                        "note or a new invoice instead."
+                        "note or a new invoice instead, or use Correct and resubmit when it was refused."
                     )
                 )
         result = super().write(vals)
@@ -603,7 +676,7 @@ class EInvoice(models.Model):
 
     @api.constrains('advance_move_ids', 'move_id')
     def _check_advance_invoices(self):
-        """Guidelines V2.0 App 5 §17.1: the advance was invoiced BEFORE the final invoice, to the same customer, as a
+        """Guidelines V2.1 App 5 §17.1: the advance was invoiced BEFORE the final invoice, to the same customer, as a
         tax invoice. Anything else is refused at the ORM, whatever the client."""
         for record in self:
             move = record.move_id
@@ -712,7 +785,9 @@ class EInvoiceLine(models.Model):
     _order = 'einvoice_id, sequence, id'
 
     einvoice_id = fields.Many2one('ncollection.einvoice', required=True, ondelete='cascade', index=True)
-    move_line_id = fields.Many2one('account.move.line', required=True, ondelete='restrict', index=True)
+    # empty only when the accounting line was deleted after the document was refused and reopened; what was sent is in
+    # the archived payload and XML, never here
+    move_line_id = fields.Many2one('account.move.line', ondelete='set null', index=True)
     sequence = fields.Integer()
     name = fields.Char(related='move_line_id.name')
     adjustment = fields.Selection(
@@ -736,6 +811,8 @@ class EInvoiceLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if not vals.get('move_line_id'):
+                raise ValidationError(self.env._("An e-invoice line belongs to a line of its document."))
             self._nc_assert_open(self.env['ncollection.einvoice'].browse(vals.get('einvoice_id')))
         return super().create(vals_list)
 
@@ -749,7 +826,7 @@ class EInvoiceLine(models.Model):
     @api.constrains('einvoice_id', 'move_line_id')
     def _check_line_belongs_to_the_document(self):
         for line in self:
-            if line.move_line_id.move_id != line.einvoice_id.move_id:
+            if line.move_line_id and line.move_line_id.move_id != line.einvoice_id.move_id:
                 raise ValidationError(self.env._("The line belongs to another accounting document."))
 
 

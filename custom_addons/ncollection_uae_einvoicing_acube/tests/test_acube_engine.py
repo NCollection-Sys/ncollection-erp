@@ -1,0 +1,182 @@
+# -*- coding: utf-8 -*-
+"""The ENGINE with the A-Cube adapter, end to end, over the scripted server: real records, real PINT-AE XML, two
+isolated companies (the seller's company sends, the buyer's company receives). It follows the same steps as the sandbox
+plan (docs/markdown/UAE_EINVOICING_ACUBE_SANDBOX.md) and proves the wiring, not the provider."""
+
+import json
+from datetime import timedelta
+from unittest.mock import patch
+
+from odoo import fields
+from odoo.tests import tagged
+
+from odoo.addons.ncollection_uae_einvoicing.tests.test_inbound import BUYER_TIN, SELLER_TIN, InboundCase
+from odoo.addons.queue_job.tests.common import trap_jobs
+
+from ..lib import acube
+from .scripted_acube import ScriptedAcube
+
+
+@tagged('post_install', '-at_install')
+class TestAcubeEngine(InboundCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.sender = cls.env['ncollection.einvoice.provider'].sudo().create(
+            {'name': 'A-Cube (seller)', 'company_id': cls.company.id, 'adapter': 'acube'})
+        cls.provider.write({'name': 'A-Cube (buyer)', 'adapter': 'acube'})
+
+    def setUp(self):
+        super().setUp()
+        self.registry_enter_test_mode()
+        acube._TOKENS.clear()
+        self.addCleanup(acube._TOKENS.clear)
+        self.servers = {self.sender.id: ScriptedAcube(SELLER_TIN), self.provider.id: ScriptedAcube(BUYER_TIN)}
+
+        def adapter(_records, provider):
+            return acube.AcubeAdapter(
+                provider, lambda name: {'password': 'right-password'}.get(name, 'user@example.com'),
+                transport=self.servers[provider.id])
+        patcher = patch.object(type(self.env['ncollection.einvoice']), '_nc_adapter', adapter)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.server = self.servers[self.sender.id]
+
+    def _queued(self, move=None, **vals):
+        record = self._einvoice(move or self._invoice(), **vals)
+        record.action_prepare()
+        record.action_generate_xml()
+        self._validated(record)
+        with trap_jobs():
+            record.action_submit()
+        return record, record.current_submission_id
+
+    def _run(self, submission):
+        self.env.flush_all()
+        submission.sudo().write({'next_attempt_at': fields.Datetime.now() - timedelta(seconds=1)})
+        with trap_jobs():
+            return submission._nc_job_submit()
+
+    def _doc(self, record):
+        return self.server.documents[record.asp_reference.split(':')[1]]
+
+    def _poll(self, submission):
+        with trap_jobs():
+            return submission._nc_job_poll()
+
+    def test_an_invoice_from_sending_to_its_final_states(self):
+        record, submission = self._queued()
+        self.assertEqual(self._run(submission), 'accepted', submission.error_code)
+        doc = self._doc(record)
+        self.assertIn(record.uuid.encode(), doc['xml'], 'our UUID is in the document A-Cube holds')
+        self.assertEqual(doc['xml'], record.xml_attachment_id.raw, 'byte for byte the archived XML')
+        self._poll(submission)
+        self.assertEqual((record.exchange_state, record.mls_state, record.fta_state), ('pending',) * 3)
+        doc['status'] = 'delivery_failed'
+        self._poll(submission)
+        self.assertEqual((record.exchange_state, record.needs_correction), ('retrying', False))
+        doc.update(status='accepted', tdd=b'<TaxDataDocument/>')
+        self._poll(submission)
+        self.assertEqual((record.exchange_state, record.mls_state, record.fta_state),
+                         ('delivered', 'accepted', 'tdd_available'))
+        self.assertTrue(record.tdd_reference)
+        self.assertFalse(record.fta_reference)
+        self.assertFalse(submission.next_poll_at, 'nothing more can come')
+        self.assertEqual(len(self.server.posted), 1)
+
+    def test_a_credit_note_goes_to_its_own_collection(self):
+        original = self._invoice()
+        refund = self._invoice(move_type='out_refund', reversed_entry_id=original.id)
+        record, submission = self._queued(refund, credit_reason='DL8.61.1.E')
+        self.assertEqual(self._run(submission), 'accepted', submission.error_code)
+        self.assertTrue(record.asp_reference.startswith('credit-notes:'))
+        self._doc(record)['status'] = 'accepted'
+        self._poll(submission)
+        self.assertEqual(record.mls_state, 'accepted')
+
+    def test_lost_answers_never_make_a_second_fiscal_document(self):
+        for fault in ('lose_next_answer', 'garble_next_answer', 'crash_after_store'):
+            before = len(self.server.documents)
+            record, submission = self._queued()
+            setattr(self.server, fault, True)
+            self.assertEqual(self._run(submission), 'retry', fault)
+            self.assertTrue(submission.outcome_unknown)
+            self.server.index_delay = False
+            self.assertEqual(self._run(submission), 'accepted', fault)
+            self.assertEqual(len(self.server.documents), before + 1, fault)
+            self.assertEqual(record.submission_state, 'asp_accepted')
+
+    def test_a_document_not_listed_yet_is_waited_for(self):
+        _record, submission = self._queued()
+        self.server.lose_next_answer = self.server.index_delay = True
+        self._run(submission)
+        self.assertEqual((self._run(submission), submission.error_code), ('retry', 'outcome-unknown'))
+        for doc in self.server.documents.values():
+            doc['visible'] = True
+        self.assertEqual(self._run(submission), 'accepted')
+        self.assertEqual(len(self.server.posted), 1)
+
+    def test_a_negative_message_level_status_is_corrected_and_sent_as_a_new_document(self):
+        record, submission = self._queued()
+        self._run(submission)
+        refused = self._doc(record)
+        refused['status'] = 'rejected'
+        self._poll(submission)
+        self.assertEqual((record.mls_state, record.ui_status), ('rejected', 'rejected'))
+        correction = self.env['ncollection.einvoice'].browse(record.action_correct_and_resubmit()['res_id'])
+        correction.action_prepare()
+        correction.action_generate_xml()
+        self._validated(correction)
+        with trap_jobs():
+            correction.action_submit()
+        self.assertEqual(self._run(correction.current_submission_id), 'accepted')
+        self.assertEqual(len(self.server.documents), 2)
+        self.assertEqual(refused['invoiceNumber'], self._doc(correction)['invoiceNumber'])
+        self.assertNotEqual(record.uuid, correction.uuid)
+        self.assertNotEqual(record.asp_reference, correction.asp_reference)
+
+    def test_a_webhook_only_makes_the_engine_read(self):
+        record, submission = self._queued()
+        self._run(submission)
+        adapter = self.env['ncollection.einvoice']._nc_adapter(self.sender)
+        body = json.dumps({'eventId': 'e', 'eventType': 'invoice.outbound', 'status': 'accepted',
+                           'invoiceUuid': record.asp_reference.split(':')[1]}).encode()
+        with trap_jobs() as trap:
+            self.env['ncollection.einvoice.event']._nc_ingest(
+                self.sender, adapter.parse_callback({}, body), 'callback')
+        trap.assert_jobs_count(1, only=submission._nc_job_poll)
+        self._poll(submission)
+        self.assertEqual(record.mls_state, 'pending', 'the API says processed, whatever the webhook claimed')
+
+    def test_the_other_company_receives_it_once_and_nobody_elses(self):
+        record, submission = self._queued()
+        self._run(submission)
+        xml = record.xml_attachment_id.raw
+        inbox = self.servers[self.provider.id]
+        mine = 'invoices:' + inbox.receive(record.invoice_number, xml, BUYER_TIN, SELLER_TIN)
+        inbox.linked.add('1999999999')  # an account with too much access
+        foreign = 'invoices:' + inbox.receive('F-1', xml, '1999999999', SELLER_TIN)
+        Inbound = self.env['ncollection.einvoice.inbound']
+        with trap_jobs() as trap:
+            Inbound._nc_job_poll(self.provider.id)
+        trap.assert_jobs_count(1, only=Inbound._nc_job_fetch)
+        with trap_jobs():
+            Inbound._nc_job_fetch(self.provider.id, mine)
+            Inbound._nc_job_fetch(self.provider.id, mine)
+            self.assertIn('not taken', Inbound._nc_job_fetch(self.provider.id, foreign))
+        received = Inbound.sudo().search([('provider_id', '=', self.provider.id)])
+        self.assertEqual((len(received), received.state, received.company_id), (1, 'bill_created', self.tenant))
+        self.assertEqual(received.document_uuid, record.uuid, 'the UUID survives the whole way')
+        self.assertEqual(len(self._bills()), 1)
+        with trap_jobs() as trap:
+            Inbound._nc_job_poll(self.provider.id)
+        trap.assert_jobs_count(0, only=Inbound._nc_job_fetch)
+
+    def test_the_two_companies_use_separate_logins(self):
+        _record, submission = self._queued()
+        self._run(submission)
+        with trap_jobs():
+            self.env['ncollection.einvoice.inbound']._nc_job_poll(self.provider.id)
+        self.assertEqual([server.logins for server in self.servers.values()], [1, 1])
+        self.assertEqual(len(acube._TOKENS), 2)

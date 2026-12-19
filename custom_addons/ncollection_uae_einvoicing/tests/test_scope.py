@@ -26,20 +26,20 @@ def rules(found):
 class TestScopeRules(TransactionCase):
 
     def test_a_business_buyer_is_in_scope(self):
-        """Guidelines V2.0 §6.1-6.2: every Business Transaction is in scope."""
+        """Guidelines V2.1 §6.1-6.2: every Business Transaction is in scope."""
         decided, found = scope.classify(date(2027, 3, 1))
         self.assertEqual((decided.state, found), (scope.IN_SCOPE, []))
 
     def test_a_government_buyer_is_in_scope(self):
-        """Guidelines V2.0 §6.2: B2G is in scope."""
+        """Guidelines V2.1 §6.2: B2G is in scope."""
         decided, _found = scope.classify(date(2027, 3, 1), buyer_party_type='government')
         self.assertEqual(decided.state, scope.IN_SCOPE)
 
     def test_a_natural_person_not_in_business_is_not_required(self):
-        """Guidelines V2.0 §6.2: supplies to natural persons who are not in Business are outside the scope."""
+        """Guidelines V2.1 §6.2: supplies to natural persons who are not in Business are outside the scope."""
         decided, found = scope.classify(date(2027, 3, 1), buyer_party_type='consumer')
         self.assertEqual((decided.state, decided.reason_code), (scope.NOT_REQUIRED, 'b2c-natural-person'))
-        self.assertIn('V2.0, §6.2', decided.source)
+        self.assertIn('V2.1, §6.2', decided.source)
         self.assertEqual(found, [])
 
     def test_an_unset_party_type_is_an_error_never_a_guess(self):

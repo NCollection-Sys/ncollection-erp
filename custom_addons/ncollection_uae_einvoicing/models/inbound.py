@@ -40,6 +40,8 @@ import psycopg2
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.queue_job.exception import RetryableJobError
+
 from ..lib import adapter_contract as contract
 from ..lib import backoff, inbound_parse, spec, validator
 
@@ -49,6 +51,7 @@ CHANNEL = 'root.einvoice'
 VALIDATOR_URL_ENV = 'NC_EINVOICE_VALIDATOR_URL'
 VALIDATOR_TOKEN_ENV = 'NC_EINVOICE_VALIDATOR_TOKEN'
 INBOUND_POLL_INTERVAL = timedelta(minutes=15)
+FETCH_RETRY_SECONDS = 900
 
 STATES = [
     ('received', 'Received'),
@@ -174,6 +177,33 @@ class EInvoiceInbound(models.Model):
 
     # ------------------------------------------------------------------ intake (no business decision yet)
     @api.model
+    def _nc_prove_owner(self, provider, document):
+        """Refuse a document that is not this company's BEFORE anything of it is stored: an ASP account that sees more
+        than one customer, or a provider mistake, must not place another taxpayer's invoice in this database.
+
+        Two independent witnesses: the recipient the provider names, and the document's own parties (the buyer, or the
+        seller of a self-billed one; the exact role is judged later, in ``_nc_validate``). Neither may disagree and at
+        least one must agree, so an unreadable document is kept only when the provider addresses it to this company."""
+        ours = self._nc_identifiers(provider.company_id)
+        named = (document.receiver_endpoint or '').rsplit(':', 1)[-1].strip()
+        try:
+            facts = inbound_parse.parse(document.xml or b'')
+            parties = {facts[role].get(key) for role in ('seller', 'buyer') for key in ('trn', 'endpoint_id')}
+        except inbound_parse.InboundError:
+            parties = None
+        if (named and named not in ours) or (parties is not None and not parties & ours):
+            raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'inbound-not-ours',
+                                        'the document is not addressed to this company; nothing was stored')
+        if not named and parties is None:
+            raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'inbound-owner-unproven',
+                                        'nothing proves that the document belongs to this company')
+
+    @staticmethod
+    def _nc_identifiers(company):
+        partner = company.partner_id
+        return {value for value in (partner.nc_trn, partner.nc_tin) if value}
+
+    @api.model
     def _nc_receive(self, provider, asp_document_id, adapter=None):
         """Fetch ``asp_document_id`` from ``provider`` and record it ONCE. Returns the intake record."""
         Inbound = self.sudo()
@@ -190,6 +220,7 @@ class EInvoiceInbound(models.Model):
         if document.xml_sha256 and document.xml_sha256 != digest:
             raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'inbound-digest',
                                         'the document does not match the provider digest')
+        self._nc_prove_owner(provider, document)
         try:
             with self.env.cr.savepoint():
                 record = Inbound.create({
@@ -336,8 +367,7 @@ class EInvoiceInbound(models.Model):
     def _nc_addressed_to_us(self, facts, role='buyer'):
         """The party in ``role`` must be THIS company, by TRN or by its participant id (TIN). Never by name."""
         party = facts[role]
-        partner = self.company_id.partner_id
-        ours = {value for value in (partner.nc_trn, partner.nc_tin) if value}
+        ours = self._nc_identifiers(self.company_id)
         return bool(ours) and bool({party.get('trn'), party.get('endpoint_id')} & ours)
 
     def _nc_domain_key(self, facts):
@@ -375,7 +405,7 @@ class EInvoiceInbound(models.Model):
             self.write({'partner_id': candidates.id, 'match_basis': ','.join(sorted(found))})
             if self.self_billed and self.env['ncollection.einvoice.self.billing.agreement'].sudo()._nc_for(
                     self.company_id, candidates, self.issue_date, direction='receive')['state'] != 'valid':
-                # a customer may issue this company's documents only under an agreement (Guidelines V2.0 §10.3)
+                # a customer may issue this company's documents only under an agreement (Guidelines V2.1 §10.3)
                 self._nc_move('review', 'no_self_billing_agreement', 'NCOLLECTION:inbound_self_billing_agreement',
                               'no active self-billing agreement lets %s issue documents for this company on %s'
                               % (candidates.display_name, self.issue_date))
@@ -486,8 +516,17 @@ class EInvoiceInbound(models.Model):
 
     @api.model
     def _nc_enqueue_fetch(self, provider, asp_document_id):
-        self.with_delay(channel=CHANNEL, description='Fetch inbound e-invoice',
-                        identity_key='nc-einv-fetch-%s-%s' % (provider.id, asp_document_id)
+        """One fetch job per document. A poll lists a document again and again (its window overlaps on purpose), so one
+        that is already recorded, or whose fetch failed and waits for an administrator, is not enqueued again."""
+        identity = 'nc-einv-fetch-%s-%s' % (provider.id, asp_document_id)
+        if self.sudo().search_count([('provider_id', '=', provider.id), ('asp_document_id', '=', asp_document_id)],
+                                    limit=1):
+            return
+        if self.env['queue.job'].sudo().search_count([('identity_key', '=', identity), ('state', '=', 'failed')],
+                                                     limit=1):
+            return
+        # max_retries=0: a provider that cannot be reached is asked until it answers; the document is never given up
+        self.with_delay(channel=CHANNEL, description='Fetch inbound e-invoice', identity_key=identity, max_retries=0,
                         )._nc_job_fetch(provider.id, asp_document_id)
 
     @api.model
@@ -495,7 +534,16 @@ class EInvoiceInbound(models.Model):
         provider = self.env['ncollection.einvoice.provider'].sudo().browse(provider_id).exists()
         if not provider:
             return 'no provider'
-        record = self._nc_receive(provider, asp_document_id)
+        try:
+            record = self._nc_receive(provider, asp_document_id)
+        except contract.AdapterError as exc:
+            if exc.code in ('not-ours', 'inbound-not-ours') or exc.http_status == 404:
+                _logger.warning('Inbound e-invoice %s of provider %s not taken: %s', asp_document_id, provider.id,
+                                exc.code)
+                return 'not taken: %s' % exc.code
+            if exc.category == contract.ErrorCategory.PERMANENT:
+                raise  # a failed job: visible, and not asked again until an administrator requeues it
+            raise RetryableJobError(str(exc), seconds=max(exc.retry_after or 0, FETCH_RETRY_SECONDS)) from None
         return record._nc_process()
 
     @api.model
@@ -504,10 +552,19 @@ class EInvoiceInbound(models.Model):
         if not provider or not provider.adapter:
             return 'no provider'
         adapter = self.env['ncollection.einvoice']._nc_adapter(provider)
-        ids, cursor = adapter.list_inbound(provider.nc_inbound_cursor or None)
+        try:
+            ids, cursor = adapter.list_inbound(provider.nc_inbound_cursor or None)
+        except contract.AdapterError as exc:
+            # the cursor stays where it was, so nothing is skipped; the next poll starts again from it
+            wait = timedelta(seconds=exc.retry_after or 0) - INBOUND_POLL_INTERVAL
+            provider.write({'nc_inbound_polled_at': fields.Datetime.now() + max(wait, timedelta(0)),
+                            'nc_inbound_error': str(exc)[:200]})
+            _logger.warning('Inbound poll of provider %s failed: %s/%s', provider.id, exc.category.value, exc.code)
+            return 'poll failed: %s' % exc.code
         for asp_document_id in ids:
             self._nc_enqueue_fetch(provider, asp_document_id)
-        provider.write({'nc_inbound_cursor': cursor, 'nc_inbound_polled_at': fields.Datetime.now()})
+        provider.write({'nc_inbound_cursor': cursor, 'nc_inbound_polled_at': fields.Datetime.now(),
+                        'nc_inbound_error': False})
         return '%d listed' % len(ids)
 
     @api.model
@@ -561,6 +618,7 @@ class EInvoiceProviderInbound(models.Model):
 
     nc_inbound_cursor = fields.Char(readonly=True, copy=False, help="The provider's position in its inbound list.")
     nc_inbound_polled_at = fields.Datetime(readonly=True, copy=False)
+    nc_inbound_error = fields.Char(string='Last inbound poll error', readonly=True, copy=False)
 
 
 class AccountMoveInbound(models.Model):

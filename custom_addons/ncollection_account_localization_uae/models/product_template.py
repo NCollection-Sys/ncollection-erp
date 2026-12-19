@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """UAE e-invoicing item classification, kept CONDITIONAL.
 
-PINT-AE (1.0.4) asks for an item type (``BTAE-13``: Goods / Services / Both) and, depending on it, a goods
-classification (``BT-158``, scheme ``HS``) and/or a service accounting code (``BTAE-17``, scheme ``SAC``):
-``ibr-184-ae`` Goods ⇒ HS, ``ibr-185-ae`` Services ⇒ SAC, ``ibr-186-ae`` Both ⇒ HS + SAC.
+PINT-AE (1.0.5) asks for an item type (``BTAE-13``: Goods / Services / Both) and, for goods, a classification
+(``BT-158``, scheme ``HS``): ``ibr-184-ae`` Goods ⇒ HS, ``ibr-186-ae`` Both ⇒ HS. The service accounting code
+(``BTAE-17``, scheme ``SAC``) is optional since that release (``ibr-185-ae`` was withdrawn).
 
 None of the three is required on a product. A product only has to satisfy the rule matching the type it declares, at
 the moment it is put on a customer e-invoice, and the e-invoice readiness report says which products fall short.
@@ -22,10 +22,11 @@ class ProductTemplate(models.Model):
         [('G', 'Goods'), ('S', 'Services'), ('B', 'Both')],
         string='E-invoice item type',
         copy=True,
-        help="PINT-AE item type. Goods need an HS code, services a SAC code, 'Both' needs both, when the product is "
-        "invoiced on a UAE e-invoice. Leave empty if the product is never e-invoiced.",
+        help="PINT-AE item type. Goods, and items that are both goods and services, need an HS code when the product "
+        "is invoiced on a UAE e-invoice. Leave empty if the product is never e-invoiced.",
     )
     nc_hs_code = fields.Char(
         string='HS code', copy=True, help="Harmonized System goods classification (PINT-AE scheme 'HS')."
     )
-    nc_sac_code = fields.Char(string='SAC code', copy=True, help="Service accounting code (PINT-AE scheme 'SAC').")
+    nc_sac_code = fields.Char(
+        string='SAC code', copy=True, help="Service accounting code (PINT-AE scheme 'SAC'). Optional.")

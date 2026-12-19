@@ -2366,7 +2366,7 @@ msgstr "اتفاقيات الفوترة الذاتية"
 #. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/self_billing.py:0
-msgid "Self-billing is not available for a supplier that is not registered for VAT: %s has no valid TRN (Guidelines V2.0 §10.3)."
+msgid "Self-billing is not available for a supplier that is not registered for VAT: %s has no valid TRN (Guidelines V2.1 §10.3)."
 msgstr "الفوترة الذاتية غير متاحة لمورّد غير مسجّل في ضريبة القيمة المضافة: ليس لدى %s رقم تسجيل ضريبي صالح (الإرشادات الإصدار 2.0 §10.3)."
 
 #. module: ncollection_uae_einvoicing
@@ -2916,7 +2916,7 @@ msgstr "الضريبة تخص شركة أخرى."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__advance_move_ids
-msgid "The tax invoices already issued for advance payments of this supply. The final invoice references them (IBT-025 / IBT-026) and covers only the remaining balance (UAE Electronic Invoicing Guidelines V2.0 App 5 §17.1)."
+msgid "The tax invoices already issued for advance payments of this supply. The final invoice references them (IBT-025 / IBT-026) and covers only the remaining balance (UAE Electronic Invoicing Guidelines V2.1 App 5 §17.1)."
 msgstr "الفواتير الضريبية الصادرة سابقاً عن الدفعات المقدمة لهذا التوريد. تشير إليها الفاتورة النهائية (IBT-025 / IBT-026) وتغطي الرصيد المتبقي فقط (إرشادات الفوترة الإلكترونية في الإمارات الإصدار 2.0، الملحق 5 البند 17.1)."
 
 #. module: ncollection_uae_einvoicing
@@ -3307,7 +3307,7 @@ msgstr "تغيّر ما إذا كان هذا المستند يحتاج إلى ف
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__rc_narrative
-msgid "Why the supply is subject to the domestic reverse charge, e.g. the Cabinet Decision that applies. Required on a reverse-charge e-invoice (UAE Electronic Invoicing Guidelines V2.0 §10.5.1); written as the VAT exemption reason text (IBT-120) of the reverse-charge VAT breakdown."
+msgid "Why the supply is subject to the domestic reverse charge, e.g. the Cabinet Decision that applies. Required on a reverse-charge e-invoice (UAE Electronic Invoicing Guidelines V2.1 §10.5.1); written as the VAT exemption reason text (IBT-120) of the reverse-charge VAT breakdown."
 msgstr "سبب خضوع التوريد للاحتساب العكسي المحلي، مثل قرار مجلس الوزراء المنطبق. مطلوب في الفاتورة الإلكترونية الخاضعة للاحتساب العكسي (إرشادات الفوترة الإلكترونية في الإمارات الإصدار 2.0، البند 10.5.1)؛ ويُكتب كنص سبب الإعفاء (IBT-120) في تفصيل ضريبة القيمة المضافة للاحتساب العكسي."
 
 #. module: ncollection_uae_einvoicing

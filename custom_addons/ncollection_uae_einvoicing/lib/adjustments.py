@@ -12,7 +12,8 @@ snapshot, never on the product (which would contaminate master data). A line is 
 Representation follows the official files exactly (Standard tax invoice.xml, Doc-level-*-category.xml): a positive
 ``Amount`` in the document currency, a mandatory VAT category (``aligned-ibrp-032/037``), and
 ``MultiplierFactorNumeric`` + ``BaseAmount`` either both present or both absent (``aligned-ibrp-057/058``) with
-``Amount`` = base × percentage / 100 (``ibr-131/146-ae``). Reason codes come only from the official lists (UNCL5189 for
+``Amount`` = base × percentage / 100 (``ibr-131/146-ae``, within the release's ``adjustment_slack``). Reason codes come
+only from the official lists (UNCL5189 for
 allowances, UNCL7161 for charges) and are optional; this module never invents one. Category ``N`` (margin scheme)
 cannot carry a document allowance or charge (``ibr-114/115-ae``). An unflagged line with a negative price, quantity or
 amount is refused (PINT forbids negative prices, ``ibr-027/028``, and negative invoices) instead of being guessed into
@@ -21,6 +22,7 @@ an allowance.
 
 from . import codelists, issues as _issues
 from .money import dec, r2
+from .spec import get_profile
 
 ALLOWANCE = 'allowance'
 CHARGE = 'charge'
@@ -31,6 +33,7 @@ def split_lines(lines, profile=None):
 
     Each adjustment is ``{'charge': bool, 'amount': Decimal>0, 'base_amount', 'percent', 'reason_code', 'reason',
     'category', 'rate', 'exemption_code', 'odoo_tax': signed Decimal, 'source_line': id}``."""
+    profile = profile or get_profile()
     items, adjustments, found = [], [], []
     allowance_reasons = codelists.codes('allowance_reason', profile)
     charge_reasons = codelists.codes('charge_reason', profile)
@@ -95,6 +98,26 @@ def split_lines(lines, profile=None):
                 )
             )
             continue
+        if category == 'E' and not line.get('exemption_code'):
+            found.append(
+                _issues.make(
+                    'OFFICIAL:ibr-169-ae' if is_charge else 'OFFICIAL:ibr-168-ae',
+                    subject,
+                    "An exempt document %(kind)s needs its exemption reason.",
+                    {'kind': kind},
+                )
+            )
+            continue
+        if category == 'AE' and dec(line.get('rate') or 0) <= 0:
+            found.append(
+                _issues.make(
+                    'OFFICIAL:aligned-ibrp-ae-07-ae' if is_charge else 'OFFICIAL:aligned-ibrp-ae-06-ae',
+                    subject,
+                    "A reverse-charge document %(kind)s needs its rate shown.",
+                    {'kind': kind},
+                )
+            )
+            continue
         reason_code = line.get('reason_code') or None
         if reason_code and reason_code not in (charge_reasons if is_charge else allowance_reasons):
             found.append(
@@ -118,10 +141,8 @@ def split_lines(lines, profile=None):
                 )
             )
             continue
-        if base not in (None, '') and amount not in (
-            dec(base) * dec(percent) / 100,
-            r2(dec(base) * dec(percent) / 100),
-        ):
+        expected = None if base in (None, '') else dec(base) * dec(percent) / 100
+        if expected is not None and min(abs(amount - expected), abs(amount - r2(expected))) > profile.adjustment_slack:
             found.append(
                 _issues.make(
                     'OFFICIAL:ibr-146-ae' if is_charge else 'OFFICIAL:ibr-131-ae',

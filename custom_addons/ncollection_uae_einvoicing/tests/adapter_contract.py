@@ -72,6 +72,19 @@ class AdapterContractMixin:
         self.assertFalse(result.retryable)
         self.assertEqual(result.error.category, contract.ErrorCategory.REJECTED)
 
+    def test_contract_the_lookup_finds_only_what_the_provider_holds_and_sends_nothing(self):
+        request = self.make_request()
+        self.assertIsNone(self.adapter.find_submission(request), 'proven absent')
+        sent = self.adapter.submit(request)
+        found = self.adapter.find_submission(request)
+        self.assertEqual((found.status, found.duplicate, found.asp_document_id),
+                         ('accepted', True, sent.asp_document_id))
+        self.assertIsNone(self.adapter.find_submission(self.make_request(key_suffix='-never-sent')))
+
+    def test_contract_a_failure_after_the_send_is_an_unknown_outcome(self):
+        self.force_transient(self.adapter)
+        self.assertTrue(self.adapter.submit(self.make_request()).outcome_unknown)
+
     # ---------------------------------------------------------------- status
     def test_contract_status_of_a_submitted_document(self):
         request = self.make_request()

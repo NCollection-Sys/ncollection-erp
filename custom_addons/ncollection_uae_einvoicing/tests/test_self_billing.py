@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """PINT AE Self-Billing (389 / 261) end to end on REAL posted vendor bills, and the received side.
 
-Guidelines V2.0 §10.3: the BUYER (this company) issues the document on behalf of its supplier, under an agreement,
+Guidelines V2.1 §10.3: the BUYER (this company) issues the document on behalf of its supplier, under an agreement,
 only for a VAT-registered supplier, only while the buyer is on the Electronic Invoicing System, and only as a TAX
 document. The supplier stays the SELLER of the document (AccountingSupplierParty); the XML carries the Self-Billing
 CustomizationID / ProfileID and is validated by the worker that holds the Self-Billing rule set."""
@@ -203,7 +203,7 @@ class TestSelfBillingEligibility(SelfBillingCase):
                                'tax_ids': [Command.set(self.ptax_e.ids)]}]),
             'NCOLLECTION:self-billing-commercial-not-allowed',
         )
-        self.assertEqual(record.type_code, '389', 'never 480 under self-billing (Guidelines V2.0 §10.3)')
+        self.assertEqual(record.type_code, '389', 'never 480 under self-billing (Guidelines V2.1 §10.3)')
 
     def test_a_self_billed_export_is_refused(self):
         self._blocked(self._bill(), 'NCOLLECTION:self-billing-export-not-applicable', flag_export=True)
@@ -336,6 +336,7 @@ class TestSelfBillingTransport(SelfBillingCase):
 
     def setUp(self):
         super().setUp()
+        self.registry_enter_test_mode()  # the engine commits its send intents on a second cursor
         self.adapter = fake_adapter.FakeAdapter(self.provider, lambda name: 'cb-secret')
         patcher = patch.object(type(self.env['ncollection.einvoice']), '_nc_adapter', lambda rec, p: self.adapter)
         patcher.start()
@@ -354,6 +355,7 @@ class TestSelfBillingTransport(SelfBillingCase):
         with trap_jobs():
             record.action_submit()
         submission = record.current_submission_id
+        self.env.flush_all()
         with trap_jobs():
             submission._nc_job_submit()
         return record, submission
@@ -383,10 +385,12 @@ class TestSelfBillingTransport(SelfBillingCase):
         with trap_jobs():
             record.action_submit()
         submission = record.current_submission_id
+        self.env.flush_all()
         with trap_jobs():
             submission._nc_job_submit()
         self.assertEqual(submission.state, 'retry_wait')
         submission.sudo().write({'next_attempt_at': fields.Datetime.now() - timedelta(seconds=1)})
+        self.env.cr.execute("UPDATE ncollection_einvoice_submission_send SET at = at - interval '1 hour'")
         with trap_jobs():
             submission._nc_job_submit()
         self.assertEqual(submission.state, 'done')
@@ -409,7 +413,7 @@ class TestSelfBillingTransport(SelfBillingCase):
         self.assertTrue(self.adapter.verify_callback(headers, body))
         self.env['ncollection.einvoice.event']._nc_ingest(self.provider, self.adapter.parse_callback(headers, body),
                                                           'callback')
-        self.assertEqual((record.fta_state, record.fta_reference, record.mls_state),
+        self.assertEqual((record.fta_state, record.tdd_reference, record.mls_state),
                          ('reported', 'TDD-SB-1', 'accepted'))
 
 
@@ -463,7 +467,7 @@ class TestReceivedSelfBilled(SelfBillingCase):
         return mirrored
 
     def _receive(self, xml, document_id='SB-IN-1'):
-        self.adapter.receive(document_id, xml)
+        self.adapter.receive(document_id, xml, receiver_endpoint='0235:' + self.company.partner_id.nc_tin)
         with trap_jobs():
             record = self.env['ncollection.einvoice.inbound']._nc_receive(self.provider, document_id)
             record._nc_process()

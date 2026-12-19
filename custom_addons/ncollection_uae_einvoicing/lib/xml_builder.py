@@ -83,7 +83,7 @@ def build(payload, profile=None):
         if payload.get('period_end'):
             _add(period, 'cbc:EndDate', payload['period_end'])
         if payload.get('billing_frequency'):
-            _add(period, 'cbc:Description', payload['billing_frequency'])
+            _add(period, profile.period_frequency_tag, payload['billing_frequency'])
     if is_credit:
         response = _add(root, 'cac:DiscrepancyResponse')
         _add(response, 'cbc:ResponseCode', payload['credit_reason'])
@@ -140,7 +140,7 @@ def build(payload, profile=None):
         _add(rate, 'cbc:CalculationRate', fmt_plain(payload['exchange_rate']))
 
     figures = payload['figures']
-    # Guidelines V2.0 §10.5.1: a reverse-charge invoice states why the reverse charge applies. Written once, as the VAT
+    # Guidelines V2.1 §10.5.1: a reverse-charge invoice states why the reverse charge applies. Written once, as the VAT
     # exemption reason text (IBT-120) of the reverse-charge breakdown (ibr-sr-32: at most one per breakdown).
     rc_narrative = '; '.join(
         sorted({line['rc_narrative'] for line in payload['lines'] if line.get('category') == 'AE' and
@@ -198,7 +198,7 @@ def _party(root, tag, party, seller):
     node = _add(wrapper, 'cac:Party')
     _add(node, 'cbc:EndpointID', party['endpoint_id'], schemeID=party['endpoint_scheme'])
     if not seller and party.get('identifier'):
-        # IBT-046 Buyer identifier with its ISO/IEC 6523 ICD scheme (IBT-046-1); Guidelines V2.0 §18.2.2-18.2.3
+        # IBT-046 Buyer identifier with its ISO/IEC 6523 ICD scheme (IBT-046-1); Guidelines V2.1 §18.2.2-18.2.3
         _add(_add(node, 'cac:PartyIdentification'), 'cbc:ID', party['identifier'],
              schemeID=party.get('identifier_scheme'))
     if party.get('trading_name'):

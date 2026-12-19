@@ -22,19 +22,32 @@ class TestPinnedResources(TransactionCase):
 
     def test_the_version_is_explicit_and_the_source_is_recorded(self):
         profile = spec.get_profile()
-        self.assertEqual(profile.key, 'pint-ae-1.0.4')
-        self.assertEqual(profile.pint_version, '1.0.4')
-        self.assertEqual(profile.release_date, '2026-06-02')
+        self.assertEqual(profile.key, 'pint-ae-1.0.5')
+        self.assertEqual(profile.pint_version, '1.0.5')
+        self.assertEqual(profile.release_date, '2026-11-17')
         self.assertEqual(profile.status, 'Final')
         self.assertEqual(profile.customization_id, 'urn:peppol:pint:billing-1@ae-1')
         self.assertEqual(profile.profile_id, 'urn:peppol:bis:billing')
         self.assertEqual(profile.participant_scheme, '0235')
-        self.assertTrue(profile.resource_dir.endswith(os.path.join('pint_ae', '1.0.4')))
+        self.assertTrue(profile.resource_dir.endswith(os.path.join('pint_ae', '1.0.5')))
         with open(os.path.join(profile.resource_dir, 'MANIFEST.txt'), encoding='utf-8') as handle:
             header = handle.read(1200)
         self.assertIn(profile.source_zip_sha256, header, "the source archive checksum must be in the manifest")
         self.assertIn(profile.source_url, header)
-        self.assertIn('2026-06-02', header)
+        self.assertIn('17 Nov 2026', header)
+
+    def test_every_vendored_release_is_intact_and_names_its_source(self):
+        """The earlier release stays vendored, unmodified: an already issued document is explained by the rules it was
+        validated against, not by today's."""
+        self.assertEqual(
+            set(spec.PROFILES), {'pint-ae-1.0.4', 'pint-ae-sb-1.0.4', 'pint-ae-1.0.5', 'pint-ae-sb-1.0.5'}
+        )
+        for key, profile in spec.PROFILES.items():
+            self.assertEqual(spec.verify_resources(profile), [], key)
+            with open(os.path.join(profile.resource_dir, 'MANIFEST.txt'), encoding='utf-8') as handle:
+                header = handle.read(1200)
+            self.assertIn(profile.source_zip_sha256, header, key)
+        self.assertEqual(spec.get_profile(spec.SELF_BILLING_PROFILE_KEY).pint_version, '1.0.5')
 
     def test_an_unknown_profile_is_an_error_not_a_fallback(self):
         with self.assertRaises(KeyError):
@@ -44,7 +57,7 @@ class TestPinnedResources(TransactionCase):
         profile = spec.get_profile()
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
-        copy = os.path.join(tmp, '1.0.4')
+        copy = os.path.join(tmp, profile.pint_version)
         shutil.copytree(profile.resource_dir, copy)
         self.assertEqual(spec.verify_resources(profile, copy), [])
         victim = os.path.join(copy, 'codelist', 'UNCL4461.gc')
@@ -61,7 +74,7 @@ class TestPinnedResources(TransactionCase):
     def test_the_specification_version_lives_in_exactly_one_place(self):
         """No other module of the library may hard-code the version or the specification identifier."""
         offenders = []
-        pattern = re.compile(r'pint-ae-1\.|billing-1@ae|1\.0\.4|2026-06-02')
+        pattern = re.compile(r'pint-ae-1\.|billing-1@ae|1\.0\.[45]|2026-06-02|2026-11-17')
         for name in sorted(os.listdir(LIB)):
             if not name.endswith('.py') or name in ('spec.py', 'upstream.py'):
                 continue
@@ -74,7 +87,7 @@ class TestPinnedResources(TransactionCase):
         profile = spec.get_profile()
         invoices = os.listdir(os.path.join(profile.examples_dir, 'invoice'))
         credits = os.listdir(os.path.join(profile.examples_dir, 'creditnote'))
-        self.assertEqual((len(invoices), len(credits)), (27, 3))
+        self.assertEqual((len(invoices), len(credits)), (28, 3))
 
 
 @tagged('post_install', '-at_install')
@@ -95,13 +108,19 @@ class TestCodeLists(TransactionCase):
         self.assertEqual(len(codelists.codes('transaction_type')), 8)
         self.assertEqual(codelists.codes('invoice_type'), {'380', '480'})
         self.assertEqual(codelists.codes('credit_type'), {'381', '81'})
-        self.assertEqual(len(codelists.codes('rcm_goods_type')), 5)
+        goods = codelists.codes('rcm_goods_type')
+        self.assertEqual(len(goods), 6)
+        self.assertIn('DL8.48.8.3', goods, "metal scrap trading")
+        self.assertEqual(len(codelists.codes('rcm_goods_type', spec.PROFILES['pint-ae-1.0.4'])), 5)
         self.assertIn('0235', codelists.codes('endpoint_scheme'))
 
-    def test_the_tax_categories_are_the_profiles_explicit_set_with_the_known_defect_accounted_for(self):
-        """The profile's set is explicit and Latin; the file differs by exactly the documented Greek-Nu defect."""
+    def test_the_tax_categories_are_the_published_ones(self):
         profile = spec.get_profile()
-        published = codelists.codes('tax_category')
+        self.assertEqual(codelists.codes('tax_category'), frozenset(profile.tax_categories))
+
+    def test_the_earlier_release_differs_by_exactly_the_documented_greek_nu_defect(self):
+        profile = spec.PROFILES['pint-ae-1.0.4']
+        published = codelists.codes('tax_category', profile)
         fixed = frozenset('N' if code == 'Ν' else code for code in published)
         self.assertEqual(fixed, frozenset(profile.tax_categories))
         self.assertNotEqual(published, frozenset(profile.tax_categories), "the defect must still be in the file")
@@ -111,8 +130,8 @@ class TestCodeLists(TransactionCase):
             os.path.join(spec.get_profile().schematron_dir, 'PINT-jurisdiction-aligned-rules.sch'), encoding='utf-8'
         ) as handle:
             rules = handle.read()
-        match = re.search(r'id="ibr-128-ae".*?\(([^)]*)\)\)', rules, re.S)
-        accepted = set(re.findall(r'&#34;([A-Z]{3})&#34;', match.group(1)))
+        test = re.search(r'id="ibr-128-ae"[^>]*? test="([^"]*)"', rules).group(1)
+        accepted = set(re.findall(r'\b([A-Z]{3})\b', test))
         self.assertEqual(accepted, set(spec.get_profile().emirate_codes))
 
     def test_the_profiles_standard_rate_and_slack_are_the_ones_the_schematron_uses(self):
@@ -132,12 +151,15 @@ class TestUpstreamArtifactRegister(TransactionCase):
     """Each recorded discrepancy is still true of the pinned files. When a new PINT-AE release fixes one, this fails so
     a person re-reads the entry and the engine's handling before adopting the release."""
 
-    def test_every_recorded_discrepancy_is_still_present_in_the_pinned_files(self):
-        for artifact in upstream.ARTIFACTS:
-            self.assertTrue(
-                artifact.still_present(spec.get_profile()),
-                "%s is no longer true of the pinned files: re-review it" % artifact.id,
-            )
+    def test_every_recorded_discrepancy_is_still_present_until_the_release_that_fixed_it(self):
+        for profile in (spec.PROFILES['pint-ae-1.0.4'], spec.get_profile()):
+            for artifact in upstream.ARTIFACTS:
+                fixed = bool(artifact.fixed_in) and profile.pint_version >= artifact.fixed_in
+                self.assertEqual(
+                    artifact.still_present(profile),
+                    not fixed,
+                    "%s in release %s: re-review it" % (artifact.id, profile.pint_version),
+                )
 
     def test_the_register_covers_the_four_discrepancies_that_were_called_out(self):
         ids = {artifact.id for artifact in upstream.ARTIFACTS}

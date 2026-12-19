@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- The operator's workflow: account.move -> Prepare (scope + readiness) -> Generate XML -> Validate (official
-         rules) -> findings and history. There is no submission in this phase: nothing on these screens can say that a
-         document was sent or transmitted. Every restriction shown here is also enforced by the model. -->
+         rules) -> findings and history -> Submit to the ASP (transport_views.xml). Every restriction shown here is also enforced by the model. -->
 
     <record id="view_einvoice_list" model="ir.ui.view">
         <field name="name">ncollection.einvoice.list</field>
         <field name="model">ncollection.einvoice</field>
         <field name="arch" type="xml">
             <list string="UAE e-invoices" create="false" delete="false"
-                  decoration-muted="ui_status == 'not_required'" decoration-danger="ui_status == 'invalid' or is_overdue"
-                  decoration-success="ui_status == 'validated'">
+                  decoration-muted="ui_status == 'not_required'" decoration-danger="ui_status in ('invalid', 'rejected') or is_overdue"
+                  decoration-success="ui_status in ('validated', 'accepted')">
                 <field name="name"/>
                 <field name="move_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -39,6 +38,9 @@
                 <filter name="ready" string="Ready" domain="[('local_state', 'in', ('ready', 'locally_checked'))]"/>
                 <filter name="invalid" string="Validation failed" domain="[('local_state', '=', 'validation_failed')]"/>
                 <filter name="validated" string="Validated" domain="[('local_state', '=', 'validated')]"/>
+                <separator/>
+                <filter name="refused" string="Refused, to correct"
+                        domain="[('superseded_by_id', '=', False), '|', '|', ('submission_state', 'in', ('asp_rejected', 'permanent_failure')), ('mls_state', '=', 'rejected'), ('exchange_state', '=', 'rejected_by_buyer_asp')]"/>
                 <group>
                     <filter name="group_kind" string="Document kind" context="{'group_by': 'document_kind'}"/>
                     <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
@@ -76,7 +78,8 @@
                         The XML is generated, archived and locally checked. It has not been officially validated yet.
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not is_overdue">
-                        The issue deadline has passed and this e-invoice has not been submitted.
+                        The issue deadline has passed and this e-invoice has not been issued: it was not submitted, or it
+                        was refused and not corrected.
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -118,6 +121,7 @@
                                     <field name="principal_id" invisible="not flag_agent_billing"/>
                                     <field name="billing_frequency"
                                            invisible="not flag_continuous_supply and not flag_summary"/>
+                                    <field name="invoice_note"/>
                                     <field name="period_start" invisible="not flag_continuous_supply and not flag_summary"/>
                                     <field name="period_end" invisible="not flag_continuous_supply and not flag_summary"/>
                                     <field name="buyer_not_onboarded"/>

@@ -152,6 +152,8 @@
                         <field name="adapter"/>
                         <field name="state" readonly="1"/>
                         <field name="asp_participant_id" readonly="1"/>
+                        <field name="nc_inbound_polled_at"/>
+                        <field name="nc_inbound_error" invisible="not nc_inbound_error" class="text-danger"/>
                     </group>
                     <!-- credentials: status only (configured, key version, who, when); the value is write-only -->
                     <group string="Credentials" groups="ncollection_uae_einvoicing.group_einvoice_manager">

@@ -53,6 +53,8 @@ class TransportCase(EInvoiceCase):
 
     def setUp(self):
         super().setUp()
+        # the engine commits its send intents on a second cursor
+        self.registry_enter_test_mode()
         self.adapter = self._make_adapter(fake_adapter.FakeAdapter)
 
     def _make_adapter(self, cls):
@@ -74,6 +76,7 @@ class TransportCase(EInvoiceCase):
         return record.current_submission_id, trap
 
     def _run(self, submission):
+        self.env.flush_all()  # a job starts from committed data
         with trap_jobs():
             return submission._nc_job_submit()
 
@@ -151,19 +154,21 @@ class TestSubmission(TransportCase):
         self.assertTrue(submission.duplicate_seen, 'the provider recognised the same key')
         self.assertEqual(len(self.adapter.documents), 1, 'ONE legal document at the provider')
 
-    def test_transient_failures_back_off_then_dead_letter(self):
+    def test_transient_failures_back_off_then_wait_for_an_administrator(self):
         record = self._validated_einvoice()
         submission, _trap = self._submit(record)
         for number in range(1, backoff.MAX_ATTEMPTS + 1):
             self.adapter.fail_next = 'transient'
+            # each 503 leaves an unknown outcome; once it is old enough the provider's "not here" is believed
+            self.env.cr.execute("UPDATE ncollection_einvoice_submission_send SET at = at - interval '1 hour'")
             submission.sudo().write({'next_attempt_at': fields.Datetime.now() - timedelta(seconds=1)})
             outcome = self._run(submission)
             if number < backoff.MAX_ATTEMPTS:
                 self.assertEqual(outcome, 'retry')
                 self.assertGreater(submission.next_attempt_at, fields.Datetime.now())
-        self.assertEqual(outcome, 'dead')
-        self.assertEqual(submission.state, 'dead')
-        self.assertEqual(record.submission_state, 'permanent_failure')
+        self.assertEqual(outcome, 'attention', 'a 503 proves nothing: the document is never declared failed')
+        self.assertEqual(submission.state, 'attention')
+        self.assertEqual(record.submission_state, 'transient_failure')
         self.assertEqual(submission.attempt_count, backoff.MAX_ATTEMPTS)
 
     def test_a_retry_before_its_time_does_nothing(self):
@@ -216,11 +221,11 @@ class TestSubmission(TransportCase):
         self.adapter.submit = lambda request: contract.SubmissionResult(
             status='accepted', correlation_id='someone-else', idempotency_key=request.idempotency_key,
             asp_document_id='X-1')
-        self.assertEqual(self._run(submission), 'dead')
+        self.assertEqual(self._run(submission), 'attention', 'what that provider stored is unknown')
         self.assertEqual(submission.error_code, 'correlation-mismatch')
         self.assertFalse(record.asp_reference)
 
-    def test_an_expired_lease_is_sent_again_with_the_same_key(self):
+    def test_an_expired_lease_is_taken_up_again(self):
         record = self._validated_einvoice()
         submission, _trap = self._submit(record)
         submission.sudo().write({'state': 'in_flight', 'lease_until': fields.Datetime.now() - timedelta(minutes=1)})
@@ -264,7 +269,7 @@ class TestEvents(TransportCase):
         self.assertEqual(record.fta_state, 'reported')
         self.assertEqual(record.mls_state, 'accepted')
         self.assertEqual(record.business_state, 'unknown', 'MLS and the TDD never touch the business state')
-        self.assertEqual((record.exchange_reference, record.fta_reference), ('EX-1', 'TDD-77'))
+        self.assertEqual((record.exchange_reference, record.tdd_reference), ('EX-1', 'TDD-77'))
 
     def test_a_duplicate_callback_is_recorded_once(self):
         record, submission = self._accepted()

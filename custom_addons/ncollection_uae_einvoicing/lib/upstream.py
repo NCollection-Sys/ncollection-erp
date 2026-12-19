@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Discrepancies found IN the official PINT-AE 1.0.4 artifacts, recorded rather than silently "fixed".
+"""Discrepancies found IN the official PINT-AE artifacts, recorded rather than silently "fixed".
 
 The official files are the compliance source of truth and are never edited. When one of them is inconsistent, or lacks
 a rule the business needs, the fact is registered here with its evidence and with how the engine behaves meanwhile.
-Every entry has a ``still_present`` check against the pinned files: when a future PINT-AE release fixes one, that check
-turns false and the test suite forces a human to re-read the entry and the engine's handling before the new profile is
-adopted. Where the engine adds a rule of its own to cover a gap, it is labelled ``NCOLLECTION:`` everywhere it is
-reported, never "official".
+Every entry has a ``still_present`` check against the pinned files and the release that corrected it (``fixed_in``,
+None
+while it is open). When a future PINT-AE release fixes one, the check turns false and the test suite forces a human to
+re-read the entry and the engine's handling before the new profile is adopted. Where the engine adds a rule of its own
+to cover a gap, it is labelled ``NCOLLECTION:`` everywhere it is reported, never "official".
 """
 
 import os
@@ -16,7 +17,8 @@ from collections import namedtuple
 from . import codelists
 from .spec import get_profile
 
-UpstreamArtifact = namedtuple('UpstreamArtifact', 'id summary evidence handling still_present')
+UpstreamArtifact = namedtuple('UpstreamArtifact', 'id summary evidence handling still_present fixed_in',
+                              defaults=(None,))
 
 
 def _read(profile, *parts):
@@ -129,6 +131,7 @@ ARTIFACTS = (
         "published "
         "and never edited; spec.SpecProfile.tax_categories is the explicit, tested set.",
         _greek_nu_margin_code,
+        fixed_in='1.0.5',
     ),
     UpstreamArtifact(
         'hs-sac-min-digits-placeholder',
@@ -179,6 +182,7 @@ ARTIFACTS = (
         "The engine's own explicit emirate map (lib/emirates.py) is the ONLY enforcement; an unmapped emirate is the "
         "NCOLLECTION readiness error 'subdivision-unmapped', never an official one.",
         lambda profile: _emirate_rule_shadowed(profile),
+        fixed_in='1.0.5',
     ),
     UpstreamArtifact(
         'exemption-code-outside-list',
@@ -193,6 +197,7 @@ ARTIFACTS = (
             'VATEX-AE-EDU' in _read(profile, 'examples', 'invoice', 'Doc-level-allowance-E-category.xml')
             and 'VATEX-AE-EDU' not in codelists.codes('tax_exemption', profile)
         ),
+        fixed_in='1.0.5',
     ),
     UpstreamArtifact(
         'payment-means-list-differs-from-website',
@@ -206,10 +211,10 @@ ARTIFACTS = (
     UpstreamArtifact(
         'exempt-only-tax-invoice-refused',
         "Fatal rule ibr-151-ae refuses a 380 / 381 whose lines are ALL Exempt and/or Not subject to VAT, while "
-        "Guidelines V2.0 Appendix 6 §18.3.1 says 480 should not be used for exempt or zero-rated supplies. For an "
+        "Guidelines V2.1 Appendix 6 §18.3.1 says 480 should not be used for exempt or zero-rated supplies. For an "
         "exempt-only document the two official sources cannot both be satisfied (zero-rated is not affected: a 'Z' "
         "line satisfies ibr-151-ae).",
-        'schematron/PINT-jurisdiction-aligned-rules.sch, assert ibr-151-ae (flag fatal); Guidelines V2.0 §18.3.1',
+        'schematron/PINT-jurisdiction-aligned-rules.sch, assert ibr-151-ae (flag fatal); Guidelines V2.1 §18.3.1',
         "DECISION (project owner, 2026-10-28): follow the fatal technical rule, which is what the network validates: "
         "a document whose every line is E and/or O is 480 / 81; a document with any S, Z, AE or N line is 380 / 381. "
         "The conflict is open compliance question OCQ-20.",
@@ -222,22 +227,23 @@ ARTIFACTS = (
         "frequency in cbc:Description (no DescriptionCode anywhere), so the rule can never fire on a document shaped "
         "like the sample.",
         'schematron/PINT-jurisdiction-aligned-rules.sch, assert ibr-160-ae; examples/invoice/Continuous.supplies.xml',
-        "The engine writes the frequency where the official sample does (cbc:Description). The 'Others' + note "
-        "requirement is therefore not enforced by the official validator for such documents; the engine does not "
-        "enforce it either yet (recorded follow-up).",
+        "The engine writes the frequency where the release's own sample does (spec.SpecProfile.period_frequency_tag: "
+        "cbc:DescriptionCode since the correction) and requires the invoice note for 'Others' itself.",
         _billing_frequency_description_code,
+        fixed_in='1.0.5',
     ),
     UpstreamArtifact(
         'metal-scrap-goods-type-missing',
-        "Guidelines V2.0 §10.5.1 lists metal scrap trading (Cabinet Decision No. 153 of 2025) among the domestic "
+        "Guidelines V2.1 §10.5.1 lists metal scrap trading (Cabinet Decision No. 153 of 2025) among the domestic "
         "reverse-charge goods, but fatal rule ibr-006-ae accepts only the five codes of the shipped GoodsType list "
         "(electronic devices, gold and diamonds, crude or refined oil, natural gas, pure hydrocarbons); no code for "
         "metal scrap exists in the pinned release.",
-        'schematron/PINT-jurisdiction-aligned-rules.sch, assert ibr-006-ae; codelist/GoodsType.gc; Guidelines V2.0 '
+        'schematron/PINT-jurisdiction-aligned-rules.sch, assert ibr-006-ae; codelist/GoodsType.gc; Guidelines V2.1 '
         '§10.5.1',
-        "Metal scrap is a recognised reverse-charge goods type in the tax map, and a document carrying it is BLOCKED "
-        "with NCOLLECTION:rcm-goods-type-not-in-release; no code is invented (OCQ-6).",
+        "The corrected release adds the official code DL8.48.8.3 to the list and to ibr-006-ae, so metal scrap is an "
+        "ordinary choice of the tax map; no code was ever invented (OCQ-6 closed).",
         _metal_scrap_goods_type_missing,
+        fixed_in='1.0.5',
     ),
     UpstreamArtifact(
         'self-billing-credit-rules-not-applied',
@@ -247,7 +253,7 @@ ARTIFACTS = (
         'schematron/PINT-jurisdiction-aligned-rules.sch, asserts ibr-055-ae, ibr-124-ae, ibr-151-ae, ibr-158-ae',
         "The engine applies the same four requirements to self-billed documents as its OWN rules "
         "(NCOLLECTION:self-billing-ibr-055-ae etc., readiness.SELF_BILLING_EXTENDED): a self-billed tax credit note "
-        "is a Tax Credit Note (VAT Decree-Law Art 70; Guidelines V2.0 §10.3).",
+        "is a Tax Credit Note (VAT Decree-Law Art 70; Guidelines V2.1 §10.3).",
         _self_billing_credit_rules_not_applied,
     ),
     UpstreamArtifact(
@@ -259,6 +265,7 @@ ARTIFACTS = (
         "The engine follows the RULES (identity.FLAG_ORDER: e-commerce is the 7th position), not the sample; an "
         "engine-built e-commerce document carries its deliver-to address (ibr-142-ae) and is validated as such.",
         _ecommerce_sample_flagged_as_export,
+        fixed_in='1.0.5',
     ),
 )
 

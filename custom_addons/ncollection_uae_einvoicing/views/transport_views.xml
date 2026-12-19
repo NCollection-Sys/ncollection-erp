@@ -10,12 +10,24 @@
                         invisible="local_state != 'validated' or submission_state != 'not_submitted'"/>
                 <button name="action_retry_submission" type="object" string="Restart submission"
                         groups="ncollection_uae_einvoicing.group_einvoice_manager"
-                        invisible="transport_state != 'attention'"/>
+                        confirm="Restart the submission? If the outcome of an earlier send is unknown, the ASP is asked first and nothing is sent twice."
+                        invisible="superseded_by_id or transport_state not in ('attention', 'dead')"/>
+                <button name="action_correct_and_resubmit" type="object" string="Correct and resubmit"
+                        class="btn-primary" invisible="not needs_correction"/>
+                <button name="action_correct_and_resubmit" type="object" string="Open the correction"
+                        invisible="not superseded_by_id"/>
                 <button name="action_poll_status" type="object" string="Refresh status"
                         invisible="submission_state != 'asp_accepted'"/>
             </xpath>
             <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
-                <div class="alert alert-warning" role="alert" invisible="transport_state != 'attention'">
+                <div class="alert alert-warning" role="alert"
+                     invisible="transport_state != 'attention' or not transport_outcome_unknown">
+                    The answer to the last send was lost and the ASP could not say whether it holds the document. It may
+                    have been received, so it is not sent again by itself. Check the document at the ASP, then an
+                    e-invoicing manager restarts the submission: the ASP is asked first.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="transport_state != 'attention' or transport_outcome_unknown">
                     The ASP refused the credentials or the configuration. An e-invoicing manager must correct the
                     provider settings and restart the submission. Nothing is retried until then.
                 </div>
@@ -25,6 +37,24 @@
                 <div class="alert alert-danger" role="alert" invisible="submission_state != 'asp_rejected'">
                     The ASP rejected the document. See the findings for the reason.
                 </div>
+                <div class="alert alert-danger" role="alert"
+                     invisible="mls_state != 'rejected' and exchange_state != 'rejected_by_buyer_asp'">
+                    The receiving side refused the document, so it was not exchanged. Correct the data and resubmit: a
+                    new e-invoice with its own UUID is created and this one is kept exactly as it was sent.
+                </div>
+                <div class="alert alert-info" role="status" invisible="exchange_state != 'retrying'">
+                    The delivery failed and the ASP is trying again by itself. Do not submit the document again.
+                </div>
+                <div class="alert alert-info" role="status" invisible="not superseded_by_id">
+                    This e-invoice was refused and has been corrected by
+                    <field name="superseded_by_id" readonly="1" class="fw-bold"/>. It is kept as it was sent.
+                </div>
+                <div class="alert alert-info" role="status" invisible="not supersedes_id">
+                    This e-invoice corrects the refused
+                    <field name="supersedes_id" readonly="1" class="fw-bold"/>.
+                </div>
+                <field name="needs_correction" invisible="1"/>
+                <field name="transport_outcome_unknown" invisible="1"/>
             </xpath>
             <xpath expr="//notebook/page[@name='history']" position="before">
                 <page string="Transport" name="transport">
@@ -45,6 +75,8 @@
                             <field name="asp_reference" readonly="1"/>
                             <field name="exchange_reference" readonly="1"/>
                             <field name="fta_reference" readonly="1"/>
+                            <field name="tdd_reference" readonly="1" invisible="not tdd_reference"/>
+                            <field name="revision" readonly="1"/>
                         </group>
                     </group>
                     <field name="submission_ids" readonly="1">
@@ -56,6 +88,7 @@
                             <field name="asp_document_id"/>
                             <field name="error_category"/>
                             <field name="error_code"/>
+                            <field name="outcome_unknown"/>
                         </list>
                     </field>
                     <field name="event_ids" readonly="1">

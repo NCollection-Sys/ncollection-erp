@@ -65,7 +65,7 @@ class ResPartner(models.Model):
     nc_legal_reg_country_id = fields.Many2one(
         'res.country', string='Passport issuing country', copy=False,
         help="Needed for a passport registration on an e-invoice.")
-    # Scope of UAE e-invoicing (Guidelines V2.0 §6.1-6.2): supplies to natural persons who are not in Business are
+    # Scope of UAE e-invoicing (Guidelines V2.1 §6.1-6.2): supplies to natural persons who are not in Business are
     # outside the scope. Declared, never inferred: a person who is not a company may still be in Business.
     nc_einvoice_party_type = fields.Selection(
         [
@@ -75,7 +75,7 @@ class ResPartner(models.Model):
         ],
         string='E-invoicing party type', default='business', required=True, copy=False, tracking=True,
         help="Business and Government Entity transactions are in the scope of UAE e-invoicing; a natural person "
-             "who is not in business is not (UAE Electronic Invoicing Guidelines V2.0 §6.2).")
+             "who is not in business is not (UAE Electronic Invoicing Guidelines V2.1 §6.2).")
     # MD 243/2025 Art 4(1)(f) as inserted by MD 197/2026: transactions between members of the same Tax Group are
     # excluded from 2027-01-01 through 2028-12-31. The group is identified by its own TRN, explicitly maintained.
     nc_vat_group_trn = fields.Char(
@@ -84,7 +84,7 @@ class ResPartner(models.Model):
              "Group TRN are members of the same Tax Group.")
 
     # A buyer located OUTSIDE the UAE, not subject to UAE e-invoicing, that has only a foreign tax identifier (UAE
-    # Electronic Invoicing Guidelines V2.0 §18.2.3): its identifier goes to IBT-046 with an ISO/IEC 6523 ICD scheme
+    # Electronic Invoicing Guidelines V2.1 §18.2.3): its identifier goes to IBT-046 with an ISO/IEC 6523 ICD scheme
     # (IBT-046-1). The UAE TIN is NOT entered here (it is ``nc_tin``, scheme 0235). Whether the scheme is on the ICD
     # list is checked by the e-invoicing engine against the pinned official rule (ibr-cl-10), not by master data.
     nc_foreign_tax_id = fields.Char(

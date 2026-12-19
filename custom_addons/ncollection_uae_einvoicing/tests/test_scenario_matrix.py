@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The UAE scenario matrix (Guidelines V2.0 §10.4, BTAE-02 transaction type) on REAL posted invoices.
+"""The UAE scenario matrix (Guidelines V2.1 §10.4, BTAE-02 transaction type) on REAL posted invoices.
 
 Every scenario flag has a POSITIVE case (the engine reaches XML, and with ``NC_EINVOICE_EXPORT_DIR`` set the XML is
 validated by the official rules in ``make einvoice-e2e``: the case names are in REQUIRED_CASES) and a NEGATIVE case

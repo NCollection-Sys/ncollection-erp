@@ -21,7 +21,7 @@ MAX_BYTES = 10 * 1024 * 1024
 TOLERANCE = Decimal('0.01')
 # UNTDID 1001 codes PINT-AE uses. 389 / 261 are SELF-BILLED: the BUYER issued them on behalf of its supplier, so for
 # the tenant that RECEIVES one (the supplier) it is a SALE document: a DRAFT customer invoice, never a vendor bill.
-# Self-billing has no commercial (480 / 81) form (Guidelines V2.0 §10.3).
+# Self-billing has no commercial (480 / 81) form (Guidelines V2.1 §10.3).
 PURCHASE_TYPES = {'invoice': {'380', '480'}, 'credit_note': {'381', '81'}}
 SELF_BILLED_BY_KIND = {'invoice': {'389'}, 'credit_note': {'261'}}
 SELF_BILLED_TYPES = {'389', '261'}

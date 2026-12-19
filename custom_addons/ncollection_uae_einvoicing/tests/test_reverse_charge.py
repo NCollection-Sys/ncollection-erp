@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Domestic reverse charge (Guidelines V2.0 §10.5.1): between two VAT registrants, no VAT on the invoice, the goods
+"""Domestic reverse charge (Guidelines V2.1 §10.5.1): between two VAT registrants, no VAT on the invoice, the goods
 type, and a narrative of the reason. Metal scrap is a reverse-charge good with no code in the pinned PINT-AE release
 (fatal ibr-006-ae, upstream finding 'metal-scrap-goods-type-missing', OCQ-6): it is recognised and BLOCKED."""
 
@@ -9,7 +9,6 @@ from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
-from ..lib import codelists
 from ..lib.xml_builder import NS_CAC, NS_CBC
 from .common import EInvoiceCase
 
@@ -82,15 +81,13 @@ class TestReverseChargeOnRealDocuments(EInvoiceCase):
         self.assertEqual(record.local_state, 'draft')
         self.assertIn('NCOLLECTION:rcm-narrative-required', self.rules(record))
 
-    def test_metal_scrap_is_recognised_and_blocked_never_invented(self):
-        self.map_rc.rcm_goods_type = codelists.METAL_SCRAP
+    def test_metal_scrap_is_issued_with_its_official_code(self):
+        self.map_rc.rcm_goods_type = 'DL8.48.8.3'
         record = self._einvoice(self._rc_invoice())
         record.action_prepare()
-        self.assertEqual(record.local_state, 'draft')
-        rules = self.rules(record)
-        self.assertIn('NCOLLECTION:rcm-goods-type-not-in-release', rules)
-        self.assertNotIn('OFFICIAL:ibr-166-ae', rules, "metal scrap is a known goods type, not a missing one")
-        self.assertNotIn(codelists.METAL_SCRAP, codelists.codes('rcm_goods_type'), "never an official code")
+        self.assertEqual(record.local_state, 'ready', self.rules(record))
+        record.action_generate_xml()
+        self.assertIn(b'DL8.48.8.3', record.xml_attachment_id.raw)
 
     def test_a_reverse_charge_buyer_needs_a_trn(self):
         no_trn = self._partner('Unregistered Trader LLC', tin='1345678904', registry='112345679000004')

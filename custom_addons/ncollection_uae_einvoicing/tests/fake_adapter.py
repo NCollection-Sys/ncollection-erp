@@ -31,6 +31,7 @@ class FakeAdapter(contract.AdapterBase):
         self.seen_nonces = set()
         self.fail_next = None  # None | 'transient' | 'rejected'
         self.calls = 0
+        self.lookups = 0
         self.inbox = {}  # provider document id -> InboundDocument (documents the provider received for this Person)
         self.inbox_order = []
 
@@ -82,6 +83,15 @@ class FakeAdapter(contract.AdapterBase):
             received_at='2026-10-28T00:00:00Z',
             response_sha256=hashlib.sha256(document_id.encode('utf-8')).hexdigest(),
         )
+
+    def find_submission(self, request):
+        self.lookups += 1
+        document_id = self.by_key.get(request.idempotency_key)
+        if document_id is None:
+            return None
+        return contract.SubmissionResult(
+            status='accepted', correlation_id=request.correlation_id, idempotency_key=request.idempotency_key,
+            asp_document_id=document_id, duplicate=True)
 
     def fetch_status(self, asp_document_id, correlation_id=None):
         document = self.documents.get(asp_document_id)
