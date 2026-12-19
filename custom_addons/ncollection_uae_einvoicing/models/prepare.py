@@ -203,12 +203,13 @@ class EInvoicePrepare(models.Model):
         """The payload rebuilt from the books, refused unless it is exactly the prepared one: what is turned into XML,
         and what is handed to the ASP, is always what accounting says now."""
         self.ensure_one()
-        # the scope is decided again: a party's type or Tax Group may have changed since preparation
-        decided, scope_found = self._nc_decide_scope()
-        if decided.state == scope.NOT_REQUIRED or _issues.errors(scope_found):
-            raise UserError(
-                self.env._("Whether this document needs an e-invoice changed since it was prepared. Prepare it again.")
-            )
+        if not self.locked:
+            # the scope is decided again: a party's type or Tax Group may have changed since preparation. A submitted
+            # document keeps the decision it was issued under
+            decided, scope_found = self._nc_decide_scope()
+            if decided.state == scope.NOT_REQUIRED or _issues.errors(scope_found):
+                raise UserError(self.env._(
+                    "Whether this document needs an e-invoice changed since it was prepared. Prepare it again."))
         payload, found = self._nc_build_payload()
         if self.move_id.state != 'posted' or _issues.errors(found) or canonical(payload) != self.payload_json:
             raise UserError(

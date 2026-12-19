@@ -15,6 +15,8 @@ it is terminated, with the date and the person recorded.
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .guards import without_unsafe_defaults
+
 MANAGER_GROUP = 'ncollection_uae_einvoicing.group_einvoice_manager'
 
 
@@ -76,7 +78,8 @@ class SelfBillingAgreement(models.Model):
             if not self.env.su and {'state', 'activated_by_id', 'activated_at', 'terminated_by_id',
                                     'terminated_at'} & set(vals):
                 raise UserError(self.env._("An agreement is created as a draft and activated with its button."))
-        return super().create(vals_list)
+        allowed = set(self._fields) - {'state', 'activated_by_id', 'activated_at', 'terminated_by_id', 'terminated_at'}
+        return super(SelfBillingAgreement, without_unsafe_defaults(self, allowed)).create(vals_list)
 
     def write(self, vals):
         self._nc_require_manager()

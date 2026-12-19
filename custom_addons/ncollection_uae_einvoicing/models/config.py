@@ -182,10 +182,34 @@ class EInvoiceProvider(models.Model):
         return super(EInvoiceProvider, creator).create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and {'asp_participant_id', 'state'} & set(vals):
+        engine = {name for name in vals if name in ('asp_participant_id', 'state') or name.startswith('nc_inbound_')}
+        if not self.env.su and engine:
             if not self.env.user.has_group(SERVICE_GROUP):
                 raise UserError(self.env._("Participant and credential state are written by the provider adapter."))
-        return super().write(vals)
+        before = {provider: (provider.adapter, provider._nc_environment()) for provider in self}
+        result = super().write(vals)
+        for provider, (adapter, environment) in before.items():
+            if environment and provider._nc_environment() != environment:
+                provider._nc_check_environment_change(same_provider=provider.adapter == adapter)
+        return result
+
+    def _nc_environment(self):
+        """Which provider, and which of its environments, this record speaks to. An adapter with more than one
+        environment extends it."""
+        self.ensure_one()
+        return self.adapter or ''
+
+    def _nc_check_environment_change(self, same_provider):
+        """A document sent to one environment is unknown in every other: switching while one is outstanding could send
+        it twice, and a document accepted by a sandbox was never issued. So the environment is fixed by the first
+        submission (test in a separate workspace), and the ASP changes only when nothing is outstanding."""
+        domain = [('provider_id', '=', self.id)]
+        if not same_provider:
+            domain.append(('state', 'in', ('queued', 'in_flight', 'retry_wait', 'attention')))
+        if self.env['ncollection.einvoice.submission'].sudo().search_count(domain, limit=1):
+            raise UserError(self.env._(
+                "E-invoices were already submitted through this provider, so its environment cannot change. Use a "
+                "separate workspace for sandbox tests, and finish outstanding submissions before changing the ASP."))
 
 
 class EInvoiceTaxMap(models.Model):

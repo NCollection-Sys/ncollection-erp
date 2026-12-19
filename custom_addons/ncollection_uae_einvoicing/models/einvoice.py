@@ -472,12 +472,15 @@ class EInvoice(models.Model):
         """The ASP, or the receiving side, refused this document, or it was provably never stored by the ASP."""
         self.ensure_one()
         return (
-            self.submission_state in ('asp_rejected', 'permanent_failure')
+            self.submission_state == 'asp_rejected'
+            # 'failed' alone is not a proof: an answer that was lost may hide a stored document
+            or (self.submission_state == 'permanent_failure' and not self.sudo().current_submission_id.outcome_unknown)
             or self.mls_state == 'rejected'
             or self.exchange_state == 'rejected_by_buyer_asp'
         )
 
-    @api.depends('submission_state', 'mls_state', 'exchange_state', 'superseded_by_id')
+    @api.depends('submission_state', 'mls_state', 'exchange_state', 'superseded_by_id',
+                 'submission_ids.outcome_unknown')
     def _compute_needs_correction(self):
         for record in self:
             record.needs_correction = not record.superseded_by_id and record._nc_is_refused()
@@ -560,10 +563,11 @@ class EInvoice(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         self._nc_require_licence()
-        creator = self
-        if not self.env.su:
-            # a client-supplied ``default_<field>`` would fill state, identity or the archive link past the whitelist
-            creator = without_unsafe_defaults(self, USER_FIELDS | MANAGER_FIELDS | {'move_id', 'company_id'})
+        # a client-supplied ``default_<field>`` would fill state, identity or the archive link past the whitelist.
+        # Under
+        # sudo too: an engine method called by a user runs with that user's context, and the engine gives every value
+        creator = without_unsafe_defaults(
+            self, () if self.env.su else USER_FIELDS | MANAGER_FIELDS | {'move_id', 'company_id'})
         for vals in vals_list:
             if not self.env.su:
                 # the engine, not the caller, supplies state, identity, snapshots, references and archive links
@@ -855,7 +859,7 @@ class EInvoiceHistory(models.Model):
             raise AccessError(self.env._("The e-invoice history is written by the e-invoicing engine only."))
         for vals in vals_list:
             vals.setdefault('actor_id', self.env.user.id)
-        return super().create(vals_list)
+        return super(EInvoiceHistory, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if vals:  # an empty write is a no-op; any real change is refused
@@ -896,7 +900,7 @@ class EInvoiceValidation(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise AccessError(self.env._("Findings are written by the e-invoicing engine only."))
-        return super().create(vals_list)
+        return super(EInvoiceValidation, without_unsafe_defaults(self, ())).create(vals_list)
 
     @api.ondelete(at_uninstall=False)
     def _nc_findings_are_engine_owned(self):

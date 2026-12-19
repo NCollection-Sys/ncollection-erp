@@ -58,7 +58,7 @@
                     <button name="action_prepare" type="object" string="Prepare" class="btn-primary"
                             invisible="local_state not in ('draft', 'not_required')"/>
                     <button name="action_prepare" type="object" string="Prepare again"
-                            invisible="local_state in ('draft', 'not_required')"/>
+                            invisible="locked or local_state in ('draft', 'not_required')"/>
                     <button name="action_generate_xml" type="object" string="Generate XML" class="btn-primary"
                             invisible="local_state != 'ready'"/>
                     <button name="action_validate" type="object" string="Validate" class="btn-primary"

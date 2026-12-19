@@ -41,6 +41,7 @@ from odoo.exceptions import UserError
 
 from ..lib import adapter_contract as contract
 from ..lib import backoff, issues
+from .guards import without_unsafe_defaults
 
 _logger = logging.getLogger(__name__)
 
@@ -136,6 +137,9 @@ class EInvoiceSubmission(models.Model):
         "before anything is sent again.")
     restarted_at_attempt = fields.Integer(readonly=True, help="Retries are counted from the last manual restart.")
     next_poll_at = fields.Datetime(readonly=True, index=True)
+    environment = fields.Char(
+        readonly=True, help="The provider and the environment (sandbox, production) this document was submitted to. "
+        "It is never sent to, or asked of, another one.")
 
     _key_unique = models.Constraint('unique(idempotency_key)', 'A document revision is submitted once.')
     _correlation_unique = models.Constraint('unique(correlation_id)', 'A correlation id identifies one submission.')
@@ -144,7 +148,7 @@ class EInvoiceSubmission(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise UserError(self.env._("Submissions are created by the e-invoicing engine only."))
-        return super().create(vals_list)
+        return super(EInvoiceSubmission, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
@@ -176,7 +180,7 @@ class EInvoiceSubmissionAttempt(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise UserError(self.env._("Submission attempts are written by the e-invoicing engine only."))
-        return super().create(vals_list)
+        return super(EInvoiceSubmissionAttempt, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if vals:
@@ -212,7 +216,7 @@ class EInvoiceSubmissionSend(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise UserError(self.env._("Send intents are written by the e-invoicing engine only."))
-        return super().create(vals_list)
+        return super(EInvoiceSubmissionSend, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if not self.env.su or set(vals) - {'cleared_at', 'cleared_reason'}:
@@ -280,7 +284,7 @@ class EInvoiceEvent(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise UserError(self.env._("Provider events are recorded by the e-invoicing engine only."))
-        return super().create(vals_list)
+        return super(EInvoiceEvent, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
@@ -299,6 +303,7 @@ class EInvoiceTransport(models.Model):
     event_ids = fields.One2many('ncollection.einvoice.event', 'einvoice_id', readonly=True)
     current_submission_id = fields.Many2one('ncollection.einvoice.submission', compute='_compute_current_submission')
     transport_state = fields.Selection(SUBMISSION_FLOW, related='current_submission_id.state', string='Transport')
+    transport_environment = fields.Char(related='current_submission_id.environment', string='Submitted to')
     transport_attempts = fields.Integer(related='current_submission_id.attempt_count')
     transport_next_attempt = fields.Datetime(related='current_submission_id.next_attempt_at')
     transport_error = fields.Char(related='current_submission_id.error_message')
@@ -353,9 +358,8 @@ class EInvoiceTransport(models.Model):
             if record.submission_state != 'not_submitted':
                 raise UserError(self.env._("This e-invoice was already submitted."))
             record._nc_require_current_release()
-            # the document may have been reset, changed and posted again since it was validated; the lock makes a
-            # change running at this moment wait for this submission (and then meet the lock of a submitted document)
-            self.env.cr.execute('SELECT id FROM account_move WHERE id = %s FOR UPDATE', (record.move_id.id,))
+            # the document may have been reset, changed and posted again since it was validated
+            record._nc_freeze_move()
             record._nc_require_unchanged()
             engine = record.sudo()
             provider = engine._nc_provider()
@@ -368,16 +372,24 @@ class EInvoiceTransport(models.Model):
                 'einvoice_id': record.id, 'provider_id': provider.id, 'revision': record.revision,
                 'xml_sha256': request.xml_sha256, 'idempotency_key': request.idempotency_key,
                 'correlation_id': request.correlation_id, 'next_attempt_at': fields.Datetime.now(),
+                'environment': provider._nc_environment(),
             })
             engine._transition('submission_state', 'queued', 'submission_queued',
                                'correlation %s' % submission.correlation_id)
             submission._nc_enqueue()
         return True
 
+    def _nc_freeze_move(self):
+        """A change of the accounting document that runs at this moment must not pass unseen. A real UPDATE, not a
+        ``SELECT ... FOR UPDATE``: under REPEATABLE READ only an update makes the other transaction (a reset to draft,
+        a cancellation) fail to serialize and start again, and then it meets the lock of a submitted document."""
+        self.env.cr.execute('UPDATE account_move SET write_date = write_date WHERE id IN %s',
+                            (tuple(self.move_id.ids),))
+
     def action_retry_submission(self):
         """A manager's restart of a submission that needs an administrator (credentials, configuration, an answer that
         stayed unknown) or that ended without the ASP ever storing the document. An open send is still reconciled
-        first"""
+        first. A failed one released the accounting document, so it must still say what the archived XML says."""
         if not self.env.user.has_group('ncollection_uae_einvoicing.group_einvoice_manager'):
             raise UserError(self.env._("Only an e-invoicing manager can restart a submission."))
         for record in self:
@@ -386,6 +398,8 @@ class EInvoiceTransport(models.Model):
             if submission.state not in ('attention', 'dead') or record.superseded_by_id:
                 raise UserError(self.env._("Only a submission waiting for an administrator can be restarted."))
             if submission.state == 'dead':
+                record._nc_freeze_move()
+                record._nc_require_unchanged()
                 record.sudo()._transition('submission_state', 'queued', 'restarted')
             submission.sudo().write({'state': 'retry_wait', 'next_attempt_at': fields.Datetime.now(),
                                      'restarted_at_attempt': submission.attempt_count})
@@ -464,28 +478,30 @@ class EInvoiceSubmissionEngine(models.Model):
         now = fields.Datetime.now()
         if sub.state not in ('queued', 'retry_wait') or (sub.next_attempt_at and sub.next_attempt_at > now):
             return 'nothing to do (%s)' % sub.state
+        sends = self.env['ncollection.einvoice.submission.send']
+        # read before anything that can fail: while an earlier send is open EVERY failure below leaves its outcome
+        # unknown. If it cannot be read the job fails here, with nothing written and nothing sent
+        since = sends._nc_open_since(sub)
         einvoice = sub.einvoice_id
         if einvoice.submission_state == 'transient_failure':
             einvoice._transition('submission_state', 'queued', 'retry')
         number = sub.attempt_count + 1
         sub.write({'state': 'in_flight', 'attempt_count': number, 'last_attempt_at': now, 'lease_until': now + LEASE})
         einvoice._transition('submission_state', 'submitting', 'submitting', 'attempt %d' % number)
-        # until the intent is committed nothing has left: a failure here is certain, not unknown
-        result, called, reconciling = None, False, False
-        sends = self.env['ncollection.einvoice.submission.send']
+        # without an open send nothing has left until the new intent is committed: a failure before it is certain
+        result, called, reconciling = None, bool(since), bool(since)
         try:
+            sub._nc_require_environment()
             adapter = einvoice._nc_adapter(sub.provider_id)
             request = self.env['ncollection.einvoice.adapter'].sudo()._nc_submission_request(einvoice)
             request = contract.SubmissionRequest(**{**request.__dict__, 'correlation_id': sub.correlation_id})
             if request.idempotency_key != sub.idempotency_key:
                 raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'document-changed',
                                             'the archived XML is not the one that was queued')
-            since = sends._nc_open_since(sub)
             if since:
-                called = reconciling = True
                 result = sub._nc_reconcile(adapter, request, since, sends)
             if result is None:
-                reconciling = False
+                called = reconciling = False
                 sends._nc_open(sub, number)
                 called = True
                 result = adapter.submit(request)
@@ -500,6 +516,14 @@ class EInvoiceSubmissionEngine(models.Model):
                 error=contract.AdapterError(contract.ErrorCategory.TRANSIENT, type(exc).__name__, 'adapter failure'),
                 not_stored=not called)
         return sub._nc_apply_result(result, number, reconciling)
+
+    def _nc_require_environment(self):
+        """The provider must be the one, and in the environment, this document was submitted to: another one would
+        truthfully say that it does not know the document."""
+        if self.environment and self.environment != self.provider_id._nc_environment():
+            raise contract.AdapterError(
+                contract.ErrorCategory.CONFIGURATION, 'environment-changed',
+                'the document was submitted to %s; the provider is now set to another' % self.environment)
 
     def _nc_reconcile(self, adapter, request, since, sends):
         """An earlier send has no known outcome: ask the provider, never send blind. Returns the recovered result, a
@@ -610,6 +634,7 @@ class EInvoiceSubmissionEngine(models.Model):
         interval = next((every for until, every in POLL_SCHEDULE if age < until), None)
         sub.write({'last_polled_at': now, 'next_poll_at': now + interval if interval else False})
         try:
+            sub._nc_require_environment()
             status = sub.einvoice_id._nc_adapter(sub.provider_id).fetch_status(sub.asp_document_id,
                                                                                sub.correlation_id)
         except contract.AdapterError as exc:

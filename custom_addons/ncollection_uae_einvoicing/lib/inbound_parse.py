@@ -6,6 +6,7 @@ outright (XXE and entity expansion are not merely disabled, they are rejected). 
 are read; nothing is guessed: a missing element is ``None`` and the checks (:func:`check`) say what is missing.
 """
 
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from lxml import etree
@@ -57,9 +58,22 @@ def _amount(node, path):
     if value is None:
         return None
     try:
-        return Decimal(value)
+        amount = Decimal(value)
     except InvalidOperation:
-        raise InboundError('bad_amount', 'an amount is not a number: %s' % path) from None
+        amount = None
+    if amount is None or not amount.is_finite():  # Decimal reads 'NaN' and 'Infinity' too
+        raise InboundError('bad_amount', 'an amount is not a number: %s' % path)
+    return amount
+
+
+def _date(node, path):
+    value = _text(node, path)
+    if value is None:
+        return None
+    try:
+        return date.fromisoformat(value[:10]).isoformat()
+    except ValueError:
+        raise InboundError('bad_date', 'a date cannot be read: %s' % path) from None
 
 
 def _party(party):
@@ -117,8 +131,8 @@ def parse(xml):
         'type_code': _text(root, type_path),
         'number': _text(root, 'cbc:ID'),
         'uuid': _text(root, 'cbc:UUID'),
-        'issue_date': _text(root, 'cbc:IssueDate'),
-        'due_date': _text(root, 'cbc:DueDate'),
+        'issue_date': _date(root, 'cbc:IssueDate'),
+        'due_date': _date(root, 'cbc:DueDate'),
         'currency': currency,
         'seller': _party(root.find('cac:AccountingSupplierParty/cac:Party', NS)),
         'buyer': _party(root.find('cac:AccountingCustomerParty/cac:Party', NS)),

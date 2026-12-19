@@ -488,8 +488,16 @@ the last send arrived*:
    believed only 15 minutes after the send (a provider may list a document late), then sent again. Not answered: retried, then
    `attention`. The document is **never** declared failed in that case, so it cannot be corrected into a second one either.
 
+An open intent survives every LOCAL failure too (a refused environment, an adapter that cannot be built): it is read before anything that
+can fail. **Restarting** a failed submission locks the accounting document and requires that it still says what the archived XML says.
+
+**One environment per document.** A submission records the provider and environment it went to (`acube:sandbox`). It is never sent to, or
+asked of, another one, which would truthfully answer "unknown". The environment of a provider is therefore fixed by its first submission
+(sandbox tests run in a separate workspace) and a company changes its ASP only when nothing is outstanding.
+
 Proven: a lost answer, a 5xx after storing, an unreadable 201, a killed worker, a list that lags, a lookup that fails for ever, refused
-credentials during the lookup (`tests/test_correction.py` `TestNoDuplicates`; over the A-Cube adapter in `test_acube_engine.py`).
+credentials during the lookup (`tests/test_correction.py` `TestNoDuplicates`, `test_transport_hardening.py`; over the A-Cube adapter in
+`test_acube_engine.py`). Measured on separate database connections and processes as well (§12, Cycle 6).
 
 **Workers.** The job locks its row (`FOR NO KEY UPDATE NOWAIT`); a second worker that finds it locked, or a job that runs before its time
 or after the work is done, does nothing. A worker that dies mid-send leaves a lease that expires (10 min).
@@ -590,7 +598,8 @@ A name never decides; a renamed supplier with the same TRN still matches.
 invoice and due dates, the active currency of the document (else `review`), one line per document line with the line amount as
 the truth (unit price = line amount / quantity, so line discounts are carried exactly), and the purchase tax that the company's
 **tax map** gives for the line's PINT category and rate — exactly one, else `review`. Document-level allowances, charges or prepaid
-amounts go to `review`. The bill is created inside a savepoint and kept only if its untaxed and tax totals equal the document's
+amounts go to `review`, and so does a document whose network sender is not its issuer (`NCOLLECTION:inbound_sender`), before its identity is
+claimed, so a false copy can never make the real document a duplicate. The bill is created inside a savepoint and kept only if its untaxed and tax totals equal the document's
 (0.01); otherwise `review`. `account.move.nc_inbound_id` links the bill to its source, and the narration names the provider and
 its document id.
 
@@ -1038,6 +1047,17 @@ work** with its own `--files` mode (no commit): clean, 104 files. Change in this
 (`rotated_by` / `rotated_at` on each credential, shown on the provider form, Arabic labels). Production `/queue_job/` block verified
 compatible with the platform runner: `provisioning-runner` sets no `ODOO_QUEUE_JOB_HOST`, so OCA's jobrunner calls `runjob` on its own
 container (`localhost:8069`), never through nginx.
+
+**Cycle 6 (2026-12-20), PINT-AE 1.0.5 and the published A-Cube contract, engine 19.0.1.6.0:** fresh database, 704 tests, 0 failed, 0 errors, 0 skipped.
+Official rules: all 144 expectations hold (official samples, engine-built documents, negative controls, 25 real-move documents), worker 29 / 29.
+Arabic: no term missing in the three modules (engineering draft, §14). No A-Cube sandbox test exists.
+*Upgrade, measured on a database created by release `88405279`* (six documents with real 1.0.4 XML, one submission in each state): every
+UUID, XML digest and release key unchanged; an eight-times unanswered "failed" submission becomes *waiting, outcome unknown* (asked, not
+corrected); a "reported to the FTA" that rested only on an available TDD becomes `tdd_available`, with a history row and the event kept;
+`NC-METAL-SCRAP` becomes `DL8.48.8.3`; a second upgrade changes nothing. An unsent 1.0.4 document must be prepared again.
+*Concurrency, measured on separate connections against a provider that keeps no idempotency key:* six workers on one submission, one document;
+a worker process killed after the provider stored the document, then resumed: still one; a reset to draft racing a submission is refused.
+*Browser (English as manager, Arabic RTL as user):* refused document, correction, preparation, XML, the real official validator, waiting state.
 
 **Cycle 5 (2026-10-29), fresh database:** full suite 594 tests, 0 failed, 0 errors, 0 skipped (e-invoicing 502, A-Cube adapter 41,
 localization 51). Separate run on the final files: A-Cube 41 + gated eligibility 22 (`ncollection_saas`) + Arabic coverage and PO

@@ -395,6 +395,14 @@ class TestAcubeDuplicates(AcubeCase):
             self.server.store('invoices', 'INV-9%03d' % index, b'<x/>', OWNER_TIN, OTHER_TIN)
         self.assertEqual(self.adapter.find_submission(request).asp_document_id, asp_id)
 
+    def test_a_list_that_leaves_fields_out_is_not_an_absence(self):
+        request = self.make_request(number='INV-10')
+        asp_id = self.adapter.submit(request).asp_document_id
+        row = self.server.documents[asp_id.split(':')[1]]
+        for missing in ('documentTypeCode', 'recipient'):
+            row.pop(missing, None)
+        self.assertEqual(self.adapter.find_submission(request).asp_document_id, asp_id)
+
     def test_a_check_that_cannot_be_completed_never_sends(self):
         for list_status, source_status in ((503, 200), (200, 503)):
             self.server.documents.clear()

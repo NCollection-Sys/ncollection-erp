@@ -64,3 +64,10 @@ class AccountMove(models.Model):
     def button_cancel(self):
         self._nc_refuse_if_einvoice_locked(cancel=True)
         return super().button_cancel()
+
+    def write(self, vals):
+        # the buttons are not the only way in: a direct call that writes the state meets the same rule
+        if vals.get('state') in ('draft', 'cancel'):
+            changing = self.filtered(lambda move: move.state != vals['state'])
+            changing._nc_refuse_if_einvoice_locked(cancel=vals['state'] == 'cancel')
+        return super().write(vals)

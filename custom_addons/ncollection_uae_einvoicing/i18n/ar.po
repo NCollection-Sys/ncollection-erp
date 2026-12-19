@@ -22,6 +22,11 @@ msgid "'%s' is not a valid PINT-AE VAT category."
 msgstr "'%s' ليست فئة ضريبة قيمة مضافة صالحة في PINT-AE."
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ". It is kept as it was sent."
+msgstr ". وتبقى محفوظة كما أُرسلت."
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__issue_deadline
 msgid "14 Business Days after the date of the business transaction (MD 243/2025 Art 6(5) as replaced by MD 197/2026), counting the configured official holidays."
 msgstr "14 يوم عمل بعد تاريخ المعاملة التجارية (القرار الوزاري 243/2025 المادة 6(5) كما استُبدلت بالقرار الوزاري 197/2026)، مع احتساب العطلات الرسمية المهيأة."
@@ -193,6 +198,7 @@ msgstr "عمليات الإرسال إلى مزوّد الخدمة جزء من �
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__mls_state__accepted
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__accepted
 msgid "Accepted"
 msgstr "مقبولة"
 
@@ -235,6 +241,11 @@ msgstr "فعّلها"
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_self_billing_agreement__state__active
 msgid "Active"
 msgstr "نشطة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__unmapped_sale_tax_ids
+msgid "Active sales taxes of this company that no tax map classifies yet. An invoice using one of them is blocked at Prepare (NCOLLECTION:tax-unmapped); this lists them up front so a new company can be set up before its first invoice. Nothing is classified automatically: a tax's rate does not say whether it is zero rated, exempt or out of scope."
+msgstr "ضرائب المبيعات النشطة لهذه الشركة التي لم يصنّفها أي ربط ضريبي بعد. تُحظر الفاتورة التي تستخدم إحداها عند التحضير (NCOLLECTION:tax-unmapped)؛ وتُعرض هنا مسبقاً لإعداد الشركة الجديدة قبل فاتورتها الأولى. لا يُصنَّف أي شيء تلقائياً: نسبة الضريبة لا تحدد ما إذا كانت التوريدات خاضعة للنسبة الصفرية أو معفاة أو خارج النطاق."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__actor_id
@@ -326,6 +337,12 @@ msgstr "الفاتورة الإلكترونية تتبع مستنداً محاس
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/einvoice.py:0
+msgid "An e-invoice line belongs to a line of its document."
+msgstr "ينتمي سطر الفاتورة الإلكترونية إلى سطر في مستندها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/export.py:0
 msgid "An evidence export is a record of what was produced; it never changes."
 msgstr "تصدير الأدلة سجلٌّ لما أُنتج ولا يتغير أبداً."
@@ -353,6 +370,12 @@ msgstr "لا يمكن للفاتورة أن تشير إلى نفسها كفات�
 #: code:addons/ncollection_uae_einvoicing/models/self_billing.py:0
 msgid "Another active agreement with this supplier covers part of the same period."
 msgstr "توجد اتفاقية نشطة أخرى مع هذا المورّد تغطي جزءاً من الفترة نفسها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/correction.py:0
+msgid "Another user has just started this correction. Reload the page."
+msgstr "بدأ مستخدم آخر هذا التصحيح للتو. أعد تحميل الصفحة."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_event__state__applied
@@ -385,6 +408,7 @@ msgstr "مرجع مزوّد الخدمة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__at
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__at
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__at
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__at
 msgid "At"
 msgstr "في"
 
@@ -509,6 +533,16 @@ msgid "Ciphertext"
 msgstr "النص المشفّر"
 
 #. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__cleared_at
+msgid "Cleared At"
+msgstr "وقت الإغلاق"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__cleared_reason
+msgid "Cleared Reason"
+msgstr "سبب الإغلاق"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_hold__closed_by
 msgid "Closed By"
 msgstr "أُغلق بواسطة"
@@ -534,6 +568,7 @@ msgstr "تاريخ الإغلاق"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_self_billing_agreement__company_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__company_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__company_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__company_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__company_id
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
@@ -562,11 +597,29 @@ msgid "Confirmed"
 msgstr "مؤكَّدة"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "Correct and resubmit"
+msgstr "تصحيح وإعادة إرسال"
+
+#. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_form
-msgid ""
-"Correct the master data (the supplier's identifiers, the tax mapping or the currency), then\n"
-"                        process the document again. Nothing is guessed."
+msgid "Correct the master data (the supplier's identifiers, the tax mapping or the currency), then\n                        process the document again. Nothing is guessed."
 msgstr "صحّح البيانات الأساسية (معرّفات المورّد أو ربط الضرائب أو العملة) ثم عالج المستند مجدداً. لا يُفترض أي شيء."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__superseded
+msgid "Corrected"
+msgstr "مصححة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__superseded_by_id
+msgid "Corrected by"
+msgstr "صُححت بواسطة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__supersedes_id
+msgid "Corrects"
+msgstr "تصحح"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__correlation_id
@@ -610,6 +663,7 @@ msgstr "إنشاء حزمة الأدلة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_self_billing_agreement__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__create_uid
 msgid "Created by"
@@ -634,6 +688,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_self_billing_agreement__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__create_date
 msgid "Created on"
@@ -729,10 +784,20 @@ msgid "Delivered"
 msgstr "تم التسليم"
 
 #. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__exchange_state__retrying
+msgid "Delivery failed, the ASP is retrying"
+msgstr "فشل التسليم، ومزوّد الخدمة يعيد المحاولة"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__detail
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__detail
 msgid "Detail"
 msgstr "التفاصيل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_reference
+msgid "Digest of the Tax Data Document the ASP generated. It is not a confirmation by the FTA."
+msgstr "بصمة مستند البيانات الضريبية الذي أنشأه مزوّد الخدمة. وهي ليست تأكيدًا من الهيئة الاتحادية للضرائب."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__dimension
@@ -767,6 +832,7 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_self_billing_agreement__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__display_name
 msgid "Display Name"
@@ -874,6 +940,12 @@ msgid "E-invoice required"
 msgstr "الفاتورة الإلكترونية مطلوبة"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/config.py:0
+msgid "E-invoices were already submitted through this provider, so its environment cannot change. Use a separate workspace for sandbox tests, and finish outstanding submissions before changing the ASP."
+msgstr "أُرسلت فواتير إلكترونية من خلال مزوّد الخدمة هذا بالفعل، لذا لا يمكن تغيير بيئته. استخدم مساحة عمل منفصلة للاختبارات، وأنهِ عمليات الإرسال المعلقة قبل تغيير مزوّد الخدمة."
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_config
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_list
@@ -948,6 +1020,11 @@ msgstr "نهاية الفترة الضريبية"
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_retention_rule__base_anchor__calendar_year_end
 msgid "End of the calendar year"
 msgstr "نهاية السنة الميلادية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__environment
+msgid "Environment"
+msgstr "البيئة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_validation__severity__error
@@ -1139,6 +1216,11 @@ msgid "Flag Summary"
 msgstr "ملخص العلامات"
 
 #. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__invoice_note
+msgid "Free text printed on the e-invoice (IBT-022). Required when the billing frequency is 'Others'."
+msgstr "نص حر يظهر في الفاتورة الإلكترونية (IBT-022). مطلوب عندما يكون تكرار الفوترة 'أخرى'."
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__from_state
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__from_state
 msgid "From State"
@@ -1215,6 +1297,7 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_self_billing_agreement__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__id
 msgid "ID"
@@ -1284,6 +1367,11 @@ msgstr "فاتورة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__invoice_number
 msgid "Invoice Number"
 msgstr "رقم الفاتورة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__invoice_note
+msgid "Invoice note"
+msgstr "ملاحظة الفاتورة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__invoice_number
@@ -1374,6 +1462,7 @@ msgstr "آخر استعلام عن الحالة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_self_billing_agreement__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__write_uid
 msgid "Last Updated by"
@@ -1398,10 +1487,16 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_self_billing_agreement__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_error
+msgid "Last inbound poll error"
+msgstr "آخر خطأ في جلب الفواتير الواردة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__layer
@@ -1518,6 +1613,11 @@ msgid "Nc Inbound Polled At"
 msgstr "آخر استعلام عن الوارد"
 
 #. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__needs_correction
+msgid "Needs Correction"
+msgstr "تحتاج إلى تصحيح"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_submission__state__attention
 msgid "Needs an administrator"
 msgstr "يحتاج إلى مسؤول"
@@ -1539,6 +1639,11 @@ msgstr "مراجع الشبكة يكتبها مهيّئ المزوّد فقط."
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__next_attempt_at
 msgid "Next Attempt At"
 msgstr "موعد المحاولة التالية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__next_poll_at
+msgid "Next Poll At"
+msgstr "موعد الاستعلام التالي"
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
@@ -1584,6 +1689,7 @@ msgstr "حساب غير تفاعلي ينفّذ مهام الإرسال والح
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_state__not_applicable
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__mls_state__not_applicable
 msgid "Not applicable"
 msgstr "غير قابل للتطبيق"
 
@@ -1598,6 +1704,11 @@ msgid "Not configured"
 msgstr "غير مضبوط"
 
 #. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__exchange_state__report_only
+msgid "Not exchanged (tax reporting only)"
+msgstr "لم يتم تبادلها (إبلاغ ضريبي فقط)"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__local_state__not_required
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__scope_state__not_required
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__not_required
@@ -1607,8 +1718,8 @@ msgstr "غير مطلوبة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__ui_status
-msgid "Not required: no e-invoice obligation (see Scope). Draft: not prepared yet. Invalid: blocking findings or failed official validation. Ready: prepared (and possibly turned into XML), not yet officially validated. Validated: the official PINT-AE rules passed. Nothing has been transmitted."
-msgstr "غير مطلوبة: لا يوجد التزام بفاتورة إلكترونية (انظر النطاق). مسودة: لم تُجهَّز بعد. غير صالح: نتائج مانعة أو فشل التحقق الرسمي. جاهز: مجهّزة (وربما حُوّلت إلى XML) ولم يُتحقق منها رسمياً بعد. تم التحقق: اجتازت قواعد PINT-AE الرسمية. لم يُرسل أي شيء."
+msgid "Not required: no e-invoice obligation (see Scope). Draft: not prepared yet. Invalid: blocking findings or failed official validation. Ready: prepared (and possibly turned into XML), not yet officially validated. Validated: the official PINT-AE rules passed, nothing has been transmitted. Submitted: handed to the ASP. Accepted: the receiving side answered positively, or the document is reported without being exchanged. Rejected: the ASP or the receiving side refused it. Corrected: a newer e-invoice replaced it."
+msgstr "غير مطلوبة: لا يوجد التزام بفاتورة إلكترونية (انظر النطاق). مسودة: لم تُجهز بعد. غير صالحة: توجد ملاحظات مانعة أو فشل التحقق الرسمي. جاهزة: مُجهزة (وربما حُولت إلى XML) ولم يتم التحقق منها رسميًا بعد. تم التحقق: اجتازت قواعد PINT-AE الرسمية ولم يُرسل شيء. مُرسلة: سُلمت إلى مزوّد الخدمة. مقبولة: رد الطرف المستلم بالقبول، أو يتم الإبلاغ عن المستند دون تبادله. مرفوضة: رفضها مزوّد الخدمة أو الطرف المستلم. مصححة: حلت محلها فاتورة إلكترونية أحدث."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__submission_state__not_submitted
@@ -1623,6 +1734,7 @@ msgstr "ملاحظة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__number
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__number
 msgid "Number"
 msgstr "الرقم"
 
@@ -1670,6 +1782,12 @@ msgstr "التحقق الرسمي غير متاح"
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/correction.py:0
+msgid "Only a UAE e-invoicing user can correct an e-invoice."
+msgstr "يمكن فقط لمستخدم الفوترة الإلكترونية الإماراتية تصحيح فاتورة إلكترونية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/account_move.py:0
 msgid "Only a UAE e-invoicing user can open the e-invoice of a document."
 msgstr "لا يمكن فتح الفاتورة الإلكترونية لمستند إلا لمستخدم الفوترة الإلكترونية الإماراتية."
@@ -1703,6 +1821,12 @@ msgstr "يمكن إعادة تشغيل الإرسال الذي ينتظر مسؤ
 #: code:addons/ncollection_uae_einvoicing/models/self_billing.py:0
 msgid "Only an active agreement can be terminated."
 msgstr "يمكن إنهاء الاتفاقية النشطة فقط."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/correction.py:0
+msgid "Only an e-invoice that was refused can be corrected and submitted again."
+msgstr "يمكن فقط تصحيح فاتورة إلكترونية مرفوضة وإعادة إرسالها."
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
@@ -1812,6 +1936,11 @@ msgid "Open draft bill"
 msgstr "فتح الفاتورة المسودة"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "Open the correction"
+msgstr "فتح التصحيح"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_hold__opened_by
 msgid "Opened By"
 msgstr "فُتح بواسطة"
@@ -1851,6 +1980,12 @@ msgstr "صادرة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__outcome
 msgid "Outcome"
 msgstr "النتيجة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_outcome_unknown
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__outcome_unknown
+msgid "Outcome Unknown"
+msgstr "النتيجة غير معروفة"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
@@ -1979,6 +2114,12 @@ msgid "Pint Category"
 msgstr "فئة PINT"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/correction.py:0
+msgid "Post the corrected accounting document before preparing its e-invoice again."
+msgstr "رحّل المستند المحاسبي المصحح قبل تجهيز فاتورته الإلكترونية مرة أخرى."
+
+#. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 msgid "Prepare"
 msgstr "تجهيز"
@@ -2053,6 +2194,7 @@ msgstr "إعادة تشفير جميع بيانات الاعتماد بالمف�
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_validation__layer__readiness
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
 msgid "Readiness"
 msgstr "الجاهزية"
 
@@ -2159,7 +2301,13 @@ msgid "Refresh status"
 msgstr "تحديث الحالة"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
+msgid "Refused, to correct"
+msgstr "مرفوضة، بحاجة إلى تصحيح"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__mls_state__rejected
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__rejected
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__rejected
 msgid "Rejected"
 msgstr "مرفوضة"
@@ -2188,11 +2336,6 @@ msgstr "فشل الإبلاغ"
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_state__reported
 msgid "Reported"
 msgstr "تم الإبلاغ"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__exchange_state__report_only
-msgid "Reported to the tax authority only"
-msgstr "أُبلغ للهيئة الضريبية فقط"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_export__requested_at
@@ -2230,6 +2373,16 @@ msgid "Restart submission"
 msgstr "إعادة تشغيل الإرسال"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "Restart the submission? If the outcome of an earlier send is unknown, the ASP is asked first and nothing is sent twice."
+msgstr "هل تريد إعادة تشغيل الإرسال؟ إذا كانت نتيجة إرسال سابق غير معروفة، يُسأل مزوّد الخدمة أولًا ولا يُرسل أي شيء مرتين."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__restarted_at_attempt
+msgid "Restarted At Attempt"
+msgstr "أُعيد التشغيل عند المحاولة"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__retain_until
 msgid "Retain Until"
 msgstr "الاحتفاظ حتى"
@@ -2244,6 +2397,11 @@ msgstr "تاريخ أساس الاحتفاظ"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_retention_rule__retention_class
 msgid "Retention Class"
 msgstr "فئة الاحتفاظ"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__restarted_at_attempt
+msgid "Retries are counted from the last manual restart."
+msgstr "تُحتسب المحاولات من آخر إعادة تشغيل يدوية."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__retry_at
@@ -2277,6 +2435,16 @@ msgid "Rotate credential keys"
 msgstr "تدوير مفاتيح بيانات الاعتماد"
 
 #. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret__rotated_at
+msgid "Rotated At"
+msgstr "تاريخ التدوير"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret__rotated_by
+msgid "Rotated By"
+msgstr "نفّذ التدوير"
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__rule
 msgid "Rule"
 msgstr "القاعدة"
@@ -2285,6 +2453,11 @@ msgstr "القاعدة"
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_tax_map__pint_category__s
 msgid "S — Standard rate"
 msgstr "S — النسبة الأساسية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__unmapped_sale_tax_ids
+msgid "Sales taxes without a PINT-AE category"
+msgstr "ضرائب المبيعات غير المصنّفة وفق PINT-AE"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_secret_wizard_form
@@ -2407,6 +2580,12 @@ msgid "Seller Trn"
 msgstr "رقم التسجيل الضريبي للبائع"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/transport.py:0
+msgid "Send intents are written by the e-invoicing engine only."
+msgstr "يكتب محرك الفوترة الإلكترونية وحده سجلات نية الإرسال."
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__sender_endpoint
 msgid "Sender Endpoint"
 msgstr "العنوان الإلكتروني للمرسِل"
@@ -2474,6 +2653,11 @@ msgid "Severity"
 msgstr "الخطورة"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
+msgid "Some sales taxes have no PINT-AE VAT category yet. An invoice that uses one of them cannot be\n                        prepared: classify each one in the Tax Mapping of the e-invoicing Configuration."
+msgstr "بعض ضرائب المبيعات ليس لها فئة ضريبة قيمة مضافة في PINT-AE بعد. لا يمكن تجهيز فاتورة تستخدم إحداها: صنّف كل ضريبة في ربط الضرائب ضمن إعدادات الفوترة الإلكترونية."
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__source
 msgid "Source"
 msgstr "المصدر"
@@ -2523,6 +2707,7 @@ msgstr "الموضوع"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__submission_ids
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__submission_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__submission_id
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
 msgid "Submission"
 msgstr "الإرسال"
@@ -2568,8 +2753,14 @@ msgstr "إرسال إلى مزوّد الخدمة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__submission_state__submitted
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__submitted
 msgid "Submitted"
 msgstr "مُرسلة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_environment
+msgid "Submitted to"
+msgstr "أُرسلت إلى"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__submission_state__submitting
@@ -2595,6 +2786,11 @@ msgstr "يفعّل الفوترة الإلكترونية لهذه الشركة �
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__tax_id
 msgid "Tax"
 msgstr "الضرائب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_reference
+msgid "Tax Data Document"
+msgstr "مستند البيانات الضريبية"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_exclusive
@@ -2625,6 +2821,11 @@ msgstr "تدقيق ضريبي"
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
 msgid "Tax data (FTA)"
 msgstr "البيانات الضريبية (الهيئة الاتحادية للضرائب)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_state__tdd_available
+msgid "Tax data prepared by the ASP"
+msgstr "بيانات ضريبية جهزها مزوّد الخدمة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_tax_map
@@ -2676,9 +2877,7 @@ msgstr "تعرّف مزوّد الخدمة على إرسال مكرر بالمف
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
-msgid ""
-"The ASP refused the credentials or the configuration. An e-invoicing manager must correct the\n"
-"                    provider settings and restart the submission. Nothing is retried until then."
+msgid "The ASP refused the credentials or the configuration. An e-invoicing manager must correct the\n                    provider settings and restart the submission. Nothing is retried until then."
 msgstr "رفض مزوّد الخدمة بيانات الاعتماد أو الإعدادات. يجب على مدير الفوترة الإلكترونية تصحيح إعدادات المزوّد وإعادة تشغيل الإرسال. لا تُعاد أي محاولة حتى ذلك الحين."
 
 #. module: ncollection_uae_einvoicing
@@ -2701,6 +2900,11 @@ msgstr "لا يمكن أن تكون مدة الإصدار وفق قانون ضر
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__transaction_date
 msgid "The VAT point date when the document has one, else the invoice date."
 msgstr "تاريخ استحقاق ضريبة القيمة المضافة إن وُجد في المستند، وإلا تاريخ الفاتورة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
+msgid "The XML is generated, archived and locally checked. It has not been officially validated yet."
+msgstr "تم إنشاء ملف XML وأرشفته وفحصه محلياً. لم يتم التحقق منه رسمياً بعد."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__default_bank_account_id
@@ -2729,6 +2933,17 @@ msgstr "الاتفاقية مع المورّد التي أصدرت هذه الش
 #: code:addons/ncollection_uae_einvoicing/models/self_billing.py:0
 msgid "The agreement's state changes only through its buttons."
 msgstr "لا تتغير حالة الاتفاقية إلا من أزرارها."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "The answer to the last send was lost and the ASP could not say whether it holds the document. It may\n                    have been received, so it is not sent again by itself. Check the document at the ASP, then an\n                    e-invoicing manager restarts the submission: the ASP is asked first."
+msgstr "فُقد الرد على آخر إرسال ولم يتمكن مزوّد الخدمة من تأكيد ما إذا كان المستند لديه. ربما استلمه، لذا لا يُعاد إرساله تلقائيًا. تحقق من المستند لدى مزوّد الخدمة، ثم يعيد مدير الفوترة الإلكترونية تشغيل الإرسال: يُسأل مزوّد الخدمة أولًا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_outcome_unknown
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__outcome_unknown
+msgid "The answer to the last send was lost. The ASP is asked whether it holds the document before anything is sent again."
+msgstr "فُقد الرد على آخر إرسال. يُسأل مزوّد الخدمة عما إذا كان المستند لديه قبل إعادة إرسال أي شيء."
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
@@ -2770,10 +2985,20 @@ msgid "The dated window the decision rests on, if any."
 msgstr "الفترة الزمنية التي يستند إليها القرار، إن وُجدت."
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "The delivery failed and the ASP is trying again by itself. Do not submit the document again."
+msgstr "فشل التسليم ومزوّد الخدمة يعيد المحاولة تلقائيًا. لا ترسل المستند مرة أخرى."
+
+#. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/prepare.py:0
 msgid "The document contains a character that XML cannot carry (a control character)."
 msgstr "يحتوي المستند على حرف لا يمكن لملف XML حمله (حرف تحكم)."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__needs_correction
+msgid "The document was refused and nothing has replaced it yet: correct the data and submit it again."
+msgstr "رُفض المستند ولم يحل محله شيء بعد: صحح البيانات وأرسله مرة أخرى."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__bill_id
@@ -2822,13 +3047,13 @@ msgstr "لا يكتب سجل المستندات الواردة إلا محرك �
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__is_overdue
-msgid "The issue deadline has passed (in the UAE time zone) and the e-invoice has not been submitted."
-msgstr "انقضى الموعد النهائي للإصدار (بتوقيت الإمارات) ولم تُرسل الفاتورة الإلكترونية."
+msgid "The issue deadline has passed (in the UAE time zone) and the e-invoice has not been submitted, or it was refused and not corrected."
+msgstr "انقضى الموعد النهائي للإصدار (بتوقيت الإمارات) ولم تُرسل الفاتورة الإلكترونية، أو رُفضت ولم تُصحح."
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
-msgid "The issue deadline has passed and this e-invoice has not been submitted."
-msgstr "انقضى الموعد النهائي للإصدار ولم تُرسل هذه الفاتورة الإلكترونية."
+msgid "The issue deadline has passed and this e-invoice has not been issued: it was not submitted, or it\n                        was refused and not corrected."
+msgstr "انقضى الموعد النهائي للإصدار ولم تصدر هذه الفاتورة الإلكترونية: لم تُرسل، أو رُفضت ولم تُصحح."
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
@@ -2856,9 +3081,7 @@ msgstr "تعذّر إجراء التحقق الرسمي (%s). الفاتورة �
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_export_form
-msgid ""
-"The package is deterministic and self-verifying: MANIFEST.sha256 lists the sha256 of every\n"
-"                        file, and package.json carries the sha256 of the manifest."
+msgid "The package is deterministic and self-verifying: MANIFEST.sha256 lists the sha256 of every\n                        file, and package.json carries the sha256 of the manifest."
 msgstr "الحزمة حتمية وتتحقق من نفسها: يسرد MANIFEST.sha256 بصمة SHA-256 لكل ملف، ويحمل package.json بصمة البيان."
 
 #. module: ncollection_uae_einvoicing
@@ -2878,9 +3101,25 @@ msgid "The primary legal text this row is taken from."
 msgstr "النص النظامي الأصلي الذي أُخذ منه هذا الصف."
 
 #. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_environment
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__environment
+msgid "The provider and the environment (sandbox, production) this document was submitted to. It is never sent to, or asked of, another one."
+msgstr "مزوّد الخدمة والبيئة (تجريبية أو إنتاجية) اللذان أُرسل إليهما هذا المستند. لا يُرسل إلى غيرهما ولا يُستعلم عنه لدى غيرهما أبدًا."
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_cursor
 msgid "The provider's position in its inbound list."
 msgstr "موضع المزوّد في قائمة المستندات الواردة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "The receiving side refused the document, so it was not exchanged. Correct the data and resubmit: a\n                    new e-invoice with its own UUID is created and this one is kept exactly as it was sent."
+msgstr "رفض الطرف المستلم المستند، لذا لم يتم تبادله. صحح البيانات وأعد الإرسال: تُنشأ فاتورة إلكترونية جديدة بمعرّف UUID خاص بها وتبقى هذه كما أُرسلت تمامًا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__supersedes_id
+msgid "The refused e-invoice this one replaces. It keeps its XML, its findings and its history unchanged."
+msgstr "الفاتورة الإلكترونية المرفوضة التي تحل هذه محلها. تبقى بملف XML وملاحظاتها وسجلها دون تغيير."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__vat_issue_deadline
@@ -2963,6 +3202,11 @@ msgid "This document was already received:"
 msgstr "تم استلام هذا المستند مسبقاً:"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "This e-invoice corrects the refused"
+msgstr "تصحح هذه الفاتورة الإلكترونية الفاتورة المرفوضة"
+
+#. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/einvoice.py:0
 msgid "This e-invoice has already been checked. Prepare it again before changing its data."
@@ -2971,14 +3215,25 @@ msgstr "تم فحص هذه الفاتورة الإلكترونية بالفعل.
 #. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/einvoice.py:0
-msgid "This e-invoice has been submitted and is locked: its content cannot change. Issue a credit note or a new invoice instead."
-msgstr "أُرسلت هذه الفاتورة الإلكترونية وهي مقفلة: لا يمكن تغيير محتواها. أصدر إشعاراً دائناً أو فاتورة جديدة بدلاً من ذلك."
+msgid "This e-invoice has been submitted and is locked: its content cannot change. Issue a credit note or a new invoice instead, or use Correct and resubmit when it was refused."
+msgstr "أُرسلت هذه الفاتورة الإلكترونية وهي مقفلة: لا يمكن تغيير محتواها. أصدر إشعارًا دائنًا أو فاتورة جديدة بدلًا من ذلك، أو استخدم تصحيح وإعادة إرسال إذا كانت مرفوضة."
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/transport.py:0
 msgid "This e-invoice was already submitted."
 msgstr "أُرسلت هذه الفاتورة الإلكترونية مسبقاً."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/prepare.py:0
+msgid "This e-invoice was prepared for an earlier PINT-AE release (%s). Prepare it again."
+msgstr "جُهزت هذه الفاتورة الإلكترونية لإصدار أقدم من PINT-AE (%s). جهزها مرة أخرى."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid "This e-invoice was refused and has been corrected by"
+msgstr "رُفضت هذه الفاتورة الإلكترونية وصُححت بواسطة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_holiday_date_company_unique
@@ -3047,10 +3302,16 @@ msgstr "الفوترة الإلكترونية الإماراتية"
 #. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/account_move.py:0
+#: code:addons/ncollection_uae_einvoicing/models/correction.py:0
 #: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 msgid "UAE e-invoice"
 msgstr "فاتورة إلكترونية إماراتية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_submission_send
+msgid "UAE e-invoice ASP send intent"
+msgstr "نية إرسال الفاتورة الإلكترونية الإماراتية إلى مزوّد الخدمة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_submission
@@ -3301,6 +3562,12 @@ msgstr "مكان حفظ الاتفاقية الموقّعة ونطاقها..."
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/correction.py:0
+msgid "Whether the ASP holds this document is not known yet. Restart the submission: the ASP is asked first."
+msgstr "لم يُعرف بعد ما إذا كان هذا المستند لدى مزوّد الخدمة. أعد تشغيل الإرسال: يُسأل مزوّد الخدمة أولًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/prepare.py:0
 msgid "Whether this document needs an e-invoice changed since it was prepared. Prepare it again."
 msgstr "تغيّر ما إذا كان هذا المستند يحتاج إلى فاتورة إلكترونية منذ تجهيزه. جهّزه مرة أخرى."
@@ -3343,38 +3610,3 @@ msgstr "Z — نسبة صفرية"
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_history__response_digest
 msgid "sha256 of a provider response, never the response itself."
 msgstr "بصمة SHA-256 لاستجابة المزوّد، وليس الاستجابة نفسها."
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret__rotated_by
-msgid "Rotated By"
-msgstr "نفّذ التدوير"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret__rotated_at
-msgid "Rotated At"
-msgstr "تاريخ التدوير"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__unmapped_sale_tax_ids
-msgid "Sales taxes without a PINT-AE category"
-msgstr "ضرائب المبيعات غير المصنّفة وفق PINT-AE"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__unmapped_sale_tax_ids
-msgid "Active sales taxes of this company that no tax map classifies yet. An invoice using one of them is blocked at Prepare (NCOLLECTION:tax-unmapped); this lists them up front so a new company can be set up before its first invoice. Nothing is classified automatically: a tax's rate does not say whether it is zero rated, exempt or out of scope."
-msgstr "ضرائب المبيعات النشطة لهذه الشركة التي لم يصنّفها أي ربط ضريبي بعد. تُحظر الفاتورة التي تستخدم إحداها عند التحضير (NCOLLECTION:tax-unmapped)؛ وتُعرض هنا مسبقاً لإعداد الشركة الجديدة قبل فاتورتها الأولى. لا يُصنَّف أي شيء تلقائياً: نسبة الضريبة لا تحدد ما إذا كانت التوريدات خاضعة للنسبة الصفرية أو معفاة أو خارج النطاق."
-
-#. module: ncollection_uae_einvoicing
-#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
-msgid "Readiness"
-msgstr "الجاهزية"
-
-#. module: ncollection_uae_einvoicing
-#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
-msgid "Some sales taxes have no PINT-AE VAT category yet. An invoice that uses one of them cannot be prepared: classify each one in the Tax Mapping of the e-invoicing Configuration."
-msgstr "بعض ضرائب المبيعات ليس لها فئة ضريبية وفق PINT-AE بعد. لا يمكن تحضير فاتورة تستخدم إحداها: صنّف كل ضريبة في ربط الضرائب ضمن إعدادات الفوترة الإلكترونية."
-
-#. module: ncollection_uae_einvoicing
-#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
-msgid "The XML is generated, archived and locally checked. It has not been officially validated yet."
-msgstr "تم إنشاء ملف XML وأرشفته وفحصه محلياً. لم يتم التحقق منه رسمياً بعد."

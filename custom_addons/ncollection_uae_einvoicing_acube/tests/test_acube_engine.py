@@ -8,6 +8,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from odoo.addons.ncollection_uae_einvoicing.tests.test_inbound import BUYER_TIN, SELLER_TIN, InboundCase
@@ -64,6 +65,13 @@ class TestAcubeEngine(InboundCase):
     def _poll(self, submission):
         with trap_jobs():
             return submission._nc_job_poll()
+
+    def test_the_environment_is_fixed_by_the_first_submission(self):
+        _record, submission = self._queued()
+        self.assertEqual(submission.environment, 'acube:sandbox')
+        self._run(submission)
+        with self.assertRaises(UserError):
+            self.sender.write({'nc_acube_environment': 'production'})
 
     def test_an_invoice_from_sending_to_its_final_states(self):
         record, submission = self._queued()

@@ -45,11 +45,19 @@ class EInvoiceCallback(http.Controller):
         if not provider or not provider.adapter:
             return _reply(401)
         headers = {key.lower(): value for key, value in request.httprequest.headers.items()}
+        # until the caller is verified every failure is the same 401 and one log line: neither the existence nor the
+        # configuration of a provider is told to a stranger
         try:
             adapter = env['ncollection.einvoice']._nc_adapter(provider)
-            if not adapter.verify_callback(headers, body):
-                _logger.warning('E-invoice callback refused for provider %s: not verified', provider.id)
-                return _reply(401)
+            verified = adapter.verify_callback(headers, body)
+        except Exception as exc:  # noqa: BLE001
+            _logger.warning('E-invoice callback for provider %s cannot be verified: %s', provider.id,
+                            getattr(exc, 'code', None) or type(exc).__name__)
+            return _reply(401)
+        if not verified:
+            _logger.warning('E-invoice callback refused for provider %s: not verified', provider.id)
+            return _reply(401)
+        try:
             events = adapter.parse_callback(headers, body)
         except contract.AdapterError as exc:
             _logger.warning('E-invoice callback for provider %s not accepted: %s', provider.id, exc.category.value)

@@ -20,6 +20,8 @@ Rules:
 * Credentials are typed by the operator into *Set a credential* (write-only, encrypted). Never in chat, git, logs or evidence.
 * Sandbox only. The adapter refuses the production host unless the server sets `NC_ACUBE_ALLOW_PRODUCTION=1`; leave it unset.
 * Synthetic documents only: no real customer, no real TIN.
+* The test tenants are thrown away afterwards. A provider that has submitted one document can never change from sandbox to production: a
+  document accepted by a sandbox was never issued, and production would truthfully not know it.
 
 ## 2. Local preparation
 
@@ -56,6 +58,7 @@ Rules:
 | S11 | Provoke a delivery failure | *Provider is retrying*; no second document from us |
 | S12 | B → A: invoice and credit note | one intake each in A, DRAFT bill / refund; nothing in another tenant |
 | S13 | Isolation: from A ask for a document id of B; send A's callback an id of B, and a wrong token | nothing stored; 401 for the wrong token |
+| S13b | Record the HTTP status A-Cube gives A for B's document (403 or 404) | nothing stored either way. 404 ends quietly; a 403 is read as a credentials problem and asked again, so if that is the answer the adapter needs a rule for it |
 | S14 | More than 100 inbound documents, some arriving during the poll | every one recorded exactly once |
 | S15 | 480, 81, 389, 261, an export, a deemed supply | accepted; predefined endpoints end as *Reported only* |
 | S16 | A burst that meets the rate limit | `Retry-After` respected; no document lost or doubled |

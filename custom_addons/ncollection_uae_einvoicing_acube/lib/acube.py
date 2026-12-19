@@ -176,7 +176,8 @@ class AcubeAdapter(contract.AdapterBase):
 
     def _token(self, renew=False):
         email = self.secrets('email')
-        key = (self._database(), getattr(self.provider, 'id', None), self.environment,
+        # the company's TIN is part of the key: another company means another scope check (_check_scope)
+        key = (self._database(), getattr(self.provider, 'id', None), self.environment, self._own_tin(),
                hashlib.sha256(email.encode('utf-8')).hexdigest()[:16])
         cached = _TOKENS.get(key)
         if cached and not renew and cached[1] - TOKEN_MARGIN > self.clock():
@@ -330,11 +331,15 @@ class AcubeAdapter(contract.AdapterBase):
                 raise self._inconclusive(response.status, response)
             items = self._items(response)
             for item in items:
-                if (self._field(item, number_key) != number
-                        or str(item.get('documentTypeCode')) != str(request.type_code)
-                        or self._party_id(item, 'recipient').split(':', 1)[-1] != recipient
-                        or not self._uuid(item)):
+                # only a value that is present AND different rules a row out; what the list leaves out is decided by
+                # the document itself, and a row that cannot be read is not an absence
+                listed = (str(self._field(item, number_key) or ''), str(item.get('documentTypeCode') or ''),
+                          self._party_id(item, 'recipient').split(':', 1)[-1])
+                if any(have and have != want for have, want in zip(
+                        listed, (number, str(request.type_code), recipient))):
                     continue
+                if not self._uuid(item):
+                    raise self._inconclusive(None)
                 source = self._call('GET', '/%s/%s/source' % (collection, self._uuid(item)), accept='application/xml')
                 if source.status != 200:
                     raise self._inconclusive(source.status, source)

@@ -16,6 +16,7 @@ from . import test_ui_access
 from . import test_real_move_crosscheck
 from . import test_transport
 from . import test_correction
+from . import test_transport_hardening
 from . import test_inbound
 from . import test_runner_scope
 from . import test_self_billing

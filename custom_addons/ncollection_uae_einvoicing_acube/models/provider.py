@@ -16,3 +16,8 @@ class EInvoiceProviderAcube(models.Model):
         required=True,
         help="Sandbox: ae-sandbox.api.acubeapi.com (test network). Production: ae.api.acubeapi.com. Credentials are "
         "issued per environment by A-Cube.")
+
+    def _nc_environment(self):
+        if self.adapter == 'acube':
+            return 'acube:%s' % self.nc_acube_environment
+        return super()._nc_environment()

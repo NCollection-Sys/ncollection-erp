@@ -44,6 +44,7 @@ from odoo.addons.queue_job.exception import RetryableJobError
 
 from ..lib import adapter_contract as contract
 from ..lib import backoff, inbound_parse, spec, validator
+from .guards import without_unsafe_defaults
 
 _logger = logging.getLogger(__name__)
 
@@ -151,7 +152,7 @@ class EInvoiceInbound(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise UserError(self.env._("Inbound documents are recorded by the e-invoicing engine only."))
-        return super().create(vals_list)
+        return super(EInvoiceInbound, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
@@ -188,7 +189,11 @@ class EInvoiceInbound(models.Model):
         named = (document.receiver_endpoint or '').rsplit(':', 1)[-1].strip()
         try:
             facts = inbound_parse.parse(document.xml or b'')
-            parties = {facts[role].get(key) for role in ('seller', 'buyer') for key in ('trn', 'endpoint_id')}
+            # when the provider names nobody, the document itself must be ADDRESSED to us: naming us as its issuer
+            # is not enough
+            receiver = 'seller' if facts.get('type_code') in inbound_parse.SELF_BILLED_TYPES else 'buyer'
+            roles = ('seller', 'buyer') if named else (receiver,)
+            parties = {facts[role].get(key) for role in roles for key in ('trn', 'endpoint_id')}
         except inbound_parse.InboundError:
             parties = None
         if (named and named not in ours) or (parties is not None and not parties & ours):
@@ -232,8 +237,11 @@ class EInvoiceInbound(models.Model):
                 })
         except psycopg2.errors.UniqueViolation:
             # a concurrent delivery (callback racing a poll) recorded it first
-            return Inbound.search([('provider_id', '=', provider.id), '|', ('asp_document_id', '=', asp_document_id),
-                                   ('message_id', '=', document.message_id)], limit=1)
+            winner = Inbound.search([('provider_id', '=', provider.id), '|', ('asp_document_id', '=', asp_document_id),
+                                     ('message_id', '=', document.message_id)], limit=1)
+            if not winner:  # committed after this transaction's snapshot: the next run sees it
+                raise RetryableJobError('a concurrent delivery recorded the document', seconds=60) from None
+            return winner
         attachment = self.env['ir.attachment'].sudo().create({
             'name': 'inbound-%s.xml' % record.id, 'raw': document.xml, 'mimetype': 'application/xml',
             'res_model': record._name, 'res_id': record.id, 'company_id': record.company_id.id,
@@ -313,6 +321,13 @@ class EInvoiceInbound(models.Model):
             self._nc_move('validation_failed', 'official_validation_failed', 'OFFICIAL:%s' % official[0],
                           'failed official rules: %s' % ', '.join(official))
             return 'validation_failed'
+        issuer = facts['buyer' if self_billed else 'seller']
+        sender = (self.sender_endpoint or '').rsplit(':', 1)[-1].strip()
+        if sender and sender not in (issuer.get('endpoint_id'), issuer.get('trn')):
+            # before the identity is claimed: a document sent by somebody else must not make the real one a duplicate
+            self._nc_move('review', 'sender_mismatch', 'NCOLLECTION:inbound_sender',
+                          'the network says that %s sent this document, which names another issuer' % sender)
+            return 'review'
         key = self._nc_domain_key(facts)
         original = self.search([('domain_key', '=', key), ('state', '!=', 'duplicate'), ('id', '!=', self.id)],
                                limit=1)
@@ -444,7 +459,8 @@ class EInvoiceInbound(models.Model):
             move_type = 'in_invoice' if facts['kind'] == 'invoice' else 'in_refund'
         try:
             with self.env.cr.savepoint():
-                bill = self.env['account.move'].sudo().with_company(company).create({
+                Move = without_unsafe_defaults(self.env['account.move'], ()).sudo()
+                bill = Move.with_company(company).create({
                     'move_type': move_type, 'company_id': company.id, 'partner_id': self.partner_id.id,
                     'ref': facts['number'], 'invoice_date': facts['issue_date'],
                     'invoice_date_due': facts['due_date'] or facts['issue_date'], 'currency_id': currency.id,
@@ -601,7 +617,7 @@ class EInvoiceInboundHistory(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise UserError(self.env._("The inbound history is written by the e-invoicing engine only."))
-        return super().create(vals_list)
+        return super(EInvoiceInboundHistory, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if vals:

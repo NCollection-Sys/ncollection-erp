@@ -23,6 +23,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from ..lib import export_package
+from .guards import without_unsafe_defaults
 
 MANAGER = 'ncollection_uae_einvoicing.group_einvoice_manager'
 
@@ -91,7 +92,7 @@ class EInvoiceExport(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise UserError(self.env._("Evidence exports are created with 'Create evidence package' only."))
-        return super().create(vals_list)
+        return super(EInvoiceExport, without_unsafe_defaults(self, ())).create(vals_list)
 
     def write(self, vals):
         if not self.env.su or set(vals) - {'attachment_id'}:

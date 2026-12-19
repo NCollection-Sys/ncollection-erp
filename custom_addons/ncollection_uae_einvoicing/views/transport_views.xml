@@ -72,6 +72,7 @@
                             <field name="transport_next_attempt" readonly="1" invisible="not transport_next_attempt"/>
                             <field name="transport_error" readonly="1" invisible="not transport_error"/>
                             <field name="correlation_id" readonly="1"/>
+                            <field name="transport_environment" readonly="1"/>
                             <field name="asp_reference" readonly="1"/>
                             <field name="exchange_reference" readonly="1"/>
                             <field name="fta_reference" readonly="1"/>

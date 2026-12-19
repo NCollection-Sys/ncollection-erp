@@ -4,9 +4,8 @@
 An accredited provider's answer to a refusal is "fix the document and send a new one" (A-Cube, document lifecycle;
 Peppol MLS ``RE`` is final for the transmission it is about). A submitted document is immutable, so nothing here edits
 it: the correction is a NEW e-invoice record of the same accounting document, one revision higher, with its own UUID,
-its
-own XML and its own official validation. The refused record keeps its XML, findings, provider events and history, and
-the two point at each other.
+its own XML and its own official validation. The refused record keeps its XML, findings, provider events and history,
+and the two point at each other.
 
 When it is allowed, all enforced here and not only by the button:
 
@@ -23,6 +22,7 @@ from odoo import models
 from odoo.exceptions import AccessError, UserError
 
 from ..lib.identity import FLAG_ORDER
+from .guards import without_unsafe_defaults
 
 USER_GROUP = 'ncollection_uae_einvoicing.group_einvoice_user'
 # what the user chose for the refused document and would otherwise type again
@@ -66,7 +66,14 @@ class EInvoiceCorrection(models.Model):
             raise UserError(self.env._("Only an e-invoice that was refused can be corrected and submitted again."))
         if self.move_id.state != 'posted':
             raise UserError(self.env._("Post the corrected accounting document before preparing its e-invoice again."))
-        refused = self.sudo()
+        # the caller's context must not reach the engine: ``default_local_state`` and the like would forge the
+        # correction
+        refused = without_unsafe_defaults(self, ()).sudo()
+        if (refused.submission_state == 'permanent_failure'
+                and self.env['ncollection.einvoice.submission.send']._nc_open_since(refused.current_submission_id)):
+            raise UserError(self.env._(
+                "Whether the ASP holds this document is not known yet. Restart the submission: the ASP is asked "
+                "first."))
         values = {name: refused[name] for name in CARRIED}
         values.update(
             move_id=refused.move_id.id,
@@ -80,7 +87,7 @@ class EInvoiceCorrection(models.Model):
         except psycopg2.errors.UniqueViolation:
             raise UserError(self.env._("Another user has just started this correction. Reload the page.")) from None
         for line in refused.line_ids.filtered(lambda item: item.move_line_id.move_id == refused.move_id):
-            self.env['ncollection.einvoice.line'].sudo().create({
+            refused.env['ncollection.einvoice.line'].create({
                 'einvoice_id': correction.id,
                 'move_line_id': line.move_line_id.id,
                 'sequence': line.sequence,
