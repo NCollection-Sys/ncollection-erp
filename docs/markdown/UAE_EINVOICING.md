@@ -5,68 +5,69 @@ Module `ncollection_uae_einvoicing` (engine), master data in `ncollection_accoun
 is what the code now does and why. Status of every compliance claim is stated: **FACT** (verified in a cited source or by a test),
 **DECISION** (taken by the project owner), **OPEN COMPLIANCE QUESTION (OCQ)** (not conclusively established, not guessed).
 
-## 0. Regulatory baseline (re-baselined 2026-10-28)
+## 0. Regulatory baseline (re-baselined 2026-12-19)
 
 The Ministry of Finance eInvoicing page (https://mof.gov.ae/en/about-us/initiatives/einvoicing/) is the primary source. Every entry
 below was read from the published PDF; the registry in code is `lib/sources.py` (MoF instruments) and `lib/spec.py` (Peppol
-specifications). **Superseded and no longer cited as current:** Guidelines V1.1 (1 Jun 2026) and Mandatory Fields V1.0 (23 Feb 2026).
+specifications). **Superseded and no longer cited as current:** Guidelines V1.1 and V2.0, Mandatory Fields V1.0, Cabinet Decision 106/2025 and PINT-AE 1.0.4.
 
 | Source | Version / date | What it fixes for this engine |
 |---|---|---|
-| UAE Electronic Invoicing Guidelines | **V2.0**, Oct 2026 | the five-corner model (§5.1), scope (§6), exclusions (§7), phases (§8), document categories / scenarios / tax categories (§10), storage (§5.4, App 4), advances and retention (App 5), identification and classification (App 6) |
+| UAE Electronic Invoicing Guidelines | **V2.1**, 25 Nov 2026 | the five-corner model (§5.1), scope (§6), exclusions (§7), phases (§8), document categories / scenarios / tax categories (§10), storage (§5.4, App 4), advances and retention (App 5), identification and classification (App 6) |
 | UAE Electronic Invoice Mandatory Fields | **V1.1**, 28 Oct 2026 | 51 fields for an electronic tax invoice (§4.1), 49 for a commercial electronic invoice (§4.2) |
 | Ministerial Decision 243/2025, as amended by **MD 197/2026** | MD 197 in force 1 Oct 2026 | exclusions (Art 4), credit-note cases (Art 6(2)), issuance deadline (Art 6(4)–(5)), agent (Art 8), self-billing (Art 9), retention (Art 11); Art 12 repealed |
 | Ministerial Decision 244/2025, as amended by **MR 66/2026** | MR 66 published May 2026 | phased implementation dates |
 | Ministerial Decision 168/2026 | in force 1 Oct 2026 | ASP accreditation (replaces MD 64/2025 and MR 56/2026); no engine behaviour depends on it |
-| Cabinet Decision 106/2025 | final version, 8 Dec 2025 | violations and administrative penalties |
-| PINT AE Billing | **1.0.4**, 2026-06-02, Final (PDK 1.4.4) | the vendored, unmodified rule set (§2) |
-| PINT AE Self-Billing | **1.0.4** | same data model; its own type codes 389 / 480 and 261 / 81 (`spec.COMPANION_SPECS`) |
+| **Cabinet Decision 173/2026** | published on the MoF page (the PDF leaves its issue date blank) | violations and administrative penalties; **repeals Cabinet Decision 106/2025** |
+| PINT AE Billing | **1.0.5**, 2026-11-17, Final | the vendored, unmodified rule set (§2) |
+| PINT AE Self-Billing | **1.0.5** | same data model; its own type codes 389 / 480 and 261 / 81 (`spec.COMPANION_SPECS`) |
 | UAE Tax Data Document | **1.0.4**, 2026-07-29, Final | reported by the ASPs (Corners 2 and 3), not by this engine |
 
 **Current effective requirements** (each is the source's own wording, summarised):
 
-* **Six document categories** (Guidelines V2.0 §10.1): electronic Tax Invoice, electronic Tax Credit Note, Commercial Invoice,
+* **Six document categories** (Guidelines V2.1 §10.1): electronic Tax Invoice, electronic Tax Credit Note, Commercial Invoice,
   Electronic Credit Note, self-billed electronic Tax Invoice, self-billed electronic Tax Credit Note. There is no self-billing of
   commercial invoices (§10.3) and no "provisional invoice" category (§10.1).
-* **Eight combinable scenarios** (Guidelines V2.0 §10.4; Mandatory Fields V1.1 field 5, the BTAE-02 flags in this order): free zone,
+* **Eight combinable scenarios** (Guidelines V2.1 §10.4; Mandatory Fields V1.1 field 5, the BTAE-02 flags in this order): free zone,
   deemed supply, margin scheme, summary invoice, continuous supply, disclosed agent billing, e-commerce, export. Several may apply
   to one document (§10.4, p. 31).
-* **Tax categories** (Guidelines V2.0 §10.5): standard rate, exempt, outside the scope, reverse charge, zero rated, margin scheme.
+* **Tax categories** (Guidelines V2.1 §10.5): standard rate, exempt, outside the scope, reverse charge, zero rated, margin scheme.
   **Domestic reverse charge** (§10.5.1) applies only between two VAT registrants, for electronic devices, precious metals and stones,
   crude or refined oil, natural gas, pure hydrocarbons and **metal scrap**; the invoice carries no VAT, a **narrative** of the
   reverse-charge reason, and the goods type. Imports of concerned goods/services carry no e-invoicing requirement.
-* **Scope** (Guidelines V2.0 §6.1–6.2): every Business Transaction of a Person in business (B2B, B2G, G2B, G2G); supplies to or from
+* **Scope** (Guidelines V2.1 §6.1–6.2): every Business Transaction of a Person in business (B2B, B2G, G2B, G2G); supplies to or from
   natural persons who are not in business are outside the scope.
 * **Exclusions** (MD 243 Art 4 as amended by MD 197 Art 2): sovereign Government transactions not in competition with the private
   sector; airline passenger transport with an electronic ticket and its ancillary services with an EMD; airline cargo with an air
   waybill for 24 months from the date the e-invoicing system becomes effective; financial services exempt or zero-rated under
   Art 42 of the VAT Executive Regulation; **transactions between members of the same Tax Group for 24 months from 1 January 2027
-  (through 31 December 2028)**. Guidelines V2.0 §6.3.2.1 describes the Tax Group window as a grace period that changes the timing
+  (through 31 December 2028)**. Guidelines V2.1 §6.3.2.1 describes the Tax Group window as a grace period that changes the timing
   only; the Decision text lists it as an Excluded Transaction. The engine follows the Decision text and cites both.
 * **Issuance deadline** (MD 243 Art 6(5) as replaced by MD 197 Art 2): **14 Business Days** from the Date of Business Transaction,
   subject to Art 6(4) (a Registrant issues within the timeline of the VAT Law, a separate rule).
-* **Storage** (MD 243 Art 11 as replaced by MD 197 Art 2; Guidelines V2.0 §5.4, App 4): retention for the Tax Procedures Law period,
+* **Storage** (MD 243 Art 11 as replaced by MD 197 Art 2; Guidelines V2.1 §5.4, App 4): retention for the Tax Procedures Law period,
   producible to the Authority; **the former requirement to store inside the UAE is removed**.
 * **System failure** (MD 197 Art 1(3) and Art 3): the definition and **the notification obligation of former Art 12 are repealed**. The
-  engine implements no system-failure notice. (Guidelines V2.0 App 3 still asks Persons to make sure their ASP notifies the FTA of
+  engine implements no system-failure notice. (Guidelines V2.1 App 3 still asks Persons to make sure their ASP notifies the FTA of
   service disruptions; that is the ASP's act.)
-* **Timetable** (MD 244 Art 5 as amended by MR 66; Guidelines V2.0 §8.3): Revenue ≥ AED 50m: appoint an ASP by **30 Oct 2026**,
+* **Timetable** (MD 244 Art 5 as amended by MR 66; Guidelines V2.1 §8.3): Revenue ≥ AED 50m: appoint an ASP by **30 Oct 2026**,
   implement by **1 Jan 2027**; Revenue < AED 50m: 31 Mar 2027 / 1 Jul 2027; Government Entities: 31 Mar 2027 / 1 Oct 2027. Pilot and
   voluntary adoption from 1 Jul 2026 (§8.1–8.2).
-* **Penalties:** Cabinet Decision 106/2025. Guidelines V2.0 §11.2 cites a Cabinet Decision No. 173 of 2026 that is **not published** on
-  the MoF page: it is not cited as a fact (OCQ-19).
+* **Penalties:** Cabinet Decision 173/2026, which repeals 106/2025 (OCQ-19 closed).
+* **Which PINT-AE release applies:** 1.0.5 is the published release; the date from which it is mandatory (3 December 2026) was found in
+  secondary sources only. The engine prepares, validates and submits every NEW document under 1.0.5.
 
 ## 1. What it is, and is not
 
 * NCollection is **Corner 1** of the five-corner model: it prepares the document and hands it to the customer's Accredited Service
-  Provider (ASP). It is not the FTA and not an ASP. [FACT: UAE Electronic Invoicing Guidelines V2.0 §5.1]
+  Provider (ASP). It is not the FTA and not an ASP. [FACT: UAE Electronic Invoicing Guidelines V2.1 §5.1]
 * **No ASP is selected or built in.** The core holds a provider-independent **transport engine** (§9a: queue, idempotency,
   retries, callbacks, confirmations) that reaches an ASP only through the adapter interface; a `ncollection_uae_einvoicing_<asp>`
   module is the only place a provider's network calls, formats and credentials' *use* live. There is still no HTTP client in the
   core. Decided 2026-10-28: the engine is built and proven against the contract adapter now; a real adapter follows the choice of
   an ASP and its sandbox, and **release stays blocked until one is proven**.
 * **Confirmations are the ASP's.** The Tax Data Document and the report to the FTA are the ASP's acts; NCollection consumes and
-  stores the ASP's confirmations and never generates a TDD itself (decided 2026-10-28; Guidelines V2.0 §5.1).
+  stores the ASP's confirmations and never generates a TDD itself (decided 2026-10-28; Guidelines V2.1 §5.1).
 * **Scope:** customer invoices (`out_invoice`, 380 / 480) and customer credit notes (`out_refund`, 381 / 81) on PINT AE
   **Billing**; and, since Cycle 3 (2026-10-29), **self-billed** documents on PINT AE **Self-Billing** (§9d): a vendor bill
   (`in_invoice`, 389) or vendor refund (`in_refund`, 261) that THIS company issues for its supplier under an active
@@ -74,43 +75,58 @@ specifications). **Superseded and no longer cited as current:** Guidelines V1.1 
   and a bill that itself came from a received e-invoice can never be self-billed. Inbound documents (§9c) are stored, matched
   and turned only into a DRAFT vendor bill, or for a received self-billed document a DRAFT customer invoice.
 * The **PDF is unchanged**: it is the printable representation. The e-invoice is the structured XML. No QR code or barcode is added
-  (the UAE e-invoice has none). [FACT: Guidelines V2.0 §5.3]
+  (the UAE e-invoice has none). [FACT: Guidelines V2.1 §5.3]
 
 ## 2. Pinned official resources
 
-`resources/pint_ae/1.0.4/` holds **unmodified** copies of: the two Schematron bundles (`.sch` and the preprocessed `.xslt`), 17 code
-lists, 27 invoice and 3 credit-note samples. `MANIFEST.txt` gives the sha256 of every file and of the source archive
-(`1e8b0bd5…491f`, 1,019,347 bytes, `Last-Modified` 2026-07-29, release 1.0.4 of 2026-06-02, status Final). `lib/spec.py` is the only
-place the release, the specification identifiers and the constants live; `verify_resources()` detects a changed, missing or
-unlisted file and a test fails if the version string appears anywhere else in `lib/`. Adding a release is a new profile and a new
-folder, not a code search (the Schematron was revised six times in its first year).
+`resources/pint_ae/1.0.5/` (Billing) and `resources/pint_ae_sb/1.0.5/` (Self-Billing) hold **unmodified** copies of the official
+OpenPeppol packages: the Schematron bundles (`.sch` and the preprocessed `.xslt`), the code lists and the samples. Each
+`MANIFEST.txt` names the source and carries the sha256 of every file and of the source archive:
 
-`resources/pint_ae_sb/1.0.4/` holds the **PINT AE Self-Billing 1.0.4** package the same way (profile `pint-ae-sb-1.0.4`; source
-`https://docs.peppol.eu/poac/ae/upcoming/pint-ae-sb/resources.zip`, sha256 `7e6e58f1…3d15`, 784,521 bytes, `Last-Modified`
-2026-07-29, PDK 1.4.4): the two Schematron bundles, the same 17 code lists, and the two official samples (`Self Billing.xml`,
-`Self billing tax credit note.xml`). Compared byte for byte with Billing 1.0.4 (2026-10-29): the jurisdiction rules are
-**identical**; the UBL rules differ in ONE assert, `ibr-cl-01` (type codes 389/480 and 261/81 instead of 380/480 and 381/81);
-the code lists are identical except `UNCL1001-inv` / `UNCL1001-cn`. `CustomizationID` `urn:peppol:pint:selfbilling-1@ae-1`,
-`ProfileID` `urn:peppol:bis:selfbilling`. Its own `MANIFEST.txt`, so its rule-set fingerprint differs from Billing's.
+| Package | Source | sha256 of the archive | Rule-set fingerprint (validator) |
+|---|---|---|---|
+| Billing 1.0.5 | `docs.peppol.eu/poac/ae/v1.0.5/pint-ae/resources.zip` | `93197ec3f64e644a71ca0753e830a99f859054797d149556970e1e1c1741fbb9` | `bccddb9fa8e66b6e…` |
+| Self-Billing 1.0.5 | the `pint-ae-sb` package of the same release | `27041c5076da1b436a77b1171afc065c1f3cfbbe588869018c3f7f259db5c2a9` | `df1e78f6df02bbb7…` |
+
+`lib/spec.py` is the only place a release, the specification identifiers and the constants live; `verify_resources()` detects a
+changed, missing or unlisted file. Adding a release is a new profile and a new folder.
+
+**What changed from 1.0.4 to 1.0.5, and what the engine does** (each difference is a field of the profile, so a 1.0.4 document is still
+explained by the 1.0.4 rules):
+
+| Change | Engine |
+|---|---|
+| metal scrap has a reverse-charge goods code (`DL8.48.8.3`) | offered in the tax map from the official list; the engine's own blocked placeholder is gone (migration) |
+| the billing frequency is read from `InvoicePeriod/cbc:DescriptionCode`; `OTH` needs a note (`ibr-160-ae`) | the element follows the profile; new field *Invoice note* |
+| a service no longer needs a SAC code | optional |
+| line and adjustment amounts are checked with the published tolerance | the engine's own check uses the same one, so it never accepts what the rules refuse |
+| an E document adjustment needs its exemption reason (`ibr-168/169-ae`), an AE one its rate | checked at Prepare |
+| `ibr-132` legal registration authority, `ibr-128-ae` delivery emirate, the disclosed principal's TRN | checked at Prepare |
+| buyers on a predefined endpoint need less identification | relaxed as published |
+
+**Documents prepared or issued under an earlier release.** `1.0.4` stays vendored. A document that was SUBMITTED keeps its release, XML,
+findings and validation evidence; nothing rewrites it. One that was only prepared must be prepared again before it can be validated or
+submitted (`_nc_require_current_release`).
 
 ## 3. Upstream artifact discrepancies (recorded, never "fixed")
 
+The findings are those of 1.0.4; a row marked *corrected* is still true of the vendored 1.0.4 files and no longer of 1.0.5.
 Registered in `lib/upstream.py`, each with evidence, the engine's handling and a check that it is *still true* of the pinned files, so a
 new release that corrects one forces a human review.
 
 | Id | Finding | Handling |
 |---|---|---|
-| `greek-nu-margin-code` | the code-list file gives the margin-scheme category as GREEK capital Nu (U+039D); the Schematron and the official sample use LATIN `N` | the engine emits Latin `N`; the file is read as published; `tax_categories` is an explicit tested set |
+| `greek-nu-margin-code` (corrected by 1.0.5) | the code-list file gives the margin-scheme category as GREEK capital Nu (U+039D); the Schematron and the official sample use LATIN `N` | the engine emits Latin `N`; the file is read as published; `tax_categories` is an explicit tested set |
 | `hs-sac-min-digits-placeholder` | rule `ibr-187-ae` (minimum digits of HS/SAC) is a placeholder: `test="true()"`, message says "X digits" | digits-only is an NCollection *warning*; no length is enforced (OCQ-5) |
 | `self-billing-type-codes-missing` | the BILLING type lists contain 380/480 and 381/81 only; the self-billing codes are in the separate PINT AE Self-Billing 1.0.4 lists (389/480, 261/81) | self-billing is its own profile and rule set (§2, §9d); Billing never emits 389/261 and its rules refuse them (`ibr-cl-01`, proven both ways in `e2e_check.py`) |
-| `self-billing-credit-rules-not-applied` | `ibr-055-ae` (preceding reference), `ibr-158-ae` (credit reason), `ibr-124-ae` (no VAT point date) and `ibr-151-ae` (not only E/O) name only 380/381/81, so they never fire for 389/261, in the Self-Billing package too | the engine applies the same four requirements to self-billed documents as ITS OWN rules (`NCOLLECTION:self-billing-ibr-055-ae` …): a self-billed tax credit note is a Tax Credit Note (VAT Decree-Law Art 70; Guidelines V2.0 §10.3) |
-| `ecommerce-sample-flagged-as-export` | the official sample "Supply through e-commerce" carries transaction type `00000001`, the EXPORT position (`ibr-152-ae`), not e-commerce `00000010` (`ibr-142-ae`) | the engine follows the rules' positions (`identity.FLAG_ORDER`), not the sample |
-| `exempt-only-tax-invoice-refused` | fatal `ibr-151-ae` refuses a 380/381 whose lines are all E/O, while Guidelines V2.0 App 6 §18.3.1 says 480 is not for exempt or zero-rated supplies | DECISION 2026-10-28: follow the fatal rule (all E/O ⇒ 480/81; any S/Z/AE/N ⇒ 380/381); OCQ-20 |
-| `billing-frequency-description-code` | `ibr-160-ae` tests `InvoicePeriod/cbc:DescriptionCode`, the official sample uses `cbc:Description` | the engine writes `cbc:Description` like the sample; the 'Others' note is not enforced by anyone yet (follow-up) |
-| `metal-scrap-goods-type-missing` | Guidelines V2.0 §10.5.1 lists metal scrap as reverse-charge goods; fatal `ibr-006-ae` accepts only the five shipped GoodsType codes | metal scrap is recognised in the tax map and BLOCKED with `NCOLLECTION:rcm-goods-type-not-in-release`; no code invented (OCQ-6) |
+| `self-billing-credit-rules-not-applied` | `ibr-055-ae` (preceding reference), `ibr-158-ae` (credit reason), `ibr-124-ae` (no VAT point date) and `ibr-151-ae` (not only E/O) name only 380/381/81, so they never fire for 389/261, in the Self-Billing package too | the engine applies the same four requirements to self-billed documents as ITS OWN rules (`NCOLLECTION:self-billing-ibr-055-ae` …): a self-billed tax credit note is a Tax Credit Note (VAT Decree-Law Art 70; Guidelines V2.1 §10.3) |
+| `ecommerce-sample-flagged-as-export` (corrected by 1.0.5) | the official sample "Supply through e-commerce" carries transaction type `00000001`, the EXPORT position (`ibr-152-ae`), not e-commerce `00000010` (`ibr-142-ae`) | the engine follows the rules' positions (`identity.FLAG_ORDER`), not the sample |
+| `exempt-only-tax-invoice-refused` | fatal `ibr-151-ae` refuses a 380/381 whose lines are all E/O, while Guidelines V2.1 App 6 §18.3.1 says 480 is not for exempt or zero-rated supplies | DECISION 2026-10-28: follow the fatal rule (all E/O ⇒ 480/81; any S/Z/AE/N ⇒ 380/381); OCQ-20 |
+| `billing-frequency-description-code` (corrected by 1.0.5) | `ibr-160-ae` tests `InvoicePeriod/cbc:DescriptionCode`, the official sample uses `cbc:Description` | the engine writes `cbc:Description` like the sample; the 'Others' note is not enforced by anyone yet (follow-up) |
+| `metal-scrap-goods-type-missing` (corrected by 1.0.5) | Guidelines V2.1 §10.5.1 lists metal scrap as reverse-charge goods; fatal `ibr-006-ae` accepts only the five shipped GoodsType codes | metal scrap is recognised in the tax map and BLOCKED with `NCOLLECTION:rcm-goods-type-not-in-release`; no code invented (OCQ-6) |
 | `no-endpoint-format-rule` | no official rule checks the endpoint's format (a 9-digit seller TIN validates) | `NCOLLECTION:tin-must-be-10-digits` is our own rule and is reported as such |
-| `emirate-rule-shadowed` | `ibr-128-ae` sits in the generic address rule, after the seller/buyer-specific ones in the same pattern; only the first matching rule fires, so an invalid emirate (`DU`) **validates clean** | the engine's explicit emirate map is the only enforcement |
-| `exemption-code-outside-list` | an official sample uses `VATEX-AE-EDU`, outside the shipped four-code list, and validates | presence is official (`ibr-167-ae`); membership is an NCollection warning |
+| `emirate-rule-shadowed` (corrected by 1.0.5) | `ibr-128-ae` sits in the generic address rule, after the seller/buyer-specific ones in the same pattern; only the first matching rule fires, so an invalid emirate (`DU`) **validates clean** | the engine's explicit emirate map is the only enforcement |
+| `exemption-code-outside-list` (corrected by 1.0.5) | an official sample uses `VATEX-AE-EDU`, outside the shipped four-code list, and validates | presence is official (`ibr-167-ae`); membership is an NCollection warning |
 | `payment-means-list-differs-from-website` | shipped list has nine codes; the website says 30/48/54/55 | the pinned artifact wins; `48` is never emitted (OCQ-17) |
 
 Every finding the engine reports names whose rule it is: `OFFICIAL:<assert id>` or `NCOLLECTION:<name>`. An NCollection rule is
@@ -128,19 +144,19 @@ participant id, endpoint id and scheme id are five things:
 * **Neither is ever derived from the other or from `vat`; there is no copy helper and no fallback to `vat`**; they are not
   synchronised between a company and its contacts (`copy=False`, outside `_commercial_fields`).
 * **OCQ-1 (open, re-confirmed against the current versions):** the two current official documents still disagree on the TIN's
-  origin — Mandatory Fields V1.1 (28 Oct 2026) §2 and glossary: the first 10 digits of the *Corporate Tax* TRN; Guidelines V2.0 §2
+  origin — Mandatory Fields V1.1 (28 Oct 2026) §2 and glossary: the first 10 digits of the *Corporate Tax* TRN; Guidelines V2.1 §2
   and App 6 §18.1: the first 10 digits of the TRN *the Person has been issued*, its own (both: not the Tax Group representative's;
   App 6 §18.1.2 sends a Person whose VAT and Corporate Tax profiles show different TINs to the FTA). Therefore the TIN is stored
-  explicitly and never computed, and the engine does not choose between the two readings. Guidelines V2.0 App 6 §18.1.1 also fixes
+  explicitly and never computed, and the engine does not choose between the two readings. Guidelines V2.1 App 6 §18.1.1 also fixes
   where the seller's identifier goes: a VAT-registered seller's TRN in IBT-031, a seller not registered for VAT puts its TIN in
   IBT-032 (rule ibr-177-ae); the builder does exactly that.
-* **UUID (OCQ-14, resolved Cycle 4 as far as the sources allow):** Guidelines V2.0 §5.2 #7 assigns *generating* the UUID to the ASP,
+* **UUID (OCQ-14, resolved Cycle 4 as far as the sources allow):** Guidelines V2.1 §5.2 #7 assigns *generating* the UUID to the ASP,
   but fatal `ibr-193-ae` requires `cbc:UUID` in the document Corner 1 hands over, and official validation (and the ASP's own) runs on
   that document. So the engine is the authority for the DOCUMENT's `cbc:UUID`: generated once (RFC 4122 v4) at first preparation,
   locked at submission, never reused; the ASP's identifier is a DIFFERENT field (`asp_reference`; A-Cube's `invoiceId`). A-Cube's
   published contract returns its own resource uuid and does not say it rewrites `cbc:UUID` — SANDBOX-VERIFY; if an ASP does, its value
   is stored as the provider reference, never written over ours.
-* **Foreign buyer (R05, Cycle 4; Guidelines V2.0 §18.2.3):** a buyer whose country is not AE, with no UAE TIN, and with
+* **Foreign buyer (R05, Cycle 4; Guidelines V2.1 §18.2.3):** a buyer whose country is not AE, with no UAE TIN, and with
   `nc_foreign_tax_id` + `nc_foreign_tax_scheme` (localization master data; the scheme is 4 digits, never 0235) gets endpoint
   `0235:9900000098` (source `predefined_foreign_buyer`) and IBT-046 = its foreign identifier with the ICD scheme; IBT-048 is not
   populated. Readiness checks the scheme against the ICD list read from the pinned `ibr-cl-10` itself (`codelists.icd_codes`), and
@@ -238,7 +254,7 @@ that rate is material, take a per-tenant accounting decision about `round_global
   the original invoice. Such a note is therefore **blocked with the rule named** until the user chooses another reason or issues it
   without the reversal link; the engine does not silently drop the link.
 
-## 6a. Scenario matrix (BTAE-02; Guidelines V2.0 §10.4)
+## 6a. Scenario matrix (BTAE-02; Guidelines V2.1 §10.4)
 
 The eight positions of the transaction-type code, in the order the official rules test them (`identity.FLAG_ORDER`). "Official"
 = the rule is the pinned Schematron's (fatal unless noted); every row has a POSITIVE real-move case (`tests/test_scenario_matrix.py`,
@@ -267,7 +283,7 @@ line (Odoo tax 0%, mapped `N`) carried rate 0 and was blocked; `N` now takes the
 (the tax map refuses an `N` tax that is not 0% or has no shown rate). (3) `ibr-176-ae` / `ibr-177-ae` (agent billing) had no
 readiness check; they now do.
 
-**The known conflict, unchanged.** Guidelines V2.0 App 6 §18.3.1 vs fatal `ibr-151-ae`: the DECISION of 2026-10-28 stands — follow
+**The known conflict, unchanged.** Guidelines V2.1 App 6 §18.3.1 vs fatal `ibr-151-ae`: the DECISION of 2026-10-28 stands — follow
 the fatal rule, so an all-Exempt / Not-subject document is 480 / 81 (`real-exempt-only-480`, e2e negative control "exempt-only
 document typed 380 fails ibr-151-ae"). Not re-litigated: no newer authoritative text was found. Self-billing has NO 480 / 81 form
 (§9d), so there the same document is refused instead.
@@ -302,7 +318,7 @@ Running the real end-to-end check found four defects in the engine's first draft
 predefined-endpoint buyer identifier, a mis-scoped TIN advisory) which are fixed and tested.
 
 **Two profiles, two workers (Cycle 3).** The Self-Billing rule set runs in a SECOND instance of the same worker image, mounted
-with `resources/pint_ae_sb/1.0.4` (`einvoice-validator-sb` in `docker-compose.einvoice.yml`, same hardening, same internal
+with `resources/pint_ae_sb/1.0.5` (`einvoice-validator-sb` in `docker-compose.einvoice.yml`, same hardening, same internal
 network). The engine picks the worker by the document's profile (`SpecProfile.validator_url_env`: `NC_EINVOICE_VALIDATOR_URL`
 for Billing, `NC_EINVOICE_VALIDATOR_SB_URL` for Self-Billing), and the client checks the answering worker's rule-set
 fingerprint against THAT profile's manifest, so a Billing worker can never validate a self-billed document (or the reverse):
@@ -444,7 +460,7 @@ company is always the accounting document's company.
 **Immutability.** The XML attachments cannot be modified, deleted, made public or given a token, and only the engine can put a file in
 the archive; an e-invoice record is **never deleted**; a record leaving `not_submitted` (only from `validated`) becomes `locked` (content,
 identity and XML frozen) and its accounting document can no longer be reset to draft or cancelled; the correction path is a credit note
-or a new invoice (MD 243 Art 6(2)). **Before submission** a document is not stranded: preparing it again *supersedes* the generated XML —
+or a new invoice (MD 243 Art 6(2)), or, for a document that was REFUSED, a new revision (§9a, *Refused documents*). **Before submission** a document is not stranded: preparing it again *supersedes* the generated XML —
 the file stays in the archive for good, the history keeps the link, the record points at the next one. Validation that cannot be
 performed is *recorded and returned*, never raised (an exception would roll the log back).
 
@@ -458,19 +474,45 @@ or run nothing), unlike the product's generic enforcement for an empty list.
 real `business_state` (the buyer's Invoice Response: AB, IP, UQ, CA, AP, RE, PD; `rejected` and `paid` are final). The TDD / FTA
 confirmation stays on `fta_state`. None of the transport dimensions can touch another.
 
-**One submission per revision.** `ncollection.einvoice.submission` stores the contract's idempotency key (sha256 of UUID,
-revision and XML digest) under a database `UNIQUE`, and a stable correlation id. The provider receives the same key on every
-attempt, so a timeout after a successful send is resolved by sending again: the contract makes the provider answer with the same
-document id (proven: `test_a_timeout_after_a_successful_send_creates_no_second_document`).
+**One submission per revision.** `ncollection.einvoice.submission` stores the contract's idempotency key (sha256 of UUID, revision and
+XML digest) under a database `UNIQUE`, and a stable correlation id. Submitting rebuilds the payload from the books first: an invoice
+changed after its validation is refused, never sent with the old XML.
 
-**Workers.** The job locks its row (`FOR UPDATE NOWAIT`); a second worker that finds it locked, or a job that runs before its time
-or after the work is done, does nothing. A worker that dies mid-send leaves a lease that expires (10 min); the enqueue cron puts
-it back with the same key.
+**No second fiscal document, with or without an idempotency key at the ASP.** The rule is *never send again while it is unknown whether
+the last send arrived*:
 
-**Retries.** TRANSIENT only, `lib/backoff.py`: 60 s doubling, capped at 6 h, deterministic ±20 % jitter, Retry-After as a floor;
-after 8 attempts the submission is a dead letter (`dead`, `permanent_failure`). AUTHENTICATION / CONFIGURATION: `attention`, no
-retry until a manager restarts it. REJECTED: final, with an `asp` finding naming the provider's code. An adapter that raises is a
-transient failure, never a crashed job. An answer whose correlation or key is not the submission's is refused.
+1. before the provider is called, a send intent (`ncollection.einvoice.submission.send`) is written **and committed in its own
+   transaction**, so it survives a killed worker and a rolled-back job;
+2. it is closed only by a fact: the provider refused the request before processing it, or it was asked and does not hold the document;
+3. while one is open, the next run calls `find_submission` (read only) instead of sending. Found: the provider id is recovered. Absent:
+   believed only 15 minutes after the send (a provider may list a document late), then sent again. Not answered: retried, then
+   `attention`. The document is **never** declared failed in that case, so it cannot be corrected into a second one either.
+
+Proven: a lost answer, a 5xx after storing, an unreadable 201, a killed worker, a list that lags, a lookup that fails for ever, refused
+credentials during the lookup (`tests/test_correction.py` `TestNoDuplicates`; over the A-Cube adapter in `test_acube_engine.py`).
+
+**Workers.** The job locks its row (`FOR NO KEY UPDATE NOWAIT`); a second worker that finds it locked, or a job that runs before its time
+or after the work is done, does nothing. A worker that dies mid-send leaves a lease that expires (10 min).
+
+**Retries.** TRANSIENT only, `lib/backoff.py`: 60 s doubling, capped at 6 h, deterministic ±20 % jitter, Retry-After as a floor; 8 attempts.
+Then `attention` when the outcome is unknown, `dead` (`permanent_failure`) when the ASP provably stored nothing; a manager may restart
+either. AUTHENTICATION / CONFIGURATION: `attention`. REJECTED: final for that revision, with an `asp` finding naming the provider's code.
+
+**Refused documents** (`models/correction.py`). A refusal by the ASP (`asp_rejected`), a negative Message Level Status, or a submission the
+ASP provably never stored makes the document *Rejected* and offers **Correct and resubmit**: a NEW e-invoice record of the same accounting
+document, one revision higher, with its own UUID, XML and official validation, linked both ways. The refused record keeps its XML,
+findings, events and history unchanged. The accounting document may be reset to draft and corrected for that (its number is kept), but it
+can be cancelled only when no ASP ever accepted it. It stays *overdue* until it is corrected. A credit note against a refused original is
+blocked: correct the original.
+
+**What each state claims.** `exchange_state = retrying`: the delivery failed and the ASP itself tries again; nothing is sent by us.
+`report_only`: a predefined endpoint, not exchanged. `mls_state`: the positive or negative Message Level Status. `fta_state =
+tdd_available`: the ASP **prepared** the Tax Data Document, kept in `tdd_reference`; it is **not** `reported`, which only a provider's own
+confirmation of the FTA's acceptance sets.
+
+**Polling.** Every accepted document is read again 1 minute after acceptance, then on a schedule that slows from minutes to a day and ends
+after 45 days, or earlier when nothing can change any more; *Refresh status* always works. A provider whose callbacks are not signed sends
+*triggers*: they are never stored and only cause a read.
 
 **Events.** Callbacks (`POST /ncollection/einvoice/callback/<provider id>`, no session, verified by the adapter before parsing,
 1 MB cap, the same 401 for every refusal) and polls store each event once (`UNIQUE(provider, message id)`), the payload's sha256
@@ -513,7 +555,9 @@ An inbound document becomes at most a **DRAFT** vendor bill (decided 2026-10-28)
 engine, and nothing is guessed.
 
 **Path.** An `inbound` event (callback or poll, deduplicated like every event) enqueues a fetch; the fetch job calls the adapter's
-`fetch_inbound`, checks the provider's digest against the bytes, archives the XML (the legal artefact, kept as a protected
+`fetch_inbound`, checks the provider's digest against the bytes, **proves that the document is this company's before anything of it is
+stored** (the recipient the provider names and the parties in the document: neither may disagree, one must agree; else nothing is kept),
+archives the XML (the legal artefact, kept as a protected
 attachment with its sha256; transport events keep only digests) and records ONE intake row; processing then runs the states:
 
 ```
@@ -522,6 +566,11 @@ validating -> validation_failed | rejected | duplicate | review | (validator una
 matching   -> unmatched (no supplier / identifiers disagree)        ready -> review (tax, currency or document amounts)
 unmatched -> matching, review -> validating                         (Process again, after the master data is corrected)
 ```
+
+**Nothing is skipped.** A poll reads every page of every collection; its cursor moves only when all of them were read, and each poll
+re-reads a window before it (2 days for A-Cube), so a document that becomes visible late or while pages are read is still seen; what is
+already recorded is not fetched again. A fetch the provider cannot answer is asked again without limit; one that fails for good stays as
+a failed job.
 
 The inbound `state` is its own dimension: it never touches MLS, the business response, `fta_state` or any outbound state.
 
@@ -561,7 +610,7 @@ customer's identity). Cycle 2's "389 / 261 → review" stop is replaced.
 
 ## 9d. Self-billing (PINT AE Self-Billing: 389 / 261)
 
-Guidelines V2.0 §10.3 (the only official text on it): "the buyer may issue the Electronic Invoice on behalf of the supplier"
+Guidelines V2.1 §10.3 (the only official text on it): "the buyer may issue the Electronic Invoice on behalf of the supplier"
 **subject to an agreement** between them; self-billing "only appl[ies] for VAT purposes" and "is not available for suppliers who
 are not registered for VAT", so "there is no option for self-billing of Commercial Invoices"; it "will require the buyer to be
 on the Electronic Invoicing System"; and a self-billed Tax Invoice "should fulfil the criteria" of a Tax Invoice.
@@ -599,7 +648,7 @@ it). Credit notes reference the original self-billed invoice through Odoo's reve
 
 | Field | Source | Code | Validation | XML | Test |
 |---|---|---|---|---|---|
-| CustomizationID / ProfileID | PINT AE SB 1.0.4 | `spec.PROFILES['pint-ae-sb-1.0.4']` | official `ibr-cl-*`, profile fingerprint | `cbc:CustomizationID`, `cbc:ProfileID` | `test_a_self_billed_tax_invoice_389` |
+| CustomizationID / ProfileID | PINT AE SB 1.0.5 | `spec.PROFILES['pint-ae-sb-1.0.5']` | official `ibr-cl-*`, profile fingerprint | `cbc:CustomizationID`, `cbc:ProfileID` | `test_a_self_billed_tax_invoice_389` |
 | Type 389 / 261 | UNCL1001 SB lists; G2.0 §10.1 | `lib/doctype.py` | `ibr-cl-01` (SB worker) | `InvoiceTypeCode` / `CreditNoteTypeCode` | 389 / 261 tests; e2e `ibr-cl-01` both ways |
 | Seller = supplier (name, TIN endpoint, TRN, legal id, address) | G2.0 §10.3; MF1.1 | `prepare._nc_parties` | `ibr-134/150/177-ae`, readiness | `AccountingSupplierParty` | 389 test (supplier block), e2e `ibr-134-ae` negative |
 | Buyer = this company | G2.0 §10.3 | `prepare._nc_parties` | `buyer-not-on-system`, `ibr-135/149-ae` | `AccountingCustomerParty` | `test_the_buyer_must_be_on_the_einvoicing_system` |
@@ -622,11 +671,11 @@ validation) `/ type_mismatch / other_profile`. An original with NO e-invoice at 
 or before this engine) is allowed with a WARNING (`credit-note-original-without-einvoice`), silent when the original predates the
 company's configured e-invoicing start. A credit note without a link needs the volume-discount reason (`ibr-055-ae`).
 
-**Amounts (VAT Decree-Law Art 70; Guidelines V2.0 §12.2 #3–#4).** Partial credit notes are allowed. Every POSTED credit note of
+**Amounts (VAT Decree-Law Art 70; Guidelines V2.1 §12.2 #3–#4).** Partial credit notes are allowed. Every POSTED credit note of
 the same original, this one included, may credit at most the original's total AND at most its VAT (`credit-exceeds-original`,
 checked separately, so a credit carrying VAT a zero-rated original never charged is refused even within the amount).
 
-**One credit note for several invoices — formal review (Cycle 4).** Guidelines V2.0 §12.2 #3: "In instances where a single electronic
+**One credit note for several invoices — formal review (Cycle 4).** Guidelines V2.1 §12.2 #3: "In instances where a single electronic
 Tax Credit Note is issued for multiple past electronic Tax Invoices, references to these multiple electronic Tax Invoices **can be
 provided** in one electronic Tax Credit Note." That is a PERMISSION, not a mandate; fatal `ibr-055-ae` requires *a* preceding
 reference (IBG-03), which one original satisfies; nothing in PINT-AE 1.0.4, the Mandatory Fields V1.1 or MD 243 requires a Person to
@@ -692,107 +741,60 @@ no purchase, no credential requested.
 UBL XML) unmodified, names self-billing explicitly and exposes the TDD per document. **What it lacks:** signed webhooks (a static
 token) and a published idempotency key; both are handled by design below.
 
-**The adapter (`ncollection_uae_einvoicing_acube`).** Behind `AdapterBase`; the core imports nothing from it. Built against the
-published contract (OpenAPI sha256 `858d1060…ddff`); **never run against the provider** — no credential exists.
-* Auth: `POST common.api.acubeapi.com/login` (`email`, `password`, `environment`) → 24 h JWT, cached in memory only, renewed
-  10 min before `exp` and once on a 401. Secrets `email` / `password` / `webhook_token` come from the engine's encrypted store.
-* Outbound: 380 / 480 / 389 → `POST /invoices/outgoing`; 381 / 81 / 261 → `POST /credit-notes/outgoing`; 201 = accepted (`invoiceId`
-  stored as `<collection>:<uuid>`), 400 / 422 = REJECTED (the violation CODE kept, never its text), 404 = CONFIGURATION (legal entity
-  not onboarded), 401 / 403 = AUTHENTICATION, 429 / 5xx = TRANSIENT with `Retry-After` honoured. Self-billed documents are owned by
-  the BUYER (this Person), which the request now says (`self_billed`).
-* Idempotency (no key in the API): before every POST the adapter looks for an outgoing document of the owner TIN with the same number
-  and type (paged, ≤ 5 pages) and returns it as `duplicate`; a created-but-unreadable answer is TRANSIENT so the retry looks first.
-* Status: `GET /{collection}/{uuid}`; only `delivered` (exchange delivered) and `delivery_failed` (exchange rejected) are mapped —
-  `accepted`, `rejected`, `withdrawn`, `action_required` have NO published meaning and are stored as unmapped events, moving no state.
-  `GET …/tdd` 200 ⇒ an `fta reported` event with `tdd_reference = acube-tdd-sha256:<sha256>`. The engine never generates a TDD.
-* Callbacks: A-Cube webhooks carry only a static token (`X-NC-Webhook-Token`, ≥ 32 characters, constant-time compare). Because an
-  unsigned body can be replayed or forged by whoever learns the token, **a callback is only a trigger**: `document.delivered` makes the
-  adapter re-read the document from the API with our credentials; `document.received` announces an inbound id that the engine then
-  fetches. Event ids are deterministic per (document, state), so a replay is a duplicate the engine drops. The engine's controller
-  still applies its 1 MB limit and answers the same 401 for every refusal (no existence leak).
-* Inbound: `GET /invoices|credit-notes?direction=incoming` (paged cursor), XML from `…/{uuid}/source`; an outgoing document is never
-  accepted as inbound.
-* SSRF: the two hosts are constants chosen by the provider's environment (sandbox / production); no URL comes from configuration or
-  from an answer; redirects are not followed.
+**The adapter (`ncollection_uae_einvoicing_acube`), rewritten 2026-12-19 for A-Cube's CURRENT contract** (OpenAPI sha256
+`6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6`, and the public guides on authentication, sub-accounts, lifecycle,
+search, receive, TDD and webhooks). The first version (contract of 2026-10-29) no longer matched: its submission paths were gone, new
+webhooks were dropped, and `accepted` / `rejected` moved nothing. **Still never run against the provider: no credential exists.**
 
-Tests (`ncollection_uae_einvoicing_acube/tests`, 34): the engine's adapter contract suite (its four signed-callback tests re-stated for
-the trigger model), endpoint routing for all six types, buyer ownership of self-billed documents, token reuse / renewal, refused
-credentials, configuration vs rejection, violation code, Retry-After, status mapping, TDD as stored confirmation, host not
-configurable, inbound list / fetch, outgoing never inbound, no secret in a URL, token verification, body never trusted, replay
-dedup, malformed / unknown callbacks. All against a SCRIPTED server that implements only the published contract — not provider answers.
+| Area | Contract | Adapter |
+|---|---|---|
+| Submission | `POST /invoices`, `POST /credit-notes`, `application/xml`; 201 with `uuid` | 380 / 480 / 389 and 381 / 81 / 261; the archived bytes, unchanged; the id is kept as `<collection>:<uuid>` |
+| No idempotency key | — | looks first: owner TIN, direction, type, EXACT number (the filter matches a part), recipient, and `/source` with OUR `cbc:UUID` |
+| Errors | 400 / 422 `violations`, 404, 401 / 403, 429 | refused (code and path kept, never the text) · configuration · authentication · throttled with `Retry-After`. A timeout, a 5xx, a 409 or an unreadable 201 is an UNKNOWN outcome (§9a) |
+| Status | §9f.3 | polled; a webhook is only a trigger |
+| TDD | `GET …/{uuid}/tdd` | `tdd_available` with its sha256; never `reported` (A-Cube publishes no FTA answer) |
+| Webhooks | `invoice.outbound`, `credit_note.outbound`, `invoice.inbound`, `credit_note.inbound`; static token | constant-time token check (≥ 32 characters), then the document id only: no call, no state, nothing stored. `document.*` (webhooks created before 2026-11-20) still understood |
+| Inbound | both collections, newest first, 100 a page, `createdAt` filter | all pages of both, TIN filter, 2-day overlap, every item checked to be this company's |
+| Account scope | a main account sees every customer; a sub-account only its linked legal entities | a login that can list legal entities other than this company's one is **refused**; use one sub-account per company, never `accessAllDocuments` |
+| Hosts | sandbox, production | constants; production also needs `NC_ACUBE_ALLOW_PRODUCTION=1` on the server |
 
-**SANDBOX-VERIFY before any release (needs an A-Cube sandbox account):** the login flow and token claims; whether `cbc:UUID` is kept;
-the real meaning of `accepted` / `rejected` / `withdrawn` / `action_required`; how MLS documents (`documentType: mls`) relate to an
-outgoing document; the list endpoint's paging shape (`hydra:member` or array) and duplicate detection; the webhook payload fields;
-legal-entity onboarding via EmaraTax; behaviour for predefined endpoints (98 / 97 / 99, report-only); 409 / duplicate answers.
+### 9f.1 What the scripted tests prove, and what they cannot
 
-### 9f.1 Adapter audit (Cycle 5) — defects found and fixed
-
-| Finding | Severity | Fix | Test |
-|---|---|---|---|
-| The in-memory token cache was keyed by provider id + environment. The shared tenant runner serves many databases in ONE process, where two tenants' provider rows can have the same id: one tenant could have reused another tenant's A-Cube token | **HIGH (tenant confusion)** | key = (database, provider id, environment, sha256 of the login email) | `test_two_tenants_never_share_a_token` |
-| The duplicate check matched on document number + type only; a number is not globally unique (another revision, another counterparty), so a legitimate document could have been suppressed | HIGH | a candidate must match owner TIN, direction, type, number AND recipient, and its stored XML (`/source`) must carry OUR `cbc:UUID` | `test_the_same_number_with_another_uuid_is_not_a_duplicate`, `…_for_another_recipient_…` |
-| When the list endpoint failed, the adapter fell through and POSTed blind (a duplicate after a lost answer) | HIGH | the check fails SAFE: TRANSIENT `duplicate-check-inconclusive`, nothing sent, retried with backoff; also after 50 full pages | `test_an_unreadable_list_never_sends_blind` |
-| No response-size limit; TLS verification implicit | MEDIUM | streamed read refused past 20 MB (`response-too-large`); `verify=True` stated; redirects still refused | `test_an_oversized_provider_answer_is_refused` |
-| Inbound XML had no size cap before archiving | MEDIUM | 10 MB (the engine parser's limit), PERMANENT `inbound-too-large` | `test_an_oversized_inbound_document_is_refused_before_archiving` |
-
-Timeout AFTER A-Cube stored the document, then a retry: one document at the provider, the retry returns it as `duplicate`
-(`test_a_timeout_after_acceptance_then_a_retry_gives_one_document`). Callback and polling then name the same provider id, which the
-engine's `UNIQUE(idempotency_key)` / one-submission-per-revision already keep as ONE logical submission.
+`tests/scripted_acube.py` implements only what the published document states. Against it: the adapter contract suite, all six document
+types, every published status, paging while documents arrive, scope refusal, and the engine end to end with two companies. They prove that
+the code speaks the PUBLISHED contract. They are **not** evidence of compatibility with the real provider.
 
 ### 9f.2 Identifiers — none is reused for another
 
 | Identifier | Owner | Where stored | Notes |
 |---|---|---|---|
-| e-invoice UUID (`cbc:UUID`) | Balance Cloud (engine) | `ncollection.einvoice.uuid` | generated once per revision, locked at submission; required in the XML by fatal `ibr-193-ae` before any ASP sees it; also the adapter's duplicate proof |
+| e-invoice UUID (`cbc:UUID`) | engine | `ncollection.einvoice.uuid` | generated once per revision, locked at submission; also the duplicate proof |
 | idempotency key | engine | `submission.idempotency_key` (UNIQUE) | sha256(uuid, revision, xml sha256) |
 | correlation id | engine | `submission.correlation_id` (UNIQUE) | per submission |
-| provider document id | A-Cube (`invoiceId`) | `submission.asp_document_id`, `einvoice.asp_reference` as `<collection>:<uuid>` | never written into `uuid` |
-| provider event / message id | adapter (deterministic per document + state), or the provider's | `event.message_id` UNIQUE(provider, message_id) | replays collapse |
-| MLS | ASP | `einvoice.mls_state` + event | A-Cube models MLS as separate documents (`documentType: mls`): **SANDBOX-VERIFY** how they link |
-| TDD / FTA reference | ASP | `einvoice.fta_reference = acube-tdd-sha256:<sha256 of the TDD>` + event | the TDD is downloaded, digested and referenced, never generated |
+| provider document id | A-Cube (`uuid`) | `submission.asp_document_id`, `einvoice.asp_reference` | never written into `uuid` |
+| event id | adapter, deterministic per document + status | `event.message_id` UNIQUE(provider, message_id) | repeats collapse |
+| TDD digest | adapter | `einvoice.tdd_reference` | `acube-tdd-sha256:<sha256>` |
+| FTA reference | a provider that confirms reporting | `einvoice.fta_reference` | stays empty with A-Cube |
 
-**UUID authority, proved as far as the sources go.** PINT-AE: `ibr-193-ae` (fatal) — the document carries `cbc:UUID`. UAE: Guidelines
-V2.0 §5.2 #7 gives *generating* it to the ASP, which cannot be what is validated, because the official rules run on Corner 1's
-document. A-Cube's OpenAPI: the outgoing endpoint takes the XML verbatim and returns `invoiceId` (its own resource uuid); nothing says
-it rewrites `cbc:UUID`. **Not provable without the sandbox:** whether A-Cube's stored `/source` still carries our UUID. The adapter
-DEPENDS on that (duplicate proof), so the first sandbox test is exactly that assertion (§9f.4, step 3); if A-Cube rewrites it, the
-duplicate proof must change before release.
+**UUID authority.** `ibr-193-ae` (fatal) requires `cbc:UUID` in the document Corner 1 validates, although Guidelines V2.1 §5.2 #7 gives
+generating it to the ASP. A-Cube takes the XML as sent; that its `/source` still carries our UUID is **SANDBOX-VERIFY**, the first sandbox
+assertion and a hard stop: the duplicate proof depends on it.
 
-### 9f.3 A-Cube status → engine (the whole published enum)
+### 9f.3 A-Cube status → engine
 
-| A-Cube status | Engine event | State moved | Final? | Retry? | Evidence |
-|---|---|---|---|---|---|
-| (POST 201) | `submission accepted` | `submission_state = asp_accepted` | no | — | OpenAPI 201 |
-| (POST 400 / 422) | `submission rejected` | `asp_rejected` | yes | no | OpenAPI 400 / 422 |
-| (POST 404) | failed CONFIGURATION | submission `attention` (e-invoice `transient_failure`) | — | after a manager acts | OpenAPI 404 "legal entity not found" |
-| (401 / 403) | failed AUTHENTICATION | submission `attention` | — | after a manager acts | login doc |
-| (429 / 5xx / timeout) | failed TRANSIENT | submission `retry_wait` | — | yes, backoff + Retry-After | classification |
-| `delivered` | `exchange delivered` | `exchange_state = delivered` | per dimension | — | OpenAPI enum + lifecycle guide |
-| `delivery_failed` | `exchange rejected` | `exchange_state = rejected_by_buyer_asp` | yes | no | OpenAPI enum |
-| `new`, `valid`, `sending_queued`, `sending_started`, `processed`, `received` | `exchange acube:<status>` | **nothing** (stored, ignored) | no | poll again | in-flight states |
-| `sending_failed`, `accepted`, `rejected`, `withdrawn`, `action_required` | `exchange acube:<status>` | **nothing** (stored, ignored) | unknown | — | **no published meaning: SANDBOX-VERIFY** |
-| anything not in the enum | `exchange acube:<status>` | **nothing** | — | — | safe fallback: an unknown status never becomes accepted |
+| A-Cube status | Meaning (lifecycle guide) | Engine | Final |
+|---|---|---|---|
+| `processed`, `new`, `valid`, `sending_*` steps | accepted for processing | nothing moves | no |
+| `sending_failed`, `delivery_failed` | A-Cube sends again by itself | `exchange_state = retrying` | no |
+| `delivered` | reached the receiving access point | `exchange_state = delivered` | no |
+| `accepted` | positive Message Level Status | delivered + `mls_state = accepted` | yes |
+| `accepted`, predefined endpoint | reported, never exchanged | `report_only` + MLS `not_applicable` | yes |
+| `rejected` | negative Message Level Status: fix and send a new document | `mls_state = rejected` → Correct and resubmit | yes |
+| anything else | — | stored as an unmapped event, moves nothing | — |
 
-### 9f.4 Sandbox: what is missing, and the activation procedure
+### 9f.4 Sandbox
 
-**Blocker (external):** no A-Cube account. Checked (names only, no values printed): `.env`, `.env.example`, `config/odoo.conf` contain no
-A-Cube or ASP variable. Required, per A-Cube's authentication guide: an A-Cube platform account (**email + password**) for the
-**sandbox** environment, and for documents a **legal entity** onboarded in the sandbox (A-Cube's EmaraTax onboarding flow:
-`POST /legal-entities/onboarding/verify` / `init`), i.e. a test TIN A-Cube accepts. Nothing is invented meanwhile.
-
-Activation, once supplied (dev stack only):
-1. install `ncollection_uae_einvoicing_acube` in a scratch tenant; provider *A-Cube*, environment *Sandbox*;
-2. *Set a credential*: `email`, `password`, and `webhook_token` (≥ 32 random characters); register the event destination with
-   `authType=header`, `authKey=X-NC-Webhook-Token` and that token (A-Cube API `POST /event-destinations`);
-3. first assertion: send one 380, read `/source`, assert our `cbc:UUID` is unchanged (§9f.2);
-4. then the matrix: 380 / 480 / 381 / 81 / 389 / 261 and the twelve scenarios from `tests/test_scenario_matrix.py`; rejection
-   (a document the official rules refuse, sent deliberately); duplicate after a forced timeout; status polling; callback,
-   callback replay, callback before / after the final state; inbound polling (needs a second sandbox entity sending to us);
-   TDD download;
-5. record every outcome as observed; a case the sandbox cannot produce is **NOT TESTABLE IN SANDBOX**, never "passed".
-
-None of steps 1–5 has been executed: there is NO real-sandbox evidence yet. The full step-by-step execution pack (credentials, onboarding, 24 steps with expected states and evidence, questions for A-Cube) is `docs/markdown/UAE_EINVOICING_ACUBE_SANDBOX.md`. Diagnostics added in this pass: an A-Cube refusal now records WHERE it failed (the violation `propertyPath`, structure only, never the message text).
+The full run, its inputs and its evidence: `docs/markdown/UAE_EINVOICING_ACUBE_SANDBOX.md`. Nothing in it has been executed.
 
 ## 9g. Production deployment requirements (documented, NOT applied)
 
@@ -816,8 +818,8 @@ port-80 server only redirects and needs nothing. Not applied: production nginx i
 | Service | Image / command | Network | Limits / policy |
 |---|---|---|---|
 | `einvoice-runner` (tenant queue) | odoo:19, `NC_EINVOICE_RUNNER=1`, `--load=base,web,queue_job,ncollection_core,ncollection_uae_einvoicing --workers=2 --max-cron-threads=0`, `ODOO_QUEUE_JOB_CHANNELS root:2,root.einvoice:2`, jobs called on its own `127.0.0.1:8069` | db plane + egress to the ASP hosts only; NO published port | `restart: unless-stopped`; 1 CPU / 1 GB as a start (measure); exactly ONE instance (OCA's per-database advisory lock makes a second one idle, not harmful); stop signal SIGTERM, grace ≥ `--limit-time-real` (600 s) |
-| `einvoice-validator` (Billing) | `satellites/einvoice_validator`, rules `pint_ae/1.0.4` read-only | internal network, no gateway | read-only FS, no capabilities, 512 MB / 1 CPU, `restart: unless-stopped` |
-| `einvoice-validator-sb` (Self-Billing) | same image, rules `pint_ae_sb/1.0.4` read-only | same | same |
+| `einvoice-validator` (Billing) | `satellites/einvoice_validator`, rules `pint_ae/1.0.5` read-only | internal network, no gateway | read-only FS, no capabilities, 512 MB / 1 CPU, `restart: unless-stopped` |
+| `einvoice-validator-sb` (Self-Billing) | same image, rules `pint_ae_sb/1.0.5` read-only | same | same |
 | web workers / runner env | `NC_EINVOICE_VALIDATOR_URL`, `NC_EINVOICE_VALIDATOR_SB_URL`, `NC_EINVOICE_VALIDATOR_TOKEN`, `NC_EINVOICE_SECRET_KEY` (+ `_VERSION`, and `_PREVIOUS*` only while rotating) | — | secrets from the deployment's secret store, never in git |
 
 Queue channel `root.einvoice` (data/transport.xml); crons only enqueue. Runner hardening added in Cycle 4: a database that vanishes or is
@@ -1068,14 +1070,12 @@ identically on the pristine tree and is unrelated.
 
 OCQ-1 TIN origin (still open between Mandatory Fields V1.1 and Guidelines V2.0, §4) · OCQ-2 buyer business acceptance message · OCQ-3
 MLS vocabulary and negative-MLS duties (which MLS version the UAE PASR requires is not confirmed) · OCQ-4 precision of a derived net
-price · OCQ-5 HS/SAC minimum digits · OCQ-6 metal-scrap RCM goods type: listed by Guidelines V2.0 §10.5.1, absent from the PINT-AE
-1.0.4 GoodsType list and refused by fatal `ibr-006-ae` · OCQ-7 tourist-refund tax category · OCQ-8 exchange-rate source · OCQ-9
+price · OCQ-5 HS/SAC minimum digits · OCQ-6 metal-scrap RCM goods type: **answered** by PINT-AE 1.0.5 (`DL8.48.8.3`) · OCQ-7 tourist-refund tax category · OCQ-8 exchange-rate source · OCQ-9
 rounding on multi-rate/foreign/allowance documents (measure per pilot) · OCQ-11 self-billing codes: **answered** (PINT AE Self-Billing
 1.0.4 lists 389/480 and 261/81) · OCQ-12 retention primary text (Cabinet Decision 74/2023 Art 3, cited by Guidelines V2.0 §5.4) ·
 OCQ-13 Gazette status of MD 197 / MR 66 (both PDFs carry blank publication dates) · OCQ-14 UUID authority (Guidelines V2.0 §5.2 #7:
-the ASP) · OCQ-15 which PINT-AE release is required from 1 Jan 2027 · OCQ-16 Arabic names in the XML · OCQ-18 same-day VAT point
-date (the engine omits BT-007 unless strictly earlier, per `ibr-141-ae`) · **OCQ-19** Cabinet Decision 173/2026 (penalties) is cited
-by Guidelines V2.0 §11.2 but not published; only CD 106/2025 is cited · **OCQ-20** exempt-only documents: fatal `ibr-151-ae` vs
+the ASP) · OCQ-15 the date from which PINT-AE 1.0.5 is mandatory (3 Dec 2026: secondary sources only) · OCQ-16 Arabic names in the XML · OCQ-18 same-day VAT point
+date (the engine omits BT-007 unless strictly earlier, per `ibr-141-ae`) · **OCQ-19** **answered**: Cabinet Decision 173/2026 is published and repeals 106/2025 · **OCQ-20** exempt-only documents: fatal `ibr-151-ae` vs
 Guidelines V2.0 App 6 §18.3.1 (decision recorded in §3) · **OCQ-21** the start of the 24-month airline air-waybill exclusion (MD 243
 Art 4(1)(d): "the date on which the Electronic Invoicing System becomes effective") is not tied to one calendar date for every
 Person · **OCQ-22** the Tax Group exclusion is an Excluded Transaction in MD 197 Art 2 but a timing-only grace period in Guidelines

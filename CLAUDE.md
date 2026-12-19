@@ -209,7 +209,7 @@ adding a module fails CI until someone updates this list.
   **A companion module**: entitled exactly when its tenant has Accounting (`ncollection_subscription/models/companions.py`,
   applied in the one authority `_nc_effective_module_list`); never named in a plan, never in the plan picker.
   Docs: `docs/markdown/CHEQUE_PRINTING.md`.
-- `ncollection_uae_einvoicing` — the **UAE e-invoicing engine** (PINT-AE; the pinned release lives in `resources/pint_ae/<release>/` as
+- `ncollection_uae_einvoicing` — the **UAE e-invoicing engine** (PINT-AE 1.0.5; the pinned release lives in `resources/pint_ae/<release>/` as
   UNMODIFIED official files with a checksum manifest): customer invoices and credit notes only (a vendor bill is never an outbound
   e-invoice). Provider-agnostic: no ASP is built in, a future `ncollection_uae_einvoicing_<asp>` is only an adapter. Odoo stays the
   accounting truth: the XML carries the booked figures and a document the official rules cannot accept is BLOCKED, never adjusted.
@@ -222,7 +222,8 @@ adding a module fails CI until someone updates this list.
   lives in `ncollection_account_localization_uae`. Docs: `docs/markdown/UAE_EINVOICING.md`.
 - `ncollection_uae_einvoicing_acube` — the first ASP adapter (A-Cube, MoF accreditation 188961), behind the engine's
   provider-neutral contract; built against A-Cube's PUBLISHED Gov AE OpenAPI, NOT yet proven on its sandbox (no
-  credential), so release stays blocked. A-Cube webhooks are unsigned (static token): a callback is only a trigger and
+  credential), so release stays blocked. One A-Cube SUB-ACCOUNT per company (a wider login is refused). The engine never sends twice while a send's outcome is unknown (committed
+  send intent + provider lookup), and a refused document is corrected as a NEW revision. A-Cube webhooks are unsigned (static token): a callback is only a trigger and
   the state is re-read from the API. Docs: `docs/markdown/UAE_EINVOICING.md` §9f.
 - `ncollection_bank_reconciliation` — **Bank Transactions & Matching** for Community. ADOPTS the OCA engine
   (`account_reconcile_oca` + `bank-statement-import`: CAMT, CSV/XLSX, QIF; no OFX on 19.0, no bank sync) and adds what it
@@ -247,7 +248,7 @@ adding a module fails CI until someone updates this list.
 - `ncollection_invoice_stock` — **direct invoices / bills move real stock** (no sales or purchase order): per company, OFF by default; Prepare (draft transfer) or Immediate (validated on post). Idempotent per invoice line, pending transfers cancelled on reset, validated ones never auto-reversed; a direct bill values its receipt at the bill price. Read-only history of older documents without stock; nothing reconstructed.
 - `ncollection_payroll` — **Community payroll** on OCA `payroll` + `payroll_account` (pinned; Odoo's own is Enterprise): base salary structure, allowances on the contract (payroll/HR managers only), **loans and advances** (four-eyes approval, installments deducted once, released on cancel), **overtime** from validated attendance, **unpaid leave** from validated time off, **batch four-eyes approval** before posting, explicit per-company salary journal, Payroll Register. Legal figures live ONLY in dated `ncollection.payroll.parameter` rows shipped UNVERIFIED: a batch using an unverified one cannot be approved. Localizations `ncollection_payroll_uae` (gratuity, Decree-Law 33/2021 Art. 51) and `ncollection_payroll_egypt` (social insurance Law 148/2019, salary tax Law 7/2024 with phase-out). Formula-tested, **not** certified legally compliant. Docs: `docs/markdown/PAYROLL.md`.
 - `ncollection_account_localization_uae` — TRN validation + FTA compliance tracking; also the foreign buyer
-  identifier (`nc_foreign_tax_id` + ICD scheme, Guidelines V2.0 §18.2.3) the e-invoicing engine maps to IBT-046.
+  identifier (`nc_foreign_tax_id` + ICD scheme, Guidelines V2.1 §18.2.3) the e-invoicing engine maps to IBT-046.
 - `ncollection_mis_templates` — ready-made Balance Sheet and P&L MIS templates.
 
 **Demo:** `ncollection_demo_freshorigin` — the Fresh Origin showcase dataset.
