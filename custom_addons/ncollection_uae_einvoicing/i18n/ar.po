@@ -942,6 +942,12 @@ msgstr "الفاتورة الإلكترونية مطلوبة"
 #. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/config.py:0
+msgid "E-invoices were already received through this provider, so its environment cannot change. Use a separate workspace for sandbox tests."
+msgstr "استُلمت فواتير إلكترونية من خلال مزوّد الخدمة هذا بالفعل، لذا لا يمكن تغيير بيئته. استخدم مساحة عمل منفصلة للاختبارات."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/config.py:0
 msgid "E-invoices were already submitted through this provider, so its environment cannot change. Use a separate workspace for sandbox tests, and finish outstanding submissions before changing the ASP."
 msgstr "أُرسلت فواتير إلكترونية من خلال مزوّد الخدمة هذا بالفعل، لذا لا يمكن تغيير بيئته. استخدم مساحة عمل منفصلة للاختبارات، وأنهِ عمليات الإرسال المعلقة قبل تغيير مزوّد الخدمة."
 
@@ -3622,3 +3628,9 @@ msgstr "ما زالت نتيجة إحدى عمليات الإرسال غير م�
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_history__response_digest
 msgid "sha256 of a provider response, never the response itself."
 msgstr "بصمة SHA-256 لاستجابة المزوّد، وليس الاستجابة نفسها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+msgid "Only the e-invoicing engine links a received e-invoice to its draft bill."
+msgstr "محرك الفوترة الإلكترونية وحده يربط الفاتورة الإلكترونية المستلمة بفاتورتها المسودة."

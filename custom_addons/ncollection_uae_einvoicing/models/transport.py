@@ -450,7 +450,8 @@ class EInvoiceSubmissionEngine(models.Model):
             stale.einvoice_id._log(
                 'lease_expired', 'a worker stopped mid-send; the ASP is asked before anything is sent')
         due = Sub.search([('state', 'in', ('queued', 'retry_wait')), ('next_attempt_at', '<=', now)])
-        due._nc_enqueue()
+        companies = due.company_id.filtered(self.env['ncollection.einvoice']._nc_switched_on)
+        due.filtered(lambda sub: sub.company_id in companies)._nc_enqueue()
         polls = Sub.search([
             ('state', '=', 'done'), ('asp_document_id', '!=', False),
             ('next_poll_at', '<=', now),
@@ -481,6 +482,8 @@ class EInvoiceSubmissionEngine(models.Model):
         now = fields.Datetime.now()
         if sub.state not in ('queued', 'retry_wait') or (sub.next_attempt_at and sub.next_attempt_at > now):
             return 'nothing to do (%s)' % sub.state
+        if not self.env['ncollection.einvoice']._nc_switched_on(sub.company_id):
+            return 'switched off'  # it stays queued: the cron enqueues it again once e-invoicing is back on
         sends = self.env['ncollection.einvoice.submission.send']
         # read before anything that can fail: while an earlier send is open EVERY failure below leaves its outcome
         # unknown. If it cannot be read the job fails here, with nothing written and nothing sent

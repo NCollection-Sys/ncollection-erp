@@ -177,13 +177,15 @@ class AcubeAdapter(contract.AdapterBase):
 
     def _token(self, renew=False):
         email = self.secrets('email')
-        # the company's TIN is part of the key: another company means another scope check (_check_scope)
+        password = self.secrets('password')
+        # the company's TIN is part of the key: another company means another scope check (_check_scope). So is the
+        # password: a token obtained with one that was changed since is never used again, in any worker
         key = (self._database(), getattr(self.provider, 'id', None), self.environment, self._own_tin(),
-               hashlib.sha256(email.encode('utf-8')).hexdigest()[:16])
+               hashlib.sha256(json.dumps([email, password]).encode('utf-8')).hexdigest())
         cached = _TOKENS.get(key)
         if cached and not renew and cached[1] - TOKEN_MARGIN > self.clock():
             return cached[0]
-        body = json.dumps({'email': email, 'password': self.secrets('password'),
+        body = json.dumps({'email': email, 'password': password,
                            'environment': self.environment}).encode('utf-8')
         response = self.transport('POST', LOGIN_URL, {'Content-Type': 'application/json',
                                                       'Accept': 'application/json'}, body)
@@ -341,7 +343,7 @@ class AcubeAdapter(contract.AdapterBase):
             for item in items:
                 # only a number that is present AND different rules a row out; everything else is decided by the
                 # document itself, and a row that cannot be read is not an absence
-                if self._field(item, number_key) not in ('', number):
+                if self._field(item, number_key).strip().casefold() not in ('', number.strip().casefold()):
                     continue
                 if not self._uuid(item):
                     raise self._inconclusive(None)
@@ -579,9 +581,8 @@ class AcubeAdapter(contract.AdapterBase):
 
         The cursor is a JSON object: per collection, the newest ``createdAt`` seen. Pages are newest first, so a
         document arriving while they are read pushes older ones onto the next page: something is seen twice, never
-        missed. The
-        cursor moves only when every page of both collections was read, and the next poll starts INBOUND_OVERLAP
-        earlier."""
+        missed. The cursor moves only when every page of both collections was read, and the next poll starts
+        INBOUND_OVERLAP earlier."""
         try:
             raw = json.loads(cursor or '{}')
             since = {name: _instant(raw[name]) for name in KINDS if raw.get(name)}

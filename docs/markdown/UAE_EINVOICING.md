@@ -535,6 +535,15 @@ and document ids disagree, is an `orphan` — never guessed.
 adapter runs as `einvoice-service@ncollection.internal`, created **inactive** (it cannot sign in and holds no seat), the only
 identity that can decrypt a provider credential. Tenant-side execution: §9b.
 
+**Switched off means off.** While the workspace's licence or the company's *Enabled* switch is off, the jobs neither send, receive nor book:
+a queued document stays queued, a received one stays where it is, and both go on when the switch is back. Only the status of a document that
+was already sent is still read (it is the evidence of something that left).
+
+**The environment is fixed by the first document sent OR received.** A sandbox document must never sit among the real ones. Test in a
+separate tenant; an ASP change is possible only when nothing is outstanding. **Known limit:** if an outcome is unknown and the ASP account it
+was sent with is gone for good, no screen settles it; the document waits for a person and the case goes to the ASP's support. Deliberate: a
+"just mark it as not sent" button is exactly how a document gets sent twice.
+
 ## 9b. The tenant runner (runner_scope.py, docker-compose.einvoice-runner.yml)
 
 **Decision (2026-10-29): ONE shared runner, not one per tenant.** OCA's jobrunner already serves several databases and elects
@@ -826,7 +835,8 @@ not acceptable). The exact change, beside `location /web/database` in the 443 se
 ```
 
 then `nginx -t` and a reload, and a check that `curl -o /dev/null -w '%{http_code}' https://<host>/queue_job/runjob` answers 403. The
-port-80 server only redirects and needs nothing. Not applied: production nginx is out of bounds this cycle.
+port-80 server only redirects and needs nothing. **Prepared as its own change** (2026-12-20): branch `infra/nginx-queue-job-block`, with a
+test of every edge and an apply / rollback script for a live site file. Not applied.
 
 **Services.**
 

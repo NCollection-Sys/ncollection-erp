@@ -6,8 +6,9 @@ outright (XXE and entity expansion are not merely disabled, they are rejected). 
 are read; nothing is guessed: a missing element is ``None`` and the checks (:func:`check`) say what is missing.
 """
 
+import re
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from lxml import etree
 
@@ -53,16 +54,17 @@ def _attr(node, path, name):
     return None if found is None else (found.get(name) or None)
 
 
+AMOUNT = re.compile(r'[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)')
+
+
 def _amount(node, path):
     value = _text(node, path)
     if value is None:
         return None
-    try:
-        amount = Decimal(value)
-    except InvalidOperation:
-        amount = None
-    if amount is None or not amount.is_finite():  # Decimal reads 'NaN' and 'Infinity' too
+    # xs:decimal and nothing else: Decimal also reads 'NaN', 'Infinity', '1_000' and other scripts' digits
+    if not AMOUNT.fullmatch(value):
         raise InboundError('bad_amount', 'an amount is not a number: %s' % path)
+    amount = Decimal(value)
     if amount.adjusted() > 15 or amount.as_tuple().exponent < -20:
         raise InboundError('bad_amount', 'an amount is out of range: %s' % path)
     return amount

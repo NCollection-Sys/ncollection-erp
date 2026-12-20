@@ -134,6 +134,13 @@ class TestAcubeOutbound(AcubeCase):
         self.assertEqual(stored, request.xml)
         self.assertEqual(self.adapter._uuid_of(stored), '0f8fad5b-d9cb-469f-a165-70867728950e')
 
+    def test_a_changed_password_is_used_at_once(self):
+        self._sent()
+        self.values['password'] = 'wrong'
+        with self.assertRaises(contract.AdapterError) as caught:
+            self.adapter.list_inbound()
+        self.assertEqual(caught.exception.code, 'login-refused', 'the token of the old password is not used')
+
     def test_a_document_of_another_company_is_never_sent(self):
         """The company's TIN changed, or the provider belongs to another company: nothing leaves."""
         self.adapter.provider = provider_of(STRANGER_TIN)

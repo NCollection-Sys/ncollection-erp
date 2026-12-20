@@ -54,6 +54,7 @@ VALIDATOR_URL_ENV = 'NC_EINVOICE_VALIDATOR_URL'
 VALIDATOR_TOKEN_ENV = 'NC_EINVOICE_VALIDATOR_TOKEN'
 INBOUND_POLL_INTERVAL = timedelta(minutes=15)
 FETCH_RETRY_SECONDS = 900
+SWITCHED_OFF_RETRY_SECONDS = 3600
 
 STATES = [
     ('received', 'Received'),
@@ -79,7 +80,8 @@ TRANSITIONS = {
     'duplicate': set(),
     'bill_created': set(),
 }
-REPROCESSABLE = ('unmatched', 'review', 'validating')
+# the three "on its way" states too: a processing job that crashed leaves the document there
+REPROCESSABLE = ('unmatched', 'review', 'validating', 'received', 'matching', 'ready')
 
 
 def _dec(value):
@@ -248,6 +250,8 @@ class EInvoiceInbound(models.Model):
             'res_model': record._name, 'res_id': record.id, 'company_id': record.company_id.id,
         })
         record.write({'xml_attachment_id': attachment.id})
+        if provider.nc_inbound_environment != provider._nc_environment():
+            provider.sudo().write({'nc_inbound_environment': provider._nc_environment()})
         self.env['ncollection.einvoice.inbound.history'].sudo().create({
             'inbound_id': record.id, 'to_state': 'received', 'event': 'received', 'detail': 'sha256 %s' % digest})
         return record
@@ -498,7 +502,10 @@ class EInvoiceInbound(models.Model):
                                  % (exc, facts['tax_exclusive'], facts['tax_total']))
         except psycopg2.errors.UniqueViolation:
             self.invalidate_recordset()
-            return self  # another worker created the bill for this record
+            if self.bill_id:
+                return self  # another worker created the bill for this record
+            return self._nc_move('review', 'bill_refused', 'NCOLLECTION:inbound_bill_refused',
+                                 'another document of the books is already linked to this received e-invoice')
         except UserError as exc:  # the books refuse it (no journal, a locked period): a person decides
             self.invalidate_recordset()
             return self._nc_move('review', 'bill_refused', 'NCOLLECTION:inbound_bill_refused',
@@ -553,6 +560,9 @@ class EInvoiceInbound(models.Model):
         record = self.sudo()
         if record.next_attempt_at and record.next_attempt_at > fields.Datetime.now():
             return 'not yet'
+        if not self.env['ncollection.einvoice']._nc_switched_on(record.company_id):
+            raise RetryableJobError('e-invoicing is switched off', seconds=SWITCHED_OFF_RETRY_SECONDS,
+                                    ignore_retry=True)
         return record._nc_process()
 
     @api.model
@@ -575,6 +585,9 @@ class EInvoiceInbound(models.Model):
         provider = self.env['ncollection.einvoice.provider'].sudo().browse(provider_id).exists()
         if not provider:
             return 'no provider'
+        if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
+            raise RetryableJobError('e-invoicing is switched off', seconds=SWITCHED_OFF_RETRY_SECONDS,
+                                    ignore_retry=True)
         try:
             record = self._nc_receive(provider, asp_document_id)
         except contract.AdapterError as exc:
@@ -595,6 +608,8 @@ class EInvoiceInbound(models.Model):
         provider = self.env['ncollection.einvoice.provider'].sudo().browse(provider_id).exists()
         if not provider or not provider.adapter:
             return 'no provider'
+        if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
+            return 'switched off'  # the cursor stays: the next poll starts from it
         adapter = self.env['ncollection.einvoice']._nc_adapter(provider)
         try:
             ids, cursor = adapter.list_inbound(provider.nc_inbound_cursor or None)
@@ -663,6 +678,7 @@ class EInvoiceProviderInbound(models.Model):
     nc_inbound_cursor = fields.Char(readonly=True, copy=False, help="The provider's position in its inbound list.")
     nc_inbound_polled_at = fields.Datetime(readonly=True, copy=False)
     nc_inbound_error = fields.Char(string='Last inbound poll error', readonly=True, copy=False)
+    nc_inbound_environment = fields.Char(readonly=True, copy=False, help="Where the received e-invoices came from.")
 
 
 class AccountMoveInbound(models.Model):
@@ -670,6 +686,21 @@ class AccountMoveInbound(models.Model):
 
     nc_inbound_id = fields.Many2one('ncollection.einvoice.inbound', string='Received e-invoice', readonly=True,
                                     copy=False, index=True, ondelete='restrict')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and (self.env.context.get('default_nc_inbound_id')
+                                or any(vals.get('nc_inbound_id') for vals in vals_list)):
+            raise UserError(self.env._("Only the e-invoicing engine links a received e-invoice to its draft bill."))
+        moves = super().create(vals_list)
+        if not self.env.su and moves.sudo().nc_inbound_id:  # by way of a stored default
+            raise UserError(self.env._("Only the e-invoicing engine links a received e-invoice to its draft bill."))
+        return moves
+
+    def write(self, vals):
+        if 'nc_inbound_id' in vals and not self.env.su:
+            raise UserError(self.env._("Only the e-invoicing engine links a received e-invoice to its draft bill."))
+        return super().write(vals)
 
     _nc_inbound_unique = models.UniqueIndex('(nc_inbound_id) WHERE nc_inbound_id IS NOT NULL',
                                             'A received e-invoice has one vendor bill.')

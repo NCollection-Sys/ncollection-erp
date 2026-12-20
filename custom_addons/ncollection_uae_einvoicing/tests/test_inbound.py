@@ -50,6 +50,8 @@ class InboundCase(EInvoiceCase):
             'company_id': cls.tenant.id})
         cls.env['ncollection.einvoice.tax.map'].create(
             {'company_id': cls.tenant.id, 'tax_id': cls.purchase_tax.id, 'pint_category': 'S'})
+        cls.tenant_config = cls.env['ncollection.einvoice.config'].create(
+            {'company_id': cls.tenant.id, 'enabled': True, 'default_payment_means_code': '10'})
 
     def setUp(self):
         super().setUp()
@@ -535,6 +537,49 @@ class TestInboundSecurity(InboundCase):
     def test_the_intake_is_always_the_providers_company(self):
         record = self._receive(self._xml())
         self.assertEqual(record.company_id, self.provider.company_id)
+
+    def test_a_document_whose_processing_crashed_can_be_processed_again(self):
+        self.adapter.receive('IN-CRASH', self._xml(), receiver_endpoint='0235:' + BUYER_TIN)
+        with trap_jobs():
+            record = self.env['ncollection.einvoice.inbound']._nc_receive(self.provider, 'IN-CRASH')
+            self.assertEqual(record.state, 'received')
+            record.action_reprocess()
+            record._nc_job_process()
+        self.assertEqual(record.state, 'bill_created')
+
+    def test_nothing_is_received_while_the_company_switch_is_off(self):
+        self.adapter.receive('IN-OFF', self._xml(), receiver_endpoint='0235:' + BUYER_TIN)
+        Inbound = self.env['ncollection.einvoice.inbound']
+        with trap_jobs():
+            record = Inbound._nc_receive(self.provider, 'IN-OFF')
+        self.tenant_config.write({'enabled': False})
+        with trap_jobs() as trap:
+            self.assertEqual(Inbound._nc_job_poll(self.provider.id), 'switched off')
+        trap.assert_jobs_count(0)
+        for job in (lambda: Inbound._nc_job_fetch(self.provider.id, 'IN-OTHER'), record._nc_job_process):
+            with self.assertRaises(RetryableJobError):
+                job()
+        self.assertEqual(record.state, 'received')
+        self.assertFalse(self._bills())
+        self.tenant_config.write({'enabled': True})
+        with trap_jobs(), patch.object(type(self.env['ncollection.einvoice']), '_nc_licensed', lambda rec: False):
+            self.assertEqual(Inbound._nc_job_poll(self.provider.id), 'switched off')
+            with self.assertRaises(RetryableJobError):
+                record._nc_job_process()
+        record._nc_job_process()
+        self.assertEqual(record.state, 'bill_created')
+
+    def test_the_link_to_the_received_document_is_the_engines(self):
+        record = self._receive(self._xml())
+        clerk = self._user('inbound_clerk', ['account.group_account_manager'], company=self.tenant)
+        bill = record.bill_id.with_user(clerk).with_context(allowed_company_ids=self.tenant.ids)
+        with self.assertRaises(UserError):
+            bill.write({'nc_inbound_id': False})
+        for maker in (bill, bill.with_context(default_nc_inbound_id=record.id)):
+            with self.assertRaises(UserError):
+                maker.create({'move_type': 'in_invoice', 'partner_id': self.supplier.id,
+                              **({'nc_inbound_id': record.id} if maker is bill else {})})
+        bill.copy()
 
     def test_a_plain_user_cannot_reprocess_another_companys_document(self):
         self.supplier.write({'nc_trn': False})

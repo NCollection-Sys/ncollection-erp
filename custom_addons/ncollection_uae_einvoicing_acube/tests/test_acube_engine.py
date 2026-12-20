@@ -82,6 +82,25 @@ class TestAcubeEngine(InboundCase):
         with self.assertRaises(UserError):
             self.sender.write({'company_id': self._company('Elsewhere LLC', tin='1456789012').id})
 
+    def test_the_environment_is_fixed_by_the_first_received_document(self):
+        provider = self.provider
+        provider.sudo().write({'nc_inbound_cursor': '{"invoices": "2026-12-01T00:00:00+00:00"}'})
+        provider.write({'nc_acube_environment': 'production'})
+        self.assertFalse(provider.nc_inbound_cursor, 'a position in the sandbox list is not one in production')
+        provider.write({'nc_acube_environment': 'sandbox'})
+        record, _submission = self._queued()
+        mine = 'invoices:' + self.servers[provider.id].receive(
+            record.invoice_number, record.xml_attachment_id.raw, BUYER_TIN, SELLER_TIN)
+        with trap_jobs():
+            self.env['ncollection.einvoice.inbound']._nc_job_fetch(provider.id, mine)
+        self.assertEqual(provider.nc_inbound_environment, 'acube:sandbox')
+        with self.assertRaises(UserError):
+            provider.write({'nc_acube_environment': 'production'})
+        provider.write({'adapter': False})
+        with self.assertRaises(UserError):
+            provider.write({'adapter': 'acube', 'nc_acube_environment': 'production'})
+        provider.write({'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
+
     def test_an_invoice_from_sending_to_its_final_states(self):
         record, submission = self._queued()
         self.assertEqual(self._run(submission), 'accepted', submission.error_code)
@@ -101,6 +120,22 @@ class TestAcubeEngine(InboundCase):
         self.assertFalse(record.fta_reference)
         self.assertFalse(submission.next_poll_at, 'nothing more can come')
         self.assertEqual(len(self.server.posted), 1)
+
+    def test_nothing_is_sent_while_the_company_switch_is_off(self):
+        _record, submission = self._queued()
+        self.config.write({'enabled': False})
+        Sub = self.env['ncollection.einvoice.submission']
+        submission.sudo().write({'next_attempt_at': fields.Datetime.now() - timedelta(minutes=1)})
+        with trap_jobs() as trap:
+            Sub._nc_cron_enqueue_due()
+        trap.assert_jobs_count(0, only=submission._nc_job_submit)
+        self.assertEqual(self._run(submission), 'switched off')
+        self.assertEqual((submission.state, submission.attempt_count, len(self.server.posted)), ('queued', 0, 0))
+        self.config.write({'enabled': True})
+        with trap_jobs() as trap:
+            Sub._nc_cron_enqueue_due()
+        trap.assert_jobs_count(1, only=submission._nc_job_submit)
+        self.assertEqual(self._run(submission), 'accepted')
 
     def test_a_credit_note_goes_to_its_own_collection(self):
         original = self._invoice()

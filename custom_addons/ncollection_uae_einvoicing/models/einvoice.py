@@ -560,6 +560,14 @@ class EInvoice(models.Model):
         if not self._nc_licensed():
             raise UserError(self.env._("UAE e-invoicing is not licensed for this workspace."))
 
+    @api.model
+    def _nc_switched_on(self, company):
+        """The same two switches as ``_nc_require_usable``, for work nobody clicked: while the licence or the company's
+        own switch is off, no job talks to the provider for a new document and nothing is booked. Only the status of
+        what was already sent is still read: it is the evidence of a document that left."""
+        return self._nc_licensed() and bool(self.env['ncollection.einvoice.config'].sudo().search_count(
+            [('company_id', '=', company.id), ('enabled', '=', True)], limit=1))
+
     @api.model_create_multi
     def create(self, vals_list):
         self._nc_require_licence()

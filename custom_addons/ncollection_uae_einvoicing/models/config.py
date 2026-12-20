@@ -195,6 +195,8 @@ class EInvoiceProvider(models.Model):
                 provider._nc_check_company_change()
             if provider._nc_environment() != environment:
                 provider._nc_check_environment_change(same_provider=provider.adapter == adapter)
+                # a position in one provider's list means nothing in another's: what came before it would be skipped
+                provider.sudo().write({'nc_inbound_cursor': False, 'nc_inbound_polled_at': False})
         return result
 
     def _nc_check_company_change(self):
@@ -223,6 +225,13 @@ class EInvoiceProvider(models.Model):
                 lambda sub: sub.state in ('queued', 'in_flight', 'retry_wait', 'attention')
                 or (self.adapter and sub.environment and sub.environment != now
                     and sub.environment.split(':')[0] == self.adapter))
+        # a test document received from a sandbox must never sit among, or shadow as a "duplicate", the real ones
+        came_from, now = self.sudo().nc_inbound_environment, self._nc_environment()
+        received = came_from and came_from != now and came_from.split(':')[0] == self.adapter
+        if received:
+            raise UserError(self.env._(
+                "E-invoices were already received through this provider, so its environment cannot change. Use a "
+                "separate workspace for sandbox tests."))
         if submissions:
             raise UserError(self.env._(
                 "E-invoices were already submitted through this provider, so its environment cannot change. Use a "

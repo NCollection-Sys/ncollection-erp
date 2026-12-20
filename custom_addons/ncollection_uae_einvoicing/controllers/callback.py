@@ -35,7 +35,13 @@ class EInvoiceCallback(http.Controller):
         length = request.httprequest.content_length
         if length is not None and length > MAX_BODY:
             return _reply(413)
-        body = request.httprequest.get_data(cache=False)[:MAX_BODY + 1]
+        # no more than the limit is ever read: a chunked request announces no length
+        body = b''
+        while len(body) <= MAX_BODY:
+            part = request.httprequest.stream.read(MAX_BODY + 1 - len(body))
+            if not part:
+                break
+            body += part
         if len(body) > MAX_BODY:
             return _reply(413)
         env = request.env(user=SUPERUSER_ID, su=True)

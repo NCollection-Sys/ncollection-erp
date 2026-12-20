@@ -26,7 +26,7 @@
             <form string="Received e-invoice" create="false" delete="false" edit="false">
                 <header>
                     <button name="action_reprocess" type="object" string="Process again" class="btn-primary"
-                            invisible="state not in ('unmatched', 'review', 'validating')"/>
+                            invisible="state not in ('unmatched', 'review', 'validating', 'received', 'matching', 'ready')"/>
                     <button name="action_open_bill" type="object" string="Open draft bill"
                             invisible="not bill_id"/>
                     <field name="state" widget="statusbar" statusbar_visible="received,validating,matching,ready,bill_created"/>
