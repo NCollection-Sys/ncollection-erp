@@ -439,9 +439,10 @@ class EInvoiceSubmissionEngine(models.Model):
 
     @api.model
     def _nc_cron_enqueue_due(self):
-        """Cron: enqueue due retries, status polls and, should one ever be left, expired leases. Enqueues only. (A
-        worker that dies mid-send rolls its own transaction back: the row is still queued and the committed send intent makes
-        the next run ask the ASP first.)"""
+        """Cron: enqueue due retries, status polls and, should one ever be left, expired leases. Enqueues only.
+
+        A worker that dies mid-send rolls its own transaction back: the row is still queued, and the committed send
+        intent makes the next run ask the ASP first."""
         now = fields.Datetime.now()
         Sub = self.sudo()
         for stale in Sub.search([('state', '=', 'in_flight'), ('lease_until', '<', now)]):

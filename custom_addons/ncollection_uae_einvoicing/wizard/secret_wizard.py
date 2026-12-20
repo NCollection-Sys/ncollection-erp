@@ -8,8 +8,8 @@ from ..models.secret import MANAGER
 
 
 class EInvoiceSecretWizard(models.TransientModel):
-    """Set a provider credential. WRITE-THROUGH: the value is handed to ``set_secret`` inside ``create`` / ``write`` and
-    is never stored: the field has no column, so not even this transient table can hold it."""
+    """Set a provider credential. WRITE-THROUGH: the value is handed to ``set_secret`` when the wizard is
+    saved and is never stored: the field has no column, so not even this transient table can hold it."""
 
     _name = 'ncollection.einvoice.secret.wizard'
     _description = 'Set a UAE e-invoicing provider credential'
