@@ -18,6 +18,7 @@ useless elsewhere. The secret never enters XML, logs, history, audit rows or exc
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from ..lib import adapter_contract as contract
 from ..lib import secret_crypto
 
 MANAGER = 'ncollection_uae_einvoicing.group_einvoice_manager'
@@ -76,12 +77,23 @@ class EInvoiceSecret(models.Model):
         return super().write(vals)
 
     @api.model
+    def _nc_check_account_change(self, provider, secret_name):
+        """Another account may truthfully say it does not know a document this one sent; it would be sent twice."""
+        adapter = contract.find(provider.adapter)
+        if adapter and secret_name in adapter.ACCOUNT_SECRETS and self.env['ncollection.einvoice.submission'].sudo(
+        ).search_count([('provider_id', '=', provider.id), ('outcome_unknown', '=', True)], limit=1):
+            raise UserError(self.env._(
+                "The outcome of a submission is still unknown, so the provider account cannot change. Settle it first "
+                "(a new password for the same account can be set at any time)."))
+
+    @api.model
     def set_secret(self, provider, secret_name, plaintext):
         """Create or replace a secret (write-only). Returns the record WITHOUT its value."""
         if not self.env.user.has_group(MANAGER):
             raise AccessError(self.env._("Only an e-invoicing manager can set a provider credential."))
         if not plaintext or not str(plaintext).strip():
             raise UserError(self.env._("A credential cannot be empty."))
+        self._nc_check_account_change(provider, secret_name)
         record = self.search([('provider_id', '=', provider.id), ('secret_name', '=', secret_name)], limit=1)
         context = {
             'db': self.env.cr.dbname,

@@ -8,9 +8,9 @@ Mocked tests are not evidence of provider compatibility. Background: `UAE_EINVOI
 
 | Input | Who supplies it | Where it goes |
 |---|---|---|
-| An A-Cube account with the **UAE / Peppol sandbox** enabled (the MAIN account) | the owner, with A-Cube | stays with the operator; **never** entered in a tenant |
-| Two sandbox legal entities, **A** and **B**, with different test TINs (A-Cube confirms which TINs its sandbox accepts) | operator: `POST /legal-entities {tin}`, then *Simulate onboarding* in A-Cube's dashboard | company TIN / TRN of two separate test tenants |
-| Two **sub-accounts**, one linked to A only, one to B only | operator: `POST /legal-entities/{uuid}/sub-accounts {email, password}` | credentials `email`, `password` of each tenant's provider |
+| An A-Cube account with the **UAE sandbox** enabled (the MAIN account). A-Cube's Quick Start: *"Create a free sandbox account"*; if its token does not open the UAE API, their support enables it | the owner, with A-Cube | stays with the operator; **never** entered in a tenant |
+| Two sandbox legal entities, **A** and **B**, with different TINs of our choice (10 digits, starting with 1) | operator, §1a | company TIN / TRN of two separate test tenants |
+| Two **sub-accounts**, one linked to A only, one to B only | operator, §1a | credentials `email`, `password` of each tenant's provider |
 | Two webhook tokens, 32+ random characters, different | operator, generated locally | credential `webhook_token`, and the webhook's `authToken` |
 | A public HTTPS address that reaches each test tenant's callback (a tunnel) | operator | the webhook's `target` |
 
@@ -22,6 +22,30 @@ Rules:
 * Synthetic documents only: no real customer, no real TIN.
 * The test tenants are thrown away afterwards. A provider that has submitted one document can never change from sandbox to production: a
   document accepted by a sandbox was never issued, and production would truthfully not know it.
+
+**A login to another system is not A-Cube access.** In particular the KWN credentials do not open A-Cube: the only logins that work are the
+main account created at A-Cube and the sub-accounts created under it.
+
+## 1a. Onboarding, in order
+
+From A-Cube's published Quick Start, *Authentication*, *Onboarding Legal Entity* and *Sub-accounts* pages (read 2026-12-20). The owner does
+O1; the operator does the rest. Nothing here costs money or touches a real fiscal system: EmaraTax is simulated and the FTA side is its test
+environment.
+
+| ID | Do | Where | Done when |
+|---|---|---|---|
+| O1 | Create the free sandbox account (the MAIN account) with a company mailbox that the owner controls; accept A-Cube's terms | `https://dashboard.acubeapi.com/` | you can sign in to the **sandbox** dashboard |
+| O2 | Check that the account opens the UAE API. `POST https://common.api.acubeapi.com/login` with `{"email", "password", "environment": "sandbox"}` (without `environment` the token is for **production**), then `GET https://ae-sandbox.api.acubeapi.com/legal-entities` with it | operator's own machine | HTTP 200. On 401 / 403 ask A-Cube support to enable the UAE API for the account |
+| O3 | Choose TIN A and TIN B: 10 digits, starting with 1, different, synthetic. **Not** starting with 1404 (verification fails), 1204 (a company without a TRN), 1405 (EmaraTax refuses), 1406 (stays pending): A-Cube uses these to simulate faults | — | written in the run sheet |
+| O4 | Reserve both: *United Arab Emirates > Legal entities > New legal entity*, or `POST /legal-entities {"tin": "…"}`. A reservation lasts 7 days | sandbox dashboard | status *Reserved* |
+| O5 | *Simulate onboarding* for each: TIN, any e-mail, *Verify*, tick, *Confirm and continue*, within 5 minutes | sandbox dashboard | status *Active*; note the `uuid` and the `enabledCapabilities` (invoice, credit note, self-billing, MLS) |
+| O6 | One sub-account per entity: `POST /legal-entities/{uuid}/sub-accounts {"email", "password"}`: 10+ characters with upper and lower case, a digit and one of `!@#$%^&*`; two different mailboxes. **Never** a user configuration with full visibility | MAIN account's token | login O2 with each sub-account works, and `GET /invoices` is 200 |
+| O7 | In each test tenant set the company's TIN to A (or B), a TRN that starts with it, and the rest of the UAE master data; then the provider and its three credentials (§2, 5) | NCollection | the configuration form's readiness list is clear |
+| O8 | Webhooks (§2, 6), only if a public address exists; polling needs none | MAIN account's token | an event reaches the tenant, or "polling only" is recorded |
+
+**Credentials, complete list.** Per tenant, typed into *Set a credential*: `email` and `password` (the sub-account), `webhook_token` (32+ random
+characters, ours). On the server: `NC_EINVOICE_SECRET_KEY`, `NC_EINVOICE_VALIDATOR_TOKEN`. Kept by the operator, never in NCollection: the MAIN
+account. No API key, certificate or client id exists in the published contract.
 
 ## 2. Local preparation
 
@@ -76,7 +100,7 @@ request dumps. A case the sandbox cannot produce is `NOT TESTABLE IN SANDBOX`, n
 1. Is `cbc:UUID` returned unchanged by `/source`? (S04)
 2. How soon does a created document appear in the list? We wait 15 minutes before believing that it does not exist. (S05)
 3. Is there an idempotency key, or a planned one? What does a repeated POST of the same XML answer?
-4. Which test TINs does the sandbox accept, and how is a rejection or delivery failure simulated? (S10, S11)
+4. How is a negative Message Level Status or a delivery failure simulated? Only onboarding faults are documented. (S10, S11)
 5. Can a webhook be limited to one legal entity? (S13)
 6. Does any field or event confirm that the FTA accepted the TDD? Without it we never show *Reported to FTA*.
 7. After a negative MLS, must the corrected document have a new invoice number, or may it keep the number with a new UUID? (S10)

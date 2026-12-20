@@ -11,6 +11,7 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
 from odoo.addons.ncollection_uae_einvoicing.tests.test_inbound import BUYER_TIN, SELLER_TIN, InboundCase
 from odoo.addons.queue_job.tests.common import trap_jobs
 
@@ -72,6 +73,14 @@ class TestAcubeEngine(InboundCase):
         self._run(submission)
         with self.assertRaises(UserError):
             self.sender.write({'nc_acube_environment': 'production'})
+        # nor by way of "no provider"
+        self._run(submission)
+        self.sender.write({'adapter': False})
+        with self.assertRaises(UserError):
+            self.sender.write({'adapter': 'acube', 'nc_acube_environment': 'production'})
+        self.sender.write({'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
+        with self.assertRaises(UserError):
+            self.sender.write({'company_id': self._company('Elsewhere LLC', tin='1456789012').id})
 
     def test_an_invoice_from_sending_to_its_final_states(self):
         record, submission = self._queued()
@@ -114,6 +123,39 @@ class TestAcubeEngine(InboundCase):
             self.assertEqual(self._run(submission), 'accepted', fault)
             self.assertEqual(len(self.server.documents), before + 1, fault)
             self.assertEqual(record.submission_state, 'asp_accepted')
+
+    def test_an_odd_answer_to_the_lookup_never_sends_again(self):
+        _record, submission = self._queued()
+        self.server.lose_next_answer = True
+        self._run(submission)
+        # past the grace period: from now on an absence would be believed
+        self.env.cr.execute('UPDATE ncollection_einvoice_submission_send SET at = %s WHERE submission_id = %s',
+                            (fields.Datetime.now() - timedelta(days=1), submission.id))
+        with patch.object(ScriptedAcube, '_list', lambda server, collection, query: server._answer(200, {})):
+            self.assertEqual((self._run(submission), submission.outcome_unknown), ('retry', True))
+        self.assertEqual(len(self.server.posted), 1)
+        self.assertEqual(self._run(submission), 'accepted')
+        self.assertEqual(len(self.server.posted), 1)
+
+    def test_an_acceptance_without_an_id_stays_unknown(self):
+        _record, submission = self._queued()
+        answer = contract.SubmissionResult(status='accepted', correlation_id=submission.correlation_id,
+                                           idempotency_key=submission.idempotency_key)
+        with patch.object(acube.AcubeAdapter, 'submit', lambda adapter, request: answer):
+            self.assertEqual(self._run(submission), 'retry')
+        self.assertEqual((submission.outcome_unknown, submission.error_code), (True, 'accepted-without-id'))
+
+    def test_the_account_cannot_change_while_an_outcome_is_unknown(self):
+        _record, submission = self._queued()
+        Secret = self.env['ncollection.einvoice.secret']
+        Secret._nc_check_account_change(self.sender, 'email')
+        self.server.lose_next_answer = True
+        self._run(submission)
+        with self.assertRaises(UserError):
+            Secret._nc_check_account_change(self.sender, 'email')
+        Secret._nc_check_account_change(self.sender, 'password')  # a rotated password is the same account
+        self.assertEqual(self._run(submission), 'accepted')
+        Secret._nc_check_account_change(self.sender, 'email')
 
     def test_a_document_not_listed_yet_is_waited_for(self):
         _record, submission = self._queued()
@@ -173,6 +215,7 @@ class TestAcubeEngine(InboundCase):
             Inbound._nc_job_fetch(self.provider.id, mine)
             Inbound._nc_job_fetch(self.provider.id, mine)
             self.assertIn('not taken', Inbound._nc_job_fetch(self.provider.id, foreign))
+            Inbound.sudo().search([('asp_document_id', '=', mine)])._nc_job_process()
         received = Inbound.sudo().search([('provider_id', '=', self.provider.id)])
         self.assertEqual((len(received), received.state, received.company_id), (1, 'bill_created', self.tenant))
         self.assertEqual(received.document_uuid, record.uuid, 'the UUID survives the whole way')

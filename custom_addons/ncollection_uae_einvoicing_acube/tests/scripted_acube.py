@@ -46,6 +46,7 @@ class ScriptedAcube:
         self.predefined = {'9900000097', '9900000098', '9900000099'}
         self.clock = datetime(2026, 12, 19, 8, 0, tzinfo=timezone.utc)
         self.headers = {}
+        self.page_cap = 100  # the server's own largest page
         self.on_list = None  # called after each list answer: documents arriving while pages are read
 
     # ------------------------------------------------------------------ the network side (test helpers)
@@ -154,7 +155,7 @@ class ScriptedAcube:
             and query.get(number_key, '') in doc[number_key]  # "also with a part of it"
             and (not since or datetime.fromisoformat(doc['createdAt']) >= datetime.fromisoformat(since))]
         items.sort(key=lambda doc: doc['createdAt'], reverse=True)
-        size = min(int(query.get('itemsPerPage', 30)), 100)
+        size = min(int(query.get('itemsPerPage', 30)), self.page_cap)
         page = int(query.get('page', 1))
         answer = self._answer(200, [self._public(doc) for doc in items[(page - 1) * size:page * size]])
         if self.on_list:

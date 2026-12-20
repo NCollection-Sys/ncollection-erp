@@ -491,7 +491,14 @@ class TestMapperGuards(HardeningCase):
         record.action_prepare()
         payload = record.payload()
         self.assertEqual(payload['currency'], 'USD')
-        self.assertTrue(payload['exchange_rate'])
+        self.assertEqual(str(payload['exchange_rate']), '3.672420')
         self.assertTrue(payload['aed'])
         self.assertEqual(sorted(payload['aed']), ['tax_total', 'total_incl'])
+        # the rate table is corrected AFTER posting: the books keep their rate, so the document keeps it too
+        usd.rate_ids.filtered(lambda r: r.company_id == self.company).rate = 0.25
+        record.action_prepare()
+        again = record.payload()
+        self.assertEqual(again['exchange_rate'], payload['exchange_rate'])
+        self.assertEqual([line['aed_vat'] for line in again['lines']], [line['aed_vat'] for line in payload['lines']])
+        self.assertAlmostEqual(float(again['lines'][0]['aed_vat']), float(again['aed']['tax_total']), 2)
         self.assertNotIn('NCOLLECTION:company-currency-not-aed', self.rules(record))

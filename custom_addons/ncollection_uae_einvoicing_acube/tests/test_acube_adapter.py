@@ -23,7 +23,7 @@ from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contr
 from odoo.addons.ncollection_uae_einvoicing.tests.adapter_contract import AdapterContractMixin
 
 from ..lib import acube
-from .scripted_acube import ScriptedAcube, ubl
+from .scripted_acube import CBC, ScriptedAcube, ubl
 
 TOKEN = pysecrets.token_hex(24)  # the webhook token: random per run
 OWNER_TIN, OTHER_TIN, STRANGER_TIN = '1987654321', '1345678901', '1999999999'
@@ -383,9 +383,9 @@ class TestAcubeDuplicates(AcubeCase):
         self.assertEqual(len(self.server.documents), 2)
 
     def test_the_same_number_for_another_recipient_is_not_a_duplicate(self):
-        uuid = str(uuidlib.uuid4())
-        self._sent(uuid=uuid, number='INV-8')
-        again = self.adapter.submit(self.make_request(uuid=uuid, number='INV-8', buyer=STRANGER_TIN))
+        self._sent(uuid=str(uuidlib.uuid4()), number='INV-8')
+        again = self.adapter.submit(self.make_request(key_suffix='-x', uuid=str(uuidlib.uuid4()), number='INV-8',
+                                                      buyer=STRANGER_TIN))
         self.assertFalse(again.duplicate)
 
     def test_the_match_is_found_behind_other_documents_and_pages(self):
@@ -414,6 +414,51 @@ class TestAcubeDuplicates(AcubeCase):
             with self.assertRaises(contract.AdapterError):
                 self.adapter.find_submission(self.make_request())
         self.assertEqual(self.server.posted, [])
+
+    def test_an_answer_that_is_not_understood_is_never_an_absence(self):
+        """A-Cube stored the document and the answer was lost; then the list or the source answers 200 with something
+        else. Each of these was once read as "not there" and the invoice was POSTed a second time."""
+        request = self.make_request(number='INV-11')
+        asp_id = self.adapter.submit(request).asp_document_id
+        row = self.server.documents[asp_id.split(':')[1]]
+        public, xml = self.server._public(row), row['xml']
+        answers = [('list', json.dumps(body).encode()) for body in (
+            {}, None, {'detail': 'try later'}, {'data': [public]}, ['stored'], {'member': None})]
+        answers += [('list', b'<html/>'), ('source', b''), ('source', b'<html><p></html>'), ('source', b'<a/>')]
+        real = self.adapter.transport
+        for target, body in answers:
+            def altered(method, url, headers=None, data=None, timeout=None, target=target, body=body):
+                answer = real(method, url, headers, data)
+                is_source = url.endswith('/source')
+                hit = method == 'GET' and (is_source if target == 'source' else '?' in url)
+                return acube.HttpResponse(200, body) if hit else answer
+            with patch.object(self.adapter, 'transport', altered), self.subTest(target=target, body=body):
+                with self.assertRaises(contract.AdapterError) as caught:
+                    self.adapter.find_submission(request)
+                self.assertTrue(caught.exception.retryable)
+                self.assertEqual(self.adapter.submit(request).status, 'failed')
+        self.assertEqual(len(self.server.posted), 1, 'never a second document')
+        uuid = self.adapter._uuid_of(xml)
+        row['xml'] = xml.replace(uuid.encode(), uuid.upper().encode())
+        self.assertEqual(self.adapter.find_submission(request).asp_document_id, asp_id, 'a UUID in upper case')
+        row['documentTypeCode'] = 'INVOICE'
+        row['recipient'] = {'identifier': 'AE-' + OTHER_TIN}
+        self.assertEqual(self.adapter.find_submission(request).asp_document_id, asp_id, 'fields written differently')
+
+    def test_a_server_with_smaller_pages_hides_nothing(self):
+        request = self.make_request(number='INV-12')
+        asp_id = self.adapter.submit(request).asp_document_id
+        for _index in range(7):
+            self.server.store('invoices', 'INV-12', b'<a xmlns:c="%s"><c:UUID>other</c:UUID></a>'
+                              % CBC.encode(), OWNER_TIN, OTHER_TIN)
+        with patch.object(self.server, 'page_cap', 3):
+            self.assertEqual(self.adapter.find_submission(request).asp_document_id, asp_id)
+
+    def test_refused_credentials_during_the_check_need_a_person(self):
+        self.server.list_status = 403
+        result = self.adapter.submit(self.make_request())
+        self.assertEqual((result.error.category, result.outcome_unknown, self.server.posted),
+                         (contract.ErrorCategory.AUTHENTICATION, False, []))
 
     def test_an_oversized_provider_answer_is_refused(self):
         import requests

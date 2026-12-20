@@ -154,6 +154,7 @@ def _jwt_expiry(token):
 
 class AcubeAdapter(contract.AdapterBase):
     code = 'acube'
+    ACCOUNT_SECRETS = ('email',)
 
     def __init__(self, provider, secrets, transport=None, clock=time.time):
         super().__init__(provider, secrets)
@@ -269,10 +270,11 @@ class AcubeAdapter(contract.AdapterBase):
 
         parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
         try:
-            return etree.fromstring(xml, parser=parser).findtext(
+            uuid = etree.fromstring(xml, parser=parser).findtext(
                 '{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}UUID')
-        except etree.XMLSyntaxError:
+        except (etree.XMLSyntaxError, ValueError):
             return None
+        return (uuid or '').strip().lower() or None  # a UUID is the same in either case
 
     # --- one shape for both collections; the deprecated names stay readable while A-Cube still sends them
     @staticmethod
@@ -313,44 +315,50 @@ class AcubeAdapter(contract.AdapterBase):
 
     def _find_existing(self, request, collection):
         """The provider id of THIS document if A-Cube already holds it, else None. A-Cube has no idempotency key, so
-        the proof is the document itself: a candidate must have the same owner, direction, type, number AND recipient,
-        and its stored XML (``/source``) must carry OUR ``cbc:UUID`` (engine-generated, unique per revision). A number
-        alone is not unique (another revision, another counterparty), so a number match never suppresses a send.
+        the proof is the document itself: every outgoing document of this company with the same number has its stored
+        XML (``/source``) read, and the one carrying OUR ``cbc:UUID`` (engine-generated, unique per revision) is it. A
+        number alone is not unique (another revision, another counterparty), so it never suppresses a send.
 
-        FAIL SAFE: when the check cannot be completed (the list or the source cannot be read, or more than
-        MAX_DUPLICATE_PAGES full pages) it raises TRANSIENT, so the submission is retried later and never POSTed blind
+        FAIL SAFE: only an answer that was understood proves an absence. A list or a source that cannot be read, has
+        another shape, names no UUID, or goes on beyond MAX_DUPLICATE_PAGES raises, so nothing is POSTed blind
         (SANDBOX-VERIFY: that ``/source`` keeps the UUID we sent, and how soon a stored document is listed)."""
         number, owner = self._number_and_owner(request)
         ours = self._uuid_of(request.xml)
-        recipient = (request.seller_endpoint if request.self_billed else request.buyer_endpoint).split(':', 1)[-1]
+        if not ours:
+            raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'document-without-uuid',
+                                        'the document carries no UUID')
         number_key = 'invoiceNumber' if collection == 'invoices' else 'creditNoteNumber'
+        previous = None
         for page in range(1, MAX_DUPLICATE_PAGES + 1):
             response = self._call('GET', '/' + collection, query={
                 'direction': 'outgoing', 'tin': owner, number_key: number, 'page': page, 'itemsPerPage': PAGE_SIZE})
             if response.status != 200:
                 raise self._inconclusive(response.status, response)
             items = self._items(response)
+            if self._last_page(items, previous):
+                return None
+            previous = items
             for item in items:
-                # only a value that is present AND different rules a row out; what the list leaves out is decided by
-                # the document itself, and a row that cannot be read is not an absence
-                listed = (str(self._field(item, number_key) or ''), str(item.get('documentTypeCode') or ''),
-                          self._party_id(item, 'recipient').split(':', 1)[-1])
-                if any(have and have != want for have, want in zip(
-                        listed, (number, str(request.type_code), recipient))):
+                # only a number that is present AND different rules a row out; everything else is decided by the
+                # document itself, and a row that cannot be read is not an absence
+                if self._field(item, number_key) not in ('', number):
                     continue
                 if not self._uuid(item):
                     raise self._inconclusive(None)
                 source = self._call('GET', '/%s/%s/source' % (collection, self._uuid(item)), accept='application/xml')
                 if source.status != 200:
                     raise self._inconclusive(source.status, source)
-                if ours and self._uuid_of(source.body) == ours:
+                stored = self._uuid_of(source.body)
+                if not stored:
+                    raise self._inconclusive(None)
+                if stored == ours:
                     return self._uuid(item)
-            if len(items) < PAGE_SIZE:
-                return None
         raise self._inconclusive(None)
 
     @staticmethod
     def _inconclusive(status, response=None):
+        if status in (401, 403):  # waiting does not help: an administrator must look at the credentials
+            return contract.classify_http_status(status)
         error = contract.AdapterError(contract.ErrorCategory.TRANSIENT, 'duplicate-check-inconclusive',
                                       'whether A-Cube already holds this document could not be established',
                                       http_status=status)
@@ -358,14 +366,23 @@ class AcubeAdapter(contract.AdapterBase):
 
     @staticmethod
     def _items(response):
+        """The rows of a list answer. Any other shape raises: read as "no rows" it would prove an absence."""
         try:
             items = response.json()
         except ValueError:
-            raise contract.AdapterError(contract.ErrorCategory.TRANSIENT, 'list-malformed',
-                                        'the list answer is malformed') from None
+            items = None
         if isinstance(items, dict):
-            items = items.get('hydra:member', items.get('member', []))
-        return [item for item in (items or []) if isinstance(item, dict)]
+            items = items.get('hydra:member', items.get('member'))
+        if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
+            raise contract.AdapterError(contract.ErrorCategory.TRANSIENT, 'list-malformed',
+                                        'the list answer is malformed')
+        return items
+
+    @staticmethod
+    def _last_page(items, previous):
+        """Nothing more to read: an empty page, or the same page again (a server that ignores ``page``). A SHORT page
+        is not the end: the server may serve smaller pages than asked for."""
+        return not items or items == previous
 
     def find_submission(self, request):
         collection = self._collection(request.type_code)
@@ -576,11 +593,15 @@ class AcubeAdapter(contract.AdapterBase):
             query = {'direction': 'incoming', 'tin': self._own_tin(), 'itemsPerPage': PAGE_SIZE}
             if newest:
                 query['createdAt[gte]'] = (newest - INBOUND_OVERLAP).isoformat()
+            previous = None
             for page in range(1, MAX_INBOUND_PAGES + 1):
                 response = self._call('GET', '/' + collection, query=dict(query, page=page))
                 if response.status != 200:
                     raise self._with_retry_after(self.classify_error(http_status=response.status), response)
                 items = self._items(response)
+                if self._last_page(items, previous):
+                    break
+                previous = items
                 for item in items:
                     if item.get('direction') != 'incoming' or not self._is_ours(item) or not self._uuid(item):
                         continue
@@ -592,8 +613,6 @@ class AcubeAdapter(contract.AdapterBase):
                     except (ValueError, TypeError):
                         continue
                     newest = max(newest, created) if newest else created
-                if len(items) < PAGE_SIZE:
-                    break
             else:
                 raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'inbound-backlog',
                                             'more received documents than one poll reads')

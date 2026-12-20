@@ -178,6 +178,7 @@ SENSITIVE_MODELS = frozenset({
     'ncollection.einvoice.secret',
     'ncollection.einvoice.submission',
     'ncollection.einvoice.submission.attempt',
+    'ncollection.einvoice.submission.send',
     'ncollection.einvoice.event',
     'ncollection.einvoice.inbound',
     'ncollection.einvoice.inbound.history',

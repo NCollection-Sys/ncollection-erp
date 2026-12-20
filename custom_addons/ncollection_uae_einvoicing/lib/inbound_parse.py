@@ -63,6 +63,8 @@ def _amount(node, path):
         amount = None
     if amount is None or not amount.is_finite():  # Decimal reads 'NaN' and 'Infinity' too
         raise InboundError('bad_amount', 'an amount is not a number: %s' % path)
+    if amount.adjusted() > 15 or amount.as_tuple().exponent < -20:
+        raise InboundError('bad_amount', 'an amount is out of range: %s' % path)
     return amount
 
 
@@ -97,9 +99,18 @@ def parse(xml):
     if b'<!DOCTYPE' in xml[:4096].upper() or b'<!ENTITY' in xml.upper():
         raise InboundError('doctype', 'a document type declaration is not accepted')
     try:
+        xml.decode('utf-8')
+    except UnicodeDecodeError:
+        raise InboundError('encoding', 'the document is not UTF-8') from None
+    try:
         root = etree.fromstring(xml, parser=_parser())
     except etree.XMLSyntaxError:
         raise InboundError('malformed', 'the document is not well-formed XML') from None
+    info = root.getroottree().docinfo
+    if b'\0' in xml or (info.encoding or 'UTF-8').upper() != 'UTF-8':  # the official validator reads UTF-8 only
+        raise InboundError('encoding', 'the document is not UTF-8')
+    if info.doctype:
+        raise InboundError('doctype', 'a document type declaration is not accepted')
     kind = ROOTS.get(root.tag)
     if not kind:
         raise InboundError('not_ubl', 'the document is not a UBL invoice or credit note')

@@ -175,11 +175,23 @@ class TestCredentialWizard(EInvoiceCase):
             wizard = self.env['ncollection.einvoice.secret.wizard'].with_user(self.manager).create(
                 {'provider_id': self.provider.id, 'secret_name': 'api_token', 'value': VALUE})
         self.assertFalse(wizard.sudo().value)
-        self.env.cr.execute('SELECT value FROM ncollection_einvoice_secret_wizard WHERE id = %s', (wizard.id,))
-        self.assertIn(self.env.cr.fetchone()[0], (None, ''))
+        self.env.cr.execute("SELECT count(*) FROM information_schema.columns WHERE column_name = 'value' "
+                            "AND table_name = 'ncollection_einvoice_secret_wizard'")
+        self.assertEqual(self.env.cr.fetchone()[0], 0, 'there is no column that could hold it')
         secret = self.env['ncollection.einvoice.secret'].search([('provider_id', '=', self.provider.id)])
         self.assertTrue(secret.configured)
         self.assertNotIn(VALUE, secret.sudo().ciphertext)
+
+    def test_saving_the_wizard_again_sets_the_credential_again(self):
+        with env(NEW, 1):
+            wizard = self.env['ncollection.einvoice.secret.wizard'].with_user(self.manager).create(
+                {'provider_id': self.provider.id, 'secret_name': 'api_token', 'value': VALUE})
+            secret = self.env['ncollection.einvoice.secret'].search([('provider_id', '=', self.provider.id)])
+            before = secret.sudo().ciphertext
+            wizard.write({'value': VALUE + '-2'})
+        self.assertNotEqual(secret.sudo().ciphertext, before)
+        with self.assertRaises(AccessError):
+            wizard.with_user(self.clerk).write({'value': 'x'})
 
     def test_only_a_manager_uses_the_wizard(self):
         with env(NEW, 1), self.assertRaises(AccessError):

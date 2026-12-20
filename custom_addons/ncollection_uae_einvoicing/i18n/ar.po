@@ -3607,6 +3607,18 @@ msgid "Z — Zero rated"
 msgstr "Z — نسبة صفرية"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/config.py:0
+msgid "This provider already exchanged documents for its company, so the company cannot change."
+msgstr "تبادل مزوّد الخدمة هذا مستندات باسم شركته بالفعل، لذا لا يمكن تغيير الشركة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/secret.py:0
+msgid "The outcome of a submission is still unknown, so the provider account cannot change. Settle it first (a new password for the same account can be set at any time)."
+msgstr "ما زالت نتيجة إحدى عمليات الإرسال غير معروفة، لذا لا يمكن تغيير حساب مزوّد الخدمة. أنهِ هذه العملية أولاً (يمكن تعيين كلمة مرور جديدة للحساب نفسه في أي وقت)."
+
+#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_history__response_digest
 msgid "sha256 of a provider response, never the response itself."
 msgstr "بصمة SHA-256 لاستجابة المزوّد، وليس الاستجابة نفسها."

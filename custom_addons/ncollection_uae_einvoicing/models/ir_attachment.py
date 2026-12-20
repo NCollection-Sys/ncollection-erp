@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """The e-invoice archive cannot be altered or deleted through the ORM, by anyone.
 
-An attachment whose parent is a ``ncollection.einvoice`` (the generated XML and the provider responses) keeps its
-content, name, owner and checksum for good, and:
+An attachment whose parent is an e-invoice (the generated XML and the provider responses), a received document or an
+evidence package keeps its content, name, owner and checksum for good, and:
 
 * it can be CREATED only by the engine (``sudo``): a user cannot drop a file into the archive, where it could never
   be removed again, nor move an existing file into it;
@@ -17,7 +17,7 @@ retention.py).
 from odoo import api, models
 from odoo.exceptions import UserError
 
-_ARCHIVE_MODEL = 'ncollection.einvoice'
+_ARCHIVE_MODELS = ('ncollection.einvoice', 'ncollection.einvoice.inbound', 'ncollection.einvoice.export')
 _IMMUTABLE = {
     'datas',
     'raw',
@@ -42,12 +42,12 @@ class IrAttachment(models.Model):
     _inherit = 'ir.attachment'
 
     def _nc_in_einvoice_archive(self):
-        return self.filtered(lambda attachment: attachment.res_model == _ARCHIVE_MODEL)
+        return self.filtered(lambda attachment: attachment.res_model in _ARCHIVE_MODELS)
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get('res_model') == _ARCHIVE_MODEL:
+            if vals.get('res_model') in _ARCHIVE_MODELS:
                 if not self.env.su:
                     raise UserError(self.env._("Files in the e-invoice archive are written by the engine only."))
                 if vals.get('public') or vals.get('access_token'):
@@ -66,7 +66,7 @@ class IrAttachment(models.Model):
 
     def write(self, vals):
         keys = set(vals)
-        if vals.get('res_model') == _ARCHIVE_MODEL and not self.env.su:
+        if vals.get('res_model') in _ARCHIVE_MODELS and not self.env.su:
             raise UserError(self.env._("Files in the e-invoice archive are written by the engine only."))
         if self._nc_in_einvoice_archive():
             if _IMMUTABLE & keys:

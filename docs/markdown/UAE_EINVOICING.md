@@ -441,7 +441,7 @@ the wizard stores nothing in clear.
 
 ## 9. States, history, immutability
 
-Five independent dimensions — `local_state`, `submission_state`, `exchange_state`, `fta_state`, `business_state` — each with a table of
+Independent dimensions (these five, plus the two of §9a) — `local_state`, `submission_state`, `exchange_state`, `fta_state`, `business_state` — each with a table of
 legal edges; a headline is derived, never stored as "Sent". Every transition appends a history row (actor, time, event, detail; a
 validation row names the engine, release and rule-set fingerprint).
 
@@ -483,7 +483,8 @@ the last send arrived*:
 
 1. before the provider is called, a send intent (`ncollection.einvoice.submission.send`) is written **and committed in its own
    transaction**, so it survives a killed worker and a rolled-back job;
-2. it is closed only by a fact: the provider refused the request before processing it, or it was asked and does not hold the document;
+2. it is closed only by a fact: the provider refused the request before processing it, or it was asked and does not hold the document.
+   An answer that is not understood (another list shape, a source without a UUID) is never read as an absence;
 3. while one is open, the next run calls `find_submission` (read only) instead of sending. Found: the provider id is recovered. Absent:
    believed only 15 minutes after the send (a provider may list a document late), then sent again. Not answered: retried, then
    `attention`. The document is **never** declared failed in that case, so it cannot be corrected into a second one either.
@@ -493,14 +494,16 @@ can fail. **Restarting** a failed submission locks the accounting document and r
 
 **One environment per document.** A submission records the provider and environment it went to (`acube:sandbox`). It is never sent to, or
 asked of, another one, which would truthfully answer "unknown". The environment of a provider is therefore fixed by its first submission
-(sandbox tests run in a separate workspace) and a company changes its ASP only when nothing is outstanding.
+(sandbox tests run in a separate workspace) and a company changes its ASP only when nothing is outstanding. The login of the provider account is fixed too while an outcome is
+unknown (another account might not see the document); a new password of the same account is always allowed.
 
 Proven: a lost answer, a 5xx after storing, an unreadable 201, a killed worker, a list that lags, a lookup that fails for ever, refused
 credentials during the lookup (`tests/test_correction.py` `TestNoDuplicates`, `test_transport_hardening.py`; over the A-Cube adapter in
 `test_acube_engine.py`). Measured on separate database connections and processes as well (§12, Cycle 6).
 
 **Workers.** The job locks its row (`FOR NO KEY UPDATE NOWAIT`); a second worker that finds it locked, or a job that runs before its time
-or after the work is done, does nothing. A worker that dies mid-send leaves a lease that expires (10 min).
+or after the work is done, does nothing. A worker that dies mid-send rolls its own transaction back: the
+row is still queued, and the committed send intent makes the next run ask the ASP first.
 
 **Retries.** TRANSIENT only, `lib/backoff.py`: 60 s doubling, capped at 6 h, deterministic ±20 % jitter, Retry-After as a floor; 8 attempts.
 Then `attention` when the outcome is unknown, `dead` (`permanent_failure`) when the ASP provably stored nothing; a manager may restart
@@ -583,11 +586,13 @@ a failed job.
 The inbound `state` is its own dimension: it never touches MLS, the business response, `fta_state` or any outbound state.
 
 **Validation, in order.** Integrity (the archived bytes against their digest); safe parsing (no DTD, entities or network; a
-DOCTYPE is refused outright, which is the XXE defence); only 380 / 480 / 381 / 81 are purchase documents, and 389 / 261 are
+DOCTYPE is refused outright, which is the XXE defence; UTF-8 only; amounts of a sane size); only 380 / 480 / 381 / 81 are purchase documents, and 389 / 261 are
 self-billed (below); the BUYER must be this company by TRN or participant id (TIN), never by name, else `rejected`; the engine's own preconditions (number, date, currency, a supplier
 identifier, complete lines, a credit note's billing reference, line total = Σ lines, tax-exclusive = lines − allowances +
 charges, tax-inclusive = exclusive + tax, payable = inclusive − prepaid, at 0.01); then the OFFICIAL PINT-AE rules on the
-isolated validator (§7), whose failed rule ids become `OFFICIAL:<id>`.
+isolated validator (§7), whose failed rule ids become `OFFICIAL:<id>`. A document larger than the validator accepts (2 MB) goes to
+`review`. Fetching and processing are two jobs, so an error in processing never loses the received document; a draft the books refuse
+(no journal, a locked period) goes to `review` as well.
 
 **Supplier matching.** TRN, then participant id (TIN, which is the endpoint id on the UAE scheme), then legal registration
 (`company_registry`), among active partners shared or of this company. Every identifier the document carries must point to the
@@ -598,8 +603,9 @@ A name never decides; a renamed supplier with the same TRN still matches.
 invoice and due dates, the active currency of the document (else `review`), one line per document line with the line amount as
 the truth (unit price = line amount / quantity, so line discounts are carried exactly), and the purchase tax that the company's
 **tax map** gives for the line's PINT category and rate — exactly one, else `review`. Document-level allowances, charges or prepaid
-amounts go to `review`, and so does a document whose network sender is not its issuer (`NCOLLECTION:inbound_sender`), before its identity is
-claimed, so a false copy can never make the real document a duplicate. The bill is created inside a savepoint and kept only if its untaxed and tax totals equal the document's
+amounts go to `review`, and so does a document whose network sender is not its issuer (`NCOLLECTION:inbound_sender`) or whose issuer's TRN
+and participant id are not known to be one party (`NCOLLECTION:inbound_issuer_mismatch`: the TRN must start with the TIN, or one partner must
+carry both, as in a VAT group), before its identity is claimed, so a false copy can never make the real document a duplicate. The bill is created inside a savepoint and kept only if its untaxed and tax totals equal the document's
 (0.01); otherwise `review`. `account.move.nc_inbound_id` links the bill to its source, and the narration names the provider and
 its document id.
 
@@ -927,9 +933,9 @@ Still NOT built (approved model below): the destructive purge.
 
 **Facts.** MD 243 Art 11 as replaced by MD 197/2026 Art 2 (in force 1 Oct 2026): retain e-invoices, credit notes and associated data
 for the period in the Tax Procedures Law, producible to the Authority; the former in-UAE storage requirement is removed. Guidelines
-V2.0 §5.4 adds what "met" means (integrity preserved, promptly accessible to the FTA, retrievable in complete and readable form) and
+V2.1 §5.4 adds what "met" means (integrity preserved, promptly accessible to the FTA, retrievable in complete and readable form) and
 that "associated data" is what supports integrity, authenticity and auditability, not general business documentation. The
-Guidelines V2.0 (§5.4, App 4) summarise the periods as 5 years after the Tax Period for
+Guidelines V2.1 (§5.4, App 4) summarise the periods as 5 years after the Tax Period for
 Taxable Persons, 5 years from the end of the creation year for others, 7 years for real-estate records, with +4 years on a dispute,
 audit or audit notification and +1 year after a voluntary disclosure; no storage location or layer is mandated; delegating storage to an
 ASP is allowed but the legal obligation stays with the Person. The primary text (Cabinet Decision 74/2023 Art 3) has not been read:
@@ -1092,7 +1098,7 @@ OCQ-1 TIN origin (still open between Mandatory Fields V1.1 and Guidelines V2.0, 
 MLS vocabulary and negative-MLS duties (which MLS version the UAE PASR requires is not confirmed) · OCQ-4 precision of a derived net
 price · OCQ-5 HS/SAC minimum digits · OCQ-6 metal-scrap RCM goods type: **answered** by PINT-AE 1.0.5 (`DL8.48.8.3`) · OCQ-7 tourist-refund tax category · OCQ-8 exchange-rate source · OCQ-9
 rounding on multi-rate/foreign/allowance documents (measure per pilot) · OCQ-11 self-billing codes: **answered** (PINT AE Self-Billing
-1.0.4 lists 389/480 and 261/81) · OCQ-12 retention primary text (Cabinet Decision 74/2023 Art 3, cited by Guidelines V2.0 §5.4) ·
+1.0.4 lists 389/480 and 261/81) · OCQ-12 retention primary text (Cabinet Decision 74/2023 Art 3, cited by Guidelines V2.1 §5.4) ·
 OCQ-13 Gazette status of MD 197 / MR 66 (both PDFs carry blank publication dates) · OCQ-14 UUID authority (Guidelines V2.0 §5.2 #7:
 the ASP) · OCQ-15 the date from which PINT-AE 1.0.5 is mandatory (3 Dec 2026: secondary sources only) · OCQ-16 Arabic names in the XML · OCQ-18 same-day VAT point
 date (the engine omits BT-007 unless strictly earlier, per `ibr-141-ae`) · **OCQ-19** **answered**: Cabinet Decision 173/2026 is published and repeals 106/2025 · **OCQ-20** exempt-only documents: fatal `ibr-151-ae` vs

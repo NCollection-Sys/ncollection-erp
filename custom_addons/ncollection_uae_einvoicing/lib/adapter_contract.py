@@ -218,6 +218,10 @@ class AdapterBase:
         callbacks or to catch a lost one). Raises :class:`AdapterError`."""
         raise NotImplementedError
 
+    # the secrets that say WHO logs in: another account may not see what this one sent, so the engine refuses to change
+    # them while the outcome of a submission is unknown (a new password of the same account is always allowed)
+    ACCOUNT_SECRETS = ()
+
     def classify_error(self, http_status=None, provider_code=None, exception=None):
         """An :class:`AdapterError` for a failure; the default uses :func:`classify_http_status`."""
         if exception is not None and http_status is None:
@@ -237,6 +241,11 @@ def register(adapter_class):
         raise ValueError('adapter code %r is already registered' % code)
     _REGISTRY[code] = adapter_class
     return adapter_class
+
+
+def find(code):
+    """The adapter class for ``code``, or None."""
+    return _REGISTRY.get(code)
 
 
 def unregister(code):

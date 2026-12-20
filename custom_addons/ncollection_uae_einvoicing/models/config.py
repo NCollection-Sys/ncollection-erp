@@ -175,7 +175,9 @@ class EInvoiceProvider(models.Model):
         if not self.env.su:
             creator = without_unsafe_defaults(self, {'name', 'company_id', 'adapter'})
             for vals in vals_list:
-                if {'asp_participant_id', 'state'} & set(vals) and not self.env.user.has_group(SERVICE_GROUP):
+                engine = {name for name in vals if name in ('asp_participant_id', 'state')
+                          or name.startswith('nc_inbound_')}
+                if engine and not self.env.user.has_group(SERVICE_GROUP):
                     raise UserError(
                         self.env._("Participant and credential state are written by the provider adapter.")
                     )
@@ -186,12 +188,22 @@ class EInvoiceProvider(models.Model):
         if not self.env.su and engine:
             if not self.env.user.has_group(SERVICE_GROUP):
                 raise UserError(self.env._("Participant and credential state are written by the provider adapter."))
-        before = {provider: (provider.adapter, provider._nc_environment()) for provider in self}
+        before = {provider: (provider.adapter, provider._nc_environment(), provider.company_id) for provider in self}
         result = super().write(vals)
-        for provider, (adapter, environment) in before.items():
-            if environment and provider._nc_environment() != environment:
+        for provider, (adapter, environment, company) in before.items():
+            if provider.company_id != company:
+                provider._nc_check_company_change()
+            if provider._nc_environment() != environment:
                 provider._nc_check_environment_change(same_provider=provider.adapter == adapter)
         return result
+
+    def _nc_check_company_change(self):
+        """What a provider received and sent belongs to the company it was received and sent for."""
+        for model in ('submission', 'event', 'inbound'):
+            if self.env['ncollection.einvoice.%s' % model].sudo().with_context(active_test=False).search_count(
+                    [('provider_id', '=', self.id)], limit=1):
+                raise UserError(self.env._(
+                    "This provider already exchanged documents for its company, so the company cannot change."))
 
     def _nc_environment(self):
         """Which provider, and which of its environments, this record speaks to. An adapter with more than one
@@ -203,10 +215,15 @@ class EInvoiceProvider(models.Model):
         """A document sent to one environment is unknown in every other: switching while one is outstanding could send
         it twice, and a document accepted by a sandbox was never issued. So the environment is fixed by the first
         submission (test in a separate workspace), and the ASP changes only when nothing is outstanding."""
-        domain = [('provider_id', '=', self.id)]
+        submissions = self.env['ncollection.einvoice.submission'].sudo().search([('provider_id', '=', self.id)])
         if not same_provider:
-            domain.append(('state', 'in', ('queued', 'in_flight', 'retry_wait', 'attention')))
-        if self.env['ncollection.einvoice.submission'].sudo().search_count(domain, limit=1):
+            # coming back to an ASP used before (also by way of "no provider") must be to the environment used then
+            now = self._nc_environment()
+            submissions = submissions.filtered(
+                lambda sub: sub.state in ('queued', 'in_flight', 'retry_wait', 'attention')
+                or (self.adapter and sub.environment and sub.environment != now
+                    and sub.environment.split(':')[0] == self.adapter))
+        if submissions:
             raise UserError(self.env._(
                 "E-invoices were already submitted through this provider, so its environment cannot change. Use a "
                 "separate workspace for sandbox tests, and finish outstanding submissions before changing the ASP."))

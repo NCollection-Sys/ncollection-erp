@@ -439,7 +439,9 @@ class EInvoiceSubmissionEngine(models.Model):
 
     @api.model
     def _nc_cron_enqueue_due(self):
-        """Cron: enqueue due retries, expired leases (a worker died mid-send) and status polls. Enqueues only."""
+        """Cron: enqueue due retries, status polls and, should one ever be left, expired leases. Enqueues only. (A
+        worker that dies mid-send rolls its own transaction back: the row is still queued and the committed send intent makes
+        the next run ask the ASP first.)"""
         now = fields.Datetime.now()
         Sub = self.sudo()
         for stale in Sub.search([('state', '=', 'in_flight'), ('lease_until', '<', now)]):
@@ -564,6 +566,14 @@ class EInvoiceSubmissionEngine(models.Model):
             common.update(error_category='permanent', error_code='correlation-mismatch',
                           error_message=error.message)
             attempt.update(error_category='permanent', error_code='correlation-mismatch')
+        elif result.status == 'accepted' and not result.asp_document_id:
+            # it says it has the document but not which one: nothing can be followed, and nothing may be sent again
+            error = contract.AdapterError(contract.ErrorCategory.TRANSIENT, 'accepted-without-id',
+                                          'the provider accepted the document but returned no id')
+            result = contract.SubmissionResult(status='failed', correlation_id=sub.correlation_id,
+                                               idempotency_key=sub.idempotency_key, error=error)
+            common.update(error_category='transient', error_code=error.code, error_message=error.message)
+            attempt.update(error_category='transient', error_code=error.code)
         # a failed LOOKUP (even refused credentials) says nothing about the earlier send: it stays unknown
         unknown = result.status == 'failed' and (reconciling or result.outcome_unknown)
         common['outcome_unknown'] = unknown
@@ -630,7 +640,7 @@ class EInvoiceSubmissionEngine(models.Model):
         if not sub.asp_document_id:
             return 'not acknowledged'
         now = fields.Datetime.now()
-        age = now - (sub.create_date or now)
+        age = now - (sub.last_attempt_at or sub.create_date or now)  # the last attempt is the one that was accepted
         interval = next((every for until, every in POLL_SCHEDULE if age < until), None)
         sub.write({'last_polled_at': now, 'next_poll_at': now + interval if interval else False})
         try:

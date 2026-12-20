@@ -20,7 +20,7 @@ from odoo.addons.queue_job.exception import RetryableJobError
 from odoo.addons.queue_job.tests.common import trap_jobs
 
 from ..lib import adapter_contract as contract
-from ..lib import inbound_parse
+from ..lib import inbound_parse, validator
 from . import fake_adapter
 from .common import EInvoiceCase
 
@@ -210,6 +210,9 @@ class TestInboundDuplicates(InboundCase):
         with trap_jobs():
             Inbound._nc_job_fetch(self.provider.id, 'IN-R')
             Inbound._nc_job_fetch(self.provider.id, 'IN-R')  # the worker retried / restarted
+            received = Inbound.sudo().search([('asp_document_id', '=', 'IN-R')])
+            received._nc_job_process()
+            received._nc_job_process()
         self.assertEqual(Inbound.sudo().search_count([('asp_document_id', '=', 'IN-R')]), 1)
         self.assertEqual(len(self._bills()), 1)
 
@@ -253,6 +256,76 @@ class TestInboundValidation(InboundCase):
         self.assertEqual(record.state, 'validation_failed')
         self.assertEqual(record.reason_code, 'NCOLLECTION:inbound_malformed')
         self.assertFalse(self._bills())
+
+    def test_processing_is_its_own_job_so_the_document_survives_it(self):
+        self.adapter.receive('IN-J', self._xml())
+        Inbound = self.env['ncollection.einvoice.inbound']
+        with trap_jobs() as trap:
+            self.assertEqual(Inbound._nc_job_fetch(self.provider.id, 'IN-J'), 'received')
+        record = Inbound.sudo().search([('asp_document_id', '=', 'IN-J')])
+        trap.assert_jobs_count(1, only=record._nc_job_process)
+        self.assertEqual(record.state, 'received')
+        self.assertTrue(record.xml_attachment_id)
+
+    def test_books_that_refuse_the_bill_send_it_to_a_person(self):
+        self.env['account.journal'].sudo().search(
+            [('company_id', '=', self.tenant.id), ('type', '=', 'purchase')]).active = False
+        record = self._receive(self._xml())
+        self.assertEqual((record.state, record.reason_code), ('review', 'NCOLLECTION:inbound_bill_refused'))
+        self.assertTrue(record.xml_attachment_id)
+        self.assertFalse(self._bills())
+
+    def test_a_document_too_large_to_validate_is_not_retried_for_ever(self):
+        xml = self._xml()
+        with patch.object(validator, 'MAX_BYTES', len(xml) - 1):
+            record = self._receive(xml)
+        self.assertEqual((record.state, record.reason_code),
+                         ('review', 'NCOLLECTION:inbound_too_large_to_validate'))
+        self.assertFalse(record.next_attempt_at)
+
+    def test_another_encoding_is_refused_for_good(self):
+        xml = ('<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY e "x">]>'
+               '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>').encode('utf-16')
+        with self.assertRaises(inbound_parse.InboundError) as caught:
+            inbound_parse.parse(xml)
+        self.assertEqual(caught.exception.code, 'encoding')
+
+    def test_a_sender_cannot_claim_the_trn_of_another_supplier(self):
+        """Its own endpoint (so the network agrees), the TRN of a supplier this company trusts."""
+        forged = self._xml().replace(SELLER_TIN.encode() + b'</cbc:EndpointID>', b'1999999999</cbc:EndpointID>')
+        record = self._receive(forged, 'IN-F')
+        self.assertEqual((record.state, record.reason_code), ('review', 'NCOLLECTION:inbound_issuer_mismatch'))
+        self.assertFalse(record.domain_key, 'the real invoice must not become a duplicate of it')
+        self.assertFalse(self._bills())
+        # a supplier in a VAT group has a TRN that does not start with its TIN: a person records both, then it passes
+        self.supplier.nc_trn = False
+        group = self.env['res.partner'].create({
+            'name': 'Group member', 'company_type': 'company', 'company_id': self.tenant.id, 'country_id': self.ae.id})
+        self.env.cr.execute('UPDATE res_partner SET nc_trn = %s, nc_tin = %s WHERE id = %s',
+                            (SELLER_TRN, '1999999999', group.id))
+        group.invalidate_recordset()
+        with trap_jobs():
+            record.sudo().action_reprocess()
+            record.sudo()._nc_process()
+        self.assertNotEqual(record.reason_code, 'NCOLLECTION:inbound_issuer_mismatch')
+
+    def test_extreme_numbers_and_supplier_text_do_no_harm(self):
+        xml = self._xml()
+        with self.assertRaises(inbound_parse.InboundError) as caught:
+            inbound_parse.parse(re.sub(rb'(<cbc:PayableAmount[^>]*>)[^<]*', rb'\g<1>1E+400', xml))
+        self.assertEqual(caught.exception.code, 'bad_amount')
+        number = re.search(rb'<cbc:ID>([^<]+)</cbc:ID>', xml).group(1)
+        record = self._receive(xml.replace(number, b'&lt;img src=x&gt;', 1), 'IN-H')
+        self.assertEqual(record.state, 'bill_created', record.reason)
+        self.assertNotIn('<img', str(record.bill_id.narration))
+        self.assertIn('&lt;img', str(record.bill_id.narration))
+
+    def test_the_received_xml_cannot_be_altered_or_deleted(self):
+        attachment = self._receive(self._xml()).xml_attachment_id.sudo()
+        with self.assertRaises(UserError):
+            attachment.write({'raw': b'x'})
+        with self.assertRaises(UserError):
+            attachment.unlink()
 
     def test_a_doctype_or_entity_is_refused(self):
         xml = (b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]>'

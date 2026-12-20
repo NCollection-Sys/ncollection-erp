@@ -36,6 +36,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 import psycopg2
+from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -309,6 +310,12 @@ class EInvoiceInbound(models.Model):
             self._nc_move('validation_failed', 'checks_failed', 'NCOLLECTION:inbound_%s' % problems[0][0],
                           '; '.join(message for _code, message in problems))
             return 'validation_failed'
+        if len(xml) > validator.MAX_BYTES:
+            # not an outage: no later attempt can validate it
+            self._nc_move('review', 'too_large_to_validate', 'NCOLLECTION:inbound_too_large_to_validate',
+                          'the document is larger than the official validator accepts (%d bytes)'
+                          % validator.MAX_BYTES)
+            return 'review'
         official = self._nc_official_check(
             xml, facts['kind'], spec.get_profile(spec.SELF_BILLING_PROFILE_KEY if self_billed else None))
         if official is None:
@@ -327,6 +334,11 @@ class EInvoiceInbound(models.Model):
             # before the identity is claimed: a document sent by somebody else must not make the real one a duplicate
             self._nc_move('review', 'sender_mismatch', 'NCOLLECTION:inbound_sender',
                           'the network says that %s sent this document, which names another issuer' % sender)
+            return 'review'
+        if not self._nc_one_issuer(issuer):
+            self._nc_move('review', 'issuer_mismatch', 'NCOLLECTION:inbound_issuer_mismatch',
+                          'the TRN %s and the participant id %s of the issuer are not known to be one party'
+                          % (issuer.get('trn'), issuer.get('endpoint_id')))
             return 'review'
         key = self._nc_domain_key(facts)
         original = self.search([('domain_key', '=', key), ('state', '!=', 'duplicate'), ('id', '!=', self.id)],
@@ -384,6 +396,15 @@ class EInvoiceInbound(models.Model):
         party = facts[role]
         ours = self._nc_identifiers(self.company_id)
         return bool(ours) and bool({party.get('trn'), party.get('endpoint_id')} & ours)
+
+    def _nc_one_issuer(self, issuer):
+        """The network vouches for the participant id only; the TRN is what the sender wrote. They are one party when
+        the TRN starts with the TIN, or when a partner of this company carries both (a VAT group's common TRN)."""
+        trn, tin = issuer.get('trn'), issuer.get('endpoint_id')
+        if not trn or not tin or trn[:10] == tin:
+            return True
+        return bool(self.env['res.partner'].sudo().search_count(
+            [('company_id', 'in', (False, self.company_id.id)), ('nc_trn', '=', trn), ('nc_tin', '=', tin)], limit=1))
 
     def _nc_domain_key(self, facts):
         # the COUNTERPARTY's identity: the supplier, or the customer that self-billed this company
@@ -465,7 +486,7 @@ class EInvoiceInbound(models.Model):
                     'ref': facts['number'], 'invoice_date': facts['issue_date'],
                     'invoice_date_due': facts['due_date'] or facts['issue_date'], 'currency_id': currency.id,
                     'invoice_line_ids': lines, 'nc_inbound_id': self.id,
-                    'narration': 'E-invoice %s (UUID %s) received through %s, provider id %s' % (
+                    'narration': Markup('E-invoice %s (UUID %s) received through %s, provider id %s') % (
                         facts['number'], facts['uuid'] or '-', self.provider_id.name, self.asp_document_id),
                 })
                 if (abs(bill.amount_untaxed - float(facts['tax_exclusive'])) > float(inbound_parse.TOLERANCE)
@@ -478,6 +499,10 @@ class EInvoiceInbound(models.Model):
         except psycopg2.errors.UniqueViolation:
             self.invalidate_recordset()
             return self  # another worker created the bill for this record
+        except UserError as exc:  # the books refuse it (no journal, a locked period): a person decides
+            self.invalidate_recordset()
+            return self._nc_move('review', 'bill_refused', 'NCOLLECTION:inbound_bill_refused',
+                                 'the draft document could not be created: %s' % str(exc)[:200])
         self.write({'bill_id': bill.id})
         self._nc_move('bill_created', 'draft_bill_created', detail=bill.display_name)
         return self
@@ -560,7 +585,10 @@ class EInvoiceInbound(models.Model):
             if exc.category == contract.ErrorCategory.PERMANENT:
                 raise  # a failed job: visible, and not asked again until an administrator requeues it
             raise RetryableJobError(str(exc), seconds=max(exc.retry_after or 0, FETCH_RETRY_SECONDS)) from None
-        return record._nc_process()
+        # processing is another job: whatever goes wrong there, the received document stays archived and registered
+        if record.state in ('received', 'validating', 'matching', 'ready'):
+            record._nc_enqueue_process()
+        return 'received'
 
     @api.model
     def _nc_job_poll(self, provider_id):

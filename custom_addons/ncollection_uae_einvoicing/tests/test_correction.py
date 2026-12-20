@@ -446,8 +446,10 @@ class TestHonestStates(CorrectionCase):
         self._run(submission)
         for age, expected in ((timedelta(hours=1), transport.POLL_INTERVAL), (timedelta(days=3), timedelta(hours=2)),
                               (timedelta(days=20), timedelta(hours=24)), (timedelta(days=90), None)):
-            self.env.cr.execute('UPDATE ncollection_einvoice_submission SET create_date = %s WHERE id = %s',
-                                (fields.Datetime.now() - age, submission.id))
+            # measured from the acceptance, however long the document waited before it was sent
+            self.env.cr.execute('UPDATE ncollection_einvoice_submission SET last_attempt_at = %s, create_date = %s '
+                                'WHERE id = %s', (fields.Datetime.now() - age, fields.Datetime.now()
+                                                  - timedelta(days=200), submission.id))
             submission.invalidate_recordset()
             submission._nc_job_poll()
             if expected is None:

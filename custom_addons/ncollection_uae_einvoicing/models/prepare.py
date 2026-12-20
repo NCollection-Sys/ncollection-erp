@@ -585,10 +585,7 @@ class EInvoicePrepare(models.Model):
         exchange_rate = None
         aed = None
         if is_foreign:
-            rate = move.currency_id._get_conversion_rate(
-                move.currency_id, company.currency_id, company, move.invoice_date or fields.Date.context_today(self)
-            )
-            exchange_rate = Decimal(str(rate)).quantize(Decimal('0.000001'))
+            exchange_rate = (1 / self._nc_booked_rate()).quantize(Decimal('0.000001'))
             aed = {
                 'tax_total': abs(_d(sum(move.line_ids.filtered(lambda ml: ml.tax_line_id).mapped('balance')))),
                 'total_incl': abs(_d(move.amount_total_signed)),
@@ -825,18 +822,16 @@ class EInvoicePrepare(models.Model):
         )
         return r2(sum((_d(t['amount']) for t in result['taxes']), ZERO))
 
+    def _nc_booked_rate(self):
+        """Units of the invoice currency per AED at which the invoice WAS BOOKED (typed or taken from the table at the
+        time), never today's rate table: the AED totals are the posted balances, and one document has one rate."""
+        return Decimal(str(self.move_id.invoice_currency_rate or 1.0))
+
     def _nc_to_company(self, amount):
         move = self.move_id
         if move.currency_id == move.company_id.currency_id:
             return amount
-        return _d(
-            move.currency_id._convert(
-                float(amount),
-                move.company_id.currency_id,
-                move.company_id,
-                move.invoice_date or fields.Date.context_today(self),
-            )
-        )
+        return _d(amount) / self._nc_booked_rate()
 
     def _nc_party(self, partner, seller, flags, found):
         states = partner._nc_uae_identity_states()
