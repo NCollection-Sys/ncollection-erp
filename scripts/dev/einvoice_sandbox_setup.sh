@@ -16,7 +16,7 @@ ODOO=${NC_SB_ODOO:-$("${DC[@]}" ps -q odoo)}
 DB=${NC_SB_DB:-$("${DC[@]}" ps -q db)}
 MARK=einvoice-sandbox-fixture-v1
 die() { echo "REFUSING: $*" >&2; exit 1; }
-[ -n "$ODOO" ] && [ -n "$DB" ] || die "the stack is not running (make up)"
+if [ -z "$ODOO" ] || [ -z "$DB" ]; then die "the stack is not running (make up)"; fi
 sql() { docker exec -i "$DB" psql -U odoo -d "$1" -v ON_ERROR_STOP=1 -tAc "$2" </dev/null; }
 exists() { [ "$(sql postgres "SELECT 1 FROM pg_database WHERE datname='$1'")" = 1 ]; }
 ours() { [ "$(sql "$1" "SELECT value FROM ir_config_parameter WHERE key='ncollection.einvoice.sandbox.fixture'" 2>/dev/null)" = "$MARK" ]; }
@@ -51,7 +51,9 @@ tenant() {  # tenant <db> <tin> <name> <other tin> <other name>
     if ! bash scripts/dev/assert_odoo_setup.sh "$log" "installing e-invoicing on $1"; then
       docker exec "$DB" dropdb -U odoo --force "$1"; exit 1
     fi
-    sql "$1" "INSERT INTO ir_config_parameter (key, value) VALUES ('ncollection.einvoice.sandbox.fixture', '$MARK')" >/dev/null
+    if ! sql "$1" "INSERT INTO ir_config_parameter (key, value) VALUES ('ncollection.einvoice.sandbox.fixture', '$MARK')" >/dev/null; then
+      docker exec "$DB" dropdb -U odoo --force "$1"; die "$1 could not be marked as this fixture"
+    fi
   fi
   ours "$1" || die "$1 exists and is not this fixture"
   echo "== $1: $3, TIN $2"

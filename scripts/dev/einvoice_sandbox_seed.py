@@ -1,5 +1,5 @@
 # Master data of ONE A-Cube sandbox test tenant. Run by einvoice_sandbox_setup.sh through `odoo shell`, never directly.
-# All identifiers are synthetic. No credential is read, written or printed here. Idempotent: a second run changes nothing.
+# All identifiers are synthetic. No credential is read, written or printed here. Idempotent.
 import os
 
 TIN, OTHER = os.environ['NC_SB_TIN'], os.environ['NC_SB_OTHER_TIN']
@@ -59,8 +59,8 @@ one('product.template', [('default_code', '=', 'SB-GOODS')],
      'nc_hs_code': '88098432324', 'type': 'consu'}, 'goods product')
 Tax = env['account.tax'].with_context(active_test=True)  # noqa: F821
 for use in ('sale', 'purchase'):
-    for tax in Tax.search([('company_id', '=', company.id), ('type_tax_use', '=', use), ('amount_type', '=', 'percent'),
-                           ('name', '=', '5% DU' if use == 'sale' else company.account_purchase_tax_id.name)]):
+    name = '5% DU' if use == 'sale' else company.account_purchase_tax_id.name
+    for tax in Tax.search([('company_id', '=', company.id), ('type_tax_use', '=', use), ('name', '=', name)]):
         one('ncollection.einvoice.tax.map', [('company_id', '=', company.id), ('tax_id', '=', tax.id)],
             {'company_id': company.id, 'tax_id': tax.id, 'pint_category': 'S'}, '%s tax map' % use)
 one('ncollection.einvoice.config', [('company_id', '=', company.id)],
