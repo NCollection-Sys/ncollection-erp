@@ -273,6 +273,8 @@ class NcMailMessageBackfill(models.Model):
         raw = ICP.get_param(BACKFILL_PARAM) or 'chatter:0;campaign:0;dup:0'
         cursor = dict(part.split(':') for part in raw.split(';') if ':' in part)
         cursor = {k: int(v) for k, v in cursor.items() if v.lstrip('-').isdigit()}
+        if {cursor.get(k) for k in ('chatter', 'campaign', 'dup')} == {-1}:
+            return cursor                                  # finished: nothing to do, nothing written
         address_map = self.env['nc.mail.mailbox']._nc_address_map()
         if not address_map:
             return {}      # no mailbox yet: nothing marked done, a mailbox configured later still gets its backfill
@@ -373,9 +375,7 @@ class NcMailMessageBackfill(models.Model):
             cursor['campaign'] = -1
         ICP.set_param(BACKFILL_PARAM, ';'.join('%s:%s' % kv for kv in sorted(cursor.items())))
         _logger.info('mail workspace: Sent-view backfill %s, cursor %s', done, cursor)
-        if all(v == -1 for v in cursor.values()):
-            cron = self.env.ref('ncollection_mail_workspace.cron_mail_workspace_backfill_sent',
-                                raise_if_not_found=False)
-            if cron:
-                cron.sudo().active = False
+        # Never switch the cron off from inside its own run: Odoo 19 locks a running cron row ("Record cannot be
+        # modified right now") and the whole run rolled back, so the last batch never committed (measured in
+        # production on 88405279). A finished backfill is a cheap no-op instead (early return above).
         return cursor
