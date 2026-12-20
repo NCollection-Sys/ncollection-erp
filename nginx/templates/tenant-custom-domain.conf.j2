@@ -57,6 +57,12 @@ server {
         return 403;
     }
 
+    # queue_job's routes are auth='none' and take ?db=. Job runners call them on their OWN container (localhost),
+    # never through the edge, so nothing legitimate arrives here. `^~`: no regex location may win over it.
+    location ^~ /queue_job/ {
+        return 403;
+    }
+
     location = /web/login {
         limit_req zone=login burst=10 nodelay;
         limit_req_status 429;
