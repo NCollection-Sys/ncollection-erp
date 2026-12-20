@@ -100,6 +100,10 @@ class TestAcubeEngine(InboundCase):
         with self.assertRaises(UserError):
             provider.write({'adapter': 'acube', 'nc_acube_environment': 'production'})
         provider.write({'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
+        # nor by way of ANOTHER ASP that delivered a document in between: no environment is forgotten
+        provider.sudo().write({'nc_inbound_environment': 'acube:sandbox,other'})
+        with self.assertRaises(UserError):
+            provider.write({'nc_acube_environment': 'production'})
 
     def test_an_invoice_from_sending_to_its_final_states(self):
         record, submission = self._queued()

@@ -250,8 +250,12 @@ class EInvoiceInbound(models.Model):
             'res_model': record._name, 'res_id': record.id, 'company_id': record.company_id.id,
         })
         record.write({'xml_attachment_id': attachment.id})
-        if provider.nc_inbound_environment != provider._nc_environment():
-            provider.sudo().write({'nc_inbound_environment': provider._nc_environment()})
+        # EVERY environment documents came from, so that leaving for another ASP and coming back forgets none of them.
+        # Writing the provider's row also makes a change of environment in a concurrent transaction fail and retry.
+        came_from = provider._nc_inbound_environments()
+        if provider._nc_environment() not in came_from:
+            provider.sudo().write({
+                'nc_inbound_environment': ','.join(sorted(came_from | {provider._nc_environment()}))})
         self.env['ncollection.einvoice.inbound.history'].sudo().create({
             'inbound_id': record.id, 'to_state': 'received', 'event': 'received', 'detail': 'sha256 %s' % digest})
         return record
@@ -505,7 +509,7 @@ class EInvoiceInbound(models.Model):
             if self.bill_id:
                 return self  # another worker created the bill for this record
             return self._nc_move('review', 'bill_refused', 'NCOLLECTION:inbound_bill_refused',
-                                 'another document of the books is already linked to this received e-invoice')
+                                 'the books already hold a document with the same number or the same link')
         except UserError as exc:  # the books refuse it (no journal, a locked period): a person decides
             self.invalidate_recordset()
             return self._nc_move('review', 'bill_refused', 'NCOLLECTION:inbound_bill_refused',
@@ -530,6 +534,8 @@ class EInvoiceInbound(models.Model):
             raise UserError(self.env._("Only an e-invoicing user can reprocess a received document."))
         for record in self:
             record.check_access('read')
+            if not self.env['ncollection.einvoice']._nc_switched_on(record.company_id):
+                raise UserError(self.env._("E-invoicing is switched off for this company, so nothing is processed."))
             if record.state not in REPROCESSABLE:
                 raise UserError(self.env._("Only an unmatched, waiting or reviewed document can be reprocessed."))
             engine = record.sudo()
@@ -538,6 +544,10 @@ class EInvoiceInbound(models.Model):
             elif engine.state == 'review':
                 engine._nc_move('validating', 'reprocess')
             engine.write({'next_attempt_at': fields.Datetime.now()})
+            # a job that waits for later (validator down, e-invoicing was switched off) would swallow the new one
+            self.env['queue.job'].sudo().search([
+                ('identity_key', '=', engine._nc_process_identity()), ('state', '=', 'pending'), ('eta', '!=', False),
+            ]).write({'eta': False})
             engine._nc_enqueue_process()
         return True
 
@@ -547,12 +557,16 @@ class EInvoiceInbound(models.Model):
                 'view_mode': 'form'}
 
     # ------------------------------------------------------------------ queueing and jobs
+    def _nc_process_identity(self):
+        self.ensure_one()
+        return 'nc-einv-inbound-%s-%d' % (self.id, self.attempt_count)
+
     def _nc_enqueue_process(self):
         for record in self:
             eta = record.next_attempt_at
             record.with_delay(channel=CHANNEL, eta=eta if eta and eta > fields.Datetime.now() else None,
                               description='Inbound e-invoice %s' % record.id,
-                              identity_key='nc-einv-inbound-%s-%d' % (record.id, record.attempt_count),
+                              identity_key=record._nc_process_identity(),
                               )._nc_job_process()
 
     def _nc_job_process(self):
@@ -631,6 +645,8 @@ class EInvoiceInbound(models.Model):
         """Cron: enqueue inbound polls and due re-validations. Enqueues only; the provider is called by the jobs."""
         now = fields.Datetime.now()
         for provider in self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]):
+            if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
+                continue
             if not provider.nc_inbound_polled_at or provider.nc_inbound_polled_at < now - INBOUND_POLL_INTERVAL:
                 self.with_delay(channel=CHANNEL, description='Poll inbound e-invoices',
                                 identity_key='nc-einv-inbound-poll-%s' % provider.id)._nc_job_poll(provider.id)
@@ -679,6 +695,10 @@ class EInvoiceProviderInbound(models.Model):
     nc_inbound_polled_at = fields.Datetime(readonly=True, copy=False)
     nc_inbound_error = fields.Char(string='Last inbound poll error', readonly=True, copy=False)
     nc_inbound_environment = fields.Char(readonly=True, copy=False, help="Where the received e-invoices came from.")
+
+    def _nc_inbound_environments(self):
+        self.ensure_one()
+        return set(filter(None, (self.sudo().nc_inbound_environment or '').split(',')))
 
 
 class AccountMoveInbound(models.Model):

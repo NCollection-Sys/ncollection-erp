@@ -1910,6 +1910,12 @@ msgstr "لا تغادر حالة 'غير مُرسلة' إلا فاتورة إل�
 #. module: ncollection_uae_einvoicing
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+msgid "E-invoicing is switched off for this company, so nothing is processed."
+msgstr "الفوترة الإلكترونية متوقفة لهذه الشركة، لذلك لا تتم معالجة أي مستند."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
 msgid "Only an unmatched, waiting or reviewed document can be reprocessed."
 msgstr "يمكن إعادة معالجة المستند غير المطابق أو المنتظر أو الخاضع للمراجعة فقط."
 

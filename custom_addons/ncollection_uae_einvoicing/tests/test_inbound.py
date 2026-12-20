@@ -5,11 +5,15 @@ The fixture is REAL: the seller company's own engine turns a posted customer inv
 customer whose identifiers are those of a second company (the receiving tenant). That company's ASP (the contract
 adapter) then delivers the XML, and the inbound engine processes it as the receiving company."""
 
+import importlib.util
+import os
 import re
 from datetime import date, timedelta
+from decimal import Decimal
 from unittest.mock import patch
 
 import psycopg2
+from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
@@ -569,6 +573,49 @@ class TestInboundSecurity(InboundCase):
         record._nc_job_process()
         self.assertEqual(record.state, 'bill_created')
 
+    def test_process_again_does_not_wait_for_a_postponed_job(self):
+        self.supplier.write({'nc_trn': False})
+        record = self._receive(self._xml())
+        record.sudo().write({'next_attempt_at': fields.Datetime.now() + timedelta(hours=1)})
+        Job = self.env['queue.job'].sudo()
+        domain = [('identity_key', '=', record._nc_process_identity())]
+        record._nc_enqueue_process()
+        self.assertTrue(Job.search(domain).eta)
+        record.action_reprocess()
+        job = Job.search(domain)
+        self.assertEqual((len(job), job.eta), (1, False), 'one job, due now')
+        self.tenant_config.write({'enabled': False})
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            record.action_reprocess()
+        with trap_jobs() as trap:
+            self.env['ncollection.einvoice.inbound']._nc_cron_enqueue()
+        trap.assert_jobs_count(0, only=self.env['ncollection.einvoice.inbound']._nc_job_poll)
+
+    def test_books_that_already_hold_the_document_send_it_to_a_person(self):
+        record = self._receive(self._xml())
+        bill = record.bill_id
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ncollection_einvoice_inbound SET bill_id = NULL, state = 'ready' WHERE id = %s",
+                            (record.id,))
+        record.invalidate_recordset()
+        with mute_logger('odoo.sql_db'):
+            record.sudo()._nc_process()
+        self.assertEqual((record.state, record.reason_code), ('review', 'NCOLLECTION:inbound_bill_refused'))
+        self.assertEqual(self._bills(), bill, 'no second bill')
+
+    def test_the_upgrade_records_where_received_documents_came_from(self):
+        self._receive(self._xml())
+        self.provider.sudo().write({'nc_inbound_environment': False})
+        self.env.flush_all()
+        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '19.0.1.6.0', 'post-migrate.py')
+        spec = importlib.util.spec_from_file_location('nc_einv_post_migrate', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for _twice in range(2):
+            module.migrate(self.env.cr, '19.0.1.5.0')
+            self.env.invalidate_all()
+            self.assertEqual(self.provider.nc_inbound_environment, fake_adapter.FakeAdapter.code)
+
     def test_the_link_to_the_received_document_is_the_engines(self):
         record = self._receive(self._xml())
         clerk = self._user('inbound_clerk', ['account.group_account_manager'], company=self.tenant)
@@ -601,6 +648,15 @@ class TestInboundParser(InboundCase):
         self.assertEqual(facts['buyer']['trn'], BUYER_TRN)
         self.assertEqual(len(facts['lines']), 1)
         self.assertEqual(inbound_parse.check(facts), [])
+
+    def test_an_amount_is_a_plain_decimal_or_nothing(self):
+        for text, value in ((' 12.50 ', '12.50'), ('-3', '-3'), ('+3', '3'), ('.5', '0.5'), ('7.', '7')):
+            node = etree.fromstring('<a><b>%s</b></a>' % text)
+            self.assertEqual(inbound_parse._amount(node, 'b'), Decimal(value), text)
+        for text in ('1E3', 'NaN', 'Infinity', '1_000', '1 000', '1,5', '\u0661\u0662', '--1', '.'):
+            node = etree.fromstring('<a><b>%s</b></a>' % text)
+            with self.assertRaises(inbound_parse.InboundError, msg=text):
+                inbound_parse._amount(node, 'b')
 
     def test_a_credit_note_without_reference_is_refused(self):
         facts = inbound_parse.parse(self._xml())

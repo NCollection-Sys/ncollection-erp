@@ -81,3 +81,18 @@ def migrate(cr, version):
             UPDATE ncollection_einvoice_submission s SET environment = 'acube:' || p.nc_acube_environment
               FROM ncollection_einvoice_provider p WHERE p.id = s.provider_id AND s.environment = 'acube'
         """)
+    # ... and where the documents already received came from: the environment of such a provider is fixed
+    cr.execute("""
+        UPDATE ncollection_einvoice_provider p SET nc_inbound_environment = p.adapter
+         WHERE p.adapter IS NOT NULL AND p.nc_inbound_environment IS NULL
+           AND EXISTS (SELECT 1 FROM ncollection_einvoice_inbound i WHERE i.provider_id = p.id)
+    """)
+    cr.execute("""
+        SELECT 1 FROM information_schema.columns
+         WHERE table_name = 'ncollection_einvoice_provider' AND column_name = 'nc_acube_environment'
+    """)
+    if cr.fetchone():
+        cr.execute("""
+            UPDATE ncollection_einvoice_provider SET nc_inbound_environment = 'acube:' || nc_acube_environment
+             WHERE nc_inbound_environment = 'acube' AND nc_acube_environment IS NOT NULL
+        """)

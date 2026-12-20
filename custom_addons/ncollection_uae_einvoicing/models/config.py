@@ -226,9 +226,9 @@ class EInvoiceProvider(models.Model):
                 or (self.adapter and sub.environment and sub.environment != now
                     and sub.environment.split(':')[0] == self.adapter))
         # a test document received from a sandbox must never sit among, or shadow as a "duplicate", the real ones
-        came_from, now = self.sudo().nc_inbound_environment, self._nc_environment()
-        received = came_from and came_from != now and came_from.split(':')[0] == self.adapter
-        if received:
+        now = self._nc_environment()
+        if any(came_from != now and came_from.split(':')[0] == self.adapter
+               for came_from in self._nc_inbound_environments()):
             raise UserError(self.env._(
                 "E-invoices were already received through this provider, so its environment cannot change. Use a "
                 "separate workspace for sandbox tests."))

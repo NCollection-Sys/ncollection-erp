@@ -1041,7 +1041,9 @@ live validator was never called. Static: flake8, invariants (+117 tests), doc co
 role matrix (+18), and the **pylint-odoo gate back at its 205 baseline**: the branch had added 8 findings (the credential wizard in
 `models/`, two redundant field strings, an `except: pass` in the runner, the A-Cube manifest's default keys and missing README), all
 fixed rather than baselined. Fixed: **branch companies could never be e-invoiced** (§6). Arabic: the four new user-facing terms are
-in `ar.po` under their own references. Not run here: `make verify-all` (its e2e step restarts the shared odoo and nginx; its other
+in `ar.po` under their own references. `make verify-all` ran in a sealed copy of the
+stack on 2026-12-20 (routing, provisioning, config-sync, cron x2, financial bootstrap and upgrade pass; the browser suite has 30 failures,
+the same 30 as the production code). Not run on the shared stack (its e2e step restarts the shared odoo and nginx; its other
 seven suites are platform suites this work does not touch); a browser view of the "XML generated, not validated" notice (no isolated
 web server is reachable from a browser without publishing a port; the view installs and loads in the suite).
 

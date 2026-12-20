@@ -1,7 +1,8 @@
 # A-Cube sandbox execution pack (UAE e-invoicing)
 
 **NOTHING in this file has been executed against A-Cube.** Every A-Cube test in the repository runs against a scripted server built from
-A-Cube's published contract (OpenAPI sha256 `6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6`, read 2026-12-19).
+A-Cube's published contract (OpenAPI sha256 `6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6`, read 2026-12-19, unchanged on
+2026-12-20).
 Mocked tests are not evidence of provider compatibility. Background: `UAE_EINVOICING.md` §9a (no duplicates, corrections), §9f (adapter).
 
 ## 1. What we need from outside (the blocker)
@@ -48,6 +49,15 @@ characters, ours). On the server: `NC_EINVOICE_SECRET_KEY`, `NC_EINVOICE_VALIDAT
 account. No API key, certificate or client id exists in the published contract.
 
 ## 2. Local preparation
+
+**One command makes both companies** (databases `acubesba` and `acubesbb`, synthetic identities, UAE books, tax maps, one product, each other
+as trading partner, provider on *Sandbox*); it calls no network, holds no credential and can be run again:
+
+    scripts/dev/einvoice_sandbox_setup.sh <TIN A> <TIN B>      # the TINs of O3; prints what is OK and what is still TODO
+    scripts/dev/einvoice_sandbox_setup.sh clean                # drops those two databases, and only if they carry its marker
+
+It does items 1 and 5 below, except the credentials. Rehearsed on 2026-12-20 with the official validator and the real job runner: an invoice
+and a credit note made in A passed the official rules and became drafts in B. Only A-Cube's delivery between them was done by hand.
 
 1. Two scratch tenants (two databases) with `ncollection_uae_einvoicing` and `ncollection_uae_einvoicing_acube`; UAE books, tax map, one
    goods product with an HS code, one service.
