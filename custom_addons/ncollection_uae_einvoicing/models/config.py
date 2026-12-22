@@ -217,6 +217,11 @@ class EInvoiceProvider(models.Model):
         self.ensure_one()
         return self.adapter or ''
 
+    def _nc_is_test(self):
+        """An environment named '<adapter>:sandbox' issues nothing."""
+        self.ensure_one()
+        return self._nc_environment().endswith(':sandbox')
+
     def _nc_check_environment_change(self, same_provider):
         """A document sent to one environment is unknown in every other: switching while one is outstanding could send
         it twice, and a document accepted by a sandbox was never issued. So the environment is fixed by the first

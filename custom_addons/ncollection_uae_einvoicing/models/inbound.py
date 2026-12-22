@@ -97,32 +97,34 @@ class EInvoiceInbound(models.Model):
     provider_id = fields.Many2one('ncollection.einvoice.provider', required=True, ondelete='restrict', readonly=True,
                                   index=True)
     company_id = fields.Many2one('res.company', required=True, readonly=True, index=True)
-    message_id = fields.Char(required=True, readonly=True)
-    asp_document_id = fields.Char(required=True, readonly=True, index=True)
+    is_test_environment = fields.Boolean(string='Test environment', compute='_compute_is_test_environment')
+    message_id = fields.Char(string='Message ID', required=True, readonly=True)
+    asp_document_id = fields.Char(string='Provider document ID', required=True, readonly=True, index=True)
     correlation_id = fields.Char(readonly=True)
     sender_endpoint = fields.Char(readonly=True)
     receiver_endpoint = fields.Char(readonly=True)
     received_at = fields.Char(string='Received by the ASP at', readonly=True)
-    xml_attachment_id = fields.Many2one('ir.attachment', readonly=True)
-    xml_sha256 = fields.Char(readonly=True)
+    xml_attachment_id = fields.Many2one('ir.attachment', readonly=True, string='XML file')
+    xml_sha256 = fields.Char(string='XML checksum (SHA-256)', readonly=True)
 
-    document_kind = fields.Selection([('invoice', 'Invoice'), ('credit_note', 'Credit note')], readonly=True)
-    type_code = fields.Char(readonly=True)
+    document_kind = fields.Selection([('invoice', 'Invoice'), ('credit_note', 'Credit note')], readonly=True,
+                                     string='Document type')
+    type_code = fields.Char(string='Type code', readonly=True)
     invoice_number = fields.Char(readonly=True, index=True)
     document_uuid = fields.Char(string='UUID', readonly=True)
     issue_date = fields.Date(readonly=True)
     due_date = fields.Date(readonly=True)
     currency_code = fields.Char(readonly=True)
     billing_reference = fields.Char(readonly=True)
-    line_total = fields.Float(digits=(16, 4), readonly=True)
-    tax_exclusive = fields.Float(digits=(16, 4), readonly=True)
-    tax_total = fields.Float(digits=(16, 4), readonly=True)
-    tax_inclusive = fields.Float(digits=(16, 4), readonly=True)
+    line_total = fields.Float(string='Total of the lines', digits=(16, 4), readonly=True)
+    tax_exclusive = fields.Float(string='Total without tax', digits=(16, 4), readonly=True)
+    tax_total = fields.Float(string='Tax', digits=(16, 4), readonly=True)
+    tax_inclusive = fields.Float(string='Total with tax', digits=(16, 4), readonly=True)
     payable = fields.Float(digits=(16, 4), readonly=True)
     seller_name = fields.Char(readonly=True)
-    seller_trn = fields.Char(readonly=True)
-    seller_endpoint = fields.Char(readonly=True)
-    seller_legal_id = fields.Char(readonly=True)
+    seller_trn = fields.Char(string='Seller TRN', readonly=True)
+    seller_endpoint = fields.Char(string='Seller endpoint', readonly=True)
+    seller_legal_id = fields.Char(string='Seller legal registration', readonly=True)
     buyer_name = fields.Char(readonly=True)
     buyer_trn = fields.Char(readonly=True)
     buyer_endpoint = fields.Char(readonly=True)
@@ -140,7 +142,7 @@ class EInvoiceInbound(models.Model):
     duplicate_of_id = fields.Many2one('ncollection.einvoice.inbound', readonly=True, ondelete='restrict')
     partner_id = fields.Many2one('res.partner', string='Counterparty', readonly=True,
                                  help="The supplier (a received invoice) or the customer (a self-billed document).")
-    match_basis = fields.Char(readonly=True)
+    match_basis = fields.Char(string='Matched by', readonly=True)
     bill_id = fields.Many2one('account.move', string='Draft document', readonly=True, ondelete='restrict',
                               help="The draft vendor bill, or for a self-billed document the draft customer invoice.")
     history_ids = fields.One2many('ncollection.einvoice.inbound.history', 'inbound_id', readonly=True)
@@ -150,6 +152,11 @@ class EInvoiceInbound(models.Model):
     _message_unique = models.Constraint('unique(provider_id, message_id)', 'A received message is recorded once.')
     _domain_unique = models.UniqueIndex('(domain_key) WHERE domain_key IS NOT NULL AND state <> \'duplicate\'',
                                         'This document was already received.')
+
+    @api.depends('provider_id')
+    def _compute_is_test_environment(self):
+        for record in self:
+            record.is_test_environment = record.provider_id.sudo()._nc_is_test()
 
     @api.model_create_multi
     def create(self, vals_list):

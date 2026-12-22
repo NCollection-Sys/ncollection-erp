@@ -305,6 +305,7 @@ class EInvoiceTransport(models.Model):
     current_submission_id = fields.Many2one('ncollection.einvoice.submission', compute='_compute_current_submission')
     transport_state = fields.Selection(SUBMISSION_FLOW, related='current_submission_id.state', string='Transport')
     transport_environment = fields.Char(related='current_submission_id.environment', string='Submitted to')
+    is_test_environment = fields.Boolean(string='Test environment', compute='_compute_is_test_environment')
     transport_attempts = fields.Integer(related='current_submission_id.attempt_count')
     transport_next_attempt = fields.Datetime(related='current_submission_id.next_attempt_at')
     transport_error = fields.Char(related='current_submission_id.error_message')
@@ -315,6 +316,16 @@ class EInvoiceTransport(models.Model):
     def _compute_current_submission(self):
         for record in self:
             record.current_submission_id = record.submission_ids[:1]
+
+    @api.depends('current_submission_id.environment', 'company_id')
+    def _compute_is_test_environment(self):
+        """Sent to a sandbox, or about to be: such a document is never issued, and the screen must say so."""
+        providers = {provider.company_id: provider._nc_is_test() for provider in self.env[
+            'ncollection.einvoice.provider'].sudo().search([('company_id', 'in', self.company_id.ids)])}
+        for record in self:
+            sent_to = record.sudo().current_submission_id.environment
+            record.is_test_environment = (
+                sent_to.endswith(':sandbox') if sent_to else providers.get(record.company_id, False))
 
     def _nc_awaits_provider(self):
         """Something about this accepted document may still change at the provider."""

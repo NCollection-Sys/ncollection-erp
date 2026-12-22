@@ -220,6 +220,7 @@ class EInvoice(models.Model):
     company_id = fields.Many2one('res.company', required=True, index=True, default=lambda self: self.env.company)
     move_id = fields.Many2one(
         'account.move',
+        string='Accounting document',
         required=True,
         ondelete='restrict',
         index=True,
@@ -254,9 +255,10 @@ class EInvoice(models.Model):
         compute='_compute_needs_correction',
         help="The document was refused and nothing has replaced it yet: correct the data and submit it again.",
     )
-    document_kind = fields.Selection([('invoice', 'Invoice'), ('credit_note', 'Credit note')], required=True)
+    document_kind = fields.Selection([('invoice', 'Invoice'), ('credit_note', 'Credit note')], required=True,
+                                     string='Document type')
     direction = fields.Selection([('outbound', 'Outbound')], default='outbound', required=True)  # 'inbound' reserved
-    type_code = fields.Char(readonly=True)
+    type_code = fields.Char(string='Type code', readonly=True)
     spec_version = fields.Char(string='PINT-AE release', readonly=True)
     customization_id = fields.Char(readonly=True)
     profile_id = fields.Char(readonly=True)
@@ -264,19 +266,19 @@ class EInvoice(models.Model):
     # --- identity (nine separate fields: see the module docstring)
     uuid = fields.Char(string='UUID', readonly=True, copy=False, index=True)
     invoice_number = fields.Char(string='Invoice number (PINT BT-001 snapshot)', readonly=True)
-    seller_tin = fields.Char(readonly=True)
-    seller_trn = fields.Char(readonly=True)
-    seller_endpoint_scheme = fields.Char(readonly=True)
-    seller_endpoint_id = fields.Char(readonly=True)
-    buyer_tin = fields.Char(readonly=True)
-    buyer_trn = fields.Char(readonly=True)
-    buyer_endpoint_scheme = fields.Char(readonly=True)
-    buyer_endpoint_id = fields.Char(readonly=True)
-    buyer_endpoint_source = fields.Char(readonly=True)
+    seller_tin = fields.Char(string='Seller TIN', readonly=True)
+    seller_trn = fields.Char(string='Seller TRN', readonly=True)
+    seller_endpoint_scheme = fields.Char(string='Seller endpoint scheme', readonly=True)
+    seller_endpoint_id = fields.Char(string='Seller endpoint', readonly=True)
+    buyer_tin = fields.Char(string='Buyer TIN', readonly=True)
+    buyer_trn = fields.Char(string='Buyer TRN', readonly=True)
+    buyer_endpoint_scheme = fields.Char(string='Buyer endpoint scheme', readonly=True)
+    buyer_endpoint_id = fields.Char(string='Buyer endpoint', readonly=True)
+    buyer_endpoint_source = fields.Char(string='Buyer endpoint taken from', readonly=True)
     asp_participant_id = fields.Char(string='Participant ID (ASP)', readonly=True, copy=False)
-    asp_reference = fields.Char(readonly=True, copy=False)
+    asp_reference = fields.Char(string='Provider document ID', readonly=True, copy=False)
     exchange_reference = fields.Char(readonly=True, copy=False)
-    fta_reference = fields.Char(readonly=True, copy=False)
+    fta_reference = fields.Char(string='FTA reference', readonly=True, copy=False)
     tdd_reference = fields.Char(
         string='Tax Data Document',
         readonly=True,
@@ -288,14 +290,14 @@ class EInvoice(models.Model):
         help="The Tax Data Document exactly as the ASP gave it. It is not a confirmation by the FTA.")
 
     # --- per-document PINT data (editable until the document is locked)
-    flag_free_zone = fields.Boolean()
-    flag_deemed_supply = fields.Boolean()
-    flag_margin_scheme = fields.Boolean()
-    flag_summary = fields.Boolean()
-    flag_continuous_supply = fields.Boolean()
-    flag_agent_billing = fields.Boolean()
-    flag_ecommerce = fields.Boolean()
-    flag_export = fields.Boolean()
+    flag_free_zone = fields.Boolean(string='Free zone')
+    flag_deemed_supply = fields.Boolean(string='Deemed supply')
+    flag_margin_scheme = fields.Boolean(string='Margin scheme')
+    flag_summary = fields.Boolean(string='Summary invoice')
+    flag_continuous_supply = fields.Boolean(string='Continuous supply')
+    flag_agent_billing = fields.Boolean(string='Billing by an agent')
+    flag_ecommerce = fields.Boolean(string='E-commerce')
+    flag_export = fields.Boolean(string='Export')
     transaction_type_code = fields.Char(compute='_compute_transaction_type_code', store=True)
     buyer_not_onboarded = fields.Boolean(
         help="The buyer is known NOT to be on UAE e-invoicing. Only then is the predefined 'not onboarded' endpoint "
@@ -370,6 +372,7 @@ class EInvoice(models.Model):
         "configured (OCQ-23).",
     )
     is_overdue = fields.Boolean(
+        string='Overdue',
         compute='_compute_is_overdue',
         search='_search_is_overdue',
         help="The issue deadline has passed (in the UAE time zone) and the e-invoice has not been submitted, or it "
@@ -380,8 +383,8 @@ class EInvoice(models.Model):
 
     # --- artefacts
     payload_json = fields.Text(readonly=True)
-    xml_attachment_id = fields.Many2one('ir.attachment', readonly=True, ondelete='restrict')
-    xml_sha256 = fields.Char(readonly=True)
+    xml_attachment_id = fields.Many2one('ir.attachment', readonly=True, ondelete='restrict', string='XML file')
+    xml_sha256 = fields.Char(string='XML checksum (SHA-256)', readonly=True)
     reconciliation_state = fields.Selection(
         [('exact', 'Exact'), ('within_tolerance', 'Within official tolerance'), ('blocked', 'Blocked')], readonly=True
     )

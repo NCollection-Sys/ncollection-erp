@@ -4,6 +4,7 @@ this company's legal entity. Credentials are never here: an own account uses the
 (``email``, ``password``), the platform account is a file on the server (lib/acube.py); the hosts are constants, so a
 provider record cannot point the adapter at another server."""
 
+import re
 import logging
 
 from odoo import api, fields, models
@@ -15,6 +16,12 @@ from odoo.addons.ncollection_uae_einvoicing.models.transport import CHANNEL
 _logger = logging.getLogger(__name__)
 MANAGER = 'ncollection_uae_einvoicing.group_einvoice_manager'
 OPEN_SUBMISSIONS = ('queued', 'in_flight', 'retry_wait', 'attention')
+
+
+def _readable(instant):
+    """'2026-12-22T00:35:37+00:00' as '2026-12-22 00:35 UTC'; anything of another shape as it came."""
+    found = re.fullmatch(r'(\d{4}-\d\d-\d\d)T(\d\d:\d\d):\d\d(?:\.\d+)?(?:Z|\+00:00)', instant or '')
+    return '%s %s UTC' % found.groups() if found else instant
 
 
 class EInvoiceProviderAcube(models.Model):
@@ -127,7 +134,8 @@ class EInvoiceProviderAcube(models.Model):
         if entity:
             vals.update(nc_acube_entity_uuid=entity['uuid'], nc_acube_entity_tin=entity['tin'],
                         nc_acube_entity_name=entity['name'], nc_acube_entity_status=entity['status'],
-                        nc_acube_entity_trn=entity['vat_trn'], nc_acube_entity_synced=entity['network_synced_at'],
+                        nc_acube_entity_trn=entity['vat_trn'],
+                        nc_acube_entity_synced=_readable(entity['network_synced_at']),
                         nc_acube_entity_capabilities=', '.join(entity['capabilities']))
             # A-Cube registers the TIN on the network when the entity becomes Active (scheme 0235)
             vals['asp_participant_id'] = '0235:%s' % entity['tin'] if entity['status'] == 'Active' else False

@@ -70,6 +70,15 @@ one('ncollection.einvoice.provider', [('company_id', '=', company.id)],
     {'name': 'A-Cube sandbox', 'company_id': company.id, 'adapter': 'acube', 'nc_acube_environment': 'sandbox',
      'nc_acube_account': 'platform'},
     'provider')
+# who tests the screens: the Tenant Owner (the customer's own administrator) and an accountant without e-invoicing.
+# Local test logins of this throwaway fixture: the password is the login
+for login, name, group in (('sbx-owner', 'Sandbox Owner', 'ncollection_core.group_role_owner'),
+                           ('sbx-clerk', 'Sandbox Clerk', 'account.group_account_invoice')):
+    if not env['res.users'].with_context(active_test=False).search([('login', '=', login)]):  # noqa: F821
+        env['res.users'].with_context(no_reset_password=True).create({  # noqa: F821
+            'name': name, 'login': login, 'password': login, 'email': login + '@example.com',
+            'group_ids': [(6, 0, [env.ref('base.group_user').id, env.ref(group).id])]})  # noqa: F821
+        changed.append('user %s: created' % login)
 # the licence names every installed module of ours: this is a test workspace with nothing withheld
 modules = env['ir.module.module'].search([('state', '=', 'installed')]).mapped('name')  # noqa: F821
 workspace = env['ncollection.workspace.config'].sudo().get_config()  # noqa: F821

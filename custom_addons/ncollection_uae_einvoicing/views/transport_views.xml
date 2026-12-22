@@ -20,6 +20,11 @@
                         invisible="submission_state != 'asp_accepted'"/>
             </xpath>
             <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
+                <field name="is_test_environment" invisible="1"/>
+                <div class="alert alert-warning o_nc_einvoice_test" role="status" invisible="not is_test_environment">
+                    <strong>Test environment (sandbox).</strong> This document is not legally issued and is not reported to the
+                    tax authority.
+                </div>
                 <div class="alert alert-warning" role="alert"
                      invisible="transport_state != 'attention' or not transport_outcome_unknown">
                     The answer to the last send was lost and the ASP could not say whether it holds the document. It may
@@ -69,7 +74,7 @@
                         <group string="Submission">
                             <field name="transport_state" readonly="1"/>
                             <field name="transport_attempts" readonly="1"/>
-                            <field name="transport_next_attempt" readonly="1" invisible="not transport_next_attempt"/>
+                            <field name="transport_next_attempt" readonly="1" invisible="transport_state != 'retry_wait'"/>
                             <field name="transport_error" readonly="1" invisible="not transport_error"/>
                             <field name="correlation_id" readonly="1"/>
                             <field name="transport_environment" readonly="1"/>

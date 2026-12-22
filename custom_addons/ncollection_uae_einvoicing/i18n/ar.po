@@ -393,16 +393,9 @@ msgid "Applies to"
 msgstr "ينطبق على"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__asp_document_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__asp_document_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__asp_document_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__asp_document_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__asp_document_id
 msgid "Asp Document"
 msgstr "مستند مزوّد الخدمة"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__asp_reference
-msgid "Asp Reference"
-msgstr "مرجع مزوّد الخدمة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__at
@@ -476,20 +469,9 @@ msgid "Buyer"
 msgstr "المشتري"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_endpoint_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__buyer_endpoint
 msgid "Buyer Endpoint"
 msgstr "نقطة نهاية المشتري"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_endpoint_scheme
-msgid "Buyer Endpoint Scheme"
-msgstr "مخطط نقطة نهاية المشتري"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_endpoint_source
-msgid "Buyer Endpoint Source"
-msgstr "مصدر نقطة نهاية المشتري"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__buyer_legal_id
@@ -507,12 +489,6 @@ msgid "Buyer Not Onboarded"
 msgstr "المشتري غير مسجّل في المنظومة"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_tin
-msgid "Buyer Tin"
-msgstr "رقم التعريف الضريبي للمشتري"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_trn
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__buyer_trn
 msgid "Buyer Trn"
 msgstr "رقم التسجيل الضريبي للمشتري"
@@ -843,12 +819,6 @@ msgstr "الاسم المعروض"
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_form
 msgid "Document"
 msgstr "المستند"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__document_kind
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__document_kind
-msgid "Document Kind"
-msgstr "نوع المستند"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_line__adjustment__allowance
@@ -1182,46 +1152,6 @@ msgid "Findings are written by the e-invoicing engine only."
 msgstr "الملاحظات يكتبها محرك الفوترة الإلكترونية فقط."
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_agent_billing
-msgid "Flag Agent Billing"
-msgstr "علامة الفوترة بالوكالة"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_continuous_supply
-msgid "Flag Continuous Supply"
-msgstr "علامة التوريد المستمر"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_deemed_supply
-msgid "Flag Deemed Supply"
-msgstr "علامة التوريد الاعتباري"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_ecommerce
-msgid "Flag Ecommerce"
-msgstr "علامة التجارة الإلكترونية"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_export
-msgid "Flag Export"
-msgstr "علامة التصدير"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_free_zone
-msgid "Flag Free Zone"
-msgstr "علامة المنطقة الحرة"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_margin_scheme
-msgid "Flag Margin Scheme"
-msgstr "علامة نظام هامش الربح"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_summary
-msgid "Flag Summary"
-msgstr "ملخص العلامات"
-
-#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__invoice_note
 msgid "Free text printed on the e-invoice (IBT-022). Required when the billing frequency is 'Others'."
 msgstr "نص حر يظهر في الفاتورة الإلكترونية (IBT-022). مطلوب عندما يكون تكرار الفوترة 'أخرى'."
@@ -1231,11 +1161,6 @@ msgstr "نص حر يظهر في الفاتورة الإلكترونية (IBT-022
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__from_state
 msgid "From State"
 msgstr "من الحالة"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_reference
-msgid "Fta Reference"
-msgstr "مرجع الهيئة الاتحادية للضرائب"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_state
@@ -1385,11 +1310,6 @@ msgid "Invoice number (PINT BT-001 snapshot)"
 msgstr "رقم الفاتورة (نسخة PINT BT-001)"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__is_overdue
-msgid "Is Overdue"
-msgstr "متأخر"
-
-#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__issue_date
 msgid "Issue Date"
 msgstr "تاريخ الإصدار"
@@ -1520,11 +1440,6 @@ msgid "Line"
 msgstr "البند"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__line_total
-msgid "Line Total"
-msgstr "إجمالي البنود"
-
-#. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 msgid "Lines"
 msgstr "البنود"
@@ -1555,19 +1470,12 @@ msgid "Manifest Sha256"
 msgstr "بصمة البيان SHA-256"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__match_basis
-msgid "Match Basis"
-msgstr "أساس المطابقة"
-
-#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__matching
 msgid "Matching the supplier"
 msgstr "مطابقة المورّد"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__message_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__message_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__message
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__message_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__message
 msgid "Message"
 msgstr "الرسالة"
 
@@ -1580,11 +1488,6 @@ msgstr "حالة الرسالة (MLS)"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__metadata_json
 msgid "Metadata Json"
 msgstr "البيانات الوصفية (JSON)"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__move_id
-msgid "Move"
-msgstr "القيد"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_line__move_line_id
@@ -2000,7 +1903,7 @@ msgid "Outcome Unknown"
 msgstr "النتيجة غير معروفة"
 
 #. module: ncollection_uae_einvoicing
-#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__is_overdue
 msgid "Overdue"
 msgstr "متأخرة"
 
@@ -2560,36 +2463,9 @@ msgid "Seller"
 msgstr "البائع"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_endpoint_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_endpoint
-msgid "Seller Endpoint"
-msgstr "نقطة نهاية البائع"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_endpoint_scheme
-msgid "Seller Endpoint Scheme"
-msgstr "مخطط نقطة نهاية البائع"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_legal_id
-msgid "Seller Legal"
-msgstr "التسجيل القانوني للبائع"
-
-#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_name
 msgid "Seller Name"
 msgstr "اسم البائع"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_tin
-msgid "Seller Tin"
-msgstr "رقم التعريف الضريبي للبائع"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_trn
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_trn
-msgid "Seller Trn"
-msgstr "رقم التسجيل الضريبي للبائع"
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
@@ -2795,7 +2671,7 @@ msgid "Switches e-invoicing on for THIS company. Installing the module never ena
 msgstr "يفعّل الفوترة الإلكترونية لهذه الشركة فقط. تثبيت الموديول لا يفعّلها أبداً: يفعّلها المسؤول شركة بشركة."
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__tax_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__tax_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_total
 msgid "Tax"
 msgstr "الضرائب"
 
@@ -2805,24 +2681,9 @@ msgid "Tax Data Document"
 msgstr "مستند البيانات الضريبية"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_exclusive
-msgid "Tax Exclusive"
-msgstr "الإجمالي دون الضريبة"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_inclusive
-msgid "Tax Inclusive"
-msgstr "الإجمالي شامل الضريبة"
-
-#. module: ncollection_uae_einvoicing
 #: model:ir.ui.menu,name:ncollection_uae_einvoicing.menu_einvoice_tax_map
 msgid "Tax Mapping"
 msgstr "ربط الضرائب"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_total
-msgid "Tax Total"
-msgstr "إجمالي الضريبة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_hold__hold_type__tax_audit
@@ -3301,12 +3162,6 @@ msgid "Transport"
 msgstr "النقل"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__type_code
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__type_code
-msgid "Type Code"
-msgstr "رمز النوع"
-
-#. module: ncollection_uae_einvoicing
 #: model:ir.ui.menu,name:ncollection_uae_einvoicing.menu_einvoice_root
 msgid "UAE E-Invoicing"
 msgstr "الفوترة الإلكترونية الإماراتية"
@@ -3595,14 +3450,6 @@ msgid "Within official tolerance"
 msgstr "ضمن الفارق الرسمي المسموح"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__xml_attachment_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__xml_attachment_id
-msgid "Xml Attachment"
-msgstr "مرفق XML"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__xml_sha256
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__xml_sha256
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__xml_sha256
 msgid "Xml Sha256"
 msgstr "بصمة XML (SHA-256)"
@@ -3761,3 +3608,177 @@ msgstr "سجل الإشعارات"
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_environment
 msgid "Where the received e-invoices came from."
 msgstr "مصدر الفواتير الإلكترونية المستلمة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__move_id
+msgid "Accounting document"
+msgstr "المستند المحاسبي"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__document_kind model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__document_kind
+msgid "Document type"
+msgstr "نوع المستند"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__type_code model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__type_code
+msgid "Type code"
+msgstr "رمز النوع"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_free_zone
+msgid "Free zone"
+msgstr "منطقة حرة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_deemed_supply
+msgid "Deemed supply"
+msgstr "توريد حكمي"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_margin_scheme
+msgid "Margin scheme"
+msgstr "نظام هامش الربح"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_summary
+msgid "Summary invoice"
+msgstr "فاتورة مجمّعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_continuous_supply
+msgid "Continuous supply"
+msgstr "توريد مستمر"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_agent_billing
+msgid "Billing by an agent"
+msgstr "فوترة بواسطة وكيل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_ecommerce
+msgid "E-commerce"
+msgstr "تجارة إلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_export
+msgid "Export"
+msgstr "تصدير"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_tin
+msgid "Seller TIN"
+msgstr "الرقم التعريفي الضريبي للبائع (TIN)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_trn model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_trn
+msgid "Seller TRN"
+msgstr "رقم التسجيل الضريبي للبائع (TRN)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_endpoint_scheme
+msgid "Seller endpoint scheme"
+msgstr "نظام معرّف البائع على الشبكة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_endpoint_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_endpoint
+msgid "Seller endpoint"
+msgstr "معرّف البائع على الشبكة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_tin
+msgid "Buyer TIN"
+msgstr "الرقم التعريفي الضريبي للمشتري (TIN)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_trn
+msgid "Buyer TRN"
+msgstr "رقم التسجيل الضريبي للمشتري (TRN)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_endpoint_scheme
+msgid "Buyer endpoint scheme"
+msgstr "نظام معرّف المشتري على الشبكة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_endpoint_id
+msgid "Buyer endpoint"
+msgstr "معرّف المشتري على الشبكة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_endpoint_source
+msgid "Buyer endpoint taken from"
+msgstr "مصدر معرّف المشتري"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__asp_reference model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__asp_document_id
+msgid "Provider document ID"
+msgstr "معرّف المستند لدى مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_reference
+msgid "FTA reference"
+msgstr "مرجع الهيئة الاتحادية للضرائب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__xml_attachment_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__xml_attachment_id
+msgid "XML file"
+msgstr "ملف XML"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__xml_sha256 model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__xml_sha256
+msgid "XML checksum (SHA-256)"
+msgstr "بصمة ملف XML (SHA-256)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__line_total
+msgid "Total of the lines"
+msgstr "إجمالي البنود"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_exclusive
+msgid "Total without tax"
+msgstr "الإجمالي بدون الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_inclusive
+msgid "Total with tax"
+msgstr "الإجمالي شامل الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_legal_id
+msgid "Seller legal registration"
+msgstr "رقم السجل القانوني للبائع"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__message_id
+msgid "Message ID"
+msgstr "معرّف الرسالة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__match_basis
+msgid "Matched by"
+msgstr "أساس المطابقة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__is_test_environment model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__is_test_environment
+msgid "Test environment"
+msgstr "بيئة اختبار"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_form
+msgid ""
+"<strong>Test environment (sandbox).</strong> This document came from a test network. It is not a real invoice: do not pay or\n"
+"                        declare it."
+msgstr "<strong>بيئة اختبار (Sandbox).</strong> وصل هذا المستند من شبكة اختبار، وهو ليس فاتورة حقيقية: لا تسدده ولا تدرجه في الإقرار الضريبي."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ""
+"<strong>Test environment (sandbox).</strong> This document is not legally issued and is not reported to the\n"
+"                    tax authority."
+msgstr "<strong>بيئة اختبار (Sandbox).</strong> هذا المستند غير صادر قانونياً ولا يُبلَّغ إلى الهيئة الضريبية."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
+msgid "This document does not meet the rules yet. The Findings tab says what to correct; then prepare it again."
+msgstr "لا يستوفي هذا المستند القواعد بعد. تبيّن علامة تبويب «النتائج» ما يجب تصحيحه، ثم أعد التجهيز."

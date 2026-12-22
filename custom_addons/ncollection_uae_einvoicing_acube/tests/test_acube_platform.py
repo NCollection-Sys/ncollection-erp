@@ -256,3 +256,26 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
             Log.with_user(self.reader).search_count([])
         with self.assertRaises(UserError):  # the ORM's own refusal and ours are both one
             Log.with_user(self.manager).create({'provider_id': self.provider.id, 'message_id': 'forged'})
+
+
+@tagged('post_install', '-at_install')
+class TestAcubeTestEnvironment(TransactionCase):
+    """A sandbox document is never issued: the screens say so, and never say it of a production one."""
+
+    def test_only_the_sandbox_is_a_test_environment(self):
+        company = self.env['res.company'].create({'name': 'Test environment company'})
+        provider = self.env['ncollection.einvoice.provider'].create({
+            'name': 'A-Cube', 'company_id': company.id, 'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
+        document = self.env['ncollection.einvoice'].new({'company_id': company.id})
+        inbound = self.env['ncollection.einvoice.inbound'].new({'provider_id': provider.id})
+        self.assertTrue(document.is_test_environment)
+        self.assertTrue(inbound.is_test_environment)
+        with patch.object(type(provider), '_nc_environment', lambda record: 'acube:production'):
+            document.invalidate_recordset(['is_test_environment'])
+            inbound.invalidate_recordset(['is_test_environment'])
+            self.assertFalse(document.is_test_environment)
+            self.assertFalse(inbound.is_test_environment)
+
+    def test_a_company_without_a_provider_is_not_called_a_test(self):
+        company = self.env['res.company'].create({'name': 'No provider company'})
+        self.assertFalse(self.env['ncollection.einvoice'].new({'company_id': company.id}).is_test_environment)

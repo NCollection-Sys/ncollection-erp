@@ -66,6 +66,9 @@
                     <field name="ui_status" widget="statusbar" statusbar_visible="draft,ready,validated"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="ui_status != 'invalid'">
+                        This document does not meet the rules yet. The Findings tab says what to correct; then prepare it again.
+                    </div>
                     <div class="alert alert-info" role="status" invisible="local_state != 'not_required'">
                         No e-invoice is required for this document:
                         <field name="scope_reason" class="fw-bold" readonly="1"/>

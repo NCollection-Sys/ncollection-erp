@@ -12,7 +12,7 @@
                 <field name="partner_id"/>
                 <field name="issue_date"/>
                 <field name="currency_code"/>
-                <field name="tax_inclusive"/>
+                <field name="tax_inclusive" options="{'digits': [16, 2]}"/>
                 <field name="state"/>
                 <field name="bill_id"/>
             </list>
@@ -32,6 +32,11 @@
                     <field name="state" widget="statusbar" statusbar_visible="received,validating,matching,ready,bill_created"/>
                 </header>
                 <sheet>
+                    <field name="is_test_environment" invisible="1"/>
+                    <div class="alert alert-warning o_nc_einvoice_test" role="status" invisible="not is_test_environment">
+                        <strong>Test environment (sandbox).</strong> This document came from a test network. It is not a real invoice: do not pay or
+                        declare it.
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="state not in ('unmatched', 'review')">
                         <field name="reason" readonly="1"/>
                         Correct the master data (the supplier's identifiers, the tax mapping or the currency), then
@@ -55,11 +60,11 @@
                             <field name="document_uuid"/>
                         </group>
                         <group string="Totals">
-                            <field name="line_total"/>
-                            <field name="tax_exclusive"/>
-                            <field name="tax_total"/>
-                            <field name="tax_inclusive"/>
-                            <field name="payable"/>
+                            <field name="line_total" options="{'digits': [16, 2]}"/>
+                            <field name="tax_exclusive" options="{'digits': [16, 2]}"/>
+                            <field name="tax_total" options="{'digits': [16, 2]}"/>
+                            <field name="tax_inclusive" options="{'digits': [16, 2]}"/>
+                            <field name="payable" options="{'digits': [16, 2]}"/>
                         </group>
                         <group string="Supplier">
                             <field name="seller_name"/>
