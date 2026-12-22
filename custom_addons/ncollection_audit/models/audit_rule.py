@@ -177,6 +177,8 @@ SENSITIVE_MODELS = frozenset({
     'ncollection.einvoice.validation',
     'ncollection.einvoice.secret',
     'ncollection.einvoice.submission',
+    # not a document, but the moment a shared provider account was asked: when OTHER customers received something
+    'ncollection.einvoice.poll.gate',
     'ncollection.einvoice.submission.attempt',
     'ncollection.einvoice.submission.send',
     'ncollection.einvoice.event',

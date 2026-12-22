@@ -595,13 +595,13 @@ class EInvoiceInbound(models.Model):
     @api.model
     def _nc_enqueue_fetch(self, provider, asp_document_id):
         """One fetch job per document. A poll lists a document again and again (its window overlaps on purpose), so one
-        that is already recorded, or whose fetch failed and waits for an administrator, is not enqueued again."""
+        is already recorded, or whose fetch is waiting or failed (an administrator decides), is not enqueued again."""
         identity = 'nc-einv-fetch-%s-%s' % (provider.id, asp_document_id)
         if self.sudo().search_count([('provider_id', '=', provider.id), ('asp_document_id', '=', asp_document_id)],
                                     limit=1):
             return False
-        if self.env['queue.job'].sudo().search_count([('identity_key', '=', identity), ('state', '=', 'failed')],
-                                                     limit=1):
+        if self.env['queue.job'].sudo().search_count(
+                [('identity_key', '=', identity), ('state', 'not in', ('done', 'cancelled'))], limit=1):
             return False
         # max_retries=0: a provider that cannot be reached is asked until it answers; the document is never given up
         self.with_delay(channel=CHANNEL, description='Fetch inbound e-invoice', identity_key=identity, max_retries=0,
@@ -648,24 +648,25 @@ class EInvoiceInbound(models.Model):
             return 'no provider'
         if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
             return 'switched off'  # the cursor stays: the next poll starts from it
-        gate = self.env['ncollection.einvoice.poll.gate']._nc_enter(provider)
+        Gate = self.env['ncollection.einvoice.poll.gate']
+        not_before = Gate._nc_enter(provider)
         now = fields.Datetime.now()
-        if announced and gate.not_before and gate.not_before > now:
+        if announced and not_before and not_before > now:
             raise RetryableJobError('asked a moment ago', ignore_retry=True,
-                                    seconds=max(1, int((gate.not_before - now).total_seconds()) + 1))
+                                    seconds=max(1, int((not_before - now).total_seconds()) + 1))
         adapter = self.env['ncollection.einvoice']._nc_adapter(provider)
         try:
             ids, cursor = adapter.list_inbound(provider.nc_inbound_cursor or None)
         except contract.AdapterError as exc:
             retry_after = timedelta(seconds=exc.retry_after or 0)
-            gate.not_before = fields.Datetime.now() + max(retry_after, ANNOUNCED_POLL_SPACING)
+            Gate._nc_hold(provider, max(retry_after, ANNOUNCED_POLL_SPACING))
             _logger.warning('Inbound poll of provider %s failed: %s/%s', provider.id, exc.category.value, exc.code)
             if not announced:
                 # the cursor stays where it was, so nothing is skipped; the next poll starts again from it
                 provider.write({'nc_inbound_polled_at': fields.Datetime.now() + max(
                     retry_after - INBOUND_POLL_INTERVAL, timedelta(0)), 'nc_inbound_error': str(exc)[:200]})
             return 'poll failed: %s' % exc.code
-        gate.not_before = fields.Datetime.now() + ANNOUNCED_POLL_SPACING
+        Gate._nc_hold(provider, ANNOUNCED_POLL_SPACING)
         new = [asp_document_id for asp_document_id in ids if self._nc_enqueue_fetch(provider, asp_document_id)]
         if announced:
             for asp_document_id in new:
@@ -690,7 +691,8 @@ class EInvoiceInbound(models.Model):
 
 class EInvoicePollGate(models.Model):
     """When a provider may next be asked on a webhook's word. Its own table, because the provider record is readable by
-    the company and this moment tells when OTHER customers of a shared account receive documents."""
+    the company and this moment tells when OTHER customers of a shared account receive documents. Written in SQL only:
+    an audit trail hooked on the ORM would keep the same moments for a reader of that trail."""
     _name = 'ncollection.einvoice.poll.gate'
     _description = 'UAE e-invoicing poll gate (service only)'
     _rec_name = 'provider_id'
@@ -702,19 +704,22 @@ class EInvoicePollGate(models.Model):
 
     @api.model
     def _nc_enter(self, provider):
-        """The provider's gate, locked until the end of the transaction."""
+        """Lock the provider's gate until the end of the transaction; returns the moment it opens."""
         self.env.cr.execute('INSERT INTO ncollection_einvoice_poll_gate (provider_id) VALUES (%s) '
                             'ON CONFLICT (provider_id) DO NOTHING', (provider.id,))
         try:
             with self.env.cr.savepoint(flush=False):
-                self.env.cr.execute('SELECT id FROM ncollection_einvoice_poll_gate WHERE provider_id = %s '
+                self.env.cr.execute('SELECT not_before FROM ncollection_einvoice_poll_gate WHERE provider_id = %s '
                                     'FOR UPDATE NOWAIT', (provider.id,))
-                gate = self.sudo().browse(self.env.cr.fetchone()[0])
+                return self.env.cr.fetchone()[0]
         except psycopg2.errors.LockNotAvailable:
             raise RetryableJobError('another poll of this provider is running', seconds=30,
                                     ignore_retry=True) from None
-        gate.invalidate_recordset()
-        return gate
+
+    @api.model
+    def _nc_hold(self, provider, delay):
+        self.env.cr.execute('UPDATE ncollection_einvoice_poll_gate SET not_before = %s WHERE provider_id = %s',
+                            (fields.Datetime.now() + delay, provider.id))
 
 
 class _TotalsMismatch(Exception):

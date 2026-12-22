@@ -289,7 +289,7 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
         uuid = self.server.receive('S-2', ubl('S-2', STRANGER_TIN, OWNER_TIN), OWNER_TIN, STRANGER_TIN)
         self.ingest('invoice.inbound', uuid)
         for _twice in range(2):
-            self.env['ncollection.einvoice.poll.gate'].search([]).not_before = False
+            self.env.cr.execute('UPDATE ncollection_einvoice_poll_gate SET not_before = NULL')
             answer, trap = self.poll()
             self.assertEqual(answer, '1 listed')
             trap.assert_jobs_count(1, only=Inbound._nc_job_fetch)
@@ -308,20 +308,25 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
         self.assertFalse(self.env['ncollection.einvoice.webhook'].search([('provider_id', '=', self.provider.id)]))
         self.assertEqual(self.provider.read(), seen)
 
+    def trail(self):
+        """Rows of the audit trail, where that module is installed."""
+        return self.env['auditlog.log'].sudo().search_count([]) if 'auditlog.log' in self.env else 0
+
     def test_looking_for_nothing_changes_nothing_a_user_can_read(self):
         """When it looked is when ANOTHER customer received a document."""
         self.env.flush_all()
         self.env.cr.execute("UPDATE ncollection_einvoice_provider SET write_date = '2020-01-01' WHERE id = %s",
                             (self.provider.id,))
         self.provider.invalidate_recordset()
-        seen = self.provider.read()
+        seen, trail = self.provider.read(), self.trail()
         self.assertEqual(self.poll()[0], '0 listed')
-        self.env['ncollection.einvoice.poll.gate'].search([]).not_before = False
+        self.env.cr.execute('UPDATE ncollection_einvoice_poll_gate SET not_before = NULL')
         self.server.list_status, self.server.headers = 429, {'Retry-After': '600'}
         self.assertIn('poll failed', self.poll()[0])
         self.env.flush_all()
         self.provider.invalidate_recordset()
         self.assertEqual(self.provider.read(), seen)
+        self.assertEqual(self.trail(), trail)
         with self.assertRaises(RetryableJobError) as caught:
             self.poll()
         self.assertGreater(caught.exception.seconds, 590, 'Retry-After holds for every webhook that follows')
