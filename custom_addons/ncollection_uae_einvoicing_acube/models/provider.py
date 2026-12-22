@@ -63,15 +63,24 @@ class EInvoiceProviderAcube(models.Model):
     def write(self, vals):
         self._nc_acube_guard(vals)
         before = {provider: provider.nc_acube_account for provider in self}
+        identity = {provider: provider._nc_acube_identity() for provider in self}
         result = super().write(vals)
         changed = self.filtered(lambda provider: provider.nc_acube_account != before[provider])
         if changed and self.env['ncollection.einvoice.submission'].sudo().search_count(
                 [('provider_id', 'in', changed.ids), ('state', 'in', OPEN_SUBMISSIONS)], limit=1):
             # another account may truthfully say it does not know a document this one sent: it would be sent twice
             raise UserError(self.env._("A submission is still open, so the A-Cube account cannot change yet."))
-        if {'adapter', 'company_id', 'nc_acube_environment', 'nc_acube_account'} & set(vals):
-            super(EInvoiceProviderAcube, self.sudo()).write(self._nc_acube_blank())
+        for provider in self:
+            if provider._nc_acube_identity() != identity[provider]:
+                # what the other account, company or environment said is not true of this one
+                super(EInvoiceProviderAcube, provider.sudo()).write(dict(
+                    self._nc_acube_blank(), asp_participant_id=False,
+                    state='configured' if provider.adapter else 'draft'))
         return result
+
+    def _nc_acube_identity(self):
+        self.ensure_one()
+        return self.adapter, self.company_id.id, self.nc_acube_environment, self.nc_acube_account
 
     @staticmethod
     def _nc_acube_blank():

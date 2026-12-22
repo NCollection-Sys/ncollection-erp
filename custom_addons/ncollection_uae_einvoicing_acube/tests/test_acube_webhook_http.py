@@ -21,8 +21,10 @@ class TestAcubeWebhookHttp(HttpCase):
         key = patch.dict(os.environ, {'NC_EINVOICE_SECRET_KEY': base64.b64encode(b'k' * 32).decode()})
         key.start()
         self.addCleanup(key.stop)
+        company = self.env['res.company'].create({'name': 'Webhook company'})
+        self.env.user.write({'company_ids': [(4, company.id)]})
         self.provider = self.env['ncollection.einvoice.provider'].sudo().create(
-            {'name': 'A-Cube HTTP', 'company_id': self.env.company.id, 'adapter': 'acube',
+            {'name': 'A-Cube HTTP', 'company_id': company.id, 'adapter': 'acube',
              'nc_acube_environment': 'sandbox'})
         manager = self.env.ref('ncollection_uae_einvoicing.group_einvoice_manager')
         self.env.user.write({'group_ids': [(4, manager.id)]})
@@ -48,6 +50,13 @@ class TestAcubeWebhookHttp(HttpCase):
         self.assertEqual(self.post(self.event(), token='x' * 43), 401)
         self.assertEqual(self.post(self.event(), provider=self.provider.id + 100000), 401)
         self.assertFalse(self.logged())
+
+    def test_events_without_an_id_are_all_acted_on(self):
+        for status in ('delivered', 'accepted'):
+            event = {'eventType': 'invoice.outbound', 'status': status, 'invoiceUuid': DOCUMENT}
+            self.assertEqual(self.post(event), 200)
+        self.assertEqual(len(self.logged()), 2)
+        self.assertNotIn(DOCUMENT, str(self.logged().read()))
 
     def test_a_malformed_body_is_refused(self):
         self.assertEqual(self.post(b'{nope'), 400)

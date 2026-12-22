@@ -37,6 +37,18 @@ def entities_of(answer):
     return [item for item in answer if isinstance(item, dict)] if isinstance(answer, list) else None
 
 
+def binding(database, tin, entity):
+    """The assignment names THIS database (its uuid, not just its name) and its first company."""
+    import psycopg2
+
+    with psycopg2.connect(host=os.environ['HOST'], user=os.environ['USER'], password=os.environ['PASSWORD'],
+                          dbname=database) as connection, connection.cursor() as cursor:
+        cursor.execute("SELECT value FROM ir_config_parameter WHERE key = 'database.uuid'")
+        uuid = cursor.fetchone()[0]
+        cursor.execute('SELECT min(id) FROM res_company')
+        return {'uuid': uuid, 'companies': {str(cursor.fetchone()[0]): {'tin': tin, 'entities': [entity]}}}
+
+
 def main():
     if '--clear' in sys.argv:
         if os.path.exists(TARGET):
@@ -91,7 +103,7 @@ def main():
         print('  legal entity: TIN %s, %s, %s' % tuple(re.sub(r'[^\w-]', '?', value) for value in shown))
         for database, tin in wanted:
             if tin == str(item.get('tin')) and item.get('uuid'):
-                assigned[database] = {tin: str(item['uuid'])}
+                assigned[database] = binding(database, tin, str(item['uuid']))
     missing = [database for database, _tin in wanted if database not in assigned]
     if missing:
         print('WARNING: A-Cube lists no legal entity for: %s' % ', '.join(missing))

@@ -52,18 +52,20 @@ class EInvoiceWebhook(models.Model):
         told "received" only when the work is queued for good."""
         Log = self.sudo()
         message_id = event.message_id[:200]
-        try:
-            with self.env.cr.savepoint():
-                record = Log.create({'provider_id': provider.id, 'message_id': message_id,
-                                     'event_type': str((event.metadata or {}).get('event_type') or '')[:64]})
-        except psycopg2.errors.UniqueViolation:
-            # atomic in SQL: two repeated deliveries at the same moment are both counted
+        if Log.search_count([('provider_id', '=', provider.id), ('message_id', '=', message_id)], limit=1):
+            # in SQL: two repeated deliveries at the same moment are both counted
             self.env.cr.execute(
                 "UPDATE ncollection_einvoice_webhook SET delivery_count = delivery_count + 1, "
                 "last_received_at = now() AT TIME ZONE 'UTC' WHERE provider_id = %s AND message_id = %s",
                 (provider.id, message_id))
             Log.invalidate_model(['delivery_count', 'last_received_at'])
             return
+        try:
+            with self.env.cr.savepoint():
+                record = Log.create({'provider_id': provider.id, 'message_id': message_id,
+                                     'event_type': str((event.metadata or {}).get('event_type') or '')[:64]})
+        except psycopg2.errors.UniqueViolation:
+            return  # the same event arrived twice at once: the other delivery queues the work, this one is not counted
         record.result = self.env['ncollection.einvoice.event']._nc_trigger(provider, event)
 
     @api.autovacuum

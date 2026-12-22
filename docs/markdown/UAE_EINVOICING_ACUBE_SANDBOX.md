@@ -54,7 +54,7 @@ One main A-Cube account serves every company; sub-accounts are only for people. 
 
 | Account | Login | Who decides what the company may touch |
 |---|---|---|
-| **Platform account** (default) | a file on the server, `NC_ACUBE_ACCOUNT_FILE_SANDBOX` / `_PRODUCTION`; never in a tenant database, never shown | the server: `NC_ACUBE_BINDINGS_FILE_*` maps database -> TIN -> legal entity uuid. No assignment, no call. The pair is verified with A-Cube, and every document read must carry that uuid |
+| **Platform account** (default) | a file on the server, `NC_ACUBE_ACCOUNT_FILE_SANDBOX` / `_PRODUCTION`; never in a tenant database, never shown | the server: `NC_ACUBE_BINDINGS_FILE_*` names, per database, its `database.uuid` and per company id the TIN and legal entity uuids: `{"<db>": {"uuid": "…", "companies": {"<id>": {"tin": "…", "entities": ["…"]}}}}`. A reused database name or a TIN typed by a second company matches nothing. No assignment, no call. Delete the row when a tenant is deleted. The pair is verified with A-Cube, and every document read must carry that uuid |
 | **Own A-Cube account** | the tenant's write-only encrypted credentials | A-Cube: only a sub-account, or an account with this one legal entity, is accepted |
 
 The private test stack and the login (its owner types it; nothing is echoed, logged or stored on disk):

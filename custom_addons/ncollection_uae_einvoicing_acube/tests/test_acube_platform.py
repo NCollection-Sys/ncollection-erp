@@ -19,6 +19,10 @@ from .test_acube_adapter import OTHER_TIN, OWNER_TIN, STRANGER_TIN, TOKEN, Acube
 entity = ScriptedAcube.entity_uuid
 
 
+def bound(tin, *entities, uuid='uuid-a', company=1):
+    return {'uuid': uuid, 'companies': {str(company): {'tin': tin, 'entities': list(entities or [entity(tin)])}}}
+
+
 class PlatformFiles:
 
     def platform_files(self, bindings, account=None):
@@ -45,7 +49,7 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
         self.addCleanup(acube._TOKENS.clear)
         self.server = ScriptedAcube(OWNER_TIN, legal_entities=[OWNER_TIN, OTHER_TIN])
         self.server.linked = {OWNER_TIN, OTHER_TIN}  # the operator's login reaches both customers
-        self.platform_files({'tenanta': {OWNER_TIN: entity(OWNER_TIN)}, 'tenantb': {OTHER_TIN: entity(OTHER_TIN)}})
+        self.platform_files({'tenanta': bound(OWNER_TIN), 'tenantb': bound(OTHER_TIN, uuid='uuid-b')})
         self.adapter = self.platform(OWNER_TIN)
 
     def platform(self, tin, database='tenanta'):
@@ -96,7 +100,7 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
         self.assertEqual(caught.exception.code, 'not-ours')
 
     def test_the_uuid_and_the_tin_must_belong_together(self):
-        self.platform_files({'tenanta': {OWNER_TIN: entity(OTHER_TIN)}})
+        self.platform_files({'tenanta': bound(OWNER_TIN, entity(OTHER_TIN))})
         result = self.adapter.submit(self.make_request())
         self.assertEqual((result.error.code, result.not_stored, self.server.posted),
                          ('legal-entity-mismatch', True, []))
@@ -104,7 +108,7 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
     def test_an_earlier_entity_of_the_same_company_stays_readable(self):
         sent = self.adapter.submit(self.make_request())
         self.server.documents[sent.asp_document_id.split(':')[1]]['legalEntityUuid'] = 'earlier-1'
-        self.platform_files({'tenanta': {OWNER_TIN: [entity(OWNER_TIN), 'earlier-1']}})
+        self.platform_files({'tenanta': bound(OWNER_TIN, entity(OWNER_TIN), 'earlier-1')})
         self.assertTrue(self.adapter.fetch_status(sent.asp_document_id).events)
 
     def test_a_server_without_the_account_calls_nothing(self):
@@ -121,11 +125,21 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
                           ['billing.credit_note', 'billing.invoice']))
 
     def test_a_changed_legal_entity_is_a_trigger(self):
-        body = json.dumps({'eventId': 'e-9', 'eventType': 'legal_entity.synchronized', 'status': 'Active',
-                           'legalEntityUuid': entity(OTHER_TIN), 'tin': OTHER_TIN}).encode()
-        event, = self.adapter.parse_callback({}, body)
+        def body(tin):
+            return json.dumps({'eventId': 'e-9', 'eventType': 'legal_entity.synchronized', 'status': 'Active',
+                               'legalEntityUuid': entity(tin), 'tin': tin}).encode()
+        self.assertEqual(self.adapter.parse_callback({}, body(OTHER_TIN)), [], "another customer's")
+        event, = self.adapter.parse_callback({}, body(OWNER_TIN))
         self.assertEqual((event.kind, event.status, event.asp_document_id), ('trigger', 'participant', None))
-        self.assertNotIn(OTHER_TIN, repr(event))
+        self.assertNotIn(OWNER_TIN, repr(event))
+
+    def test_events_without_an_id_are_told_apart_by_their_content(self):
+        uuid = '01a0c453-5398-728c-8b10-84dd471cd797'
+        ids = [self.adapter.parse_callback({}, json.dumps(
+            {'eventType': 'invoice.outbound', 'status': status, 'invoiceUuid': uuid}).encode())[0].message_id
+            for status in ('delivered', 'accepted', 'accepted')]
+        self.assertEqual((len(set(ids)), ids[1]), (2, ids[2]))
+        self.assertNotIn(uuid, ''.join(ids))
 
     def test_the_tax_data_document_is_handed_over_whole(self):
         sent = self.adapter.submit(self.make_request())
@@ -146,7 +160,7 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
         self.provider = self.env['ncollection.einvoice.provider'].create(
             {'name': 'A-Cube', 'company_id': self.company.id, 'adapter': 'acube'})
         self.server = ScriptedAcube(OWNER_TIN, legal_entities=[OWNER_TIN, OTHER_TIN])
-        self.platform_files({self.env.cr.dbname: {OWNER_TIN: entity(OWNER_TIN)}})
+        self.platform_files(self.binding())
         patcher = patch.object(type(self.env['ncollection.einvoice']), '_nc_adapter', lambda _self, provider: (
             acube.AcubeAdapter(provider, lambda name: TOKEN, transport=self.server)))
         patcher.start()
@@ -155,6 +169,27 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
                                      groups='base.group_user,ncollection_uae_einvoicing.group_einvoice_manager')
         self.reader = new_test_user(self.env, 'acube_reader', company_id=self.company.id,
                                     groups='base.group_user,ncollection_uae_einvoicing.group_einvoice_user')
+
+    def binding(self):
+        return {self.env.cr.dbname: bound(
+            OWNER_TIN, company=self.company.id,
+            uuid=self.env['ir.config_parameter'].sudo().get_param('database.uuid'))}
+
+    def test_another_company_of_the_same_database_cannot_take_the_entity(self):
+        thief = self.env['res.company'].create({'name': 'Second company'})
+        thief.partner_id.nc_tin = OWNER_TIN  # types the TIN of the first one
+        provider = self.env['ncollection.einvoice.provider'].create(
+            {'name': 'A-Cube', 'company_id': thief.id, 'adapter': 'acube'})
+        provider._nc_job_acube_check()
+        self.assertEqual(provider.nc_acube_check, 'failed')
+        self.assertIn('legal-entity-not-assigned', provider.nc_acube_check_error)
+        self.assertEqual(self.server.calls, [])
+
+    def test_a_new_database_with_the_name_of_a_deleted_one_gets_nothing(self):
+        self.env['ir.config_parameter'].sudo().set_param('database.uuid', 'the-new-tenant')
+        self.provider._nc_job_acube_check()
+        self.assertIn('legal-entity-not-assigned', self.provider.nc_acube_check_error)
+        self.assertEqual(self.server.calls, [])
 
     def test_the_check_shows_the_legal_entity(self):
         self.assertEqual(self.provider.nc_acube_account, 'platform')
@@ -172,7 +207,7 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
         self.assertFalse(self.provider.asp_participant_id, 'an inactive company is not on the network')
 
     def test_a_failed_check_names_the_reason_and_no_secret(self):
-        self.platform_files({self.env.cr.dbname: {OWNER_TIN: entity(OWNER_TIN)}},
+        self.platform_files(self.binding(),
                             {'email': 'operator@example.com', 'password': 'wrong-one'})
         self.provider._nc_job_acube_check()
         self.assertEqual(self.provider.nc_acube_check, 'failed')
@@ -192,6 +227,8 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
         self.provider._nc_job_acube_check()
         self.provider.with_user(self.manager).write({'nc_acube_account': 'own'})
         self.assertFalse(self.provider.nc_acube_entity_uuid or self.provider.nc_acube_check)
+        self.assertFalse(self.provider.asp_participant_id)
+        self.assertEqual(self.provider.state, 'configured', 'no longer verified')
 
     def test_a_repeated_webhook_is_counted_and_acted_on_once(self):
         Event, Log = self.env['ncollection.einvoice.event'], self.env['ncollection.einvoice.webhook']

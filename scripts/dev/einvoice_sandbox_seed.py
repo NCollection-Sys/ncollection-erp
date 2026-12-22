@@ -94,4 +94,4 @@ env.cr.commit()  # noqa: F821
 print('SB changed: %s' % ('; '.join(changed) or 'nothing'))
 for what, good in checks:
     print('SB %s %s' % ('OK  ' if good else 'TODO', what))
-print('SB TODO A-Cube login: typed by its owner with scripts/dev/acube_sandbox_login.py, never stored in this database')
+print('SB TODO A-Cube login: typed by its owner with scripts/dev/acube_sandbox_login.py, never stored here')

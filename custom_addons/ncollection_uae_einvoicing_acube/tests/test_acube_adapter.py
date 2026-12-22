@@ -31,8 +31,8 @@ OWNER_TIN, OTHER_TIN, STRANGER_TIN = '1987654321', '1345678901', '1999999999'
 
 def provider_of(tin, database='tenanta', provider_id=4242, environment='sandbox'):
     return types.SimpleNamespace(
-        id=provider_id, nc_acube_environment=environment, database=database,
-        company_id=types.SimpleNamespace(partner_id=types.SimpleNamespace(nc_tin=tin)))
+        id=provider_id, nc_acube_environment=environment, database=database, database_uuid='uuid-' + database[-1],
+        company_id=types.SimpleNamespace(id=1, partner_id=types.SimpleNamespace(nc_tin=tin)))
 
 
 class AcubeCase(BaseCase):

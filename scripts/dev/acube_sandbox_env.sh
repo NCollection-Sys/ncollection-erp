@@ -21,7 +21,9 @@ BOXES=(nc_acube_odoo nc_acube_validator nc_acube_validator_sb nc_acube_db)
 KEEPER=nc_acube_login
 if [ "${1:-}" = down ]; then
   for box in "${BOXES[@]}" "$KEEPER"; do docker rm -f "$box" >/dev/null 2>&1 && echo "removed $box" || true; done
-  docker volume rm nc_acube_login >/dev/null 2>&1 || true
+  if docker volume inspect nc_acube_login >/dev/null 2>&1; then
+    docker volume rm nc_acube_login >/dev/null || { echo "the login volume is still in use: nothing forgot it" >&2; exit 1; }
+  fi
   exit 0
 fi
 [ "${1:-}" = up ] || { echo "usage: $0 up|down" >&2; exit 2; }
