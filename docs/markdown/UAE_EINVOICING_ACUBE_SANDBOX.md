@@ -1,9 +1,9 @@
 # A-Cube sandbox execution pack (UAE e-invoicing)
 
-**NOTHING in this file has been executed against A-Cube.** Every A-Cube test in the repository runs against a scripted server built from
-A-Cube's published contract (OpenAPI sha256 `6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6`, read 2026-12-19, unchanged on
-2026-12-20).
-Mocked tests are not evidence of provider compatibility. Background: `UAE_EINVOICING.md` §9a (no duplicates, corrections), §9f (adapter).
+**First real run: 2026-12-22, A-Cube UAE sandbox**, two test companies, platform account (§1b). Results in §3a. The repository's own tests
+still run against a scripted server built from A-Cube's published contract (OpenAPI sha256
+`6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6`, unchanged on 2026-12-22): they are not evidence of provider
+compatibility. Background: `UAE_EINVOICING.md` §9a (no duplicates, corrections), §9f (adapter).
 
 ## 1. What we need from outside (the blocker)
 
@@ -115,6 +115,30 @@ and a credit note made in A passed the official rules and became drafts in B. On
 | S15 | 480, 81, 389, 261, an export, a deemed supply | accepted; predefined endpoints end as *Reported only* |
 | S16 | A burst that meets the rate limit | `Retry-After` respected; no document lost or doubled |
 | S17 | *Create Evidence Package* in both tenants, then verify it | no problem reported |
+
+## 3a. Results of 2026-12-22 (sandbox)
+
+| Step | Result | Seen |
+|---|---|---|
+| S01 | PASS | login 200; each company reads only its own legal entity (uuid + TIN confirmed by A-Cube) |
+| S03, S07, S12 | PASS | 380, 381, 480, 81, 389, 261 in both directions: accepted, delivered, positive MLS; each arrived in the other company as a draft |
+| **S04** | **PASS** | `/source` returns our XML byte for byte, `cbc:UUID` included |
+| **S05** | **PASS** | answer of the POST dropped on our side: recovered by lookup, no second POST, one document at A-Cube |
+| S08 | PASS | TDD archived for every document; it names our UUID. No FTA outcome is published, so none is shown |
+| S09 | PASS | partial 381 |
+| S13, S13b | PASS | the shared login gets HTTP 200 for the other company's document; the adapter refuses it (`not-ours`). An unknown id is 404 |
+| S15 | PARTLY | export to a predefined endpoint ends *Reported only*. Deemed supply not run |
+| wrong XML | PASS | not XML / no document type: 400; a broken rule: 422 with the rule code. *Correct and resubmit* gave revision 2, accepted |
+| spoiled token | PASS | 401, one new login, same call repeated |
+| S06, S10, S11, S14, S16, S17 | NOT RUN | S10 / S11: no documented way to provoke them |
+| Webhook delivery by A-Cube | NOT RUN | needs a public address. The endpoint was tested over HTTP with real document ids |
+
+Facts the documentation does not state:
+* **A-Cube refuses a repeated `cbc:UUID`**: HTTP 409, its text names the first document. The adapter reads 409 as "look it up".
+* The sandbox invents a VAT TRN that does **not** start with the TIN. Nothing may derive one from the other.
+* A buyer TIN nobody registered is still reported `delivered`; its MLS had not arrived minutes later.
+* The recipient's copy has its own A-Cube uuid and its own TDD.
+* `POST /legal-entities/{uuid}/sync` answers 204. No rate-limit header was seen.
 
 ## 4. Evidence
 
