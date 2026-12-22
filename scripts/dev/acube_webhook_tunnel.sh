@@ -51,25 +51,28 @@ server {
   resolver 127.0.0.11 valid=5s;
   proxy_http_version 1.1;
   proxy_pass_request_headers off;
+  # all in one place: a location with a header of its own would lose every one of these, the token first
+  proxy_set_header X-Odoo-Database $tenant;
   proxy_set_header Host nc-acube-webhook;
   proxy_set_header Content-Type application/json;
   proxy_set_header Content-Length $content_length;
   proxy_set_header X-NC-Webhook-Token $http_x_nc_webhook_token;
   proxy_hide_header Set-Cookie;
+  set $tenant "";
   set $odoo http://nc_acube_odoo:8069/ncollection/einvoice/callback/1;
   location / { return 404; }
   location = /acubesba {
     if ($request_method != POST) { return 404; }
     if ($is_args) { return 404; }
     limit_req zone=hook burst=60 nodelay;
-    proxy_set_header X-Odoo-Database acubesba;
+    set $tenant acubesba;
     proxy_pass $odoo;
   }
   location = /acubesbb {
     if ($request_method != POST) { return 404; }
     if ($is_args) { return 404; }
     limit_req zone=hook burst=60 nodelay;
-    proxy_set_header X-Odoo-Database acubesbb;
+    set $tenant acubesbb;
     proxy_pass $odoo;
   }
 }

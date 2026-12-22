@@ -230,8 +230,29 @@ class TestAcubeStatus(AcubeCase):
         self.assertEqual([e.status for e in fta], ['tdd_available'])
         self.assertTrue(fta[0].metadata['tdd_reference'].startswith('acube-tdd-sha256:'))
 
+    def test_the_tax_authoritys_answer_is_taken_only_from_the_field_defined_for_it(self):
+        asp_id, doc = self._sent()
+        doc.update(status='accepted', tdd=b'<T/>')
+        for reporting, state, settled in (('pending', [], False), ('accepted', ['reported'], True), (None, [], True),
+                                          ('rejected', ['report_failed'], True), ('failed', ['report_failed'], True),
+                                          ('something-new', [], False)):
+            doc['reportingStatus'] = reporting
+            result = self.adapter.fetch_status(asp_id)
+            self.assertEqual([e.status for e in result.events if e.kind == 'fta'], ['tdd_available'] + state)
+            self.assertEqual(result.settled, settled, reporting)
+
+    def test_a_tax_data_webhook_is_a_trigger_for_its_document(self):
+        uuid = '01a0c453-5398-728c-8b10-84dd471cd797'
+        for body, expected in (
+                ({'eventType': 'tax_data_document.outbound', 'creditNoteUuid': uuid}, ['credit-notes:' + uuid]),
+                ({'eventType': 'tax_data_document.outbound', 'invoiceUuid': uuid}, ['invoices:' + uuid]),
+                ({'eventType': 'message_level_status.inbound', 'taxDataDocumentUuid': uuid}, [])):
+            events = self.adapter.parse_callback({}, json.dumps(dict(body, eventId='1', status='delivered')).encode())
+            self.assertEqual([(e.kind, e.asp_document_id) for e in events], [('trigger', d) for d in expected])
+
     def test_polling_ends_only_when_nothing_more_can_come(self):
         asp_id, doc = self._sent()
+        doc['reportingStatus'] = 'accepted'
         for status, tdd, settled in (('processed', b'<T/>', False), ('delivered', b'<T/>', False),
                                      ('accepted', None, False), ('accepted', b'<T/>', True), ('rejected', None, True)):
             doc.update(status=status, tdd=tdd)

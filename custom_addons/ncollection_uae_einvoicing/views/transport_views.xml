@@ -22,8 +22,13 @@
             <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
                 <field name="is_test_environment" invisible="1"/>
                 <div class="alert alert-warning o_nc_einvoice_test" role="status" invisible="not is_test_environment">
-                    <strong>Test environment (sandbox).</strong> This document is not legally issued and is not reported to the
-                    tax authority.
+                    <strong>Test environment (sandbox).</strong> This document is not legally issued. Every answer shown here,
+                    the tax authority's included, comes from a simulation.
+                </div>
+                <div class="alert alert-warning o_nc_einvoice_fta" role="alert" invisible="fta_state != 'report_failed'">
+                    <strong>Tax data not accepted.</strong> The service provider states that the tax authority refused the
+                    tax data of this document, or did not answer. The buyer may still hold it. Ask the provider for the
+                    reason before you correct anything.
                 </div>
                 <div class="alert alert-warning" role="alert"
                      invisible="transport_state != 'attention' or not transport_outcome_unknown">

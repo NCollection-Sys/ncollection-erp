@@ -1,13 +1,9 @@
 # -*- coding: utf-8 -*-
 """The A-Cube (Platform ACube Technologies LLC, MoF accreditation 188961) adapter for the UAE e-invoicing engine.
 
-BUILT AGAINST THE PUBLISHED CONTRACT, NOT AGAINST A LIVE SANDBOX. Every endpoint, field and status below comes from
-A-Cube's public OpenAPI 3.1 document ``https://docs.acubeapi.com/openapi/gov-ae-api.json`` (fetched 2026-12-19,
-sha256 ``6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6``) and its public guides (authentication,
-sub-accounts, lifecycle, search, receive, webhooks). Nothing here was exercised against the provider: no credential
-exists yet. What the published contract does not settle is marked ``SANDBOX-VERIFY`` and listed in
-docs/markdown/UAE_EINVOICING_ACUBE_SANDBOX.md; until a sandbox run confirms it, the release stays blocked (decision
-2026-10-28).
+Built against A-Cube's public OpenAPI 3.1 document ``https://docs.acubeapi.com/openapi/gov-ae-api.json`` (read again
+2026-12-22, sha256 ``2b3d6859bd99b05cbb655fe69f0c822864c9280040ae32971ba5a5c9aff2d2ab``) and its public guides, and run
+against its real SANDBOX since 2026-12-22 (docs/markdown/UAE_EINVOICING_ACUBE_SANDBOX.md). Production: not approved.
 
 WHAT THE CONTRACT SAYS (facts, not guesses)
 * Hosts: sandbox ``https://ae-sandbox.api.acubeapi.com``, production ``https://ae.api.acubeapi.com``; login
@@ -20,7 +16,9 @@ WHAT THE CONTRACT SAYS (facts, not guesses)
   delivery_failed are not final (A-Cube itself sends a failed one again: it must NOT be submitted again); accepted (a
   positive Message Level Status) and rejected (a negative one) are final. A document to a predefined endpoint
   (9900000097 / 98 / 99) is accepted at once and never exchanged.
-* ``GET .../{uuid}/tdd`` downloads the Tax Data Document A-Cube generated. It says nothing about the FTA's answer.
+* ``GET .../{uuid}/tdd`` downloads the Tax Data Document A-Cube generated. The FTA's
+  answer to it is ``reportingStatus`` of the document (documented 2026-12-22): pending, accepted, rejected, or failed
+  (no answer after the last attempt). It is separate from ``status``.
 * Lists are newest first, pages of at most 100, with exact ``tin``, ``direction`` and ``createdAt`` filters; the
   number filter also matches a PART of a number, so every candidate is compared here again.
 * Webhooks: ``invoice.outbound``, ``credit_note.outbound``, ``invoice.inbound``, ``credit_note.inbound`` with
@@ -99,9 +97,14 @@ WEBHOOKS = {
     'credit_note.outbound': ('credit-notes', 'outbound'),
     'invoice.inbound': ('invoices', 'inbound'),
     'credit_note.inbound': ('credit-notes', 'inbound'),
+    'tax_data_document.outbound': (None, 'outbound'),  # the tax data of a document moved: it is read again
+    'message_level_status.inbound': (None, 'outbound'),
     'document.delivered': (None, 'outbound'),  # webhooks created before 2026-11-20: documentType names the collection
     'document.received': (None, 'inbound'),
 }
+
+# the outcome of reporting to the FTA, in A-Cube's own words -> the engine's. 'pending' moves nothing
+REPORTING_EVENTS = {'accepted': 'reported', 'rejected': 'report_failed', 'failed': 'report_failed'}
 
 # (database, provider id, environment, credential fingerprint) -> (token, expires_at). Process memory only. The
 # DATABASE is part of the key because the shared tenant runner serves many tenant databases in one process, where two
@@ -686,15 +689,22 @@ class AcubeAdapter(contract.AdapterBase):
         tdd = self._call('GET', '/%s/%s/tdd' % (collection, uuid), accept='application/xml')
         has_tdd = tdd.status == 200 and bool(tdd.body)
         if has_tdd:
-            # the document A-Cube prepared for the FTA; A-Cube publishes no FTA answer, so this is never 'reported'
+            # the document A-Cube prepared for the FTA. That it exists says nothing about the FTA's answer
             sha = hashlib.sha256(tdd.body).hexdigest()
             events.append(contract.CallbackEvent(
                 kind='fta', status='tdd_available', correlation_id=correlation_id, asp_document_id=asp_document_id,
                 occurred_at=None, message_id='acube:%s:tdd:%s' % (uuid, sha[:16]),
                 metadata={'tdd_reference': 'acube-tdd-sha256:' + sha}, payload_sha256=sha))
+        reporting = item.get('reportingStatus')
+        if reporting in REPORTING_EVENTS:
+            events.append(contract.CallbackEvent(
+                kind='fta', status=REPORTING_EVENTS[reporting], correlation_id=correlation_id,
+                asp_document_id=asp_document_id, occurred_at=None,
+                message_id='acube:%s:reporting:%s' % (uuid, reporting), metadata={'acube_reporting': reporting}))
         return contract.StatusResult(
             asp_document_id=asp_document_id, correlation_id=correlation_id, events=tuple(events),
-            settled=status == 'rejected' or (status in FINAL_STATUSES and has_tdd),
+            settled=status == 'rejected' or (
+                status in FINAL_STATUSES and has_tdd and (reporting is None or reporting in REPORTING_EVENTS)),
             artifacts=(('tdd', tdd.body),) if has_tdd else ())
 
     # ------------------------------------------------------------------ callbacks
@@ -740,11 +750,13 @@ class AcubeAdapter(contract.AdapterBase):
                 message_id='acube:%s' % event_id, metadata=metadata)]
         if event_type not in WEBHOOKS:
             return []  # acknowledged, nothing to read
+        if not uuid and event_type.startswith(('tax_data_document.', 'message_level_status.')):
+            return []  # about a tax data document only, it names no invoice: the polls read the outcome
         if not _is_id(uuid):
             raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'malformed', 'no document id')
         collection, direction = WEBHOOKS[event_type]
         if collection is None:
-            collection = 'credit-notes' if 'credit' in document_type else 'invoices'
+            collection = 'credit-notes' if 'credit' in document_type or data.get('creditNoteUuid') else 'invoices'
         return [contract.CallbackEvent(
             kind='trigger', status=direction, correlation_id=None, asp_document_id=self._document_id(collection, uuid),
             occurred_at=None, message_id='acube:%s' % event_id, metadata=metadata)]

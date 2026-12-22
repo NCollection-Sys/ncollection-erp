@@ -39,6 +39,7 @@
                 <filter name="invalid" string="Validation failed" domain="[('local_state', '=', 'validation_failed')]"/>
                 <filter name="validated" string="Validated" domain="[('local_state', '=', 'validated')]"/>
                 <separator/>
+                <filter name="fta_refused" string="Tax data not accepted" domain="[('fta_state', '=', 'report_failed')]"/>
                 <filter name="refused" string="Refused, to correct"
                         domain="[('superseded_by_id', '=', False), '|', '|', ('submission_state', 'in', ('asp_rejected', 'permanent_failure')), ('mls_state', '=', 'rejected'), ('exchange_state', '=', 'rejected_by_buyer_asp')]"/>
                 <group>

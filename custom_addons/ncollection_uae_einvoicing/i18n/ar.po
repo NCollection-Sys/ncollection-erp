@@ -2235,13 +2235,13 @@ msgstr "رفضها المشتري"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_state__report_failed
-msgid "Report failed"
-msgstr "فشل الإبلاغ"
+msgid "Not accepted by the FTA (stated by the ASP)"
+msgstr "لم تقبله الهيئة الاتحادية للضرائب (بإفادة مزود الخدمة)"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_state__reported
-msgid "Reported"
-msgstr "تم الإبلاغ"
+msgid "Accepted by the FTA (stated by the ASP)"
+msgstr "قبلته الهيئة الاتحادية للضرائب (بإفادة مزود الخدمة)"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_export__requested_at
@@ -3766,9 +3766,22 @@ msgstr "<strong>بيئة اختبار (Sandbox).</strong> وصل هذا المس
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
 msgid ""
-"<strong>Test environment (sandbox).</strong> This document is not legally issued and is not reported to the\n"
-"                    tax authority."
-msgstr "<strong>بيئة اختبار (Sandbox).</strong> هذا المستند غير صادر قانونياً ولا يُبلَّغ إلى الهيئة الضريبية."
+"<strong>Test environment (sandbox).</strong> This document is not legally issued. Every answer shown here,\n"
+"                    the tax authority's included, comes from a simulation."
+msgstr "<strong>بيئة اختبار (Sandbox).</strong> هذا المستند غير صادر قانونياً. كل رد يظهر هنا، بما فيه رد الهيئة الضريبية، هو محاكاة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ""
+"<strong>Tax data not accepted.</strong> The service provider states that the tax authority refused the\n"
+"                    tax data of this document, or did not answer. The buyer may still hold it. Ask the provider for the\n"
+"                    reason before you correct anything."
+msgstr "<strong>لم تُقبل البيانات الضريبية.</strong> يفيد مزود الخدمة بأن الهيئة الضريبية رفضت البيانات الضريبية لهذا المستند أو لم ترد. قد يكون المستند لدى المشتري. اسأل المزود عن السبب قبل أي تصحيح."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
+msgid "Tax data not accepted"
+msgstr "لم تُقبل البيانات الضريبية"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form

@@ -64,6 +64,7 @@ class ScriptedAcube:
             'direction': direction, 'status': status, 'sender': sender, 'recipient': recipient,
             'invoiceNumber' if collection == 'invoices' else 'creditNoteNumber': number,
             'externalReferenceId': None, 'createdAt': (created or self.clock).isoformat(), 'updatedAt': None,
+            'reportingStatus': 'pending',
             'collection': collection, 'xml': xml, 'tdd': None, 'visible': not self.index_delay}
         return uuid
 

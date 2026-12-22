@@ -122,6 +122,13 @@ class TestAcubeEngine(InboundCase):
         self.assertEqual((record.exchange_state, record.mls_state, record.fta_state),
                          ('delivered', 'accepted', 'tdd_available'))
         self.assertTrue(record.tdd_reference)
+        self.assertTrue(submission.next_poll_at, 'the tax authority has not answered yet')
+        doc['reportingStatus'] = 'rejected'
+        self._poll(submission)
+        self.assertEqual((record.fta_state, record.needs_correction), ('report_failed', False))
+        doc['reportingStatus'] = 'accepted'  # A-Cube reported it again
+        self._poll(submission)
+        self.assertEqual(record.fta_state, 'reported')
         self.assertFalse(record.fta_reference)
         self.assertFalse(submission.next_poll_at, 'nothing more can come')
         self.assertEqual(len(self.server.posted), 1)

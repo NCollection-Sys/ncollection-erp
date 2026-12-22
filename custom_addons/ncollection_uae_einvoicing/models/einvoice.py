@@ -61,8 +61,9 @@ FTA_STATES = [
     ('pending', 'Pending'),
     # the ASP generated the Tax Data Document; whether the FTA received and accepted it is NOT known from that
     ('tdd_available', 'Tax data prepared by the ASP'),
-    ('reported', 'Reported'),
-    ('report_failed', 'Report failed'),
+    # the FTA's answer as the ASP states it, only where its contract defines a field for exactly that
+    ('reported', 'Accepted by the FTA (stated by the ASP)'),
+    ('report_failed', 'Not accepted by the FTA (stated by the ASP)'),
     ('not_applicable', 'Not applicable'),
 ]
 # Peppol Message Level Status of the transmission (AB / AP / RE): about the MESSAGE, never the invoice's business state
