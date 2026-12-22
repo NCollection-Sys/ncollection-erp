@@ -73,6 +73,11 @@ ROLE_IMPLICATIONS = {
         # Option A the Owner had it through base.group_system; without it the whole app was refused. Sending stays
         # Odoo's queue.
         'mass_mailing.group_mass_mailing_user',
+        # REQ-007: Payroll of an entitled workspace (Al Andalus, 2026-12-21). OCA payroll gives its manager group to
+        # uid 2 only (base.user_admin in its data), so a SECOND Owner of the same workspace had no Payroll at all.
+        # Linked only where payroll is installed (skipped otherwise, on every registry load). Employees, Managers,
+        # CEO and Accountants get nothing from this: payroll stays with the Owner and whom a profile grants it to.
+        'payroll.group_payroll_manager',
     ],
 }
 

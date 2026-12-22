@@ -38,3 +38,4 @@ from . import test_provisioning_single_run
 from . import test_subscription_plan_install
 from . import test_custom_domain
 from . import test_feature_parity
+from . import test_req007_install_verification

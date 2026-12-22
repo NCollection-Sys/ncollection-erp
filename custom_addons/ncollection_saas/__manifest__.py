@@ -37,7 +37,7 @@
     # entry points for the READY tenants that gain a companion (19.0.6.16.0/post-migrate.py, the 19.0.6.8.0 pattern).
     # 19.0.6.17.0: Tenant Administration: Users & Access (users, roles, password reset through the tenant's
     # ncollection.admin.service) and the reorganised tenant form. New transient models and views: `-u` applies it.
-    'version': '19.0.6.37.0',
+    'version': '19.0.6.38.0',
     'category': 'Services/SaaS',
     'summary': 'SaaS provisioning + auto-provisioning + config sync + fleet migration '
                '(P2-T01/T02/T03, P3-T14)',
@@ -58,6 +58,7 @@
         'data/checkout_data.xml',
         'data/domain_data.xml',
         'data/backup_data.xml',
+        'data/module_install_data.xml',
         'data/fleet_migration_data.xml',
         # #476: surfaces the base domain, which drives every tenant URL.
         'views/res_config_settings_views.xml',

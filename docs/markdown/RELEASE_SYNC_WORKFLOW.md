@@ -34,7 +34,7 @@ prints no secret. Exit status 0 = in sync, 1 = warnings only, 2 = at least one F
 | local / each platform commit and tree | not exactly the release (local BEHIND is named with its commit count) |
 | local tracked changes | any modified tracked file (the runtime would not be the release) |
 | each platform local changes | anything in `git status --porcelain` — production-only code is never allowed |
-| each platform runner conf | `addons_path` of `/etc/<platform>/odoo.runner.conf` differs from `config/odoo.prod.conf` |
+| each platform server and runner conf | `addons_path` of `/etc/<platform>/odoo.server.conf` or `odoo.runner.conf` differs from `config/odoo.prod.conf` (check or repair: `scripts/deploy/sync_addons_path.sh`) |
 | every database of every platform (each read on that platform's own Postgres, selected by compose project) | a module pending install/upgrade/remove, an installed `ncollection*` module whose version differs from the RELEASE manifest (= upgrade pending), or one absent from the release |
 
 WARN: untracked files under `custom_addons/` or `config/`, an addon in the checkout that is not in the release,

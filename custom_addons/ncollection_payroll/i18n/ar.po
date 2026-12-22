@@ -628,6 +628,7 @@ msgstr "أنشئ في"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_salary_rule__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -661,6 +662,7 @@ msgstr "يحتوي على رسالة"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_salary_rule__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -974,3 +976,9 @@ msgstr "أدخل القيمة"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__rating_ids
 msgid "Ratings"
 msgstr "التقييمات"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_salary_rule.py:0
+msgid "\"%s\" of a salary rule is program code: only the platform administrator can write a new expression. Use a fixed amount or a percentage, or duplicate an existing rule."
+msgstr "\"%s\" في قاعدة الراتب شيفرة برمجية: لا يكتب تعبيرًا جديدًا إلا مسؤول المنصة. استخدم مبلغًا ثابتًا أو نسبة مئوية، أو انسخ قاعدة موجودة."

@@ -142,7 +142,7 @@ msgstr "<div style=\"font-family:Arial,sans-serif;color:#0F172A;\"><p>مرحبً
 msgid ""
 "<div style=\"margin:0;padding:0;\">\n"
 "                    <p>Hi <t t-out=\"object.contact_name or object.company_name or ''\"/>,</p>\n"
-"                    <p>Your registration was approved and your NCollection workspace for\n"
+"                    <p>Your registration was approved and your <t t-out=\"object.env['ncollection.product.branding'].nc_brand()['name']\"/> workspace for\n"
 "                        <strong t-out=\"object.company_name or ''\"/> is ready.</p>\n"
 "                    <p>\n"
 "                        <a t-att-href=\"object.portal_url\" t-att-style=\"'background:%s;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block;' % (object.create_uid.company_id.email_secondary_color or '#1F5F8F')\">\n"
@@ -162,7 +162,7 @@ msgid ""
 "                    </p>\n"
 "                </div>\n"
 "            "
-msgstr "<div style=\"margin:0;padding:0;\"><p>مرحبًا <t t-out=\"object.contact_name or object.company_name or ''\"/>،</p><p>تمت الموافقة على تسجيلك وأصبحت مساحة عمل NCollection الخاصة بـ <strong t-out=\"object.company_name or ''\"/> جاهزة.</p><p><a t-att-href=\"object.portal_url\" t-att-style=\"'background:%s;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block;' % (object.create_uid.company_id.email_secondary_color or '#1F5F8F')\">افتح مساحة عملك</a></p><p>عنوان مساحة العمل: <t t-out=\"object.portal_url or ''\"/></p><p t-if=\"object.admin_login\">اسم المستخدم: <strong t-out=\"object.admin_login\"/></p><p t-if=\"ctx.get('nc_setup_url')\">للبدء، عيّن كلمة مرورك هنا: <a t-att-href=\"ctx.get('nc_setup_url')\" t-out=\"ctx.get('nc_setup_url')\"/></p><p t-else=\"\">سجّل الدخول بهذا الاسم وكلمة المرور التي اخترتها عند التسجيل. وإذا نسيتها فاستخدم «نسيت كلمة المرور؟» في صفحة الدخول.</p></div>"
+msgstr "<div style=\"margin:0;padding:0;\"><p>مرحبًا <t t-out=\"object.contact_name or object.company_name or ''\"/>،</p><p>تمت الموافقة على تسجيلك وأصبحت مساحة عمل <t t-out=\"object.env['ncollection.product.branding'].nc_brand()['name']\"/> الخاصة بـ <strong t-out=\"object.company_name or ''\"/> جاهزة.</p><p><a t-att-href=\"object.portal_url\" t-att-style=\"'background:%s;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block;' % (object.create_uid.company_id.email_secondary_color or '#1F5F8F')\">افتح مساحة عملك</a></p><p>عنوان مساحة العمل: <t t-out=\"object.portal_url or ''\"/></p><p t-if=\"object.admin_login\">اسم المستخدم: <strong t-out=\"object.admin_login\"/></p><p t-if=\"ctx.get('nc_setup_url')\">للبدء، عيّن كلمة مرورك هنا: <a t-att-href=\"ctx.get('nc_setup_url')\" t-out=\"ctx.get('nc_setup_url')\"/></p><p t-else=\"\">سجّل الدخول بهذا الاسم وكلمة المرور التي اخترتها عند التسجيل. وإذا نسيتها فاستخدم «نسيت كلمة المرور؟» في صفحة الدخول.</p></div>"
 
 #. module: ncollection_saas
 #: model_terms:ir.ui.view,arch_db:ncollection_saas.checkout_form
@@ -1426,6 +1426,7 @@ msgstr "ملاحظة اختيارية للسجل (تُحفظ إذا رفضت)"
 
 #. module: ncollection_saas
 #: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_backup__status__pending model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration_line__state__pending
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__module_install_state__queued
 msgid "Pending"
 msgstr "قيد الانتظار"
 
@@ -4471,3 +4472,202 @@ msgstr "يقبل محتوى صفحة الدخول المرسل"
 #: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant__config_sync_accepts_login_content
 msgid "Set from the tenant's own sync RESPONSE (accepts_login_content)."
 msgstr "يُضبط من استجابة المزامنة الخاصة بالمستأجر (accepts_login_content)."
+
+#. module: ncollection_saas
+#: model:ir.actions.server,name:ncollection_saas.cron_detect_stale_module_installs_ir_actions_server
+msgid "NCollection: detect stalled module installations"
+msgstr "NCollection: اكتشاف عمليات التثبيت المتوقفة"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__module_install_failed_modules
+msgid "Failed Modules"
+msgstr "التطبيقات التي فشل تثبيتها"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__module_install_started
+msgid "Installation Started"
+msgstr "بدء التثبيت"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__module_install_worker
+msgid "Executed By Worker"
+msgstr "نفّذها العامل"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__module_install_state__done
+msgid "Completed (verified)"
+msgstr "مكتمل (تم التحقق)"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__module_install_state__preflight
+msgid "Preflight"
+msgstr "فحص مسبق"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__module_install_state__recovery_required
+msgid "Recovery Required"
+msgstr "يلزم الاسترداد"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__module_install_state__verifying
+msgid "Verifying"
+msgstr "جارٍ التحقق"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_modules
+msgid "Retry Installation"
+msgstr "إعادة محاولة التثبيت"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_modules
+msgid "Retry the verified installation of this tenant's licensed modules?"
+msgstr "هل تريد إعادة محاولة تثبيت التطبيقات المرخّصة لهذا المستأجر مع التحقق؟"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+#, python-format
+msgid "Preflight failed, nothing was installed: %s"
+msgstr "فشل الفحص المسبق ولم يُثبَّت أي شيء: %s"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "The install ran but its result could not be read back; the workspace was left as it is."
+msgstr "نُفّذ التثبيت لكن تعذّرت قراءة نتيجته، وتُركت مساحة العمل كما هي."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+#, python-format
+msgid "Odoo reported success but the database disagrees. Not installed: %(missing)s. Pending operations: %(pending)s."
+msgstr "أُبلغ عن نجاح التثبيت لكن قاعدة البيانات لا تؤكد ذلك. غير مثبّت: %(missing)s. عمليات معلّقة: %(pending)s."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "Installed and verified."
+msgstr "تم التثبيت والتحقق."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "module state verification"
+msgstr "التحقق من حالة التطبيقات"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "release failed install"
+msgstr "تحرير التثبيت الفاشل"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid " The workspace could not be checked after the failure: recovery required."
+msgstr " تعذّر فحص مساحة العمل بعد الفشل: يلزم إجراء استرداد."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+#, python-format
+msgid " Released (cancelled, no schema change): %s."
+msgstr " تم التحرير (أُلغيت دون أي تغيير في قاعدة البيانات): %s."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+#, python-format
+msgid " Still pending, left for an administrator (possible partial migration): %s."
+msgstr " ما زالت معلّقة وتُركت للمسؤول (احتمال ترقية جزئية): %s."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+#, python-format
+msgid "Module installation %(state)s: %(msg)s"
+msgstr "تثبيت التطبيقات %(state)s: %(msg)s"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "Module installation failed"
+msgstr "فشل تثبيت التطبيقات"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+#, python-format
+msgid "An installation is still in progress for %s."
+msgstr "ما زال التثبيت جاريًا لدى %s."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+#, python-format
+msgid "No progress for more than %(min)s minutes (worker %(worker)s); the job is presumed dead."
+msgstr "لا تقدّم منذ أكثر من %(min)s دقيقة (العامل %(worker)s)، ويُعدّ أن العملية توقفت."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "Check module discovery"
+msgstr "فحص إمكانية العثور على التطبيقات"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "Every licensed module is found again."
+msgstr "أصبح العثور على كل التطبيقات المرخّصة ممكنًا من جديد."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "Licensed modules cannot be installed"
+msgstr "تعذّر تثبيت تطبيقات مرخّصة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/provisioning_job.py:0
+msgid "module check"
+msgstr "فحص التطبيقات"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/provisioning_job.py:0
+#, python-format
+msgid "Module check printed no result for '%s'."
+msgstr "لم يُظهر فحص التطبيقات أي نتيجة لـ '%s'."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/provisioning_job.py:0
+#, python-format
+msgid "Modules verified: %s"
+msgstr "تم التحقق من التطبيقات: %s"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__module_discovery_error
+msgid "Undiscoverable Modules"
+msgstr "تطبيقات تعذّر العثور عليها"
+
+#. module: ncollection_saas
+#: model:ir.actions.server,name:ncollection_saas.cron_check_module_discovery_ir_actions_server
+msgid "NCollection: check that licensed modules can be found"
+msgstr "NCollection: التحقق من إمكانية العثور على التطبيقات المرخّصة"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__module_install_activity_id
+msgid "Module Install Activity"
+msgstr "نشاط تثبيت التطبيقات"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__module_discovery_activity_id
+msgid "Module Discovery Activity"
+msgstr "نشاط التحقق من توفر التطبيقات"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/module_install.py:0
+msgid "The installation job ended without a result (job %(job)s: %(state)s)."
+msgstr "انتهت مهمة التثبيت دون نتيجة (المهمة %(job)s: %(state)s)."
