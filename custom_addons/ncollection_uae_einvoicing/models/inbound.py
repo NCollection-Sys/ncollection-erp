@@ -474,8 +474,9 @@ class EInvoiceInbound(models.Model):
             tax = self._nc_purchase_tax(line['tax_category'], line['tax_percent'], use)
             if tax is None:
                 return self._nc_move('review', 'tax_unmapped', 'NCOLLECTION:inbound_tax_unmapped',
-                                     'no single %s tax is mapped to category %s at %s%%'
-                                     % (use, line['tax_category'], line['tax_percent']))
+                                     'no single %s tax is mapped to category %s%s' % (
+                                         use, line['tax_category'],
+                                         '' if line['tax_percent'] is None else ' at %s%%' % line['tax_percent']))
             quantity = line['quantity']
             # the line amount is the truth (it carries any line discount); the unit price follows from it exactly
             price = (line['net_amount'] / quantity) if quantity else line['net_amount']

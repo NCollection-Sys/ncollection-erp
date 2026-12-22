@@ -4,6 +4,7 @@ import os
 
 TIN, OTHER = os.environ['NC_SB_TIN'], os.environ['NC_SB_OTHER_TIN']
 NAME, OTHER_NAME = os.environ['NC_SB_NAME'], os.environ['NC_SB_OTHER_NAME']
+TRN, OTHER_TRN = os.environ.get('NC_SB_TRN') or TIN + '00003', os.environ.get('NC_SB_OTHER_TRN') or OTHER + '00003'
 MARK = 'ncollection.einvoice.sandbox.fixture'
 ICP = env['ir.config_parameter'].sudo()  # noqa: F821
 if ICP.get_param(MARK) != os.environ['NC_SB_MARK']:
@@ -42,17 +43,17 @@ dubai = env['res.country.state'].search([('country_id', '=', ae.id), ('code', '=
 put(company, {'name': NAME}, 'company')
 
 
-def identity(tin):
-    # a TRN is the TIN plus five digits; the registration number is synthetic
+def identity(tin, trn):
+    # TRN and TIN are two identifiers: A-Cube's sandbox gives a TRN that does not contain the TIN
     return {'street': 'Al Maktoum Road', 'city': 'Dubai', 'state_id': dubai.id, 'country_id': ae.id, 'nc_tin': tin,
-            'nc_trn': tin + '00003', 'company_registry': '1' + tin + '0001', 'nc_legal_reg_type': 'TL',
+            'nc_trn': trn, 'company_registry': '1' + tin + '0001', 'nc_legal_reg_type': 'TL',
             'nc_legal_reg_authority': 'Dubai Department of Economy'}
 
 
-put(company.partner_id, identity(TIN), 'company identity')
+put(company.partner_id, identity(TIN, TRN), 'company identity')
 # the other test company: customer of what we send, supplier of what we receive
 one('res.partner', [('nc_tin', '=', OTHER), ('id', '!=', company.partner_id.id)],
-    dict(identity(OTHER), name=OTHER_NAME, company_type='company'), 'other party')
+    dict(identity(OTHER, OTHER_TRN), name=OTHER_NAME, company_type='company'), 'other party')
 Product = env['product.template']  # noqa: F821
 one('product.template', [('default_code', '=', 'SB-GOODS')],
     {'name': 'Sandbox goods', 'default_code': 'SB-GOODS', 'list_price': 100.0, 'nc_item_type': 'G',
@@ -80,7 +81,7 @@ Einvoice = env['ncollection.einvoice']  # noqa: F821
 maps = env['ncollection.einvoice.tax.map'].search([('company_id', '=', company.id)])  # noqa: F821
 checks = [
     ('UAE books', company.chart_template == 'ae' and company.currency_id.name == 'AED'),
-    ('company TIN and TRN', company.partner_id.nc_tin == TIN and company.partner_id.nc_trn.startswith(TIN)),
+    ('company TIN and TRN', company.partner_id.nc_tin == TIN and company.partner_id.nc_trn == TRN),
     ('sale and purchase tax mapped', set(maps.tax_id.mapped('type_tax_use')) == {'sale', 'purchase'}),
     ('e-invoicing licensed and switched on', Einvoice._nc_switched_on(company)),
     ('provider on the SANDBOX', env['ncollection.einvoice.provider'].search(  # noqa: F821

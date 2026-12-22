@@ -17,8 +17,11 @@ export MSYS_NO_PATHCONV=1
 ROOT=$(pwd -W 2>/dev/null || pwd)
 NET=nc_acube
 BOXES=(nc_acube_odoo nc_acube_validator nc_acube_validator_sb nc_acube_db)
+# the login lives in a memory-only volume; this box keeps it mounted, so that a restart of Odoo does not ask again
+KEEPER=nc_acube_login
 if [ "${1:-}" = down ]; then
-  for box in "${BOXES[@]}"; do docker rm -f "$box" >/dev/null 2>&1 && echo "removed $box" || true; done
+  for box in "${BOXES[@]}" "$KEEPER"; do docker rm -f "$box" >/dev/null 2>&1 && echo "removed $box" || true; done
+  docker volume rm nc_acube_login >/dev/null 2>&1 || true
   exit 0
 fi
 [ "${1:-}" = up ] || { echo "usage: $0 up|down" >&2; exit 2; }
@@ -49,9 +52,15 @@ validator() {  # <name> <rule set folder>
 validator nc_acube_validator pint_ae
 validator nc_acube_validator_sb pint_ae_sb
 for _ in $(seq 30); do docker exec nc_acube_db pg_isready -U odoo -d postgres >/dev/null 2>&1 && break; sleep 1; done
+if ! running "$KEEPER"; then
+  docker rm -f "$KEEPER" >/dev/null 2>&1 || true
+  docker volume create -o type=tmpfs -o device=tmpfs -o o=uid=100,gid=101,mode=0700,size=64k nc_acube_login >/dev/null
+  docker run -d --name "$KEEPER" --network none --memory 32m --cap-drop ALL -v nc_acube_login:/run/nc-acube \
+    postgres:16 sleep infinity >/dev/null
+fi
 # NC_ACUBE_ALLOW_PRODUCTION is deliberately absent: the production host cannot be reached from here
 docker run -d --name nc_acube_odoo --network "$NET" --memory 1800m -p 127.0.0.1:8994:8069 \
-  --tmpfs /run/nc-acube:uid=100,gid=101,mode=0700,size=64k \
+  -v nc_acube_login:/run/nc-acube \
   -e HOST=nc_acube_db -e USER=odoo -e PASSWORD=odoo -e NC_EINVOICE_SECRET_KEY -e NC_EINVOICE_VALIDATOR_TOKEN \
   -e NC_EINVOICE_VALIDATOR_URL=http://nc_acube_validator:8090 \
   -e NC_EINVOICE_VALIDATOR_SB_URL=http://nc_acube_validator_sb:8090 \

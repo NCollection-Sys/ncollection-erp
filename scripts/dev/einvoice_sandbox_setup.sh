@@ -7,6 +7,7 @@
 #   scripts/dev/einvoice_sandbox_setup.sh clean               drop both databases of this fixture, and only those
 #
 # Owns the databases acubesba and acubesbb. Refuses a database of that name that does not carry its marker.
+# NC_SB_TRN_A / _B and NC_SB_NAME_A / _B: the VAT TRN and name A-Cube holds for each (it invents the TRN).
 # NC_SB_ODOO / NC_SB_DB name other containers than the compose stack's (a worktree's own test container).
 # =============================================================================
 set -euo pipefail
@@ -39,7 +40,7 @@ done
 # the image's entrypoint hands over the database connection; docker exec bypasses it. Never printed.
 # shellcheck disable=SC2016
 ODOO_RUN='exec odoo "$@" -c /etc/odoo/odoo.conf --db_host="${HOST:-db}" --db_port="${PORT:-5432}" --db_user="${USER:-odoo}" --db_password="${PASSWORD:-}" --no-http'
-tenant() {  # tenant <db> <tin> <name> <other tin> <other name>
+tenant() {  # tenant <db> <tin> <name> <other tin> <other name> <trn> <other trn>
   local log; log=$(mktemp)
   if ! exists "$1"; then
     echo "== $1: installing"
@@ -57,12 +58,13 @@ tenant() {  # tenant <db> <tin> <name> <other tin> <other name>
   fi
   ours "$1" || die "$1 exists and is not this fixture"
   echo "== $1: $3, TIN $2"
-  if ! docker exec -i -e NC_SB_TIN="$2" -e NC_SB_OTHER_TIN="$4" -e NC_SB_NAME="$3" -e NC_SB_OTHER_NAME="$5" -e NC_SB_MARK="$MARK" \
+  if ! docker exec -i -e NC_SB_TIN="$2" -e NC_SB_OTHER_TIN="$4" -e NC_SB_NAME="$3" -e NC_SB_OTHER_NAME="$5" -e NC_SB_TRN="$6" -e NC_SB_OTHER_TRN="$7" -e NC_SB_MARK="$MARK" \
       "$ODOO" sh -c "$ODOO_RUN" sh shell -d "$1" --log-level=error < scripts/dev/einvoice_sandbox_seed.py >"$log" 2>&1 \
       || ! grep -q '^SB TODO A-Cube login' "$log"; then
     tail -25 "$log" >&2; rm -f "$log"; die "the master data of $1 could not be completed"
   fi
   sed -n 's/^SB /   /p' "$log"; rm -f "$log"
 }
-tenant acubesba "$A" 'Sandbox Company A LLC' "$B" 'Sandbox Company B LLC'
-tenant acubesbb "$B" 'Sandbox Company B LLC' "$A" 'Sandbox Company A LLC'
+NAME_A=${NC_SB_NAME_A:-Sandbox Company A LLC} NAME_B=${NC_SB_NAME_B:-Sandbox Company B LLC}
+tenant acubesba "$A" "$NAME_A" "$B" "$NAME_B" "${NC_SB_TRN_A:-}" "${NC_SB_TRN_B:-}"
+tenant acubesbb "$B" "$NAME_B" "$A" "$NAME_A" "${NC_SB_TRN_B:-}" "${NC_SB_TRN_A:-}"

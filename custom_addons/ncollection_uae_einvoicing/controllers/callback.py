@@ -9,6 +9,8 @@ module). Every accepted event is stored once (provider, message id), so a repeat
 
 import logging
 
+from werkzeug.exceptions import RequestEntityTooLarge
+
 from odoo import SUPERUSER_ID, http
 from odoo.http import request
 
@@ -28,21 +30,18 @@ class EInvoiceCallback(http.Controller):
     # csrf=False: the adapter-verified signature IS the credential. readonly=False: auth='none' routes are read-only
     # by default (CLAUDE.md, Odoo 19 gotchas) and an event must be stored.
     @http.route('/ncollection/einvoice/callback/<int:provider_id>', type='http', auth='none', methods=['POST'],
-                csrf=False, readonly=False, save_session=False, sitemap=False)
+                csrf=False, readonly=False, save_session=False, sitemap=False, max_content_length=MAX_BODY)
     def callback(self, provider_id, **_ignored):
         if not request.db:
             return _reply(404)
         length = request.httprequest.content_length
         if length is not None and length > MAX_BODY:
             return _reply(413)
-        # no more than the limit is ever read: a chunked request announces no length
-        body = b''
-        while len(body) <= MAX_BODY:
-            part = request.httprequest.stream.read(MAX_BODY + 1 - len(body))
-            if not part:
-                break
-            body += part
-        if len(body) > MAX_BODY:
+        # Odoo's request wrapper has no ``stream``: the route's max_content_length bounds what is read, also when a
+        # chunked request announces no length
+        try:
+            body = request.httprequest.get_data(cache=False)
+        except RequestEntityTooLarge:
             return _reply(413)
         env = request.env(user=SUPERUSER_ID, su=True)
         if 'ncollection.einvoice.provider' not in env:

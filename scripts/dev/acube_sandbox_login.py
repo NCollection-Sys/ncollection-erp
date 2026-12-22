@@ -5,8 +5,9 @@
     docker exec -it nc_acube_odoo python3 /opt/nc-dev/acube_sandbox_login.py --clear  forget
 
 The password is not echoed. Both values are checked against A-Cube's SANDBOX first and are kept only if it accepts
-them, in a file on the container's tmpfs (memory, mode 0600): never on disk, in an image, an environment variable, a
-command line, a database or a log. They are gone when the container stops. Neither they nor the token is ever printed.
+them, in a file on a memory-only volume (tmpfs, mode 0600): never on disk, in an image, an environment variable, a
+command line, a database or a log. They survive a restart of Odoo and are gone when the stack is taken down
+or Docker stops. Neither they nor the token is ever printed.
 """
 import getpass
 import json
