@@ -143,6 +143,28 @@ Facts the documentation does not state:
 * The recipient's copy has its own A-Cube uuid and its own TDD.
 * `POST /legal-entities/{uuid}/sync` answers 204. No rate-limit header was seen.
 
+## 3b. Final acceptance matrix
+
+**REAL** = A-Cube was contacted and its answer checked. **SIMULATED** = our code against a scripted provider or a controlled fault; never a
+provider result. **LOCAL** = the running sandbox companies, without A-Cube. **OPEN** = not done.
+
+The REAL rows were obtained before the hardening of 2026-12-22 (server-side assignment checks, TRN check, webhook privacy, poll gate). The
+hardened code has not yet spoken to A-Cube: repeat S01, S03, S12 first.
+
+| Area | Evidence | State |
+|---|---|---|
+| Six document types, both directions, MLS, TDD | §3a | REAL (earlier code) |
+| A lost answer after acceptance; a repeated UUID; a revoked token | §3a S05, 409, spoiled token | REAL (earlier code) |
+| Twelve scenarios: deemed supply, free zone, margin, summary, continuous, agent, e-commerce, zero-rated, out of scope, mixed, USD, fils | official validator: no finding | LOCAL; sending OPEN |
+| Webhooks sent by A-Cube, all five events; retrieval on a webhook; recovery by polling | | OPEN |
+| Webhook address: token, wrong path or method, size, repeated and unnumbered events | HTTP tests; 23 probes of the public-side proxy, only the two paths got through | SIMULATED / LOCAL |
+| One customer cannot see another's activity (webhook log, provider, jobs, audit trail), whatever account the tenant selects | tests; job queue and server log refused to the Owner | SIMULATED / LOCAL |
+| Another company's TIN or entity uuid, a changed TIN, a reused database name | refused, no call | LOCAL |
+| Roles: Owner downloads XML and TDD; invoicing clerk and strangers refused | HTTP and record access | LOCAL |
+| Runner killed while sending; concurrent sends | tests with injected faults | SIMULATED; REAL OPEN |
+| 429 and `Retry-After` (seconds and date), on login, sending, status, incoming | tests. The sandbox was never seen to throttle and is not provoked | SIMULATED |
+| Screens as Tenant Owner, English and Arabic | seen; live connection check and retry actions remain | LOCAL, partly OPEN |
+
 ## 4. Evidence
 
 Kept outside git: `sandbox-evidence/<date>-<run id>/manifest.json` with, per step: time, tenant, document type and number, our UUID, the
