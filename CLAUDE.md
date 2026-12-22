@@ -221,10 +221,9 @@ adding a module fails CI until someone updates this list.
   override; never in a plan, never a companion. The master data it consumes (`nc_trn`, `nc_tin`, legal registration, product HS/SAC)
   lives in `ncollection_account_localization_uae`. Docs: `docs/markdown/UAE_EINVOICING.md`.
 - `ncollection_uae_einvoicing_acube` — the first ASP adapter (A-Cube, MoF accreditation 188961), behind the engine's
-  provider-neutral contract; built against A-Cube's PUBLISHED Gov AE OpenAPI, NOT yet proven on its sandbox (no
-  credential), so release stays blocked. One A-Cube SUB-ACCOUNT per company (a wider login is refused). The engine never sends twice while a send's outcome is unknown (committed
-  send intent + provider lookup), and a refused document is corrected as a NEW revision. A-Cube webhooks are unsigned (static token): a callback is only a trigger and
-  the state is re-read from the API. Docs: `docs/markdown/UAE_EINVOICING.md` §9f.
+  provider-neutral contract. Run against A-Cube's real sandbox since 2026-12-22; production is NOT approved. One operator account serves
+  every tenant: its login and the tenant-to-legal-entity assignment are server files, never tenant data. A-Cube webhooks are unsigned and
+  account-wide: a callback is only a trigger, another customer's leaves no trace, and the state is re-read from the API. Docs: `docs/markdown/UAE_EINVOICING.md` §9f.
 - `ncollection_bank_reconciliation` — **Bank Transactions & Matching** for Community. ADOPTS the OCA engine
   (`account_reconcile_oca` + `bank-statement-import`: CAMT, CSV/XLSX, QIF; no OFX on 19.0, no bank sync) and adds what it
   lacks: one reconciliation at a time (`FOR UPDATE NOWAIT`), no double reconciliation, the server-side `can_reconcile`
@@ -461,6 +460,7 @@ So tenant key === subdomain === database name, always.
 - `WORKSPACE_AND_TENANT_ADMINISTRATION.md` — roles = real groups, password reset, the platform's user-administration service, audit, boundaries.
 - `TENANT_EMAIL_MARKETING.md` — campaign include / exclude (the one recipient rule), Import from Contacts, linked contact data, social profiles, the dashboard metric definitions.
 - `TENANT_SETTINGS_COVERAGE.md` — every installed module's native settings vs. what the tenant Settings page offers, why the rest is not offered, role matrix.
+- `UAE_EINVOICING_PRODUCTION_ONBOARDING.md` — a UAE customer on real e-invoicing (EmaraTax, A-Cube, server-side assignment, webhooks, alerts, deploy / rollback): a plan, not executed.
 - `UAE_EINVOICING.md` — the UAE e-invoicing engine: scope, identity model, rounding analysis, validator, retention and offboarding, provisioning gate.
 - `DEPLOYMENT_DOMAIN_CONTRACT.md` — the production domain (`balancecloud.ae` + `*.balancecloud.ae`): the one `DOMAIN` setting, the wildcard route, DNS / TLS / forwarded headers / trusted proxy, what is proven where.
 - `RELEASE_SYNC_WORKFLOW.md` — local / GitHub / BOTH production platforms (Balance Cloud, Atlas Core) stay on one release: lifecycle, intentional differences, release record, and the read-only `scripts/dev/release_sync_check.sh` (PASS/WARN/FAIL per platform, `--json`).

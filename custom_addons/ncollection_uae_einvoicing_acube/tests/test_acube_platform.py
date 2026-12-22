@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """One operator account for every company: what a tenant may touch is decided on the server, never in its database."""
 
+import dataclasses
 import json
 import os
 import tempfile
@@ -10,6 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
+from odoo.addons.queue_job.exception import RetryableJobError
 from odoo.addons.queue_job.tests.common import trap_jobs
 
 from ..lib import acube
@@ -46,6 +48,7 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
     def setUp(self):
         super().setUp()
         acube._TOKENS.clear()
+        acube._REGISTERED_TRN.clear()
         self.addCleanup(acube._TOKENS.clear)
         self.server = ScriptedAcube(OWNER_TIN, legal_entities=[OWNER_TIN, OTHER_TIN])
         self.server.linked = {OWNER_TIN, OTHER_TIN}  # the operator's login reaches both customers
@@ -105,6 +108,26 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
         self.assertEqual((result.error.code, result.not_stored, self.server.posted),
                          ('legal-entity-mismatch', True, []))
 
+    def with_trn(self, trn, role='Supplier', **kwargs):
+        request = self.make_request(**kwargs)
+        node = ('</cbc:EndpointID><cac:PartyTaxScheme><cbc:CompanyID>%s</cbc:CompanyID><cac:TaxScheme>'
+                '<cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>' % trn).encode()
+        head, sep, tail = request.xml.partition(b'<cac:Accounting%sParty>' % role.encode())
+        return dataclasses.replace(request, xml=head + sep + tail.replace(b'</cbc:EndpointID>', node, 1))
+
+    def test_a_document_cannot_name_another_vat_registration(self):
+        for role, code in (('Supplier', '380'), ('Customer', '389')):
+            result = self.adapter.submit(self.with_trn(OTHER_TIN + '00003', role, type_code=code, key_suffix=code))
+            self.assertEqual((result.error.code, result.not_stored, self.server.posted), ('trn-mismatch', True, []))
+        self.assertEqual(self.adapter.submit(self.with_trn(OWNER_TIN + '00003')).status, 'accepted')
+
+    def test_a_row_that_names_no_entity_is_not_opened(self):
+        request = self.make_request()
+        uuid = self.server.store('invoices', 'INV/2026/0001', request.xml, OWNER_TIN, OTHER_TIN)
+        self.server.documents[uuid]['legalEntityUuid'] = None
+        self.assertEqual((self.adapter.submit(request).status, self.server.posted), ('failed', []))
+        self.assertFalse([url for _method, url in self.server.calls if url.endswith('/source')])
+
     def test_an_earlier_entity_of_the_same_company_stays_readable(self):
         sent = self.adapter.submit(self.make_request())
         self.server.documents[sent.asp_document_id.split(':')[1]]['legalEntityUuid'] = 'earlier-1'
@@ -154,6 +177,7 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
     def setUp(self):
         super().setUp()
         acube._TOKENS.clear()
+        acube._REGISTERED_TRN.clear()
         self.addCleanup(acube._TOKENS.clear)
         self.company = self.env['res.company'].create({'name': 'Platform tenant'})
         self.company.partner_id.nc_tin = OWNER_TIN
@@ -230,24 +254,90 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
         self.assertFalse(self.provider.asp_participant_id)
         self.assertEqual(self.provider.state, 'configured', 'no longer verified')
 
-    def test_a_repeated_webhook_is_counted_and_acted_on_once(self):
-        Event, Log = self.env['ncollection.einvoice.event'], self.env['ncollection.einvoice.webhook']
+    def ingest(self, event_type, uuid, **extra):
         adapter = self.env['ncollection.einvoice']._nc_adapter(self.provider)
+        with trap_jobs() as trap:
+            self.env['ncollection.einvoice.event']._nc_ingest(
+                self.provider, adapter.parse_callback({}, webhook(event_type, uuid, **extra)), 'callback')
+            return trap
+
+    def poll(self):
+        switched_on = patch.object(type(self.env['ncollection.einvoice']), '_nc_switched_on', lambda *_args: True)
+        with switched_on, trap_jobs() as trap:
+            answer = self.env['ncollection.einvoice.inbound']._nc_job_poll(self.provider.id, True)
+        return answer, trap
+
+    def test_another_customers_webhook_leaves_no_trace(self):
+        """The operator's account announces every customer's documents to every tenant: one that logged them would
+        show its owner when, and how often, the others trade."""
+        Log, uuid = self.env['ncollection.einvoice.webhook'], '01a0c453-5398-728c-8b10-84dd471cd797'
+        for event_type in ('invoice.outbound', 'credit_note.outbound'):
+            self.ingest(event_type, uuid, eventId='stranger-' + event_type).assert_jobs_count(0)
+        for number in range(3):
+            trap = self.ingest('invoice.inbound', uuid, eventId='in-%d' % number)
+            trap.assert_jobs_count(1, only=self.env['ncollection.einvoice.inbound']._nc_job_poll)
+            self.assertNotIn(uuid, str(trap.enqueued_jobs[0].args), 'the job names no document')
+        self.server.receive('S-1', ubl('S-1', STRANGER_TIN, OTHER_TIN), OTHER_TIN, STRANGER_TIN)
+        self.server.linked.add(OTHER_TIN)
+        answer, trap = self.poll()
+        self.assertEqual(answer, '0 listed', 'the list was really read')
+        trap.assert_jobs_count(0)
+        self.assertFalse(Log.search([('provider_id', '=', self.provider.id)]))
+
+    def test_an_own_received_document_is_fetched_and_logged_once(self):
+        Log, Inbound = self.env['ncollection.einvoice.webhook'], self.env['ncollection.einvoice.inbound']
+        uuid = self.server.receive('S-2', ubl('S-2', STRANGER_TIN, OWNER_TIN), OWNER_TIN, STRANGER_TIN)
+        self.ingest('invoice.inbound', uuid)
+        for _twice in range(2):
+            self.env['ncollection.einvoice.poll.gate'].search([]).not_before = False
+            answer, trap = self.poll()
+            self.assertEqual(answer, '1 listed')
+            trap.assert_jobs_count(1, only=Inbound._nc_job_fetch)
+        self.assertEqual(Log.search([('provider_id', '=', self.provider.id)]).mapped('event_type'), ['inbound'])
+
+    def test_the_account_field_does_not_reopen_the_view_on_others(self):
+        """The field is the Owner's to change; the operator's webhooks keep coming to the same address."""
+        self.provider.with_user(self.manager).write({'nc_acube_account': 'own'})
+        uuid, seen = '01a0c453-5398-728c-8b10-84dd471cd797', self.provider.read()
+        self.ingest('invoice.outbound', uuid).assert_jobs_count(0)
+        trap = self.ingest('invoice.inbound', uuid, eventId='e-2')
+        self.assertNotIn(uuid, str([job.args for job in trap.enqueued_jobs]))
+        body = json.dumps({'eventId': 'e-3', 'eventType': 'legal_entity.synchronized',
+                           'legalEntityUuid': entity(OTHER_TIN)}).encode()
+        self.assertEqual(self.env['ncollection.einvoice']._nc_adapter(self.provider).parse_callback({}, body), [])
+        self.assertFalse(self.env['ncollection.einvoice.webhook'].search([('provider_id', '=', self.provider.id)]))
+        self.assertEqual(self.provider.read(), seen)
+
+    def test_looking_for_nothing_changes_nothing_a_user_can_read(self):
+        """When it looked is when ANOTHER customer received a document."""
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ncollection_einvoice_provider SET write_date = '2020-01-01' WHERE id = %s",
+                            (self.provider.id,))
+        self.provider.invalidate_recordset()
+        seen = self.provider.read()
+        self.assertEqual(self.poll()[0], '0 listed')
+        self.env['ncollection.einvoice.poll.gate'].search([]).not_before = False
+        self.server.list_status, self.server.headers = 429, {'Retry-After': '600'}
+        self.assertIn('poll failed', self.poll()[0])
+        self.env.flush_all()
+        self.provider.invalidate_recordset()
+        self.assertEqual(self.provider.read(), seen)
+        with self.assertRaises(RetryableJobError) as caught:
+            self.poll()
+        self.assertGreater(caught.exception.seconds, 590, 'Retry-After holds for every webhook that follows')
+        with self.assertRaises(AccessError):
+            self.env['ncollection.einvoice.poll.gate'].with_user(self.manager).search_count([])
+
+    def test_an_own_sent_document_is_logged_and_counted_once(self):
+        """The rows an owner does see: an event of a document this company sent."""
         uuid = '01a0c453-5398-728c-8b10-84dd471cd797'
-        events = adapter.parse_callback({}, webhook('invoice.inbound', uuid, eventId='same'))
-        with trap_jobs() as trap:
-            Event._nc_ingest(self.provider, events, 'callback')
-            Event._nc_ingest(self.provider, events, 'callback')
-            trap.assert_jobs_count(1)
-        log = Log.search([('provider_id', '=', self.provider.id)])
-        self.assertEqual((len(log), log.delivery_count, log.result, log.event_type),
-                         (1, 2, 'queued', 'invoice.inbound'))
-        self.assertNotIn(uuid, str(log.read()), 'it may be about another customer: no document id is kept')
-        with trap_jobs() as trap:
-            Event._nc_ingest(self.provider, adapter.parse_callback(
-                {}, webhook('invoice.outbound', uuid, eventId='stranger')), 'callback')
-            trap.assert_jobs_count(0)
-        self.assertEqual(Log.search([('message_id', '=', 'acube:stranger')]).result, 'unmatched')
+        submission = type(self.env['ncollection.einvoice.submission'])
+        with patch.object(submission, 'search_count', lambda *_args, **_kwargs: 1):
+            for _twice in range(2):
+                self.ingest('invoice.outbound', uuid, eventId='same')
+        log = self.env['ncollection.einvoice.webhook'].search([('provider_id', '=', self.provider.id)])
+        self.assertEqual((len(log), log.delivery_count, log.event_type), (1, 2, 'invoice.outbound'))
+        self.assertNotIn(uuid, str(log.read()))
 
     def test_the_webhook_log_is_the_managers_to_read_and_nobodys_to_write(self):
         Log = self.env['ncollection.einvoice.webhook']
@@ -267,14 +357,14 @@ class TestAcubeTestEnvironment(TransactionCase):
         provider = self.env['ncollection.einvoice.provider'].create({
             'name': 'A-Cube', 'company_id': company.id, 'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
         document = self.env['ncollection.einvoice'].new({'company_id': company.id})
-        inbound = self.env['ncollection.einvoice.inbound'].new({'provider_id': provider.id})
+        inbound = self.env['ncollection.einvoice.inbound'].new(
+            {'provider_id': provider.id, 'environment': provider._nc_environment()})
         self.assertTrue(document.is_test_environment)
         self.assertTrue(inbound.is_test_environment)
         with patch.object(type(provider), '_nc_environment', lambda record: 'acube:production'):
             document.invalidate_recordset(['is_test_environment'])
-            inbound.invalidate_recordset(['is_test_environment'])
             self.assertFalse(document.is_test_environment)
-            self.assertFalse(inbound.is_test_environment)
+            self.assertTrue(inbound.is_test_environment, 'it stays what it was when the provider changes')
 
     def test_a_company_without_a_provider_is_not_called_a_test(self):
         company = self.env['res.company'].create({'name': 'No provider company'})

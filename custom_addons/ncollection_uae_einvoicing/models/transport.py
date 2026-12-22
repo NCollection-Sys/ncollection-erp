@@ -682,6 +682,8 @@ class EInvoiceSubmissionEngine(models.Model):
                                                                                sub.correlation_id)
         except contract.AdapterError as exc:
             sub.einvoice_id._log('status_poll_failed', str(exc))
+            if exc.retry_after and sub.next_poll_at:
+                sub.next_poll_at = max(sub.next_poll_at, now + timedelta(seconds=exc.retry_after))
             return 'poll failed'
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
         sub.einvoice_id._nc_archive_artifacts(status.artifacts)
@@ -731,9 +733,9 @@ class EInvoiceEventEngine(models.Model):
 
     @api.model
     def _nc_trigger(self, provider, event):
-        """"Something happened to this document": read it from the provider in a job. A trigger is not evidence and may
-        concern a document of somebody else, so its id is never stored; a lost one is made good by the polls.
-        Returns what was done with it, for the webhook log."""
+        """Something happened to a document: read it from the provider in a job. A trigger is not evidence and
+        may concern a document of somebody else, so its id is never written to the log; a lost one is made good by the
+        polls. Returns what was done with it, for the webhook log."""
         if event.status == 'participant':
             provider._nc_participant_changed()
             return 'queued'

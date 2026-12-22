@@ -63,8 +63,11 @@ The private test stack and the login (its owner types it; nothing is echoed, log
     NC_SB_ODOO=nc_acube_odoo NC_SB_DB=nc_acube_db scripts/dev/einvoice_sandbox_setup.sh <TIN A> <TIN B>
     docker exec -it nc_acube_odoo python3 /opt/nc-dev/acube_sandbox_login.py
 
-Webhooks of the platform account are account-wide: a tenant's endpoint is also told ids of other customers' documents. Such an id is
-never stored and its document is refused (not this legal entity). Polling needs no webhook.
+Webhooks of the platform account are account-wide: a tenant's address is also told ids of other customers' documents. Nothing about them is
+kept in that tenant, not even that an event came. Polling needs no webhook.
+
+A temporary public address for webhook tests (the owner's approval each time): `scripts/dev/acube_webhook_tunnel.sh up`, then `down`. Two exact
+POST paths get through; the tunnel can reach neither Odoo nor any service of the PC, and the script refuses to open it unless that is proven.
 
 ## 2. Local preparation
 

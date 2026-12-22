@@ -68,9 +68,12 @@ class TestOperationalWorkflow(EInvoiceCase):
     def test_the_status_values_before_submission_never_say_transmitted_and_none_says_reported(self):
         values = dict(self.env['ncollection.einvoice']._fields['ui_status'].selection)
         before = {'not_required', 'draft', 'ready', 'invalid', 'validated'}
-        self.assertEqual(set(values), before | {'submitted', 'accepted', 'rejected', 'superseded'})
+        self.assertEqual(set(values), before | {
+            'sending', 'submitted', 'accepted', 'rejected', 'not_sent', 'superseded'})
         for value, label in values.items():
             self.assertNotRegex(label.lower(), 'report|fta', 'the headline never claims what only the FTA can say')
+            if value in before | {'sending', 'not_sent'}:
+                self.assertNotIn(label, ('Submitted', 'Accepted'))
             if value in before:
                 self.assertNotRegex(label.lower(), 'sent|transmit|submit|deliver|accept')
 

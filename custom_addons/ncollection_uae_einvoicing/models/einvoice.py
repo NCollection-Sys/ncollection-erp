@@ -55,7 +55,7 @@ EXCHANGE_STATES = [
     ('retrying', 'Delivery failed, the ASP is retrying'),
     ('delivered', 'Delivered'),
     ('rejected_by_buyer_asp', 'Rejected by buyer ASP'),
-    ('report_only', 'Not exchanged (tax reporting only)'),
+    ('report_only', 'Not exchanged (no buyer on the network)'),
 ]
 FTA_STATES = [
     ('pending', 'Pending'),
@@ -409,18 +409,22 @@ class EInvoice(models.Model):
             ('ready', 'Ready'),
             ('invalid', 'Invalid'),
             ('validated', 'Validated'),
+            ('sending', 'Sending'),
             ('submitted', 'Submitted'),
             ('accepted', 'Accepted'),
             ('rejected', 'Rejected'),
+            ('not_sent', 'Not sent'),
             ('superseded', 'Corrected'),
         ],
         string='Status',
         compute='_compute_ui_status',
         help="Not required: no e-invoice obligation (see Scope). Draft: not prepared yet. Invalid: blocking findings "
         "or failed official validation. Ready: prepared (and possibly turned into XML), not yet officially "
-        "validated. Validated: the official PINT-AE rules passed, nothing has been transmitted. Submitted: handed to "
-        "the ASP. Accepted: the receiving side answered positively, or the document is reported without being "
-        "exchanged. Rejected: the ASP or the receiving side refused it. Corrected: a newer e-invoice replaced it.",
+        "validated. Validated: the official PINT-AE rules passed, nothing has been transmitted. Sending: waiting to "
+        "be sent, or the ASP has not confirmed yet that it holds it. Submitted: the ASP holds it. Accepted: the "
+        "receiving side answered positively, or the ASP accepted a document that is not exchanged with a buyer; what "
+        "happened to the tax data is a separate status. Rejected: the ASP or the receiving side refused it. Not sent: "
+        "every attempt failed and the ASP does not hold it. Corrected: a newer e-invoice replaced it.",
     )
 
     line_ids = fields.One2many('ncollection.einvoice.line', 'einvoice_id')
@@ -493,18 +497,19 @@ class EInvoice(models.Model):
             record.needs_correction = not record.superseded_by_id and record._nc_is_refused()
 
     @api.depends('local_state', 'validation_ids.severity', 'submission_state', 'mls_state', 'exchange_state',
-                 'superseded_by_id')
+                 'superseded_by_id', 'submission_ids.outcome_unknown')
     def _compute_ui_status(self):
         for record in self:
             state = record.local_state
             if record.superseded_by_id:
                 record.ui_status = 'superseded'
             elif record._nc_is_refused():
-                record.ui_status = 'rejected'
+                record.ui_status = 'not_sent' if record.submission_state == 'permanent_failure' else 'rejected'
             elif record.mls_state == 'accepted' or record.exchange_state == 'report_only':
                 record.ui_status = 'accepted'
             elif record.submission_state != 'not_submitted':
-                record.ui_status = 'submitted'
+                held = record.submission_state in ('submitted', 'asp_accepted')
+                record.ui_status = 'submitted' if held else 'sending'
             elif state == 'not_required':
                 record.ui_status = 'not_required'
             elif state == 'validated':

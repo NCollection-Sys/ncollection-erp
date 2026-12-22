@@ -119,6 +119,13 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="nc_inbound_is_test" invisible="1"/>
+                <div class="alert alert-warning mb-0 o_nc_inbound_test" role="status" invisible="not nc_inbound_is_test">
+                    <strong>Test document (sandbox).</strong> It came from a test network and is not a real invoice: do not pay or
+                    declare it.
+                </div>
+            </xpath>
             <xpath expr="//field[@name='ref']" position="after">
                 <field name="nc_inbound_id" readonly="1" invisible="not nc_inbound_id"
                        groups="ncollection_uae_einvoicing.group_einvoice_user"/>

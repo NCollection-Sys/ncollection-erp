@@ -3,7 +3,8 @@
 
 Exponential backoff with a cap and a DETERMINISTIC jitter: the jitter is derived from the idempotency key and the
 attempt number, so two workers that compute the delay of the same attempt agree, and a test can assert the exact
-value. A provider's ``Retry-After`` is a floor, never ignored and never shortened. After ``MAX_ATTEMPTS`` transient
+value. A provider's ``Retry-After`` is a floor, never ignored; only the
+cap (6 hours) shortens it. After ``MAX_ATTEMPTS`` transient
 failures the submission is final (dead letter): an administrator decides, nothing retries on a guess."""
 
 import hashlib

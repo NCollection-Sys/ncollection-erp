@@ -52,6 +52,16 @@ class EInvoiceWebhook(models.Model):
         told "received" only when the work is queued for good."""
         Log = self.sudo()
         message_id = event.message_id[:200]
+        metadata = event.metadata or {}
+        if metadata.get('shared_account'):
+            # one provider account serves several customers and tells each of them about ALL documents. What is not
+            # proven to be this company's leaves no trace here, or its log would show when others send and receive
+            if event.status == 'inbound':
+                self.env['ncollection.einvoice.inbound']._nc_enqueue_poll(provider, announced=True)
+                return
+            if event.status != 'participant' and not self.env['ncollection.einvoice.submission'].sudo().search_count(
+                    [('provider_id', '=', provider.id), ('asp_document_id', '=', event.asp_document_id)], limit=1):
+                return
         if Log.search_count([('provider_id', '=', provider.id), ('message_id', '=', message_id)], limit=1):
             # in SQL: two repeated deliveries at the same moment are both counted
             self.env.cr.execute(
@@ -59,6 +69,9 @@ class EInvoiceWebhook(models.Model):
                 "last_received_at = now() AT TIME ZONE 'UTC' WHERE provider_id = %s AND message_id = %s",
                 (provider.id, message_id))
             Log.invalidate_model(['delivery_count', 'last_received_at'])
+            if metadata.get('unidentified'):
+                # no event id: the same bytes may be a repeated delivery or a second change, so it is read again
+                self.env['ncollection.einvoice.event']._nc_trigger(provider, event)
             return
         try:
             with self.env.cr.savepoint():
@@ -67,6 +80,14 @@ class EInvoiceWebhook(models.Model):
         except psycopg2.errors.UniqueViolation:
             return  # the same event arrived twice at once: the other delivery queues the work, this one is not counted
         record.result = self.env['ncollection.einvoice.event']._nc_trigger(provider, event)
+
+    @api.model
+    def _nc_log_inbound(self, provider, asp_document_id):
+        """A received document of THIS company, found because a shared account's webhook asked to look."""
+        Log, message_id = self.sudo(), ('inbound:%s' % asp_document_id)[:200]
+        if not Log.search_count([('provider_id', '=', provider.id), ('message_id', '=', message_id)], limit=1):
+            Log.create({'provider_id': provider.id, 'message_id': message_id, 'event_type': 'inbound',
+                        'result': 'queued'})
 
     @api.autovacuum
     def _gc_webhooks(self):

@@ -589,7 +589,7 @@ class TestInboundSecurity(InboundCase):
             record.action_reprocess()
         with trap_jobs() as trap:
             self.env['ncollection.einvoice.inbound']._nc_cron_enqueue()
-        trap.assert_jobs_count(0, only=self.env['ncollection.einvoice.inbound']._nc_job_poll)
+        self.assertFalse([job for job in trap.enqueued_jobs if self.provider.id in job.args], 'switched off')
 
     def test_books_that_already_hold_the_document_send_it_to_a_person(self):
         record = self._receive(self._xml())

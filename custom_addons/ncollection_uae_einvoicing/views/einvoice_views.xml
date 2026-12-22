@@ -8,7 +8,7 @@
         <field name="model">ncollection.einvoice</field>
         <field name="arch" type="xml">
             <list string="UAE e-invoices" create="false" delete="false"
-                  decoration-muted="ui_status == 'not_required'" decoration-danger="ui_status in ('invalid', 'rejected') or is_overdue"
+                  decoration-muted="ui_status == 'not_required'" decoration-danger="ui_status in ('invalid', 'rejected', 'not_sent') or is_overdue"
                   decoration-success="ui_status in ('validated', 'accepted')">
                 <field name="name"/>
                 <field name="move_id"/>

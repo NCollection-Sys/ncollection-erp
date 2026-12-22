@@ -999,6 +999,7 @@ msgstr "نهاية السنة الميلادية"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__environment
 msgid "Environment"
 msgstr "البيئة"
 
@@ -1613,22 +1614,12 @@ msgid "Not configured"
 msgstr "غير مضبوط"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__exchange_state__report_only
-msgid "Not exchanged (tax reporting only)"
-msgstr "لم يتم تبادلها (إبلاغ ضريبي فقط)"
-
-#. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__local_state__not_required
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__scope_state__not_required
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__not_required
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
 msgid "Not required"
 msgstr "غير مطلوبة"
-
-#. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__ui_status
-msgid "Not required: no e-invoice obligation (see Scope). Draft: not prepared yet. Invalid: blocking findings or failed official validation. Ready: prepared (and possibly turned into XML), not yet officially validated. Validated: the official PINT-AE rules passed, nothing has been transmitted. Submitted: handed to the ASP. Accepted: the receiving side answered positively, or the document is reported without being exchanged. Rejected: the ASP or the receiving side refused it. Corrected: a newer e-invoice replaced it."
-msgstr "غير مطلوبة: لا يوجد التزام بفاتورة إلكترونية (انظر النطاق). مسودة: لم تُجهز بعد. غير صالحة: توجد ملاحظات مانعة أو فشل التحقق الرسمي. جاهزة: مُجهزة (وربما حُولت إلى XML) ولم يتم التحقق منها رسميًا بعد. تم التحقق: اجتازت قواعد PINT-AE الرسمية ولم يُرسل شيء. مُرسلة: سُلمت إلى مزوّد الخدمة. مقبولة: رد الطرف المستلم بالقبول، أو يتم الإبلاغ عن المستند دون تبادله. مرفوضة: رفضها مزوّد الخدمة أو الطرف المستلم. مصححة: حلت محلها فاتورة إلكترونية أحدث."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__submission_state__not_submitted
@@ -2480,6 +2471,7 @@ msgstr "العنوان الإلكتروني للمرسِل"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_submission__state__in_flight
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__sending
 msgid "Sending"
 msgstr "جارٍ الإرسال"
 
@@ -3782,3 +3774,30 @@ msgstr "<strong>بيئة اختبار (Sandbox).</strong> هذا المستند 
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 msgid "This document does not meet the rules yet. The Findings tab says what to correct; then prepare it again."
 msgstr "لا يستوفي هذا المستند القواعد بعد. تبيّن علامة تبويب «النتائج» ما يجب تصحيحه، ثم أعد التجهيز."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__not_sent
+msgid "Not sent"
+msgstr "لم يُرسل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__exchange_state__report_only
+msgid "Not exchanged (no buyer on the network)"
+msgstr "لم يُتبادل (لا مشترٍ على الشبكة)"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_move_form_nc_inbound
+msgid ""
+"<strong>Test document (sandbox).</strong> It came from a test network and is not a real invoice: do not pay or\n"
+"                    declare it."
+msgstr "<strong>مستند اختبار (Sandbox).</strong> وصل من شبكة اختبار وليس فاتورة حقيقية: لا تسدده ولا تدرجه في الإقرار الضريبي."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__environment
+msgid "Which provider, and which of its environments, it came from."
+msgstr "مزوّد الخدمة والبيئة التي وصل منها."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__ui_status
+msgid "Not required: no e-invoice obligation (see Scope). Draft: not prepared yet. Invalid: blocking findings or failed official validation. Ready: prepared (and possibly turned into XML), not yet officially validated. Validated: the official PINT-AE rules passed, nothing has been transmitted. Sending: waiting to be sent, or the ASP has not confirmed yet that it holds it. Submitted: the ASP holds it. Accepted: the receiving side answered positively, or the ASP accepted a document that is not exchanged with a buyer; what happened to the tax data is a separate status. Rejected: the ASP or the receiving side refused it. Not sent: every attempt failed and the ASP does not hold it. Corrected: a newer e-invoice replaced it."
+msgstr "غير مطلوبة: لا يوجد التزام بفاتورة إلكترونية (انظر النطاق). مسودة: لم تُجهّز بعد. غير صالح: نتائج مانعة أو فشل التحقق الرسمي. جاهز: مجهّز ولم يُتحقق منه رسمياً بعد. تم التحقق: اجتاز قواعد PINT-AE الرسمية ولم يُرسل شيء. جارٍ الإرسال: بانتظار الإرسال، أو لم يؤكد مزوّد الخدمة بعد أن المستند لديه. مُرسل: المستند لدى مزوّد الخدمة. مقبول: ردّ الطرف المستلم إيجابياً، أو قبل مزوّد الخدمة مستنداً لا يُتبادل مع مشترٍ؛ وحالة البيانات الضريبية منفصلة. مرفوض: رفضه مزوّد الخدمة أو الطرف المستلم. لم يُرسل: فشلت كل المحاولات والمستند ليس لدى مزوّد الخدمة. مصحّح: حلّت محله فاتورة إلكترونية أحدث."

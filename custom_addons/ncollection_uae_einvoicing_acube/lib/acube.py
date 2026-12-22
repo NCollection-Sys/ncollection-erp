@@ -58,6 +58,7 @@ import json
 import os
 import time
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from urllib.parse import urlencode
 
 from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
@@ -106,6 +107,8 @@ WEBHOOKS = {
 # DATABASE is part of the key because the shared tenant runner serves many tenant databases in one process, where two
 # tenants' provider records can carry the same id: without it one tenant could reuse another tenant's A-Cube token.
 _TOKENS = {}
+_REGISTERED_TRN = {}  # (environment, legal entity uuid) -> (vatTrn, read again after)
+REGISTERED_TRN_SECONDS = 3600
 MAX_RESPONSE_BYTES = 20 * 1024 * 1024  # any provider answer larger than this is refused, never buffered further
 MAX_INBOUND_PAGES = 1000  # 100 000 documents since the last poll: beyond it the poll fails loudly, skipping nothing
 # a document becomes visible some time after its createdAt, and clocks differ: every poll re-reads this much. The
@@ -258,7 +261,8 @@ class AcubeAdapter(contract.AdapterBase):
             raise contract.AdapterError(contract.ErrorCategory.AUTHENTICATION, 'login-refused',
                                         'A-Cube refused the credentials', http_status=response.status)
         if response.status != 200:
-            raise self.classify_error(http_status=response.status, provider_code='login')
+            raise self._with_retry_after(
+                self.classify_error(http_status=response.status, provider_code='login'), response)
         try:
             token = response.json()['token']
         except (ValueError, KeyError, TypeError):
@@ -349,6 +353,11 @@ class AcubeAdapter(contract.AdapterBase):
     @staticmethod
     def _with_retry_after(error, response):
         value = next((v for k, v in (response.headers or {}).items() if str(k).lower() == 'retry-after'), None)
+        if value and not str(value).isdigit():
+            try:  # the other form HTTP allows: a date
+                value = max(0, int((parsedate_to_datetime(str(value)) - datetime.now(timezone.utc)).total_seconds()))
+            except (ValueError, TypeError):
+                value = None
         if value and str(value).isdigit():
             return contract.AdapterError(error.category, error.code, error.message, error.http_status, int(value))
         return error
@@ -433,6 +442,44 @@ class AcubeAdapter(contract.AdapterBase):
                                         'the sender of the document is not the company of this provider')
         return number, owner
 
+    def _check_registered_trn(self, request):
+        """The operator's account sends in the name of the legal entity, and the XML names a VAT number a tenant types.
+        It must be the one A-Cube holds for that entity, or one customer could issue under another's registration."""
+        if not self.platform_account:
+            return
+        from lxml import etree
+
+        root = etree.fromstring(request.xml, parser=etree.XMLParser(resolve_entities=False, no_network=True,
+                                                                    load_dtd=False))
+        names = {'cac': 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2',
+                 'cbc': 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'}
+        stated = {str(value).strip() for value in root.xpath(
+            "cac:Accounting%sParty/cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID='VAT']/cbc:CompanyID/text()"
+            % ('Customer' if request.self_billed else 'Supplier'), namespaces=names)}
+        if stated and stated != {self._registered_trn()}:
+            raise contract.AdapterError(
+                contract.ErrorCategory.CONFIGURATION, 'trn-mismatch',
+                'the VAT registration number of the company is not the one A-Cube holds for its legal entity')
+
+    def _registered_trn(self):
+        uuid = self._bound_entities()[0]
+        known = _REGISTERED_TRN.get((self.environment, uuid))
+        if known and known[1] > self.clock():
+            return known[0]
+        response = self._call('GET', '/legal-entities/%s' % uuid)
+        if response.status != 200:
+            raise self._with_retry_after(self.classify_error(http_status=response.status, provider_code='entity'),
+                                         response)
+        try:
+            entity = response.json()
+            trn = str(entity.get('vatTrn') or '')
+        except (ValueError, AttributeError):
+            raise contract.AdapterError(contract.ErrorCategory.TRANSIENT, 'entity-malformed',
+                                        'the legal entity answer is malformed') from None
+        self._verify_entity(entity)
+        _REGISTERED_TRN[self.environment, uuid] = (trn, self.clock() + REGISTERED_TRN_SECONDS)
+        return trn
+
     def _find_existing(self, request, collection):
         """The provider id of THIS document if A-Cube already holds it, else None. A-Cube has no idempotency key, so
         the proof is the document itself: every outgoing document of this company with the same number has its stored
@@ -468,6 +515,8 @@ class AcubeAdapter(contract.AdapterBase):
                 entity = str(item.get('legalEntityUuid') or '').lower()
                 if self.platform_account and entity and entity not in self._bound_entities():
                     continue  # another customer's row: never opened, and it cannot be the document we sent
+                if self.platform_account and not entity:
+                    raise self._inconclusive(None)  # whose it is, is not said: neither opened nor taken as an absence
                 source = self._call('GET', '/%s/%s/source' % (collection, self._uuid(item)), accept='application/xml')
                 if source.status != 200:
                     raise self._inconclusive(source.status, source)
@@ -521,6 +570,8 @@ class AcubeAdapter(contract.AdapterBase):
         collection = self._collection(request.type_code)
         try:
             existing = self._find_existing(request, collection)
+            if not existing:
+                self._check_registered_trn(request)
             token = None if existing else self._token()
         except contract.AdapterError as exc:
             return self._failed(request, exc, not_stored=True)  # nothing was sent
@@ -673,15 +724,20 @@ class AcubeAdapter(contract.AdapterBase):
         # without an event id the message itself is the identity: a repeated delivery is the same bytes, the next
         # change of the same document is not. Never a document id: it may be another customer's
         event_id = str(data.get('eventId') or '')[:100] or 'sha256-' + hashlib.sha256(body).hexdigest()
+        # webhooks are per ACCOUNT: the operator's one announces every customer's documents to every address. ALWAYS
+        # treated so: which account the provider record names is the tenant's to change, and would reopen the view
+        metadata = {'event_type': event_type, 'shared_account': True,
+                    'unidentified': not data.get('eventId')}
         if event_type == 'legal_entity.synchronized':
             entity = str(data.get('legalEntityUuid') or data.get('legalEntityId') or '')
             if not _is_id(entity):
                 raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'malformed', 'no legal entity id')
-            if self.platform_account and not self._is_bound(entity):
+            verified = str(getattr(self.provider, 'nc_acube_entity_uuid', '') or '').lower()
+            if not (self._is_bound(entity) if self.platform_account else entity.lower() == verified):
                 return []  # another customer's: acknowledged, not recorded
             return [contract.CallbackEvent(
                 kind='trigger', status='participant', correlation_id=None, asp_document_id=None, occurred_at=None,
-                message_id='acube:%s' % event_id, metadata={'event_type': event_type})]
+                message_id='acube:%s' % event_id, metadata=metadata)]
         if event_type not in WEBHOOKS:
             return []  # acknowledged, nothing to read
         if not _is_id(uuid):
@@ -691,7 +747,7 @@ class AcubeAdapter(contract.AdapterBase):
             collection = 'credit-notes' if 'credit' in document_type else 'invoices'
         return [contract.CallbackEvent(
             kind='trigger', status=direction, correlation_id=None, asp_document_id=self._document_id(collection, uuid),
-            occurred_at=None, message_id='acube:%s' % event_id, metadata={'event_type': event_type})]
+            occurred_at=None, message_id='acube:%s' % event_id, metadata=metadata)]
 
     # ------------------------------------------------------------------ inbound
     def fetch_inbound(self, asp_document_id):

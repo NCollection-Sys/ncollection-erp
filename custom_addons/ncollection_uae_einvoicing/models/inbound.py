@@ -53,6 +53,7 @@ CHANNEL = 'root.einvoice'
 VALIDATOR_URL_ENV = 'NC_EINVOICE_VALIDATOR_URL'
 VALIDATOR_TOKEN_ENV = 'NC_EINVOICE_VALIDATOR_TOKEN'
 INBOUND_POLL_INTERVAL = timedelta(minutes=15)
+ANNOUNCED_POLL_SPACING = timedelta(seconds=30)  # a shared account announces every customer's documents
 FETCH_RETRY_SECONDS = 900
 SWITCHED_OFF_RETRY_SECONDS = 3600
 
@@ -97,6 +98,7 @@ class EInvoiceInbound(models.Model):
     provider_id = fields.Many2one('ncollection.einvoice.provider', required=True, ondelete='restrict', readonly=True,
                                   index=True)
     company_id = fields.Many2one('res.company', required=True, readonly=True, index=True)
+    environment = fields.Char(readonly=True, help="Which provider, and which of its environments, it came from.")
     is_test_environment = fields.Boolean(string='Test environment', compute='_compute_is_test_environment')
     message_id = fields.Char(string='Message ID', required=True, readonly=True)
     asp_document_id = fields.Char(string='Provider document ID', required=True, readonly=True, index=True)
@@ -153,10 +155,10 @@ class EInvoiceInbound(models.Model):
     _domain_unique = models.UniqueIndex('(domain_key) WHERE domain_key IS NOT NULL AND state <> \'duplicate\'',
                                         'This document was already received.')
 
-    @api.depends('provider_id')
+    @api.depends('environment')
     def _compute_is_test_environment(self):
         for record in self:
-            record.is_test_environment = record.provider_id.sudo()._nc_is_test()
+            record.is_test_environment = (record.environment or '').endswith(':sandbox')
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -244,6 +246,7 @@ class EInvoiceInbound(models.Model):
                     'asp_document_id': asp_document_id[:200], 'correlation_id': document.correlation_id,
                     'sender_endpoint': document.sender_endpoint, 'receiver_endpoint': document.receiver_endpoint,
                     'received_at': document.received_at, 'xml_sha256': digest,
+                    'environment': provider._nc_environment(),
                 })
         except psycopg2.errors.UniqueViolation:
             # a concurrent delivery (callback racing a poll) recorded it first
@@ -502,7 +505,9 @@ class EInvoiceInbound(models.Model):
                     'ref': facts['number'], 'invoice_date': facts['issue_date'],
                     'invoice_date_due': facts['due_date'] or facts['issue_date'], 'currency_id': currency.id,
                     'invoice_line_ids': lines, 'nc_inbound_id': self.id,
-                    'narration': Markup('E-invoice %s (UUID %s) received through %s, provider id %s') % (
+                    'narration': (Markup('<strong>TEST DOCUMENT (sandbox): not a real invoice.</strong><br/>')
+                                  if self.is_test_environment else Markup('')) + Markup(
+                                      'E-invoice %s (UUID %s) received through %s, provider id %s') % (
                         facts['number'], facts['uuid'] or '-', self.provider_id.name, self.asp_document_id),
                 })
                 if (abs(bill.amount_untaxed - float(facts['tax_exclusive'])) > float(inbound_parse.TOLERANCE)
@@ -594,13 +599,14 @@ class EInvoiceInbound(models.Model):
         identity = 'nc-einv-fetch-%s-%s' % (provider.id, asp_document_id)
         if self.sudo().search_count([('provider_id', '=', provider.id), ('asp_document_id', '=', asp_document_id)],
                                     limit=1):
-            return
+            return False
         if self.env['queue.job'].sudo().search_count([('identity_key', '=', identity), ('state', '=', 'failed')],
                                                      limit=1):
-            return
+            return False
         # max_retries=0: a provider that cannot be reached is asked until it answers; the document is never given up
         self.with_delay(channel=CHANNEL, description='Fetch inbound e-invoice', identity_key=identity, max_retries=0,
                         )._nc_job_fetch(provider.id, asp_document_id)
+        return True
 
     @api.model
     def _nc_job_fetch(self, provider_id, asp_document_id):
@@ -617,7 +623,7 @@ class EInvoiceInbound(models.Model):
                 _logger.warning('Inbound e-invoice %s of provider %s not taken: %s', asp_document_id, provider.id,
                                 exc.code)
                 return 'not taken: %s' % exc.code
-            if exc.category == contract.ErrorCategory.PERMANENT:
+            if exc.category in (contract.ErrorCategory.PERMANENT, contract.ErrorCategory.REJECTED):
                 raise  # a failed job: visible, and not asked again until an administrator requeues it
             raise RetryableJobError(str(exc), seconds=max(exc.retry_after or 0, FETCH_RETRY_SECONDS)) from None
         # processing is another job: whatever goes wrong there, the received document stays archived and registered
@@ -626,26 +632,47 @@ class EInvoiceInbound(models.Model):
         return 'received'
 
     @api.model
-    def _nc_job_poll(self, provider_id):
+    def _nc_enqueue_poll(self, provider, announced=False):
+        """Ask the provider for this company's new documents. ``announced``: a shared account's webhook asks to look,
+        for a document that may be another customer's; however many come, one job waits."""
+        self.with_delay(channel=CHANNEL, description='Poll inbound e-invoices',
+                        identity_key='nc-einv-inbound-%s-%s' % ('look' if announced else 'poll', provider.id),
+                        )._nc_job_poll(provider.id, announced)
+
+    @api.model
+    def _nc_job_poll(self, provider_id, announced=False):
+        """An ``announced`` poll that finds nothing new writes NOTHING this company's users can read, not even when it
+        looked: that is when another customer received a document. One poll of a provider runs at a time."""
         provider = self.env['ncollection.einvoice.provider'].sudo().browse(provider_id).exists()
         if not provider or not provider.adapter:
             return 'no provider'
         if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
             return 'switched off'  # the cursor stays: the next poll starts from it
+        gate = self.env['ncollection.einvoice.poll.gate']._nc_enter(provider)
+        now = fields.Datetime.now()
+        if announced and gate.not_before and gate.not_before > now:
+            raise RetryableJobError('asked a moment ago', ignore_retry=True,
+                                    seconds=max(1, int((gate.not_before - now).total_seconds()) + 1))
         adapter = self.env['ncollection.einvoice']._nc_adapter(provider)
         try:
             ids, cursor = adapter.list_inbound(provider.nc_inbound_cursor or None)
         except contract.AdapterError as exc:
-            # the cursor stays where it was, so nothing is skipped; the next poll starts again from it
-            wait = timedelta(seconds=exc.retry_after or 0) - INBOUND_POLL_INTERVAL
-            provider.write({'nc_inbound_polled_at': fields.Datetime.now() + max(wait, timedelta(0)),
-                            'nc_inbound_error': str(exc)[:200]})
+            retry_after = timedelta(seconds=exc.retry_after or 0)
+            gate.not_before = fields.Datetime.now() + max(retry_after, ANNOUNCED_POLL_SPACING)
             _logger.warning('Inbound poll of provider %s failed: %s/%s', provider.id, exc.category.value, exc.code)
+            if not announced:
+                # the cursor stays where it was, so nothing is skipped; the next poll starts again from it
+                provider.write({'nc_inbound_polled_at': fields.Datetime.now() + max(
+                    retry_after - INBOUND_POLL_INTERVAL, timedelta(0)), 'nc_inbound_error': str(exc)[:200]})
             return 'poll failed: %s' % exc.code
-        for asp_document_id in ids:
-            self._nc_enqueue_fetch(provider, asp_document_id)
-        provider.write({'nc_inbound_cursor': cursor, 'nc_inbound_polled_at': fields.Datetime.now(),
-                        'nc_inbound_error': False})
+        gate.not_before = fields.Datetime.now() + ANNOUNCED_POLL_SPACING
+        new = [asp_document_id for asp_document_id in ids if self._nc_enqueue_fetch(provider, asp_document_id)]
+        if announced:
+            for asp_document_id in new:
+                self.env['ncollection.einvoice.webhook']._nc_log_inbound(provider, asp_document_id)
+        else:
+            provider.write({'nc_inbound_cursor': cursor, 'nc_inbound_polled_at': fields.Datetime.now(),
+                            'nc_inbound_error': False})
         return '%d listed' % len(ids)
 
     @api.model
@@ -656,10 +683,38 @@ class EInvoiceInbound(models.Model):
             if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
                 continue
             if not provider.nc_inbound_polled_at or provider.nc_inbound_polled_at < now - INBOUND_POLL_INTERVAL:
-                self.with_delay(channel=CHANNEL, description='Poll inbound e-invoices',
-                                identity_key='nc-einv-inbound-poll-%s' % provider.id)._nc_job_poll(provider.id)
+                self._nc_enqueue_poll(provider)
         self.sudo().search([('state', '=', 'validating'), ('next_attempt_at', '<=', now)])._nc_enqueue_process()
         return True
+
+
+class EInvoicePollGate(models.Model):
+    """When a provider may next be asked on a webhook's word. Its own table, because the provider record is readable by
+    the company and this moment tells when OTHER customers of a shared account receive documents."""
+    _name = 'ncollection.einvoice.poll.gate'
+    _description = 'UAE e-invoicing poll gate (service only)'
+    _rec_name = 'provider_id'
+
+    provider_id = fields.Many2one('ncollection.einvoice.provider', required=True, ondelete='cascade', readonly=True)
+    not_before = fields.Datetime(readonly=True)
+
+    _provider_unique = models.Constraint('unique(provider_id)', 'A provider has one poll gate.')
+
+    @api.model
+    def _nc_enter(self, provider):
+        """The provider's gate, locked until the end of the transaction."""
+        self.env.cr.execute('INSERT INTO ncollection_einvoice_poll_gate (provider_id) VALUES (%s) '
+                            'ON CONFLICT (provider_id) DO NOTHING', (provider.id,))
+        try:
+            with self.env.cr.savepoint(flush=False):
+                self.env.cr.execute('SELECT id FROM ncollection_einvoice_poll_gate WHERE provider_id = %s '
+                                    'FOR UPDATE NOWAIT', (provider.id,))
+                gate = self.sudo().browse(self.env.cr.fetchone()[0])
+        except psycopg2.errors.LockNotAvailable:
+            raise RetryableJobError('another poll of this provider is running', seconds=30,
+                                    ignore_retry=True) from None
+        gate.invalidate_recordset()
+        return gate
 
 
 class _TotalsMismatch(Exception):
@@ -714,6 +769,7 @@ class AccountMoveInbound(models.Model):
 
     nc_inbound_id = fields.Many2one('ncollection.einvoice.inbound', string='Received e-invoice', readonly=True,
                                     copy=False, index=True, ondelete='restrict')
+    nc_inbound_is_test = fields.Boolean(related='nc_inbound_id.is_test_environment')
 
     @api.model_create_multi
     def create(self, vals_list):

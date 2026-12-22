@@ -26,7 +26,7 @@ class TestAcubeWebhookHttp(HttpCase):
         self.env.user.write({'company_ids': [(4, company.id)]})
         self.provider = self.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'A-Cube HTTP', 'company_id': company.id, 'adapter': 'acube',
-             'nc_acube_environment': 'sandbox'})
+             'nc_acube_environment': 'sandbox', 'nc_acube_account': 'own'})
         manager = self.env.ref('ncollection_uae_einvoicing.group_einvoice_manager')
         self.env.user.write({'group_ids': [(4, manager.id)]})
         self.env['ncollection.einvoice.secret'].set_secret(self.provider, 'webhook_token', TOKEN)
@@ -39,12 +39,18 @@ class TestAcubeWebhookHttp(HttpCase):
     def event(self, event_id='e-1'):
         return {'eventId': event_id, 'eventType': 'invoice.outbound', 'status': 'accepted', 'invoiceUuid': DOCUMENT}
 
+    def of_this_company(self):
+        """As if this company had sent DOCUMENT; the test server runs in this process."""
+        return patch.object(type(self.env['ncollection.einvoice.submission']), 'search_count',
+                            lambda *_args, **_kwargs: 1)
+
     def logged(self):
         return self.env['ncollection.einvoice.webhook'].sudo().search([('provider_id', '=', self.provider.id)])
 
     def test_a_genuine_event_is_stored_once_and_answered_200(self):
-        self.assertEqual(self.post(self.event()), 200)
-        self.assertEqual(self.post(self.event()), 200)
+        with self.of_this_company():
+            self.assertEqual(self.post(self.event()), 200)
+            self.assertEqual(self.post(self.event()), 200)
         self.assertEqual(self.logged().mapped('delivery_count'), [2])
 
     def test_a_stranger_learns_and_changes_nothing(self):
@@ -53,11 +59,19 @@ class TestAcubeWebhookHttp(HttpCase):
         self.assertFalse(self.logged())
 
     def test_events_without_an_id_are_all_acted_on(self):
-        for status in ('delivered', 'accepted'):
-            event = {'eventType': 'invoice.outbound', 'status': status, 'invoiceUuid': DOCUMENT}
-            self.assertEqual(self.post(event), 200)
+        with self.of_this_company():
+            for status in ('delivered', 'accepted'):
+                event = {'eventType': 'invoice.outbound', 'status': status, 'invoiceUuid': DOCUMENT}
+                self.assertEqual(self.post(event), 200)
         self.assertEqual(len(self.logged()), 2)
         self.assertNotIn(DOCUMENT, str(self.logged().read()))
+
+    def test_the_operators_account_answers_the_same_and_keeps_nothing_of_others(self):
+        for account in ('platform', 'own'):
+            self.provider.sudo().nc_acube_account = account
+            self.assertEqual(self.post(self.event()), 200)
+            self.assertEqual(self.post(dict(self.event('e-2'), eventType='invoice.inbound')), 200)
+        self.assertFalse(self.logged())
 
     def test_a_malformed_body_is_refused(self):
         self.assertEqual(self.post(b'{nope'), 400)
