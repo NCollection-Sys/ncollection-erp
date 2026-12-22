@@ -252,6 +252,8 @@ class TestAcubeStatus(AcubeCase):
 
     def test_polling_ends_only_when_nothing_more_can_come(self):
         asp_id, doc = self._sent()
+        doc['status'] = 'rejected'
+        self.assertFalse(self.adapter.fetch_status(asp_id).settled, 'refused by the buyer, no FTA answer yet')
         doc['reportingStatus'] = 'accepted'
         for status, tdd, settled in (('processed', b'<T/>', False), ('delivered', b'<T/>', False),
                                      ('accepted', None, False), ('accepted', b'<T/>', True), ('rejected', None, True)):

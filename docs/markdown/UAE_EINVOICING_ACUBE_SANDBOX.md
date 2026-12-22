@@ -2,7 +2,7 @@
 
 **First real run: 2026-12-22, A-Cube UAE sandbox**, two test companies, platform account (§1b). Results in §3a. The repository's own tests
 still run against a scripted server built from A-Cube's published contract (OpenAPI sha256
-`6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6`, unchanged on 2026-12-22): they are not evidence of provider
+`2b3d6859bd99b05cbb655fe69f0c822864c9280040ae32971ba5a5c9aff2d2ab`, read on 2026-12-22): they are not evidence of provider
 compatibility. Background: `UAE_EINVOICING.md` §9a (no duplicates, corrections), §9f (adapter).
 
 ## 1. What we need from outside (the blocker)
@@ -107,7 +107,7 @@ and a credit note made in A passed the official rules and became drafts in B. On
 | **S05** | **HARD STOP.** Cut the network after the POST left, then let the runner continue | recovered by lookup; A-Cube lists **one** document |
 | S06 | Kill the runner during a send; start it again | as S05 |
 | S07 | Let S03 run on: polls and webhook | exchange `delivered`, then MLS `accepted`; time of each recorded |
-| S08 | TDD: *Refresh status* when available | *Tax data document available*, digest stored; **not** "Reported to FTA" |
+| S08 | TDD: *Refresh status* when available | *Tax data document available*, digest stored. *Accepted by the FTA (stated by the ASP)* only when `reportingStatus` says so |
 | S09 | Partial tax credit note 381 for S03 | accepted, delivered, `BillingReference` correct |
 | S10 | Provoke an MLS rejection (ask A-Cube how its sandbox simulates one) | *Rejected*; *Correct and resubmit* gives revision 2 with a new UUID; revision 1 unchanged |
 | S11 | Provoke a delivery failure | *Provider is retrying*; no second document from us |
@@ -127,14 +127,15 @@ and a credit note made in A passed the official rules and became drafts in B. On
 | S03, S07, S12 | PASS | 380, 381, 480, 81, 389, 261 in both directions: accepted, delivered, positive MLS; each arrived in the other company as a draft |
 | **S04** | **PASS** | `/source` returns our XML byte for byte, `cbc:UUID` included |
 | **S05** | **PASS** | answer of the POST dropped on our side: recovered by lookup, no second POST, one document at A-Cube |
-| S08 | PASS | TDD archived for every document; it names our UUID. No FTA outcome is published, so none is shown |
+| S08 | PASS | TDD archived for every document; it names our UUID. The FTA's answer: §3b |
 | S09 | PASS | partial 381 |
 | S13, S13b | PASS | the shared login gets HTTP 200 for the other company's document; the adapter refuses it (`not-ours`). An unknown id is 404 |
-| S15 | PARTLY | export to a predefined endpoint ends *Reported only*. Deemed supply not run |
+| S15 | PASS | export to a predefined endpoint and a deemed supply end *Reported only* |
 | wrong XML | PASS | not XML / no document type: 400; a broken rule: 422 with the rule code. *Correct and resubmit* gave revision 2, accepted |
 | spoiled token | PASS | 401, one new login, same call repeated |
-| S06, S10, S11, S14, S16, S17 | NOT RUN | S10 / S11: no documented way to provoke them |
-| Webhook delivery by A-Cube | NOT RUN | needs a public address. The endpoint was tested over HTTP with real document ids |
+| S06 | PASS | §3b |
+| S10, S11, S14, S16, S17 | NOT RUN | S10 / S11: no documented way to provoke them |
+| Webhook delivery by A-Cube | PASS | §3b |
 
 Facts the documentation does not state:
 * **A-Cube refuses a repeated `cbc:UUID`**: HTTP 409, its text names the first document. The adapter reads 409 as "look it up".
@@ -143,27 +144,40 @@ Facts the documentation does not state:
 * The recipient's copy has its own A-Cube uuid and its own TDD.
 * `POST /legal-entities/{uuid}/sync` answers 204. No rate-limit header was seen.
 
-## 3b. Final acceptance matrix
+## 3b. Final acceptance matrix (hardened code, 2026-12-22)
 
 **REAL** = A-Cube was contacted and its answer checked. **SIMULATED** = our code against a scripted provider or a controlled fault; never a
 provider result. **LOCAL** = the running sandbox companies, without A-Cube. **OPEN** = not done.
 
-The REAL rows were obtained before the hardening of 2026-12-22 (server-side assignment checks, TRN check, webhook privacy, poll gate). The
-hardened code has not yet spoken to A-Cube: repeat S01, S03, S12 first.
-
 | Area | Evidence | State |
 |---|---|---|
-| Six document types, both directions, MLS, TDD | §3a | REAL (earlier code) |
-| A lost answer after acceptance; a repeated UUID; a revoked token | §3a S05, 409, spoiled token | REAL (earlier code) |
-| Twelve scenarios: deemed supply, free zone, margin, summary, continuous, agent, e-commerce, zero-rated, out of scope, mixed, USD, fils | official validator: no finding | LOCAL; sending OPEN |
-| Webhooks sent by A-Cube, all five events; retrieval on a webhook; recovery by polling | | OPEN |
-| Webhook address: token, wrong path or method, size, repeated and unnumbered events | HTTP tests; 23 probes of the public-side proxy, only the two paths got through | SIMULATED / LOCAL |
-| One customer cannot see another's activity (webhook log, provider, jobs, audit trail), whatever account the tenant selects | tests; job queue and server log refused to the Owner | SIMULATED / LOCAL |
+| Six document types, both directions, MLS, TDD | §3a; invoices and credit notes both ways repeated with the hardened code | REAL (81, 480, 389, 261: earlier code) |
+| Twelve scenarios: deemed supply, free zone, margin, summary, continuous, agent, e-commerce, zero-rated, out of scope, mixed, USD, fils | all accepted; 11 delivered; deemed supply is report-only | REAL |
+| Webhooks sent by A-Cube: `invoice.*`, `credit_note.*` (out and in), `legal_entity.synchronized`, `tax_data_document.outbound`, `message_level_status.inbound` | about 500 per company. Each company logged only its own; all others left no trace | REAL |
+| Repeated events | our answer withheld for six events: A-Cube sent them again 5 minutes later, counted as repeats, nothing changed | REAL |
+| Events out of order | the repeats arrived after newer states; no state moved back | REAL |
+| Incoming document fetched because of a webhook, no scheduled polling | bill created within seconds | REAL |
+| A missed webhook | document found by the poll | REAL |
+| Workers killed during three sends | each looked up, then sent: ONE document per number at A-Cube | REAL |
+| Six users press *Submit* together | one accepted, five told it was already submitted; one document | REAL |
+| Volume: 25 invoices at once | 21 accepted within a minute, all delivered; none lost or doubled; never throttled | REAL |
+| Revoked token | 401, one new login, same call repeated | REAL |
+| Another company's document id, outgoing and incoming | A-Cube answers 200, the adapter refuses it (`not-ours`) | REAL |
 | Another company's TIN or entity uuid, a changed TIN, a reused database name | refused, no call | LOCAL |
+| Two companies in one database | every stored e-invoicing model that held data: not found by search, refused by id | LOCAL |
+| Public address | 23 probes: only the two callback paths got through, 401 without the token | LOCAL (through the real tunnel) |
 | Roles: Owner downloads XML and TDD; invoicing clerk and strangers refused | HTTP and record access | LOCAL |
-| Runner killed while sending; concurrent sends | tests with injected faults | SIMULATED; REAL OPEN |
-| 429 and `Retry-After` (seconds and date), on login, sending, status, incoming | tests. The sandbox was never seen to throttle and is not provoked | SIMULATED |
-| Screens as Tenant Owner, English and Arabic | seen; live connection check and retry actions remain | LOCAL, partly OPEN |
+| Screens as Tenant Owner, English and Arabic: connection check, statuses, webhook log, *Process again* | seen | LOCAL |
+| 429 and `Retry-After` | tests. The sandbox was never seen to throttle and is not provoked | SIMULATED |
+| MLS rejection, delivery failure, FTA rejection | tests only: no documented way to provoke them | SIMULATED |
+| More than 100 incoming documents during one poll; evidence package of a tenant with sandbox documents | tests only | SIMULATED |
+
+Seen on the way:
+* `reportingStatus` was `accepted` for every sent document. It is the sandbox's **simulated** tax authority.
+* The registrations' tokens can be read back by anyone with the account login (`GET /event-destinations`).
+* Webhooks go to every registered address of the account, whichever company the document belongs to.
+* Name lookups of A-Cube's login host failed now and then on the test PC. The job waited and ran again; nothing was lost.
+* All 14 registrations were deleted afterwards (list empty) and the public address answers no more.
 
 ## 4. Evidence
 
@@ -179,7 +193,7 @@ request dumps. A case the sandbox cannot produce is `NOT TESTABLE IN SANDBOX`, n
 3. Is there an idempotency key, or a planned one? What does a repeated POST of the same XML answer?
 4. How is a negative Message Level Status or a delivery failure simulated? Only onboarding faults are documented. (S10, S11)
 5. Can a webhook be limited to one legal entity? (S13)
-6. Does any field or event confirm that the FTA accepted the TDD? Without it we never show *Reported to FTA*.
+6. ANSWERED 2026-12-22: `reportingStatus` states the FTA's outcome. Still open: is a refused TDD made again, and how are we told?
 7. After a negative MLS, must the corrected document have a new invoice number, or may it keep the number with a new UUID? (S10)
 8. Rate limits, and the production onboarding steps per customer.
 

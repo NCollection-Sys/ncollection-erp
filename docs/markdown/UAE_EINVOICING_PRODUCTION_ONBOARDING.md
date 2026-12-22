@@ -12,7 +12,7 @@ the regulatory baseline in `UAE_EINVOICING.md` §0.
 |---|---|---|
 | The customer (the taxpayer) | signs in to EmaraTax, appoints A-Cube, confirms the company data | gives us, or types into the ERP, an EmaraTax or UAE PASS login |
 | NCollection operator | reserves the TIN, assigns the legal entity on the server, activates the module for the tenant | appoints an ASP for the customer: only the taxpayer can |
-| A-Cube (the ASP) | checks the identity, registers the company on Peppol, exchanges documents, reports tax data to the FTA | tells us what the FTA answered: no field or event says so |
+| A-Cube (the ASP) | checks the identity, registers the company on Peppol, exchanges documents, reports tax data to the FTA | gives us the FTA's own acknowledgement: it states an outcome (`reportingStatus`), no FTA reference |
 | Tenant Owner | company data, tax mapping, sending, corrections | sees the A-Cube login, or chooses which legal entity the company is |
 
 ## 2. Before the first customer (once)
@@ -85,6 +85,7 @@ The receiver (**not built**):
 |---|---|
 | Submissions in *attention* | any |
 | *Not sent* or *Rejected* and not corrected | older than 4 working hours |
+| *Tax data not accepted* (`fta_state = report_failed`) | any |
 | Issue deadline (14 business days) | 5 business days left |
 | Queue `root.einvoice` | oldest waiting job over 30 minutes, or any failed job |
 | Last incoming check per provider | over 60 minutes |
@@ -113,8 +114,9 @@ the XML by e-mail.
 ## 8. What the screens may and may not say
 
 *Delivered* means the buyer's provider received it. *Accepted* means a positive Message Level Status. *Tax data prepared by the ASP* means
-A-Cube made the Tax Data Document. **None of these says the FTA accepted the tax data, and A-Cube publishes nothing that does**, so the
-engine never shows it.
+A-Cube made the Tax Data Document. **None of these says the FTA accepted the tax data.** Only *Accepted by the FTA (stated by the ASP)* does:
+it is A-Cube's `reportingStatus`, shown as A-Cube's statement because we never see the FTA's own answer. *Not accepted by the FTA* means the
+FTA refused it or never answered: ask A-Cube support. In the sandbox the FTA is simulated, so both statements are unproven in production.
 
 ## 9. Deployment and rollback
 

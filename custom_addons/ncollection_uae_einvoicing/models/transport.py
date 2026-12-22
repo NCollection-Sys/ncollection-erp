@@ -331,7 +331,7 @@ class EInvoiceTransport(models.Model):
         """Something about this accepted document may still change at the provider."""
         self.ensure_one()
         if self.mls_state == 'rejected' or self.exchange_state == 'rejected_by_buyer_asp':
-            return False
+            return self.fta_state in ('pending', 'tdd_available')  # refused by the buyer's side, reported all the same
         return (
             self.exchange_state in ('pending', 'retrying')
             or self.mls_state in ('pending', 'acknowledged')

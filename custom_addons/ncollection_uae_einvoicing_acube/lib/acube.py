@@ -22,8 +22,9 @@ WHAT THE CONTRACT SAYS (facts, not guesses)
 * Lists are newest first, pages of at most 100, with exact ``tin``, ``direction`` and ``createdAt`` filters; the
   number filter also matches a PART of a number, so every candidate is compared here again.
 * Webhooks: ``invoice.outbound``, ``credit_note.outbound``, ``invoice.inbound``, ``credit_note.inbound`` with
-  ``invoiceUuid`` / ``creditNoteUuid``; they may repeat and arrive out of order. Secured ONLY by a static token (no
-  signature, no timestamp). Webhooks created before 2026-11-20 still send ``document.*`` with ``documentId``.
+  ``invoiceUuid`` / ``creditNoteUuid``, and ``tax_data_document.outbound`` / ``message_level_status.inbound``;
+  they may repeat and arrive out of order. Secured ONLY by a static token (no signature, no timestamp). Webhooks
+  created before 2026-11-20 still send ``document.*`` with ``documentId``.
 
 DESIGN CONSEQUENCES
 * A webhook is a TRIGGER, never a fact: :meth:`parse_callback` only says WHICH document to read again, calls nothing
@@ -703,8 +704,8 @@ class AcubeAdapter(contract.AdapterBase):
                 message_id='acube:%s:reporting:%s' % (uuid, reporting), metadata={'acube_reporting': reporting}))
         return contract.StatusResult(
             asp_document_id=asp_document_id, correlation_id=correlation_id, events=tuple(events),
-            settled=status == 'rejected' or (
-                status in FINAL_STATUSES and has_tdd and (reporting is None or reporting in REPORTING_EVENTS)),
+            settled=status in FINAL_STATUSES and (has_tdd or status == 'rejected') and (
+                reporting is None or reporting in REPORTING_EVENTS),
             artifacts=(('tdd', tdd.body),) if has_tdd else ())
 
     # ------------------------------------------------------------------ callbacks

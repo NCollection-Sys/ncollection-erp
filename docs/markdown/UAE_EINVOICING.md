@@ -766,7 +766,7 @@ UBL XML) unmodified, names self-billing explicitly and exposes the TDD per docum
 token) and a published idempotency key; both are handled by design below.
 
 **The adapter (`ncollection_uae_einvoicing_acube`), rewritten 2026-12-19 for A-Cube's CURRENT contract** (OpenAPI sha256
-`6fc749b538fc32577caa6f6e9fcd8f0218720d7ae706ceffd272c9fb32b17ec6`, and the public guides on authentication, sub-accounts, lifecycle,
+`2b3d6859bd99b05cbb655fe69f0c822864c9280040ae32971ba5a5c9aff2d2ab`, and the public guides on authentication, sub-accounts, lifecycle,
 search, receive, TDD and webhooks). The first version (contract of 2026-10-29) no longer matched: its submission paths were gone, new
 webhooks were dropped, and `accepted` / `rejected` moved nothing. **Run against A-Cube's real sandbox on 2026-12-22**
 (`UAE_EINVOICING_ACUBE_SANDBOX.md` §3a); production: `UAE_EINVOICING_PRODUCTION_ONBOARDING.md`.
@@ -777,8 +777,9 @@ webhooks were dropped, and `accepted` / `rejected` moved nothing. **Run against 
 | No idempotency key | — | looks first: owner TIN, direction, type, EXACT number (the filter matches a part), recipient, and `/source` with OUR `cbc:UUID` |
 | Errors | 400 / 422 `violations`, 404, 401 / 403, 429 | refused (code and path kept, never the text) · configuration · authentication · throttled with `Retry-After`. A timeout, a 5xx, a 409 or an unreadable 201 is an UNKNOWN outcome (§9a) |
 | Status | §9f.3 | polled; a webhook is only a trigger |
-| TDD | `GET …/{uuid}/tdd` | `tdd_available` with its sha256; never `reported` (A-Cube publishes no FTA answer) |
-| Webhooks | `invoice.outbound`, `credit_note.outbound`, `invoice.inbound`, `credit_note.inbound`, `legal_entity.synchronized`; static token; per ACCOUNT, not per legal entity | constant-time token check (≥ 32 characters); then a trigger only. With the platform account, an event that is not proven to be this company's leaves no row, job argument or log line; an incoming one makes the engine read this company's own list (at most once in 30 seconds). `document.*` (webhooks created before 2026-11-20) still understood |
+| TDD | `GET …/{uuid}/tdd` | `tdd_available` with its sha256: prepared, nothing more |
+| FTA answer | `reportingStatus` of the document (documented by A-Cube on 2026-12-22): *Outcome of the reporting of the document to the tax authority* | `accepted` → `reported`; `rejected` or `failed` (no answer after the last attempt) → `report_failed`, with a warning; `pending` → asked again; anything else moves nothing. Always shown as the ASP's statement |
+| Webhooks | `invoice.outbound`, `credit_note.outbound`, `invoice.inbound`, `credit_note.inbound`, `legal_entity.synchronized`, `tax_data_document.outbound`, `message_level_status.inbound`; static token; per ACCOUNT, not per legal entity | constant-time token check (≥ 32 characters); then a trigger only. With the platform account, an event that is not proven to be this company's leaves no row, job argument or log line; an incoming one makes the engine read this company's own list (at most once in 30 seconds). `document.*` (webhooks created before 2026-11-20) still understood |
 | Inbound | both collections, newest first, 100 a page, `createdAt` filter | all pages of both, TIN filter, 2-day overlap, every item checked to be this company's |
 | Account scope | a main account sees every customer | **platform account** (default): the login and the assignment database name + `database.uuid` + company + TIN → legal entity are files on the server; no match, no call; every document read must carry the assigned entity, and the seller's TRN in the XML must be the one A-Cube holds for it. **Own account**: the tenant's encrypted login; one that can list other legal entities is refused |
 | Hosts | sandbox, production | constants; production also needs `NC_ACUBE_ALLOW_PRODUCTION=1` on the server |
@@ -799,7 +800,7 @@ the code speaks the PUBLISHED contract. They are **not** evidence of compatibili
 | provider document id | A-Cube (`uuid`) | `submission.asp_document_id`, `einvoice.asp_reference` | never written into `uuid` |
 | event id | adapter, deterministic per document + status | `event.message_id` UNIQUE(provider, message_id) | repeats collapse |
 | TDD digest | adapter | `einvoice.tdd_reference` | `acube-tdd-sha256:<sha256>` |
-| FTA reference | a provider that confirms reporting | `einvoice.fta_reference` | stays empty with A-Cube |
+| FTA reference | a provider that confirms reporting | `einvoice.fta_reference` | stays empty with A-Cube: it gives an outcome, no reference |
 
 **UUID authority.** `ibr-193-ae` (fatal) requires `cbc:UUID` in the document Corner 1 validates, although Guidelines V2.1 §5.2 #7 gives
 generating it to the ASP. A-Cube takes the XML as sent and `/source` returns it byte for byte, our UUID included (proven 2026-12-22); a
@@ -816,6 +817,8 @@ repeated UUID is refused with 409. The duplicate proof rests on both.
 | `accepted`, predefined endpoint | taken for tax reporting, never exchanged | `report_only` + MLS `not_applicable` | yes |
 | `rejected` | negative Message Level Status: fix and send a new document | `mls_state = rejected` → Correct and resubmit | yes |
 | anything else | — | stored as an unmapped event, moves nothing | — |
+
+*Final* also needs the FTA outcome: while `reportingStatus` is `pending` the document is asked again, within the polling schedule.
 
 ### 9f.4 Sandbox
 
