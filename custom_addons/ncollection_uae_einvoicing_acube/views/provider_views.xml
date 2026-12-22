@@ -5,9 +5,39 @@
         <field name="model">ncollection.einvoice.provider</field>
         <field name="inherit_id" ref="ncollection_uae_einvoicing.view_einvoice_provider_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_nc_acube_check" type="object" string="Check connection" class="btn-primary"
+                            groups="ncollection_uae_einvoicing.group_einvoice_manager" invisible="adapter != 'acube'"/>
+                </header>
+            </xpath>
             <field name="adapter" position="after">
                 <field name="nc_acube_environment" invisible="adapter != 'acube'"/>
+                <field name="nc_acube_account" invisible="adapter != 'acube'"/>
             </field>
+            <xpath expr="//group[@name='credentials']" position="before">
+                <group string="A-Cube legal entity" invisible="adapter != 'acube'">
+                    <group>
+                        <field name="nc_acube_check"/>
+                        <field name="nc_acube_checked_at"/>
+                        <field name="nc_acube_check_error" invisible="not nc_acube_check_error" class="text-danger"/>
+                        <field name="nc_acube_entity_status"/>
+                    </group>
+                    <group>
+                        <field name="nc_acube_entity_name"/>
+                        <field name="nc_acube_entity_tin"/>
+                        <field name="nc_acube_entity_uuid"/>
+                        <field name="nc_acube_entity_trn"/>
+                        <field name="nc_acube_entity_capabilities"/>
+                        <field name="nc_acube_entity_synced"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="status"
+                     invisible="adapter != 'acube' or nc_acube_account != 'platform'">
+                    The service operator holds the A-Cube login on the server and assigns this company's legal entity.
+                    Only the webhook token is set here.
+                </div>
+            </xpath>
         </field>
     </record>
 </odoo>

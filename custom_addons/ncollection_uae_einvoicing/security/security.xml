@@ -112,6 +112,11 @@
         <field name="model_id" ref="model_ncollection_einvoice_event"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_einvoice_webhook_company" model="ir.rule">
+        <field name="name">E-invoice webhook log: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_webhook"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="rule_einvoice_inbound_company" model="ir.rule">
         <field name="name">Inbound e-invoice: own company</field>
         <field name="model_id" ref="model_ncollection_einvoice_inbound"/>

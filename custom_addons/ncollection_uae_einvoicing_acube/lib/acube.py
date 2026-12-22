@@ -39,6 +39,12 @@ DESIGN CONSEQUENCES
   this company's TIN, and every document read is checked to be this company's.
 * The base URL is chosen from two CONSTANTS by the provider's environment; no URL is ever taken from configuration or
   from a provider answer, and redirects are not followed, so the adapter cannot be pointed elsewhere (SSRF).
+* TWO KINDS OF ACCOUNT (``nc_acube_account``). ``own``: the login is the tenant's (above). ``platform``: ONE account of
+  the operator serves every company; its login never enters a tenant database, it is a file on the server
+  (``NC_ACUBE_ACCOUNT_FILE_<ENVIRONMENT>``). That login reaches every customer, so what a tenant may touch is set on
+  the server too: ``NC_ACUBE_BINDINGS_FILE_<ENVIRONMENT>`` maps database -> TIN -> legal entity uuid(s). A tenant can
+  type any TIN into its own company; without a binding for it nothing is called at all. A TIN is not a uuid: the pair
+  is verified against ``GET /legal-entities/{uuid}`` before the first use, and every document read must carry it.
 * Secrets (``email``, ``password``, ``webhook_token``) are read through the engine's secret reader on demand; the
   token is cached in memory only, never logged, never stored.
 """
@@ -58,6 +64,8 @@ HOSTS = {'sandbox': 'https://ae-sandbox.api.acubeapi.com', 'production': 'https:
 LOGIN_URL = 'https://common.api.acubeapi.com/login'
 # the server operator's switch: without it the production host is unreachable whatever a provider record says
 PRODUCTION_ENV = 'NC_ACUBE_ALLOW_PRODUCTION'
+ACCOUNT_FILE_ENV = 'NC_ACUBE_ACCOUNT_FILE_%s'  # the operator's login: {"email": ..., "password": ...}
+BINDINGS_FILE_ENV = 'NC_ACUBE_BINDINGS_FILE_%s'  # {"<database>": {"<TIN>": "<uuid>" or ["<current>", "<earlier>"]}}
 CALLBACK_HEADER = 'X-NC-Webhook-Token'
 TIMEOUT = 30
 TOKEN_MARGIN = 600  # renew 10 minutes before the JWT's own expiry
@@ -152,6 +160,20 @@ def _jwt_expiry(token):
         return time.time() + 3600  # an unreadable expiry: renew within the hour rather than trust 24h
 
 
+def _server_json(name, code):
+    """A JSON object from the file the server's environment names. Its content never reaches a message."""
+    path = os.environ.get(name)
+    try:
+        with open(path or '', encoding='utf-8') as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        data = None
+    if not isinstance(data, dict):
+        raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, code,
+                                    'the platform account is not set up on this server')
+    return data
+
+
 class AcubeAdapter(contract.AdapterBase):
     code = 'acube'
     ACCOUNT_SECRETS = ('email',)
@@ -169,18 +191,40 @@ class AcubeAdapter(contract.AdapterBase):
                                         'live A-Cube submission is not enabled on this server')
         self.environment = environment
         self.base = HOSTS[environment]
+        self.platform_account = getattr(provider, 'nc_acube_account', None) == 'platform'
 
     # ------------------------------------------------------------------ authentication
     def _database(self):
         env = getattr(self.provider, 'env', None)
         return env.cr.dbname if env is not None else getattr(self.provider, 'database', None)
 
+    def _credentials(self):
+        if not self.platform_account:
+            return self.secrets('email'), self.secrets('password')
+        data = _server_json(ACCOUNT_FILE_ENV % self.environment.upper(), 'platform-account-missing')
+        if not (data.get('email') and data.get('password')):
+            raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'platform-account-missing',
+                                        'the platform account is not set up on this server')
+        return str(data['email']), str(data['password'])
+
+    def _bound_entities(self):
+        """The legal entity uuids the SERVER assigned to this database and TIN, the current one first."""
+        bindings = _server_json(BINDINGS_FILE_ENV % self.environment.upper(), 'legal-entity-not-assigned')
+        mine = bindings.get(self._database())
+        uuids = mine.get(self._own_tin()) if isinstance(mine, dict) else None
+        uuids = [uuids] if isinstance(uuids, str) else uuids
+        if not isinstance(uuids, list) or not uuids or not all(isinstance(u, str) and _is_id(u) for u in uuids):
+            raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'legal-entity-not-assigned',
+                                        'no A-Cube legal entity is assigned to this company on the server')
+        return [uuid.lower() for uuid in uuids]
+
     def _token(self, renew=False):
-        email = self.secrets('email')
-        password = self.secrets('password')
+        bound = self._bound_entities() if self.platform_account else []  # nothing is called without an assignment
+        email, password = self._credentials()
         # the company's TIN is part of the key: another company means another scope check (_check_scope). So is the
         # password: a token obtained with one that was changed since is never used again, in any worker
         key = (self._database(), getattr(self.provider, 'id', None), self.environment, self._own_tin(),
+               tuple(bound),
                hashlib.sha256(json.dumps([email, password]).encode('utf-8')).hexdigest())
         cached = _TOKENS.get(key)
         if cached and not renew and cached[1] - TOKEN_MARGIN > self.clock():
@@ -217,6 +261,9 @@ class AcubeAdapter(contract.AdapterBase):
         """Refuse credentials that reach beyond this company. A sub-account may not read legal entities (403); an
         account that can is accepted only when the single legal entity it holds is this company's own (a customer
         with its own A-Cube contract). The platform's main account, which sees every customer, is refused."""
+        if self.platform_account:
+            self._verify_entity(self._read_entity(self._bound_entities()[0], token))
+            return
         response = self.transport('GET', self.base + '/legal-entities?' + urlencode({'page': 1, 'itemsPerPage': 2}),
                                   {'Authorization': 'Bearer ' + token, 'Accept': 'application/json'}, None)
         if response.status == 403:
@@ -229,6 +276,55 @@ class AcubeAdapter(contract.AdapterBase):
             raise contract.AdapterError(
                 contract.ErrorCategory.CONFIGURATION, 'account-scope',
                 'these credentials reach legal entities other than this company: use a sub-account linked to it only')
+
+    def _read_entity(self, uuid, token):
+        response = self.transport('GET', '%s/legal-entities/%s' % (self.base, uuid),
+                                  {'Authorization': 'Bearer ' + token, 'Accept': 'application/json'}, None)
+        if response.status == 404:
+            raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'legal-entity-not-found',
+                                        'the assigned legal entity does not exist at A-Cube', http_status=404)
+        if response.status != 200:
+            raise self._with_retry_after(self.classify_error(http_status=response.status, provider_code='entity'),
+                                         response)
+        try:
+            entity = response.json()
+        except ValueError:
+            entity = None
+        if not isinstance(entity, dict):
+            raise contract.AdapterError(contract.ErrorCategory.TRANSIENT, 'entity-malformed',
+                                        'the legal entity answer is malformed')
+        return entity
+
+    def _verify_entity(self, entity):
+        """The uuid and the TIN are two identifiers: that they belong together is A-Cube's word, not ours."""
+        if str(entity.get('uuid') or '').lower() != self._bound_entities()[0] \
+                or str(entity.get('tin') or '') != self._own_tin():
+            raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'legal-entity-mismatch',
+                                        'the assigned legal entity is not this company at A-Cube')
+
+    def fetch_participant(self):
+        """This company's legal entity as A-Cube holds it, for the administrator. None when this login may not read
+        legal entities (a sub-account). Never another company's."""
+        token = self._token()
+        if self.platform_account:
+            entity = self._read_entity(self._bound_entities()[0], token)
+            self._verify_entity(entity)
+        else:
+            response = self._call('GET', '/legal-entities', query={'page': 1, 'itemsPerPage': 2})
+            if response.status == 403:
+                return None
+            if response.status != 200:
+                raise self._with_retry_after(self.classify_error(http_status=response.status), response)
+            entity = next((row for row in self._items(response) if str(row.get('tin')) == self._own_tin()), None)
+            if entity is None:
+                return None
+        capabilities = entity.get('enabledCapabilities')
+        keys = [str(c.get('key')) for c in capabilities if isinstance(c, dict) and c.get('key')] \
+            if isinstance(capabilities, list) else []
+        return {'uuid': str(entity.get('uuid') or ''), 'tin': str(entity.get('tin') or ''),
+                'status': str(entity.get('status') or ''), 'vat_trn': str(entity.get('vatTrn') or ''),
+                'name': str(entity.get('nameEn') or ''), 'capabilities': sorted(keys),
+                'enabled': bool(entity.get('isEnabled')), 'network_synced_at': str(entity.get('smpSyncAt') or '')}
 
     @staticmethod
     def _with_retry_after(error, response):
@@ -300,6 +396,8 @@ class AcubeAdapter(contract.AdapterBase):
         role = 'recipient' if item.get('direction') == 'incoming' else 'sender'
         party = self._party_id(item, role).split(':', 1)[-1]
         tin = self._own_tin()
+        if self.platform_account and str(item.get('legalEntityUuid') or '').lower() not in self._bound_entities():
+            return False  # this login sees every customer: the document must name the assigned legal entity
         return (owner or party) == tin and party in ('', tin)
 
     def _number_and_owner(self, request):
@@ -522,7 +620,8 @@ class AcubeAdapter(contract.AdapterBase):
                 metadata={'tdd_reference': 'acube-tdd-sha256:' + sha}, payload_sha256=sha))
         return contract.StatusResult(
             asp_document_id=asp_document_id, correlation_id=correlation_id, events=tuple(events),
-            settled=status == 'rejected' or (status in FINAL_STATUSES and has_tdd))
+            settled=status == 'rejected' or (status in FINAL_STATUSES and has_tdd),
+            artifacts=(('tdd', tdd.body),) if has_tdd else ())
 
     # ------------------------------------------------------------------ callbacks
     def verify_callback(self, headers, body):
@@ -548,8 +647,16 @@ class AcubeAdapter(contract.AdapterBase):
             raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'malformed', 'malformed callback') from None
         if not event_type:
             raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'malformed', 'no event type')
+        event_id = str(data.get('eventId') or '')[:100]
+        if event_type == 'legal_entity.synchronized':
+            entity = str(data.get('legalEntityUuid') or data.get('legalEntityId') or '')
+            if not _is_id(entity):
+                raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'malformed', 'no legal entity id')
+            return [contract.CallbackEvent(
+                kind='trigger', status='participant', correlation_id=None, asp_document_id=None, occurred_at=None,
+                message_id='acube:%s' % (event_id or entity), metadata={'event_type': event_type})]
         if event_type not in WEBHOOKS:
-            return []  # e.g. legal_entity.synchronized: acknowledged, not a document
+            return []  # acknowledged, nothing to read
         if not _is_id(uuid):
             raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'malformed', 'no document id')
         collection, direction = WEBHOOKS[event_type]
@@ -557,7 +664,7 @@ class AcubeAdapter(contract.AdapterBase):
             collection = 'credit-notes' if 'credit' in document_type else 'invoices'
         return [contract.CallbackEvent(
             kind='trigger', status=direction, correlation_id=None, asp_document_id=self._document_id(collection, uuid),
-            occurred_at=None, message_id='acube:%s' % (str(data.get('eventId') or uuid)[:100]))]
+            occurred_at=None, message_id='acube:%s' % (event_id or uuid), metadata={'event_type': event_type})]
 
     # ------------------------------------------------------------------ inbound
     def fetch_inbound(self, asp_document_id):

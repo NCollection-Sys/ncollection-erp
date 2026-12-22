@@ -58,3 +58,136 @@ msgstr "بيئة الاختبار: ae-sandbox.api.acubeapi.com (شبكة الا�
 #: model:ir.model,name:ncollection_uae_einvoicing_acube.model_ncollection_einvoice_provider
 msgid "UAE e-invoicing provider (ASP)"
 msgstr "مزوّد خدمة الفوترة الإلكترونية (الإمارات)"
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "A submission is still open, so the A-Cube account cannot change yet."
+msgstr "ما زالت هناك عملية إرسال مفتوحة، لذا لا يمكن تغيير حساب A-Cube الآن."
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_account
+msgid "A-Cube account"
+msgstr "حساب A-Cube"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing_acube.view_einvoice_provider_form_acube
+msgid "A-Cube legal entity"
+msgstr "الكيان القانوني لدى A-Cube"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,help:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_uuid
+msgid "A-Cube's identifier of this company. It is not the TIN."
+msgstr "معرّف هذه الشركة لدى A-Cube، وهو ليس رقم التعريف الضريبي."
+
+#. module: ncollection_uae_einvoicing_acube
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing_acube.view_einvoice_provider_form_acube
+msgid "Check connection"
+msgstr "فحص الاتصال"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_acube.selection__ncollection_einvoice_provider__nc_acube_check__queued
+msgid "Checking"
+msgstr "جارٍ الفحص"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_acube.selection__ncollection_einvoice_provider__nc_acube_check__ok
+msgid "Connected"
+msgstr "متصل"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_check
+msgid "Connection"
+msgstr "الاتصال"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_checked_at
+msgid "Connection checked"
+msgstr "وقت فحص الاتصال"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_check_error
+msgid "Connection error"
+msgstr "خطأ الاتصال"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_acube.selection__ncollection_einvoice_provider__nc_acube_check__failed
+msgid "Failed"
+msgstr "فشل"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_uuid
+msgid "Legal entity ID"
+msgstr "معرّف الكيان القانوني"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_tin
+msgid "Legal entity TIN"
+msgstr "رقم التعريف الضريبي للكيان"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_status
+msgid "Legal entity status"
+msgstr "حالة الكيان القانوني"
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "Only an e-invoicing manager can check the connection."
+msgstr "مدير الفوترة الإلكترونية وحده يمكنه فحص الاتصال."
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_acube.selection__ncollection_einvoice_provider__nc_acube_account__own
+msgid "Own A-Cube account"
+msgstr "حساب A-Cube خاص"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_acube.selection__ncollection_einvoice_provider__nc_acube_account__platform
+msgid "Platform account"
+msgstr "حساب المنصة"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,help:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_account
+msgid ""
+"Platform account: the service operator's A-Cube account, kept on the server;"
+" the operator assigns this company's legal entity. Own account: a login of "
+"this company only, set below as credentials."
+msgstr ""
+"حساب المنصة: حساب مشغّل الخدمة لدى A-Cube، محفوظ على الخادم، ويحدد المشغّل "
+"الكيان القانوني لهذه الشركة. حساب خاص: بيانات دخول تخص هذه الشركة وحدها، "
+"وتُضبط أدناه."
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_synced
+msgid "Published on the network"
+msgstr "تاريخ النشر على الشبكة"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_capabilities
+msgid "Receives"
+msgstr "المستندات المستقبَلة"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_name
+msgid "Registered name"
+msgstr "الاسم المسجّل"
+
+#. module: ncollection_uae_einvoicing_acube
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing_acube.view_einvoice_provider_form_acube
+msgid ""
+"The service operator holds the A-Cube login on the server and assigns this company's legal entity.\n"
+"                    Only the webhook token is set here."
+msgstr ""
+"يحتفظ مشغّل الخدمة ببيانات الدخول إلى A-Cube على الخادم ويحدد الكيان "
+"القانوني لهذه الشركة. يُضبط هنا رمز الإشعارات فقط."
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__nc_acube_entity_trn
+msgid "VAT TRN at A-Cube"
+msgstr "رقم التسجيل الضريبي لدى A-Cube"
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "What A-Cube reports about the company is written by the adapter only."
+msgstr "ما يبلّغ به A-Cube عن الشركة يكتبه المحوّل وحده."

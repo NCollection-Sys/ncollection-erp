@@ -66,7 +66,8 @@ for use in ('sale', 'purchase'):
 one('ncollection.einvoice.config', [('company_id', '=', company.id)],
     {'company_id': company.id, 'enabled': True, 'default_payment_means_code': '10'}, 'e-invoicing configuration')
 one('ncollection.einvoice.provider', [('company_id', '=', company.id)],
-    {'name': 'A-Cube sandbox', 'company_id': company.id, 'adapter': 'acube', 'nc_acube_environment': 'sandbox'},
+    {'name': 'A-Cube sandbox', 'company_id': company.id, 'adapter': 'acube', 'nc_acube_environment': 'sandbox',
+     'nc_acube_account': 'platform'},
     'provider')
 # the licence names every installed module of ours: this is a test workspace with nothing withheld
 modules = env['ir.module.module'].search([('state', '=', 'installed')]).mapped('name')  # noqa: F821
@@ -92,4 +93,4 @@ env.cr.commit()  # noqa: F821
 print('SB changed: %s' % ('; '.join(changed) or 'nothing'))
 for what, good in checks:
     print('SB %s %s' % ('OK  ' if good else 'TODO', what))
-print('SB TODO A-Cube login: e-mail, password and webhook token are typed by the operator in "Set a credential"')
+print('SB TODO A-Cube login: typed by its owner with scripts/dev/acube_sandbox_login.py, never stored in this database')

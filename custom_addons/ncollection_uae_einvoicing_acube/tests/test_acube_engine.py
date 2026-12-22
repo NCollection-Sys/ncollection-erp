@@ -26,8 +26,9 @@ class TestAcubeEngine(InboundCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.sender = cls.env['ncollection.einvoice.provider'].sudo().create(
-            {'name': 'A-Cube (seller)', 'company_id': cls.company.id, 'adapter': 'acube'})
-        cls.provider.write({'name': 'A-Cube (buyer)', 'adapter': 'acube'})
+            {'name': 'A-Cube (seller)', 'company_id': cls.company.id, 'adapter': 'acube',
+             'nc_acube_account': 'own'})
+        cls.provider.write({'name': 'A-Cube (buyer)', 'adapter': 'acube', 'nc_acube_account': 'own'})
 
     def setUp(self):
         super().setUp()

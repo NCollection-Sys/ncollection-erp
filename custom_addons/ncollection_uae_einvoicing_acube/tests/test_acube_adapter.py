@@ -352,7 +352,7 @@ class TestAcubeCallbacks(AcubeCase):
                 self.adapter.parse_callback({}, body)
 
     def test_an_unknown_event_type_changes_nothing(self):
-        self.assertEqual(self.adapter.parse_callback({}, webhook('legal_entity.synchronized', self.uuid)), [])
+        self.assertEqual(self.adapter.parse_callback({}, webhook('invoice.archived', self.uuid)), [])
 
 
 @tagged('post_install', '-at_install')

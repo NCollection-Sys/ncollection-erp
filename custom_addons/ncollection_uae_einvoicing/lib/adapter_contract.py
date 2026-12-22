@@ -128,6 +128,9 @@ class StatusResult:
     correlation_id: Optional[str]
     events: tuple  # of CallbackEvent, oldest first
     settled: bool = False  # True when the provider has nothing further to report: the engine stops polling by itself
+    # documents the provider MADE from ours and lets us download: ('tdd', bytes). The engine keeps each content once.
+    # Holding one says nothing about what the FTA or the buyer's provider answered
+    artifacts: tuple = ()
 
 
 @dataclass(frozen=True)

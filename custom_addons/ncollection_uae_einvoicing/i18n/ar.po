@@ -1615,7 +1615,7 @@ msgstr "موضع الاستعلام عن الوارد"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_polled_at
-msgid "Nc Inbound Polled At"
+msgid "Incoming last checked"
 msgstr "آخر استعلام عن الوارد"
 
 #. module: ncollection_uae_einvoicing
@@ -3640,3 +3640,124 @@ msgstr "بصمة SHA-256 لاستجابة المزوّد، وليس الاستج
 #: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
 msgid "Only the e-invoicing engine links a received e-invoice to its draft bill."
 msgstr "محرك الفوترة الإلكترونية وحده يربط الفاتورة الإلكترونية المستلمة بفاتورتها المسودة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_webhook_message_unique
+msgid "A webhook event is recorded once."
+msgstr "يُسجَّل حدث الإشعار مرة واحدة فقط."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__delivery_count
+msgid "Deliveries"
+msgstr "مرات الاستلام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__bill_created
+msgid "Draft supplier bill created"
+msgstr "أُنشئت فاتورة مورد مسودة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__message_id
+msgid "Event ID"
+msgstr "معرّف الحدث"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__event_type
+msgid "Event Type"
+msgstr "نوع الحدث"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__last_received_at
+msgid "Last Received At"
+msgstr "آخر استلام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_environment
+msgid "Nc Inbound Environment"
+msgstr "بيئة الوارد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_webhook__result__unmatched
+msgid "No document of this company"
+msgstr "لا يوجد مستند لهذه الشركة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.actions.act_window,help:ncollection_uae_einvoicing.action_einvoice_webhook
+msgid "No webhook received yet"
+msgstr "لم يصل أي إشعار بعد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_webhook__result__queued
+msgid "Read again from the provider"
+msgstr "أُعيدت قراءته من مزوّد الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__ready
+msgid "Ready for a supplier bill"
+msgstr "جاهز لإنشاء فاتورة مورد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__received_at
+msgid "Received At"
+msgstr "وقت الاستلام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__result
+msgid "Result"
+msgstr "النتيجة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_attachment_id
+msgid "Tax Data Document (XML)"
+msgstr "مستند البيانات الضريبية (XML)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_attachment_id
+msgid ""
+"The Tax Data Document exactly as the ASP gave it. It is not a confirmation "
+"by the FTA."
+msgstr ""
+"مستند البيانات الضريبية كما قدّمه مزوّد الخدمة تماماً. وهو ليس تأكيداً من "
+"الهيئة الاتحادية للضرائب."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__bill_id
+msgid ""
+"The draft supplier bill, or for a self-billed document the draft customer "
+"invoice."
+msgstr ""
+"فاتورة المورد المسودة، أو فاتورة العميل المسودة في حالة الفوترة الذاتية."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.actions.act_window,help:ncollection_uae_einvoicing.action_einvoice_webhook
+msgid ""
+"The provider's notifications appear here. Without them the status is still "
+"read regularly."
+msgstr "تظهر هنا إشعارات مزوّد الخدمة. وتُقرأ الحالة بانتظام حتى من دونها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/webhook.py:0
+msgid "The webhook log is written by the e-invoicing engine only."
+msgstr "محرك الفوترة الإلكترونية وحده يكتب سجل الإشعارات."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_webhook
+msgid "UAE e-invoicing provider webhook log"
+msgstr "سجل إشعارات مزوّد الفوترة الإلكترونية في الإمارات"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_webhook
+#: model:ir.ui.menu,name:ncollection_uae_einvoicing.menu_einvoice_webhook
+msgid "Webhook Log"
+msgstr "سجل الإشعارات"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_webhook_list
+msgid "Webhook log"
+msgstr "سجل الإشعارات"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_environment
+msgid "Where the received e-invoices came from."
+msgstr "مصدر الفواتير الإلكترونية المستلمة."

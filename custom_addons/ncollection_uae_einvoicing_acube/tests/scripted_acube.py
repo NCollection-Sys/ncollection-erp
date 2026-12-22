@@ -46,6 +46,7 @@ class ScriptedAcube:
         self.predefined = {'9900000097', '9900000098', '9900000099'}
         self.clock = datetime(2026, 12, 19, 8, 0, tzinfo=timezone.utc)
         self.headers = {}
+        self.entity_status = 'Active'
         self.page_cap = 100  # the server's own largest page
         self.on_list = None  # called after each list answer: documents arriving while pages are read
 
@@ -65,6 +66,15 @@ class ScriptedAcube:
             'externalReferenceId': None, 'createdAt': (created or self.clock).isoformat(), 'updatedAt': None,
             'collection': collection, 'xml': xml, 'tdd': None, 'visible': not self.index_delay}
         return uuid
+
+    @staticmethod
+    def entity_uuid(tin):
+        return str(uuidlib.uuid5(uuidlib.NAMESPACE_DNS, tin))
+
+    def _entity(self, tin):
+        return {'uuid': self.entity_uuid(tin), 'tin': tin, 'status': self.entity_status, 'nameEn': 'Company ' + tin,
+                'vatTrn': tin + '00003', 'isEnabled': True, 'smpSyncAt': '2026-12-20T00:00:00+00:00',
+                'enabledCapabilities': [{'key': 'billing.invoice'}, {'key': 'billing.credit_note'}]}
 
     def receive(self, number, xml, owner, sender, collection='invoices', **extra):
         return self.store(collection, number, xml, owner, sender, direction='incoming', status='received', **extra)
@@ -90,7 +100,10 @@ class ScriptedAcube:
         if parts == ['legal-entities'] and method == 'GET':
             if self.legal_entities is None:
                 return self._answer(403)
-            return self._answer(200, [{'uuid': str(uuidlib.uuid4()), 'tin': tin} for tin in self.legal_entities])
+            return self._answer(200, [self._entity(tin) for tin in self.legal_entities])
+        if parts[0] == 'legal-entities' and len(parts) == 2 and method == 'GET':
+            tin = next((tin for tin in self.legal_entities or () if self.entity_uuid(tin) == parts[1]), None)
+            return self._answer(200, self._entity(tin)) if tin else self._answer(404)
         if parts[0] not in ('invoices', 'credit-notes'):
             return self._answer(404)
         if method == 'POST':

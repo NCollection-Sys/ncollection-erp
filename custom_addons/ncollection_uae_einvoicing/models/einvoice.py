@@ -207,7 +207,8 @@ LOCKED_FIELDS = (
 # fields only an adapter result / the state machine may write
 STATE_FIELDS = {'local_state', 'submission_state', 'exchange_state', 'fta_state', 'mls_state', 'business_state',
                 'locked'}
-NETWORK_FIELDS = {'asp_participant_id', 'asp_reference', 'exchange_reference', 'fta_reference', 'tdd_reference'}
+NETWORK_FIELDS = {'asp_participant_id', 'asp_reference', 'exchange_reference', 'fta_reference', 'tdd_reference',
+                  'tdd_attachment_id'}
 
 
 class EInvoice(models.Model):
@@ -282,6 +283,9 @@ class EInvoice(models.Model):
         copy=False,
         help="Digest of the Tax Data Document the ASP generated. It is not a confirmation by the FTA.",
     )
+    tdd_attachment_id = fields.Many2one(
+        'ir.attachment', string='Tax Data Document (XML)', readonly=True, copy=False, ondelete='restrict',
+        help="The Tax Data Document exactly as the ASP gave it. It is not a confirmation by the FTA.")
 
     # --- per-document PINT data (editable until the document is locked)
     flag_free_zone = fields.Boolean()

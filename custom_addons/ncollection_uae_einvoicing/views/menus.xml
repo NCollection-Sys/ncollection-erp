@@ -21,4 +21,6 @@
               action="action_einvoice_provider" groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
     <menuitem id="menu_einvoice_holiday" name="Official Holidays" parent="menu_einvoice_configuration" sequence="50"
               action="action_einvoice_holiday" groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
+    <menuitem id="menu_einvoice_webhook" name="Webhook Log" parent="menu_einvoice_configuration" sequence="45"
+              action="action_einvoice_webhook" groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
 </odoo>

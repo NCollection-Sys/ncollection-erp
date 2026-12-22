@@ -48,6 +48,24 @@ environment.
 characters, ours). On the server: `NC_EINVOICE_SECRET_KEY`, `NC_EINVOICE_VALIDATOR_TOKEN`. Kept by the operator, never in NCollection: the MAIN
 account. No API key, certificate or client id exists in the published contract.
 
+## 1b. The platform account (owner's decision, 2026-12-22)
+
+One main A-Cube account serves every company; sub-accounts are only for people. The provider field *A-Cube account* says which model applies:
+
+| Account | Login | Who decides what the company may touch |
+|---|---|---|
+| **Platform account** (default) | a file on the server, `NC_ACUBE_ACCOUNT_FILE_SANDBOX` / `_PRODUCTION`; never in a tenant database, never shown | the server: `NC_ACUBE_BINDINGS_FILE_*` maps database -> TIN -> legal entity uuid. No assignment, no call. The pair is verified with A-Cube, and every document read must carry that uuid |
+| **Own A-Cube account** | the tenant's write-only encrypted credentials | A-Cube: only a sub-account, or an account with this one legal entity, is accepted |
+
+The private test stack and the login (its owner types it; nothing is echoed, logged or stored on disk):
+
+    NC_ACUBE_SANDBOX_TENANTS=acubesba=<TIN A>,acubesbb=<TIN B> NC_OCA_DIR=<oca> scripts/dev/acube_sandbox_env.sh up
+    NC_SB_ODOO=nc_acube_odoo NC_SB_DB=nc_acube_db scripts/dev/einvoice_sandbox_setup.sh <TIN A> <TIN B>
+    docker exec -it nc_acube_odoo python3 /opt/nc-dev/acube_sandbox_login.py
+
+Webhooks of the platform account are account-wide: a tenant's endpoint is also told ids of other customers' documents. Such an id is
+never stored and its document is refused (not this legal entity). Polling needs no webhook.
+
 ## 2. Local preparation
 
 **One command makes both companies** (databases `acubesba` and `acubesbb`, synthetic identities, UAE books, tax maps, one product, each other

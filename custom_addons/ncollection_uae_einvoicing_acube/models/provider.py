@@ -1,10 +1,20 @@
 # -*- coding: utf-8 -*-
-"""A-Cube on the provider record: the adapter choice and the environment. Nothing else: credentials are the engine's
-encrypted, write-only secrets (``email``, ``password``, ``webhook_token``), and the hosts are constants in
-lib/acube.py,
-never configuration (so a provider record cannot point the adapter at another server)."""
+"""A-Cube on the provider record: the adapter choice, the environment, whose account logs in, and what it says about
+this company's legal entity. Credentials are never here: an own account uses the engine's encrypted, write-only secrets
+(``email``, ``password``), the platform account is a file on the server (lib/acube.py); the hosts are constants, so a
+provider record cannot point the adapter at another server."""
 
-from odoo import fields, models
+import logging
+
+from odoo import api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
+from odoo.addons.ncollection_uae_einvoicing.models.transport import CHANNEL
+
+_logger = logging.getLogger(__name__)
+MANAGER = 'ncollection_uae_einvoicing.group_einvoice_manager'
+OPEN_SUBMISSIONS = ('queued', 'in_flight', 'retry_wait', 'attention')
 
 
 class EInvoiceProviderAcube(models.Model):
@@ -16,8 +26,101 @@ class EInvoiceProviderAcube(models.Model):
         required=True,
         help="Sandbox: ae-sandbox.api.acubeapi.com (test network). Production: ae.api.acubeapi.com. Credentials are "
         "issued per environment by A-Cube.")
+    nc_acube_account = fields.Selection(
+        [('platform', 'Platform account'), ('own', 'Own A-Cube account')], string='A-Cube account',
+        default='platform', required=True,
+        help="Platform account: the service operator's A-Cube account, kept on the server; the operator assigns this "
+        "company's legal entity. Own account: a login of this company only, set below as credentials.")
+    # what A-Cube answered about this company; written by the adapter job only
+    nc_acube_entity_uuid = fields.Char(string='Legal entity ID', readonly=True, copy=False,
+                                       help="A-Cube's identifier of this company. It is not the TIN.")
+    nc_acube_entity_tin = fields.Char(string='Legal entity TIN', readonly=True, copy=False)
+    nc_acube_entity_name = fields.Char(string='Registered name', readonly=True, copy=False)
+    nc_acube_entity_status = fields.Char(string='Legal entity status', readonly=True, copy=False)
+    nc_acube_entity_trn = fields.Char(string='VAT TRN at A-Cube', readonly=True, copy=False)
+    nc_acube_entity_capabilities = fields.Char(string='Receives', readonly=True, copy=False)
+    nc_acube_entity_synced = fields.Char(string='Published on the network', readonly=True, copy=False)
+    nc_acube_checked_at = fields.Datetime(string='Connection checked', readonly=True, copy=False)
+    nc_acube_check = fields.Selection([('queued', 'Checking'), ('ok', 'Connected'), ('failed', 'Failed')],
+                                      string='Connection', readonly=True, copy=False)
+    nc_acube_check_error = fields.Char(string='Connection error', readonly=True, copy=False)
 
     def _nc_environment(self):
         if self.adapter == 'acube':
             return 'acube:%s' % self.nc_acube_environment
         return super()._nc_environment()
+
+    def _nc_acube_guard(self, vals):
+        if not self.env.su and any(name.startswith(('nc_acube_entity_', 'nc_acube_check')) for name in vals):
+            raise UserError(self.env._("What A-Cube reports about the company is written by the adapter only."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._nc_acube_guard(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._nc_acube_guard(vals)
+        before = {provider: provider.nc_acube_account for provider in self}
+        result = super().write(vals)
+        changed = self.filtered(lambda provider: provider.nc_acube_account != before[provider])
+        if changed and self.env['ncollection.einvoice.submission'].sudo().search_count(
+                [('provider_id', 'in', changed.ids), ('state', 'in', OPEN_SUBMISSIONS)], limit=1):
+            # another account may truthfully say it does not know a document this one sent: it would be sent twice
+            raise UserError(self.env._("A submission is still open, so the A-Cube account cannot change yet."))
+        if {'adapter', 'company_id', 'nc_acube_environment', 'nc_acube_account'} & set(vals):
+            super(EInvoiceProviderAcube, self.sudo()).write(self._nc_acube_blank())
+        return result
+
+    @staticmethod
+    def _nc_acube_blank():
+        return dict.fromkeys(
+            ['nc_acube_entity_%s' % name for name in (
+                'uuid', 'tin', 'name', 'status', 'trn', 'capabilities', 'synced')]
+            + ['nc_acube_checked_at', 'nc_acube_check', 'nc_acube_check_error'], False)
+
+    # ------------------------------------------------------------------ the connection check
+    def action_nc_acube_check(self):
+        """Ask A-Cube who we are. In a job: a web request never waits on a provider."""
+        if not self.env.user.has_group(MANAGER):
+            raise AccessError(self.env._("Only an e-invoicing manager can check the connection."))
+        self.check_access('write')
+        self._nc_acube_enqueue_check()
+        return True
+
+    def _nc_acube_enqueue_check(self):
+        for provider in self.filtered(lambda record: record.adapter == 'acube').sudo():
+            provider.write({'nc_acube_check': 'queued', 'nc_acube_check_error': False})
+            provider.with_delay(channel=CHANNEL, description='Check the A-Cube connection',
+                                identity_key='nc-einv-acube-check-%s' % provider.id)._nc_job_acube_check()
+
+    def _nc_participant_changed(self):
+        super()._nc_participant_changed()
+        self._nc_acube_enqueue_check()
+
+    def _nc_job_acube_check(self):
+        self.ensure_one()
+        provider = self.sudo()
+        if provider.adapter != 'acube':
+            return 'not A-Cube'
+        now = fields.Datetime.now()
+        try:
+            entity = self.env['ncollection.einvoice']._nc_adapter(provider).fetch_participant()
+        except (contract.AdapterError, UserError) as exc:
+            # category, code and our own sentence: an AdapterError never carries a credential or a provider's text
+            provider.write({'nc_acube_check': 'failed', 'nc_acube_checked_at': now,
+                            'nc_acube_check_error': str(exc)[:300], 'state': 'configured'})
+            _logger.warning('A-Cube connection check of provider %s failed: %s', provider.id,
+                            getattr(exc, 'code', type(exc).__name__))
+            return 'failed'
+        vals = dict(self._nc_acube_blank(), nc_acube_check='ok', nc_acube_checked_at=now, state='verified')
+        if entity:
+            vals.update(nc_acube_entity_uuid=entity['uuid'], nc_acube_entity_tin=entity['tin'],
+                        nc_acube_entity_name=entity['name'], nc_acube_entity_status=entity['status'],
+                        nc_acube_entity_trn=entity['vat_trn'], nc_acube_entity_synced=entity['network_synced_at'],
+                        nc_acube_entity_capabilities=', '.join(entity['capabilities']))
+            # A-Cube registers the TIN on the network when the entity becomes Active (scheme 0235)
+            vals['asp_participant_id'] = '0235:%s' % entity['tin'] if entity['status'] == 'Active' else False
+        provider.write(vals)
+        return 'ok'

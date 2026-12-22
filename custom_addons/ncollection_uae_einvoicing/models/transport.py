@@ -30,6 +30,7 @@ Work that waits on a provider runs in queue_job on the ``einvoice`` channel, nev
 (DESIGN_CRON_AND_QUEUE_TOPOLOGY.md §2): the crons here only ENQUEUE.
 """
 
+import hashlib
 import json
 import logging
 from datetime import timedelta
@@ -327,6 +328,23 @@ class EInvoiceTransport(models.Model):
         )
 
     # ------------------------------------------------------------------ helpers
+    def _nc_archive_artifacts(self, artifacts):
+        """Keep what the provider made from this document (the Tax Data Document), byte for byte, once per content.
+        The history row carries the file into the evidence package; nothing about a state is concluded from it."""
+        self.ensure_one()
+        for kind, raw in artifacts or ():
+            if kind != 'tdd' or not raw:
+                continue
+            digest = hashlib.sha256(raw).hexdigest()
+            current = self.sudo().tdd_attachment_id
+            if current and hashlib.sha256(current.raw or b'').hexdigest() == digest:
+                continue
+            attachment = self.env['ir.attachment'].sudo().create({
+                'name': '%s-tdd.xml' % self.name.replace('/', '-'), 'raw': raw, 'mimetype': 'application/xml',
+                'res_model': self._name, 'res_id': self.id})
+            self.sudo().write({'tdd_attachment_id': attachment.id})
+            self._log('tdd_archived', 'sha256 %s' % digest, attachment=attachment)
+
     def _nc_service_user(self, company):
         """The inactive service account the adapter runs as: it alone may decrypt a provider credential. Inactive, so
         it can never sign in and holds no plan seat; it is given the document's company so company rules apply."""
@@ -655,6 +673,7 @@ class EInvoiceSubmissionEngine(models.Model):
             sub.einvoice_id._log('status_poll_failed', str(exc))
             return 'poll failed'
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
+        sub.einvoice_id._nc_archive_artifacts(status.artifacts)
         if status.settled or not sub.einvoice_id._nc_awaits_provider():
             sub.write({'next_poll_at': False})
         return 'polled'
@@ -671,7 +690,7 @@ class EInvoiceEventEngine(models.Model):
             if not isinstance(event, contract.CallbackEvent) or not event.message_id:
                 continue
             if event.kind == 'trigger':
-                self._nc_trigger(provider, event)
+                self.env['ncollection.einvoice.webhook']._nc_receive(provider, event)
                 continue
             Event = self.sudo()
             if Event.search_count([('provider_id', '=', provider.id), ('message_id', '=', event.message_id)]):
@@ -702,15 +721,20 @@ class EInvoiceEventEngine(models.Model):
     @api.model
     def _nc_trigger(self, provider, event):
         """"Something happened to this document": read it from the provider in a job. A trigger is not evidence and may
-        concern a document of somebody else, so it is never stored; a lost one is made good by the polls."""
+        concern a document of somebody else, so its id is never stored; a lost one is made good by the polls.
+        Returns what was done with it, for the webhook log."""
+        if event.status == 'participant':
+            provider._nc_participant_changed()
+            return 'queued'
         if not event.asp_document_id:
-            return
+            return 'unmatched'
         if event.status == 'inbound':
             self.env['ncollection.einvoice.inbound']._nc_enqueue_fetch(provider, event.asp_document_id)
-            return
-        self.env['ncollection.einvoice.submission'].sudo().search(
-            [('provider_id', '=', provider.id), ('asp_document_id', '=', event.asp_document_id)], limit=1
-        )._nc_enqueue_poll()
+            return 'queued'
+        submission = self.env['ncollection.einvoice.submission'].sudo().search(
+            [('provider_id', '=', provider.id), ('asp_document_id', '=', event.asp_document_id)], limit=1)
+        submission._nc_enqueue_poll()
+        return 'queued' if submission else 'unmatched'
 
     @api.model
     def _nc_ingest_inbound(self, provider, event, source):

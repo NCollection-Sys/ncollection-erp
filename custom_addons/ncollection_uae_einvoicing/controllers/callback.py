@@ -72,4 +72,4 @@ class EInvoiceCallback(http.Controller):
             _logger.exception('E-invoice callback adapter failure for provider %s', provider.id)
             return _reply(503)
         env['ncollection.einvoice.event']._nc_ingest(provider, list(events or ()), 'callback')
-        return _reply(204)
+        return _reply(200)  # stored and queued in this transaction; some providers repeat anything but a 200

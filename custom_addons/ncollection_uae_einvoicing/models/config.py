@@ -207,6 +207,10 @@ class EInvoiceProvider(models.Model):
                 raise UserError(self.env._(
                     "This provider already exchanged documents for its company, so the company cannot change."))
 
+    def _nc_participant_changed(self):
+        """The provider announced that this company's registration changed. An adapter that can read it extends this;
+        the announcement itself is never believed."""
+
     def _nc_environment(self):
         """Which provider, and which of its environments, this record speaks to. An adapter with more than one
         environment extends it."""

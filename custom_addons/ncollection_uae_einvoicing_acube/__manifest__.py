@@ -2,7 +2,7 @@
 # (C8101 wants the OCA as author; this is a proprietary NCollection module.)
 {
     'name': 'NCollection UAE E-Invoicing: A-Cube adapter',
-    'version': '19.0.0.2.0',
+    'version': '19.0.0.3.0',
     'category': 'Accounting/Localizations',
     'summary': 'ASP adapter for A-Cube (MoF accreditation 188961), built against its published Gov AE OpenAPI '
     'contract. Behind the provider-neutral contract of ncollection_uae_einvoicing; NOT yet proven against the '

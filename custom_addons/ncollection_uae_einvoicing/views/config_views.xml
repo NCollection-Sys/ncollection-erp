@@ -156,7 +156,7 @@
                         <field name="nc_inbound_error" invisible="not nc_inbound_error" class="text-danger"/>
                     </group>
                     <!-- credentials: status only (configured, key version, who, when); the value is write-only -->
-                    <group string="Credentials" groups="ncollection_uae_einvoicing.group_einvoice_manager">
+                    <group string="Credentials" name="credentials" groups="ncollection_uae_einvoicing.group_einvoice_manager">
                         <field name="nc_secret_ids" nolabel="1" colspan="2">
                             <list>
                                 <field name="secret_name"/>

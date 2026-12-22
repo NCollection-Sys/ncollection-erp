@@ -692,7 +692,7 @@ class EInvoiceProviderInbound(models.Model):
     _inherit = 'ncollection.einvoice.provider'
 
     nc_inbound_cursor = fields.Char(readonly=True, copy=False, help="The provider's position in its inbound list.")
-    nc_inbound_polled_at = fields.Datetime(readonly=True, copy=False)
+    nc_inbound_polled_at = fields.Datetime(string='Incoming last checked', readonly=True, copy=False)
     nc_inbound_error = fields.Char(string='Last inbound poll error', readonly=True, copy=False)
     nc_inbound_environment = fields.Char(readonly=True, copy=False, help="Where the received e-invoices came from.")
 
