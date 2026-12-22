@@ -7,13 +7,14 @@ import { patch } from "@web/core/utils/patch";
 
 patch(Chatter.prototype, {
     get ncCanSendEmail() {
-        return this.props.threadModel === "mailing.contact" && !!this.props.threadId;
+        // REQ-003: the same Send Email on a Contact as on a mailing contact (one composer, one layout)
+        return ["mailing.contact", "res.partner"].includes(this.props.threadModel) && !!this.props.threadId;
     },
     async ncSendEmail() {
         if (this.props.saveRecord) {
             await this.props.saveRecord();
         }
-        const action = await this.env.services.orm.call("mailing.contact", "action_nc_send_email", [
+        const action = await this.env.services.orm.call(this.props.threadModel, "action_nc_send_email", [
             [this.props.threadId],
         ]);
         await this.env.services.action.doAction(action, {

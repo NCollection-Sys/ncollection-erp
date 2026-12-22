@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-004: the layout of an INDIVIDUAL e-mail (contact / mailing-contact Send Email). A business e-mail, not a
+         notification: no "Your <document>" header, no platform logo, no platform URL, no "Powered by" unless THIS
+         company switched it on. Every value comes from nc_identity (res.company._nc_email_identity), escaped by
+         t-out; the legal footer is a sanitised Html field. -->
+    <template id="nc_individual_email_layout" name="NCollection: individual e-mail">
+<html t-att-lang="lang">
+<head>
+    <meta http-equiv="Content-Type" content="text/html charset=UTF-8"/>
+</head>
+<body>
+<t t-set="ident" t-value="nc_identity or {}"/>
+<div t-att-dir="'rtl' if lang and lang.startswith('ar') else 'ltr'"
+     style="font-family: Verdana, Arial, sans-serif; font-size: 14px; color: #454748; line-height: 1.5;">
+    <div class="o_nc_individual_body" t-out="message.body"/>
+    <t t-if="ident.get('show_logo') or ident.get('show_contact') or ident.get('website') or ident.get('social') or ident.get('footer')">
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%"
+               style="margin-top: 24px; border-top: 1px solid #dddddd; padding-top: 12px; font-size: 12px; color: #777777;">
+            <tr>
+                <td valign="top" t-if="ident.get('show_logo')" style="padding-right: 12px; width: 1%;">
+                    <img t-att-src="ident['logo_url']" t-att-alt="ident.get('company_name')"
+                         t-attf-style="height: #{ident.get('logo_height', 48)}px; border: 0;"/>
+                </td>
+                <td valign="top">
+                    <t t-if="ident.get('show_contact')">
+                        <b t-attf-style="color: #{ident.get('accent')};" t-out="ident.get('company_name')"/><br/>
+                        <t t-if="ident.get('phone')"><t t-out="ident['phone']"/></t>
+                        <t t-if="ident.get('phone') and ident.get('email')"> | </t>
+                        <a t-if="ident.get('email')" t-att-href="'mailto:%s' % ident['email']"
+                           style="color: #777777; text-decoration: none;" t-out="ident['email']"/>
+                        <br t-if="ident.get('phone') or ident.get('email')"/>
+                    </t>
+                    <a t-if="ident.get('website')" t-att-href="ident['website']"
+                       t-attf-style="color: #{ident.get('accent')}; text-decoration: none;" t-out="ident['website']"/>
+                    <div t-if="ident.get('social')" style="margin-top: 4px;">
+                        <t t-foreach="ident['social']" t-as="link">
+                            <a t-att-href="link[1]" t-attf-style="color: #{ident.get('accent')}; text-decoration: none;"
+                               t-out="link[0]"/><t t-if="not link_last"> · </t>
+                        </t>
+                    </div>
+                    <div t-if="ident.get('footer')" style="margin-top: 8px;" t-out="ident['footer']"/>
+                </td>
+            </tr>
+        </table>
+    </t>
+    <div t-if="ident.get('powered_by') and ident.get('brand_name')" style="margin-top: 12px; font-size: 11px; color: #999999;">
+        Powered by <t t-out="ident['brand_name']"/>
+    </div>
+</div>
+</body>
+</html>
+    </template>
+
+    <!-- Edit Company: the tenant's own e-mail identity (REQ-004 / REQ-005: one identity source). -->
+    <record id="view_company_form_nc_email_identity" model="ir.ui.view">
+        <field name="name">res.company.form.nc.email.identity</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Email Identity" name="nc_email_identity">
+                    <p class="text-muted">How this company signs the individual e-mails written to a contact. Nothing
+                        else is printed: no platform logo, address or "Powered by" unless switched on here.
+                        E-mails already sent are never changed.</p>
+                    <group>
+                        <group>
+                            <field name="nc_email_show_logo"/>
+                            <field name="nc_email_logo_height" invisible="not nc_email_show_logo"/>
+                            <field name="nc_email_show_contact"/>
+                            <field name="nc_email_website" placeholder="https://www.example.com"/>
+                        </group>
+                        <group>
+                            <field name="nc_email_show_social"/>
+                            <field name="nc_email_accent_color" widget="color"/>
+                            <field name="nc_email_powered_by"/>
+                        </group>
+                    </group>
+                    <label for="nc_email_footer_html"/>
+                    <field name="nc_email_footer_html" placeholder="Legal footer: registration, address, notices..."/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The same section on the form Settings > Company > Edit Company opens for the Owner (ncollection_core): the tab
+         above is on Odoo's own company form, which a tenant never sees. -->
+    <record id="view_workspace_company_form_nc_email_identity" model="ir.ui.view">
+        <field name="name">ncollection.workspace.company.form.email.identity</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="ncollection_core.view_workspace_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <separator string="Email Identity" name="nc_email_identity"/>
+                <p class="text-muted">How this company signs the individual e-mails written to a contact. Nothing
+                        else is printed: no platform logo, address or "Powered by" unless switched on here.
+                        E-mails already sent are never changed.</p>
+                <group>
+                    <group>
+                        <field name="nc_email_show_logo"/>
+                        <field name="nc_email_logo_height" invisible="not nc_email_show_logo"/>
+                        <field name="nc_email_show_contact"/>
+                        <field name="nc_email_website" placeholder="https://www.example.com"/>
+                    </group>
+                    <group>
+                        <field name="nc_email_show_social"/>
+                        <field name="nc_email_accent_color" widget="color"/>
+                        <field name="nc_email_powered_by"/>
+                    </group>
+                </group>
+                <label for="nc_email_footer_html"/>
+                <field name="nc_email_footer_html" placeholder="Legal footer: registration, address, notices..."/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- A campaign template may carry its own identity for individual e-mails written from it. -->
+    <record id="view_mailing_form_nc_layout_override" model="ir.ui.view">
+        <field name="name">mailing.mailing.form.nc.layout.override</field>
+        <field name="model">mailing.mailing</field>
+        <field name="inherit_id" ref="mass_mailing.view_mail_mass_mailing_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Individual e-mail identity" name="nc_layout_override" invisible="not favorite">
+                    <group>
+                        <field name="nc_layout_override"/>
+                        <field name="nc_layout_show_logo" invisible="not nc_layout_override"/>
+                        <field name="nc_layout_show_contact" invisible="not nc_layout_override"/>
+                        <field name="nc_layout_website" invisible="not nc_layout_override"/>
+                        <field name="nc_layout_powered_by" invisible="not nc_layout_override"/>
+                    </group>
+                    <field name="nc_layout_footer_html" invisible="not nc_layout_override"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

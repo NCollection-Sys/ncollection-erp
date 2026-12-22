@@ -28,7 +28,8 @@ class TestContactWorkflow(TransactionCase):
         action = self.contact.action_nc_send_email()
         self.assertEqual(action['res_model'], 'mail.compose.message')
         self.assertEqual(action['context']['default_partner_ids'], existing.ids)    # the existing Contact, no new one
-        self.assertEqual(self.contact.partner_id, existing)
+        # REQ-003: addressed, never linked only because the e-mail matches (linking is an explicit choice)
+        self.assertFalse(self.contact.partner_id)
         self.assertEqual(action['context']['default_res_ids'], self.contact.ids)
 
     def test_send_email_refuses_invalid_and_blacklisted(self):

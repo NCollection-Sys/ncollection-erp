@@ -145,6 +145,7 @@ msgstr "الاتصال بالدعم"
 #: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__display_name
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__display_name
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_mail_server__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -174,6 +175,7 @@ msgstr "نسيت كلمة المرور؟"
 #: model:ir.model.fields,field_description:ncollection_branding.field_nc_document_stamp_mixin__id
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__id
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_mail_server__id
 msgid "ID"
 msgstr "المعرّف"
 

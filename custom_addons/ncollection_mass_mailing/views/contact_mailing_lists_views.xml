@@ -28,6 +28,13 @@
         <field name="model">mailing.contact</field>
         <field name="inherit_id" ref="mass_mailing.mailing_contact_view_form"/>
         <field name="arch" type="xml">
+            <!-- REQ-003: the complete Contacts form of the linked Contact, from every route (List, Kanban, search). -->
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="nc_button_box">
+                    <button name="action_nc_open_contact" type="object" class="oe_stat_button o_nc_mc_open_contact"
+                            icon="fa-address-card-o" string="Open Contact" invisible="not partner_id"/>
+                </div>
+            </xpath>
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-info mb-0 o_nc_mc_unlinked" role="status" invisible="partner_id or not id">
                     <span invisible="not nc_partner_candidate_ids">This mailing contact is not linked to a Contact,

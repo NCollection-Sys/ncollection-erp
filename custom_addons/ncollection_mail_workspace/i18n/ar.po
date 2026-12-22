@@ -96,6 +96,7 @@ msgstr "المرفقات"
 #. module: ncollection_mail_workspace
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_bcc
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "Bcc"
 msgstr "نسخة مخفية"
 
@@ -117,6 +118,7 @@ msgstr "إلغاء الجدولة"
 #. module: ncollection_mail_workspace
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_cc
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "Cc"
 msgstr "نسخة"
 
@@ -269,12 +271,14 @@ msgstr "المجلدات"
 #. module: ncollection_mail_workspace
 #. odoo-javascript
 #: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_compose_mode__forward
 msgid "Forward"
 msgstr "إعادة توجيه"
 
 #. module: ncollection_mail_workspace
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_from
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "From"
 msgstr "من"
 
@@ -649,6 +653,8 @@ msgstr "تم الرد"
 #. odoo-javascript
 #: code:addons/ncollection_mail_workspace/static/src/workspace/mail_workspace.xml:0
 #: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_kind__reply
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_compose_mode__reply
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "Reply"
 msgstr "رد"
 
@@ -665,11 +671,13 @@ msgstr "رداً على"
 
 #. module: ncollection_mail_workspace
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "Save draft & close"
 msgstr "حفظ المسودة وإغلاق"
 
 #. module: ncollection_mail_workspace
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "Schedule"
 msgstr "جدولة"
 
@@ -703,6 +711,7 @@ msgstr "اختر رسالة لقراءتها."
 
 #. module: ncollection_mail_workspace
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "Send"
 msgstr "إرسال"
 
@@ -766,6 +775,7 @@ msgstr "الحالة"
 #. module: ncollection_mail_workspace
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__subject
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "Subject"
 msgstr "الموضوع"
 
@@ -827,6 +837,7 @@ msgstr "مفتاح المحادثة"
 #. module: ncollection_mail_workspace
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__email_to
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "To"
 msgstr "إلى"
 
@@ -922,6 +933,7 @@ msgstr "مرفق"
 
 #. module: ncollection_mail_workspace
 #: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
 msgid "name@example.com, ..."
 msgstr "name@example.com, ..."
 
@@ -1159,3 +1171,72 @@ msgstr "أُرسلت منك"
 #: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_origin
 msgid "Sent through"
 msgstr "أُرسلت عبر"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_compose_mode
+msgid "Nc Compose Mode"
+msgstr "وضع الإنشاء"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_reply_warning
+msgid "Nc Reply Warning"
+msgstr "تنبيه الرد"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__nc_show_quote
+msgid "Show quoted history"
+msgstr "إظهار المراسلات السابقة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__quote_html
+msgid "Quoted history"
+msgstr "المراسلات السابقة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields,field_description:ncollection_mail_workspace.field_nc_mail_message__quote_source_id
+msgid "Quoted e-mail"
+msgstr "الرسالة المقتبسة"
+
+#. module: ncollection_mail_workspace
+#: model:ir.model.fields.selection,name:ncollection_mail_workspace.selection__nc_mail_message__nc_compose_mode__new
+msgid "New"
+msgstr "جديد"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
+msgid "Discard"
+msgstr "تجاهل"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
+msgid "Write your reply..."
+msgstr "اكتب ردّك..."
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
+msgid "Send later (optional)"
+msgstr "إرسال لاحقًا (اختياري)"
+
+#. module: ncollection_mail_workspace
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_reply_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_mail_workspace.view_nc_mail_message_composer
+msgid "<span>Show quoted history</span>"
+msgstr "<span>إظهار المراسلات السابقة</span>"
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "Only a draft can be discarded."
+msgstr "لا يمكن تجاهل سوى المسودات."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "You are replying to an automatic delivery notification: the mail server that sent it does not read replies. Write to the original recipient instead."
+msgstr "أنت ترد على إشعار تسليم آلي: خادم البريد الذي أرسله لا يقرأ الردود. اكتب إلى المستلم الأصلي بدلًا من ذلك."
+
+#. module: ncollection_mail_workspace
+#. odoo-python
+#: code:addons/ncollection_mail_workspace/models/message.py:0
+msgid "You are replying to an automatic reply (out of office, ticket robot ...): it may not be read by a person."
+msgstr "أنت ترد على رد آلي (خارج المكتب، نظام تذاكر ...): قد لا يقرأه شخص."

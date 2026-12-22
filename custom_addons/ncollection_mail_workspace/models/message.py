@@ -21,7 +21,7 @@ _logger = logging.getLogger(__name__)
 MAX_RECIPIENTS = 50
 SEND_LIMIT_PARAM = 'ncollection_mail_workspace.hourly_send_limit'
 SERVER_FIELDS = ('uid', 'in_reply_to', 'references', 'thread_key', 'message_id', 'folder_id', 'email_from',
-                 'replied', 'mail_mail_id', 'failure_reason', 'pending_imap', 'date')
+                 'replied', 'mail_mail_id', 'failure_reason', 'pending_imap', 'date', 'quote_html')
 # a quoted reply never re-loads the sender's remote images (tracking beacons)
 REMOTE_IMG = re.compile(r'<img\b[^>]*\bsrc=["\']?(?:https?:)?//[^>]*>', re.I)
 REMOTE_SRC = re.compile(r'(<img\b[^>]*?\s)src=("|\')(https?:)?//', re.I)
@@ -113,6 +113,16 @@ class NcMailMessage(models.Model):
     # composer: the same pair of fields and editor as a mailing (template gallery + builder)
     body_arch = fields.Html('Body', sanitize=False)
     body_html = fields.Html(sanitize='email_outgoing')
+    # REQ-002: a reply / forward is an ordinary e-mail. The new text is body_html (a plain rich-text editor, focus at
+    # the top); the earlier message is kept APART in quote_html (server-derived from quote_source_id, never from the
+    # client), shown folded under the editor and appended below the new text only when the e-mail leaves.
+    nc_compose_mode = fields.Selection([('new', 'New'), ('reply', 'Reply'), ('forward', 'Forward')],
+                                       default='new', readonly=True, copy=False)
+    quote_source_id = fields.Many2one('nc.mail.message', 'Quoted e-mail', readonly=True, ondelete='set null',
+                                      copy=False)
+    quote_html = fields.Html('Quoted history', sanitize='email_outgoing', readonly=True, copy=False)
+    nc_show_quote = fields.Boolean('Show quoted history')
+    nc_reply_warning = fields.Char(readonly=True, copy=False)
     mailing_model_id = fields.Many2one('ir.model', default=lambda s: s.env['ir.model']._get('res.partner'),
                                        ondelete='cascade')
     preview = fields.Char(compute='_compute_preview', store=True)
@@ -172,14 +182,33 @@ class NcMailMessage(models.Model):
             addrs += email_split(value or '')
         return addrs
 
+    @api.model
+    def default_get(self, fields_list):
+        """An unsaved reply already shows its quoted history (folded) and its warning. Display only: create() builds
+        both again from the source and never takes them from the client."""
+        values = super().default_get(fields_list)
+        for name in ('quote_html', 'nc_reply_warning'):
+            values.pop(name, None)   # never from a client's default_* context
+        source_id = values.get('quote_source_id') or self.env.context.get('default_quote_source_id')
+        if source_id and {'quote_html', 'nc_reply_warning'} & set(fields_list):
+            source = self.browse(int(source_id)).exists()
+            if source:
+                source.check_access('read')
+                source.mailbox_id._nc_check_member()
+                values.update({name: value for name, value in (
+                    ('quote_html', source._nc_quote()), ('nc_reply_warning', source._nc_reply_warning()))
+                    if name in fields_list})
+        return values
+
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
             # server-derived fields are never taken from the client, as values or as context defaults
             ctx = {k: v for k, v in self.env.context.items() if k not in {
-                'default_%s' % f for f in SERVER_FIELDS + ('parent_id', 'mailbox_id', 'direction', 'state')}}
+                'default_%s' % f for f in SERVER_FIELDS + (
+                    'parent_id', 'mailbox_id', 'direction', 'state', 'quote_source_id', 'nc_reply_warning')}}
             for vals in vals_list:
-                for key in ('parent_id', 'mailbox_id'):
+                for key in ('parent_id', 'mailbox_id', 'quote_source_id'):
                     if key not in vals and self.env.context.get('default_' + key):
                         vals[key] = self.env.context['default_' + key]
             self = self.with_context(**ctx)  # noqa: PLW0642
@@ -196,11 +225,20 @@ class NcMailMessage(models.Model):
                     parent.mailbox_id._nc_check_member()
                     vals.update({'in_reply_to': parent.message_id, 'thread_key': parent.thread_key,
                                  'references': ' '.join(filter(None, [parent.references, parent.message_id]))})
+                vals.pop('nc_reply_warning', None)
+                if vals.get('quote_source_id'):
+                    # REQ-002: the quoted history is rebuilt here from an e-mail the user may read, never sent by
+                    # the client (quote_html is a server field)
+                    source = self.browse(int(vals['quote_source_id'])).exists()
+                    source.check_access('read')
+                    source.mailbox_id._nc_check_member()
+                    vals['quote_html'] = source._nc_quote()
+                    vals['nc_reply_warning'] = source._nc_reply_warning()
                 self.env['nc.mail.mailbox'].browse(vals.get('mailbox_id'))._nc_check_member()
         msgs = super().create(vals_list)
         for msg in msgs.filtered(lambda m: m.direction == 'out' and not m.folder_id):
             vals = {'folder_id': msg.mailbox_id._nc_folder('drafts').id}
-            if not msg.body_arch and msg.mailbox_id.signature:
+            if not msg.body_arch and not msg.body_html and msg.mailbox_id.signature:
                 vals['body_arch'] = vals['body_html'] = Markup('<p><br/></p>') + msg.mailbox_id.signature
             msg.sudo().write(vals)
         return msgs
@@ -208,7 +246,8 @@ class NcMailMessage(models.Model):
     def write(self, vals):
         if not self.env.su:
             editable = {'email_to', 'email_cc', 'email_bcc', 'subject', 'body_arch', 'body_html',
-                        'attachment_ids', 'scheduled_at', 'mailbox_id', 'partner_id', 'mailing_model_id'}
+                        'attachment_ids', 'scheduled_at', 'mailbox_id', 'partner_id', 'mailing_model_id',
+                        'nc_show_quote'}
             if set(vals) - editable:
                 raise AccessError(self.env._('Use the mailbox actions to change this e-mail.'))
             for msg in self:
@@ -283,6 +322,15 @@ class NcMailMessage(models.Model):
     def action_save_draft(self):
         return self._nc_back()
 
+    def nc_action_discard(self):
+        """REQ-002: Discard a reply / forward draft (only a draft written here is ever deleted)."""
+        for msg in self:
+            msg.mailbox_id._nc_check_member()
+            if msg.direction != 'out' or msg.state not in ('draft', 'failed'):
+                raise UserError(self.env._('Only a draft can be discarded.'))
+        self.unlink()
+        return self._nc_back()
+
     def _nc_deliver(self, author):
         """Runs as superuser AFTER the membership / limit checks of the author."""
         self.ensure_one()
@@ -290,6 +338,9 @@ class NcMailMessage(models.Model):
         # only sanitised HTML ever leaves: body_html is sanitize='email_outgoing'; the editor's raw body_arch is
         # sanitised the same way before it can be a fallback
         body = self.body_html or html_sanitize(self.body_arch or '', sanitize_style=True, strip_classes=False) or ''
+        if self.quote_html:
+            # REQ-002: the new text first, the quoted history under it (both sanitised fields)
+            body = Markup(body) + Markup('<div class="gmail_quote nc_quote">') + self.quote_html + Markup('</div>')
         headers = {}
         if self.in_reply_to:
             headers['In-Reply-To'] = self.in_reply_to
@@ -345,14 +396,34 @@ class NcMailMessage(models.Model):
             self.env['ir.cron']._commit_progress(1)
 
     # --- reply / forward / compose --------------------------------------
+    def _nc_composer_view(self, mode):
+        """A new e-mail keeps the campaign editor and template gallery; a reply / forward (REQ-002) is an ordinary
+        e-mail: a plain rich-text editor with the quoted history folded under it, never the campaign builder."""
+        xmlid = 'view_nc_mail_message_composer' if mode in (False, 'new') else 'view_nc_mail_message_reply_composer'
+        return self.env.ref('ncollection_mail_workspace.' + xmlid).id
+
     def _nc_composer_action(self, vals):
-        """An UNSAVED composer (defaults only), so the campaign template gallery
-        is offered exactly as for a new mailing. Nothing exists until saved."""
+        """An UNSAVED composer (defaults only). Nothing exists until saved."""
+        mode = vals.get('nc_compose_mode', 'new')
+        box = self.env['nc.mail.mailbox'].browse(vals.get('mailbox_id')).sudo()
+        if mode != 'new' and box.signature:
+            # shown under the writing area, so what the user sees is what is sent; create() never adds it afterwards
+            vals = dict(vals, body_html=Markup('<p><br/></p>') + box.signature)
         context = {'default_%s' % key: value for key, value in vals.items()}
+        names = {'new': self.env._('New Message'), 'reply': self.env._('Reply'), 'forward': self.env._('Forward')}
         return {
             'type': 'ir.actions.act_window', 'res_model': 'nc.mail.message',
-            'views': [(self.env.ref('ncollection_mail_workspace.view_nc_mail_message_composer').id, 'form')],
-            'target': 'current', 'name': self.env._('New Message'), 'context': context,
+            'views': [(self._nc_composer_view(mode), 'form')],
+            'target': 'current', 'name': names[mode], 'context': context,
+        }
+
+    def nc_open_composer(self):
+        """Re-open a saved draft in the composer it was written in."""
+        self.ensure_one()
+        self.check_access('read')
+        return {
+            'type': 'ir.actions.act_window', 'res_model': 'nc.mail.message', 'res_id': self.id,
+            'views': [(self._nc_composer_view(self.nc_compose_mode), 'form')], 'target': 'current',
         }
 
     @api.model
@@ -368,34 +439,68 @@ class NcMailMessage(models.Model):
         return self._nc_composer_action({'mailbox_id': box.id, 'email_to': to or '', 'partner_id': partner.id})
 
     def _nc_quote(self):
+        """The earlier e-mail as quoted history: its sanitised body, remote images removed (no tracking beacon is
+        re-loaded by a reply)."""
         self.ensure_one()
-        return Markup('<p><br/></p><blockquote style="border-left:2px solid #ccc;padding-left:8px;margin-left:0">'
+        return Markup('<blockquote style="border-left:2px solid #ccc;padding-left:8px;margin-left:0">'
                       '<p>%s</p>%s</blockquote>') % (
             self.env._('On %(date)s, %(sender)s wrote:', date=fields.Datetime.to_string(self.date),
                        sender=self.email_from or ''),
             Markup(REMOTE_IMG.sub('', str(self.body_html or ''))))
 
+    def _nc_reply_warning(self):
+        self.ensure_one()
+        if self.nc_kind == 'bounce':
+            return self.env._('You are replying to an automatic delivery notification: the mail server that sent it '
+                              'does not read replies. Write to the original recipient instead.')
+        if self.nc_kind == 'auto':
+            return self.env._('You are replying to an automatic reply (out of office, ticket robot ...): it may not '
+                              'be read by a person.')
+        return False
+
+    def _nc_own_addresses(self):
+        """The addresses that are THIS user's side of the conversation: the mailbox the e-mail is in, and the other
+        mailboxes the user is a member of. A colleague's mailbox is a real correspondent, never dropped (REQ-002)."""
+        boxes = self.mailbox_id | self.env['nc.mail.mailbox']._nc_my_mailboxes()
+        return {email_normalize(e) for e in boxes.sudo().mapped('email') if email_normalize(e)}
+
+    def _nc_reply_recipients(self, reply_all=False):
+        """(to, cc) of a reply. To = the sender; for an e-mail this mailbox wrote itself (a sent copy), the people it
+        was written to. Only this mailbox's own address is never a To. Reply All adds every other genuine To / Cc
+        address once, without the user's own mailboxes and without duplicates."""
+        self.ensure_one()
+        own = self._nc_own_addresses()
+        me = email_normalize(self.mailbox_id.sudo().email or '')
+        sender = email_split(self.email_from or '')
+        if self.direction == 'out' or (sender and me and email_normalize(sender[0]) == me):
+            # our own e-mail (a sent copy): reply to whom it was written to
+            to_list = email_split(self.email_to or '')
+        else:
+            to_list = sender
+        to_list = [a for a in to_list if email_normalize(a) and email_normalize(a) != me]
+        seen = {email_normalize(a) for a in to_list}
+        to_list = list(dict.fromkeys(to_list))
+        cc_list = []
+        if reply_all:
+            for addr in email_split(','.join(filter(None, [self.email_to, self.email_cc]))):
+                norm = email_normalize(addr)
+                if norm and norm not in own and norm not in seen:
+                    seen.add(norm)
+                    cc_list.append(addr)
+        return ', '.join(to_list), ', '.join(cc_list)
+
     def action_reply(self, reply_all=False):
         self.ensure_one()
         self.check_access('read')
         self.mailbox_id._nc_check_member()
-        own = self.mailbox_id.email
-        to = self.email_from if self.direction == 'in' else self.email_to
-        cc = ''
-        if reply_all:
-            others = [a for a in email_split(','.join(filter(None, [self.email_to, self.email_cc])))
-                      if email_normalize(a) not in (own, email_normalize(to or ''))]
-            cc = ', '.join(others)
+        to, cc = self._nc_reply_recipients(reply_all)
         subject = self.subject or ''
         if not subject.lower().startswith('re:'):
             subject = 'Re: ' + subject
-        return self._nc_reply_create(to, cc, subject, self._nc_quote())
-
-    def _nc_reply_create(self, to, cc, subject, quote):
         return self._nc_composer_action({
-            'mailbox_id': self.mailbox_id.id, 'email_to': ', '.join(email_split(to or '')), 'email_cc': cc,
-            'subject': subject, 'partner_id': self.partner_id.id, 'body_arch': quote, 'body_html': quote,
-            'parent_id': self.id,
+            'mailbox_id': self.mailbox_id.id, 'email_to': to, 'email_cc': cc, 'subject': subject,
+            'partner_id': self.partner_id.id, 'parent_id': self.id, 'nc_compose_mode': 'reply',
+            'quote_source_id': self.id,
         })
 
     def action_reply_all(self):
@@ -411,10 +516,9 @@ class NcMailMessage(models.Model):
         copies = self.env['ir.attachment']
         for att in self.attachment_ids.sudo():
             copies |= att.copy({'res_model': 'nc.mail.message', 'res_id': 0})
-        quote = self._nc_quote()
         return self._nc_composer_action({
-            'mailbox_id': self.mailbox_id.id, 'subject': subject, 'body_arch': quote, 'body_html': quote,
-            'attachment_ids': [(6, 0, copies.ids)]})
+            'mailbox_id': self.mailbox_id.id, 'subject': subject, 'nc_compose_mode': 'forward',
+            'quote_source_id': self.id, 'nc_show_quote': True, 'attachment_ids': [(6, 0, copies.ids)]})
 
     # --- user actions on mail -------------------------------------------
     def _nc_member_check_all(self):

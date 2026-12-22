@@ -54,13 +54,29 @@ class TestMailBranding(TransactionCase):
             html = self._render(template)
             self.assertIn('NCollection ERP', html, f"{template} missing NCollection footer")
 
-    def test_layouts_embed_inline_base64_logo(self):
+    def test_layouts_embed_the_companys_own_logo_inline(self):
+        """REQ-004: the sending company's custom logo, embedded (no remote fetch), never the packaged NC mark."""
+        import base64
+        png = base64.b64encode(bytes.fromhex(
+            '89504e470d0a1a0a0000000d4948445200000001000000010806000000'
+            '1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082'))
+        self.company.logo = png
         for template in LAYOUTS:
             html = self._render(template)
-            self.assertIn(
-                'data:image/png;base64,', html,
-                f"{template} must embed the logo as an inline base64 data URI",
-            )
+            self.assertIn('data:image/png;base64,' + png.decode()[:40], html, template)
+            self.assertIn('alt="%s"' % self.company.name, html, template)
+            self.assertNotIn('/logo.png', html, "no remote logo fetch from the workspace host")
+
+    def test_no_packaged_ncollection_logo_without_a_configured_one(self):
+        """REQ-004: a company with Odoo's default logo on a platform with no configured system logo gets NO image
+        (the name stays as text), never the hard-coded NCollection PNG."""
+        self.env['ncollection.product.branding'].sudo().search([]).write({'logo': False})
+        self.company.logo = False
+        logo = self.company._nc_mail_logo()
+        if self.company.uses_default_logo or not self.company.logo:
+            self.assertFalse(logo['src'])
+        html = self._render('mail.mail_notification_layout')
+        self.assertNotIn('iVBORw0KGgoAAAANSUhEUgAAAeAAAAB4CAYAAAAqliEPAAAYk0lEQVR4nO3', html)
 
     def test_layouts_render_company_footer(self):
         self.company.write({'email': 'office@company.example', 'website': 'https://company.example'})

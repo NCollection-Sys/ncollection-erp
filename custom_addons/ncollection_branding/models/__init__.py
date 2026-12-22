@@ -18,3 +18,5 @@ from . import dashboard_pdf
 from . import footer_zones
 from . import ir_ui_view
 from . import login_content
+from . import mail_identity
+from . import mail_inline_images

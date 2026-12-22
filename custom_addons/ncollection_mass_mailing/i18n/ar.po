@@ -443,6 +443,8 @@ msgstr "فشل التسليم"
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -618,6 +620,8 @@ msgstr "كيف أُضيفت جهة الاتصال هذه. فارغ: أُضيفت
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_thread__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -1225,6 +1229,7 @@ msgstr "بريد صالح، ليس في القائمة السوداء، ومشت
 
 #. module: ncollection_mass_mailing
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_website
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_layout_website
 msgid "Website"
 msgstr "الموقع الإلكتروني"
 
@@ -2910,3 +2915,114 @@ msgstr "تم الفتح"
 #: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mail_message__nc_trace_event__replied
 msgid "replied"
 msgstr "تم الرد"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_layout_footer_html
+msgid "Footer"
+msgstr "التذييل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_layout_override
+msgid "Own e-mail identity"
+msgstr "هوية بريد خاصة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_layout_powered_by
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_powered_by
+msgid "Show \"Powered by\""
+msgstr "إظهار \"مشغل بواسطة\""
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_layout_show_contact
+msgid "Show company contact lines"
+msgstr "إظهار بيانات الاتصال بالشركة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__nc_layout_show_logo
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_show_logo
+msgid "Show company logo"
+msgstr "إظهار شعار الشركة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_accent_color
+msgid "Accent colour"
+msgstr "لون التمييز"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_footer_html
+msgid "Legal footer"
+msgstr "التذييل القانوني"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_logo_height
+msgid "Logo height (px)"
+msgstr "ارتفاع الشعار (بكسل)"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_show_contact
+msgid "Show company name, phone and e-mail"
+msgstr "إظهار اسم الشركة وهاتفها وبريدها الإلكتروني"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_show_social
+msgid "Show social links"
+msgstr "إظهار روابط التواصل الاجتماعي"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__nc_email_website
+msgid "Website shown in e-mails"
+msgstr "الموقع الظاهر في الرسائل"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.mailing_contact_view_form_nc_link
+msgid "Open Contact"
+msgstr "فتح جهة الاتصال"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.nc_individual_email_layout
+msgid "Powered by"
+msgstr "مشغل بواسطة"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_company_form_nc_email_identity
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_workspace_company_form_nc_email_identity
+msgid ""
+"How this company signs the individual e-mails written to a contact. Nothing\n"
+"                        else is printed: no platform logo, address or \"Powered by\" unless switched on here.\n"
+"                        E-mails already sent are never changed."
+msgstr "كيف توقّع هذه الشركة رسائل البريد الفردية المرسلة إلى جهة اتصال. لا يُطبع أي شيء آخر: لا شعار للمنصة ولا عنوان ولا عبارة \"مشغل بواسطة\" ما لم تُفعَّل هنا. الرسائل المرسلة سابقًا لا تتغير أبدًا."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_company_form_nc_email_identity
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_workspace_company_form_nc_email_identity
+msgid "Legal footer: registration, address, notices..."
+msgstr "التذييل القانوني: السجل، العنوان، الإشعارات..."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_company_form_nc_email_identity
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_workspace_company_form_nc_email_identity
+msgid "Email Identity"
+msgstr "هوية البريد الإلكتروني"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_form_nc_layout_override
+msgid "Individual e-mail identity"
+msgstr "هوية رسائل البريد الفردية"
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/individual_email.py:0
+msgid "The e-mail logo height must be between 16 and 200 pixels."
+msgstr "يجب أن يكون ارتفاع شعار البريد بين 16 و200 بكسل."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/individual_email.py:0
+msgid "The website shown in e-mails must start with https:// or http://."
+msgstr "يجب أن يبدأ الموقع الظاهر في الرسائل بـ https:// أو http://."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/individual_email.py:0
+msgid "A colour is a 6-digit hex value such as #1F5F8F."
+msgstr "اللون قيمة سداسية عشرية من 6 خانات مثل #1F5F8F."
