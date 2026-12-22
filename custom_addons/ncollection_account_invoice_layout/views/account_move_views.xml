@@ -18,6 +18,7 @@
                 <field name="nc_adjustment_id" column_invisible="True"/>
                 <field name="nc_discount_mode" column_invisible="True"/>
                 <field name="nc_discount_fixed" column_invisible="True"/>
+                <field name="nc_discount_from_order" column_invisible="True"/>
                 <!-- round-tripped by the web client: without it an unsaved Disc.% was lost at the next quantity / price edit -->
                 <field name="nc_discount_percent" column_invisible="True"/>
                 <field name="nc_discount_amount" string="Discount" optional="show" on_change="1" width="110px"/>

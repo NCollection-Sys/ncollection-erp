@@ -99,6 +99,12 @@ class AccountMoveLine(models.Model):
         copy=True,
         help="The discount in money when the mode is Fixed amount, in the basis of the Price column.",
     )
+    nc_discount_from_order = fields.Boolean(
+        string="Discount shared from the order",
+        copy=True,
+        help="The fixed discount is this line's share of its order line's discount: it follows the quantity while the "
+        "invoice is a draft. Cleared when the user types a discount.",
+    )
     nc_discount_percent = fields.Float(
         string="Discount percentage (as entered)",
         digits="Discount",
@@ -184,6 +190,56 @@ class AccountMoveLine(models.Model):
             line.nc_discount_percent = typed
             line.nc_discount_mode = 'percent'
 
+    def _nc_order_share(self, quantity):
+        """The share of the order line's money discount for ``quantity``, or None (REQ-006; the rule is
+        ncollection_core's order_line_pricing). Read elevated: an accountant need not see sales orders."""
+        self.ensure_one()
+        line = (self._origin or self).sudo()
+        if not line.nc_discount_from_order or line.nc_discount_mode != 'amount' or line.move_id.state != 'draft':
+            return None
+        for name in ('sale_line_ids', 'purchase_line_id'):
+            order_line = line[name] if name in line._fields else None
+            if order_line and len(order_line) == 1 and hasattr(order_line, '_nc_share_for_invoice_line'):
+                return order_line._nc_share_for_invoice_line(line, quantity)
+        return None
+
+    @api.onchange('quantity')
+    def _onchange_nc_quantity_order_share(self):
+        for line in self:
+            if line.nc_discount_mode == 'amount' and line.nc_discount_from_order:
+                share = line._nc_order_share(line.quantity)
+                if share is not None:
+                    line.nc_discount_fixed = share
+
+    def _nc_order_share_vals(self, vals):
+        """``vals`` of a quantity change on a line still carrying its order's share: the share of the new quantity goes
+        in the same write, so the discount never exceeds the line in between."""
+        self.ensure_one()
+        if 'nc_discount_fixed' in vals or vals.get('nc_discount_mode', 'amount') != 'amount':
+            return vals
+        share = self._nc_order_share(vals['quantity'])
+        if share is None:
+            return vals
+        rounding = self.currency_id.rounding or 0.01
+        if 'nc_discount_amount' in vals and float_compare(
+                vals['nc_discount_amount'], share, precision_rounding=rounding):
+            share = vals['nc_discount_amount']   # typed together with the quantity
+        elif 'discount' in vals and not self._nc_discount_follows_fixed(vals):
+            gross = vals['quantity'] * vals.get('price_unit', self.price_unit)
+            digits = self.env['decimal.precision'].precision_get('Discount')
+            if float_compare(vals['discount'], share / gross * 100.0 if gross else 0.0, precision_digits=digits):
+                return vals   # a percentage typed together with the quantity
+        vals = {key: value for key, value in vals.items() if key not in ('discount', 'nc_discount_amount')}
+        return dict(vals, nc_discount_mode='amount', nc_discount_fixed=share)
+
+    def _nc_forget_order_share(self):
+        """The user typed another discount: the line no longer follows its order."""
+        for line in self.filtered('nc_discount_from_order'):
+            share = line._nc_order_share(line.quantity)
+            if line.nc_discount_mode != 'amount' or (share is not None and float_compare(
+                    line.nc_discount_fixed, share, precision_rounding=2 * (line.currency_id.rounding or 0.01))):
+                line.nc_discount_from_order = False
+
     @api.onchange('nc_discount_amount')
     def _onchange_nc_discount_amount(self):
         """The user typed the money Discount: the amount is now the source. The mirror of the method above: Odoo also
@@ -247,6 +303,20 @@ class AccountMoveLine(models.Model):
             if not self:
                 return True
         self._nc_check_adjustment_lines_untouched(vals)
+        if 'quantity' in vals and not self.env.context.get('nc_order_share_sync'):
+            if self.env.context.get('nc_switch_move_type'):
+                # Odoo turns a negative invoice into a credit note by reversing the quantities; the money discount
+                # has the sign of its line, so it is reversed in the same write
+                own = {line: dict(vals, nc_discount_fixed=-line.nc_discount_fixed) for line in self
+                       if line.nc_discount_mode == 'amount' and not float_compare(
+                           vals['quantity'], -line.quantity, precision_digits=6)}
+            else:
+                own = {line: line._nc_order_share_vals(vals) for line in self if line.nc_discount_from_order}
+            for line, line_vals in own.items():
+                line.with_context(nc_order_share_sync=True).write(line_vals)
+                self -= line
+            if not self:
+                return True
         if 'discount' in vals and not {'nc_discount_mode', 'nc_discount_amount', 'nc_discount_fixed'} & set(vals):
             # a fixed-discount line whose quantity / price changed: the web client sends the Disc.% that FOLLOWED the
             # edit together with it. That is the derived percentage, not one the user typed, so the line stays fixed.
@@ -262,6 +332,9 @@ class AccountMoveLine(models.Model):
             else:
                 vals = dict(vals, nc_discount_mode='percent', nc_discount_percent=vals['discount'])
         result = super().write(vals)
+        if {'discount', 'nc_discount_mode', 'nc_discount_amount', 'nc_discount_fixed'} & set(vals) and (
+                'nc_discount_from_order' not in vals and not self.env.context.get('nc_switch_move_type')):
+            self._nc_forget_order_share()
         if _BASIS_FIELDS & set(vals):
             self._nc_resync_adjustments()
         return result

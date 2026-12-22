@@ -102,7 +102,8 @@ class TestPurchaseViewServesThePrintedDocument(HttpCase):
             with self.subTest(state=order.state):
                 response = self.url_open(order.action_nc_view()['url'])
                 self.assertEqual(response.status_code, 200)
-                body, _kind = self.env['ir.actions.report']._render_qweb_pdf(
+                body, _kind = self.env['ir.actions.report'].with_context(
+                        tz=self.env.ref('base.user_admin').tz)._render_qweb_pdf(   # the session's, as on a real Print
                     order.action_nc_print()['report_name'], order.ids)
                 self.assertIn(order.name, words(response.content))
                 self.assertEqual(words(response.content), words(body))
@@ -184,7 +185,9 @@ class TestPurchaseViewEqualsPrintInBothLanguages(HttpCase):
                     response = self.url_open(order.action_nc_view()['url'])
                     self.assertEqual(response.status_code, 200)
                     name = order.action_nc_print()['report_name']
-                    body, _kind = self.env['ir.actions.report']._render_qweb_pdf(name, order.ids)
+                    body, _kind = self.env['ir.actions.report'].with_context(
+                        tz=self.env.ref('base.user_admin').tz)._render_qweb_pdf(   # the session's, as on a real Print
+                        name, order.ids)
                     self.assertEqual(words(response.content), words(body))
                     self.assertEqual(bool(re.search('[؀-ۿ]', words(body))), lang == 'ar_001')
 

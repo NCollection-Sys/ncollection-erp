@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- REQ-006 B1: order lines are drawn by the account module's own copy of the list template: the Manage Columns
+         entry (ncollection_core, list_columns) is added to its column menu, for purchase.order.line only. -->
+    <t t-inherit="account.SectionAndNoteListRenderer" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='optionalFieldGroups']" position="before">
+            <t t-if="ncIsOrderLines and props.list.resModel === 'purchase.order.line'">
+                <DropdownItem class="'nc-manage-columns-inline nc-order-line-columns fw-bold'" onSelected="() => this.ncOpenManageColumns()">
+                    <i class="fa fa-fw fa-thumb-tack me-1" aria-hidden="true"/>Manage, pin and order columns…
+                </DropdownItem>
+                <div role="separator" class="dropdown-divider"/>
+            </t>
+        </xpath>
+    </t>
+</templates>

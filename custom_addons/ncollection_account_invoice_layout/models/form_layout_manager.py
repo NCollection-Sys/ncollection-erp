@@ -22,7 +22,7 @@ from odoo import Command, api, models
 from odoo.exceptions import ValidationError
 from odoo.tools.safe_eval import safe_eval
 
-from .form_layout import DEFAULTABLE, PROTECTED
+from .form_layout import DEFAULTABLE, LINES_OF, MOVE_FORM_TYPES, PROTECTED
 
 _logger = logging.getLogger(__name__)
 HIDDEN_CONTAINERS = ('button_box',)
@@ -74,7 +74,8 @@ class FormLayoutManager(models.Model):
     def _nc_node_shown(self, node, arch):
         """Whether a user can ever see ``node`` on this document type's form, and it is a real input (not a smart
         button counter, an alert, a status bar or a helper)."""
-        values = {'move_type': self.form_type if self.is_move else False, 'context': {}, 'parent': {}}
+        values = {'move_type': self.form_type if self.form_type in MOVE_FORM_TYPES else False, 'context': {},
+                  'parent': {}}
         if node.get('widget') in NOISE_WIDGETS or self._nc_invisible(node.get('invisible'), values):
             return False
         if node.tag == 'field':
@@ -121,7 +122,7 @@ class FormLayoutManager(models.Model):
                     or any(a.tag in ('list', 'kanban', 'form') for a in node.iterancestors() if a is not arch)
                     or not self._nc_node_shown(node, arch)):
                 continue
-            values = {'move_type': self.form_type if self.is_move else False}
+            values = {'move_type': self.form_type if self.form_type in MOVE_FORM_TYPES else False}
             conditional = any(
                 not self._nc_decidably_shown(element.get('invisible'), values)
                 for element in [node, *[a for a in node.iterancestors() if a is not arch]])
@@ -141,9 +142,10 @@ class FormLayoutManager(models.Model):
                 seen.add(('tab', name))
                 found.append({'kind': 'tab', 'name': name, 'original_label': page.get('string') or name,
                               'section': '', 'help': '', 'type': False, 'relation': False})
-        if model == 'account.move':
-            Line = self.env['account.move.line']
-            for node in arch.xpath("//field[@name='invoice_line_ids']/list/field"):
+        if model in LINES_OF:
+            lines_field, line_model = LINES_OF[model]
+            Line = self.env[line_model]
+            for node in arch.xpath("//field[@name='%s']/list/field" % lines_field):
                 name = node.get('name')
                 if name in Line._fields and ('line_column', name) not in seen and node.get(
                         'column_invisible') not in ('1', 'True', 'true'):
@@ -156,7 +158,9 @@ class FormLayoutManager(models.Model):
         return found
 
     def _nc_rules(self, kind, name):
-        model = 'account.move.line' if kind == 'line_column' else self._nc_model()
+        model = self._nc_model()
+        if kind == 'line_column':
+            model = LINES_OF[model][1]
         protected = kind != 'tab' and name in PROTECTED.get(model, set())
         defaultable = kind != 'tab' and name in DEFAULTABLE.get(model, set())
         if protected:
@@ -233,7 +237,8 @@ class FormLayoutManager(models.Model):
         """One layout per document type in the current company (opening the menu never shows an empty list)."""
         self.check_access('create')
         have = set(self.search([('company_id', '=', self.env.company.id)]).mapped('form_type'))
-        missing = [code for code, _label in self._fields['form_type'].selection if code not in have]
+        missing = [code for code, _label in self._fields['form_type'].selection if code not in have
+                   and self._nc_available(code)]
         for code in missing:
             try:
                 with self.env.cr.savepoint():

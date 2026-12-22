@@ -1612,3 +1612,59 @@ msgstr "الأقسام"
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_document_nc_product_image
 msgid "<span>Product Image</span>"
 msgstr "<span>صورة المنتج</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.actions.act_window,help:ncollection_account_invoice_layout.action_nc_form_layout
+msgid "Customise an invoice, bill, payment, quotation or purchase form"
+msgstr "تخصيص نموذج فاتورة أو دفعة أو عرض سعر أو شراء"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.actions.act_window,help:ncollection_account_invoice_layout.action_nc_form_layout
+msgid "Open a document type: its fields, tabs and line columns are listed, ready to rename, show / hide, reorder and default."
+msgstr "افتح نوع مستند: تظهر حقوله وتبويباته وأعمدة بنوده جاهزة لإعادة التسمية والإظهار أو الإخفاء وإعادة الترتيب وتحديد القيم الافتراضية."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__purchase_order
+msgid "Request for Quotation / Purchase Order"
+msgstr "طلب عرض سعر / أمر شراء"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__sale_order
+msgid "Quotation / Sales Order"
+msgstr "عرض سعر / أمر بيع"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid ""
+"Rename, hide or reorder the fields, tabs and line columns of this document, and give\n"
+"                        NEW documents default values. Hiding only changes what is shown: every accounting rule still\n"
+"                        applies. Fields the accounting needs can be renamed or moved, never hidden. Applies to this\n"
+"                        company only; use Preview to see a new document with the saved layout."
+msgstr "أعد تسمية حقول هذا المستند وتبويباته وأعمدة بنوده أو أخفها أو أعد ترتيبها، وحدّد قيمًا افتراضية للمستندات الجديدة. الإخفاء يغيّر ما يُعرض فقط: تبقى كل القواعد المحاسبية سارية. الحقول التي تحتاجها المحاسبة يمكن إعادة تسميتها أو نقلها، ولا يمكن إخفاؤها أبدًا. ينطبق ذلك على هذه الشركة فقط؛ استخدم المعاينة لرؤية مستند جديد بالتخطيط المحفوظ."
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_form_layout_form
+msgid "Document lines"
+msgstr "بنود المستند"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/form_layout.py:0
+msgid "The application of this document is not installed."
+msgstr "التطبيق الخاص بهذا المستند غير مثبّت."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-javascript
+#: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.js:0
+msgid "Line Columns"
+msgstr "أعمدة البنود"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__empty_lines
+msgid "Default Empty Lines"
+msgstr "عدد البنود الفارغة الافتراضي"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_discount_from_order
+msgid "Discount shared from the order"
+msgstr "خصم محسوب من الأمر"

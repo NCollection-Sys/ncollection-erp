@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Requirements 08 / 09 / 10: Form Layout & Field Management for invoices, bills, credit notes and payments.
+"""Requirements 08 / 09 / 10: Form Layout & Field Management for invoices, bills, credit notes, payments and (REQ-006)
+quotations / sales orders and RFQs / purchase orders.
 
 ONE configuration per (company, document type): the fields, tabs and invoice-line columns of that document's form
 (label, shown / hidden, order), default values of NEW documents, the number of empty invoice lines offered, and the
@@ -29,8 +30,16 @@ FORM_TYPES = [
     ('out_refund', 'Customer Credit Note'), ('in_refund', 'Vendor Credit Note'),
     ('customer_inbound', 'Customer Payment / Receipt'), ('supplier_outbound', 'Supplier Payment'),
     ('supplier_inbound', 'Supplier Receipt / Refund'), ('customer_outbound', 'Customer Refund Payment'),
+    ('sale_order', 'Quotation / Sales Order'), ('purchase_order', 'Request for Quotation / Purchase Order'),
 ]
 MOVE_FORM_TYPES = ('out_invoice', 'in_invoice', 'out_refund', 'in_refund')
+# REQ-006 B3: ONE layout per order model. A quotation becomes the sales order (an RFQ the purchase order) on the same
+# record and the same form, so two layouts would make fields move or vanish at the moment of confirmation.
+ORDER_FORM_TYPES = {'sale_order': 'sale.order', 'purchase_order': 'purchase.order'}
+# document model -> (its lines field, the line model): the documents whose line columns can be arranged
+LINES_OF = {'account.move': ('invoice_line_ids', 'account.move.line'),
+            'sale.order': ('order_line', 'sale.order.line'),
+            'purchase.order': ('order_line', 'purchase.order.line')}
 # never hidden: the accounting reads them, the law requires them, or they decide what is posted
 PROTECTED = {
     'account.move': {'partner_id', 'invoice_date', 'date', 'invoice_date_due', 'journal_id', 'currency_id',
@@ -41,6 +50,18 @@ PROTECTED = {
                         'nc_counterpart_account_id'},
     'account.move.line': {'product_id', 'name', 'quantity', 'price_unit', 'tax_ids', 'price_subtotal',
                           'price_total', 'account_id', 'display_type', 'sequence'},
+    'sale.order': {'partner_id', 'partner_invoice_id', 'partner_shipping_id', 'date_order', 'currency_id',
+                   'pricelist_id', 'order_line', 'amount_total', 'amount_untaxed', 'amount_tax', 'tax_totals', 'state',
+                   'company_id', 'name', 'fiscal_position_id', 'warehouse_id'},
+    'sale.order.line': {'product_id', 'product_template_id', 'name', 'product_uom_qty', 'product_uom_id', 'price_unit',
+                        'tax_ids', 'price_subtotal', 'price_total', 'nc_amount', 'nc_total_incl', 'display_type',
+                        'sequence', 'qty_delivered', 'qty_invoiced'},
+    'purchase.order': {'partner_id', 'date_order', 'date_planned', 'currency_id', 'order_line', 'amount_total',
+                       'amount_untaxed', 'amount_tax', 'tax_totals', 'state', 'company_id', 'name',
+                       'fiscal_position_id', 'picking_type_id'},
+    'purchase.order.line': {'product_id', 'name', 'product_qty', 'product_uom_id', 'price_unit', 'tax_ids',
+                            'price_subtotal', 'price_total', 'nc_amount', 'nc_total_incl', 'display_type', 'sequence',
+                            'qty_received', 'qty_invoiced', 'date_planned'},
 }
 # defaults offered (safe: they never decide a tax, an account or a posting)
 DEFAULTABLE = {
@@ -48,6 +69,10 @@ DEFAULTABLE = {
                      'invoice_origin', 'partner_bank_id'},
     'account.payment': {'partner_id', 'amount', 'memo'},
     'account.move.line': {'quantity', 'discount', 'name', 'price_unit'},
+    'sale.order': {'partner_id', 'client_order_ref', 'payment_term_id', 'note', 'user_id', 'origin'},
+    'sale.order.line': {'product_uom_qty'},
+    'purchase.order': {'partner_id', 'partner_ref', 'payment_term_id', 'note', 'user_id', 'origin'},
+    'purchase.order.line': {'product_qty'},
 }
 MM_TO_PX = 96 / 25.4
 
@@ -61,7 +86,7 @@ def form_type_of(model, context):
         payment_type = context.get('default_payment_type')
         if partner_type in ('customer', 'supplier') and payment_type in ('inbound', 'outbound'):
             return '%s_%s' % (partner_type, payment_type)
-    return False
+    return next((code for code, name in ORDER_FORM_TYPES.items() if name == model), False)
 
 
 class FormLayout(models.Model):
@@ -76,13 +101,13 @@ class FormLayout(models.Model):
     form_type = fields.Selection(FORM_TYPES, string='Document', required=True, tracking=True)
     item_ids = fields.One2many('ncollection.form.layout.item', 'layout_id', string='Fields, Tabs and Columns',
                                copy=True)
-    empty_lines = fields.Integer(string='Default Empty Invoice Lines', default=0, tracking=True,
+    empty_lines = fields.Integer(string='Default Empty Lines', default=0, tracking=True,
                                  help="Real, editable lines a NEW document opens with. A line nobody typed into is "
                                       "discarded when the document is saved: never stored, posted, totalled or "
                                       "printed.")
     image_width_mm = fields.Float(string='Product Image Width (mm)', default=30.0, tracking=True)
     image_height_mm = fields.Float(string='Product Image Height (mm)', default=20.0, tracking=True)
-    is_move = fields.Boolean(compute='_compute_is_move')
+    is_move = fields.Boolean(compute='_compute_is_move', help="The document has lines whose columns can be arranged.")
 
     _unique_layout = models.Constraint('unique(company_id, form_type)',
                                        'This document already has a layout in this company.')
@@ -90,7 +115,7 @@ class FormLayout(models.Model):
     @api.depends('form_type')
     def _compute_is_move(self):
         for layout in self:
-            layout.is_move = layout.form_type in MOVE_FORM_TYPES
+            layout.is_move = layout.form_type in MOVE_FORM_TYPES or layout.form_type in ORDER_FORM_TYPES
 
     @api.constrains('empty_lines', 'image_width_mm', 'image_height_mm')
     def _check_numbers(self):
@@ -119,16 +144,52 @@ class FormLayout(models.Model):
                 'image_width_px': round(width * MM_TO_PX), 'image_height_px': round(height * MM_TO_PX),
                 'image_width_mm': width, 'image_height_mm': height}
 
+    # ------------------------------------------------------------------ hooks of the order models
+    # (nc.order.form.mixin, ncollection_core: it finds this model in the registry, so Sales / Purchase never depend
+    # on the Accounting companion)
+    @api.model
+    def _nc_view_cache_key(self, records, key, view_type, options):
+        return _cache_key(records, key, view_type, options)
+
+    @api.model
+    def _nc_apply_to_view(self, records, arch, options):
+        layout = _layout_of(_view_records(records, options))
+        return apply_layout(self.env, records._name, arch, layout) if layout else arch
+
+    @api.model
+    def _nc_document_defaults(self, records, values, fields_list):
+        return _defaults(records, values, fields_list)
+
     # ------------------------------------------------------------------ the fields a form offers
     def _nc_model(self):
         self.ensure_one()
+        if self.form_type in ORDER_FORM_TYPES:
+            return ORDER_FORM_TYPES[self.form_type]
         return 'account.move' if self.form_type in MOVE_FORM_TYPES else 'account.payment'
+
+    @api.model
+    def _nc_available(self, form_type):
+        """Whether the application of this document is installed (an order kind without Sales / Purchase is not
+        offered, and a layout kept from before the application was removed is simply unused)."""
+        model = ORDER_FORM_TYPES.get(form_type)
+        return not model or model in self.env
+
+    def _nc_type_context(self):
+        """The context that opens a NEW document of this kind."""
+        self.ensure_one()
+        model = self._nc_model()
+        if model == 'account.move':
+            return {'default_move_type': self.form_type}
+        if model == 'account.payment':
+            partner_type, payment_type = self.form_type.split('_')
+            return {'default_partner_type': partner_type, 'default_payment_type': payment_type}
+        return {}
 
     def _nc_form_arch(self):
         model = self._nc_model()
-        ctx = {'default_move_type': self.form_type} if model == 'account.move' else {
-            'default_partner_type': self.form_type.split('_')[0], 'default_payment_type': self.form_type.split('_')[1]}
-        arch = self.env[model].with_context(ctx, nc_layout_raw=True).get_views(
+        if model not in self.env:
+            raise ValidationError(self.env._("The application of this document is not installed."))
+        arch = self.env[model].with_context(**self._nc_type_context(), nc_layout_raw=True).get_views(
             [(False, 'form')])['views']['form']['arch']
         return etree.fromstring(arch)
 
@@ -157,9 +218,10 @@ class FormLayout(models.Model):
                     new.append({'kind': 'field', 'name': name, 'sequence': seq,
                                 'original_label': node.get('string') or Model._fields[name].string})
                     seq += 10
-            if model == 'account.move':
-                lines = arch.xpath("//field[@name='invoice_line_ids']/list/field")
-                Line = self.env['account.move.line']
+            if model in LINES_OF:
+                lines_field, line_model = LINES_OF[model]
+                lines = arch.xpath("//field[@name='%s']/list/field" % lines_field)
+                Line = self.env[line_model]
                 for node in lines:
                     name = node.get('name')
                     if name in Line._fields and ('line_column', name) not in have and node.get(
@@ -181,11 +243,9 @@ class FormLayout(models.Model):
         """A NEW document of this type, in a dialog, with the layout as saved: nothing is created unless saved."""
         self.ensure_one()
         model = self._nc_model()
-        ctx = {'default_move_type': self.form_type} if model == 'account.move' else {
-            'default_partner_type': self.form_type.split('_')[0],
-            'default_payment_type': self.form_type.split('_')[1]}
         return {'type': 'ir.actions.act_window', 'res_model': model, 'view_mode': 'form', 'target': 'new',
-                'name': self.env._("Preview: %s", dict(FORM_TYPES)[self.form_type]), 'context': ctx}
+                'name': self.env._("Preview: %s", dict(self._fields['form_type']._description_selection(self.env))[
+                    self.form_type]), 'context': self._nc_type_context()}
 
     def write(self, vals):
         result = super().write(vals)
@@ -222,9 +282,12 @@ class FormLayoutItem(models.Model):
 
     def _nc_target_model(self):
         self.ensure_one()
-        if self.kind == 'line_column':
-            return 'account.move.line'
-        return self.layout_id._nc_model() if self.layout_id.form_type else False
+        if not self.layout_id.form_type:
+            return False
+        model = self.layout_id._nc_model()
+        if model not in self.env:
+            return False
+        return LINES_OF[model][1] if self.kind == 'line_column' and model in LINES_OF else model
 
     @api.depends('kind', 'name', 'layout_id.form_type')
     def _compute_protected(self):
@@ -357,8 +420,8 @@ def apply_layout(env, model, arch, layout):
             for pos, p in sorted(zip(positions, ordered), key=lambda pp: pp[0]):
                 notebook.insert(pos, p)
     # invoice-line columns + line defaults (context of the one2many)
-    if model == 'account.move':
-        for lines in arch.xpath("//field[@name='invoice_line_ids']"):
+    if model in LINES_OF:
+        for lines in arch.xpath("//field[@name='%s']" % LINES_OF[model][0]):
             for node in lines.xpath("./list/field"):
                 item = cols.get(node.get('name'))
                 if not item:

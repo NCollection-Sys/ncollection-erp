@@ -63,6 +63,8 @@ from . import test_list_pin_control
 from . import test_permission_profiles
 from . import test_api_model_overrides
 from . import test_owner_import
+from . import test_req001_owner_export
+from . import test_req005_unified_settings
 from . import test_permission_unified
 from . import test_profile_templates
 from . import test_user_edit

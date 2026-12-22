@@ -80,7 +80,9 @@ MATRIX_ALLOWED_DIRECT = {
         'ncollection_uae_einvoicing.group_einvoice_manager',
         'base.group_partner_manager',
         'mass_mailing.group_mass_mailing_user',
+        'base.group_allow_export',
         'payroll.group_payroll_manager',
+        'product.group_product_manager',
     },
 }
 

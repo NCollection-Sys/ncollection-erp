@@ -3378,3 +3378,13 @@ msgstr "بعض ضرائب المبيعات ليس لها فئة ضريبية و�
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 msgid "The XML is generated, archived and locally checked. It has not been officially validated yet."
 msgstr "تم إنشاء ملف XML وأرشفته وفحصه محلياً. لم يتم التحقق منه رسمياً بعد."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__bill_created
+msgid "Draft supplier bill created"
+msgstr "أُنشئت فاتورة مورّد مسودة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__ready
+msgid "Ready for a supplier bill"
+msgstr "جاهز لفاتورة مورّد"

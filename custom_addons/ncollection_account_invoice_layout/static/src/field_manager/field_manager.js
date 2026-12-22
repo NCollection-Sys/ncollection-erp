@@ -13,7 +13,7 @@ import { rpcBus } from "@web/core/network/rpc";
 const KINDS = [
     ["field", _t("Fields")],
     ["tab", _t("Tabs")],
-    ["line_column", _t("Invoice Line Columns")],
+    ["line_column", _t("Line Columns")],
 ];
 
 export class NcFieldManager extends Component {

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-005: ONE General Settings page. Odoo's own settings form (every installed application, guarded save) is the
+         page a Workspace Administrator opens from Settings > General Settings; its General Settings app now carries
+         the curated page's link blocks, the Company block with ALL SIX functions included. Each block is shown by the
+         user's level on its section (models/settings_unified.py); every target page checks again. -->
+    <record id="res_config_settings_view_form_nc_unified" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.ncollection.unified</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']" position="inside">
+                <field name="nc_level_overview" invisible="1"/>
+                <field name="nc_level_users" invisible="1"/>
+                <field name="nc_level_roles" invisible="1"/>
+                <field name="nc_level_teams" invisible="1"/>
+                <field name="nc_level_security" invisible="1"/>
+                <field name="nc_level_company" invisible="1"/>
+                <field name="nc_level_document_layout" invisible="1"/>
+                <field name="nc_level_appearance" invisible="1"/>
+                <field name="nc_level_document_stamps" invisible="1"/>
+                <field name="nc_level_print_settings" invisible="1"/>
+                <field name="nc_level_interface_text" invisible="1"/>
+                <field name="nc_level_system" invisible="1"/>
+                <field name="nc_can_delegate" invisible="1"/>
+            </xpath>
+            <xpath expr="//app[@name='general_settings']/*[1]" position="before">
+                        <block title="Users &amp; Access" name="nc_access">
+                            <setting id="nc_users" string="Users" help="Invite, activate and deactivate the people of this workspace."
+                                     invisible="nc_level_users == 'hidden'">
+                                <button name="%(action_workspace_users)d" icon="oi-arrow-right" type="action"
+                                        string="Manage Users" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_roles" string="Roles &amp; Permissions" help="What each role may do."
+                                     invisible="nc_level_roles == 'hidden'">
+                                <button name="%(action_role)d" icon="oi-arrow-right" type="action"
+                                        string="Manage Roles" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_teams" string="Teams &amp; Departments" help="Sales teams and departments."
+                                     invisible="nc_level_teams == 'hidden'">
+                                <button name="%(action_workspace_teams)d" icon="oi-arrow-right" type="action"
+                                        string="Manage Teams" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_security" string="Security" help="Sign-in history and security events."
+                                     invisible="nc_level_security == 'hidden'">
+                                <button name="%(action_workspace_security)d" icon="oi-arrow-right" type="action"
+                                        string="Open Security" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_delegation" string="Delegated Settings"
+                                     help="Let named users change one settings section, where the platform allows it."
+                                     invisible="not nc_can_delegate">
+                                <button name="%(action_settings_delegation)d" icon="oi-arrow-right" type="action"
+                                        string="Manage Delegation" class="btn-link"/>
+                            </setting>
+                        </block>
+                        <block title="Company" name="nc_company">
+                            <setting id="nc_company_details" string="Company" help="Name, address, tax and registration numbers, logo."
+                                     invisible="nc_level_company == 'hidden'">
+                                <button name="%(action_workspace_company)d" icon="oi-arrow-right" type="action"
+                                        string="Edit Company" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_document_layout" string="Document Layout"
+                                     help="Layout, colours, header and the three footer zones of printed documents."
+                                     invisible="nc_level_document_layout == 'hidden'">
+                                <button name="%(web.action_base_document_layout_configurator)d" icon="oi-arrow-right"
+                                        type="action" string="Configure Document Layout" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_appearance" string="Appearance" help="This workspace's colours and login page."
+                                     invisible="nc_level_appearance == 'hidden'">
+                                <button name="%(action_workspace_appearance)d" icon="oi-arrow-right" type="action"
+                                        string="Edit Appearance" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_stamps" string="Document Stamps" help="Stamp templates printed on documents."
+                                     invisible="nc_level_document_stamps == 'hidden'">
+                                <button name="%(ncollection_branding.action_document_stamp)d" icon="oi-arrow-right"
+                                        type="action" string="Manage Stamps" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_print" string="Print Settings" help="Document types, paper and print behaviour."
+                                     invisible="nc_level_print_settings == 'hidden'">
+                                <button name="%(ncollection_branding.action_print_settings)d" icon="oi-arrow-right"
+                                        type="action" string="Open Print Settings" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_interface_text" string="Interface Text"
+                                     help="Rename labels, menus and screen texts; terminology and history."
+                                     invisible="nc_level_interface_text == 'hidden'">
+                                <button name="%(action_label_override)d" icon="oi-arrow-right" type="action"
+                                        string="Manage Labels" class="btn-link"/>
+                                <button name="%(action_label_rule)d" icon="oi-arrow-right" type="action"
+                                        string="Terminology" class="btn-link"/>
+                            </setting>
+                        </block>
+                        <block title="Workspace" name="nc_workspace">
+                            <setting id="nc_overview" string="Overview" help="Plan, users and health of this workspace."
+                                     invisible="nc_level_overview == 'hidden'">
+                                <button name="%(action_workspace_overview)d" icon="oi-arrow-right" type="action"
+                                        string="Open Overview" class="btn-link"/>
+                            </setting>
+                            <setting id="nc_system" string="System" help="Workspace information and developer tools."
+                                     invisible="nc_level_system == 'hidden'">
+                                <button name="%(action_workspace_system)d" icon="oi-arrow-right" type="action"
+                                        string="Open System" class="btn-link"/>
+                            </setting>
+                        </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

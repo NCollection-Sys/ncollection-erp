@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 A1/A2/A4 on RFQ / purchase order lines: see ncollection_sale_documents/views/sale_order_line_pricing.xml. -->
+    <record id="purchase_order_form_nc_line_pricing" model="ir.ui.view">
+        <field name="name">purchase.order.form.nc.line.pricing</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">70</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="aggregated_fields">nc_amount,nc_total_incl</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="before">
+                <!-- REQ-006 A11: the product's own picture (its access rules apply), opt-in like on invoices -->
+                <field name="nc_product_image" widget="image" options="{'size': [32, 32]}" optional="hide" string="Image"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="after">
+                <field name="nc_placeholder" column_invisible="True"/>
+                <field name="nc_discount_mode" column_invisible="True"/>
+                <field name="nc_discount_fixed" column_invisible="True"/>
+                <field name="nc_discount_amount" string="Discount" optional="hide" on_change="1" width="110px"
+                       readonly="qty_invoiced != 0"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="after">
+                <field name="nc_amount" string="Amount" optional="show" on_change="1" width="150px"
+                       readonly="qty_invoiced != 0" invisible="display_type"/>
+                <field name="nc_total_incl" string="Total incl. Tax" optional="show" on_change="1" width="150px"
+                       readonly="qty_invoiced != 0" invisible="display_type"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_total']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+            <xpath expr="//group[@name='other_info']" position="inside">
+                <field name="nc_print_title_enabled" string="Custom print title"/>
+                <field name="nc_print_title" string="Custom title" placeholder="PURCHASE ORDER"
+                       invisible="not nc_print_title_enabled" required="nc_print_title_enabled"/>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']/.." position="before">
+                <group class="oe_subtotal_footer nc_discount_summary" invisible="not nc_has_discount">
+                    <field name="nc_has_discount" invisible="1"/>
+                    <field name="nc_total_discount" string="Total Discount"/>
+                    <field name="nc_total_after_discount" string="Total After Discount"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

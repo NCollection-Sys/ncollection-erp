@@ -42,6 +42,14 @@
         <field name="code">action = model.nc_settings_entry_action()</field>
     </record>
     <record id="menu_workspace_settings_root" model="ir.ui.menu"><field name="action" ref="action_nc_settings_entry"/></record>
-    <record id="menu_nc_all_app_settings" model="ir.ui.menu"><field name="sequence">1</field></record>
-    <record id="menu_workspace_business_settings" model="ir.ui.menu"><field name="sequence">2</field></record>
+    <!-- REQ-005: ONE entry. "General Settings" opens what the Settings app opens (the complete form for a Workspace
+         Administrator, the delegated sections for a delegate); "All App Settings" is no longer a menu (its action
+         stays, so old links and bookmarks still open the same form). -->
+    <record id="menu_workspace_business_settings" model="ir.ui.menu">
+        <field name="action" ref="action_nc_settings_entry"/>
+        <field name="sequence">1</field>
+    </record>
+    <!-- by its action, not its XML ID: once removed the ID no longer exists and an id-based delete logs an error on
+         every later upgrade -->
+    <delete model="ir.ui.menu" search="[('action', '=', 'ir.actions.act_window,%d' % ref('ncollection_core.action_nc_all_app_settings'))]"/>
 </odoo>

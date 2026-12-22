@@ -116,7 +116,8 @@ class TestSalePreviewIsPrint(HttpCase):
         self.authenticate('admin', 'admin')
         response = self.url_open(action['url'])
         self.assertEqual(response.status_code, 200)
-        body, _kind = report._render_qweb_pdf(report.report_name, order.ids)
+        body, _kind = report.with_context(
+            tz=self.env.ref('base.user_admin').tz)._render_qweb_pdf(report.report_name, order.ids)
         self.assertIn(order.name, _words(response.content))
         self.assertEqual(_words(response.content), _words(body))
 
@@ -169,12 +170,18 @@ class TestSaleLinesAndFileNames(TestSaleDuplicate):
     def test_amount_follows_price_and_total_incl_tax_is_shown(self):
         from lxml import etree
         arch = etree.fromstring(self.env['sale.order'].get_views([(False, 'form')])['views']['form']['arch'])
+        # REQ-006: Odoo's read-only columns stay in the arch but hidden; the editable Amount / Total incl. Tax
+        # (nc_amount / nc_total_incl) are the visible columns, still right after Price (LINE-01/02 order kept)
         fields = [(f.get('name'), f.get('string'), f.get('optional'))
-                  for f in arch.xpath("//field[@name='order_line']/list")[0].findall('field')]
+                  for f in arch.xpath("//field[@name='order_line']/list")[0].findall('field')
+                  if f.get('column_invisible') not in ('True', '1')]
         names = [f[0] for f in fields]
         price = names.index('price_unit')
-        self.assertEqual(names[price + 1:price + 4], ['price_subtotal', 'price_total', 'price_total'])
-        self.assertIn(('price_total', 'Total incl. Tax', 'show'), fields)
+        self.assertEqual(fields[price + 1:price + 3],
+                         [('nc_amount', 'Amount', 'show'), ('nc_total_incl', 'Total incl. Tax', 'show')])
+        shown = [f[0] for f in fields if f[2] != 'hide']  # Odoo's optional "Tax excl." column stays opt-in
+        self.assertNotIn('price_subtotal', shown)
+        self.assertNotIn('price_total', shown)
 
     def test_a_quotation_and_an_order_are_named_as_what_they_are(self):
         order = self._order()

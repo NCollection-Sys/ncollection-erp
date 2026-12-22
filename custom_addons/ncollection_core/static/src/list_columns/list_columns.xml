@@ -24,7 +24,7 @@
                     t-on-drop="(ev) => this.onDrop(ev, row_index)">
                     <i class="fa fa-bars text-muted nc-cols-handle" title="Drag to reorder" aria-hidden="true"/>
                     <input type="checkbox" class="form-check-input m-0" t-att-checked="row.visible"
-                           t-att-aria-label="row.label" t-on-change="(ev) => { row.visible = ev.target.checked; }"/>
+                           t-att-disabled="row.locked" t-att-aria-label="row.label" t-on-change="(ev) => { row.visible = ev.target.checked; }"/>
                     <span class="flex-grow-1 nc-cols-label" t-esc="row.label"/>
                     <!-- N12: a visible Pin / Unpin toggle (pressed = pinned); off for a hidden column or at the limit -->
                     <button type="button" class="btn btn-sm nc-cols-pin text-nowrap"

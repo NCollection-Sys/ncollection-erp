@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 C7: a custom print title switched on for THIS quotation / order replaces the stock heading (the number
+         still follows). Escaped by t-out, never markup. -->
+    <template id="report_saleorder_document_nc_print_title" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//t[@t-set='layout_document_title']" position="after">
+            <t t-if="doc._nc_document_title()" t-set="layout_document_title">
+                <span t-out="doc._nc_document_title()"/> <span t-field="doc.name"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

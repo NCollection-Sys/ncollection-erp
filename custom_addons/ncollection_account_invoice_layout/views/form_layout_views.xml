@@ -23,13 +23,13 @@
                 <sheet>
                     <div class="oe_title"><h1><field name="form_type" readonly="id"/></h1></div>
                     <p class="text-muted">
-                        Rename, hide or reorder the fields, tabs and invoice-line columns of this document, and give
+                        Rename, hide or reorder the fields, tabs and line columns of this document, and give
                         NEW documents default values. Hiding only changes what is shown: every accounting rule still
                         applies. Fields the accounting needs can be renamed or moved, never hidden. Applies to this
                         company only; use Preview to see a new document with the saved layout.
                     </p>
                     <group>
-                        <group string="Invoice lines" invisible="not is_move">
+                        <group string="Document lines" invisible="not is_move">
                             <field name="empty_lines"/>
                             <field name="image_width_mm"/>
                             <field name="image_height_mm"/>
@@ -51,8 +51,8 @@
         <field name="name">Form Layout &amp; Field Management</field>
         <field name="res_model">ncollection.form.layout</field>
         <field name="view_mode">list,form</field>
-        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Customise an invoice, bill, credit note or payment form</p>
-            <p>Open a document type: its fields, tabs and invoice-line columns are listed, ready to rename, show / hide, reorder and default.</p></field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Customise an invoice, bill, payment, quotation or purchase form</p>
+            <p>Open a document type: its fields, tabs and line columns are listed, ready to rename, show / hide, reorder and default.</p></field>
     </record>
 
     <!-- Requirement 08: opening the menu never shows an empty list: one layout per document type in the current

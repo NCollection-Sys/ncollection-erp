@@ -73,11 +73,21 @@ ROLE_IMPLICATIONS = {
         # Option A the Owner had it through base.group_system; without it the whole app was refused. Sending stays
         # Odoo's queue.
         'mass_mailing.group_mass_mailing_user',
+        # REQ-001: Odoo's own Export right. The Owner had it only through Platform Admin -> Enter Company (the proxy
+        # holds base.group_system, which list_controller.js treats as export-enabled), never on a direct login, so
+        # Export was missing from every Actions menu. The ORM guard (models/export_permission.py) and the
+        # /web/export guard (controllers/export_guard.py) read this same group; record rules and allowed_company_ids
+        # still bound what an export can read. Narrower roles keep it only through a Module Permission Profile.
+        'base.group_allow_export',
         # REQ-007: Payroll of an entitled workspace (Al Andalus, 2026-12-21). OCA payroll gives its manager group to
         # uid 2 only (base.user_admin in its data), so a SECOND Owner of the same workspace had no Payroll at all.
         # Linked only where payroll is installed (skipped otherwise, on every registry load). Employees, Managers,
         # CEO and Accountants get nothing from this: payroll stays with the Owner and whom a profile grants it to.
         'payroll.group_payroll_manager',
+        # REQ-001 audit: Odoo gives "Products / Create" to uid 2 and to base.group_system only, so with Option A every
+        # ADDITIONAL Owner administered Purchase and Inventory but could not create a product. The other app-manager
+        # groups (Sales, Accounting, HR, ...) stay an open owner decision: ARCHITECTURE_SECURITY.md 4.4.
+        'product.group_product_manager',
     ],
 }
 
