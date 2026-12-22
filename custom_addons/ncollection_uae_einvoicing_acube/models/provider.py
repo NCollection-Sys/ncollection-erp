@@ -112,8 +112,9 @@ class EInvoiceProviderAcube(models.Model):
                                 identity_key='nc-einv-acube-check-%s' % provider.id)._nc_job_acube_check()
 
     def _nc_participant_changed(self):
-        super()._nc_participant_changed()
+        result = super()._nc_participant_changed()
         self._nc_acube_enqueue_check()
+        return result
 
     def _nc_job_acube_check(self):
         self.ensure_one()

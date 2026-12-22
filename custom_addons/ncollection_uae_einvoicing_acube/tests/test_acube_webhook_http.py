@@ -5,11 +5,12 @@ endpoint itself answered 500 to every request until the first run against A-Cube
 import base64
 import json
 import os
+import secrets
 from unittest.mock import patch
 
 from odoo.tests import HttpCase, tagged
 
-TOKEN = 'webhook-token-of-this-test-0123456789abcdef'
+TOKEN = secrets.token_urlsafe(32)
 DOCUMENT = '01a29ba1-539a-7f3d-9d07-579037474185'
 
 
