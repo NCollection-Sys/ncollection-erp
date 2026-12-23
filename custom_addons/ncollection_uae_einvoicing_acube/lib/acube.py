@@ -443,7 +443,7 @@ class AcubeAdapter(contract.AdapterBase):
         owner = (request.buyer_endpoint if request.self_billed else request.seller_endpoint).split(':', 1)[-1]
         if owner != self._own_tin():
             raise contract.AdapterError(contract.ErrorCategory.REJECTED, 'owner-mismatch',
-                                        'the sender of the document is not the company of this provider')
+                                        'not sent: the sender of the document is not the company of this provider')
         return number, owner
 
     def _check_registered_trn(self, request):
@@ -464,7 +464,8 @@ class AcubeAdapter(contract.AdapterBase):
         if stated and stated != {self._registered_trn()} and stated != {self._registered_trn(fresh=True)}:
             raise contract.AdapterError(
                 contract.ErrorCategory.REJECTED, 'trn-mismatch',
-                'the VAT registration number of the company is not the one A-Cube holds for its legal entity')
+                'not sent: the VAT registration number in the document is not the one A-Cube holds for the '
+                'legal entity')
 
     def _registered_trn(self, fresh=False):
         uuid = self._bound_entities()[0]
@@ -579,7 +580,7 @@ class AcubeAdapter(contract.AdapterBase):
                 self._check_registered_trn(request)
             token = None if existing else self._token()
         except contract.AdapterError as exc:
-            if exc.category == contract.ErrorCategory.REJECTED:
+            if exc.code in ('trn-mismatch', 'owner-mismatch'):
                 # nothing was sent, and these bytes never can be: the document needs a correction, not a retry
                 return contract.SubmissionResult(
                     status='rejected', correlation_id=request.correlation_id,

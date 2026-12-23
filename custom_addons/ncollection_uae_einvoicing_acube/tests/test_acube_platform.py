@@ -122,6 +122,12 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
                              ('rejected', 'trn-mismatch', True, []))
         self.assertEqual(self.adapter.submit(self.with_trn(OWNER_TIN + '00003')).status, 'accepted')
 
+    def test_a_refused_login_never_refuses_the_document(self):
+        odd = contract.AdapterError(contract.ErrorCategory.REJECTED, '422', 'the login answer was odd')
+        with patch.object(acube.AcubeAdapter, '_find_existing', side_effect=odd):
+            result = self.adapter.submit(self.make_request())
+        self.assertEqual((result.status, result.not_stored), ('failed', True))
+
     def test_a_registration_corrected_at_acube_is_seen_at_once(self):
         with patch.dict(acube._REGISTERED_TRN, {('sandbox', entity(OWNER_TIN)): ('999', self.adapter.clock() + 999)}):
             self.assertEqual(self.adapter.submit(self.with_trn(OWNER_TIN + '00003')).status, 'accepted')

@@ -423,7 +423,8 @@ class EInvoice(models.Model):
         help="Not required: no e-invoice obligation (see Scope). Draft: not prepared yet. Invalid: blocking findings "
         "or failed official validation. Ready: prepared (and possibly turned into XML), not yet officially "
         "validated. Validated: the official PINT-AE rules passed, nothing has been transmitted. Sending: waiting to "
-        "be sent, or the ASP has not confirmed yet that it holds it. Submitted: the ASP holds it. Accepted: the "
+        "be sent, or the ASP has not confirmed yet that it holds it. Needs attention: it stopped and "
+        "waits for a person. Submitted: the ASP holds it. Accepted: the "
         "receiving side answered positively, or the ASP accepted a document that is not exchanged with a buyer; what "
         "happened to the tax data is a separate status. Rejected: the ASP or the receiving side refused it. Not sent: "
         "every attempt failed and the ASP does not hold it. Corrected: a newer e-invoice replaced it.",

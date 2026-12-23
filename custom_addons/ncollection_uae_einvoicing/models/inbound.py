@@ -505,7 +505,8 @@ class EInvoiceInbound(models.Model):
                     'ref': facts['number'], 'invoice_date': facts['issue_date'],
                     'invoice_date_due': facts['due_date'] or facts['issue_date'], 'currency_id': currency.id,
                     'invoice_line_ids': lines, 'nc_inbound_id': self.id,
-                    'narration': (Markup('<strong>%s</strong><br/>') % self.env._(
+                    'narration': (Markup('<strong>%s</strong><br/>') % self.with_context(
+                        lang=company.partner_id.lang or self.env.lang).env._(
                         'TEST DOCUMENT (sandbox): not a real invoice.')
                                   if self.is_test_environment else Markup('')) + Markup(
                                       'E-invoice %s (UUID %s) received through %s, provider id %s') % (
