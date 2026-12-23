@@ -687,8 +687,10 @@ class EInvoiceSubmissionEngine(models.Model):
             return 'poll failed'
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
         sub.einvoice_id._nc_archive_artifacts(status.artifacts)
-        if status.settled or not sub.einvoice_id._nc_awaits_provider():
+        if not status.incomplete and (status.settled or not sub.einvoice_id._nc_awaits_provider()):
             sub.write({'next_poll_at': False})
+        elif status.retry_after and sub.next_poll_at:
+            sub.next_poll_at = max(sub.next_poll_at, now + timedelta(seconds=status.retry_after))
         return 'polled'
 
 
@@ -781,6 +783,10 @@ class EInvoiceEventEngine(models.Model):
             return self.env['ncollection.einvoice']  # ids disagree: never guess which document it is about
         return sub.einvoice_id
 
+    def _nc_references(self):
+        meta = json.loads(self.metadata_json or '{}')
+        return {field: _safe_text(str(meta[key]), 200) for key, field in REFERENCE_KEYS.items() if meta.get(key)}
+
     def _nc_apply(self):
         """Apply ONE pending event. Returns True when it changed state or settled (applied/ignored)."""
         self.ensure_one()
@@ -791,6 +797,11 @@ class EInvoiceEventEngine(models.Model):
             event.write({'state': 'ignored', 'note': 'unknown event kind or status'})
             return True
         dimension, new_state = target
+        if new_state == 'tdd_available' and einvoice.fta_state in ('reported', 'report_failed'):
+            # the FTA's answer was read first (or the provider prepared a new one after a refusal): keep which it is
+            einvoice.write(event._nc_references())
+            event.write({'state': 'applied', 'applied_at': fields.Datetime.now(), 'note': 'the FTA answer came first'})
+            return True
         if dimension in NEEDS_ACCEPTED and einvoice.submission_state != 'asp_accepted':
             if einvoice.submission_state in ('asp_rejected', 'permanent_failure'):
                 event.write({'state': 'ignored', 'note': 'the ASP did not accept the document'})
@@ -811,10 +822,7 @@ class EInvoiceEventEngine(models.Model):
             return False
         einvoice._transition(dimension, new_state, '%s_%s' % (event.kind, event.status),
                              'event %s' % event.message_id, response_digest=event.payload_sha256)
-        meta = json.loads(event.metadata_json or '{}')
-        refs = {field: _safe_text(str(meta[key]), 200) for key, field in REFERENCE_KEYS.items() if meta.get(key)}
-        if refs:
-            einvoice.write(refs)
+        einvoice.write(event._nc_references())
         event.write({'state': 'applied', 'applied_at': fields.Datetime.now()})
         return True
 

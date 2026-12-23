@@ -131,6 +131,9 @@ class StatusResult:
     # documents the provider MADE from ours and lets us download: ('tdd', bytes). The engine keeps each content once.
     # Holding one says nothing about what the FTA or the buyer's provider answered
     artifacts: tuple = ()
+    # something of this document could not be read this time: keep polling even if every state looks final
+    incomplete: bool = False
+    retry_after: Optional[int] = None
 
 
 @dataclass(frozen=True)

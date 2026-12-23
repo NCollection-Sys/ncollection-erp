@@ -14,6 +14,7 @@
                 <field name="currency_code"/>
                 <field name="tax_inclusive" options="{'digits': [16, 2]}"/>
                 <field name="state"/>
+                <field name="is_test_environment" optional="show"/>
                 <field name="bill_id"/>
             </list>
         </field>

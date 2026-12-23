@@ -145,7 +145,7 @@ class TestAcubeOutbound(AcubeCase):
         """The company's TIN changed, or the provider belongs to another company: nothing leaves."""
         self.adapter.provider = provider_of(STRANGER_TIN)
         result = self.adapter.submit(self.make_request())
-        self.assertEqual((result.status, result.error.code, result.not_stored), ('failed', 'owner-mismatch', True))
+        self.assertEqual((result.status, result.error.code, result.not_stored), ('rejected', 'owner-mismatch', True))
         self.assertEqual(self.server.posted, [])
 
     def test_the_token_is_reused_and_renewed_once_on_401(self):
@@ -233,13 +233,15 @@ class TestAcubeStatus(AcubeCase):
     def test_the_tax_authoritys_answer_is_taken_only_from_the_field_defined_for_it(self):
         asp_id, doc = self._sent()
         doc.update(status='accepted', tdd=b'<T/>')
-        for reporting, state, settled in (('pending', [], False), ('accepted', ['reported'], True), (None, [], True),
+        for reporting, state, settled in (('pending', [], False), ('accepted', ['reported'], True), (None, [], False),
                                           ('rejected', ['report_failed'], True), ('failed', ['report_failed'], True),
                                           ('something-new', [], False)):
             doc['reportingStatus'] = reporting
             result = self.adapter.fetch_status(asp_id)
             self.assertEqual([e.status for e in result.events if e.kind == 'fta'], ['tdd_available'] + state)
             self.assertEqual(result.settled, settled, reporting)
+        del doc['reportingStatus']
+        self.assertTrue(self.adapter.fetch_status(asp_id).settled, 'an answer without the field promises nothing more')
 
     def test_a_tax_data_webhook_is_a_trigger_for_its_document(self):
         uuid = '01a0c453-5398-728c-8b10-84dd471cd797'

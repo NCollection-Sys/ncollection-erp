@@ -233,6 +233,36 @@ class TestAcubeEngine(InboundCase):
         self.assertNotEqual(record.uuid, correction.uuid)
         self.assertNotEqual(record.asp_reference, correction.asp_reference)
 
+    def test_a_wrong_vat_registration_can_be_corrected(self):
+        record, submission = self._queued()
+        refusal = contract.AdapterError(contract.ErrorCategory.REJECTED, 'trn-mismatch', 'another registration')
+        with patch.object(acube.AcubeAdapter, '_check_registered_trn', side_effect=refusal):
+            self.assertEqual(self._run(submission), 'rejected')
+        self.assertEqual((record.submission_state, record.needs_correction, self.server.posted),
+                         ('asp_rejected', True, []))
+        self.assertTrue(record.action_correct_and_resubmit()['res_id'])
+
+    def test_a_submission_that_waits_for_a_person_does_not_look_like_sending(self):
+        record, submission = self._queued()
+        self.assertEqual(record.ui_status, 'sending')
+        submission.sudo().state = 'attention'
+        self.assertEqual(record.ui_status, 'attention')
+
+    def test_the_tax_data_is_fetched_although_the_answer_came_first(self):
+        record, submission = self._queued()
+        self._run(submission)
+        self._doc(record).update(status='accepted', tdd=b'<TaxDataDocument/>', reportingStatus='accepted')
+        self.servers[self.sender.id] = lambda method, url, headers=None, body=None, **kw: (
+            acube.HttpResponse(429, b'', {'Retry-After': '7200'}) if url.endswith('/tdd')
+            else self.server(method, url, headers, body, **kw))
+        self._poll(submission)
+        self.assertEqual((record.fta_state, record.tdd_reference), ('reported', False))
+        self.assertGreater(submission.next_poll_at, fields.Datetime.now() + timedelta(minutes=110))
+        self.servers[self.sender.id] = self.server
+        self._poll(submission)
+        self.assertTrue(record.tdd_reference)
+        self.assertEqual((record.fta_state, submission.next_poll_at), ('reported', False))
+
     def test_a_webhook_only_makes_the_engine_read(self):
         record, submission = self._queued()
         self._run(submission)

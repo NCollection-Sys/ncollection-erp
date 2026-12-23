@@ -442,7 +442,7 @@ class AcubeAdapter(contract.AdapterBase):
         # the OWNER of an outgoing document is the sender: the seller, or the BUYER of a self-billed document
         owner = (request.buyer_endpoint if request.self_billed else request.seller_endpoint).split(':', 1)[-1]
         if owner != self._own_tin():
-            raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'owner-mismatch',
+            raise contract.AdapterError(contract.ErrorCategory.REJECTED, 'owner-mismatch',
                                         'the sender of the document is not the company of this provider')
         return number, owner
 
@@ -460,15 +460,16 @@ class AcubeAdapter(contract.AdapterBase):
         stated = {str(value).strip() for value in root.xpath(
             "cac:Accounting%sParty/cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID='VAT']/cbc:CompanyID/text()"
             % ('Customer' if request.self_billed else 'Supplier'), namespaces=names)}
-        if stated and stated != {self._registered_trn()}:
+        # a mismatch may be our copy: A-Cube's record is read again before the document is refused
+        if stated and stated != {self._registered_trn()} and stated != {self._registered_trn(fresh=True)}:
             raise contract.AdapterError(
-                contract.ErrorCategory.CONFIGURATION, 'trn-mismatch',
+                contract.ErrorCategory.REJECTED, 'trn-mismatch',
                 'the VAT registration number of the company is not the one A-Cube holds for its legal entity')
 
-    def _registered_trn(self):
+    def _registered_trn(self, fresh=False):
         uuid = self._bound_entities()[0]
         known = _REGISTERED_TRN.get((self.environment, uuid))
-        if known and known[1] > self.clock():
+        if known and known[1] > self.clock() and not fresh:
             return known[0]
         response = self._call('GET', '/legal-entities/%s' % uuid)
         if response.status != 200:
@@ -578,6 +579,11 @@ class AcubeAdapter(contract.AdapterBase):
                 self._check_registered_trn(request)
             token = None if existing else self._token()
         except contract.AdapterError as exc:
+            if exc.category == contract.ErrorCategory.REJECTED:
+                # nothing was sent, and these bytes never can be: the document needs a correction, not a retry
+                return contract.SubmissionResult(
+                    status='rejected', correlation_id=request.correlation_id,
+                    idempotency_key=request.idempotency_key, error=exc, not_stored=True)
             return self._failed(request, exc, not_stored=True)  # nothing was sent
         if existing:
             return self._recovered(request, collection, existing)
@@ -705,8 +711,11 @@ class AcubeAdapter(contract.AdapterBase):
         return contract.StatusResult(
             asp_document_id=asp_document_id, correlation_id=correlation_id, events=tuple(events),
             settled=status in FINAL_STATUSES and (has_tdd or status == 'rejected') and (
-                reporting is None or reporting in REPORTING_EVENTS),
-            artifacts=(('tdd', tdd.body),) if has_tdd else ())
+                'reportingStatus' not in item or reporting in REPORTING_EVENTS),
+            artifacts=(('tdd', tdd.body),) if has_tdd else (),
+            incomplete=not has_tdd and (tdd.status not in (204, 404) or reporting in REPORTING_EVENTS),
+            retry_after=self._with_retry_after(self.classify_error(http_status=tdd.status), tdd).retry_after
+            if tdd.status == 429 else None)
 
     # ------------------------------------------------------------------ callbacks
     def verify_callback(self, headers, body):

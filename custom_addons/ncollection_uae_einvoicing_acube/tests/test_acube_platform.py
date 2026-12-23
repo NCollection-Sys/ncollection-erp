@@ -118,8 +118,13 @@ class TestAcubePlatformAccount(PlatformFiles, AcubeCase):
     def test_a_document_cannot_name_another_vat_registration(self):
         for role, code in (('Supplier', '380'), ('Customer', '389')):
             result = self.adapter.submit(self.with_trn(OTHER_TIN + '00003', role, type_code=code, key_suffix=code))
-            self.assertEqual((result.error.code, result.not_stored, self.server.posted), ('trn-mismatch', True, []))
+            self.assertEqual((result.status, result.error.code, result.not_stored, self.server.posted),
+                             ('rejected', 'trn-mismatch', True, []))
         self.assertEqual(self.adapter.submit(self.with_trn(OWNER_TIN + '00003')).status, 'accepted')
+
+    def test_a_registration_corrected_at_acube_is_seen_at_once(self):
+        with patch.dict(acube._REGISTERED_TRN, {('sandbox', entity(OWNER_TIN)): ('999', self.adapter.clock() + 999)}):
+            self.assertEqual(self.adapter.submit(self.with_trn(OWNER_TIN + '00003')).status, 'accepted')
 
     def test_a_row_that_names_no_entity_is_not_opened(self):
         request = self.make_request()

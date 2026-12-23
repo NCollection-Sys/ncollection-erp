@@ -411,6 +411,7 @@ class EInvoice(models.Model):
             ('invalid', 'Invalid'),
             ('validated', 'Validated'),
             ('sending', 'Sending'),
+            ('attention', 'Needs attention'),
             ('submitted', 'Submitted'),
             ('accepted', 'Accepted'),
             ('rejected', 'Rejected'),
@@ -498,7 +499,7 @@ class EInvoice(models.Model):
             record.needs_correction = not record.superseded_by_id and record._nc_is_refused()
 
     @api.depends('local_state', 'validation_ids.severity', 'submission_state', 'mls_state', 'exchange_state',
-                 'superseded_by_id', 'submission_ids.outcome_unknown')
+                 'superseded_by_id', 'submission_ids.outcome_unknown', 'submission_ids.state')
     def _compute_ui_status(self):
         for record in self:
             state = record.local_state
@@ -510,7 +511,8 @@ class EInvoice(models.Model):
                 record.ui_status = 'accepted'
             elif record.submission_state != 'not_submitted':
                 held = record.submission_state in ('submitted', 'asp_accepted')
-                record.ui_status = 'submitted' if held else 'sending'
+                waiting = record.submission_ids[:1].state == 'attention'  # nothing moves until a person acts
+                record.ui_status = 'submitted' if held else 'attention' if waiting else 'sending'
             elif state == 'not_required':
                 record.ui_status = 'not_required'
             elif state == 'validated':

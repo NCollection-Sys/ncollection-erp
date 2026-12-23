@@ -91,7 +91,7 @@ and a credit note made in A passed the official rules and became drafts in B. On
    `POST /event-destinations` with `delivery: webhook`, `authType: header`, `authKey: X-NC-Webhook-Token`, `authToken: <token>`,
    `target: https://<tenant>/ncollection/einvoice/callback/<provider id>`, for the events `invoice.outbound`, `credit_note.outbound`,
    `invoice.inbound`, `credit_note.inbound`. If A-Cube cannot limit a webhook to one legal entity, a tenant is also told ids that are not
-   its own: the engine looks them up with the tenant's own login and drops them (S13 checks this). Polling alone is enough when no
+   its own: the engine drops them without a trace (S13 checks this). Polling alone is enough when no
    webhook is possible.
 
 ## 3. Steps
@@ -115,7 +115,7 @@ and a credit note made in A passed the official rules and became drafts in B. On
 | S13 | Isolation: from A ask for a document id of B; send A's callback an id of B, and a wrong token | nothing stored; 401 for the wrong token |
 | S13b | Record the HTTP status A-Cube gives A for B's document (403 or 404) | nothing stored either way. 404 ends quietly; a 403 is read as a credentials problem and asked again, so if that is the answer the adapter needs a rule for it |
 | S14 | More than 100 inbound documents, some arriving during the poll | every one recorded exactly once |
-| S15 | 480, 81, 389, 261, an export, a deemed supply | accepted; predefined endpoints end as *Reported only* |
+| S15 | 480, 81, 389, 261, an export, a deemed supply | accepted; predefined endpoints end as *Not exchanged (no buyer on the network)* |
 | S16 | A burst that meets the rate limit | `Retry-After` respected; no document lost or doubled |
 | S17 | *Create Evidence Package* in both tenants, then verify it | no problem reported |
 
@@ -130,7 +130,7 @@ and a credit note made in A passed the official rules and became drafts in B. On
 | S08 | PASS | TDD archived for every document; it names our UUID. The FTA's answer: §3b |
 | S09 | PASS | partial 381 |
 | S13, S13b | PASS | the shared login gets HTTP 200 for the other company's document; the adapter refuses it (`not-ours`). An unknown id is 404 |
-| S15 | PASS | export to a predefined endpoint and a deemed supply end *Reported only* |
+| S15 | PASS | export to a predefined endpoint and a deemed supply end *Not exchanged (no buyer on the network)* |
 | wrong XML | PASS | not XML / no document type: 400; a broken rule: 422 with the rule code. *Correct and resubmit* gave revision 2, accepted |
 | spoiled token | PASS | 401, one new login, same call repeated |
 | S06 | PASS | §3b |

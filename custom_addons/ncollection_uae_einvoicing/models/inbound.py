@@ -505,7 +505,8 @@ class EInvoiceInbound(models.Model):
                     'ref': facts['number'], 'invoice_date': facts['issue_date'],
                     'invoice_date_due': facts['due_date'] or facts['issue_date'], 'currency_id': currency.id,
                     'invoice_line_ids': lines, 'nc_inbound_id': self.id,
-                    'narration': (Markup('<strong>TEST DOCUMENT (sandbox): not a real invoice.</strong><br/>')
+                    'narration': (Markup('<strong>%s</strong><br/>') % self.env._(
+                        'TEST DOCUMENT (sandbox): not a real invoice.')
                                   if self.is_test_environment else Markup('')) + Markup(
                                       'E-invoice %s (UUID %s) received through %s, provider id %s') % (
                         facts['number'], facts['uuid'] or '-', self.provider_id.name, self.asp_document_id),
