@@ -1,3 +1,4 @@
+from . import throwaway_cache
 from . import auditlog_log
 from . import audit_seal
 from . import audit_rule

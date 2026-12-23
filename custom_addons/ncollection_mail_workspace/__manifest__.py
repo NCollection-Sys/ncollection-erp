@@ -2,7 +2,7 @@
 # (C8101 wants the OCA as author; this is a proprietary NCollection module.)
 {
     'name': 'NCollection Mail Workspace',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'summary': 'Inbox, folders, threads, multi-mailbox and individual e-mail with the campaign template gallery, '
                'inside Email Marketing. Uses the existing incoming (IMAP) and outgoing (SMTP) mail servers.',
     'category': 'Marketing/Email Marketing',

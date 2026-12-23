@@ -7,7 +7,9 @@
 // Odoo's Export uses the active columns in their order, so the arrangement carries into the exported spreadsheet.
 // It never adds a column: only the columns the server sent (access rules already applied) can be shown or hidden.
 // One-to-many lists inside forms are left alone (invoice lines have their own arrangement: ncollection_account_
-// invoice_layout); so are dialogs.
+// invoice_layout); so are dialogs. REQ-006 B1: the lines of a quotation / order / RFQ opt in (ncIsOrderLines), with
+// the same preference model and dialog; a column the document needs (one Odoo does not make optional) can be moved,
+// sized and pinned there but not hidden.
 import { Component, onWillStart, useEffect, useState } from "@odoo/owl";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
@@ -19,6 +21,7 @@ import { useService } from "@web/core/utils/hooks";
 import { ListRenderer } from "@web/views/list/list_renderer";
 
 const MODEL = "ncollection.list.column.pref";
+const ORDER_LINE_MODELS = new Set(["sale.order.line", "purchase.order.line"]);
 export const MAX_PINNED = 6; // the server keeps at most 6 too (list_column_pref.nc_save)
 // R01: the narrowest a column of an ARRANGED list gets before the table scrolls sideways (Odoo's own floor is 80px)
 const READABLE_MIN = { char: 140, many2one: 150, many2many: 170, one2many: 150, selection: 130, text: 170, html: 170,
@@ -132,7 +135,7 @@ patch(ListRenderer.prototype, {
                 this.ncColPref = await this.ncLoadColPref();
             });
             // the gear menu of the view (every list screen, whatever its template) asks for the dialog
-            useBus(this.env.bus, "NC:MANAGE_COLUMNS", () => this.ncOpenManageColumns());
+            useBus(this.env.bus, "NC:MANAGE_COLUMNS", () => this.ncIsOrderLines || this.ncOpenManageColumns());
             // after EVERY render: text mode, frozen columns' sticky offsets, header drag-and-drop
             useEffect(() => this.ncDecorateTable());
         }
@@ -263,11 +266,20 @@ patch(ListRenderer.prototype, {
     },
 
     get ncManagesColumns() {
-        return !this.isX2Many && !this.env.inDialog && !!this.props.list && !!this.ncColumnKey;
+        return (!this.isX2Many || this.ncIsOrderLines) && !this.env.inDialog && !!this.props.list && !!this.ncColumnKey;
+    },
+
+    get ncIsOrderLines() {
+        const { list, archInfo } = this.props;
+        return !!(list && this.isX2Many && ORDER_LINE_MODELS.has(list.resModel) &&
+            archInfo.columns.some((col) => col.type === "field" && col.name === "nc_amount"));
     },
 
     get ncColumnKey() {
         const resModel = this.props.list && this.props.list.resModel;
+        if (this.ncIsOrderLines) {
+            return `${resModel}|order_lines`; // one arrangement, whichever menu opened the order
+        }
         const screen = (this.env.config && (this.env.config.actionId || this.env.config.viewId)) || "";
         return resModel && screen ? `${resModel}|${screen}` : "";
     },
@@ -309,6 +321,9 @@ patch(ListRenderer.prototype, {
             return false;
         }
         const k = this.ncKeyOf(col);
+        if (this.ncIsOrderLines && !col.optional) {
+            return true;
+        }
         if ((pref.hidden || []).includes(k)) {
             return false;
         }
@@ -389,6 +404,7 @@ patch(ListRenderer.prototype, {
             visible: managed && order.includes(key(col))
                 ? !hidden.has(key(col))
                 : !hidden.has(key(col)) && (!col.optional || !!this.optionalActiveFields[col.name]),
+            locked: this.ncIsOrderLines && !col.optional,
             width: widths[key(col)] || null,
             frozen: (pref.frozen || []).includes(key(col)),
         }));

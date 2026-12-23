@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 F.2: the dialog behind the Charges & Discounts button of quotations, orders, RFQs and purchase orders. -->
+    <record id="view_nc_order_charges_form" model="ir.ui.view">
+        <field name="name">ncollection.order.charges.form</field>
+        <field name="model">ncollection.order.charges</field>
+        <field name="arch" type="xml">
+            <form string="Charges &amp; Discounts">
+                <field name="currency_id" invisible="1"/>
+                <p class="text-muted" invisible="not line_ids">
+                    Each selected charge or discount becomes its own line of the document, before tax. A percentage follows
+                    the product lines. All invoices of an order together contain it once.
+                </p>
+                <p class="text-muted" invisible="line_ids">
+                    No charge or discount is defined for this company yet. An accounting administrator adds them in
+                    Accounting &gt; Configuration &gt; Invoice Layout &amp; Calculations &gt; Charges &amp; Discounts.
+                </p>
+                <field name="line_ids" nolabel="1" invisible="not line_ids">
+                    <list editable="bottom" create="false" delete="false">
+                        <field name="currency_id" column_invisible="True"/>
+                        <field name="final" column_invisible="True"/>
+                        <field name="selected" widget="boolean_toggle" options="{'autosave': False}" readonly="final"/>
+                        <field name="type_id" options="{'no_open': True}" force_save="1"/>
+                        <field name="kind"/>
+                        <field name="value_mode" string="Type"/>
+                        <field name="value" readonly="final"/>
+                        <field name="amount"/>
+                        <field name="final" string="Invoiced" widget="boolean"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary" invisible="not line_ids"/>
+                    <button special="cancel" string="Discard" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

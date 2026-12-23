@@ -93,12 +93,14 @@ class TestPurchaseLinesAndFileNames(TestPurchaseDuplicate):
     def test_amount_follows_price_and_total_incl_tax_is_shown(self):
         from lxml import etree
         arch = etree.fromstring(self.env['purchase.order'].get_views([(False, 'form')])['views']['form']['arch'])
+        # REQ-006: the editable Amount / Total incl. Tax replace Odoo's read-only columns (kept hidden in the arch)
         fields = [(f.get('name'), f.get('string'))
-                  for f in arch.xpath("//field[@name='order_line']/list")[0].findall('field')]
+                  for f in arch.xpath("//field[@name='order_line']/list")[0].findall('field')
+                  if f.get('column_invisible') not in ('True', '1')]
         names = [f[0] for f in fields]
         price = names.index('price_unit')
         self.assertEqual(fields[price + 1:price + 3],
-                         [('price_subtotal', 'Amount'), ('price_total', 'Total incl. Tax')])
+                         [('nc_amount', 'Amount'), ('nc_total_incl', 'Total incl. Tax')])
 
     def test_an_rfq_and_an_order_are_named_as_what_they_are(self):
         order = self._order()

@@ -247,7 +247,12 @@ class TestMailWorkspace(MailCommon):
             again.action_send()
 
     def test_compose_from_contact_and_dashboard_same_source(self):
-        action = self.client.with_user(self.operator).action_nc_write_email()
+        # REQ-003: Write e-mail is an alias of the ONE Send Email composer
+        alias = self.client.with_user(self.operator).action_nc_write_email()
+        self.assertEqual(alias['res_model'], 'mail.compose.message')
+        self.assertEqual(alias['context']['default_email_layout_xmlid'],
+                         'ncollection_mass_mailing.nc_individual_email_layout')
+        action = self.env['nc.mail.message'].with_user(self.operator).nc_compose(partner_id=self.client.id)
         self.assertNotIn('res_id', action, 'unsaved composer: the template gallery is offered')
         draft = self.env['nc.mail.message'].with_user(self.operator).with_context(**action['context']).create({})
         self.assertEqual((draft.email_to, draft.partner_id), ('client@example.com', self.client))
@@ -283,7 +288,9 @@ class TestMailWorkspace(MailCommon):
                             'in_reply_to': '<forged@evil>', 'references': '<forged@evil>'})
         self.assertFalse(draft.in_reply_to, 'client-sent reply headers are ignored')
         action = first.action_reply()
-        self.assertNotIn('tracker.example.com', str(action['context']['default_body_html']))
+        quoted = Msg.with_context(**action['context']).create({})
+        self.assertNotIn('tracker.example.com', str(quoted.quote_html))
+        self.assertNotIn('quote_html', str(action['context']), 'the quote is rebuilt on the server, never sent')
         # replying to a message of a mailbox the user is not in is refused
         with self.assertRaises(UserError):
             Msg.with_user(self.outsider).create({'mailbox_id': self.box.id, 'parent_id': first.id})

@@ -18,6 +18,12 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { Record } from "@web/model/relational_model/record";
 import { ListRenderer } from "@web/views/list/list_renderer";
 
+// the line models a placeholder can live on, and what "still editable" means for their document
+const LINE_MODELS = new Set(["account.move.line", "sale.order.line", "purchase.order.line"]);
+const ORDER_TYPES = { "sale.order.line": "sale_order", "purchase.order.line": "purchase_order" };
+const EDITABLE_STATES = { "account.move.line": ["draft"], "sale.order.line": ["draft", "sent"],
+                          "purchase.order.line": ["draft", "sent"] };
+
 const settings = new Map(); // document type -> promise (per page load; a failure is never cached)
 function lineSettings(orm, moveType) {
     const key = moveType || "out_invoice";
@@ -39,7 +45,8 @@ export class NcLineImage extends Component {
         this.box = { image_width_px: 113, image_height_px: 76 };
         onWillStart(async () => {
             const parent = this.props.record.model.root;
-            this.box = await lineSettings(this.env.services.orm, parent && parent.data && parent.data.move_type);
+            this.box = await lineSettings(this.env.services.orm,
+                ORDER_TYPES[this.props.record.resModel] || (parent && parent.data && parent.data.move_type));
         });
     }
     get productId() {
@@ -104,7 +111,7 @@ registry.category("view_widgets").add("nc_duplicate_line", {
 patch(Record.prototype, {
     async update(changes, options) {
         if (
-            this.resModel === "account.move.line" &&
+            LINE_MODELS.has(this.resModel) &&
             this.data.nc_placeholder &&
             !("nc_placeholder" in changes) &&
             Object.keys(changes).some((name) => name !== "sequence")
@@ -112,6 +119,15 @@ patch(Record.prototype, {
             changes = { ...changes, nc_placeholder: false };
         }
         return super.update(changes, options);
+    },
+    /** REQ-006 A10: an order line REQUIRES a product, so an untouched default line would block Save. It is discarded
+     * by the server (never stored), so it has nothing to validate; the first edit clears the flag and every rule
+     * applies again. */
+    _checkValidity() {
+        if (this.data && this.data.nc_placeholder && this.resModel in ORDER_TYPES) {
+            return true;
+        }
+        return super._checkValidity(...arguments);
     },
 });
 
@@ -125,18 +141,19 @@ patch(Record.prototype, {
 patch(ListRenderer.prototype, {
     setup() {
         super.setup(...arguments);
-        if (this.ncIsInvoiceLines) {
+        if (this.ncIsInvoiceLines || this.ncIsOrderLines) {
             onMounted(() => this.ncAddPlaceholderLines());
         }
     },
     async ncAddPlaceholderLines() {
         const list = this.props.list;
         const root = list.model.root;
-        if (!root || root._ncPlaceholdersDone || root.data.state !== "draft" || this.props.readonly) {
+        if (!root || root._ncPlaceholdersDone || this.props.readonly || root.data.locked ||
+            !(EDITABLE_STATES[list.resModel] || []).includes(root.data.state) || !("nc_placeholder" in list.activeFields)) {
             return;
         }
         root._ncPlaceholdersDone = true;
-        const s = await lineSettings(this.env.services.orm, root.data.move_type);
+        const s = await lineSettings(this.env.services.orm, ORDER_TYPES[list.resModel] || root.data.move_type);
         const wanted = Math.min(s.empty_lines || 0, 30);
         const missing = wanted - list.records.length;
         if (missing <= 0) {

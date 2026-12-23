@@ -7,12 +7,19 @@ the same report with the same context as Print (served inline by ncollection_cor
 endpoint), so the two cannot differ.
 """
 from odoo import models
+from odoo.addons.ncollection_core.models.order_line_pricing import discount_totals_fields
 
 
 class SaleOrder(models.Model):
-    _inherit = ['sale.order', 'nc.duplicate.mixin', 'nc.partner.roles.mixin',   # roles: Customer / Vendor badges
+    _inherit = ['sale.order', 'nc.order.discount.totals.mixin', 'nc.print.title.mixin', 'nc.duplicate.mixin',
+                'nc.order.form.mixin',      # Form Layout, default lines
+                'nc.print.setting.host.mixin',   # this document's Print Settings
+                'nc.partner.roles.mixin',   # roles: Customer / Vendor badges
                 'nc.document.print.mixin']
     _name = 'sale.order'
+    _nc_print_setting_model = 'ncollection.sale.print.setting'
+    _nc_print_setting_view = 'ncollection_sale_documents.view_order_print_setting_form'
+    locals().update(discount_totals_fields())
 
     def _nc_print_report(self):
         """The report action Print uses for a quotation / order."""

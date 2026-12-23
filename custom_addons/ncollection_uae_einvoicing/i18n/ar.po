@@ -394,6 +394,9 @@ msgstr "ينطبق على"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__asp_document_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__asp_document_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__asp_document_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__asp_document_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__asp_document_id
 msgid "Asp Document"
 msgstr "مستند مزوّد الخدمة"
 
@@ -470,6 +473,7 @@ msgstr "المشتري"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__buyer_endpoint
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_endpoint_id
 msgid "Buyer Endpoint"
 msgstr "نقطة نهاية المشتري"
 
@@ -490,6 +494,7 @@ msgstr "المشتري غير مسجّل في المنظومة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__buyer_trn
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_trn
 msgid "Buyer Trn"
 msgstr "رقم التسجيل الضريبي للمشتري"
 
@@ -1527,6 +1532,9 @@ msgstr "مطابقة المورّد"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__message_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__message
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__message_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__message_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_validation__message
 msgid "Message"
 msgstr "الرسالة"
 
@@ -1945,6 +1953,7 @@ msgstr "النتيجة غير معروفة"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__is_overdue
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
 msgid "Overdue"
 msgstr "متأخرة"
 
@@ -2720,6 +2729,7 @@ msgstr "يفعّل الفوترة الإلكترونية لهذه الشركة �
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__tax_id model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__tax_total
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__tax_id
 msgid "Tax"
 msgstr "الضرائب"
 
@@ -3499,6 +3509,8 @@ msgstr "ضمن الفارق الرسمي المسموح"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__xml_sha256
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__xml_sha256
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__xml_sha256
 msgid "Xml Sha256"
 msgstr "بصمة XML (SHA-256)"
 

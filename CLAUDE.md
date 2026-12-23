@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **45**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **47**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -124,6 +124,10 @@ adding a module fails CI until someone updates this list.
 - `ncollection_ai` — tenant-side AI: gateway client, context injection, PII redaction.
 - `ncollection_approvals` — configurable approval workflows.
 - `ncollection_data_import` — onboarding import toolkit (CSV templates + wizard).
+- **Orders have the invoice's tools (REQ-006)**: money discount, typed Amount / Total, discount totals, custom title, Print Settings per
+  document, form layout and Manage Columns on quotations, sales orders, RFQs and purchase orders. Shared mixins in `ncollection_core`
+  (`order_line_pricing.py`, `document_print_setting.py`, `order_form_mixin.py`), the concrete models in the two `*_documents` bridges.
+  A money discount is shared over partial invoices by ONE cumulative rule. Docs: `REQ006_FEATURE_PARITY_MATRIX.md`.
 - `ncollection_sale_attachments` — the "Files" paperclip column in the Quotations / Sales Orders lists. The paperclip,
   its ONE modal viewer (Odoo's own FileViewer, extended: position "2 / 5", fallback card, RTL) and the count/metadata
   (`nc.attachment.mixin`) live in `ncollection_core`, shared with invoices / bills / purchase orders / payments.
@@ -134,6 +138,9 @@ adding a module fails CI until someone updates this list.
   Print produces** (`nc.document.print.mixin`, ncollection_core: one report + one context for both). `auto_install` with `sale`.
 - `ncollection_purchase_documents` — the same for Purchase: **Vendor Bills** first, Duplicate, Files, and View / Preview =
   the printed RFQ or purchase order. `auto_install` with `purchase`.
+- `ncollection_sale_charges` / `ncollection_purchase_charges` — BRIDGES (auto_install with the documents bridge + the invoice layout): document-level charges and
+  discounts on quotations, sales orders, RFQs and purchase orders, each its OWN order line, from the invoice's definitions and its one calculation; over all partial
+  invoices a charge is invoiced exactly once. Docs: `INVOICE_LAYOUT_AND_CALCULATIONS.md` §4b.
 - `ncollection_stock_barcode` — the warehouse barcode workflow Community lacks (`stock_barcode` is Enterprise, the OCA
   `stock_barcodes` port is not merged on 19.0): scan receipts / deliveries / transfers (products, lots, serials,
   locations), correct a mis-scan, validate with the stock engine's own `button_validate`, and count inventory with its
@@ -158,6 +165,8 @@ adding a module fails CI until someone updates this list.
   dashboard** (landing page; server-side aggregation of real traces, "n/a" rather than 0). `auto_install` with `mass_mailing`.
   Also (directive five): campaign events per recipient in the chatter + Last Activity (`mailing_trace_activity.py`, cron, idempotent), the contact-form / import **Mailing Lists** (`|`), Manage Templates, the campaign template in the individual composer.
   Docs: `docs/markdown/TENANT_EMAIL_MARKETING.md`.
+  Individual e-mails carry only the sending company's **Email Identity** (Settings > Edit Company; a campaign template may override it); embedded
+  images leave as inline `cid:` parts (`ncollection_branding/models/mail_inline_images.py`).
 - `ncollection_helpdesk` — SLA response/resolution timers on top of OCA
   `helpdesk_mgmt` (+ `helpdesk_mgmt_rating`), which is what P6-T03 adopts for the
   ticket itself. Also carries the ownership guard on OCA's `/ticket/close`, whose
@@ -245,7 +254,7 @@ adding a module fails CI until someone updates this list.
   statement line + `reconcile()` under a row lock, once per payment (`unique_import_id nc-settle-<id>`); a bank file line of the
   same amount within 7 days later takes that id and is skipped. Vendor → Supplier, Customers > Payments → Receipts (wording only).
   `auto_install`. Docs: `docs/markdown/JOURNAL_OPERATIONS.md`.
-- `ncollection_mail_workspace` — the **mail workspace** inside Email Marketing (Mail > Inbox first): unified + per-mailbox Inbox, Drafts, Scheduled, Sent, Spam, Trash and server folders, threads, reading pane (sandboxed, remote images blocked), bulk actions; IMAP sync by UID / UIDVALIDITY with Message-ID dedup, pushed flags / moves; individual composer (To/Cc/Bcc/From mailbox, attachments, schedule, signature) on the CAMPAIGN editor and template gallery (`mass_mailing_html`), one message never a mailing. A mailbox only POINTS at an existing incoming (fetchmail) and outgoing (ir.mail_server) server: no second configuration, no credential in the browser. Members-only (record rules + server checks), hourly send limit, append-only send log. The dashboard Recent Inbox &amp; Replies reads the same rows.
+- `ncollection_mail_workspace` — the **mail workspace** inside Email Marketing (Mail > Inbox first): unified + per-mailbox Inbox, Drafts, Scheduled, Sent, Spam, Trash and server folders, threads, reading pane (sandboxed, remote images blocked), bulk actions; IMAP sync by UID / UIDVALIDITY with Message-ID dedup, pushed flags / moves; individual composer (To/Cc/Bcc/From mailbox, attachments, schedule, signature) on the CAMPAIGN editor and template gallery (`mass_mailing_html`), one message never a mailing; Reply / Reply All / Forward open a PLAIN editor with the quoted history kept apart (REQ-002). A mailbox only POINTS at an existing incoming (fetchmail) and outgoing (ir.mail_server) server: no second configuration, no credential in the browser. Members-only (record rules + server checks), hourly send limit, append-only send log. The dashboard Recent Inbox &amp; Replies reads the same rows.
 - `ncollection_invoice_stock` — **direct invoices / bills move real stock** (no sales or purchase order): per company, OFF by default; Prepare (draft transfer) or Immediate (validated on post). Idempotent per invoice line, pending transfers cancelled on reset, validated ones never auto-reversed; a direct bill values its receipt at the bill price. Read-only history of older documents without stock; nothing reconstructed.
 - `ncollection_payroll` — **Community payroll** on OCA `payroll` + `payroll_account` (pinned; Odoo's own is Enterprise): base salary structure, allowances on the contract (payroll/HR managers only), **loans and advances** (four-eyes approval, installments deducted once, released on cancel), **overtime** from validated attendance, **unpaid leave** from validated time off, **batch four-eyes approval** before posting, explicit per-company salary journal, Payroll Register. Legal figures live ONLY in dated `ncollection.payroll.parameter` rows shipped UNVERIFIED: a batch using an unverified one cannot be approved. Localizations `ncollection_payroll_uae` (gratuity, Decree-Law 33/2021 Art. 51) and `ncollection_payroll_egypt` (social insurance Law 148/2019, salary tax Law 7/2024 with phase-out). Formula-tested, **not** certified legally compliant. Docs: `docs/markdown/PAYROLL.md`.
 - `ncollection_account_localization_uae` — TRN validation + FTA compliance tracking; also the foreign buyer
@@ -459,8 +468,10 @@ So tenant key === subdomain === database name, always.
 - `SPRINT_SCHEDULE.md` — parallelization / sprint grid.
 - `ARCHITECTURE_DATA_PLATFORM.md` · `ARCHITECTURE_SECURITY.md` — backend & security deep-dives.
 - `TASK_PROMPT_TEMPLATE.md` — canonical Standing Rules + manual issue template.
+- `APPLICATION_PERMISSIONS.md` — who may do what in each application, the defaults (an additional Owner gets no app administration), the one screen that changes it.
 - `WORKSPACE_AND_TENANT_ADMINISTRATION.md` — roles = real groups, password reset, the platform's user-administration service, audit, boundaries.
 - `TENANT_EMAIL_MARKETING.md` — campaign include / exclude (the one recipient rule), Import from Contacts, linked contact data, social profiles, the dashboard metric definitions.
+- `REQ001_OWNER_PARITY.md` — the measured comparison of an Owner with Platform Admin → Enter Company, and the reason of every difference.
 - `TENANT_SETTINGS_COVERAGE.md` — every installed module's native settings vs. what the tenant Settings page offers, why the rest is not offered, role matrix.
 - `UAE_EINVOICING_PRODUCTION_ONBOARDING.md` — a UAE customer on real e-invoicing (EmaraTax, A-Cube, server-side assignment, webhooks, alerts, deploy / rollback): a plan, not executed.
 - `UAE_EINVOICING_COMMERCIAL.md` — what A-Cube and the UAE rules say about cost and terms, with sources, and the open questions; `UAE_EINVOICING_DEMO_GUIDE.md` (+ `_AR`) — the owners' ten sandbox scenarios (`scripts/dev/einvoice_demo_data.py`).

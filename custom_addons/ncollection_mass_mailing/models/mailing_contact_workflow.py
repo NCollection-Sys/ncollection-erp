@@ -72,26 +72,15 @@ class MailingContactWorkflow(models.Model):
                 "%s is blacklisted (the person asked to receive no e-mail). Remove it from the blacklist first.",
                 email))
         partner = self._nc_recipient_partner(email)
-        return {
-            'type': 'ir.actions.act_window',
-            'name': self.env._("Send Email"),
-            'res_model': 'mail.compose.message',
-            'view_mode': 'form',
-            'views': [(False, 'form')],
-            'target': 'new',
-            'context': {
-                'default_composition_mode': 'comment',
-                'default_model': self._name,
-                'default_res_ids': self.ids,
-                'default_partner_ids': partner.ids,
-                'default_subtype_xmlid': 'mail.mt_comment',
-                'default_email_layout_xmlid': 'mail.mail_notification_light',
-                'nc_individual_email': True,
-            },
-        }
+        # REQ-003 / REQ-004: the ONE individual composer and layout (models/individual_email.py)
+        return self._nc_individual_composer_action(self, partner)
 
     def _nc_recipient_partner(self, email):
-        """The Contact the composer addresses: linked > existing with exactly this address > a new one (linked)."""
+        """The Contact the composer addresses: linked > existing with exactly this address > a new one.
+
+        REQ-003: an existing Contact found only by its e-mail is ADDRESSED but never linked (two Contacts may share an
+        address; linking is an explicit choice in the form). Only a Contact created here for this mailing contact is
+        linked to it."""
         self.ensure_one()
         if self.partner_id and email_normalize(self.partner_id.email) == email:
             return self.partner_id
@@ -99,8 +88,8 @@ class MailingContactWorkflow(models.Model):
         partner = Partner.search([('email_normalized', '=', email)], limit=1)
         if not partner:
             partner = Partner.create({'name': self.name or email, 'email': email})
-        if not self.partner_id:
-            self.partner_id = partner
+            if not self.partner_id:
+                self.partner_id = partner
         return partner
 
     # ------------------------------------------------------------------ R09

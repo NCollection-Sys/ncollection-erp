@@ -189,6 +189,7 @@ class TestApprovalGate(TransactionCase):
         self.assertFalse(stale.admin_password_hash)
         self.assertIn('stalerq', stale.registration_decision_note)   # what they asked for is kept
         # the name is free again for a new request
+        self.env.flush_all()   # a new request arrives in a later transaction: the release is written first
         self.assertTrue(self._tenant(name='stalerq', login='newadmin'))
 
     def test_recent_approved_and_built_requests_are_left_alone(self):

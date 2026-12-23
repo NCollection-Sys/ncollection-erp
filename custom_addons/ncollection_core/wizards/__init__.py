@@ -11,3 +11,4 @@ from . import app_settings
 from . import language_manage
 from . import user_roles
 from . import user_edit
+from . import app_permission

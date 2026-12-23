@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 C4 / C5: this document's Print Settings (document > Print Template > company layout > system default,
+         resolved once by ncollection.document.type._nc_print_options) on Odoo's own quotation / order report, under the
+         NCollection layout and under Odoo's own layouts. View = Print: the same template. -->
+    <template id="report_saleorder_document_nc_print_settings" inherit_id="sale.report_saleorder_document" priority="99">
+        <xpath expr="//t[@t-call='web.external_layout']" position="before">
+            <t t-set="nc_generic_print" t-value="doc._nc_generic_print_options()"/>
+            <t t-set="nc_image" t-value="doc._nc_print_product_image()"/>
+            <t t-set="nc_sections" t-value="doc._nc_print_sections()"/>
+        </xpath>
+        <xpath expr="//t[@t-set='doc'][contains(@t-value, 'with_context')]" position="attributes">
+            <attribute name="t-value">doc.with_context(lang=doc._nc_print_langs()[0])</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='layout_document_title'][last()]" position="after">
+            <t t-if="nc_generic_print and nc_generic_print['title'] and not doc._nc_document_title()" t-set="layout_document_title"
+               t-value="nc_generic_print['title'] + ' ' + (doc.name or '')"/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="t-att-dir">doc._nc_print_direction()</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <t t-call="ncollection_core.nc_generic_print_style"/>
+        </xpath>
+
+        <!-- Product Image column -->
+        <xpath expr="//th[@name='th_description']" position="before">
+            <th t-if="nc_image['show']" name="th_nc_product_image" class="text-center"
+                t-attf-style="width: {{ nc_image['w'] }}mm;"><span>Product Image</span></th>
+        </xpath>
+        <xpath expr="//td[@name='td_product_name']" position="before">
+            <td t-if="nc_image['show']" name="td_nc_product_image" class="text-center align-middle"
+                t-attf-style="width: {{ nc_image['w'] }}mm;">
+                <div class="o_nc_line_image_box"
+                     t-attf-style="width: {{ nc_image['w'] }}mm; height: {{ nc_image['h'] }}mm; display: inline-block; text-align: center; line-height: {{ nc_image['h'] }}mm;">
+                    <img t-if="line.product_id.image_256" t-att-src="image_data_uri(line.product_id.image_256)" alt=""
+                         style="max-width: 100%; max-height: 100%; width: auto; height: auto; vertical-align: middle;"/>
+                </div>
+            </td>
+        </xpath>
+        <xpath expr="//td[@name='td_section_group_name']" position="before">
+            <td t-if="nc_image['show']" name="td_nc_product_image"/>
+        </xpath>
+        <!-- a hidden or added column changes how far a section's title spans: its total stays under Amount -->
+        <xpath expr="//t[@t-set='section_name_colspan'][1]" position="after">
+            <t t-set="section_name_colspan" t-value="doc._nc_print_span(section_name_colspan, display_discount, display_taxes)"/>
+        </xpath>
+        <xpath expr="//td[@name='td_combo_name']" position="attributes">
+            <attribute name="t-att-colspan">doc._nc_print_span(3 + (1 if display_discount else 0) + (1 if display_taxes else 0), display_discount, display_taxes)</attribute>
+        </xpath>
+
+        <!-- Notes / payment terms -->
+        <xpath expr="//span[@name='order_note']" position="attributes">
+            <attribute name="t-if">nc_sections['show_notes']</attribute>
+        </xpath>
+        <xpath expr="//p[@t-if='not is_html_empty(doc.payment_term_id.note)']" position="attributes">
+            <attribute name="t-if">not is_html_empty(doc.payment_term_id.note) and nc_sections['show_payment_terms']</attribute>
+        </xpath>
+    </template>
+
+    <!-- The language of the labels: this document's Print Settings > its Print Template (as on an invoice) -->
+    <template id="report_saleorder_raw_nc_print_lang" inherit_id="sale.report_saleorder_raw">
+        <xpath expr="//t[@t-call='sale.report_saleorder_document']" position="attributes">
+            <attribute name="t-lang">doc._nc_print_langs()[0]</attribute>
+        </xpath>
+    </template>
+    <template id="report_saleorder_pro_forma_nc_print_lang" inherit_id="sale.report_saleorder_pro_forma">
+        <xpath expr="//t[@t-call='sale.report_saleorder_document']" position="attributes">
+            <attribute name="t-lang">doc._nc_print_langs()[0]</attribute>
+        </xpath>
+    </template>
+</odoo>

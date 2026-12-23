@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 C8: the printed quotation / sales order shows Total Discount / Total After Discount above the tax
+         totals, like the form (and only when something was discounted). Odoo's own report, so View = Print. -->
+    <template id="report_saleorder_document_nc_discount_summary" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@name='so_total_summary']//table[hasclass('o_total_table')]/t[@t-call='sale.document_tax_totals']" position="before">
+            <t t-if="doc.nc_has_discount">
+                <tr class="nc_total_discount">
+                    <td><span>Total Discount</span></td>
+                    <td class="text-end"><span t-field="doc.nc_total_discount"/></td>
+                </tr>
+                <tr class="nc_total_after_discount">
+                    <td><span>Total After Discount</span></td>
+                    <td class="text-end"><span t-field="doc.nc_total_after_discount"/></td>
+                </tr>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -382,7 +382,8 @@ class TestSystemBrandingSurfaces(HttpCase):
     def test_the_e_mail_frame_uses_the_system_name_and_colour(self):
         header = self.env['ir.qweb']._render('ncollection_branding.nc_email_logo_header', {})
         self.assertIn('3px solid %s' % SYSTEM_PRIMARY, header)
-        self.assertIn('alt="%s"' % self.NAME, header)
+        self.assertIn(self.NAME, header, 'the name as text: this system has no logo of its own configured')
+        self.assertNotIn('<img', header, 'never a packaged logo of another product')
         self.assertNotIn('#1F5F8F', header)
 
     def test_a_system_that_is_not_ncollection_never_shows_the_default_name(self):

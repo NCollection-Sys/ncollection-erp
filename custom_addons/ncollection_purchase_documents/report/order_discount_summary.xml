@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 C8: the printed RFQ / purchase order shows Total Discount / Total After Discount above the tax
+         totals, like the form (and only when something was discounted). Odoo's own report, so View = Print. -->
+    <template id="report_purchaseorder_document_nc_discount_summary" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//div[@id='total']//table[hasclass('o_total_table')]/t[@t-call='purchase.document_tax_totals']" position="before">
+            <t t-if="o.nc_has_discount">
+                <tr class="nc_total_discount">
+                    <td><span>Total Discount</span></td>
+                    <td class="text-end"><span t-field="o.nc_total_discount"/></td>
+                </tr>
+                <tr class="nc_total_after_discount">
+                    <td><span>Total After Discount</span></td>
+                    <td class="text-end"><span t-field="o.nc_total_after_discount"/></td>
+                </tr>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -6,3 +6,4 @@ from . import calculation_rules
 from . import form_layout
 from . import placeholder_lines
 from . import form_layout_manager
+from . import order_charges

@@ -12,7 +12,7 @@
         * the invoice body (title, columns, customer address, payment reference, font, size, colours) - inside the
           article, so the rules travel with it into the PDF;
         * the layout's header / footer (company address, tagline, footer text) - the seven Odoo layouts expose the same
-          named nodes, hooked below.
+          named nodes, hooked in ncollection_core/views/print_settings_any_layout.xml.
         The NCollection layout keeps applying them itself (nc_generic_print is False there), so nothing applies twice.
         Every value is validated where it is resolved (hex colours, a fixed font list, known cell names).
     -->
@@ -30,118 +30,7 @@
             <attribute name="t-att-dir">o._nc_print_direction()</attribute>
         </xpath>
         <xpath expr="//div[hasclass('page')]" position="inside">
-            <style t-if="nc_generic_print">
-                <t t-foreach="nc_generic_print['hidden_cells']" t-as="nc_cell">.article [name="<t t-out="nc_cell"/>"], .article [name="<t t-out="nc_cell"/>_grouped"] { display: none !important; }
-                </t>
-                <t t-if="not nc_generic_print['show_payment_reference']">.article [name^="payment_communication"] { display: none !important; }</t>
-                <t t-if="nc_generic_print.get('image_w')">.article .o_nc_line_image_box { width: <t t-out="nc_generic_print['image_w']"/>mm; height: <t t-out="nc_generic_print['image_h']"/>mm; } .article [name="th_nc_product_image"], .article [name="td_nc_product_image"] { width: <t t-out="nc_generic_print['image_w']"/>mm; }</t>
-                <t t-if="not nc_generic_print['show_address']">.article .address { display: none !important; }</t>
-                <t t-if="nc_generic_print['font']">.article, .article table { font-family: <t t-out="nc_generic_print['font']"/>; }</t>
-                <t t-if="nc_generic_print['font_size']">.article { font-size: <t t-out="nc_generic_print['font_size']"/>pt; }</t>
-                <t t-if="nc_generic_print['text']">.article { color: <t t-out="nc_generic_print['text']"/>; }</t>
-                <t t-if="nc_generic_print['accent_set']">.article h2, .article h3 { color: <t t-out="nc_generic_print['accent']"/>; }
-                .article table.o_main_table thead th { border-bottom-color: <t t-out="nc_generic_print['accent']"/>; }</t>
-            </style>
-        </xpath>
-    </template>
-
-    <!-- The header / footer of Odoo's seven layouts: the same named nodes in each. -->
-    <template id="nc_print_settings_layout_standard" inherit_id="web.external_layout_standard">
-        <xpath expr="//*[@name='company_address']" position="attributes">
-            <attribute name="t-if">not nc_generic_print or nc_generic_print['show_company_details']</attribute>
-        </xpath>
-        <xpath expr="//*[@name='company_address']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['header_text']" class="o_nc_print_tagline fw-bold" t-out="nc_generic_print['header_text']"/>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="attributes">
-            <attribute name="t-if">not (nc_generic_print and nc_generic_print['footer_text'])</attribute>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['footer_text']" class="o_nc_print_footer flex-grow-1 text-start" t-out="nc_generic_print['footer_text']"/>
-        </xpath>
-    </template>
-    <template id="nc_print_settings_layout_boxed" inherit_id="web.external_layout_boxed">
-        <xpath expr="//*[@name='company_address']" position="attributes">
-            <attribute name="t-if">not nc_generic_print or nc_generic_print['show_company_details']</attribute>
-        </xpath>
-        <xpath expr="//*[@name='company_address']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['header_text']" class="o_nc_print_tagline fw-bold" t-out="nc_generic_print['header_text']"/>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="attributes">
-            <attribute name="t-if">not (nc_generic_print and nc_generic_print['footer_text'])</attribute>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="after">
-            <span t-if="nc_generic_print and nc_generic_print['footer_text']" class="o_nc_print_footer" t-out="nc_generic_print['footer_text']"/>
-        </xpath>
-    </template>
-    <template id="nc_print_settings_layout_bold" inherit_id="web.external_layout_bold">
-        <xpath expr="//*[@name='company_address']" position="attributes">
-            <attribute name="t-if">not nc_generic_print or nc_generic_print['show_company_details']</attribute>
-        </xpath>
-        <xpath expr="//*[@name='company_address']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['header_text']" class="o_nc_print_tagline fw-bold" t-out="nc_generic_print['header_text']"/>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="attributes">
-            <attribute name="t-if">not (nc_generic_print and nc_generic_print['footer_text'])</attribute>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="after">
-            <span t-if="nc_generic_print and nc_generic_print['footer_text']" class="o_nc_print_footer" t-out="nc_generic_print['footer_text']"/>
-        </xpath>
-    </template>
-    <template id="nc_print_settings_layout_striped" inherit_id="web.external_layout_striped">
-        <xpath expr="//*[@name='company_address']" position="attributes">
-            <attribute name="t-if">not nc_generic_print or nc_generic_print['show_company_details']</attribute>
-        </xpath>
-        <xpath expr="//*[@name='company_address']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['header_text']" class="o_nc_print_tagline fw-bold" t-out="nc_generic_print['header_text']"/>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="attributes">
-            <attribute name="t-if">not (nc_generic_print and nc_generic_print['footer_text'])</attribute>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['footer_text']" class="o_nc_print_footer" t-out="nc_generic_print['footer_text']"/>
-        </xpath>
-    </template>
-    <template id="nc_print_settings_layout_folder" inherit_id="web.external_layout_folder">
-        <xpath expr="//*[@name='company_address']" position="attributes">
-            <attribute name="t-if">not nc_generic_print or nc_generic_print['show_company_details']</attribute>
-        </xpath>
-        <xpath expr="//*[@name='company_address']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['header_text']" class="o_nc_print_tagline fw-bold" t-out="nc_generic_print['header_text']"/>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="attributes">
-            <attribute name="t-if">not (nc_generic_print and nc_generic_print['footer_text'])</attribute>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['footer_text']" class="o_nc_print_footer flex-grow-1 text-start" t-out="nc_generic_print['footer_text']"/>
-        </xpath>
-    </template>
-    <template id="nc_print_settings_layout_wave" inherit_id="web.external_layout_wave">
-        <xpath expr="//*[@name='company_address']" position="attributes">
-            <attribute name="t-if">not nc_generic_print or nc_generic_print['show_company_details']</attribute>
-        </xpath>
-        <xpath expr="//*[@name='company_address']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['header_text']" class="o_nc_print_tagline fw-bold" t-out="nc_generic_print['header_text']"/>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="attributes">
-            <attribute name="t-if">not (nc_generic_print and nc_generic_print['footer_text'])</attribute>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['footer_text']" class="o_nc_print_footer" t-out="nc_generic_print['footer_text']"/>
-        </xpath>
-    </template>
-    <template id="nc_print_settings_layout_bubble" inherit_id="web.external_layout_bubble">
-        <xpath expr="//*[@name='company_address']" position="attributes">
-            <attribute name="t-if">not nc_generic_print or nc_generic_print['show_company_details']</attribute>
-        </xpath>
-        <xpath expr="//*[@name='company_address']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['header_text']" class="o_nc_print_tagline fw-bold" t-out="nc_generic_print['header_text']"/>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="attributes">
-            <attribute name="t-if">not (nc_generic_print and nc_generic_print['footer_text'])</attribute>
-        </xpath>
-        <xpath expr="//*[@t-field='company.report_footer']" position="after">
-            <div t-if="nc_generic_print and nc_generic_print['footer_text']" class="o_nc_print_footer border-top pt-2" t-out="nc_generic_print['footer_text']"/>
+            <t t-call="ncollection_core.nc_generic_print_style"/>
         </xpath>
     </template>
 </odoo>

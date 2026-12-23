@@ -153,6 +153,7 @@ msgstr "تنبيهات الشذوذ"
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_appearance
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__appearance
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Appearance"
 msgstr "المظهر"
 
@@ -160,6 +161,8 @@ msgstr "المظهر"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__name
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__category_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__application
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_search
 msgid "Application"
 msgstr "التطبيق"
@@ -306,6 +309,7 @@ msgstr ""
 #: model:ir.ui.menu,name:ncollection_core.menu_ws_company
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_list_column_pref__company_id
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Company"
 msgstr "الشركة"
 
@@ -360,6 +364,7 @@ msgstr "الدولة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
@@ -389,6 +394,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__create_date
 msgid "Created on"
 msgstr "أنشئ في"
@@ -490,6 +496,13 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_properties_base_definition__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_discount_totals_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_form_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_line_pricing_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_host_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_title_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -708,6 +721,13 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__id
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__id
 #: model:ir.model.fields,field_description:ncollection_core.field_properties_base_definition__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_discount_totals_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_form_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_line_pricing_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_host_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_title_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -808,6 +828,7 @@ msgstr "مؤشر الأداء"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
@@ -837,6 +858,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
@@ -1121,6 +1143,7 @@ msgstr "الذمم المدينة المفتوحة"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__owner
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__is_owner
 #: model:res.groups,name:ncollection_core.group_role_owner
 msgid "Owner"
 msgstr "المالك"
@@ -1654,6 +1677,7 @@ msgstr "اسم المستخدم"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role__user_count
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_users_search
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Users"
 msgstr "المستخدمون"
 
@@ -2445,6 +2469,7 @@ msgstr "الوصف"
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_document_stamps
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__document_stamps
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Document Stamps"
 msgstr "أختام المستندات"
 
@@ -2654,6 +2679,7 @@ msgstr "يمكن هنا تفعيل أو تعطيل مستخدمي مساحة ا�
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_overview_form
 #: code:addons/ncollection_core/wizards/workspace_overview.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Overview"
 msgstr "نظرة عامة"
 
@@ -2742,6 +2768,7 @@ msgstr "الأدوار"
 #: model:ir.actions.act_window,name:ncollection_core.action_role
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_roles
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Roles & Permissions"
 msgstr "الأدوار والصلاحيات"
 
@@ -2785,6 +2812,7 @@ msgstr "مستخدم المبيعات"
 #: model:ir.actions.server,name:ncollection_core.action_workspace_security
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_security
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Security"
 msgstr "الأمان"
 
@@ -2858,6 +2886,7 @@ msgstr "الاشتراك"
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_system
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_workspace_system_form
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "System"
 msgstr "النظام"
 
@@ -2865,6 +2894,7 @@ msgstr "النظام"
 #: model:ir.actions.server,name:ncollection_core.action_workspace_teams
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_teams
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Teams & Departments"
 msgstr "الفرق والأقسام"
 
@@ -3185,6 +3215,7 @@ msgstr "تم إنشاء المستخدم"
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_print_settings
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__print_settings
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Print Settings"
 msgstr "إعدادات الطباعة"
 
@@ -3501,6 +3532,7 @@ msgstr "يمكنك فقط ضبط مخطط مستندات شركتك."
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_document_layout
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__document_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Document Layout"
 msgstr "مخطط المستند"
 
@@ -3585,6 +3617,7 @@ msgstr ""
 #: model:ir.actions.server,name:ncollection_core.action_settings_delegation
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_delegation
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Delegated Settings"
 msgstr "الإعدادات المفوَّضة"
 
@@ -3676,6 +3709,7 @@ msgstr "السجل"
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_settings_delegation_line__section__interface_text
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_interface_text
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Interface Text"
 msgstr "نصوص الواجهة"
 
@@ -3697,6 +3731,7 @@ msgstr "تسمية مخصصة"
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_label_overrides
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__language_mode
 msgid "Labels"
 msgstr "التسميات"
 
@@ -3932,6 +3967,7 @@ msgstr "لا يمكن إعادة تسمية القوائم التقنية."
 #: model:ir.actions.act_window,name:ncollection_core.action_label_rule
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_label_rules
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Terminology"
 msgstr "المصطلحات"
 
@@ -4141,108 +4177,129 @@ msgstr ""
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Configure Document Layout"
 msgstr "تهيئة تخطيط المستندات"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Document types, paper and print behaviour."
 msgstr "أنواع المستندات والورق وسلوك الطباعة."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Edit Appearance"
 msgstr "تعديل المظهر"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Edit Company"
 msgstr "تعديل الشركة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Invite, activate and deactivate the people of this workspace."
 msgstr "ادعُ مستخدمي مساحة العمل وفعّلهم وأوقفهم."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid ""
 "Layout, colours, header and the three footer zones of printed documents."
 msgstr "التخطيط والألوان والترويسة ومناطق التذييل الثلاث للمستندات المطبوعة."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid ""
 "Let named users change one settings section, where the platform allows it."
 msgstr "اسمح لمستخدمين محددين بتغيير قسم إعدادات واحد حيث تسمح المنصة."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Manage Delegation"
 msgstr "إدارة التفويض"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Manage Labels"
 msgstr "إدارة التسميات"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Manage Roles"
 msgstr "إدارة الأدوار"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Manage Stamps"
 msgstr "إدارة الأختام"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Manage Teams"
 msgstr "إدارة الفرق"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Manage Users"
 msgstr "إدارة المستخدمين"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Name, address, tax and registration numbers, logo."
 msgstr "الاسم والعنوان والرقم الضريبي ورقم التسجيل والشعار."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Open Overview"
 msgstr "فتح النظرة العامة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Open Print Settings"
 msgstr "فتح إعدادات الطباعة"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Open Security"
 msgstr "فتح الأمان"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Open System"
 msgstr "فتح النظام"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Plan, users and health of this workspace."
 msgstr "الخطة والمستخدمون وحالة مساحة العمل."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Rename labels, menus and screen texts; terminology and history."
 msgstr "إعادة تسمية التسميات والقوائم ونصوص الشاشة؛ المصطلحات والسجل."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Sales teams and departments."
 msgstr "فرق المبيعات والأقسام."
 
@@ -4253,38 +4310,45 @@ msgstr "إظهار شارات العميل / المورد للشريك في هذ
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Sign-in history and security events."
 msgstr "سجل تسجيل الدخول وأحداث الأمان."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Stamp templates printed on documents."
 msgstr "قوالب الأختام المطبوعة على المستندات."
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "This workspace's colours and login page."
 msgstr "ألوان مساحة العمل وصفحة تسجيل الدخول."
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_ws_access
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Users & Access"
 msgstr "المستخدمون والوصول"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "What each role may do."
 msgstr "ما يحق لكل دور القيام به."
 
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_ws_workspace
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Workspace"
 msgstr "مساحة العمل"
 
 #. module: ncollection_core
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
 msgid "Workspace information and developer tools."
 msgstr "معلومات مساحة العمل وأدوات المطوّر."
 
@@ -4309,6 +4373,7 @@ msgstr "الحقول"
 #. module: ncollection_core
 #: model:ir.ui.menu,name:ncollection_core.menu_workspace_business_settings
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+#: model:ir.actions.act_window,name:ncollection_core.action_nc_all_app_settings
 msgid "General Settings"
 msgstr "الإعدادات العامة"
 
@@ -4319,101 +4384,121 @@ msgstr "آخر تطبيق"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_can_delegate
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_can_delegate
 msgid "Nc Can Delegate"
 msgstr "يمكن التفويض"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_accounting_defaults
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_accounting_defaults
 msgid "Nc Level Accounting Defaults"
 msgstr "مستوى الإعدادات المحاسبية الافتراضية"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_ai
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_ai
 msgid "Nc Level Ai"
 msgstr "مستوى المساعد الذكي"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_appearance
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_appearance
 msgid "Nc Level Appearance"
 msgstr "مستوى المظهر"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_audit_log
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_audit_log
 msgid "Nc Level Audit Log"
 msgstr "مستوى سجل التدقيق"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_business
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_business
 msgid "Nc Level Business"
 msgstr "مستوى إعدادات الأعمال"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_company
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_company
 msgid "Nc Level Company"
 msgstr "مستوى الشركة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_document_layout
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_document_layout
 msgid "Nc Level Document Layout"
 msgstr "مستوى تخطيط المستندات"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_document_stamps
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_document_stamps
 msgid "Nc Level Document Stamps"
 msgstr "مستوى أختام المستندات"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_interface_text
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_interface_text
 msgid "Nc Level Interface Text"
 msgstr "مستوى نصوص الواجهة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_inventory
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_inventory
 msgid "Nc Level Inventory"
 msgstr "مستوى المخزون"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_overview
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_overview
 msgid "Nc Level Overview"
 msgstr "مستوى نظرة عامة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_print_settings
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_print_settings
 msgid "Nc Level Print Settings"
 msgstr "مستوى إعدادات الطباعة"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_purchase
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_purchase
 msgid "Nc Level Purchase"
 msgstr "مستوى المشتريات"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_roles
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_roles
 msgid "Nc Level Roles"
 msgstr "مستوى الأدوار"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_sales
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_sales
 msgid "Nc Level Sales"
 msgstr "مستوى المبيعات"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_security
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_security
 msgid "Nc Level Security"
 msgstr "مستوى الأمان"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_system
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_system
 msgid "Nc Level System"
 msgstr "مستوى النظام"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_teams
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_teams
 msgid "Nc Level Teams"
 msgstr "مستوى الفرق"
 
 #. module: ncollection_core
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_level_users
+#: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_users
 msgid "Nc Level Users"
 msgstr "مستوى المستخدمون"
 
@@ -6101,3 +6186,652 @@ msgstr "فواتير الموردين: المخزون الوارد"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_business_settings__nc_invoice_stock_in_mode
 msgid "Vendor bills: incoming stock"
 msgstr "فواتير الموردين: المخزون الوارد"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_line_pricing_mixin__nc_discount_mode
+msgid "Discount mode"
+msgstr "نمط الخصم"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_order_line_pricing_mixin__nc_placeholder
+msgid "Untouched default line"
+msgstr "بند افتراضي لم يُستخدم"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__font
+msgid "Font"
+msgstr "الخط"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__font_size
+msgid "Text size (pt)"
+msgstr "حجم النص (نقطة)"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__footer_text
+msgid "Footer text"
+msgstr "نص التذييل"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__header_text
+msgid "Tagline / header text"
+msgstr "الشعار / نص الترويسة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__orientation
+msgid "Orientation"
+msgstr "الاتجاه"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__paper_size
+msgid "Paper Size"
+msgstr "حجم الورق"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__primary_color
+msgid "Accent colour"
+msgstr "لون التمييز"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__print_lang
+msgid "Print language"
+msgstr "لغة الطباعة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__product_image_height
+msgid "Image height (mm)"
+msgstr "ارتفاع الصورة (مم)"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__product_image_width
+msgid "Image width (mm)"
+msgstr "عرض الصورة (مم)"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_company_details
+msgid "Company address"
+msgstr "عنوان الشركة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_customer_address
+msgid "Customer address"
+msgstr "عنوان العميل"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_discount
+msgid "Discount column"
+msgstr "عمود الخصم"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_notes
+msgid "Notes"
+msgstr "الملاحظات"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_payment_terms
+msgid "Payment terms"
+msgstr "شروط الدفع"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_product_image
+msgid "Show Product Images"
+msgstr "إظهار صور المنتجات"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_quantity
+msgid "Quantity column"
+msgstr "عمود الكمية"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_taxes
+msgid "Taxes column"
+msgstr "عمود الضرائب"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__show_unit_price
+msgid "Unit price column"
+msgstr "عمود سعر الوحدة"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__text_color
+msgid "Text colour"
+msgstr "لون النص"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__title
+msgid "Title"
+msgstr "العنوان"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_title_mixin__nc_print_title
+msgid "Custom title"
+msgstr "العنوان المخصّص"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_nc_print_title_mixin__nc_print_title_enabled
+msgid "Custom print title"
+msgstr "عنوان الطباعة المخصّص"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_order_line_pricing_mixin__nc_discount_mode__amount
+#: model:ir.model.fields.selection,name:ncollection_core.selection__purchase_order_line__nc_discount_mode__amount
+#: model:ir.model.fields.selection,name:ncollection_core.selection__sale_order_line__nc_discount_mode__amount
+msgid "Fixed amount"
+msgstr "مبلغ ثابت"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_order_line_pricing_mixin__nc_discount_mode__percent
+#: model:ir.model.fields.selection,name:ncollection_core.selection__purchase_order_line__nc_discount_mode__percent
+#: model:ir.model.fields.selection,name:ncollection_core.selection__sale_order_line__nc_discount_mode__percent
+msgid "Percentage"
+msgstr "نسبة مئوية"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__direction__auto
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__direction__auto
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__direction__auto
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__direction__auto
+msgid "Follow the language"
+msgstr "حسب اللغة"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/document_print_setting.py:0
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__direction__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__language_mode__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_company_details__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_customer_address__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_discount__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_notes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_payment_terms__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_product_image__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_quantity__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_taxes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_unit_price__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__direction__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__language_mode__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_company_details__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_customer_address__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_discount__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_notes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_payment_terms__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_product_image__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_quantity__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_taxes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_unit_price__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__direction__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__language_mode__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_company_details__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_customer_address__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_discount__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_notes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_payment_terms__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_product_image__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_quantity__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_taxes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_unit_price__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__direction__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__language_mode__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_company_details__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_customer_address__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_discount__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_notes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_payment_terms__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_product_image__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_quantity__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_taxes__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_unit_price__default
+msgid "Default"
+msgstr "افتراضي"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__direction__ltr
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__direction__ltr
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__direction__ltr
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__direction__ltr
+msgid "Left to right"
+msgstr "من اليسار إلى اليمين"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__direction__rtl
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__direction__rtl
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__direction__rtl
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__direction__rtl
+msgid "Right to left"
+msgstr "من اليمين إلى اليسار"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__font__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__font__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__font__default
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__font__default
+msgid "Template font"
+msgstr "خط القالب"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__font__mono
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__font__mono
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__font__mono
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__font__mono
+msgid "Monospace"
+msgstr "خط ثابت العرض"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__font__sans
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__font__sans
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__font__sans
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__font__sans
+msgid "Sans-serif"
+msgstr "خط بلا زوائد"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__font__serif
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__font__serif
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__font__serif
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__font__serif
+msgid "Serif"
+msgstr "خط بزوائد"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__language_mode__bilingual
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__language_mode__bilingual
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__language_mode__bilingual
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__language_mode__bilingual
+msgid "Bilingual (English and Arabic)"
+msgstr "ثنائي اللغة (الإنجليزية والعربية)"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__language_mode__single
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__language_mode__single
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__language_mode__single
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__language_mode__single
+msgid "Document language only"
+msgstr "لغة المستند فقط"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__orientation__landscape
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__orientation__landscape
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__orientation__landscape
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__orientation__landscape
+msgid "Landscape"
+msgstr "أفقي"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__orientation__portrait
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__orientation__portrait
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__orientation__portrait
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__orientation__portrait
+msgid "Portrait"
+msgstr "عمودي"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__paper_size__a4
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__paper_size__a4
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__paper_size__a4
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__paper_size__a4
+msgid "A4"
+msgstr "A4"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__paper_size__a5
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__paper_size__a5
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__paper_size__a5
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__paper_size__a5
+msgid "A5"
+msgstr "A5"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__paper_size__legal
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__paper_size__legal
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__paper_size__legal
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__paper_size__legal
+msgid "Legal"
+msgstr "قانوني"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__paper_size__letter
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__paper_size__letter
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__paper_size__letter
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__paper_size__letter
+msgid "Letter"
+msgstr "Letter"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_company_details__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_customer_address__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_discount__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_notes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_payment_terms__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_product_image__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_quantity__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_taxes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_unit_price__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_company_details__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_customer_address__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_discount__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_notes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_payment_terms__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_product_image__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_quantity__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_taxes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_unit_price__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_company_details__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_customer_address__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_discount__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_notes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_payment_terms__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_product_image__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_quantity__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_taxes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_unit_price__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_company_details__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_customer_address__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_discount__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_notes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_payment_terms__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_product_image__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_quantity__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_taxes__hide
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_unit_price__hide
+msgid "Hide"
+msgstr "إخفاء"
+
+#. module: ncollection_core
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_company_details__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_customer_address__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_discount__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_notes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_payment_terms__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_product_image__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_quantity__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_taxes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__nc_print_setting_mixin__show_unit_price__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_company_details__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_customer_address__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_discount__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_notes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_payment_terms__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_product_image__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_quantity__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_taxes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_move_print_setting__show_unit_price__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_company_details__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_customer_address__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_discount__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_notes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_payment_terms__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_product_image__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_quantity__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_taxes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_purchase_print_setting__show_unit_price__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_company_details__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_customer_address__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_discount__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_notes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_payment_terms__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_product_image__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_quantity__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_taxes__show
+#: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_sale_print_setting__show_unit_price__show
+msgid "Show"
+msgstr "إظهار"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/document_print_setting.py:0
+msgid "A colour is a 6-digit hex value such as #1F5F8F."
+msgstr "اللون قيمة سداسية عشرية من 6 خانات مثل #1F5F8F."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/document_print_setting.py:0
+msgid "The text size must be between 6 and 16 pt."
+msgstr "يجب أن يكون حجم النص بين 6 و16 نقطة."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/document_print_setting.py:0
+msgid "Choose both the paper size and the orientation, or neither."
+msgstr "اختر حجم الورق والاتجاه معاً، أو لا شيء منهما."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/document_print_setting.py:0
+msgid "Print Settings belong to their document."
+msgstr "إعدادات الطباعة تخص مستندها."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/document_print_setting.py:0
+#, python-format
+msgid "Print Settings — %s"
+msgstr "إعدادات الطباعة — %s"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+#, python-format
+msgid "Order %s is locked or cancelled, so its lines cannot be re-priced. Unlock it first."
+msgstr "الطلب %s مقفل أو ملغى، لذلك لا يمكن إعادة تسعير بنوده. ألغِ القفل أولًا."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+#, python-format
+msgid "The discount of %(fixed)s on line \"%(line)s\" is more than the line's value of %(gross)s (quantity x price) or has the opposite sign."
+msgstr "الخصم %(fixed)s على البند «%(line)s» أكبر من قيمة البند %(gross)s (الكمية × السعر) أو بإشارة معاكسة."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+#, python-format
+msgid "The quantity of \"%s\" is zero, so no unit price can produce a total."
+msgstr "كمية «%s» صفر، لذا لا يمكن لأي سعر وحدة أن يعطي إجمالياً."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+#, python-format
+msgid "The unit price of \"%s\" has no effect on its total (a 100%% discount, or a fixed tax only), so the requested figure cannot be reached."
+msgstr "سعر وحدة «%s» لا يؤثر على إجماليه (خصم 100%% أو ضريبة ثابتة فقط)، لذا لا يمكن بلوغ الرقم المطلوب."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+msgid "Cannot reach this figure"
+msgstr "تعذّر الوصول إلى هذا الرقم"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+msgid "Closest figure used"
+msgstr "تم استخدام أقرب رقم"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+#, python-format
+msgid "No unit price at the current price precision gives exactly %(target)s. The closest, %(achieved)s, was used (unit price %(price)s)."
+msgstr "لا يوجد سعر وحدة بدقة السعر الحالية يعطي %(target)s تماماً. تم استخدام الأقرب، %(achieved)s (سعر الوحدة %(price)s)."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+msgid "Enter the custom print title, or switch the option off."
+msgstr "أدخل عنوان الطباعة المخصّص أو أوقف الخيار."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/order_line_pricing.py:0
+#, python-format
+msgid "The custom print title must be one line of at most %(max)s characters."
+msgstr "يجب أن يكون عنوان الطباعة المخصّص سطرًا واحدًا لا يزيد عن %(max)s حرفًا."
+
+#. module: ncollection_core
+#: model:ir.actions.act_window,name:ncollection_core.action_app_permission
+#: model:ir.actions.server,name:ncollection_core.action_app_permission_open
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_app_permissions
+msgid "Application Permissions"
+msgstr "صلاحيات التطبيقات"
+
+#. module: ncollection_core
+#: model_terms:ir.actions.act_window,help:ncollection_core.action_app_permission
+msgid "Nobody here yet"
+msgstr "لا يوجد أحد هنا بعد"
+
+#. module: ncollection_core
+#: model_terms:ir.actions.act_window,help:ncollection_core.action_app_permission
+msgid "Each row is a person and an application of this workspace. An Owner does not administer every application\n               automatically: give the level needed, per person."
+msgstr "كل سطر هو شخص وتطبيق في مساحة العمل هذه. المالك لا يدير كل التطبيقات\n               تلقائيًا: امنح المستوى المطلوب لكل شخص."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_app_permission
+msgid "Application permission of a user"
+msgstr "صلاحية مستخدم على تطبيق"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__has_level
+msgid "Has Level"
+msgstr "لديه مستوى"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__level
+msgid "Level now"
+msgstr "المستوى الحالي"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__profile_id
+msgid "Give level"
+msgstr "امنح مستوى"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_app_permission__profile_id
+msgid "Given on top of what the person's roles already bring. Clear it to take back what was given here."
+msgstr "يُمنح إضافةً إلى ما تمنحه أدوار الشخص. امسحه لاسترجاع ما مُنح هنا."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__source
+msgid "Comes from"
+msgstr "المصدر"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__user_id
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Person"
+msgstr "الشخص"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_list
+msgid "Choose a level"
+msgstr "اختر مستوى"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Owners"
+msgstr "المالكون"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Has a level"
+msgstr "لديه مستوى"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Given here"
+msgstr "مُنح من هنا"
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_helpdesk_manager
+msgid "Helpdesk Manager"
+msgstr "مدير مكتب المساعدة"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_helpdesk_manager
+msgid "Every ticket, the teams and the helpdesk configuration."
+msgstr "كل التذاكر والفِرق وإعدادات مكتب المساعدة."
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_helpdesk_user
+msgid "Helpdesk User"
+msgstr "مستخدم مكتب المساعدة"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_helpdesk_user
+msgid "Works on every ticket."
+msgstr "يعمل على كل التذاكر."
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_pos_manager
+msgid "Point of Sale Manager"
+msgstr "مدير نقطة البيع"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_pos_manager
+msgid "Shops, payment methods, sessions and every point of sale order."
+msgstr "المتاجر وطرق الدفع والجلسات وكل طلبات نقطة البيع."
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_pos_user
+msgid "Point of Sale User"
+msgstr "مستخدم نقطة البيع"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_pos_user
+msgid "Opens a session and sells."
+msgstr "يفتح جلسة ويبيع."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#, python-format
+msgid "Role: %s"
+msgstr "الدور: %s"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+msgid "Held directly"
+msgstr "ممنوح مباشرة"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+msgid "Only the level can be changed here."
+msgstr "يمكن تغيير المستوى فقط من هنا."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#, python-format
+msgid "%(level)s is not a level of %(app)s."
+msgstr "%(level)s ليس مستوى من مستويات %(app)s."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#, python-format
+msgid "%(person)s already has %(level)s or more in %(app)s through a role or directly, so giving it changes nothing. To lower the level, change the person's roles."
+msgstr "لدى %(person)s بالفعل %(level)s أو أعلى في %(app)s عن طريق دور أو مباشرة، لذلك لن يغيّر منحه شيئًا. لخفض المستوى غيّر أدوار الشخص."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__privilege_id
+msgid "Privilege"
+msgstr "الصلاحية"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__level_ids
+msgid "Levels"
+msgstr "المستويات"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+msgid "Another permission given"
+msgstr "صلاحية أخرى ممنوحة"

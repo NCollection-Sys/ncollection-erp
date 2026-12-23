@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 F.2: Charges & Discounts under the lines. A charge line shows its figures; they are changed in the
+         dialog only (the server refuses a hand-typed price on it). -->
+    <record id="purchase_order_form_nc_charges" model="ir.ui.view">
+        <field name="name">purchase.order.form.nc.charges</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">80</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="after">
+                <field name="nc_charge_type_id" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
+                <attribute name="readonly" add="nc_charge_type_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly" add="nc_charge_type_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="attributes">
+                <attribute name="readonly" add="nc_charge_type_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='nc_discount_amount']" position="attributes">
+                <attribute name="readonly" add="nc_charge_type_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='nc_amount']" position="attributes">
+                <attribute name="readonly" add="nc_charge_type_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='nc_total_incl']" position="attributes">
+                <attribute name="readonly" add="nc_charge_type_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']/.." position="before">
+                <div class="d-flex justify-content-end mb-2 nc_order_charges" colspan="2">
+                    <button name="action_nc_charges" type="object" string="Charges &amp; Discounts" icon="fa-plus-circle"
+                            class="btn-secondary" invisible="locked or state == 'cancel'" groups="purchase.group_purchase_user"
+                            title="Add freight, a global discount or another charge to this document"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

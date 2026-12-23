@@ -163,7 +163,7 @@ fi
 # Each platform is checked on its own; two platforms on different releases is drift, reported per platform.
 PLATFORMS="${NC_PROD_PLATFORMS:-balancecloud:/opt/balancecloud:/etc/balancecloud/odoo.runner.conf:balancecloud:balancecloud atlascore:/opt/atlascore:/etc/atlascore/odoo.runner.conf:atlascore:atlas-core}"
 check_platform() {  # check_platform <name> <checkout> <runner conf> <compose project> [platform db]
-    local name="$1" pdir="$2" pconf="$3" project="$4" pdb="${5:-}" head tree dirty addons raddons dbc dbs db out oc rc
+    local name="$1" pdir="$2" pconf="$3" project="$4" pdb="${5:-}" head tree dirty addons raddons dbc dbs db out oc rc role rconf
     head="$(prod "git -C $pdir rev-parse HEAD" 2>/dev/null)"
     tree="$(prod "git -C $pdir rev-parse 'HEAD^{tree}'" 2>/dev/null)"
     if [ -z "$head" ]; then report FAIL "$name" "cannot reach $NC_PROD_SSH or $pdir is not a git checkout"; return; fi
@@ -174,11 +174,16 @@ check_platform() {  # check_platform <name> <checkout> <runner conf> <compose pr
     dirty="$(prod "git -C $pdir status --porcelain | wc -l" 2>/dev/null | tr -d ' ')"
     if [ "$dirty" = "0" ]; then report PASS "$name local changes" "none (no production-only code)"
     else report FAIL "$name local changes" "${dirty:-?} modified/untracked path(s) in $pdir"; fi
-    addons="$(prod "grep -E '^addons_path' $pconf" 2>/dev/null)"
+    # BOTH processes: the runner installs what the server shows, so either file drifting breaks provisioning (REQ-007).
+    # Repair: scripts/deploy/sync_addons_path.sh --apply <conf>
     raddons="$(git show "$EXPECTED:config/odoo.prod.conf" 2>/dev/null | grep -E '^addons_path')"
-    if [ -z "$addons" ]; then report WARN "$name runner conf" "could not read addons_path from $pconf"
-    elif [ "$addons" = "$raddons" ]; then report PASS "$name runner conf" "addons_path = config/odoo.prod.conf"
-    else report FAIL "$name runner conf" "addons_path differs from config/odoo.prod.conf"; fi
+    for role in runner server; do
+        rconf="${pconf%odoo.runner.conf}odoo.$role.conf"
+        addons="$(prod "grep -E '^addons_path' $rconf" 2>/dev/null)"
+        if [ -z "$addons" ]; then report WARN "$name $role conf" "could not read addons_path from $rconf"
+        elif [ "$addons" = "$raddons" ]; then report PASS "$name $role conf" "addons_path = config/odoo.prod.conf"
+        else report FAIL "$name $role conf" "addons_path differs from config/odoo.prod.conf"; fi
+    done
     # the platform's OWN Postgres: never "the first db container" (two platforms share this host)
     dbc="$(prod "docker ps -q --filter label=com.docker.compose.project=$project --filter label=com.docker.compose.service=db" 2>/dev/null)"
     if [ -z "$dbc" ] || [ "$(printf '%s\n' "$dbc" | wc -l)" != 1 ]; then

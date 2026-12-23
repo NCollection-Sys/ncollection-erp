@@ -1,0 +1,7 @@
+// REQ-006 B2: quotation / sales order / RFQ / purchase order line headers centred, like the invoice lines
+// (ncollection_account_invoice_layout/static/src/invoice_lines.scss). Header only; cell alignment is Odoo's.
+.o_form_view .o_field_widget[name="order_line"] .o_list_table > thead > tr > th {
+    text-align: center;
+    .o_list_number_th, .o_column_title { text-align: center; }
+    .o_list_number_th { justify-content: center; }
+}

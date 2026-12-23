@@ -1,3 +1,6 @@
+"""REQ-003: "Write e-mail" on a Contact / mailing contact is an ALIAS of Send Email - the same composer, the same
+recipient rules and the same layout (ncollection_mass_mailing/models/individual_email.py). There is one individual
+send flow; the workspace composer stays the mailbox's own New / Reply / Forward."""
 from odoo import models
 
 
@@ -6,7 +9,7 @@ class ResPartner(models.Model):
 
     def action_nc_write_email(self):
         self.ensure_one()
-        return self.env['nc.mail.message'].nc_compose(partner_id=self.id)
+        return self.action_nc_send_email()
 
 
 class MailingContact(models.Model):
@@ -14,5 +17,4 @@ class MailingContact(models.Model):
 
     def action_nc_write_email(self):
         self.ensure_one()
-        partner = self.partner_id if 'partner_id' in self._fields else self.env['res.partner']
-        return self.env['nc.mail.message'].nc_compose(to=self.email or '', partner_id=partner.id)
+        return self.action_nc_send_email()

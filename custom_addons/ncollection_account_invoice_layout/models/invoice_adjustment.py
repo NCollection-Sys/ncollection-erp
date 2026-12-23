@@ -108,6 +108,52 @@ class InvoiceAdjustmentType(models.Model):
         "carries the sales VAT; a charge outside the VAT scope carries none.",
     )
 
+    # REQ-006 F.2: the same definition on quotations / orders / RFQs / purchase orders (order_charges.py)
+    order_invoicing = fields.Selection(
+        [
+            ('remaining', 'With the first invoice, then only what is left'),
+            ('prorata', 'In proportion to the products invoiced'),
+        ],
+        string='From an order, invoice it',
+        required=True,
+        default='remaining',
+        tracking=True,
+        help="How a charge of a quotation or order reaches its invoices. Either way all invoices together contain it "
+        "once. A discount always follows the products invoiced, so an invoice is never reduced below its own value.",
+    )
+    nc_order_product_id = fields.Many2one(
+        'product.product', string='Order line product', readonly=True, copy=False, ondelete='restrict',
+        help="Order lines need a product: a service created on first use, never offered in product lists.")
+
+    def _nc_applies_to_side(self, side):
+        self.ensure_one()
+        return self.applies_to in ('both', side)
+
+    def _nc_order_product(self):
+        """The service behind the order lines of this definition, created the first time an order uses it."""
+        self.ensure_one()
+        type_ = self.sudo()
+        if not type_.nc_order_product_id:
+            # two orders using a new definition at the same time must not create two products
+            self.env.cr.execute(
+                'SELECT id FROM ncollection_invoice_adjustment_type WHERE id = %s FOR UPDATE', [self.id])
+            type_.invalidate_recordset(['nc_order_product_id'])
+        if not type_.nc_order_product_id:
+            vals = {'name': type_.with_context(lang='en_US').name, 'type': 'service', 'list_price': 0.0,
+                    'taxes_id': [(5,)], 'supplier_taxes_id': [(5,)], 'company_id': type_.company_id.id}
+            Product = self.env['product.product'].sudo().with_context(lang='en_US')
+            vals.update({name: False for name in ('sale_ok', 'purchase_ok') if name in Product._fields})
+            type_.nc_order_product_id = Product.create(vals)
+            type_._nc_name_order_product()
+        return type_.nc_order_product_id
+
+    def _nc_name_order_product(self):
+        for type_ in self.sudo().filtered('nc_order_product_id'):
+            for lang, _name in self.env['res.lang'].get_installed():
+                name = type_.with_context(lang=lang).name
+                if type_.nc_order_product_id.with_context(lang=lang).name != name:
+                    type_.nc_order_product_id.with_context(lang=lang).name = name
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -140,6 +186,8 @@ class InvoiceAdjustmentType(models.Model):
 
     def write(self, vals):
         result = super().write(vals)
+        if 'name' in vals:
+            self._nc_name_order_product()
         if {'account_id', 'tax_ids', 'kind', 'name', 'tax_mode'} & set(vals):
             drafts = self.env['ncollection.invoice.adjustment'].search(
                 [('type_id', 'in', self.ids), ('move_id.state', '=', 'draft')]

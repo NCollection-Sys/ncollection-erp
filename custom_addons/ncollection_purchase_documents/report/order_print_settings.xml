@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQ-006 C4 / C5: Print Settings on the printed purchase order and request for quotation (see the sales twin,
+         ncollection_sale_documents/report/order_print_settings.xml). Odoo leaves the purchase order's cells without a
+         name, so a Print Template that hides a column hid its header only: each cell is named here. -->
+    <template id="report_purchaseorder_document_nc_print_settings" inherit_id="purchase.report_purchaseorder_document" priority="99">
+        <xpath expr="//t[@t-call='web.external_layout']" position="before">
+            <t t-set="nc_generic_print" t-value="o._nc_generic_print_options()"/>
+            <t t-set="nc_image" t-value="o._nc_print_product_image()"/>
+            <t t-set="nc_sections" t-value="o._nc_print_sections()"/>
+        </xpath>
+        <xpath expr="//t[@t-set='o'][contains(@t-value, 'with_context')]" position="attributes">
+            <attribute name="t-value">o.with_context(lang=o._nc_print_langs()[0])</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='layout_document_title'][last()]" position="after">
+            <t t-if="nc_generic_print and nc_generic_print['title'] and not o._nc_document_title()" t-set="layout_document_title"
+               t-value="nc_generic_print['title'] + ' ' + (o.name or '')"/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="t-att-dir">o._nc_print_direction()</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <t t-call="ncollection_core.nc_generic_print_style"/>
+        </xpath>
+        <xpath expr="//th[@name='th_description']" position="before">
+            <th t-if="nc_image['show']" name="th_nc_product_image" class="text-center"
+                t-attf-style="width: {{ nc_image['w'] }}mm;"><span>Product Image</span></th>
+        </xpath>
+        <xpath expr="//p[@t-field='o.note']" position="attributes">
+            <attribute name="t-if">nc_sections['show_notes']</attribute>
+        </xpath>
+        <xpath expr="//span[@t-field='line.product_qty']/.." position="attributes">
+            <attribute name="name">td_product_quantity</attribute>
+        </xpath>
+        <xpath expr="//span[@t-field='line.price_unit']/.." position="attributes">
+            <attribute name="name">td_product_priceunit</attribute>
+        </xpath>
+        <xpath expr="//span[@t-field='line.discount']/ancestor::td[1]" position="attributes">
+            <attribute name="name">td_product_discount</attribute>
+        </xpath>
+        <xpath expr="//span[contains(@t-out, 'tax.tax_label')]/.." position="attributes">
+            <attribute name="name">td_product_taxes</attribute>
+        </xpath>
+        <xpath expr="//td[@id='product']" position="before">
+            <td t-if="nc_image['show']" name="td_nc_product_image" class="text-center align-middle"
+                t-attf-style="width: {{ nc_image['w'] }}mm;">
+                <div class="o_nc_line_image_box"
+                     t-attf-style="width: {{ nc_image['w'] }}mm; height: {{ nc_image['h'] }}mm; display: inline-block; text-align: center; line-height: {{ nc_image['h'] }}mm;">
+                    <img t-if="line.product_id.image_256" t-att-src="image_data_uri(line.product_id.image_256)" alt=""
+                         style="max-width: 100%; max-height: 100%; width: auto; height: auto; vertical-align: middle;"/>
+                </div>
+            </td>
+        </xpath>
+        <xpath expr="//span[@t-field='o.payment_term_id']/preceding-sibling::strong[1]" position="attributes">
+            <attribute name="t-if">nc_sections['show_payment_terms']</attribute>
+        </xpath>
+        <xpath expr="//span[@t-field='o.payment_term_id']" position="attributes">
+            <attribute name="t-if">nc_sections['show_payment_terms']</attribute>
+        </xpath>
+    </template>
+
+    <template id="report_purchasequotation_document_nc_print_settings" inherit_id="purchase.report_purchasequotation_document" priority="99">
+        <xpath expr="//t[@t-call='web.external_layout']" position="before">
+            <t t-set="nc_generic_print" t-value="o._nc_generic_print_options()"/>
+            <t t-set="nc_image" t-value="o._nc_print_product_image()"/>
+            <t t-set="nc_sections" t-value="o._nc_print_sections()"/>
+        </xpath>
+        <xpath expr="//t[@t-set='o'][contains(@t-value, 'with_context')]" position="attributes">
+            <attribute name="t-value">o.with_context(lang=o._nc_print_langs()[0])</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='layout_document_title'][last()]" position="after">
+            <t t-if="nc_generic_print and nc_generic_print['title'] and not o._nc_document_title()" t-set="layout_document_title"
+               t-value="nc_generic_print['title'] + ' ' + (o.name or '')"/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="t-att-dir">o._nc_print_direction()</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <t t-call="ncollection_core.nc_generic_print_style"/>
+        </xpath>
+        <xpath expr="//th[@name='th_description']" position="before">
+            <th t-if="nc_image['show']" name="th_nc_product_image" class="text-center"
+                t-attf-style="width: {{ nc_image['w'] }}mm;"><span>Product Image</span></th>
+        </xpath>
+        <xpath expr="//p[@t-field='o.note']" position="attributes">
+            <attribute name="t-if">nc_sections['show_notes']</attribute>
+        </xpath>
+        <xpath expr="//span[@t-field='order_line.product_qty']/.." position="attributes">
+            <attribute name="name">td_product_quantity</attribute>
+        </xpath>
+        <xpath expr="//td[@id='product']" position="before">
+            <td t-if="nc_image['show']" name="td_nc_product_image" class="text-center align-middle"
+                t-attf-style="width: {{ nc_image['w'] }}mm;">
+                <div class="o_nc_line_image_box"
+                     t-attf-style="width: {{ nc_image['w'] }}mm; height: {{ nc_image['h'] }}mm; display: inline-block; text-align: center; line-height: {{ nc_image['h'] }}mm;">
+                    <img t-if="order_line.product_id.image_256" t-att-src="image_data_uri(order_line.product_id.image_256)" alt=""
+                         style="max-width: 100%; max-height: 100%; width: auto; height: auto; vertical-align: middle;"/>
+                </div>
+            </td>
+        </xpath>
+    </template>
+
+    <template id="report_purchaseorder_nc_print_lang" inherit_id="purchase.report_purchaseorder">
+        <xpath expr="//t[@t-call='purchase.report_purchaseorder_document']" position="attributes">
+            <attribute name="t-lang">o._nc_print_langs()[0]</attribute>
+        </xpath>
+    </template>
+    <template id="report_purchasequotation_nc_print_lang" inherit_id="purchase.report_purchasequotation">
+        <xpath expr="//t[@t-call='purchase.report_purchasequotation_document']" position="attributes">
+            <attribute name="t-lang">o._nc_print_langs()[0]</attribute>
+        </xpath>
+    </template>
+</odoo>

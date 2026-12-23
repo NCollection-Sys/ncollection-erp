@@ -35,7 +35,7 @@
     # 19.0.1.21.0: Workspace Administration Center (users, roles = real groups, password reset with forced change,
     # audit) and the platform's user-administration service (ncollection.admin.service). New models, data and
     # menus, so `-u` is what applies it to an existing tenant.
-    'version': '19.0.1.57.0',
+    'version': '19.0.1.59.0',
     'category': 'Hidden',
     'summary': 'Core access rights and security for NCollection ERP',
     'author': 'NCollection',
@@ -65,6 +65,7 @@
         'views/workspace_admin_views.xml',
         'views/permission_profile_views.xml',
         'views/label_override_views.xml',
+        'views/print_settings_any_layout.xml',
         'views/settings_policy_views.xml',
         'data/label_rules.xml',
         'views/password_change_templates.xml',
@@ -73,6 +74,7 @@
         'views/app_settings_views.xml',
         'views/language_views.xml',
         'views/res_config_settings_users.xml',
+        'views/res_config_settings_unified.xml',
         'views/res_partner_duplicate_views.xml',
         'views/subscription_blocked_templates.xml',
         'views/launcher_app_views.xml',
@@ -92,6 +94,7 @@
         # P8-T10 error telemetry & structured incident logging (Issue #444)
         'views/error_log_views.xml',
         'views/settings_menus.xml',
+        'views/app_permission_views.xml',
         'views/mail_server_status_views.xml',
     ],
     # P1-T17 customer dashboard. NOTE the deliberate absence of new entries in
@@ -100,6 +103,7 @@
     # into a tenant's module set and leaves P1-T09/T10 licensing untouched.
     'assets': {
         'web.assets_backend': [
+            'ncollection_core/static/src/order_lines/order_lines.scss',
             # Chart.js ships with Odoo (web/static/lib/Chart/Chart.js) but is
             # not in the backend bundle by default. Listing it is idempotent —
             # Odoo de-duplicates asset paths — and avoids a runtime dependency

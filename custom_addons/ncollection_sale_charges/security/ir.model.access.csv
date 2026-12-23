@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nc_adj_type_sale,charge definitions: sales user,ncollection_account_invoice_layout.model_ncollection_invoice_adjustment_type,sales_team.group_sale_salesman,1,0,0,0

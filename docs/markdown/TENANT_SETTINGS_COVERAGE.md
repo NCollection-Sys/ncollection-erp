@@ -225,3 +225,21 @@ Tests: `test_settings_entry.py`.
 purchase and inventory sections. While the platform leaves all four editable (every production tenant today: no
 policy pushed), a Workspace Administrator lands on it; when the platform narrows any of them, the Settings app opens
 the curated page instead and the full form refuses the save at the ORM (`_nc_require_policy_edit`).
+
+## One General Settings page (2026-12-22, REQ-005)
+
+"All App Settings" is no longer a menu. **General Settings** is the one entry and opens the complete form; the old action
+still exists, so saved links keep working. No setting was moved to another field and no value is migrated: both
+menus already saved through the same `res.config.settings` fields.
+Somebody who administers one small part only (Appearance, Accounting Defaults, Interface Text, Document Layout, Company,
+Document Stamps) lands on that page when they open Settings; before, current Odoo 19 builds answered "no access".
+
+| Was | Is now | Who may edit |
+|---|---|---|
+| All App Settings > every application section (Sales, Purchase, Inventory, Accounting, CRM, ...) | General Settings > the same section, same field, same guarded save | the workspace's first account; an additional Owner, the applications whose Administrator level they hold (`APPLICATION_PERMISSIONS.md`); a delegate only the sections given to them |
+| General Settings (workspace page) > Users & Access | General Settings > Users & Access (links) | Owner |
+| > Company: Edit Company, Document Layout, Appearance, Print Settings, Document Stamps, Interface Text (Manage Labels, Terminology) | General Settings > Company: the same six functions | Owner; per section level |
+| > Workspace: Accounting Defaults, AI Assistant, System | General Settings > Workspace | Owner |
+
+Every installed application's settings are compared with the form by `test_settings_coverage.py`; the entry, the old link
+and the six company functions by the tests of `settings_unified.py`.

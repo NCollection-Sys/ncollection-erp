@@ -179,7 +179,9 @@ class TestOrderViewEqualsPrintInBothLanguages(HttpCase):
                     self.assertEqual(response.status_code, 200)
                     report = record._nc_print_report()
                     self.assertEqual(record.action_nc_print()['report_name'], report.report_name)
-                    body, _kind = self.env['ir.actions.report']._render_qweb_pdf(report.report_name, record.ids)
+                    body, _kind = self.env['ir.actions.report'].with_context(
+                        tz=self.env.ref('base.user_admin').tz)._render_qweb_pdf(   # the session's, as on a real Print
+                        report.report_name, record.ids)
                     self.assertEqual(words(response.content), words(body))
                     self.assertEqual(bool(re.search('[؀-ۿ]', words(body))), lang == 'ar_001')
 

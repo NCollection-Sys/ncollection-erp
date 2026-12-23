@@ -9,3 +9,4 @@ from . import test_audit_followups
 from . import test_posted_undo_and_search
 from . import test_document_centric
 from . import test_actor_deletion
+from . import test_throwaway_cache

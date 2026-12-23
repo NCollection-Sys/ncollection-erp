@@ -127,6 +127,42 @@
         <field name="description">Works leads and opportunities.</field>
     </record>
 
+    <record id="nc_role_pos_manager" model="ncollection.role">
+        <field name="code">pos_manager</field>
+        <field name="name">Point of Sale Manager</field>
+        <field name="kind">standard</field>
+        <field name="sequence">70</field>
+        <field name="group_xmlids">ncollection_core.group_role_employee,point_of_sale.group_pos_manager</field>
+        <field name="description">Shops, payment methods, sessions and every point of sale order.</field>
+    </record>
+
+    <record id="nc_role_pos_user" model="ncollection.role">
+        <field name="code">pos_user</field>
+        <field name="name">Point of Sale User</field>
+        <field name="kind">standard</field>
+        <field name="sequence">71</field>
+        <field name="group_xmlids">ncollection_core.group_role_employee,point_of_sale.group_pos_user</field>
+        <field name="description">Opens a session and sells.</field>
+    </record>
+
+    <record id="nc_role_helpdesk_manager" model="ncollection.role">
+        <field name="code">helpdesk_manager</field>
+        <field name="name">Helpdesk Manager</field>
+        <field name="kind">standard</field>
+        <field name="sequence">75</field>
+        <field name="group_xmlids">ncollection_core.group_role_employee,helpdesk_mgmt.group_helpdesk_manager</field>
+        <field name="description">Every ticket, the teams and the helpdesk configuration.</field>
+    </record>
+
+    <record id="nc_role_helpdesk_user" model="ncollection.role">
+        <field name="code">helpdesk_user</field>
+        <field name="name">Helpdesk User</field>
+        <field name="kind">standard</field>
+        <field name="sequence">76</field>
+        <field name="group_xmlids">ncollection_core.group_role_employee,helpdesk_mgmt.group_helpdesk_user</field>
+        <field name="description">Works on every ticket.</field>
+    </record>
+
     <record id="nc_role_reports_viewer" model="ncollection.role">
         <field name="code">reports_viewer</field>
         <field name="name">Reports Viewer</field>

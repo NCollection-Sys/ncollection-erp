@@ -12,3 +12,4 @@ from . import mail_compose_template
 from . import mailing_trace_activity
 from . import res_partner_mailing_lists
 from . import mailing_contact_canonical
+from . import individual_email

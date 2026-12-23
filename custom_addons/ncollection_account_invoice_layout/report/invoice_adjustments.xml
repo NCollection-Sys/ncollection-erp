@@ -9,40 +9,49 @@
 
          Table classes: the same as the product table (table o_main_table), so every Configure Document Layout choice
          draws it as it draws the invoice lines, and the Professional layout styles it through its o_main_table rules. -->
+    <!-- The section itself, shared by invoices, bills, quotations, orders, RFQs and purchase orders (REQ-006).
+         nc_adjustments: the rows; nc_currency; nc_show_incl: tax-included amounts; nc_names_only: an RFQ asks for prices,
+         so it prints none. -->
+    <template id="nc_charges_section">
+        <t t-if="nc_adjustments">
+            <div class="o_nc_adjustments_title" style="margin: 5mm 0 1.5mm 0; font-weight: bold; page-break-after: avoid;">
+                Charges &amp; Discounts
+            </div>
+            <table class="table o_main_table table-borderless mb-0 o_nc_adjustments" name="nc_invoice_adjustments"
+                   style="page-break-inside: avoid;">
+                <thead>
+                    <tr>
+                        <th name="th_nc_adj_description" class="text-start"><span>Description</span></th>
+                        <th t-if="not nc_names_only" name="th_nc_adj_taxes" class="text-end"><span>Taxes</span></th>
+                        <th t-if="not nc_names_only" name="th_nc_adj_amount" class="text-end"><span>Amount</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="nc_adjustments" t-as="adj">
+                        <td name="td_nc_adj_description">
+                            <span t-out="adj['name']"/><t t-if="adj['value_mode'] == 'percent'"> </t>
+                            <!-- isolated left-to-right, so "(5%)" keeps its brackets in an Arabic document -->
+                            <span t-if="adj['value_mode'] == 'percent'" class="text-muted" dir="ltr"
+                                  style="unicode-bidi: embed; white-space: nowrap;"
+                                  t-out="'(' + ('%g' % adj['value']) + '%)'"/>
+                        </td>
+                        <td t-if="not nc_names_only" name="td_nc_adj_taxes" class="text-end"><span t-out="adj['taxes']"/></td>
+                        <td t-if="not nc_names_only" name="td_nc_adj_amount" class="text-end text-nowrap">
+                            <span t-out="adj['total'] if nc_show_incl else adj['subtotal']"
+                                  t-options="{'widget': 'monetary', 'display_currency': nc_currency}"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </t>
+    </template>
+
     <template id="report_invoice_document_nc_adjustments" inherit_id="account.report_invoice_document">
         <xpath expr="//table[@name='invoice_line_table']" position="after">
             <t t-set="nc_adjustments" t-value="o._nc_report_adjustments()"/>
-            <t t-if="nc_adjustments">
+            <t t-call="ncollection_account_invoice_layout.nc_charges_section">
+                <t t-set="nc_currency" t-value="o.currency_id"/>
                 <t t-set="nc_show_incl" t-value="o.company_price_include == 'tax_included'"/>
-                <div class="o_nc_adjustments_title" style="margin: 5mm 0 1.5mm 0; font-weight: bold; page-break-after: avoid;">
-                    Charges &amp; Discounts
-                </div>
-                <table class="table o_main_table table-borderless mb-0 o_nc_adjustments" name="nc_invoice_adjustments"
-                       style="page-break-inside: avoid;">
-                    <thead>
-                        <tr>
-                            <th name="th_nc_adj_description" class="text-start"><span>Description</span></th>
-                            <th name="th_nc_adj_taxes" class="text-end"><span>Taxes</span></th>
-                            <th name="th_nc_adj_amount" class="text-end"><span>Amount</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr t-foreach="nc_adjustments" t-as="adj">
-                            <td name="td_nc_adj_description">
-                                <span t-out="adj['name']"/><t t-if="adj['value_mode'] == 'percent'"> </t>
-                                <!-- isolated left-to-right, so "(5%)" keeps its brackets in an Arabic document -->
-                                <span t-if="adj['value_mode'] == 'percent'" class="text-muted" dir="ltr"
-                                      style="unicode-bidi: embed; white-space: nowrap;"
-                                      t-out="'(' + ('%g' % adj['value']) + '%)'"/>
-                            </td>
-                            <td name="td_nc_adj_taxes" class="text-end"><span t-out="adj['taxes']"/></td>
-                            <td name="td_nc_adj_amount" class="text-end text-nowrap">
-                                <span t-out="adj['total'] if nc_show_incl else adj['subtotal']"
-                                      t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </t>
         </xpath>
     </template>

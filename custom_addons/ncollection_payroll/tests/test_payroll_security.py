@@ -190,6 +190,70 @@ class TestPayrollSecurity(PayrollCase):
         with self.assertRaises(AccessError):
             loan.with_user(self.payroll_manager).read(['amount'])
 
+    # S11 an officer (also an HR officer) cannot open more salaries by editing departments, employees or their users
+    def test_s11_officer_cannot_widen_the_scope(self):
+        officer = self.payroll_user
+        own = self.env['hr.employee'].create({'name': 'Officer Emp', 'user_id': officer.id})
+        department = self.env['hr.department'].create({'name': 'Dept S11'})
+        outsider = self._employee('Outsider S11', 7000.0)
+        outsider.department_id = department
+        slip = self._slip(outsider)
+        as_officer = {
+            'department manager': lambda: department.with_user(officer).write({'manager_id': own.id}),
+            'employee user': lambda: outsider.with_user(officer).write({'user_id': officer.id}),
+            'resource user': lambda: outsider.resource_id.with_user(officer).write({'user_id': officer.id}),
+        }
+        own.user_id = False                         # an employee can be linked to one user only
+        for name, change in as_officer.items():
+            if name == 'department manager':
+                own.user_id = officer
+            with self.subTest(change=name), self.assertRaises(AccessError), self.env.cr.savepoint():
+                change()
+            own.user_id = False
+        own.user_id = officer
+        mine = self.env['hr.department'].create({'name': 'Mine S11', 'manager_id': own.id})
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            outsider.with_user(officer).write({'department_id': mine.id})
+        # the employee's versions: a default, a template, a later date, the current version, an older one coming back
+        Version = self.env['hr.version'].with_user(officer)
+        Employee = self.env['hr.employee'].with_user(officer)
+        template = self.env['hr.version'].create({'name': 'Template S11', 'department_id': mine.id})
+        moved = self._employee('Moved S11', 7000.0)
+        moved.version_id.write({'department_id': mine.id, 'date_version': date(2025, 1, 1)})
+        older = moved.version_id
+        newer = moved.create_version({'date_version': date(2025, 6, 1), 'department_id': department.id})
+        moved.invalidate_recordset()
+        self.assertEqual(moved.current_version_id, newer)
+        routes = {
+            'default': lambda: Version.with_context(default_department_id=mine.id).create(
+                {'employee_id': outsider.id, 'date_version': date(2026, 1, 1)}),
+            'template': lambda: Version.create({'employee_id': outsider.id, 'date_version': date(2026, 1, 1),
+                                                'contract_template_id': template.id, 'department_id': mine.id}),
+            'later date': lambda: Version.create({'employee_id': outsider.id, 'date_version': date(2099, 1, 1),
+                                                  'department_id': mine.id}),
+            'version department': lambda: outsider.version_id.with_user(officer).write({'department_id': mine.id}),
+            'archive the newer version': lambda: newer.with_user(officer).write({'active': False}),
+            'delete the newer version': lambda: newer.with_user(officer).unlink(),
+            'nested in a new employee': lambda: Employee.create(
+                {'name': 'Nested S11', 'child_ids': [Command.update(outsider.id, {'department_id': mine.id})]}),
+            'nested version in a new employee': lambda: Employee.create(
+                {'name': 'Nested S11', 'version_ids': [Command.update(outsider.version_id.id,
+                                                                      {'department_id': mine.id})]}),
+            'former member, later date': lambda: Version.create(
+                {'employee_id': moved.id, 'date_version': date(2099, 1, 1), 'department_id': mine.id}),
+            'former member, old version moved ahead': lambda: older.with_user(officer).write(
+                {'date_version': date(2099, 1, 1)}),
+        }
+        for name, change in routes.items():
+            with self.subTest(change=name), self.assertRaises(AccessError), self.env.cr.savepoint():
+                change()
+        self.assertNotIn(slip, self.env['hr.payslip'].with_user(officer).search([]))
+        # ordinary HR work is untouched, and a Payroll Manager may do it
+        department.with_user(officer).write({'name': 'Renamed S11', 'manager_id': outsider.id})
+        self.env['hr.employee'].with_user(officer).create({'name': 'New hire S11', 'department_id': mine.id})
+        department.with_user(self.payroll_manager).write({'manager_id': own.id})
+        self.assertIn(slip, self.env['hr.payslip'].with_user(officer).search([]))
+
     # S10 (re-review HIGH) state and entry come from the actions only: no direct confirm / cancel / draft / create
     def test_s10_state_is_action_only(self):
         run, slips = self._run()

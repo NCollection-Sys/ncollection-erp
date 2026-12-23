@@ -44,11 +44,12 @@
     </template>
 
     <!-- Odoo's seven company layouts: the zones replace the single Footer when any zone has content; otherwise the
-         layout prints exactly what it printed before ($0 = the original node). Page numbers and the rest of each
+         layout prints exactly what it printed before ($0 = the original node). A document with a footer text of its own
+         (Print Settings) prints that text instead of the zones, as under the NCollection layout. Page numbers and the rest of each
          layout's footer are untouched. -->
     <template id="nc_footer_zones_striped" inherit_id="web.external_layout_striped">
         <xpath expr="//*[@t-field='company.report_footer']" position="replace">
-            <t t-if="company.nc_footer_left or company.nc_footer_center or company.nc_footer_right">
+            <t t-if="not (nc_generic_print and nc_generic_print['footer_text']) and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)">
                 <t t-call="ncollection_branding.nc_footer_zones"/>
             </t>
             <t t-else="">$0</t>
@@ -56,7 +57,7 @@
     </template>
     <template id="nc_footer_zones_boxed" inherit_id="web.external_layout_boxed">
         <xpath expr="//*[@t-field='company.report_footer']" position="replace">
-            <t t-if="company.nc_footer_left or company.nc_footer_center or company.nc_footer_right">
+            <t t-if="not (nc_generic_print and nc_generic_print['footer_text']) and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)">
                 <t t-call="ncollection_branding.nc_footer_zones"/>
             </t>
             <t t-else="">$0</t>
@@ -64,7 +65,7 @@
     </template>
     <template id="nc_footer_zones_bold" inherit_id="web.external_layout_bold">
         <xpath expr="//*[@t-field='company.report_footer']" position="replace">
-            <t t-if="company.nc_footer_left or company.nc_footer_center or company.nc_footer_right">
+            <t t-if="not (nc_generic_print and nc_generic_print['footer_text']) and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)">
                 <t t-call="ncollection_branding.nc_footer_zones"/>
             </t>
             <t t-else="">$0</t>
@@ -72,7 +73,7 @@
     </template>
     <template id="nc_footer_zones_standard" inherit_id="web.external_layout_standard">
         <xpath expr="//*[@t-field='company.report_footer']" position="replace">
-            <t t-if="company.nc_footer_left or company.nc_footer_center or company.nc_footer_right">
+            <t t-if="not (nc_generic_print and nc_generic_print['footer_text']) and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)">
                 <div class="flex-grow-1 me-2"><t t-call="ncollection_branding.nc_footer_zones"/></div>
             </t>
             <t t-else="">$0</t>
@@ -80,7 +81,7 @@
     </template>
     <template id="nc_footer_zones_folder" inherit_id="web.external_layout_folder">
         <xpath expr="//*[@t-field='company.report_footer']" position="replace">
-            <t t-if="company.nc_footer_left or company.nc_footer_center or company.nc_footer_right">
+            <t t-if="not (nc_generic_print and nc_generic_print['footer_text']) and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)">
                 <div class="flex-grow-1 me-2"><t t-call="ncollection_branding.nc_footer_zones"/></div>
             </t>
             <t t-else="">$0</t>
@@ -88,7 +89,7 @@
     </template>
     <template id="nc_footer_zones_wave" inherit_id="web.external_layout_wave">
         <xpath expr="//*[@t-field='company.report_footer']" position="replace">
-            <t t-if="company.nc_footer_left or company.nc_footer_center or company.nc_footer_right">
+            <t t-if="not (nc_generic_print and nc_generic_print['footer_text']) and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)">
                 <t t-call="ncollection_branding.nc_footer_zones"/>
             </t>
             <t t-else="">$0</t>
@@ -96,7 +97,7 @@
     </template>
     <template id="nc_footer_zones_bubble" inherit_id="web.external_layout_bubble">
         <xpath expr="//*[@t-field='company.report_footer']" position="replace">
-            <t t-if="company.nc_footer_left or company.nc_footer_center or company.nc_footer_right">
+            <t t-if="not (nc_generic_print and nc_generic_print['footer_text']) and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)">
                 <div class="pt-2"><t t-call="ncollection_branding.nc_footer_zones"/></div>
             </t>
             <t t-else="">$0</t>

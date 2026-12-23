@@ -40,8 +40,19 @@
         <field name="model_id" ref="model_ncollection_business_settings"/>
         <field name="state">code</field>
         <field name="code">action = model.nc_settings_entry_action()</field>
+        <!-- It only decides which page opens; that page has its own rights. Without a group Odoo asks for WRITE access
+             on the business settings, which e.g. a stamp manager does not have: Settings then answered "no access". -->
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
     </record>
     <record id="menu_workspace_settings_root" model="ir.ui.menu"><field name="action" ref="action_nc_settings_entry"/></record>
-    <record id="menu_nc_all_app_settings" model="ir.ui.menu"><field name="sequence">1</field></record>
-    <record id="menu_workspace_business_settings" model="ir.ui.menu"><field name="sequence">2</field></record>
+    <!-- REQ-005: ONE entry. "General Settings" opens what the Settings app opens (the complete form for a Workspace
+         Administrator, the delegated sections for a delegate); "All App Settings" is no longer a menu (its action
+         stays, so old links and bookmarks still open the same form). -->
+    <record id="menu_workspace_business_settings" model="ir.ui.menu">
+        <field name="action" ref="action_nc_settings_entry"/>
+        <field name="sequence">1</field>
+    </record>
+    <!-- by its action, not its XML ID: once removed the ID no longer exists and an id-based delete logs an error on
+         every later upgrade -->
+    <delete model="ir.ui.menu" search="[('action', '=', 'ir.actions.act_window,%d' % ref('ncollection_core.action_nc_all_app_settings'))]"/>
 </odoo>

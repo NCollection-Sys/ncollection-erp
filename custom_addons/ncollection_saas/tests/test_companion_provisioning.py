@@ -13,6 +13,7 @@ import importlib.util
 import os
 from unittest.mock import patch
 
+from odoo.addons.ncollection_saas.tests.test_module_install import _verified
 from odoo.tests import TransactionCase, tagged
 
 CHEQUE = 'ncollection_cheque_print'
@@ -70,6 +71,8 @@ class TestCompanionProvisioning(TransactionCase):
         captured = {}
 
         def fake_run(_self, cmd, label, stdin=None, env=None, timeout=None):
+            if '-i' not in cmd:  # REQ-007 verification / release: a healthy database
+                return _verified(cmd, stdin)
             captured['cmd'] = cmd
             return "Modules loaded."
 

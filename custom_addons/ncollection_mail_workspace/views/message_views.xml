@@ -43,8 +43,90 @@
                     <!-- the campaign editor and visual template gallery, for one message -->
                     <field name="body_arch" class="o_mail_body_mailing" widget="mass_mailing_html"
                            options="{'inline_field': 'body_html', 'filterTemplates': true}"
+                           invisible="nc_compose_mode in ('reply', 'forward')"
                            readonly="state not in ('draft', 'failed')"/>
                     <field name="body_html" invisible="1"/>
+                    <!-- a reply opened by its address (page reload, bookmark) lands on this default form: it still gets
+                         the reply's own editor and quoted history, never the campaign builder -->
+                    <field name="nc_compose_mode" invisible="1"/>
+                    <div invisible="nc_compose_mode not in ('reply', 'forward')">
+                        <div class="alert alert-warning" role="alert" invisible="not nc_reply_warning">
+                            <field name="nc_reply_warning" readonly="1"/>
+                        </div>
+                        <field name="body_html" widget="nc_reply_body" class="o_nc_reply_body"
+                               options="{'codeview': false, 'resizable': true, 'height': 260}"
+                               readonly="state not in ('draft', 'failed')"/>
+                        <div class="o_nc_reply_quote mt-3" invisible="not quote_html">
+                            <div class="d-flex align-items-center gap-2 text-muted">
+                                <field name="nc_show_quote" widget="boolean_toggle" nolabel="1"/>
+                                <span>Show quoted history</span>
+                            </div>
+                            <div class="o_nc_reply_quote_body border-start ps-3 mt-2" invisible="not nc_show_quote">
+                                <field name="quote_html" readonly="1" nolabel="1"/>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- REQ-002: Reply / Reply All / Forward. An ordinary business e-mail: the new text at the top in a plain rich-text
+         editor (no Blocks / Style / Design), the earlier message folded underneath as quoted history. -->
+    <record id="view_nc_mail_message_reply_composer" model="ir.ui.view">
+        <field name="name">nc.mail.message.reply.composer</field>
+        <field name="model">nc.mail.message</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <form string="Reply" class="o_nc_mail_composer o_nc_mail_reply_composer" disable_autofocus="1">
+                <header>
+                    <button name="action_send" type="object" string="Send" class="btn-primary"
+                            invisible="state not in ('draft', 'failed')"/>
+                    <button name="action_save_draft" type="object" string="Save draft &amp; close"
+                            invisible="state not in ('draft', 'failed')"/>
+                    <button name="nc_action_discard" type="object" string="Discard"
+                            invisible="state not in ('draft', 'failed')"/>
+                    <button name="action_schedule" type="object" string="Schedule"
+                            invisible="state not in ('draft', 'failed') or not scheduled_at"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scheduled,sent"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'failed'">
+                        <field name="failure_reason" readonly="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not nc_reply_warning">
+                        <field name="nc_reply_warning" readonly="1"/>
+                    </div>
+                    <field name="nc_compose_mode" invisible="1"/>
+                    <group class="o_nc_reply_headers">
+                        <field name="mailbox_id" string="From" options="{'no_create': True, 'no_open': True}"
+                               readonly="state not in ('draft', 'failed')"/>
+                        <field name="email_to" string="To" placeholder="name@example.com, ..."
+                               readonly="state not in ('draft', 'failed')"/>
+                        <field name="email_cc" string="Cc" readonly="state not in ('draft', 'failed')"/>
+                        <field name="email_bcc" string="Bcc" readonly="state not in ('draft', 'failed')"/>
+                        <field name="subject" string="Subject" readonly="state not in ('draft', 'failed')"/>
+                    </group>
+                    <field name="body_html" widget="nc_reply_body" class="o_nc_reply_body"
+                           placeholder="Write your reply..."
+                           options="{'codeview': false, 'resizable': true, 'height': 260}"
+                           readonly="state not in ('draft', 'failed')"/>
+                    <div class="d-flex align-items-center gap-3 mt-2">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"
+                               readonly="state not in ('draft', 'failed')"/>
+                        <field name="scheduled_at" placeholder="Send later (optional)"
+                               readonly="state not in ('draft', 'failed')"/>
+                        <field name="partner_id" invisible="1"/>
+                    </div>
+                    <div class="o_nc_reply_quote mt-3" invisible="not quote_html">
+                        <div class="d-flex align-items-center gap-2 text-muted">
+                            <field name="nc_show_quote" widget="boolean_toggle" nolabel="1"/>
+                            <span>Show quoted history</span>
+                        </div>
+                        <div class="o_nc_reply_quote_body border-start ps-3 mt-2" invisible="not nc_show_quote">
+                            <field name="quote_html" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
                 </sheet>
             </form>
         </field>

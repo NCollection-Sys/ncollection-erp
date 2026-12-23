@@ -614,7 +614,9 @@ msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_department__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_resource_resource__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_input__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_line__display_name
@@ -628,6 +630,7 @@ msgstr "أنشئ في"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_salary_rule__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -647,7 +650,9 @@ msgid "Has Message"
 msgstr "يحتوي على رسالة"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_department__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_resource_resource__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_input__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_line__id
@@ -661,6 +666,7 @@ msgstr "يحتوي على رسالة"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_salary_rule__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -974,3 +980,15 @@ msgstr "أدخل القيمة"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__rating_ids
 msgid "Ratings"
 msgstr "التقييمات"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_salary_rule.py:0
+msgid "\"%s\" of a salary rule is program code: only the platform administrator can write a new expression. Use a fixed amount or a percentage, or duplicate an existing rule."
+msgstr "\"%s\" في قاعدة الراتب شيفرة برمجية: لا يكتب تعبيرًا جديدًا إلا مسؤول المنصة. استخدم مبلغًا ثابتًا أو نسبة مئوية، أو انسخ قاعدة موجودة."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_scope.py:0
+msgid "This change would give you access to the salaries of other employees. Ask a Payroll Manager to make it."
+msgstr "هذا التغيير يمنحك الاطلاع على رواتب موظفين آخرين. اطلب من مدير الرواتب إجراءه."

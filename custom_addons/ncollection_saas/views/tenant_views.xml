@@ -137,12 +137,20 @@
                                  being implied by a green sync. -->
                             <field name="module_install_state" widget="badge"
                                    decoration-success="module_install_state == 'done'"
-                                   decoration-info="module_install_state in ('queued', 'running')"
-                                   decoration-danger="module_install_state == 'failed'"/>
+                                   decoration-info="module_install_state in ('queued', 'preflight', 'running', 'verifying')"
+                                   decoration-danger="module_install_state in ('failed', 'recovery_required')"/>
+                            <field name="module_install_failed_modules" readonly="1" invisible="not module_install_failed_modules"/>
+                            <field name="module_discovery_error" readonly="1" invisible="not module_discovery_error"/>
+                            <field name="module_install_started" readonly="1" invisible="not module_install_started"/>
+                            <field name="module_install_worker" readonly="1" invisible="not module_install_worker"/>
                             <field name="module_install_last_ok" readonly="1"
                                    invisible="not module_install_last_ok"/>
                             <field name="module_install_last_error" readonly="1"
                                    invisible="not module_install_last_error"/>
+                            <button name="action_retry_module_install" type="object" string="Retry Installation"
+                                    class="btn-secondary" groups="base.group_system"
+                                    invisible="module_install_state not in ('failed', 'recovery_required')"
+                                    confirm="Retry the verified installation of this tenant's licensed modules?"/>
                         </group>
                     </group>
 

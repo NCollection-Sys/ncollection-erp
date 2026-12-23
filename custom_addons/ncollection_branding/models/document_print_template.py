@@ -30,10 +30,12 @@ FONT_STACKS = {
 }
 # Column switch -> the cells Odoo's own document templates name (invoice, sale and purchase use the same names).
 COLUMNS = {
-    'nc_show_quantity': ('th_quantity', 'td_quantity'),
-    'nc_show_unit_price': ('th_priceunit', 'td_priceunit', 'td_price_unit'),
-    'nc_show_discount': ('th_discount', 'td_discount'),
-    'nc_show_taxes': ('th_taxes', 'td_taxes'),
+    # invoices, then the cells of quotations / orders / RFQs (REQ-006 C4)
+    'nc_show_quantity': ('th_quantity', 'td_quantity', 'td_product_quantity', 'td_section_group_quantity'),
+    'nc_show_unit_price': ('th_priceunit', 'td_priceunit', 'td_price_unit', 'th_price_unit', 'td_product_priceunit',
+                           'td_section_group_priceunit'),
+    'nc_show_discount': ('th_discount', 'td_discount', 'td_product_discount', 'td_section_group_discount'),
+    'nc_show_taxes': ('th_taxes', 'td_taxes', 'td_product_taxes', 'td_section_group_taxes'),
     # R03 (release twelve): the product's picture as its own column (ncollection_account_invoice_layout prints it)
     'nc_show_product_image': ('th_nc_product_image', 'td_nc_product_image'),
 }

@@ -208,10 +208,9 @@ img{max-width:100%;height:auto}</style></head><body>${html}</body></html>`;
 
     // ------------------------------------------------------------- compose
     async openComposer(id) {
-        await this.action.doAction({
-            type: "ir.actions.act_window", res_model: "nc.mail.message", res_id: id,
-            views: [[false, "form"]], target: "current",
-        });
+        // REQ-002: a draft re-opens in the composer it was written in (reply / forward: the plain e-mail editor)
+        const action = await this.orm.call("nc.mail.message", "nc_open_composer", [[id]]);
+        await this.action.doAction(action);
     }
 
     async compose() {

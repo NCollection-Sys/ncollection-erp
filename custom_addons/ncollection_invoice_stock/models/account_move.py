@@ -18,6 +18,9 @@ class AccountMoveLine(models.Model):
 
     def _nc_is_order_linked(self, real_only=False):
         self.ensure_one()
+        # a yes / no question, asked while ANY user duplicates or reverses an entry: the answer must not need read
+        # access to Sales, Purchase or Point of Sale (it was an access error for a user without Point of Sale)
+        self = self.sudo()  # noqa: PLW0642
         if 'sale_line_ids' in self._fields and self.sale_line_ids:
             return True
         if 'purchase_line_id' in self._fields and self.purchase_line_id:

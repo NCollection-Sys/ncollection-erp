@@ -58,6 +58,7 @@
         'data/checkout_data.xml',
         'data/domain_data.xml',
         'data/backup_data.xml',
+        'data/module_install_data.xml',
         'data/fleet_migration_data.xml',
         # #476: surfaces the base domain, which drives every tenant URL.
         'views/res_config_settings_views.xml',

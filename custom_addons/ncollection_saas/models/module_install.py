@@ -40,10 +40,13 @@ _logger = logging.getLogger(__name__)
 
 MODULE_INSTALL_STATES = [
     ('none', 'Nothing to do'),
-    ('queued', 'Queued'),
+    ('queued', 'Pending'),
+    ('preflight', 'Preflight'),
     ('running', 'Installing'),
-    ('done', 'Installed'),
+    ('verifying', 'Verifying'),
+    ('done', 'Completed (verified)'),
     ('failed', 'Failed'),
+    ('recovery_required', 'Recovery Required'),
 ]
 
 
@@ -67,6 +70,14 @@ class TenantModuleInstall(models.Model):
         readonly=True, copy=False, string='Modules Installed On')
     module_install_last_error = fields.Char(readonly=True, copy=False)
     module_install_log = fields.Text(readonly=True, copy=False)
+    # REQ-007: what an administrator needs to act on a failure without touching the database
+    module_install_failed_modules = fields.Char(readonly=True, copy=False, string='Failed Modules')
+    module_install_started = fields.Datetime(readonly=True, copy=False, string='Installation Started')
+    module_install_worker = fields.Char(readonly=True, copy=False, string='Executed By Worker')
+    # the open to-do of a failed installation / of modules the runner cannot find: one per incident, closed on recovery
+    module_install_activity_id = fields.Many2one('mail.activity', readonly=True, copy=False, ondelete='set null')
+    module_discovery_error = fields.Char(readonly=True, copy=False, string='Undiscoverable Modules')
+    module_discovery_activity_id = fields.Many2one('mail.activity', readonly=True, copy=False, ondelete='set null')
 
     # ---- the admin entry point -------------------------------------------
     def action_install_licensed_modules(self):
@@ -111,9 +122,25 @@ class TenantModuleInstall(models.Model):
         """Install the plan's modules into the tenant DB. Public so queue_job
         can call it in the runner worker.
 
-        Failure is RECORDED, not raised: the caller's transaction must commit
-        the failed state, or the tenant would keep claiming it is fine. That is
-        the same reasoning `provisioning_job.run_provisioning` documents.
+        REQ-007 (Al Andalus, 2026-12-21): `odoo -i` exits 0 when a module is not on its addons path (a WARNING, then
+        "Modules loaded."); this engine recorded "Installed" while four modules sat in ``to install`` and the release
+        gate held the workspace behind "This workspace is being updated" for hours. So success is never taken from the
+        exit code:
+
+        1. PREFLIGHT, in THIS process (the subprocess uses the same rcfile, so the same addons path): every requested
+           module and every dependency must be discoverable and installable. A miss fails BEFORE anything touches the
+           tenant, naming the module, the dependency chain and the addons path searched.
+        2. INSTALL (`odoo -i`, isolated subprocess, as before).
+        3. VERIFY (isolated `odoo shell`, read-only): every requested module ``installed`` and NOTHING left in
+           ``to install`` / ``to upgrade`` / ``to remove``. Anything else is FAILED with the exact states.
+        4. RELEASE (only on failure): rows left in ``to install`` by a failed attempt are set back to
+           ``uninstalled`` (Odoo 19 has no per-module cancel, and its ``button_reset_state`` also clears pending
+           upgrades and removals, so it is not used). A ``to install`` module has no
+           tables yet, so this changes no schema and loses no data; it is what lets the release gate open again for
+           every other application. ``to upgrade`` / ``to remove`` are NEVER touched: those mean a
+           migration may be half done, the gate must stay, and the tenant is marked RECOVERY REQUIRED.
+
+        Failure is RECORDED, not raised: the caller's transaction must commit the failed state.
         """
         self.ensure_one()
         db = self.database_name
@@ -121,42 +148,256 @@ class TenantModuleInstall(models.Model):
         if not modules:
             self.write({'module_install_state': 'none'})
             return True
-
-        # The name guard from the shared mixin: this string becomes a
-        # subprocess argument, so it is validated even though it came from our
-        # own record rather than from a request.
         self._assert_safe_db_name(db)
-
+        self.write({
+            'module_install_state': 'preflight',
+            'module_install_started': fields.Datetime.now(),
+            'module_install_worker': self._nc_worker_identity(),
+            'module_install_failed_modules': False,
+        })
+        problems = self._nc_preflight_modules(modules)
+        if problems:
+            return self._nc_install_failed(
+                'failed', self.env._("Preflight failed, nothing was installed: %s", '; '.join(problems)),
+                failed=sorted({p.split(':', 1)[0] for p in problems}))
         self.write({'module_install_state': 'running'})
         try:
             cmd = ['odoo'] + self._odoo_conn_args(db) + [
                 '-i', ','.join(modules),
                 '--stop-after-init', '--no-http', '--max-cron-threads=0',
             ]
-            out = self._run_odoo_subprocess(
-                cmd, self.env._("module install"))
+            out = self._run_odoo_subprocess(cmd, self.env._("module install"))
         except Exception as exc:  # noqa: BLE001 - must record, not propagate
-            self.write({
-                'module_install_state': 'failed',
-                'module_install_last_error': str(exc)[:255],
-                'module_install_log': (str(exc) or '')[-4000:],
-            })
-            _logger.warning("Module install failed for tenant %s (%s): %s",
-                            self.company_name, db, exc)
-            return False
+            return self._nc_install_failed('failed', str(exc), log=str(exc), release=True)
+
+        self.write({'module_install_state': 'verifying'})
+        states = self._nc_module_states(db, modules)
+        if states is None:
+            return self._nc_install_failed(
+                'recovery_required',
+                self.env._("The install ran but its result could not be read back; the workspace was left as it is."),
+                log=out)
+        not_installed = sorted(m for m in modules if states['requested'].get(m) != 'installed')
+        pending = states['pending']
+        if not_installed or pending:
+            detail = self.env._(
+                "Odoo reported success but the database disagrees. Not installed: %(missing)s. Pending operations: "
+                "%(pending)s.",
+                missing=', '.join('%s (%s)' % (m, states['requested'].get(m, 'unknown')) for m in not_installed)
+                or '-',
+                pending=', '.join('%s=%s' % kv for kv in sorted(pending.items())) or '-')
+            return self._nc_install_failed('failed', detail, log=out, failed=not_installed or sorted(pending),
+                                           release=True)
 
         self.write({
             'module_install_state': 'done',
             'module_install_last_ok': fields.Datetime.now(),
             'module_install_last_error': False,
+            'module_install_failed_modules': False,
             'module_install_log': (out or '')[-4000:],
         })
-        _logger.info("Installed %s into tenant database %s",
-                     ', '.join(modules), db)
-        # The tenant's workspace config must agree with what is now installed;
-        # licensing and installation drifting apart is the whole defect.
+        _logger.info("Installed and VERIFIED %s in tenant database %s", ', '.join(modules), db)
+        self._health_close_activity('module_install_activity_id', self.env._("Installed and verified."))
         self._config_sync_enqueue()
         return True
+
+    # ---- REQ-007 helpers ----------------------------------------------------
+    @api.model
+    def _nc_worker_identity(self):
+        import os
+        import socket
+        return '%s pid %s' % (socket.gethostname(), os.getpid())
+
+    @api.model
+    def _nc_preflight_modules(self, modules):
+        """Every module and dependency discoverable on THIS process's addons path and installable. Returns problems
+        as 'module: reason' strings (empty = go)."""
+        from odoo.modules.module import get_manifest, get_module_path
+        from odoo.tools import config as odoo_config
+        problems, seen = [], set()
+        paths = odoo_config.get('addons_path') or ''
+
+        def visit(name, chain):
+            if name in seen:
+                return
+            seen.add(name)
+            via = ' (needed by %s)' % ' <- '.join(chain) if chain else ''
+            if not get_module_path(name, display_warning=False):
+                problems.append('%s: not found on the addons path%s [%s]' % (name, via, paths))
+                return
+            manifest = get_manifest(name)
+            if not manifest:
+                problems.append('%s: folder found but no valid __manifest__.py%s' % (name, via))
+                return
+            if not manifest.get('installable', True):
+                problems.append('%s: marked installable=False%s' % (name, via))
+                return
+            for dep in manifest.get('depends', []):
+                visit(dep, [name] + chain)
+
+        for module in modules:
+            visit(module, [])
+        return problems
+
+    def _nc_module_states(self, db, modules):
+        """{'requested': {name: state}, 'pending': {name: state}} read in an isolated odoo shell (read-only), or None
+        when the read failed (never an assumption either way)."""
+        script = (
+            "import json\n"
+            "req = {m.name: m.state for m in env['ir.module.module'].search([('name', 'in', %r)])}\n"
+            "pen = {m.name: m.state for m in env['ir.module.module'].search("
+            "[('state', 'in', ('to install', 'to upgrade', 'to remove'))])}\n"
+            "print('NC_STATES=' + json.dumps({'requested': req, 'pending': pen}))\n" % (list(modules),)
+        )
+        cmd = ['odoo', 'shell'] + self._odoo_conn_args(db) + ['--log-level=error', '--no-http']
+        try:
+            out = self._run_odoo_subprocess(cmd, self.env._("module state verification"), stdin=script)
+        except Exception as exc:  # noqa: BLE001 - reported by the caller
+            _logger.warning("Module state verification failed for %s: %s", db, exc)
+            return None
+        import json
+        for line in reversed((out or '').splitlines()):
+            if line.strip().startswith('NC_STATES='):
+                try:
+                    return json.loads(line.strip()[len('NC_STATES='):])
+                except ValueError:
+                    return None
+        return None
+
+    def _nc_release_failed_install(self, db):
+        """Cancel ONLY rows left in 'to install' (no schema yet). Returns (released, still_pending) or None."""
+        self._assert_safe_db_name(db)
+        script = self._nc_release_script()
+        cmd = ['odoo', 'shell'] + self._odoo_conn_args(db) + ['--log-level=error', '--no-http']
+        try:
+            out = self._run_odoo_subprocess(cmd, self.env._("release failed install"), stdin=script)
+        except Exception as exc:  # noqa: BLE001
+            _logger.warning("Releasing the failed install of %s failed: %s", db, exc)
+            return None
+        import json
+        for line in reversed((out or '').splitlines()):
+            if line.strip().startswith('NC_RELEASED='):
+                data = json.loads(line.strip()[len('NC_RELEASED='):])
+                return data['released'], data['pending']
+        return None
+
+    @api.model
+    def _nc_release_script(self):
+        """The text run in the tenant's `odoo shell`; a method so that a test runs it on the real module model."""
+        return (
+            "import json\n"
+            "mods = env['ir.module.module'].search([('state', '=', 'to install')])\n"
+            "names = sorted(mods.mapped('name'))\n"
+            "mods.write({'state': 'uninstalled'})\n"
+            "env.cr.commit()\n"
+            "left = {m.name: m.state for m in env['ir.module.module'].search("
+            "[('state', 'in', ('to install', 'to upgrade', 'to remove'))])}\n"
+            "print('NC_RELEASED=' + json.dumps({'released': names, 'pending': left}))\n"
+        )
+
+    def _nc_install_failed(self, state, reason, log='', failed=None, release=False):
+        """Record the failure honestly, release what is safe to release, and leave an alert on the tenant."""
+        self.ensure_one()
+        note = ''
+        if release:
+            result = self._nc_release_failed_install(self.database_name)
+            if result is None:
+                state = 'recovery_required'
+                note = self.env._(" The workspace could not be checked after the failure: recovery required.")
+            else:
+                released, pending = result
+                if released:
+                    note = self.env._(" Released (cancelled, no schema change): %s.", ', '.join(released))
+                if pending:
+                    state = 'recovery_required'
+                    note += self.env._(
+                        " Still pending, left for an administrator (possible partial migration): %s.",
+                        ', '.join('%s=%s' % kv for kv in sorted(pending.items())))
+        message = (reason + note)[:2000]
+        self.write({
+            'module_install_state': state,
+            'module_install_last_error': message[:255],
+            'module_install_failed_modules': ','.join(failed or []) or False,
+            'module_install_log': ((log or '') + '\n' + message)[-4000:],
+        })
+        _logger.error("Module install FAILED for tenant %s (%s) [%s]: %s",
+                      self.company_name, self.database_name, state, message)
+        if hasattr(self, 'message_post'):
+            self.message_post(body=self.env._("Module installation %(state)s: %(msg)s", state=state, msg=message))
+        self._health_open_activity('module_install_activity_id', self.env._("Module installation failed"), message)
+        return False
+
+    def action_retry_module_install(self):
+        """Platform admin: retry after fixing the cause (same queue, same dedup key, same verified engine)."""
+        for tenant in self:
+            if tenant.module_install_state in ('preflight', 'running', 'verifying'):
+                raise UserError(self.env._("An installation is still in progress for %s.", tenant.company_name))
+        return self.action_install_licensed_modules()
+
+    @api.model
+    def _nc_cron_detect_stale_installs(self, minutes=60):
+        """An installation nobody is working on any more is not trusted because its row says so: mark it RECOVERY
+        REQUIRED and alert (the worker may have died mid-install).
+
+        The states a job writes while it works are committed only with its result (queue_job forbids a commit inside a
+        job), so a worker that dies leaves the tenant on 'queued'. The QUEUE JOB is what tells a waiting installation
+        from an abandoned one: no live job (failed, cancelled, gone), or one started far longer ago than an install
+        takes. Rows left in 'to install' are released only when no job can still be running."""
+        limit = fields.Datetime.subtract(fields.Datetime.now(), minutes=minutes)
+        abandoned = 0
+        for tenant in self.search([('module_install_state', '=', 'queued'), ('write_date', '<', limit)]):
+            job = self.env['queue.job'].sudo().search(
+                [('identity_key', '=', 'nc-module-install-%s' % tenant.id)], order='id desc', limit=1)
+            if job.state in ('pending', 'enqueued', 'wait_dependencies'):
+                continue   # still waiting its turn; the queue itself is watched elsewhere
+            running = job.state == 'started'
+            if running and job.date_started and job.date_started > fields.Datetime.subtract(limit, minutes=minutes):
+                continue
+            tenant._nc_install_failed(
+                'recovery_required' if running else 'failed',
+                self.env._("The installation job ended without a result (job %(job)s: %(state)s).",
+                           job=job.id or '-', state=job.state or self.env._("missing")),
+                log=job.exc_info or '', release=not running)
+            abandoned += 1
+        stale = self.search([('module_install_state', 'in', ('preflight', 'running', 'verifying')),
+                             ('module_install_started', '<', limit)])
+        for tenant in stale:
+            tenant._nc_install_failed(
+                'recovery_required',
+                self.env._("No progress for more than %(min)s minutes (worker %(worker)s); the job is presumed dead.",
+                           min=minutes, worker=tenant.module_install_worker or '?'),
+                release=False)
+        return len(stale) + abandoned
+
+    @api.model
+    def _nc_cron_check_module_discovery(self):
+        """Ask the RUNNER, before any customer does, whether it can find what tenants are licensed for. Queued on the
+        provisioning channel on purpose: a cron may run in the web process, whose addons path is another file."""
+        self.with_delay(channel=PROVISION_CHANNEL, description=self.env._("Check module discovery"),
+                        identity_key='nc-module-discovery').nc_check_module_discovery()
+
+    @api.model
+    def nc_check_module_discovery(self):
+        """Every licensed module of every ready tenant is discoverable by this process. Read-only on the tenants'
+        databases (it reads folders); an incident opens one to-do per tenant and closes it when it is over."""
+        broken = 0
+        for tenant in self.search([('database_status', '=', 'ready')]):
+            problems = tenant._nc_preflight_modules(tenant._nc_licensed_module_list())
+            if not problems:
+                if tenant.module_discovery_error:
+                    tenant.module_discovery_error = False
+                    tenant._health_close_activity('module_discovery_activity_id',
+                                                  self.env._("Every licensed module is found again."))
+                continue
+            broken += 1
+            message = '; '.join(problems)
+            if tenant.module_discovery_error != message[:255]:
+                tenant.module_discovery_error = message[:255]
+            _logger.error("Module discovery: %s (%s) is licensed for modules this runner (%s) cannot install: %s",
+                          tenant.company_name, tenant.database_name, self._nc_worker_identity(), message)
+            tenant._health_open_activity(
+                'module_discovery_activity_id', self.env._("Licensed modules cannot be installed"), message[:2000])
+        return broken
 
     # ---- what may be installed -------------------------------------------
     def _nc_licensed_module_list(self):

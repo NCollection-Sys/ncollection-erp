@@ -211,6 +211,7 @@ class TestInvoiceStockBoundaries(TestInvoiceStock):
         self.assertEqual(len(bill.sudo().nc_picking_ids), 1)
         bill.button_draft()
         self.assertEqual(bill.sudo().nc_picking_ids.state, 'cancel')
+        self.assertTrue(bill.copy(), 'nor does duplicating it need Sales, Purchase or Point of Sale')
 
     def test_storekeeper_without_accounting_rights_can_validate(self):
         """Review H1: the automation log reads the invoice as a system record; a storekeeper validates the receipt."""

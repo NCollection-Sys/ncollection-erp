@@ -20,6 +20,8 @@ msgstr "نسخة مماثلة"
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_business_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__display_name
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__display_name
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -28,6 +30,8 @@ msgstr "اسم العرض"
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_business_settings__id
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__id
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__id
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -110,6 +114,8 @@ msgstr "هل تريد استيراد هذا المستند إلى برنامجك
 
 #. module: ncollection_purchase_documents
 #: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_amounts
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_total_incl
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
 msgid "Total incl. Tax"
 msgstr "الإجمالي شامل الضريبة"
 
@@ -120,16 +126,19 @@ msgstr "الافتراضي يتبع إعدادات الطباعة لهذا ال�
 
 #. module: ncollection_purchase_documents
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_stamp_mode
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__stamp_mode
 msgid "Document Stamp"
 msgstr "ختم المستند"
 
 #. module: ncollection_purchase_documents
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_stamp_mode_editable
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__stamp_editable
 msgid "Nc Stamp Mode Editable"
 msgstr "يمكن تغيير ختم المستند"
 
 #. module: ncollection_purchase_documents
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_stamp_default_on
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__stamp_default_on
 msgid "Stamped by default"
 msgstr "مختوم افتراضيًا"
 
@@ -234,3 +243,399 @@ msgstr "مع ملفات"
 #: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_view_search_nc_files
 msgid "Without Files"
 msgstr "بدون ملفات"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__font
+msgid "Font"
+msgstr "الخط"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__font_size
+msgid "Text size (pt)"
+msgstr "حجم النص (نقطة)"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__footer_text
+msgid "Footer text"
+msgstr "نص التذييل"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__header_text
+msgid "Tagline / header text"
+msgstr "الشعار / نص الترويسة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__language_mode
+msgid "Labels"
+msgstr "العناوين"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__order_id
+msgid "Order"
+msgstr "طلب"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__orientation
+msgid "Orientation"
+msgstr "الاتجاه"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__paper_size
+msgid "Paper Size"
+msgstr "حجم الورق"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__primary_color
+msgid "Accent colour"
+msgstr "لون التمييز"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__print_lang
+msgid "Print language"
+msgstr "لغة الطباعة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__product_image_height
+msgid "Image height (mm)"
+msgstr "ارتفاع الصورة (مم)"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__product_image_width
+msgid "Image width (mm)"
+msgstr "عرض الصورة (مم)"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_company_details
+msgid "Company address"
+msgstr "عنوان الشركة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_customer_address
+msgid "Customer address"
+msgstr "عنوان العميل"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_discount
+msgid "Discount column"
+msgstr "عمود الخصم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_notes
+msgid "Notes"
+msgstr "الملاحظات"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_payment_terms
+msgid "Payment terms"
+msgstr "شروط الدفع"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_product_image
+msgid "Show Product Images"
+msgstr "إظهار صور المنتجات"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_quantity
+msgid "Quantity column"
+msgstr "عمود الكمية"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_taxes
+msgid "Taxes column"
+msgstr "عمود الضرائب"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__show_unit_price
+msgid "Unit price column"
+msgstr "عمود سعر الوحدة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__template_id
+msgid "Print Template"
+msgstr "قالب الطباعة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__text_color
+msgid "Text colour"
+msgstr "لون النص"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__title
+msgid "Title"
+msgstr "العنوان"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_ncollection_purchase_print_setting__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_has_discount
+msgid "Nc Has Discount"
+msgstr "يوجد خصم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_print_title
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "Custom title"
+msgstr "العنوان المخصّص"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_print_title_enabled
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "Custom print title"
+msgstr "عنوان الطباعة المخصّص"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_total_after_discount
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "Total After Discount"
+msgstr "الإجمالي بعد الخصم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order__nc_total_discount
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "Total Discount"
+msgstr "إجمالي الخصم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_amount
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_discount_amount
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "Discount"
+msgstr "الخصم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_discount_fixed
+msgid "Fixed discount"
+msgstr "خصم ثابت"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_discount_mode
+msgid "Discount mode"
+msgstr "نمط الخصم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_placeholder
+msgid "Untouched default line"
+msgstr "بند افتراضي لم يُستخدم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_product_image
+msgid "Product Image"
+msgstr "صورة المنتج"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "Image"
+msgstr "الصورة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
+msgid "PURCHASE ORDER"
+msgstr "أمر شراء"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.report_purchaseorder_document_nc_discount_summary
+msgid "<span>Total Discount</span>"
+msgstr "<span>إجمالي الخصم</span>"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.report_purchaseorder_document_nc_discount_summary
+msgid "<span>Total After Discount</span>"
+msgstr "<span>الإجمالي بعد الخصم</span>"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.report_purchaseorder_document_nc_print_settings
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.report_purchasequotation_document_nc_print_settings
+msgid "<span>Product Image</span>"
+msgstr "<span>صورة المنتج</span>"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_form_nc_print_settings
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Print Settings"
+msgstr "إعدادات الطباعة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid ""
+"These settings apply to this document only. Empty or Default follows its Print Template and the\n"
+"                    company's document layout; nothing here changes the company or any other document."
+msgstr ""
+"تنطبق هذه الإعدادات على هذا المستند فقط. الفارغ أو الافتراضي يتبع قالب الطباعة الخاص به وتخطيط\n"
+"                    مستندات الشركة؛ لا شيء هنا يغيّر الشركة أو أي مستند آخر."
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Template title"
+msgstr "عنوان القالب"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Tagline under the company details"
+msgstr "الشعار أسفل بيانات الشركة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Identity"
+msgstr "الهوية"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Style"
+msgstr "النمط"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Template paper"
+msgstr "ورق القالب"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Page"
+msgstr "الصفحة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "The template's footer"
+msgstr "تذييل القالب"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Footer"
+msgstr "التذييل"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Layout"
+msgstr "التخطيط"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "The usual template for this document"
+msgstr "القالب المعتاد لهذا المستند"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid ""
+"Print Templates are kept in Settings: this only chooses which one this\n"
+"                            document prints with."
+msgstr ""
+"تُحفظ قوالب الطباعة في الإعدادات: هذا يختار فقط القالب الذي يُطبع به\n"
+"                            هذا المستند."
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Template"
+msgstr "القالب"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Supplier address"
+msgstr "عنوان المورّد"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid ""
+"<span class=\"text-muted\" invisible=\"stamp_mode != 'default' or not stamp_default_on\">(stamped)</span>\n"
+"                                    <span class=\"text-muted\" invisible=\"stamp_mode != 'default' or stamp_default_on\">(not stamped)</span>"
+msgstr ""
+"<span class=\"text-muted\" invisible=\"stamp_mode != 'default' or not stamp_default_on\">(مختوم)</span>\n"
+"                                    <span class=\"text-muted\" invisible=\"stamp_mode != 'default' or stamp_default_on\">(غير مختوم)</span>"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Sections"
+msgstr "الأقسام"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Image size (mm)"
+msgstr "حجم الصورة (مم)"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Columns"
+msgstr "الأعمدة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Sections & Columns"
+msgstr "الأقسام والأعمدة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid ""
+"Labels (Quantity, Unit Price, Total...) print in the chosen\n"
+"                            language; Bilingual prints each label in English and Arabic. What users typed (product\n"
+"                            descriptions, notes, names) is printed as written."
+msgstr "تُطبع العناوين (الكمية، سعر الوحدة، الإجمالي...) باللغة المختارة، والخيار ثنائي اللغة يطبع كل عنوان بالإنجليزية والعربية. أما ما كتبه المستخدمون (وصف المنتجات والملاحظات والأسماء) فيُطبع كما هو."
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Language"
+msgstr "اللغة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Save"
+msgstr "حفظ"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Preview PDF"
+msgstr "معاينة PDF"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Reset to Company Defaults"
+msgstr "إعادة التعيين إلى افتراضيات الشركة"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.view_order_print_setting_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: ncollection_purchase_documents
+#. odoo-python
+#: code:addons/ncollection_purchase_documents/models/order_print_setting.py:0
+#, python-format
+msgid "%s is not a Print Template of this kind of document."
+msgstr "%s ليس قالب طباعة لهذا النوع من المستندات."
+
+#. module: ncollection_purchase_documents
+#. odoo-javascript
+#: code:addons/ncollection_purchase_documents/static/src/order_line_columns.xml:0
+msgid "Manage, pin and order columns…"
+msgstr "إدارة الأعمدة وتثبيتها وترتيبها…"

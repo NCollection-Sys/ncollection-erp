@@ -19,6 +19,19 @@ from odoo.tests import TransactionCase, tagged
 TENANT = 'odoo.addons.ncollection_saas.models.module_install.TenantModuleInstall'
 
 
+def _verified(cmd, stdin):
+    """REQ-007: the engine now reads the module states back (isolated odoo shell) before claiming success; a healthy
+    fake answers that every requested module is installed and nothing is pending."""
+    import json
+    import re
+    if stdin and 'NC_STATES=' in stdin:
+        names = json.loads(re.search(r"'in', (\[[^\]]*\])", stdin).group(1).replace("'", '"'))
+        return 'NC_STATES=' + json.dumps({'requested': {n: 'installed' for n in names}, 'pending': {}})
+    if stdin and 'NC_RELEASED=' in stdin:
+        return 'NC_RELEASED=' + json.dumps({'released': [], 'pending': {}})
+    return "Modules loaded."
+
+
 @tagged('post_install', '-at_install')
 class TestTenantModuleInstall(TransactionCase):
 
@@ -39,11 +52,13 @@ class TestTenantModuleInstall(TransactionCase):
         captured = {}
 
         def fake_run(_self, cmd, label, stdin=None, env=None, timeout=None):
+            if '-i' not in cmd:  # REQ-007 verification / release (odoo shell): answered as a healthy database
+                return _verified(cmd, stdin)
             captured['cmd'] = cmd
             captured['label'] = label
             if fail:
                 raise UserError(_self.env._("odoo exited 1: boom"))
-            return "Modules loaded."
+            return _verified(cmd, stdin)
 
         patcher = patch(
             'odoo.addons.ncollection_saas.models.saas_subprocess'
@@ -261,9 +276,9 @@ class TestTenantModuleInstall(TransactionCase):
             'plan_id': self.plan.id, 'database_status': 'ready'})
 
         def selective(_self, cmd, label, stdin=None, env=None, timeout=None):
-            if 'instco' in cmd:
+            if 'instco' in cmd and '-i' in cmd:
                 raise UserError(_self.env._("odoo exited 1: boom"))
-            return "Modules loaded."
+            return _verified(cmd, stdin)
 
         patcher = patch(
             'odoo.addons.ncollection_saas.models.saas_subprocess'

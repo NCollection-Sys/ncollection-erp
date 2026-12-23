@@ -139,7 +139,7 @@
 
 
     <menuitem id="menu_workspace_interface_text" name="Interface Text" parent="menu_workspace_settings_root"
-              sequence="80" groups="ncollection_core.group_tenant_admin,base.group_system"/>
+              sequence="80" groups="ncollection_core.group_tenant_admin,ncollection_core.group_settings_interface_text,base.group_system"/>
     <menuitem id="menu_workspace_label_overrides" name="Labels" parent="menu_workspace_interface_text"
               action="action_label_override" sequence="1"/>
     <menuitem id="menu_workspace_label_rules" name="Terminology" parent="menu_workspace_interface_text"
