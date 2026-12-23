@@ -5,7 +5,8 @@ documents may leave.
 * **Polling is the operating mode.** It is on for every provider and needs no public address. Two intervals and a
   request limit are settings of the company; what the ASP's contract allows is not known to this code.
 * **Webhooks are off** until a member of ``group_einvoice_operator`` switches them on, provider by provider. An
-  unsigned webhook is a reason to look, never a proof, and a shared account's webhook announces every customer's documents.
+  unsigned webhook is a reason to look, never a proof, and a shared account's webhook announces every customer's
+  documents.
 * **Real documents need a confirmation.** An environment other than a sandbox does nothing until the same group
   confirmed it for this very company, TIN, provider, environment and account. Any of them changing ends it. What was
   already sent is still followed."""

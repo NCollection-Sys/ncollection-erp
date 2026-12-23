@@ -2,12 +2,14 @@
 """The platform's overview of UAE e-invoicing across its tenants.
 
 Every hour a job per tenant that is entitled to e-invoicing asks that tenant's own monitor
-(``ncollection.admin.service.einvoice_health``, ncollection_uae_einvoicing) over the tenant-administration channel. What
-comes back, and all that is kept here, is NUMBERS BY KIND: no company, document, party, amount or message. Who may see a
-tenant's documents does not change: a platform administrator opens them only by entering a company they are allowed in.
+(``ncollection.admin.service.einvoice_health``, ncollection_uae_einvoicing) over the tenant-administration
+channel. What comes back, and all that is kept here, is NUMBERS BY KIND: no company, document, party, amount
+or message. Who may see a tenant's documents does not change: a platform administrator opens them only by
+entering a company they are allowed in.
 
-One to-do per tenant is opened when something there needs action, and closed when it is over (the shared health-activity
-lifecycle of config_sync.py). A tenant that cannot be asked is reported as such, never as healthy."""
+One to-do per tenant is opened when something there needs action, and closed when it is over (the shared
+health-activity lifecycle of config_sync.py). A tenant that cannot be asked is reported as such, never as
+healthy."""
 import logging
 
 from odoo import api, fields, models
@@ -37,10 +39,12 @@ class Tenant(models.Model):
          ('unreachable', 'Could not be read')],
         string='E-invoicing', readonly=True, copy=False, groups=_PLATFORM_GROUP)
     nc_einvoice_summary = fields.Text(string='E-invoicing problems', readonly=True, copy=False, groups=_PLATFORM_GROUP)
-    nc_einvoice_read_at = fields.Datetime(string='E-invoicing read on', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_read_at = fields.Datetime(string='E-invoicing read on', readonly=True, copy=False,
+                                          groups=_PLATFORM_GROUP)
     nc_einvoice_sync_at = fields.Datetime(string='Received e-invoices last checked', readonly=True, copy=False,
                                           groups=_PLATFORM_GROUP)
-    nc_einvoice_live = fields.Integer(string='Companies in production', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_live = fields.Integer(string='Companies in production', readonly=True, copy=False,
+                                      groups=_PLATFORM_GROUP)
     nc_einvoice_webhooks = fields.Integer(string='Companies with webhooks', readonly=True, copy=False,
                                           groups=_PLATFORM_GROUP)
     nc_einvoice_unread = fields.Integer(string='E-invoicing reads failed in a row', readonly=True, copy=False,
