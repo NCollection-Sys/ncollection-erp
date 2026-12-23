@@ -238,8 +238,9 @@ class ResUsers(models.Model):
         to_add |= lost
         self.sudo().write({'group_ids': [(4, group.id) for group in to_add] + [(3, group.id) for group in to_remove]})
         self._nc_record_assignments(wanted, mine, before - lost - moved)
-        for assignment in mine.values():
-            if assignment.exists() and assignment.role_id.kind == 'custom':
+        # searched again: a level given together with a standard role is new, and must not own that role's groups
+        for assignment in Assignment.search([('user_id', '=', self.id)]):
+            if assignment.role_id.kind == 'custom':
                 own = assignment.role_id.group_ids
                 assignment.granted_group_ids |= (lost | moved) & own
                 # a group a standard role now gives stays when the profile goes

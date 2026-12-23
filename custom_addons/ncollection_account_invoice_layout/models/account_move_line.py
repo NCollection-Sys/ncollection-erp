@@ -156,6 +156,18 @@ class AccountMoveLine(models.Model):
                 return order_line
         return None
 
+    def _nc_mark_order_charges(self, new=False):
+        """The order link decides that a line is a charge of the order, not the caller: the screen's Auto-complete and
+        a later match with an order send the link only (the marker is in no view)."""
+        for line in self:
+            if line.display_type != _PRODUCT or line.nc_order_charge_type_id or line.nc_adjustment_id:
+                continue
+            order_line = line._nc_order_charge_line()
+            if order_line:
+                line.with_context(nc_order_charge_sync=True).write({
+                    'nc_order_charge_type_id': order_line.nc_charge_type_id.id,
+                    'nc_order_charge_follows': new and order_line._nc_charge_prorata()})
+
     @api.constrains('quantity', 'move_id')
     def _check_nc_order_charge_once(self):
         """All documents together never invoice more than the whole charge of the order."""
@@ -346,6 +358,7 @@ class AccountMoveLine(models.Model):
                 vals['nc_discount_mode'] = 'percent'
                 vals['nc_discount_percent'] = vals['discount']
         lines = super().create(vals_list)
+        lines._nc_mark_order_charges(new=True)
         lines._nc_resync_adjustments()
         return lines
 
@@ -398,6 +411,8 @@ class AccountMoveLine(models.Model):
             if typed:
                 super(AccountMoveLine, typed).write({'nc_order_charge_follows': False})
         result = super().write(vals)
+        if {'purchase_line_id', 'sale_line_ids'} & set(vals):
+            self._nc_mark_order_charges()
         if 'quantity' in vals:
             self.filtered(lambda line: not line.nc_order_charge_type_id).move_id._nc_follow_order_charges()
         if {'discount', 'nc_discount_mode', 'nc_discount_amount', 'nc_discount_fixed'} & set(vals) and (

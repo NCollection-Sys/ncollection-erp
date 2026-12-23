@@ -136,6 +136,9 @@ Example: 7 units of 100.00, a proportional charge of 99.99, invoiced 1 + 2 + 1 +
 again the next time the order is invoiced. To stop invoicing the rest, lower the line's quantity to what is
 invoiced; to charge more, add another charge. A price typed on a charge line is refused by the server. A supplier's
 bill may carry another price, as for any purchase line.
+- The ORDER LINK decides that an invoice line is a charge of the order. The bill screen's Auto-complete, and a line matched
+  with the order afterwards, send only the link; the server sets the marker (`_nc_mark_order_charges`), so the charge follows
+  the quantities, stays out of the products and is never billed twice there either.
 
 **Accounting.** The invoice line is booked on the definition's own account and analytic distribution, with the taxes of
 the order line. **Stock.** The line's product is a service, created on first use, never offered in product lists.

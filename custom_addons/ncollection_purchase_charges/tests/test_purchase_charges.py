@@ -270,3 +270,54 @@ class TestPurchaseCharges(TransactionCase):
         self.assertEqual(self._booked(first | second, discount), -40.0)
         (first | second).unlink()
         self.assertEqual(self._booked(new_bill(5.0, part=0.1), discount), -4.0, "typed by hand: kept")
+
+    def _auto_complete(self, order, bill=None):
+        """The bill screen's own Auto-complete: only the fields of the view reach the server."""
+        form = Form(bill or self.env['account.move'].with_context(default_move_type='in_invoice'))
+        form.invoice_date = '2026-01-15'
+        form.partner_id = self.vendor
+        form.purchase_vendor_bill_id = self.env['purchase.bill.union'].browse(-order.id)
+        return form
+
+    def test_auto_completed_bill_knows_its_charges(self):
+        freight = self._type(sequence=2)
+        discount = self._type('Disc', kind='discount', sequence=1)
+        order = self._order([(self.ordered, 10.0, 100.0, self.tax5)])
+        order._nc_set_charges({freight: 200.0, discount: 100.0})
+        order.button_confirm()
+        form = self._auto_complete(order)
+        with form.invoice_line_ids.edit(0) as row:
+            row.quantity = 5.0
+        first = form.save()
+        self.assertEqual(self._booked(first, freight), 200.0)
+        self.assertEqual(self._booked(first, discount), -50.0, 'follows the five units')
+        self.assertEqual(first._nc_goods_lines().product_id, self.ordered)
+        self.assertAlmostEqual(first.amount_untaxed, 650.0)
+        # added to a bill that was already saved
+        second = self.env['account.move'].create({
+            'move_type': 'in_invoice', 'partner_id': self.vendor.id, 'invoice_date': '2026-01-15'})
+        self._auto_complete(order, second).save()
+        self.assertEqual(self._booked(second, discount), -50.0)
+        self.assertAlmostEqual((first | second).mapped('amount_untaxed')[0] + second.amount_untaxed, 1100.0)
+
+    def test_auto_completed_bill_never_bills_a_charge_twice(self):
+        freight, order = self._type(), self._order()
+        order._nc_set_charges({freight: 100.0})
+        order.button_confirm()
+        first = self._auto_complete(order).save()
+        first.button_cancel()
+        second = self._auto_complete(order).save()
+        self.assertEqual(self._booked(second, freight), 100.0)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            first.button_draft()
+
+    def test_line_matched_with_the_charge_afterwards(self):
+        freight, order = self._type(), self._order()
+        order._nc_set_charges({freight: 100.0})
+        order.button_confirm()
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice', 'partner_id': self.vendor.id, 'invoice_date': '2026-01-15',
+            'invoice_line_ids': [Command.create({'name': 'Freight', 'quantity': 1.0, 'price_unit': 100.0,
+                                                 'account_id': self.expense.id, 'tax_ids': []})]})
+        bill.invoice_line_ids.purchase_line_id = self._charge(order)
+        self.assertEqual(self._booked(bill, freight), 100.0)

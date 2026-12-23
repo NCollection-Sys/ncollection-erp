@@ -107,22 +107,31 @@ class AccountMove(models.Model):
     @api.constrains('state')
     def _check_nc_order_charges_once(self):
         """Un-cancelling a document whose charge was invoiced again meanwhile would invoice it twice."""
-        self.invoice_line_ids.filtered('nc_order_charge_type_id')._check_nc_order_charge_once()
+        self.invoice_line_ids._check_nc_order_charge_once()
 
-    def _nc_follow_new_order_charges(self):
+    def _nc_follow_new_order_charges(self, known=None):
         """A bill filled from an order and saved for the first time with other product quantities: the proportional
-        parts follow. A part typed by hand is kept."""
+        parts follow. A part typed by hand is kept. ``known`` = the lines that were there before."""
         for move in self.filtered(lambda m: m.state == 'draft' and m.move_type in ('out_invoice', 'in_invoice')):
-            for line in move.invoice_line_ids.filtered('nc_order_charge_follows'):
+            new = move.invoice_line_ids.filtered('nc_order_charge_follows')
+            if known is not None:
+                new -= known
+                if not new:
+                    continue
+            for line in new:
                 order_line = line._nc_order_charge_line()
                 if order_line and not order_line._nc_charge_untouched(line):
                     line.with_context(nc_order_charge_sync=True).nc_order_charge_follows = False
             move._nc_follow_order_charges()
 
     def write(self, vals):
+        known = None
         if 'invoice_line_ids' in vals:
             self = self.with_context(nc_line_command_write=True)
+            known = self.invoice_line_ids
         result = super().write(vals)
+        if known is not None:
+            self._nc_follow_new_order_charges(known)        # an order added to a bill that was already saved
         if not self.env.context.get('nc_adjustment_sync') and (
             {'invoice_line_ids', 'line_ids', 'currency_id', 'invoice_date'} & set(vals)
         ):

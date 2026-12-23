@@ -133,6 +133,27 @@ class TestAppPermission(TransactionCase):
         if not tried:
             self.skipTest('no application level that is also a standard role here')
 
+    def test_a_role_and_the_level_of_its_group_given_in_one_save(self):
+        """Both are recorded: clearing the level keeps the role, clearing the role as well leaves nothing."""
+        Role = self.env['ncollection.role'].sudo()
+        tried = 0
+        for level in self.levels:
+            group = level.source_group_id
+            role = Role.search([('kind', '=', 'standard')]).filtered(
+                lambda r: group in r.group_ids and r.available and not r.grants_administration)[:1]
+            if not role or group in self.clerk.all_group_ids:
+                continue
+            tried += 1
+            before, own = self.clerk.all_group_ids, self.clerk.nc_role_ids
+            clerk = self.clerk.with_user(self.owner)
+            clerk.nc_set_roles((own | role | level.sudo()._nc_own_role()).ids)
+            clerk.nc_set_profiles([])
+            self.assertTrue(role.group_ids <= self.clerk.all_group_ids, 'the role given explicitly stays')
+            clerk.nc_set_roles(own.ids)
+            self.assertEqual(self.clerk.all_group_ids, before, level.name)
+        if not tried:
+            self.skipTest('no application level that is also a standard role here')
+
     def test_every_standard_role_given_and_cleared_leaves_nothing(self):
         """Also the two that are the same rights under two names (CRM Manager, Sales Manager)."""
         clerk, own = self.clerk.with_user(self.owner), self.clerk.nc_role_ids

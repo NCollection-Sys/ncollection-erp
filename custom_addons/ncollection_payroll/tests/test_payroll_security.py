@@ -190,6 +190,37 @@ class TestPayrollSecurity(PayrollCase):
         with self.assertRaises(AccessError):
             loan.with_user(self.payroll_manager).read(['amount'])
 
+    # S11 an officer (also an HR officer) cannot open more salaries by editing departments, employees or their users
+    def test_s11_officer_cannot_widen_the_scope(self):
+        officer = self.payroll_user
+        own = self.env['hr.employee'].create({'name': 'Officer Emp', 'user_id': officer.id})
+        department = self.env['hr.department'].create({'name': 'Dept S11'})
+        outsider = self._employee('Outsider S11', 7000.0)
+        outsider.department_id = department
+        slip = self._slip(outsider)
+        as_officer = {
+            'department manager': lambda: department.with_user(officer).write({'manager_id': own.id}),
+            'employee user': lambda: outsider.with_user(officer).write({'user_id': officer.id}),
+            'resource user': lambda: outsider.resource_id.with_user(officer).write({'user_id': officer.id}),
+        }
+        own.user_id = False                         # an employee can be linked to one user only
+        for name, change in as_officer.items():
+            if name == 'department manager':
+                own.user_id = officer
+            with self.subTest(change=name), self.assertRaises(AccessError), self.env.cr.savepoint():
+                change()
+            own.user_id = False
+        own.user_id = officer
+        mine = self.env['hr.department'].create({'name': 'Mine S11', 'manager_id': own.id})
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            outsider.with_user(officer).write({'department_id': mine.id})
+        self.assertNotIn(slip, self.env['hr.payslip'].with_user(officer).search([]))
+        # ordinary HR work is untouched, and a Payroll Manager may do it
+        department.with_user(officer).write({'name': 'Renamed S11', 'manager_id': outsider.id})
+        self.env['hr.employee'].with_user(officer).create({'name': 'New hire S11', 'department_id': mine.id})
+        department.with_user(self.payroll_manager).write({'manager_id': own.id})
+        self.assertIn(slip, self.env['hr.payslip'].with_user(officer).search([]))
+
     # S10 (re-review HIGH) state and entry come from the actions only: no direct confirm / cancel / draft / create
     def test_s10_state_is_action_only(self):
         run, slips = self._run()
