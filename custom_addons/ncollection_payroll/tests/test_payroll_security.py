@@ -216,9 +216,11 @@ class TestPayrollSecurity(PayrollCase):
             outsider.with_user(officer).write({'department_id': mine.id})
         # the employee's versions: a default, a template, a later date, the current version, an older one coming back
         Version = self.env['hr.version'].with_user(officer)
+        Employee = self.env['hr.employee'].with_user(officer)
         template = self.env['hr.version'].create({'name': 'Template S11', 'department_id': mine.id})
         moved = self._employee('Moved S11', 7000.0)
         moved.version_id.write({'department_id': mine.id, 'date_version': date(2025, 1, 1)})
+        older = moved.version_id
         newer = moved.create_version({'date_version': date(2025, 6, 1), 'department_id': department.id})
         moved.invalidate_recordset()
         self.assertEqual(moved.current_version_id, newer)
@@ -232,6 +234,15 @@ class TestPayrollSecurity(PayrollCase):
             'version department': lambda: outsider.version_id.with_user(officer).write({'department_id': mine.id}),
             'archive the newer version': lambda: newer.with_user(officer).write({'active': False}),
             'delete the newer version': lambda: newer.with_user(officer).unlink(),
+            'nested in a new employee': lambda: Employee.create(
+                {'name': 'Nested S11', 'child_ids': [Command.update(outsider.id, {'department_id': mine.id})]}),
+            'nested version in a new employee': lambda: Employee.create(
+                {'name': 'Nested S11', 'version_ids': [Command.update(outsider.version_id.id,
+                                                                      {'department_id': mine.id})]}),
+            'former member, later date': lambda: Version.create(
+                {'employee_id': moved.id, 'date_version': date(2099, 1, 1), 'department_id': mine.id}),
+            'former member, old version moved ahead': lambda: older.with_user(officer).write(
+                {'date_version': date(2099, 1, 1)}),
         }
         for name, change in routes.items():
             with self.subTest(change=name), self.assertRaises(AccessError), self.env.cr.savepoint():

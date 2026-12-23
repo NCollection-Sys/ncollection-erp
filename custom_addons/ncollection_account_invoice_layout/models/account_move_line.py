@@ -417,6 +417,7 @@ class AccountMoveLine(models.Model):
                 super(AccountMoveLine, relinked).write({
                     'nc_order_charge_type_id': False, 'nc_order_charge_follows': False})
             self._nc_mark_order_charges()
+            relinked._nc_resync_adjustments()
         if 'quantity' in vals:
             self.filtered(lambda line: not line.nc_order_charge_type_id).move_id._nc_follow_order_charges()
         if {'discount', 'nc_discount_mode', 'nc_discount_amount', 'nc_discount_fixed'} & set(vals) and (

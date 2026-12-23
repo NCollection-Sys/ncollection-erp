@@ -15,35 +15,44 @@ _NEW_HIRE = object()          # context value only this module can produce: an R
 _FREE = ('payroll.group_payroll_manager', 'hr.group_hr_manager', 'ncollection_core.group_tenant_admin')
 
 
-def _reach(env, user):
-    """(employees whose payroll ``user`` sees now, employees a version of any date places in their department)."""
-    Employee = env['hr.employee'].sudo().with_context(active_test=False)
-    company = [('company_id', 'in', user.company_ids.ids)]
-    now = Employee.search(company + [
+def _bound(env):
+    """True when ``env.user`` is an officer whose own scope must not grow."""
+    user = env.user
+    return not env.su and user.has_group('payroll.group_payroll_user') and not any(
+        user.has_group(group) for group in _FREE)
+
+
+def _reach(env):
+    """(employees whose payroll the user sees now, {(employee, version, date)} of the active versions - past, current or
+    future - in a department the user manages)."""
+    user = env.user
+    env.flush_all()
+    now = env['hr.employee'].sudo().with_context(active_test=False).search([
+        ('company_id', 'in', user.company_ids.ids),
         '|', '|', ('user_id', '=', user.id), ('nc_payroll_officer_ids', 'in', user.id),
         ('department_id.manager_id.user_id', '=', user.id)])
-    versions = env['hr.version'].sudo().with_context(active_test=False).search([
-        ('employee_id', '!=', False), ('department_id.manager_id.user_id', '=', user.id)])
-    return now, versions.employee_id
+    versions = env['hr.version'].sudo().search([
+        ('active', '=', True), ('employee_id', '!=', False), ('department_id.manager_id.user_id', '=', user.id)])
+    return set(now.ids), {(version.employee_id.id, version.id, version.date_version) for version in versions}
+
+
+def _refuse_growth(env, before, new_hires=()):
+    """Refuse when one more EXISTING employee opened to the user, now or on a later date."""
+    after = _reach(env)
+    grown = (after[0] - before[0]) | {row[0] for row in after[1] - before[1] if row[0] not in before[0]}
+    if grown - set(new_hires):
+        raise AccessError(env._(
+            "This change would give you access to the salaries of other employees. Ask a Payroll Manager to make it."))
 
 
 @contextmanager
 def _same_scope(env):
-    """Refuse the change made inside when it opens (now, or on a later date) the payroll of one more EXISTING employee
-    to the caller."""
-    user = env.user
-    if env.su or env.context.get('nc_payroll_new_hire') is _NEW_HIRE or not user.has_group(
-            'payroll.group_payroll_user') or any(user.has_group(group) for group in _FREE):
-        yield
+    if env.context.get('nc_payroll_new_hire') is _NEW_HIRE or not _bound(env):
+        yield           # inside the creation of an employee the creation itself compares, once, at its end
         return
-    env.flush_all()
-    before = _reach(env, user)
+    before = _reach(env)
     yield
-    env.flush_all()
-    after = _reach(env, user)
-    if after[0] - before[0] or after[1] - before[1]:
-        raise AccessError(env._(
-            "This change would give you access to the salaries of other employees. Ask a Payroll Manager to make it."))
+    _refuse_growth(env, before)
 
 
 class HrDepartment(models.Model):
@@ -59,8 +68,13 @@ class HrEmployee(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        # a new hire has no payroll yet: an officer may place them in their own department
+        if not _bound(self.env) or self.env.context.get('nc_payroll_new_hire') is _NEW_HIRE:
+            return super().create(vals_list)
+        # a new hire has no payroll yet: an officer may place them in their own department. Everybody ELSE the same call
+        # touches (an update command inside child_ids, version_ids...) is compared as in any other change.
+        before = _reach(self.env)
         employees = super(HrEmployee, self.with_context(nc_payroll_new_hire=_NEW_HIRE)).create(vals_list)
+        _refuse_growth(self.env, before, employees.ids)
         return employees.with_env(self.env)
 
     def write(self, vals):
