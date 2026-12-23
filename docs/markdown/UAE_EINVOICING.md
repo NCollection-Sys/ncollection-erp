@@ -544,6 +544,19 @@ separate tenant; an ASP change is possible only when nothing is outstanding. **K
 was sent with is gone for good, no screen settles it; the document waits for a person and the case goes to the ASP's support. Deliberate: a
 "just mark it as not sent" button is exactly how a document gets sent twice.
 
+### 9a.1 Operation: polling first, holds, confirmation, monitoring (2026-12-23)
+
+* `models/provider_ops.py`: intervals, request limit, webhook switch (off), production confirmation. An adapter that reaches a real network
+  names its environment `<adapter>:<environment>`; anything not a test environment is *live* and does nothing until confirmed.
+* `models/health.py`: one row per provider: last answer, kind of failure, and until when nobody asks. A hold is written without waiting for a
+  lock, never makes a job fail, and never delays a submission whose outcome must still be looked up because of a lost connection.
+* `lib/backoff.py`: growth, cap and spread. `ncollection_uae_einvoicing_acube/lib/call_gate.py`: one pace per A-Cube account across worker
+  processes and databases, through a locked file in a private folder (`NC_EINVOICE_GATE_DIR`). It is shared by the processes that share the
+  folder; all calls are made by the runner, so run ONE runner container per A-Cube account.
+* `models/monitor.py`: the alerts (`KINDS`), their check, the workspace's screen, and `ncollection.admin.service.einvoice_health`, which
+  gives the platform numbers only (`ncollection_saas/models/einvoice_health.py`).
+* Operating instructions and the alert table: `UAE_EINVOICING_PRODUCTION_ONBOARDING.md` §3a, §5, §6.
+
 ## 9b. The tenant runner (runner_scope.py, docker-compose.einvoice-runner.yml)
 
 **Decision (2026-10-29): ONE shared runner, not one per tenant.** OCA's jobrunner already serves several databases and elects
@@ -1134,6 +1147,27 @@ Arabic UI is **not** claimed complete. Before release a native Arabic reviewer m
 existing translation was changed. Messages that the engine builds at run time from its library (readiness and reconciliation findings)
 are stored on the record in the language of the user who ran the action; they are not yet in the catalogue.
 
+### 14.1 Compliance terms (reviewed against official pages, 2026-12-23)
+
+An automated comparison with the pages of the FTA (glossary, e-invoicing) and the Ministry of Finance (e-invoicing). **It is not a tax
+adviser's approval.** The VAT law's own text could not be read by the tool (the site refused it).
+
+| Term | Used in the screens | Source |
+|---|---|---|
+| Electronic invoice / e-invoicing | الفاتورة الإلكترونية / الفوترة الإلكترونية | FTA, MoF |
+| Credit note | إشعار دائن; the tax document: إشعار دائن ضريبي | FTA glossary |
+| Accredited Service Provider | مزوّد الخدمة المعتمد | FTA |
+| TRN / TIN | رقم التسجيل الضريبي / رقم التعريف الضريبي | FTA |
+| Tax Data Document | مستند بيانات الضريبة (corrected from مستند البيانات الضريبية) | MoF |
+| Deemed supply | توريد اعتباري (corrected from توريد حكمي) | FTA glossary |
+| Exempt; tax period; self-billing | معفاة; الفترة الضريبية; الفوترة الذاتية | FTA |
+
+**For the qualified native reviewer** (no official wording found, or a choice was made): electronic credit note as one term (إشعار دائن إلكتروني);
+reverse charge (الاحتساب العكسي); profit margin scheme (نظام هامش الربح); standard rate (النسبة الأساسية); zero rate (النسبة الصفرية; the MoF
+writes نسبة الصفر); not subject to VAT, category O (غير خاضعة; the FTA writes خارج نطاق الضريبة); date of supply (تاريخ استحقاق الضريبة);
+voluntary disclosure (إفصاح طوعي); tax audit (تدقيق ضريبي); accepted / rejected / delivered / acknowledged as transport states; *Accepted by
+the FTA (stated by the ASP)*; webhook (الإشعارات الفورية); the sentence a person ticks before production.
+
 ## 14a. Requirement status (Cycle 3 review, 2026-10-29)
 
 The R-numbers come from the 2026-10-28 compliance audit, whose two drafts numbered some rows differently; where a number named two
@@ -1268,4 +1302,3 @@ So:
   reason code on the adjustment type). The engine's reconciliation then needs no change.
 * Not verified: the A-Cube sandbox or any ASP acceptance of such a document (no credential), and whether the Ministry's
   accredited platform accepts the reason text without an official code. Nothing here is a production certification.
-

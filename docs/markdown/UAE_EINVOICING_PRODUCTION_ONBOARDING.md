@@ -40,11 +40,34 @@ the regulatory baseline in `UAE_EINVOICING.md` §0.
 | 9 | Enable the engine, then the A-Cube adapter, for this tenant only, each with a recorded reason | operator | modules installed |
 | 10 | Provider: A-Cube, *Production*, platform account; **Check connection** | operator with the Owner | *Verified*, the customer's own name and TRN shown |
 | 11 | Tax mapping, legal data, units and HS codes complete; validate (do not send) five of the customer's typical documents | Owner, accountant | no findings |
-| 12 | The first real document goes to a customer who agreed to receive it, with both sides watching | Owner | delivered; the buyer confirms it |
-| 13 | Two weeks of daily checks (§6) | operator | no open attention item |
+| 12 | **Confirm production** on the service provider (§3a). Until then nothing is sent or received | platform administrator inside the workspace | *Production confirmed*, with name and time |
+| 13 | The first real document goes to a customer who agreed to receive it, with both sides watching | Owner | delivered; the buyer confirms it |
+| 14 | Two weeks of daily checks (§6) | operator | no open attention item |
 
 **Test and real documents never share a workspace.** A provider that has sent one sandbox document cannot be switched to production. A
 customer who wants to practise gets a separate test workspace; its documents carry a *Test environment* banner.
+
+### 3a. Settings of one company, all without development
+
+| Setting (service provider form) | Default | Who |
+|---|---|---|
+| Environment: *Sandbox* or *Production*; platform account or own account | Sandbox | e-invoicing manager |
+| *Check sent documents every (minutes)* | 15 (5 to 1440) | manager |
+| *Check received documents every (minutes)* | 15 (5 to 1440) | manager |
+| *Requests per minute (at most)*, own account | 0 = none set; put the contract's figure here | manager |
+| `NC_ACUBE_CALLS_PER_MINUTE` on the runner, platform account: one figure for all tenants together | unset | server operator |
+| *Responsible for alerts* (e-invoicing settings) | nobody | manager |
+| Webhooks | **off** | activation administrator only |
+| Production confirmation | **not confirmed** | activation administrator only |
+
+**No A-Cube price, volume or limit is written in the code.** They are not agreed yet; the two limits above take the agreed figures.
+
+**The activation administrator** (`UAE e-invoicing: activation administrator`) is a right no other group contains and no custom role can
+carry. A platform administrator who entered the workspace holds it. The confirmation is refused, with the reasons, unless: the module is
+in the subscription and switched on, every sales tax is mapped, the TIN is set, the server's production switch is on, the connection check
+is under a day old, and A-Cube shows the legal entity *Active* with the company's own TIN and TRN. The person types the TIN and ticks that
+the documents are real. The confirmation ends by itself when the environment, account, TIN or database changes. *Stop production* works at
+once; documents already sent are still followed.
 
 **Changes.** New legal data: the customer chooses *Re-verify* in EmaraTax. Leaving: *Unlink* there; the entity becomes *Inactive* and the TIN
 is free. Settle every open submission first, then remove the assignment and disable the module. The archive stays for its retention period.
@@ -62,12 +85,31 @@ is free. Settle every open submission first, then remove the assignment and disa
   *attention*; nothing is lost and nothing is sent twice.
 * A leaked login: change it at A-Cube first, then the file, then review A-Cube's list of documents against ours for every tenant.
 
-## 5. Webhooks in production
+## 5. Polling is the operating mode; webhooks stay off
 
-A-Cube's webhooks belong to the ACCOUNT, not to a legal entity, are not signed, and are repeated for about ten hours unless answered 200.
+Owner's decision (2026-12-23): production starts **polling only**. Polling alone is complete, needs no public address, and is on by default.
 
-**Launch without webhooks.** Polling alone is complete: outgoing status on a schedule, incoming every 15 minutes, with overlap. Webhooks only
-make it faster, and a missed one is always recovered by the poll.
+| Situation | What happens |
+|---|---|
+| Sent document | read every *N* minutes for the first day, every 2 hours for a week, daily to day 45 |
+| Received documents | listed every *N* minutes, all pages, with an overlap of 10 minutes against the last position |
+| Checks missed (server off, network down) | the next check continues from the last position that worked; nothing is skipped |
+| A read fails | 5, 10, 20 minutes ... at most 1 hour, each spread by up to 10 % so that companies do not ask together |
+| 429 | everybody on that A-Cube account waits as long as A-Cube asks (at most 1 hour); no attempt of a document is used up |
+| Credentials refused | the provider is asked once per hold, not once per document; the hold ends when new credentials are set |
+| Many companies | each has its own share of a run; sending goes before receiving, receiving before status reads |
+| The same document twice | recorded once by its A-Cube id, UUID and content |
+
+**Webhooks are implemented, tested in the sandbox, and off.** The endpoint answers 401 to everybody until an activation administrator
+switches it on for one company. Know this before doing so:
+
+* **A-Cube does not sign its webhooks.** They carry a fixed token chosen by us. Whoever learns the token can send an event. An event is
+  therefore never believed: it only makes the system look earlier, over its own authenticated connection. This is **not** cryptographic
+  authentication and must not be described as such.
+* **They belong to the ACCOUNT, not to a legal entity.** Every event of every customer on the platform account goes to every registered
+  address. A tenant that receives them learns that some document of another company exists. The engine discards such an event without a
+  trace, but each still costs a question to A-Cube.
+* They are repeated for about ten hours unless answered 200.
 
 **When webhooks are wanted: one receiver of the operator, not one address per tenant.** With one per tenant, every customer's event is sent to
 every tenant. The engine keeps no trace of the others' events, but each still costs every tenant a question to A-Cube, which does not scale.
@@ -81,19 +123,37 @@ The receiver (**not built**):
 
 ## 6. Monitoring and support
 
-| Watch | Alert when |
-|---|---|
-| Submissions in *attention* | any |
-| *Not sent* or *Rejected* and not corrected | older than 4 working hours |
-| *Tax data not accepted* (`fta_state = report_failed`) | any |
-| Issue deadline (14 business days) | 5 business days left |
-| Queue `root.einvoice` | oldest waiting job over 30 minutes, or any failed job |
-| Last incoming check per provider | over 60 minutes |
-| Validators and runner | not healthy for 5 minutes |
-| A-Cube answers 401, 403 or 429 | any 401 / 403 after a new login; 429 for 15 minutes |
-| `legal-entity-*` or `trn-mismatch` errors | any: a wrong assignment, or someone trying another company's identity |
+**In the workspace: Accounting > E-invoicing > Monitoring.** Checked every 10 minutes and whenever it is opened. An alert exists once per
+company and problem, carries a number and what to do, is given as one to-do to *Responsible for alerts*, can be taken over (*I take care of
+it*), and closes itself when the cause is gone. No e-mail is sent. It names no document or party; its button opens the records under the
+reader's own rights. History: 365 days.
 
-These alerts are **not built**; the data for each is in the database or the Odoo log.
+| Alert | Opens when | Level |
+|---|---|---|
+| Not sent: every attempt failed | a submission ended without being accepted | act now |
+| Sending stopped: a decision is needed | credentials, configuration, or an unknown outcome | act now |
+| Rejected e-invoices not corrected yet | refused by A-Cube, the buyer's provider or the buyer (MLS) | act now |
+| Tax data not accepted | A-Cube states `report_failed` | act now |
+| Issue deadline passed / is near | 14 business days passed / 5 days left | act now / look |
+| The provider refuses the credentials | 401 or 403, expired or revoked login | act now |
+| The provider cannot be used as configured | wrong assignment, missing legal entity | act now |
+| The provider cannot be reached | no answer for 15 minutes | look |
+| Requests are limited | 429 or our own limit | look |
+| Background jobs are not running / failed | a schedule did not run for 30 minutes / a job stopped with an error | act now / look |
+| Received e-invoices were not checked for | no successful check for 1 hour, or 4 intervals | act now |
+| Received e-invoices not fetched / waiting for review | listed but not read for 1 hour / waiting for a person | look |
+| E-invoices without progress | queued, in flight or unanswered beyond its time | look |
+| Status checks keep failing, sending is being retried, work is waiting | 3 reads / 5 attempts / 30 minutes | look |
+| Sales taxes without a VAT category; the same e-invoice again | any / last 7 days | look |
+
+The levels in the program are authoritative (`models/monitor.py`, `KINDS`). The screen also shows the last successful check, the next one,
+the last answer of the provider, and says so in red when the scheduled monitoring itself stopped.
+
+**On the platform: E-Invoicing Health.** Every hour each entitled tenant is asked for its NUMBERS: kind, level, count, last check. No
+company, document, party, amount or message arrives there. One to-do per tenant when something is critical, or when three reads in a row failed.
+
+**Outside the ERP, still the server operator's:** that the runner and validator containers are alive (their health checks), disk space, and
+that the machine itself is up. A server that is down cannot raise its own alert; use the existing external uptime check.
 
 First answer to a customer: the *Findings* tab says what to correct. *Attention* with an unknown outcome: look at A-Cube, then *Restart
 submission*, which asks A-Cube first. Never create a second invoice because a status is late. A-Cube support: provider id and time, never
@@ -126,10 +186,12 @@ The release is ONE change of its own: engine, adapter, UAE localization, validat
 1. Merge `feature/uae-einvoicing-pint-105` into a release branch from the then current `develop`; run CI and `make verify-all` there.
 2. Back up every database and filestore of the platform; test one restore.
 3. Rehearse on a copy: `-u ncollection_account_localization_uae,ncollection_audit` where installed. The two e-invoicing modules are
-   installed nowhere in production today (inventory of 2026-12-19; repeat it).
+   installed nowhere in production today (inventory of 2026-12-19; repeat it). `ncollection_saas` is upgraded on the platform database only.
 4. Deploy the code to Balance Cloud, upgrade only those modules, smoke test; then Atlas Core. Frozen Egypt archives are not touched.
-5. Deploy the validators and the runner with `NC_ACUBE_ALLOW_PRODUCTION` **unset**. Check them with a test workspace against the sandbox.
-6. Only then a pilot customer, §3.
+5. The `/queue_job/` block is a change of its own (branch `infra/nginx-queue-job-block`): `nginx_block_queue_job.sh check`, `apply`, `check`
+   on the site file of each platform, one after the other. Runners call their own container (`127.0.0.1:8069`), never the edge.
+6. Deploy the validators and the runner with `NC_ACUBE_ALLOW_PRODUCTION` **unset**. Check them with a test workspace against the sandbox.
+7. Only then a pilot customer, §3.
 
 | Rollback, when | Do |
 |---|---|

@@ -36,6 +36,10 @@ services:
       ODOO_QUEUE_JOB_PORT: "8069"
       # The provider credential master key (models/secret.py) - the only place outside the odoo service that needs it.
       NC_EINVOICE_SECRET_KEY: ${NC_EINVOICE_SECRET_KEY:-}
+      # The agreed request limit of the PLATFORM's A-Cube account, all tenants together. Empty = none set.
+      NC_ACUBE_CALLS_PER_MINUTE: ${NC_ACUBE_CALLS_PER_MINUTE:-}
+      # Where the workers agree on that pace: on the data volume, so that it survives a restart of this container.
+      NC_EINVOICE_GATE_DIR: /var/lib/odoo/nc-einvoice-gate
     # --db-filter=.* : runjob carries ?db=<tenant>; the HTTP server here is reachable only on the compose network (no
     # ports:), and which databases get jobs is decided by runner_scope, not by the filter.
     # ncollection_core in --load: the release gate (a non-READY database answers runjob with the maintenance response).

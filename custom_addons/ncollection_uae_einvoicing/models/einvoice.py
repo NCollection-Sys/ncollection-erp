@@ -532,7 +532,8 @@ class EInvoice(models.Model):
         return fields.Date.context_today(self.with_context(tz=UAE_TZ))
 
     @api.depends(
-        'issue_deadline', 'submission_state', 'local_state', 'mls_state', 'exchange_state', 'superseded_by_id')
+        'issue_deadline', 'submission_state', 'local_state', 'mls_state', 'exchange_state', 'superseded_by_id',
+        'move_id.state')
     def _compute_is_overdue(self):
         today = self._nc_today()
         for record in self:
@@ -542,6 +543,7 @@ class EInvoice(models.Model):
                 and (record.submission_state == 'not_submitted' or record.needs_correction)
                 and record.local_state != 'not_required'
                 and not record.superseded_by_id
+                and record.move_id.state != 'cancel'
             )
 
     def _search_is_overdue(self, operator, value):
@@ -549,7 +551,7 @@ class EInvoice(models.Model):
             raise UserError(self.env._("Unsupported search on overdue."))
         overdue = Domain.AND([
             [('issue_deadline', '<', self._nc_today()), ('local_state', '!=', 'not_required'),
-             ('superseded_by_id', '=', False)],
+             ('superseded_by_id', '=', False), ('move_id.state', '!=', 'cancel')],
             Domain.OR([
                 [('submission_state', 'in', ('not_submitted', 'asp_rejected', 'permanent_failure'))],
                 [('mls_state', '=', 'rejected')],

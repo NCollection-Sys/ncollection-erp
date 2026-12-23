@@ -14,11 +14,19 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from .config_sync import _SYNC_CHANNEL
+from .tenant_admin import _DB_RE, _PLATFORM_GROUP
 
 _logger = logging.getLogger(__name__)
 
 _MODULE = 'ncollection_uae_einvoicing'
 _MAX_KINDS = 50
+_MAX_NUMBER = 10 ** 9
+_TELL_AFTER = 3  # hourly reads in a row that failed: a restart or an upgrade is not an incident
+
+
+def _number(value):
+    """A count from another database: a sane integer, or 0."""
+    return value if type(value) is int and 0 <= value <= _MAX_NUMBER else 0
 
 
 class Tenant(models.Model):
@@ -27,13 +35,16 @@ class Tenant(models.Model):
     nc_einvoice_state = fields.Selection(
         [('ok', 'Nothing needs attention'), ('warning', 'Look into it'), ('critical', 'Act now'),
          ('unreachable', 'Could not be read')],
-        string='E-invoicing', readonly=True, copy=False)
-    nc_einvoice_summary = fields.Text(string='E-invoicing problems', readonly=True, copy=False)
-    nc_einvoice_read_at = fields.Datetime(string='E-invoicing read on', readonly=True, copy=False)
-    nc_einvoice_sync_at = fields.Datetime(string='Received e-invoices last checked', readonly=True, copy=False)
-    nc_einvoice_live = fields.Integer(string='Companies in production', readonly=True, copy=False)
-    nc_einvoice_webhooks = fields.Integer(string='Companies with webhooks', readonly=True, copy=False)
-    nc_einvoice_activity_id = fields.Many2one('mail.activity', readonly=True, copy=False, ondelete='set null')
+        string='E-invoicing', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_summary = fields.Text(string='E-invoicing problems', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_read_at = fields.Datetime(string='E-invoicing read on', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_sync_at = fields.Datetime(string='Received e-invoices last checked', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_live = fields.Integer(string='Companies in production', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_webhooks = fields.Integer(string='Companies with webhooks', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_unread = fields.Integer(string='E-invoicing reads failed in a row', readonly=True, copy=False,
+                                        groups=_PLATFORM_GROUP)
+    nc_einvoice_activity_id = fields.Many2one('mail.activity', readonly=True, copy=False, ondelete='set null',
+                                              groups=_PLATFORM_GROUP)
 
     def _nc_einvoice_label(self, kind):
         _ = self.env._
@@ -49,7 +60,7 @@ class Tenant(models.Model):
             'inbound_review': _("received e-invoices waiting for review"),
             'polling_failed': _("status checks failing"), 'repeated_retries': _("sending retried again and again"),
             'tax_mapping': _("sales taxes without a VAT category"), 'duplicates': _("received again"),
-        }.get(kind, kind)
+        }.get(str(kind)) or _("other problems")
 
     def _nc_einvoice_store(self, answer):
         """Keep the numbers of one answer. Its shape is checked: it comes from another database."""
@@ -59,30 +70,29 @@ class Tenant(models.Model):
             return self._nc_einvoice_unreadable('unexpected answer')
         lines, worst = [], 'ok'
         for row in sorted(rows[:_MAX_KINDS], key=lambda row: (row.get('severity') != 'critical', str(row.get('kind')))):
-            kind, number = str(row.get('kind'))[:40], row.get('count')
             critical = row.get('severity') == 'critical'
-            lines.append('%s %s: %d' % ('●' if critical else '○', self._nc_einvoice_label(kind),
-                                        number if isinstance(number, int) else 0))
+            lines.append('%s %s: %d' % ('●' if critical else '○', self._nc_einvoice_label(row.get('kind')),
+                                        _number(row.get('count'))))
             worst = 'critical' if critical else 'warning' if worst == 'ok' else worst
 
-        def number(key):
-            return answer[key] if isinstance(answer.get(key), int) else 0
         try:
             sync = fields.Datetime.to_datetime(answer.get('oldest_sync') or False)
         except (ValueError, TypeError):
             sync = False
         self.sudo().write({
-            'nc_einvoice_state': worst, 'nc_einvoice_summary': '\n'.join(lines) or False,
+            'nc_einvoice_state': worst, 'nc_einvoice_unread': 0, 'nc_einvoice_summary': '\n'.join(lines) or False,
             'nc_einvoice_read_at': fields.Datetime.now(), 'nc_einvoice_sync_at': sync,
-            'nc_einvoice_live': number('live'), 'nc_einvoice_webhooks': number('webhooks')})
+            'nc_einvoice_live': _number(answer.get('live')), 'nc_einvoice_webhooks': _number(answer.get('webhooks'))})
         self._nc_einvoice_tell(worst == 'critical')
         return worst
 
     def _nc_einvoice_unreadable(self, reason):
         # the last numbers stay, with the moment they were read; the state says they are not current
-        self.sudo().write({'nc_einvoice_state': 'unreachable'})
+        failed = self.sudo().nc_einvoice_unread + 1
+        self.sudo().write({'nc_einvoice_state': 'unreachable', 'nc_einvoice_unread': failed})
         _logger.warning('E-invoicing health of %s could not be read: %s', self.database_name, reason)
-        self._nc_einvoice_tell(True)
+        if failed >= _TELL_AFTER:
+            self._nc_einvoice_tell(True)
         return 'unreachable'
 
     def _nc_einvoice_tell(self, needed):
@@ -94,12 +104,13 @@ class Tenant(models.Model):
             self._health_close_activity('nc_einvoice_activity_id', self.env._("E-invoicing recovered."))
 
     def _nc_einvoice_entitled(self):
-        return self.filtered(lambda tenant: tenant.database_status == 'ready' and tenant.database_name
+        return self.filtered(lambda tenant: tenant.database_status == 'ready'
+                             and _DB_RE.fullmatch(tenant.database_name or '')
                              and _MODULE in tenant._nc_effective_module_list())
 
     def _nc_job_einvoice_health(self):
-        """One tenant, on the platform's own behalf: the only method the platform calls without a person, and it reads
-        numbers only."""
+        """One tenant, on the platform's own behalf: the only method the platform calls without a person. The tenant
+        renews its own alerts and answers with numbers; nothing else there can be reached this way."""
         self.ensure_one()
         tenant = self.sudo()
         if not tenant._nc_einvoice_entitled():
@@ -118,7 +129,7 @@ class Tenant(models.Model):
         for tenant in entitled:
             tenant.with_delay(channel=_SYNC_CHANNEL, description="E-invoicing health of '%s'" % tenant.database_name,
                               identity_key='nc-einvoice-health-%s' % tenant.id)._nc_job_einvoice_health()
-        gone = (tenants - entitled).filtered('nc_einvoice_state')
+        gone = self.sudo().search([('nc_einvoice_state', '!=', False), ('id', 'not in', entitled.ids)])
         gone.write({'nc_einvoice_state': False, 'nc_einvoice_summary': False})
         for tenant in gone:
             tenant._nc_einvoice_tell(False)

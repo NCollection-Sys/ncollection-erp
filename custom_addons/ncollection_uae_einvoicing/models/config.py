@@ -197,7 +197,8 @@ class EInvoiceProvider(models.Model):
                 provider._nc_check_environment_change(same_provider=provider.adapter == adapter)
                 # a position in one provider's list means nothing in another's: what came before it would be skipped
                 provider.sudo().write({'nc_inbound_cursor': False, 'nc_inbound_polled_at': False,
-                                       'nc_inbound_next_at': False, 'nc_inbound_failures': 0})
+                                       'nc_inbound_next_at': False, 'nc_inbound_failures': 0,
+                                       'nc_webhook_enabled': False})  # it was switched on for the other one
         return result
 
     def _nc_check_company_change(self):

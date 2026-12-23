@@ -87,6 +87,20 @@ class TestCallGate(BaseCase):
         self.assertEqual(os.stat(gate.path).st_mode & 0o077, 0)
         self.assertNotIn('acube', os.path.basename(gate.path))
 
+    def test_a_folder_somebody_else_prepared_is_refused(self):
+        os.chmod(self.folder, 0o777)
+        with self.assertRaises(contract.AdapterError):
+            self.gate().wait()
+        os.chmod(self.folder, 0o700)
+        target = os.path.join(self.folder, 'victim')
+        with open(target, 'w', encoding='utf-8') as handle:
+            handle.write('kept')
+        os.symlink(target, self.gate().path)
+        with self.assertRaises(OSError):
+            self.gate().wait()
+        with open(target, encoding='utf-8') as handle:
+            self.assertEqual(handle.read(), 'kept')
+
     def test_the_platform_account_has_the_operators_limit_only(self):
         provider = type('P', (), {'nc_acube_environment': 'sandbox', 'nc_acube_account': 'platform', 'id': 7,
                                   'nc_calls_per_minute': 6000, 'database': 'one'})()

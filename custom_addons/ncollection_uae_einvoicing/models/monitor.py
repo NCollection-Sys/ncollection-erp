@@ -37,6 +37,8 @@ REPEATED_TRIES = 4
 POLL_FAILURES = 3
 DEADLINE_DAYS = 7
 RECENT = timedelta(days=7)
+ANSWER_AWAITED = timedelta(days=90)  # an answer that never came is reported this long, then it is history
+JOB_RETRIED = timedelta(days=1)  # work that is queued again by the schedule: an old failure says nothing any more
 HISTORY_DAYS = 365
 CRONS = ('cron_einvoice_transport', 'cron_einvoice_inbound')
 
@@ -151,13 +153,16 @@ class EInvoiceAlert(models.Model):
             Domain('eta', '=', False) | Domain('eta', '<=', now))
         refused = (Domain('submission_state', '=', 'asp_rejected') | Domain('mls_state', '=', 'rejected')
                    | Domain('exchange_state', '=', 'rejected_by_buyer_asp'))
+        # an invoice cancelled in the books before the provider ever took it, or after it was refused, needs nothing
+        kept = Domain('move_id.state', '!=', 'cancel')
+        followed = Domain('einvoice_id.superseded_by_id', '=', False) & Domain('einvoice_id.mls_state', '!=', 'rejected')
         return {
-            'submission_failed': (E, current & Domain('submission_state', '=', 'permanent_failure')),
+            'submission_failed': (E, current & kept & Domain('submission_state', '=', 'permanent_failure')),
             'submission_attention': (SUB, mine & Domain('state', '=', 'attention')),
-            'rejected': (E, current & refused),
+            'rejected': (E, current & kept & refused),
             'fta_failed': (E, current & Domain('fta_state', '=', 'report_failed')),
             'overdue': (E, mine & Domain('is_overdue', '=', True)),
-            'deadline_near': (E, current & Domain('submission_state', '=', 'not_submitted')
+            'deadline_near': (E, current & kept & Domain('submission_state', '=', 'not_submitted')
                               & Domain('local_state', '!=', 'not_required') & Domain('issue_deadline', '>=', today)
                               & Domain('issue_deadline', '<=', today + timedelta(days=DEADLINE_DAYS))),
             'stuck': (SUB, mine & (
@@ -165,7 +170,14 @@ class EInvoiceAlert(models.Model):
                 | Domain('state', '=', 'in_flight') & Domain('lease_until', '<', late)
                 | Domain('state', '=', 'done') & Domain('next_poll_at', '<', now - INBOUND_LATE)
                 | Domain('state', '=', 'done') & Domain('last_attempt_at', '<', now - DELIVERY_LATE)
-                & Domain('einvoice_id.exchange_state', 'in', ('pending', 'retrying')))),
+                & followed & Domain('einvoice_id.exchange_state', 'in', ('pending', 'retrying'))
+                # the regular reads ended (day 45) and an answer is still missing
+                | Domain('state', '=', 'done') & Domain('next_poll_at', '=', False) & followed
+                & Domain('last_attempt_at', '>=', now - ANSWER_AWAITED)
+                & Domain('last_attempt_at', '<', now - DELIVERY_LATE)
+                & (Domain('einvoice_id.fta_state', '=', 'pending')
+                   | Domain('einvoice_id.mls_state', '=', 'pending')
+                   & Domain('einvoice_id.exchange_state', '=', 'delivered')))),
             'repeated_retries': (SUB, mine & Domain('state', '=', 'retry_wait')
                                  & Domain('attempt_count', '>=', REPEATED_TRIES)),
             'polling_failed': (SUB, mine & Domain('state', '=', 'done') & Domain('poll_failures', '>=', POLL_FAILURES)),
@@ -177,7 +189,8 @@ class EInvoiceAlert(models.Model):
             'inbound_missing': ('queue.job', channel & Domain('method_name', '=', '_nc_job_fetch')
                                 & Domain('state', 'not in', ('done', 'cancelled'))
                                 & Domain('date_created', '<', now - INBOUND_LATE)),
-            'jobs_failed': ('queue.job', channel & Domain('state', '=', 'failed')),
+            'jobs_failed': ('queue.job', channel & Domain('state', '=', 'failed') & (
+                Domain('method_name', '=', '_nc_job_fetch') | Domain('date_created', '>=', now - JOB_RETRIED))),
             'backlog': ('queue.job', waiting & Domain('date_created', '<', late)
                         & (Domain('eta', '=', False) | Domain('eta', '<', late))),
         }
@@ -200,6 +213,7 @@ class EInvoiceAlert(models.Model):
         if ready:
             # from the last check that WORKED (or since it was set up), with room for one that failed
             since = provider.nc_inbound_polled_at or provider.create_date
+            since = max(since, provider.nc_live_confirmed_at or since)
             if now - since > max(INBOUND_LATE, timedelta(minutes=4 * provider.nc_poll_inbound_minutes)):
                 found['sync_overdue'] = 1
             found['jobs_stale'] = self._nc_stale_crons()
@@ -219,7 +233,8 @@ class EInvoiceAlert(models.Model):
     def _nc_companies(self):
         """Every company that uses e-invoicing, or did: what was sent is still watched after it is switched off."""
         return (self.env['ncollection.einvoice.config'].sudo().search([('enabled', '=', True)]).company_id
-                | self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]).company_id)
+                | self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]).company_id
+                | self.sudo().search([('state', '!=', 'resolved')]).company_id)
 
     @api.model
     def _nc_check(self, companies=None):
@@ -258,13 +273,17 @@ class EInvoiceAlert(models.Model):
                         alert.with_context(lang=user.lang).env))[alert.kind])
 
     @api.model
-    def _nc_cron_check(self):
+    def _nc_check_each(self):
         for company in self._nc_companies():
             try:
                 with self.env.cr.savepoint():
                     self._nc_check(company)
             except Exception:  # noqa: BLE001 - one company's data must not stop the monitoring of the others
                 _logger.exception('E-invoicing monitor: the check of company %s failed', company.id)
+
+    @api.model
+    def _nc_cron_check(self):
+        self._nc_check_each()
         self.env['ir.config_parameter'].sudo().set_param(
             'ncollection_uae_einvoicing.monitor_ran_at', fields.Datetime.to_string(fields.Datetime.now()))
 
@@ -331,7 +350,9 @@ class EInvoiceMonitor(models.TransientModel):
         ran = fields.Datetime.to_datetime(self.env['ir.config_parameter'].sudo().get_param(
             'ncollection_uae_einvoicing.monitor_ran_at') or False)
         now = fields.Datetime.now()
-        for monitor in self:
+        foreign = self.filtered(lambda monitor: monitor.company_id not in self.env.companies)
+        foreign.update(dict.fromkeys(FIGURES, False))  # the figures are read as superuser: own companies only
+        for monitor in self - foreign:
             mine = Domain('company_id', '=', monitor.company_id.id)
             provider = self.env['ncollection.einvoice.provider'].sudo().search(
                 mine & Domain('adapter', '!=', False), limit=1)
@@ -376,8 +397,12 @@ class EInvoiceConfigAlerts(models.Model):
         help="Gets a to-do for every new alert of this company. No e-mail is sent.")
 
 
+FIGURES = [name for name, field in vars(EInvoiceMonitor).items()
+           if isinstance(field, fields.Field) and field.compute == '_compute_figures']
+
+
 class AdminService(models.AbstractModel):
-    """The platform's read-only view: numbers by kind, never a company, document, party, amount or message."""
+    """The platform's view (the alerts are renewed first): numbers by kind, never a company, document, party, amount or message."""
     _inherit = 'ncollection.admin.service'
 
     @api.model
@@ -388,7 +413,7 @@ class AdminService(models.AbstractModel):
     def einvoice_health(self, vals):
         env = self._service_only('einvoice_health', vals)
         Alert = env['ncollection.einvoice.alert']
-        Alert._nc_check()
+        Alert._nc_check_each()
         alerts = {}
         for alert in Alert.search([('state', '!=', 'resolved')]):
             row = alerts.setdefault(alert.kind, {'kind': alert.kind, 'severity': alert.severity, 'count': 0,

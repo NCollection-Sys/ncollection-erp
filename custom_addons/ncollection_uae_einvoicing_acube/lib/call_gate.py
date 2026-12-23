@@ -13,6 +13,7 @@ import fcntl
 import hashlib
 import json
 import os
+import stat
 import tempfile
 import time
 
@@ -35,7 +36,11 @@ class CallGate:
     def _update(self, change):
         """``change(state) -> result`` under the account's lock."""
         os.makedirs(self.folder, mode=0o700, exist_ok=True)
-        with os.fdopen(os.open(self.path, os.O_RDWR | os.O_CREAT, 0o600), 'r+') as handle:
+        found = os.lstat(self.folder)
+        if not stat.S_ISDIR(found.st_mode) or found.st_uid != os.getuid() or found.st_mode & 0o022:
+            raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'gate-folder',
+                                        'the folder of the request limit is not a private folder of this service')
+        with os.fdopen(os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600), 'r+') as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
             try:
                 state = json.loads(handle.read() or '{}')

@@ -178,6 +178,35 @@ class TestProviderHold(OperationCase):
         second.next_attempt_at = fields.Datetime.now()
         self.assertEqual(self._run(second), 'accepted')
 
+    def test_our_own_pace_never_gives_a_document_up(self):
+        submission, _t = self._submit(self._validated_einvoice())
+        genuine = self.adapter.submit
+        self.adapter.submit = lambda request: contract.SubmissionResult(
+            status='failed', correlation_id=request.correlation_id, idempotency_key=request.idempotency_key,
+            not_stored=True, error=contract.AdapterError(Category.TRANSIENT, 'rate-limited', 'wait'))
+        for _round in range(12):
+            self.env['ncollection.einvoice.health']._nc_release(self.provider)
+            submission.next_attempt_at = fields.Datetime.now()
+            self.assertEqual(self._run(submission), 'retry')
+        self.adapter.submit = genuine
+        self.env['ncollection.einvoice.health']._nc_release(self.provider)
+        submission.next_attempt_at = fields.Datetime.now()
+        self.assertEqual(self._run(submission), 'accepted')
+
+    def test_a_local_refusal_says_nothing_about_the_provider(self):
+        Health = self.env['ncollection.einvoice.health']
+        Health._nc_note(self.provider, contract.AdapterError(Category.AUTHENTICATION, '401', 'x', 401))
+        for code in contract.LOCAL_CODES:
+            Health._nc_note(self.provider, contract.AdapterError(Category.CONFIGURATION, code, 'x'))
+        self.assertEqual((self._health().failure_kind, self._health().failures), ('authentication', 1))
+
+    def test_a_large_batch_steps_behind_a_few_documents(self):
+        first, trap = self._submit(self._validated_einvoice())
+        self.assertEqual(trap.enqueued_jobs[0].priority, 10)
+        with patch.object(type(first), 'search_count', lambda *_a, **_k: 100), trap_jobs() as trap:
+            first._nc_enqueue()
+        self.assertEqual(trap.enqueued_jobs[0].priority, 14)
+
     def test_too_many_requests_holds_everything_for_as_long_as_asked(self):
         _record, submission = self._accepted()
         self.adapter.fetch_status = refusing(Category.TRANSIENT, '429', 429, 1800)
@@ -309,6 +338,29 @@ class TestExplicitDecisions(OperationCase):
         self._live()
         self.assertEqual(self._run(submission), 'switched off')
         self.assertEqual(submission.state, 'queued')
+
+    def test_a_restart_needs_the_confirmation_too(self):
+        submission, _t = self._submit(self._validated_einvoice())
+        self.adapter.submit = refusing(Category.CONFIGURATION, 'c')
+        self.assertEqual(self._run(submission), 'attention')
+        self._live()
+        with self.assertRaises(UserError):
+            submission.einvoice_id.action_retry_submission()
+
+    def test_a_copy_or_another_account_confirms_again(self):
+        self._live()
+        self.provider.nc_live_key = '|'.join(self.provider._nc_live_identity())
+        self.assertTrue(self.provider.nc_live_ok)
+        self.env['ir.config_parameter'].sudo().set_param('database.uuid', 'a-copy')
+        self.provider.invalidate_recordset()
+        self.assertFalse(self.provider.nc_live_ok)
+
+    def test_the_owner_cannot_become_the_operator(self):
+        owner = self._user_with('ops-owner', 'ncollection_core.group_role_owner')
+        with self.assertRaises(AccessError):
+            self.operator.with_user(owner)._nc_check_password_target()
+        self.operator.with_user(self.env.ref('base.user_root'))._nc_check_password_target()
+        self.manager.with_user(owner)._nc_check_password_target()
 
     def test_the_problems_are_named(self):
         self.config.enabled = False

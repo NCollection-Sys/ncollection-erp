@@ -24,6 +24,7 @@ import os
 import re
 
 import requests
+from urllib3.exceptions import HTTPError
 
 from odoo import models
 from odoo.exceptions import AccessError, UserError
@@ -66,7 +67,7 @@ class Tenant(models.Model):
 
     def _nc_admin_request(self, db, method, payload, user):
         """The transport of :meth:`_nc_admin_call`, WITHOUT its authorisation. ``user``: who is named to the tenant. Its
-        only other caller is the e-invoicing health job, which reads numbers (models/einvoice_health.py)."""
+        only other caller is the e-invoicing health job, which gets numbers (models/einvoice_health.py)."""
         master = os.environ.get(_SYNC_KEY_ENV)
         if not master:
             raise UserError(self.env._("The platform is not configured to reach tenants (service key missing)."))
@@ -84,15 +85,17 @@ class Tenant(models.Model):
             _logger.error("Tenant administration (%s) to %s failed (transport): %s", method, db, type(exc).__name__)
             raise UserError(self.env._("%s could not be reached. Try again in a moment.", self.company_name))
         try:
-            raw = resp.raw.read(_MAX_REPLY + 1, decode_content=True)
-            status = resp.status_code
+            raw, status = resp.raw.read(_MAX_REPLY + 1, decode_content=True), resp.status_code
+        except (HTTPError, OSError) as exc:
+            _logger.error("Tenant administration (%s) to %s failed (reply): %s", method, db, type(exc).__name__)
+            raise UserError(self.env._("%s could not be reached. Try again in a moment.", self.company_name))
         finally:
             resp.close()
         if len(raw) > _MAX_REPLY:
             raise UserError(self.env._("%s sent a reply that is too large.", self.company_name))
         try:
             data = json.loads(raw or b'{}')
-        except ValueError:
+        except (ValueError, RecursionError):
             data = {}
         if status == 200:
             return data

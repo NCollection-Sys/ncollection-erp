@@ -4692,3 +4692,14 @@ msgstr "بلا تقدّم"
 #: code:addons/ncollection_saas/models/einvoice_health.py:0
 msgid "work waiting in the queue"
 msgstr "أعمال تنتظر في الطابور"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "other problems"
+msgstr "مشاكل أخرى"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_unread
+msgid "E-invoicing reads failed in a row"
+msgstr "عمليات القراءة الفاشلة المتتالية للفوترة الإلكترونية"

@@ -68,9 +68,15 @@ class AdapterError(Exception):
         return '%s/%s: %s' % (self.category.value, self.code, self.message)
 
 
+# refusals of the engine itself, before anybody was asked: they say nothing about the provider
+LOCAL_CODES = ('document-changed', 'environment-changed')
+
+
 def failure_kind(error):
     """'authentication' | 'configuration' | 'rate_limited' | 'connectivity' | 'unexpected', or None when the failure is
     about one document only and says nothing about the provider."""
+    if error.code in LOCAL_CODES:
+        return None
     if error.category == ErrorCategory.AUTHENTICATION:
         return 'authentication'
     if error.category == ErrorCategory.CONFIGURATION:

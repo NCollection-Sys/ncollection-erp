@@ -109,6 +109,54 @@ class TestMonitor(OperationCase):
                 self.assertEqual(alert.state, 'resolved')
                 self.assertTrue(alert.resolved_at)
 
+    def test_what_needs_nothing_any_more_is_not_reported(self):
+        record, submission = self._accepted()
+        old = fields.Datetime.now() - timedelta(days=3)
+        self._sql('ncollection_einvoice_submission', submission, last_attempt_at=old, next_poll_at=None, state='done')
+        self._sql('ncollection_einvoice', record, exchange_state='pending')
+        self.assertEqual(set(self._check()), {'stuck'})
+        # refused by the buyer: that is one alert, not two, and none once it is corrected
+        self._sql('ncollection_einvoice', record, mls_state='rejected')
+        self.assertEqual(set(self._check()), {'rejected'})
+        self._sql('ncollection_einvoice', record, superseded_by_id=self._validated_einvoice().id)
+        self.assertNotIn('stuck', self._check())
+
+    def test_an_answer_that_never_came_is_reported_and_becomes_history(self):
+        record, submission = self._accepted()
+        now = fields.Datetime.now()
+        for days, state, kinds in ((50, 'pending', {'stuck'}), (50, 'tdd_available', set()), (95, 'pending', set())):
+            self._sql('ncollection_einvoice_submission', submission, next_poll_at=None,
+                      last_attempt_at=now - timedelta(days=days))
+            self._sql('ncollection_einvoice', record, fta_state=state, exchange_state='delivered',
+                      mls_state='accepted')
+            self.assertEqual(set(self._check()), kinds, (days, state))
+
+    def test_a_cancelled_invoice_is_nobodys_deadline(self):
+        record = self._validated_einvoice()
+        self._sql('ncollection_einvoice', record, issue_deadline=fields.Date.today() - timedelta(days=5))
+        self.assertEqual(set(self._check()), {'overdue'})
+        self._sql('account_move', record.move_id, state='cancel')
+        self.assertEqual(self._check(), {})
+        self.assertFalse(record.is_overdue)
+
+    def test_a_company_that_stopped_is_still_resolved(self):
+        record = self._inbound('review')
+        self._check()
+        self.config.enabled = False
+        self._sql('ncollection_einvoice_provider', self.provider, adapter=None)
+        self._sql('ncollection_einvoice_inbound', record, state='rejected')
+        self.Alert._nc_cron_check()
+        self.assertFalse(self.Alert.search([('company_id', '=', self.company.id), ('state', '!=', 'resolved')]))
+
+    def test_the_figures_of_another_company_are_not_computed(self):
+        other = self._company('Figures Co', tin='1333333333')
+        self.env['ncollection.einvoice.provider'].create({'name': 'Hidden ASP', 'company_id': other.id})
+        self._sql('ncollection_einvoice_provider', self.env['ncollection.einvoice.provider'].search(
+            [('company_id', '=', other.id)]), adapter='nc_test_fake')
+        user = self._user_with('figures-user', USER)
+        shown = self.env['ncollection.einvoice.monitor'].with_user(user).new({'company_id': other.id})
+        self.assertFalse(shown.provider_name)
+
     def test_received_documents(self):
         for number, (kind, state, age) in enumerate([
                 ('inbound_review', 'review', HOUR), ('inbound_review', 'unmatched', HOUR),
@@ -126,6 +174,8 @@ class TestMonitor(OperationCase):
     def test_background_jobs(self):
         failed = self._job(state='failed')
         self.assertEqual(set(self._check()), {'jobs_failed'})
+        self._sql('queue_job', failed, date_created=fields.Datetime.now() - timedelta(days=2))
+        self.assertEqual(self._check(), {}, 'it was queued again since')
         self._sql('queue_job', failed, state='done')
         waiting = self._job()
         self.assertEqual(set(self._check()), {'backlog'})

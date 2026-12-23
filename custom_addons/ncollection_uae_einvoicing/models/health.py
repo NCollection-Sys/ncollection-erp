@@ -80,8 +80,8 @@ class EInvoiceHealth(models.Model):
         kind = contract.failure_kind(error) if error else None
         row, now = self._nc_of(provider), fields.Datetime.now()
         if not kind:
-            if error and error.category == contract.ErrorCategory.TRANSIENT:
-                return  # "does not show the document yet" proves neither
+            if error and (error.category == contract.ErrorCategory.TRANSIENT or error.code in contract.LOCAL_CODES):
+                return  # nobody was asked, or "does not show the document yet" proves neither
             if row and not row.failure_kind and row.last_success_at and now - row.last_success_at < timedelta(minutes=1):
                 return
             vals = dict(self._nc_blank(), last_success_at=now)
@@ -105,7 +105,7 @@ class EInvoiceHealth(models.Model):
         try:
             with cr.savepoint(flush=False):
                 cr.execute('SELECT id FROM ncollection_einvoice_health WHERE provider_id = %s FOR UPDATE NOWAIT',
-                           (provider.id,))
+                           (provider.id,), log_exceptions=False)
                 row = cr.fetchone()
                 if row:
                     self.sudo().browse(row[0]).write(vals)

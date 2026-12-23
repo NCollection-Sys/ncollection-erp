@@ -427,6 +427,7 @@ class EInvoiceTransport(models.Model):
         for record in self:
             record._nc_require_usable()
             submission = record.sudo().current_submission_id
+            submission.provider_id._nc_require_live()
             if submission.state not in ('attention', 'dead') or record.superseded_by_id:
                 raise UserError(self.env._("Only a submission waiting for an administrator can be restarted."))
             if submission.state == 'dead':
@@ -455,10 +456,16 @@ class EInvoiceSubmissionEngine(models.Model):
 
     # ------------------------------------------------------------------ queueing (no network)
     def _nc_enqueue(self):
+        # a company with many documents waiting steps behind one with a few (never behind receiving or status reads)
+        waiting = {provider: self.sudo().search_count(
+            [('provider_id', '=', provider.id), ('state', 'in', ('queued', 'retry_wait'))], limit=100)
+            for provider in self.provider_id}
         for submission in self:
+            behind = min(waiting[submission.provider_id] // 25, PRIORITY_INBOUND - PRIORITY_SUBMIT - 1)
             eta = submission.next_attempt_at
             submission.with_company(submission.company_id).with_delay(
-                channel=CHANNEL, priority=PRIORITY_SUBMIT, eta=eta if eta and eta > fields.Datetime.now() else None,
+                channel=CHANNEL, priority=PRIORITY_SUBMIT + behind,
+                eta=eta if eta and eta > fields.Datetime.now() else None,
                 description='E-invoice submit %s' % submission.einvoice_id.name,
                 identity_key='nc-einv-submit-%s-%d' % (submission.idempotency_key, submission.attempt_count),
             )._nc_job_submit()
@@ -648,6 +655,9 @@ class EInvoiceSubmissionEngine(models.Model):
                                  error and str(error) or 'rejected', response_digest=result.response_sha256)
             return 'rejected'
         category = error.category if error else contract.ErrorCategory.PERMANENT
+        if error and error.code == 'rate-limited' and result.not_stored:
+            # our own pace held it back: nobody was asked, so it does not count towards giving up
+            sub.restarted_at_attempt += 1
         tries = max(1, number - sub.restarted_at_attempt)
         if category == contract.ErrorCategory.TRANSIENT and not backoff.exhausted(tries):
             retry_at = fields.Datetime.now() + timedelta(

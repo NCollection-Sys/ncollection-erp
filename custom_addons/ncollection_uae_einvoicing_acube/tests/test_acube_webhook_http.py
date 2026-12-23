@@ -76,6 +76,9 @@ class TestAcubeWebhookHttp(HttpCase):
     def test_the_operators_account_answers_the_same_and_keeps_nothing_of_others(self):
         for account in ('platform', 'own'):
             self.provider.sudo().nc_acube_account = account
+            if account == 'platform':  # another account: the switch went off with it
+                self.assertEqual(self.post(self.event()), 401)
+            self.provider.sudo().action_nc_webhook_on()
             self.assertEqual(self.post(self.event()), 200)
             self.assertEqual(self.post(dict(self.event('e-2'), eventType='invoice.inbound')), 200)
         self.assertFalse(self.logged())

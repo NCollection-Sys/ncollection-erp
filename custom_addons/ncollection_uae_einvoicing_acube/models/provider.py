@@ -86,7 +86,7 @@ class EInvoiceProviderAcube(models.Model):
             if provider._nc_acube_identity() != identity[provider]:
                 # what the other account, company or environment said is not true of this one
                 super(EInvoiceProviderAcube, provider.sudo()).write(dict(
-                    self._nc_acube_blank(), asp_participant_id=False,
+                    self._nc_acube_blank(), asp_participant_id=False, nc_webhook_enabled=False,
                     state='configured' if provider.adapter else 'draft'))
         return result
 

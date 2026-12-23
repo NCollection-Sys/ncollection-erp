@@ -118,7 +118,8 @@ class EInvoiceProviderOperation(models.Model):
         """What a confirmation is about. An adapter adds what else decides in whose name documents leave."""
         self.ensure_one()
         company = self.company_id
-        return [self._nc_environment(), str(company.id), company.partner_id.nc_tin or '']
+        return [self._nc_environment(), str(company.id), company.partner_id.nc_tin or '', self.env.cr.dbname,
+                self.env['ir.config_parameter'].sudo().get_param('database.uuid') or '']  # a copy confirms again
 
     @api.depends_context('uid')
     @api.depends('adapter', 'company_id.partner_id.nc_tin', 'nc_live_key')

@@ -96,6 +96,9 @@ class EInvoiceSecret(models.Model):
         self._nc_check_account_change(provider, secret_name)
         record = self.search([('provider_id', '=', provider.id), ('secret_name', '=', secret_name)], limit=1)
         self.env['ncollection.einvoice.health']._nc_release(provider)  # it may be the correction everybody waits for
+        adapter = contract.find(provider.adapter)
+        if adapter and secret_name in adapter.ACCOUNT_SECRETS and provider.sudo().nc_live_key:
+            provider.sudo().write({'nc_live_key': False})  # production was confirmed for the account set until now
         context = {
             'db': self.env.cr.dbname,
             'company_id': provider.company_id.id,
