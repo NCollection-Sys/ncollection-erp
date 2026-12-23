@@ -219,7 +219,9 @@ adding a module fails CI until someone updates this list.
   credentials. **A GATED module** (`ncollection_subscription/models/gated_modules.py`): eligible only for a tenant whose country is
   the UAE AND whose books are VERIFIED as UAE books AND that has Accounting; activated only by an explicit per-tenant `enable`
   override; never in a plan, never a companion. The master data it consumes (`nc_trn`, `nc_tin`, legal registration, product HS/SAC)
-  lives in `ncollection_account_localization_uae`. Docs: `docs/markdown/UAE_EINVOICING.md`.
+  lives in `ncollection_account_localization_uae`. **Polling-first**: webhooks are off (unsigned, account-wide), real documents need an activation
+  administrator's confirmation per company, and Monitoring raises self-closing alerts; the platform gets numbers only (`ncollection_saas`, E-Invoicing
+  Health). Docs: `docs/markdown/UAE_EINVOICING.md`, `UAE_EINVOICING_PRODUCTION_ONBOARDING.md`, `UAE_EINVOICING_RELEASE_CANDIDATE.md`.
 - `ncollection_uae_einvoicing_acube` — the first ASP adapter (A-Cube, MoF accreditation 188961), behind the engine's
   provider-neutral contract. Run against A-Cube's real sandbox since 2026-12-22; production is NOT approved. One operator account serves
   every tenant: its login and the tenant-to-legal-entity assignment are server files, never tenant data. A-Cube webhooks are unsigned and

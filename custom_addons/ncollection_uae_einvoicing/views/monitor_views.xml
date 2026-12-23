@@ -8,17 +8,17 @@
                   decoration-danger="severity == 'critical' and state != 'resolved'"
                   decoration-warning="severity == 'warning' and state != 'resolved'"
                   decoration-muted="state == 'resolved'">
-                <field name="severity" optional="show"/>
-                <field name="kind"/>
-                <field name="record_count"/>
-                <field name="advice"/>
-                <field name="first_seen_at"/>
+                <field name="severity" width="100px" optional="show"/>
+                <field name="kind" width="210px"/>
+                <field name="record_count" width="70px"/>
+                <field name="advice" width="330px"/>
+                <field name="first_seen_at" optional="hide"/>
                 <field name="last_seen_at" optional="hide"/>
-                <field name="state"/>
+                <field name="state" optional="hide"/>
                 <field name="acknowledged_by" optional="show"/>
                 <field name="resolved_at" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
-                <button name="action_open_records" type="object" string="Open" invisible="state == 'resolved'"/>
+                <button name="action_open_records" type="object" string="Show records" invisible="state == 'resolved'"/>
                 <button name="action_acknowledge" type="object" string="I take care of it"
                         invisible="state != 'open'"/>
             </list>
@@ -103,7 +103,7 @@
                             <field name="followed_count"/>
                             <field name="sent_count"/>
                         </group>
-                        <group string="Received">
+                        <group string="Received e-invoices">
                             <field name="received_count"/>
                             <field name="last_sync_at"/>
                             <field name="next_sync_at"/>

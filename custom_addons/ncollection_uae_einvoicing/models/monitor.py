@@ -91,7 +91,7 @@ class EInvoiceAlert(models.Model):
     last_seen_at = fields.Datetime(string='Last seen', readonly=True)
     resolved_at = fields.Datetime(string='Resolved on', readonly=True)
     acknowledged_by = fields.Many2one('res.users', string='Handled by', readonly=True)
-    advice = fields.Char(string='What to do', compute='_compute_advice')
+    advice = fields.Text(string='What to do', compute='_compute_advice')
 
     _one_per_problem = models.UniqueIndex("(company_id, kind) WHERE state <> 'resolved'",
                                           'A problem of a company has one alert.')
