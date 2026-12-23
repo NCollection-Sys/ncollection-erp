@@ -22,8 +22,9 @@ class TestCompanyReach(EInvoiceCase):
         provider = Provider.search([('company_id', '=', self.company.id)]) or Provider.create(
             {'name': 'P', 'company_id': self.company.id})
         tax_map = self.env['ncollection.einvoice.tax.map'].search([('company_id', '=', self.company.id)], limit=1)
-        for record in (config, provider, tax_map):
-            with self.assertRaises(AccessError, msg=record._name), self.cr.savepoint():
+        # a tax of this company cannot be mapped for another one: the older rule answers first
+        for record, refusal in ((config, AccessError), (provider, AccessError), (tax_map, ValidationError)):
+            with self.assertRaises(refusal, msg=record._name), self.cr.savepoint():
                 record.with_user(manager).with_context(allowed_company_ids=self.company.ids).write(
                     {'company_id': other.id})
             record.invalidate_recordset()
