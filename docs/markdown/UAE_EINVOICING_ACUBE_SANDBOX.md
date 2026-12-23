@@ -179,6 +179,21 @@ Seen on the way:
 * Name lookups of A-Cube's login host failed now and then on the test PC. The job waited and ran again; nothing was lost.
 * All 14 registrations were deleted afterwards (list empty) and the public address answers no more.
 
+## 3c. The last two scenarios (release candidate `c3024a08`, 2026-12-23)
+
+REAL, polling only, webhooks off.
+
+| Scenario | Seen | State |
+|---|---|---|
+| Buyer VAT number A-Cube must refuse, corrected and sent again | 422, rule `ibr-132-ae`, no document made. *Correct and resubmit* gave revision 2 with a new UUID; the first is kept as superseded. Accepted, delivered, positive MLS; it arrived at the buyer as a bill | PASS |
+| Tax data document retrieved | archived for both accepted invoices; it names our UUID, the VAT number we sent and the total, and its sha256 equals the stored reference | PASS |
+| Buyer VAT number with a valid format that is **not the buyer's** | accepted, delivered, `reported` | FINDING |
+
+* The first scenario was malformed on the wire only: our own validation stops such a number before anything is sent.
+* **A-Cube's sandbox checks the format of a buyer's VAT number, not its owner.** Whether production does is not known (question 9). Until then
+  a wrong but well-formed number is caught only by whoever enters or checks the customer.
+* `reported` is again the sandbox's simulated tax authority, not proof of FTA reporting.
+
 ## 4. Evidence
 
 Kept outside git: `sandbox-evidence/<date>-<run id>/manifest.json` with, per step: time, tenant, document type and number, our UUID, the
@@ -196,6 +211,7 @@ request dumps. A case the sandbox cannot produce is `NOT TESTABLE IN SANDBOX`, n
 6. ANSWERED 2026-12-22: `reportingStatus` states the FTA's outcome. Still open: is a refused TDD made again, and how are we told?
 7. After a negative MLS, must the corrected document have a new invoice number, or may it keep the number with a new UUID? (S10)
 8. Rate limits, and the production onboarding steps per customer.
+9. Does production check that a buyer's VAT number belongs to that buyer? The sandbox accepted another number of valid format. (§3c)
 
 An answer that differs from the published contract is recorded as received and reopens the matching row of `UAE_EINVOICING.md` §9f.3.
 
