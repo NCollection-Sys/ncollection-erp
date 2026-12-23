@@ -4703,3 +4703,9 @@ msgstr "مشاكل أخرى"
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_unread
 msgid "E-invoicing reads failed in a row"
 msgstr "عمليات القراءة الفاشلة المتتالية للفوترة الإلكترونية"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "companies that could not be checked"
+msgstr "شركات تعذّر فحصها"

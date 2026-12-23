@@ -276,12 +276,16 @@ class EInvoiceAlert(models.Model):
 
     @api.model
     def _nc_check_each(self):
+        """Every company by itself. Returns how many could not be checked."""
+        failed = 0
         for company in self._nc_companies():
             try:
                 with self.env.cr.savepoint():
                     self._nc_check(company)
             except Exception:  # noqa: BLE001 - one company's data must not stop the monitoring of the others
                 _logger.exception('E-invoicing monitor: the check of company %s failed', company.id)
+                failed += 1
+        return failed
 
     @api.model
     def _nc_cron_check(self):
@@ -416,7 +420,7 @@ class AdminService(models.AbstractModel):
     def einvoice_health(self, vals):
         env = self._service_only('einvoice_health', vals)
         Alert = env['ncollection.einvoice.alert']
-        Alert._nc_check_each()
+        failed = Alert._nc_check_each()
         alerts = {}
         for alert in Alert.search([('state', '!=', 'resolved')]):
             row = alerts.setdefault(alert.kind, {'kind': alert.kind, 'severity': alert.severity, 'count': 0,
@@ -428,7 +432,8 @@ class AdminService(models.AbstractModel):
         checks = [provider.nc_inbound_polled_at for provider in providers if provider._nc_ready()]
         return {
             'alerts': [dict(row, since=fields.Datetime.to_string(row['since'])) for row in alerts.values()],
-            'providers': len(providers), 'live': sum(p.nc_is_live and p.nc_live_ok for p in providers),
+            'failed_checks': failed, 'providers': len(providers),
+            'live': sum(p.nc_is_live and p.nc_live_ok for p in providers),
             'webhooks': len(providers.filtered('nc_webhook_enabled')),
             # the company that waits longest speaks for the workspace
             'oldest_sync': fields.Datetime.to_string(min(checks)) if checks and all(checks) else False,

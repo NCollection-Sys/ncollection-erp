@@ -82,6 +82,11 @@ class TestEinvoiceHealth(TransactionCase):
         self.assertEqual(self.atlas.nc_einvoice_summary.splitlines(), ['● other problems: 0', '○ other problems: 0'])
         self.assertEqual((self.atlas.nc_einvoice_live, self.atlas.nc_einvoice_webhooks), (0, 0))
 
+    def test_a_company_nobody_could_check_is_not_good_news(self):
+        self._read(dict(CRITICAL, alerts=[], failed_checks=2))
+        self.assertEqual((self.atlas.nc_einvoice_state, self.atlas.nc_einvoice_summary),
+                         ('warning', '○ companies that could not be checked: 2'))
+
     def test_a_reply_that_breaks_off_is_not_healthy(self):
         reply = _reply({})
         for error in (ReadTimeoutError(None, None, 'x'), ConnectionResetError()):

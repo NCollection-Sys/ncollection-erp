@@ -81,7 +81,10 @@ class Tenant(models.Model):
             lines.append('%s %s: %d' % ('●' if critical else '○', self._nc_einvoice_label(row.get('kind')),
                                         _number(row.get('count'))))
             worst = 'critical' if critical else 'warning' if worst == 'ok' else worst
-
+        unchecked = _number(answer.get('failed_checks'))
+        if unchecked:  # silence about a company nobody could check is not good news
+            lines.append('○ %s: %d' % (self.env._("companies that could not be checked"), unchecked))
+            worst = 'warning' if worst == 'ok' else worst
         try:
             sync = fields.Datetime.to_datetime(answer.get('oldest_sync') or False)
         except (ValueError, TypeError):
@@ -138,7 +141,7 @@ class Tenant(models.Model):
             tenant.with_delay(channel=_SYNC_CHANNEL, description="E-invoicing health of '%s'" % tenant.database_name,
                               identity_key='nc-einvoice-health-%s' % tenant.id)._nc_job_einvoice_health()
         gone = self.sudo().search([('nc_einvoice_state', '!=', False), ('id', 'not in', entitled.ids)])
-        gone.write({'nc_einvoice_state': False, 'nc_einvoice_summary': False})
+        gone.write({'nc_einvoice_state': False, 'nc_einvoice_summary': False, 'nc_einvoice_unread': 0})
         for tenant in gone:
             tenant._nc_einvoice_tell(False)
 

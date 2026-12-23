@@ -316,7 +316,9 @@ class TestMonitor(OperationCase):
         answer = Service.einvoice_health({'actor': {'ref': 'u7', 'name': 'Platform'}})
         row = next(row for row in answer['alerts'] if row['kind'] == 'inbound_review')
         self.assertEqual(set(row), {'kind', 'severity', 'count', 'companies', 'since'})
-        self.assertEqual(set(answer), {'alerts', 'providers', 'live', 'webhooks', 'oldest_sync', 'monitor_ran_at'})
+        self.assertEqual(set(answer), {
+            'alerts', 'failed_checks', 'providers', 'live', 'webhooks', 'oldest_sync', 'monitor_ran_at'})
+        self.assertEqual(answer['failed_checks'], 0)
         for secret in (self.company.name, self.provider.name, self.buyer.name, '1987654321'):
             self.assertNotIn(secret, str(answer))
         with self.assertRaises(AccessError):
