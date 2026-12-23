@@ -279,7 +279,8 @@ class NcOrderChargeLine(models.AbstractModel):
         return result
 
     def _nc_sync_order_charges(self):
-        if self.env.context.get(_SYNC) is not NC_INTERNAL and self.env.context.get('nc_charge_form_save') is not NC_INTERNAL:
+        context = self.env.context
+        if context.get(_SYNC) is not NC_INTERNAL and context.get('nc_charge_form_save') is not NC_INTERNAL:
             self.order_id._nc_sync_charges()
 
     @api.model

@@ -177,7 +177,7 @@ class AccountMoveLine(models.Model):
                 continue
             order_line = line._nc_order_charge_line()
             if order_line and float_compare(order_line.qty_invoiced, order_line._nc_qty(),
-                                           precision_digits=order_line._nc_unit_digits()) > 0:
+                                            precision_digits=order_line._nc_unit_digits()) > 0:
                 raise ValidationError(self.env._(
                     "\"%(charge)s\" of order %(order)s would be invoiced more than once. The part still to invoice is "
                     "%(left)s.", charge=order_line.name, order=order_line.order_id.name,
@@ -190,7 +190,7 @@ class AccountMoveLine(models.Model):
     def _unlink_nc_order_charge_once(self):
         """Deleting a credit note whose charge was invoiced again meanwhile would leave it invoiced twice."""
         change = {}
-        for line in self.filtered(lambda l: l.move_id.state != 'cancel'):
+        for line in self.filtered(lambda item: item.move_id.state != 'cancel'):
             order_line = line._nc_order_charge_line()
             if order_line:
                 change[order_line] = change.get(order_line, 0.0) + line.quantity * (1 if line._nc_is_refund() else -1)

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """REQ-007: EVERY Owner of a workspace with Payroll reaches Payroll (not only uid 2, which OCA's data favours), as
-Officer: without HR administration (owner decision 2026-12-22). No other role gains it from the Owner link. Synthetic users only; no payslip is computed."""
+Officer: without HR administration (owner decision 2026-12-22). No other role gains it from the Owner link.
+Synthetic users only; no payslip is computed."""
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
@@ -40,6 +41,22 @@ class TestReq007OwnerPayroll(TransactionCase):
         self.assertFalse(first.has_group('payroll.group_payroll_manager'))
         self.assertTrue(first.has_group('payroll.group_payroll_user'))
         self.assertTrue(given.has_group('payroll.group_payroll_manager'), 'only the automatic grant goes')
+
+    def test_an_owner_gives_and_takes_back_the_manager_level(self):
+        """The way to a Payroll Manager after the installation: Settings > Application Permissions."""
+        Profile, Permission = self.env['ncollection.permission.profile'], self.env['ncollection.app.permission']
+        Profile._nc_discover(force=True)
+        manager = self.env.ref('payroll.group_payroll_manager')
+        level = Profile.search([('discovered', '=', True), ('source_group_id', '=', manager.id)])
+        action = Permission.with_user(self.owner2).action_nc_open()
+        for person in (self.owner2, self.employee):
+            row = Permission.with_user(self.owner2).search(action['domain'] + [('user_id', '=', person.id)]).filtered(
+                lambda one: level in one.level_ids)
+            before = person.all_group_ids
+            row.profile_id = level
+            self.assertIn(manager, person.all_group_ids, person.login)
+            row.profile_id = False
+            self.assertEqual(person.all_group_ids, before, 'no residual access')
 
     def test_other_roles_get_no_payroll(self):
         for user in (self.employee, self.manager):

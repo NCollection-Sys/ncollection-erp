@@ -82,7 +82,7 @@ ROLE_IMPLICATIONS = {
         # REQ-007: Payroll of an entitled workspace (Al Andalus, 2026-12-21). OCA payroll gives its manager group to
         # uid 2 only (base.user_admin in its data), so a SECOND Owner of the same workspace had no Payroll at all.
         # OFFICER, not Manager: Payroll Manager implies hr.group_hr_manager (Odoo restricts wages to it), and the owner
-        # decided (2026-12-22) that no Owner gets HR administration automatically. An officer opens Payroll for the
+        # decided (2026-12-22) that no role link gives an Owner HR administration. An officer opens Payroll for the
         # employees assigned to them; Manager is given per person (Settings > Application Permissions).
         # Linked only where payroll is installed (skipped otherwise, on every registry load). Employees, Managers,
         # CEO and Accountants get nothing from this: payroll stays with the Owner and whom a profile grants it to.

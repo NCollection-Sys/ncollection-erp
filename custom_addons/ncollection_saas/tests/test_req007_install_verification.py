@@ -267,7 +267,7 @@ class TestReq007InstallVerification(TransactionCase):
 
     # 12. deactivation and reactivation
     def test_deactivate_then_reactivate_a_module(self):
-        """Deactivating removes the licence, never the module or its data; reactivating is verified like any install."""
+        """Deactivating removes the licence, never the module or its data; reactivating is verified like an install."""
         fake = FakeTenantDb()
         self._run(fake)
         override = self.env['ncollection.tenant.module.override'].create({
@@ -366,10 +366,11 @@ class TestReq007InstallVerification(TransactionCase):
         """The fake above cannot see a method Odoo does not have: the runner proof of 2026-12-23 failed on one."""
         Module = self.env['ir.module.module']
         waiting, upgrading = Module.create([
-            {'name': 'nc_req007_waiting', 'state': 'to install'}, {'name': 'nc_req007_upgrading', 'state': 'to upgrade'}])
-        out = io.StringIO()
+            {'name': 'nc_req007_waiting', 'state': 'to install'},
+            {'name': 'nc_req007_upgrading', 'state': 'to upgrade'}])
+        out, script = io.StringIO(), self.env['ncollection.tenant']._nc_release_script()
         with patch.object(self.env.cr, 'commit', lambda: None), contextlib.redirect_stdout(out):
-            exec(self.env['ncollection.tenant']._nc_release_script(), {'env': self.env})  # noqa: S102 # pylint: disable=exec-used
+            exec(script, {'env': self.env})  # noqa: S102 # pylint: disable=exec-used
         data = json.loads(out.getvalue().strip().splitlines()[-1][len('NC_RELEASED='):])
         self.assertIn(waiting.name, data['released'])
         self.assertEqual(waiting.state, 'uninstalled')

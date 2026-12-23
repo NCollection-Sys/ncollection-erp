@@ -65,7 +65,8 @@ class TestSettingsEntry(TransactionCase):
 
     def test_somebody_with_one_small_section_lands_on_a_page_they_may_open(self):
         server_action = self.env.ref('ncollection_core.action_nc_settings_entry')
-        for index, group in enumerate(('appearance', 'accounting_defaults', 'interface_text', 'document_layout', 'company')):
+        sections = ('appearance', 'accounting_defaults', 'interface_text', 'document_layout', 'company')
+        for index, group in enumerate(sections):
             user = new_test_user(self.env, login='entry_small%s' % index,
                                  groups='base.group_user,ncollection_core.group_settings_%s' % group)
             result = server_action.with_user(user).with_context(active_model=None).run()

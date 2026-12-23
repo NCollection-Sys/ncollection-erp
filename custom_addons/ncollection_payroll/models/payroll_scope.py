@@ -2,10 +2,10 @@
 """A Payroll OFFICER never widens their own payroll scope.
 
 The officer rules (security/payroll_rules.xml) open an employee's payroll through the employee's user, the manager of
-the employee's department, or an explicit assignment. An officer is also an HR officer, who edits departments, employees,
-their versions and their users. So EVERY change an officer makes to those records is compared before / after - never a
-list of field names: a default in the context, a contract template, the current version or an archived one all move an
-employee as well."""
+the employee's department, or an explicit assignment. An officer is also an HR officer, who edits departments,
+employees, their versions and their users. So EVERY change an officer makes to those records is compared before /
+after - never a list of field names: a default in the context, a contract template, the current version or an archived
+one all move an employee as well."""
 from contextlib import contextmanager
 
 from odoo import api, models
@@ -23,8 +23,8 @@ def _bound(env):
 
 
 def _reach(env):
-    """(employees whose payroll the user sees now, {(employee, version, date)} of the active versions - past, current or
-    future - in a department the user manages)."""
+    """(employees whose payroll the user sees now, {(employee, version, date)} of the active versions - past, current
+    or future - in a department the user manages)."""
     user = env.user
     env.flush_all()
     now = env['hr.employee'].sudo().with_context(active_test=False).search([
@@ -70,8 +70,8 @@ class HrEmployee(models.Model):
     def create(self, vals_list):
         if not _bound(self.env) or self.env.context.get('nc_payroll_new_hire') is _NEW_HIRE:
             return super().create(vals_list)
-        # a new hire has no payroll yet: an officer may place them in their own department. Everybody ELSE the same call
-        # touches (an update command inside child_ids, version_ids...) is compared as in any other change.
+        # a new hire has no payroll yet: an officer may place them in their own department. Everybody ELSE the same
+        # call touches (an update command inside child_ids, version_ids...) is compared as in any other change.
         before = _reach(self.env)
         employees = super(HrEmployee, self.with_context(nc_payroll_new_hire=_NEW_HIRE)).create(vals_list)
         _refuse_growth(self.env, before, employees.ids)

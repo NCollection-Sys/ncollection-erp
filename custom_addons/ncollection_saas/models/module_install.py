@@ -136,9 +136,9 @@ class TenantModuleInstall(models.Model):
         4. RELEASE (only on failure): rows left in ``to install`` by a failed attempt are set back to
            ``uninstalled`` (Odoo 19 has no per-module cancel, and its ``button_reset_state`` also clears pending
            upgrades and removals, so it is not used). A ``to install`` module has no
-           tables yet, so this changes no schema and loses no data; it is what lets the release gate open again for every other application. ``to upgrade`` /
-           ``to remove`` are NEVER touched: those mean a migration may be half done, the gate must stay, and the tenant
-           is marked RECOVERY REQUIRED.
+           tables yet, so this changes no schema and loses no data; it is what lets the release gate open again for
+           every other application. ``to upgrade`` / ``to remove`` are NEVER touched: those mean a
+           migration may be half done, the gate must stay, and the tenant is marked RECOVERY REQUIRED.
 
         Failure is RECORDED, not raised: the caller's transaction must commit the failed state.
         """
