@@ -42,6 +42,9 @@ what and when.
 In scenario 7 the correction happens before sending. An invoice that A-Cube itself refuses gets the button
 **Correct and resubmit**, which makes a new version and keeps the refused one in the history.
 
+An invoice with freight or a discount of the whole document (such as DEMO-02) is received by the other company as **Needs review**
+with its figures, not as a draft bill: who bears freight in the accounts is that company's decision. Use DEMO-01 for scenario 6.
+
 ## VAT numbers
 
 The provider does not say whether a VAT number belongs to the buyer; in our sandbox test another valid number was accepted.

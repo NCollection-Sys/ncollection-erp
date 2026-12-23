@@ -8,11 +8,11 @@ agreement, the tax review and the owner's approval exist (`UAE_EINVOICING_ACUBE_
 
 | Module | Production | Candidate | Installed in production |
 |---|---|---|---|
-| `ncollection_uae_einvoicing` | 19.0.1.5.0 | 19.0.1.10.0 | nowhere |
+| `ncollection_uae_einvoicing` | 19.0.1.5.0 | 19.0.1.11.0 | nowhere |
 | `ncollection_uae_einvoicing_acube` | 19.0.0.1.0 | 19.0.0.5.0 | nowhere |
-| `ncollection_account_localization_uae` | 19.0.1.7.0 | 19.0.1.8.0 | UAE workspaces |
+| `ncollection_account_localization_uae` | 19.0.1.7.0 | 19.0.1.9.0 | UAE workspaces |
 | `ncollection_audit` | 19.0.2.7.0 | 19.0.2.7.2 | tenants |
-| `ncollection_saas` | 19.0.6.37.0 | 19.0.6.39.0 | the two platform databases |
+| `ncollection_saas` | 19.0.6.37.0 | 19.0.6.40.0 | the two platform databases |
 
 Installing the engine also installs OCA `queue_job` (already pinned) and `base_sparse_field` (Odoo), and creates one service user without a
 password. It gives nobody the activation right.
@@ -23,6 +23,12 @@ password. It gives nobody the activation right.
   from the last good position. **Webhooks are off**; only an activation administrator switches them on.
 * **Production needs an explicit confirmation** per company, bound to its TIN, environment, account and database.
 * **Monitoring**: 21 kinds of alerts in the workspace with what to do, closing by themselves; numbers only on the platform.
+* **Late answers of the tax authority**: a warning after 24 hours, an escalation after 72 (both per company), read weekly until day 90. Never shown
+  as accepted or refused, never sent again by itself.
+* **Who owns a VAT number**: format and ownership are two things; ownership only from a check recorded against the FTA's own site, append-only.
+* **Three modes** (Disabled, Sandbox, Production) shown wherever a document is, computed from what the engine obeys.
+* **Freight and invoice discounts** of the invoice or the order become document charges and allowances by themselves; the books do not change.
+* A discount typed as money is sent with the exact percentage of the books (100 off 3,000 was blocked by its rounded 3.33%).
 * Arabic compliance terms aligned with the FTA and MoF pages; the open ones are listed for a native reviewer (`UAE_EINVOICING.md` §14.1).
 
 Unchanged on purpose: accounting entries, vendor bills, invoices of companies without e-invoicing.
@@ -33,9 +39,10 @@ Every step needs the owner's release approval first. Balance Cloud first, then A
 
 1. [ ] The commit is the approved one; `make verify-all` and the full suite are green for it.
 2. [ ] Secret scan of the range is clean; no evidence folder in the commit.
-3. [ ] If the REQ-001..007 release went first: merge it, take the HIGHER module versions, bump `ncollection_saas` above both, unite `ar.po`
-   and the test list, run `check_doc_counts.py --write`, and repeat step 1. The conflicts measured today are only: the `ncollection_saas` manifest,
-   its test list, two `ar.po` files and the counts in `TESTING_STRATEGY.md`.
+3. [ ] REQ-001..007 goes first. The merge is prepared on `integration/uae-einvoicing-req`: seven conflicts (three manifests, two `ar.po`, one test
+   list, the counts), resolved by rule: higher version, whole translation entries merged against their common ancestor, both test lists.
+   **Never join `ar.po` as text**: an entry without its `#. module:` line stops the installation (found by installing the merged system on
+   2026-12-23). Repeat it against the commit that is live, then repeat step 1.
 4. [ ] Rehearse on copies of the current backup (`RUNBOOK_RELEASE_UPGRADE.md`): accounting, audit, permissions, contacts unchanged.
 5. [ ] Final backup of all databases and filestores, checksums verified, restore tested.
 6. [ ] Upgrade per database, only what is installed: `-u ncollection_account_localization_uae,ncollection_audit` and, on the platform database,
