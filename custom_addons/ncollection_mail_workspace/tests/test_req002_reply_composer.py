@@ -105,6 +105,30 @@ class TestReq002ReplyComposer(MailCommon):
         self.assertTrue(first.replied)
         self.assertEqual(Msg.search_count([('parent_id', '=', first.id), ('state', '=', 'sent')]), 1)
 
+    def test_the_rows_are_taken_before_anything_leaves(self):
+        """A lost write conflict re-runs the request: it must be lost before the SMTP delivery, never after."""
+        Msg = self._inbox({1: raw(1, 'Offer', 'client@example.com', 'sales@nc.test')})
+        first = Msg.search([('uid', '=', 1)])
+        draft = self._draft(first.action_reply())
+        draft.write({'body_html': '<p>My answer</p>'})
+        steps, cursor, Mail = [], type(self.env.cr), type(self.env['mail.mail'])
+        execute, send = cursor.execute, Mail.send
+
+        def spy_execute(cr, query, *args, **kwargs):
+            code = getattr(query, 'code', query)
+            if 'FOR NO KEY UPDATE' in str(code) and 'nc_mail_message' in str(code):
+                steps.append(set(query.params[0]))
+            return execute(cr, query, *args, **kwargs)
+
+        def spy_send(mails, *args, **kwargs):
+            steps.append('send')
+            return send(mails, *args, **kwargs)
+
+        with self.mock_mail_gateway(), patch.object(cursor, 'execute', spy_execute), \
+                patch.object(Mail, 'send', spy_send):
+            draft.action_send()
+        self.assertEqual(steps[:2], [{draft.id, first.id}, 'send'])
+
     def test_reply_all_excludes_own_addresses_and_duplicates(self):
         Msg = self._inbox({1: raw(1, 'Team', 'client@example.com', 'sales@nc.test, Partner <p2@example.com>',
                                   cc='info@nc.test, P2@example.com, client@example.com, third@example.com')})

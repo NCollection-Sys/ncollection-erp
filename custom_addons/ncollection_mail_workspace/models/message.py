@@ -10,7 +10,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import email_normalize, email_split, html_sanitize
+from odoo.tools import SQL, email_normalize, email_split, html_sanitize
 from odoo.tools.mail import html_to_inner_content
 from odoo.tools.mail import formataddr
 
@@ -331,9 +331,21 @@ class NcMailMessage(models.Model):
         self.unlink()
         return self._nc_back()
 
+    def _nc_lock_for_send(self):
+        """Take the rows the send updates AT THE END (this e-mail, the one it answers) BEFORE anything leaves.
+
+        An SMTP delivery cannot be rolled back, and a request that loses a write conflict is run again by the server:
+        two people answering the same e-mail in the same second (or a double Send) delivered the second answer twice.
+        With the rows taken first the conflict happens here, the request starts again with nothing sent, and a message
+        sent meanwhile is refused by _nc_validate_send."""
+        self.env.flush_all()
+        self.env.cr.execute(SQL("SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
+                                SQL.identifier(self._table), tuple((self | self.parent_id).ids)))
+
     def _nc_deliver(self, author):
         """Runs as superuser AFTER the membership / limit checks of the author."""
         self.ensure_one()
+        self._nc_lock_for_send()
         box = self.mailbox_id
         # only sanitised HTML ever leaves: body_html is sanitize='email_outgoing'; the editor's raw body_arch is
         # sanitised the same way before it can be a fallback
