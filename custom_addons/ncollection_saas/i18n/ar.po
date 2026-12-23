@@ -4709,3 +4709,71 @@ msgstr "عمليات القراءة الفاشلة المتتالية للفوت
 #: code:addons/ncollection_saas/models/einvoice_health.py:0
 msgid "companies that could not be checked"
 msgstr "شركات تعذّر فحصها"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_activity_id
+msgid "Nc Einvoice Activity"
+msgstr "مهمة الفوترة الإلكترونية"
+
+#. module: ncollection_saas
+#: model:mail.template,body_html:ncollection_saas.mail_template_tenant_welcome
+msgid ""
+"<div style=\"margin:0;padding:0;\">\n"
+"                    <p>Hi <t t-out=\"object.contact_name or object.company_name or ''\"/>,</p>\n"
+"                    <p>Your registration was approved and your <t t-out=\"object.env['ncollection.product.branding'].nc_brand()['name']\"/> workspace for\n"
+"                        <strong t-out=\"object.company_name or ''\"/> is ready.</p>\n"
+"                    <p>\n"
+"                        <a t-att-href=\"object.portal_url\" t-att-style=\"'background:%s;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block;' % (object.create_uid.company_id.email_secondary_color or '#1F5F8F')\">\n"
+"                            Open your workspace\n"
+"                        </a>\n"
+"                    </p>\n"
+"                    <p>Workspace address: <t t-out=\"object.portal_url or ''\"/></p>\n"
+"                    <p t-if=\"object.admin_login\">Username: <strong t-out=\"object.admin_login\"/></p>\n"
+"                    <p t-if=\"ctx.get('nc_setup_url')\">\n"
+"                        To get started, set your password here:\n"
+"                        <a t-att-href=\"ctx.get('nc_setup_url')\" t-out=\"ctx.get('nc_setup_url')\"/>\n"
+"                    </p>\n"
+"                    <p t-else=\"\">\n"
+"                        Sign in with this username and the password you chose when you\n"
+"                        registered. If you have forgotten it, use “Forgot password?” on the\n"
+"                        login page.\n"
+"                    </p>\n"
+"                </div>\n"
+"            "
+msgstr ""
+"<div style=\"margin:0;padding:0;\"><p>مرحبًا <t t-out=\"object.contact_name "
+"or object.company_name or ''\"/>،</p><p>تمت الموافقة على تسجيلك وأصبحت مساحة"
+" عمل <t "
+"t-out=\"object.env['ncollection.product.branding'].nc_brand()['name']\"/> "
+"الخاصة بـ <strong t-out=\"object.company_name or ''\"/> جاهزة.</p><p><a "
+"t-att-href=\"object.portal_url\" t-att-"
+"style=\"'background:%s;color:#fff;padding:10px 18px;border-radius:6px;text-"
+"decoration:none;display:inline-block;' % "
+"(object.create_uid.company_id.email_secondary_color or '#1F5F8F')\">افتح "
+"مساحة عملك</a></p><p>عنوان مساحة العمل: <t t-out=\"object.portal_url or "
+"''\"/></p><p t-if=\"object.admin_login\">اسم المستخدم: <strong "
+"t-out=\"object.admin_login\"/></p><p t-if=\"ctx.get('nc_setup_url')\">للبدء،"
+" عيّن كلمة مرورك هنا: <a t-att-href=\"ctx.get('nc_setup_url')\" "
+"t-out=\"ctx.get('nc_setup_url')\"/></p><p t-else=\"\">سجّل الدخول بهذا الاسم"
+" وكلمة المرور التي اخترتها عند التسجيل. وإذا نسيتها فاستخدم «نسيت كلمة "
+"المرور؟» في صفحة الدخول.</p></div>"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/provisioning_job.py:0
+msgid "module check"
+msgstr "فحص التطبيقات"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/provisioning_job.py:0
+#, python-format
+msgid "Module check printed no result for '%s'."
+msgstr "لم يُظهر فحص التطبيقات أي نتيجة لـ '%s'."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/provisioning_job.py:0
+#, python-format
+msgid "Modules verified: %s"
+msgstr "تم التحقق من التطبيقات: %s"
