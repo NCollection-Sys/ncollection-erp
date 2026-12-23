@@ -117,6 +117,9 @@ Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
 - OCA groups: Payroll Officer (`payroll.group_payroll_user`), Payroll Manager. Discovered
   automatically by the unified permission screen as the application "Payroll"; a custom role can carry
   them. An ordinary employee reads no payslip, payslip line, batch, loan or parameter (ACL).
+- **Officer for every Owner, Manager per person.** OCA's data makes user 2 (the first Owner) a Payroll Manager when it
+  is installed; `hooks.py` takes that back at installation, so an Owner starts as Officer and Manager is given in
+  Settings > Application Permissions. Workspaces that already had Payroll are not changed.
 - **Salary confidentiality (security review 2026-12-12).** A Payroll Officer sees the payroll (payslips, payslip
   lines = the Payroll Register and any export, loans, installments) only of employees assigned to them on the employee
   (`Payroll officers`, set by a manager), their own, or their department's. OCA's rule also opened every employee

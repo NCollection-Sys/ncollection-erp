@@ -4,6 +4,8 @@ Officer: without HR administration (owner decision 2026-12-22). No other role ga
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from odoo.addons.ncollection_payroll.hooks import post_init_hook
+
 
 @tagged('post_install', '-at_install', 'req007')
 class TestReq007OwnerPayroll(TransactionCase):
@@ -28,6 +30,16 @@ class TestReq007OwnerPayroll(TransactionCase):
         menu = self.env.ref('payroll.payroll_menu_root')
         visible = self.env['ir.ui.menu'].with_user(self.owner2)._visible_menu_ids()
         self.assertIn(menu.id, visible, "the Payroll application is in the Owner's apps")
+
+    def test_installation_leaves_the_first_owner_an_officer(self):
+        """OCA's data makes uid 2 (the first Owner) a Manager; our installation takes exactly that back."""
+        first, manager = self.env.ref('base.user_admin'), self.env.ref('payroll.group_payroll_manager')
+        first.write({'group_ids': [(4, manager.id), (4, self.env.ref('ncollection_core.group_role_owner').id)]})
+        given = new_test_user(self.env, login='req007_given', groups='base.group_user,payroll.group_payroll_manager')
+        post_init_hook(self.env)
+        self.assertFalse(first.has_group('payroll.group_payroll_manager'))
+        self.assertTrue(first.has_group('payroll.group_payroll_user'))
+        self.assertTrue(given.has_group('payroll.group_payroll_manager'), 'only the automatic grant goes')
 
     def test_other_roles_get_no_payroll(self):
         for user in (self.employee, self.manager):

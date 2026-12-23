@@ -13,6 +13,7 @@
     # Platform catalog (ncollection_subscription/models/module_discovery.py): offered to plans and tenants as THE
     # Payroll application; OCA's bare engine is its dependency and is no longer offered on its own.
     'application': True,
+    'post_init_hook': 'post_init_hook',
     'images': ['static/description/icon.png'],
     'nc_catalog': {'offer': True, 'replaces': ['payroll']},
     'data': [

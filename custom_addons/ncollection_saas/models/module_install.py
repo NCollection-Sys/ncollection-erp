@@ -133,9 +133,10 @@ class TenantModuleInstall(models.Model):
         2. INSTALL (`odoo -i`, isolated subprocess, as before).
         3. VERIFY (isolated `odoo shell`, read-only): every requested module ``installed`` and NOTHING left in
            ``to install`` / ``to upgrade`` / ``to remove``. Anything else is FAILED with the exact states.
-        4. RELEASE (only on failure): rows left in ``to install`` by a failed attempt are cancelled with Odoo's own
-           ``button_install_cancel``. A ``to install`` module has no tables yet, so this changes no schema and loses no
-           data; it is what lets the release gate open again for every other application. ``to upgrade`` /
+        4. RELEASE (only on failure): rows left in ``to install`` by a failed attempt are set back to
+           ``uninstalled`` (Odoo 19 has no per-module cancel, and its ``button_reset_state`` also clears pending
+           upgrades and removals, so it is not used). A ``to install`` module has no
+           tables yet, so this changes no schema and loses no data; it is what lets the release gate open again for every other application. ``to upgrade`` /
            ``to remove`` are NEVER touched: those mean a migration may be half done, the gate must stay, and the tenant
            is marked RECOVERY REQUIRED.
 
@@ -266,16 +267,7 @@ class TenantModuleInstall(models.Model):
     def _nc_release_failed_install(self, db):
         """Cancel ONLY rows left in 'to install' (no schema yet). Returns (released, still_pending) or None."""
         self._assert_safe_db_name(db)
-        script = (
-            "import json\n"
-            "mods = env['ir.module.module'].search([('state', '=', 'to install')])\n"
-            "names = sorted(mods.mapped('name'))\n"
-            "mods.button_install_cancel()\n"
-            "env.cr.commit()\n"
-            "left = {m.name: m.state for m in env['ir.module.module'].search("
-            "[('state', 'in', ('to install', 'to upgrade', 'to remove'))])}\n"
-            "print('NC_RELEASED=' + json.dumps({'released': names, 'pending': left}))\n"
-        )
+        script = self._nc_release_script()
         cmd = ['odoo', 'shell'] + self._odoo_conn_args(db) + ['--log-level=error', '--no-http']
         try:
             out = self._run_odoo_subprocess(cmd, self.env._("release failed install"), stdin=script)
@@ -288,6 +280,20 @@ class TenantModuleInstall(models.Model):
                 data = json.loads(line.strip()[len('NC_RELEASED='):])
                 return data['released'], data['pending']
         return None
+
+    @api.model
+    def _nc_release_script(self):
+        """The text run in the tenant's `odoo shell`; a method so that a test runs it on the real module model."""
+        return (
+            "import json\n"
+            "mods = env['ir.module.module'].search([('state', '=', 'to install')])\n"
+            "names = sorted(mods.mapped('name'))\n"
+            "mods.write({'state': 'uninstalled'})\n"
+            "env.cr.commit()\n"
+            "left = {m.name: m.state for m in env['ir.module.module'].search("
+            "[('state', 'in', ('to install', 'to upgrade', 'to remove'))])}\n"
+            "print('NC_RELEASED=' + json.dumps({'released': names, 'pending': left}))\n"
+        )
 
     def _nc_install_failed(self, state, reason, log='', failed=None, release=False):
         """Record the failure honestly, release what is safe to release, and leave an alert on the tenant."""

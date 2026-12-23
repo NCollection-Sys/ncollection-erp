@@ -10,6 +10,8 @@ The tenant database is simulated by a fake subprocess that keeps a module table 
 subprocesses (install, verify, release) see consistent behaviour. Real `odoo -i` against a real database is covered by
 the provisioning suite.
 """
+import contextlib
+import io
 import json
 import re
 from unittest.mock import patch
@@ -359,3 +361,17 @@ class TestReq007InstallVerification(TransactionCase):
         job = self.env['queue.job'].search([('identity_key', '=', 'nc-module-discovery')])
         self.assertEqual(len(job), 1)
         self.assertEqual(job.channel, PROVISION_CHANNEL)
+
+    def test_release_script_runs_on_the_real_module_model(self):
+        """The fake above cannot see a method Odoo does not have: the runner proof of 2026-12-23 failed on one."""
+        Module = self.env['ir.module.module']
+        waiting, upgrading = Module.create([
+            {'name': 'nc_req007_waiting', 'state': 'to install'}, {'name': 'nc_req007_upgrading', 'state': 'to upgrade'}])
+        out = io.StringIO()
+        with patch.object(self.env.cr, 'commit', lambda: None), contextlib.redirect_stdout(out):
+            exec(self.env['ncollection.tenant']._nc_release_script(), {'env': self.env})  # noqa: S102 # pylint: disable=exec-used
+        data = json.loads(out.getvalue().strip().splitlines()[-1][len('NC_RELEASED='):])
+        self.assertIn(waiting.name, data['released'])
+        self.assertEqual(waiting.state, 'uninstalled')
+        self.assertEqual(upgrading.state, 'to upgrade', "a possible half migration is never touched")
+        self.assertEqual(data['pending'].get(upgrading.name), 'to upgrade')
