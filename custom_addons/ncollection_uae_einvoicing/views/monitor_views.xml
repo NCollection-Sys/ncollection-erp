@@ -66,20 +66,26 @@
                 <sheet>
                     <div class="oe_title"><h1><field name="company_id" readonly="1" options="{'no_open': True}"/></h1></div>
                     <field name="monitor_late" invisible="1"/>
-                    <field name="is_live" invisible="1"/>
-                    <field name="live_ok" invisible="1"/>
+                    <field name="mode" invisible="1"/>
+                    <div class="alert alert-warning o_nc_mode" role="status" invisible="mode != 'sandbox'">
+                        <strong>Sandbox Mode.</strong> Test documents only. No official fiscal reporting.
+                    </div>
+                    <div class="alert alert-secondary o_nc_mode" role="status" invisible="mode != 'disabled'">
+                        <strong>Disabled.</strong> E-invoicing is off or has no service provider: nothing new is sent or received.
+                    </div>
+                    <div class="alert alert-danger o_nc_mode" role="alert" invisible="mode != 'unconfirmed'">
+                        <strong>Production is not confirmed.</strong> Nothing is sent or received for this company until an
+                        e-invoicing activation administrator confirms it.
+                    </div>
+                    <div class="alert alert-success o_nc_mode" role="status" invisible="mode != 'production'">
+                        <strong>Production Mode.</strong> Real tax documents.
+                    </div>
                     <div class="alert alert-danger" role="alert" invisible="not monitor_late">
                         The scheduled check did not run in the last 30 minutes, so nobody is told about new problems. Tell the
                         system operator. What is shown here was checked just now.
                     </div>
                     <div class="alert alert-info" role="status" invisible="provider_name">
                         No service provider is set up for this company.
-                    </div>
-                    <div class="alert alert-warning" role="status" invisible="not provider_name or live_ok">
-                        Production is not confirmed for this company: nothing is sent or received.
-                    </div>
-                    <div class="alert alert-warning" role="status" invisible="not provider_name or is_live">
-                        Test environment (sandbox): these figures are about test documents.
                     </div>
                     <div class="alert alert-success" role="status"
                          invisible="critical_count or warning_count or not provider_name or monitor_late">
@@ -102,6 +108,9 @@
                             <field name="waiting_count"/>
                             <field name="followed_count"/>
                             <field name="sent_count"/>
+                            <field name="status_synced_at"/>
+                            <field name="fta_waiting_count"/>
+                            <field name="fta_oldest_at" invisible="not fta_waiting_count"/>
                         </group>
                         <group string="Received e-invoices">
                             <field name="received_count"/>
@@ -132,6 +141,8 @@
         <field name="arch" type="xml">
             <field name="vat_issue_days" position="after">
                 <field name="alert_user_id"/>
+                <field name="fta_warn_hours"/>
+                <field name="fta_late_hours"/>
             </field>
         </field>
     </record>

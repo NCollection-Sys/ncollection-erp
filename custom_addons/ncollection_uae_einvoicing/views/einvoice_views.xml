@@ -20,7 +20,9 @@
                 <field name="issue_deadline"/>
                 <field name="is_overdue"/>
                 <field name="ui_status" widget="badge"/>
-                <field name="is_test_environment" optional="show"/>
+                <field name="fta_wait_level" widget="badge" optional="show"
+                       decoration-warning="fta_wait_level == 'late'" decoration-danger="fta_wait_level == 'overdue'"/>
+                <field name="mode" optional="show"/>
             </list>
         </field>
     </record>
@@ -42,6 +44,8 @@
                 <filter name="validated" string="Validated" domain="[('local_state', '=', 'validated')]"/>
                 <separator/>
                 <filter name="fta_refused" string="Tax data not accepted" domain="[('fta_state', '=', 'report_failed')]"/>
+                <filter name="fta_waiting" string="Waiting for the FTA answer"
+                        domain="[('superseded_by_id', '=', False), ('submission_state', '=', 'asp_accepted'), ('fta_state', 'in', ('pending', 'tdd_available'))]"/>
                 <filter name="refused" string="Refused, to correct"
                         domain="[('superseded_by_id', '=', False), '|', '|', ('submission_state', 'in', ('asp_rejected', 'permanent_failure')), ('mls_state', '=', 'rejected'), ('exchange_state', '=', 'rejected_by_buyer_asp')]"/>
                 <group>
@@ -241,6 +245,14 @@
                         <span class="o_stat_text">E-invoice</span>
                     </div>
                 </button>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <field name="nc_einvoice_mode" invisible="1" groups="ncollection_uae_einvoicing.group_einvoice_user"/>
+                <div class="alert alert-warning mb-0 o_nc_mode" role="status"
+                     groups="ncollection_uae_einvoicing.group_einvoice_user"
+                     invisible="nc_einvoice_mode != 'sandbox' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
+                    <strong>E-invoicing: Sandbox Mode.</strong> Test documents only. No official fiscal reporting.
+                </div>
             </xpath>
         </field>
     </record>

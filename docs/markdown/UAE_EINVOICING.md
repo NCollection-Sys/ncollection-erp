@@ -557,6 +557,32 @@ was sent with is gone for good, no screen settles it; the document waits for a p
   gives the platform numbers only (`ncollection_saas/models/einvoice_health.py`).
 * Operating instructions and the alert table: `UAE_EINVOICING_PRODUCTION_ONBOARDING.md` §3a, §5, §6.
 
+### 9a.2 The tax authority's answer that does not come (2026-12-23)
+
+* A document the provider accepted and for which nothing is known from the FTA (`fta_state` pending, or only the tax data document exists)
+  raises `fta_late` (warning) after `fta_warn_hours`, then `fta_overdue` (act now) after `fta_late_hours`. Both are per company, on
+  **Settings**; 24 and 72 hours are OUR first values, not an official limit: the authority publishes none we know of.
+* One alert per company and kind; it ends by itself when the answer arrives. After 90 days it is history, and the e-invoice still shows it.
+* Nothing is concluded and nothing is sent again. A document the buyer's side refused is owed an answer too.
+* Status reads go on weekly from day 45 to day 90. `last_synced_at` is the last read the provider ANSWERED, `last_polled_at` the last attempt.
+* In the sandbox every FTA answer is A-Cube's simulation, and the screen says so.
+
+### 9a.3 The mode (2026-12-23, `models/modes.py`)
+
+`Disabled`, `Sandbox Mode`, `Production, not confirmed`, `Production Mode`: computed from what the engine obeys (the company's switch, the
+provider's environment, the confirmation), never a setting. It is shown on the invoice, the e-invoice, received documents, Settings, the
+provider and Monitoring. A sent document shows the environment it was SENT to. The label is not the protection: the protection is
+`_nc_require_environment` (a document never changes environment), `_nc_check_environment_change` (no switch once documents were exchanged),
+the two constant hosts of the adapter with redirects refused, the server's `NC_ACUBE_ALLOW_PRODUCTION`, and the confirmation.
+
+### 9a.4 Who owns a TRN (2026-12-23, `ncollection_account_localization_uae/models/trn_check.py`)
+
+Format (`nc_trn_format`) and ownership (`nc_trn_ownership`) are two statements. Observed in the sandbox on 2026-12-23: A-Cube accepts another
+number of valid shape. The FTA's lookup on tax.gov.ae has a captcha and no API, so a person looks and records. *Ownership verified* needs that
+source, the name it showed, and an explanation when the name differs; a certificate is only *pending*. A check is append-only and about
+one number under one name: another number or another contact name is *Not checked* again. The state is computed from the checks at every
+read, never stored, so it cannot be written or imported. It blocks nothing: the e-invoice shows a notice before it is sent.
+
 ## 9b. The tenant runner (runner_scope.py, docker-compose.einvoice-runner.yml)
 
 **Decision (2026-10-29): ONE shared runner, not one per tenant.** OCA's jobrunner already serves several databases and elects
@@ -1272,7 +1298,12 @@ Measured on a disposable copy of `ncollection_demo` with the isolated validator 
   submission state stays "not submitted". The provider button exists but there is no provider, and A-Cube was never contacted.
 * **Still blocked, unchanged:** the A-Cube sandbox acceptance (no credential), so nothing here is a production certification. `e2euae` and its three protected invoices were not touched.
 
-## 9i. Invoice Charges & Adjustments and the e-invoice (measured 2026-11-11; a KNOWN GAP, not a compliance claim)
+## 9i. Invoice Charges & Adjustments and the e-invoice (measured 2026-11-11, connected 2026-12-23)
+
+**Since 2026-12-23** preparing an e-invoice marks these lines by itself (`_nc_booked_adjustments`): a line the invoice books as a charge or a
+discount of the whole document (`nc_adjustment_id`, or `nc_order_charge_type_id` of an order's charge) starts as document charge / allowance
+with the label as its reason. The person may change it and is not overruled. An ordinary negative line is still refused, never guessed, and
+no booked figure changes. What follows is the measurement of 2026-11-11 that led to it.
 
 The invoice layout module books each invoice-level charge or discount (freight, a global discount) as a real invoice
 line linked to its adjustment (`account.move.line.nc_adjustment_id`): a charge is a positive line, a discount a

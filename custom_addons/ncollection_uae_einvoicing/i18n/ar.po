@@ -3887,6 +3887,8 @@ msgstr "مستند اختبار (Sandbox): ليست فاتورة حقيقية."
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
 msgid "<strong>Production is not confirmed.</strong> Nothing is sent or received for this company until an\n                        e-invoicing activation administrator confirms it."
 msgstr "<strong>بيئة الإنتاج غير مؤكَّدة.</strong> لا يُرسل ولا يُستلم أي مستند لهذه الشركة حتى يؤكدها مسؤول تفعيل الفوترة الإلكترونية."
 
@@ -4392,6 +4394,7 @@ msgstr "السجلات"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_transport__polling
 msgid "Regular checks"
 msgstr "الفحوص الدورية"
 
@@ -4856,3 +4859,305 @@ msgstr "خطأ في تسليم الرسائل النصية القصيرة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__website_message_ids
 msgid "Website Messages"
 msgstr "رسائل الموقع الإلكتروني"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_account_bank_statement_line__nc_einvoice_mode
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_account_move__nc_einvoice_mode
+msgid "Nc Einvoice Mode"
+msgstr "وضع الفوترة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_trn_ownership
+msgid "Buyer's TRN"
+msgstr "رقم التسجيل الضريبي للمشتري"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__fta_late_hours
+msgid "Escalate after (hours)"
+msgstr "تصعيد التنبيه بعد (ساعات)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__fta_warn_hours
+msgid "Warn when the FTA answer is missing after (hours)"
+msgstr "التنبيه عند غياب رد الهيئة الاتحادية للضرائب بعد (ساعات)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__mode
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__mode
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__mode
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_mode
+msgid "Mode"
+msgstr "الوضع"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_waiting_since
+msgid "FTA answer awaited since"
+msgstr "بانتظار رد الهيئة منذ"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_wait_level
+msgid "FTA answer"
+msgstr "رد الهيئة الضريبية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__fta_oldest_at
+msgid "Oldest one sent on"
+msgstr "تاريخ إرسال أقدمها"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__fta_waiting_count
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
+msgid "Waiting for the FTA answer"
+msgstr "بانتظار رد الهيئة الضريبية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__status_synced_at
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_status_synced_at
+msgid "Sent e-invoices last checked"
+msgstr "آخر تحديث ناجح لحالة الفواتير المرسلة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_open_alerts
+msgid "Open alerts"
+msgstr "التنبيهات المفتوحة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_transport
+msgid "Transport method"
+msgstr "طريقة تبادل البيانات"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_synced_at
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__last_synced_at
+msgid "Status last read"
+msgstr "آخر قراءة ناجحة للحالة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__account_move__nc_einvoice_mode__disabled
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__mode__disabled
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_config__mode__disabled
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__mode__disabled
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_mode__disabled
+msgid "Disabled"
+msgstr "معطّل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__account_move__nc_einvoice_mode__production
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__mode__production
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_config__mode__production
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__mode__production
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_mode__production
+msgid "Production Mode"
+msgstr "وضع الإنتاج"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__account_move__nc_einvoice_mode__sandbox
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__mode__sandbox
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_config__mode__sandbox
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__mode__sandbox
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_mode__sandbox
+msgid "Sandbox Mode"
+msgstr "وضع الاختبار (Sandbox)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__account_move__nc_einvoice_mode__unconfirmed
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__mode__unconfirmed
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_config__mode__unconfirmed
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__mode__unconfirmed
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_mode__unconfirmed
+msgid "Production, not confirmed"
+msgstr "إنتاج غير مؤكد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__fta_late
+msgid "FTA answer later than expected"
+msgstr "رد الهيئة الضريبية متأخر عن المتوقع"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__fta_overdue
+msgid "No FTA answer for much too long"
+msgstr "لا رد من الهيئة الضريبية منذ مدة طويلة جدًا"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_wait_level__late
+msgid "Longer than expected"
+msgstr "أطول من المتوقع"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_wait_level__overdue
+msgid "Much too long"
+msgstr "مدة طويلة جدًا"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_wait_level__waiting
+msgid "Waiting"
+msgstr "قيد الانتظار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_transport__webhooks
+msgid "Regular checks and webhooks"
+msgstr "استعلام دوري وإشعارات فورية (Webhooks)"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"<strong>Sandbox Mode.</strong> Test documents only. No official fiscal "
+"reporting."
+msgstr ""
+"<strong>وضع الاختبار (Sandbox).</strong> مستندات تجريبية فقط — لا يتم "
+"الإبلاغ الضريبي الرسمي."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"<strong>Disabled.</strong> E-invoicing is off: nothing is sent, received or "
+"reported."
+msgstr ""
+"<strong>معطّل.</strong> الفوترة الإلكترونية متوقفة: لا إرسال ولا استلام ولا "
+"إبلاغ."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "<strong>Production Mode.</strong> Real tax documents."
+msgstr "<strong>وضع الإنتاج.</strong> مستندات ضريبية حقيقية."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ""
+"<strong>Sandbox Mode.</strong> Test documents only. No official fiscal reporting. Every answer shown here,\n"
+"                    the tax authority's included, comes from a simulation."
+msgstr ""
+"<strong>وضع الاختبار (Sandbox).</strong> مستندات تجريبية فقط — لا يتم "
+"الإبلاغ الضريبي الرسمي. كل رد يظهر هنا، بما فيه رد الهيئة الضريبية، هو "
+"محاكاة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ""
+"Accepted by the service provider. The tax authority's answer is awaited "
+"since"
+msgstr "قبِل مزوّد الخدمة المستند. رد الهيئة الضريبية منتظَر منذ"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ""
+"<strong>No answer of the tax authority yet.</strong> It is awaited longer than expected. That is neither an\n"
+"                    acceptance nor a refusal: do not send the e-invoice again. It is looked for regularly."
+msgstr ""
+"<strong>لا رد من الهيئة الضريبية بعد.</strong> طال الانتظار أكثر من المتوقع."
+" هذا لا يعني القبول ولا الرفض: لا تُرسل الفاتورة الإلكترونية مرة أخرى. يجري "
+"الاستعلام عن الرد بانتظام."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ""
+"Nobody confirmed that the buyer's TRN belongs to the buyer. The provider may accept a number of another\n"
+"                    business. Check it at the Federal Tax Authority and record it on the contact."
+msgstr ""
+"لم يؤكد أحد أن رقم التسجيل الضريبي يخص هذا المشتري. قد يقبل مزوّد الخدمة "
+"رقمًا يخص منشأة أخرى. تحقق منه لدى الهيئة الاتحادية للضرائب وسجّل النتيجة "
+"على جهة الاتصال."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_form
+msgid ""
+"<strong>Sandbox Mode.</strong> Test documents only. No official fiscal reporting. This document came from a test network. It is not a real invoice: do not pay or\n"
+"                        declare it."
+msgstr ""
+"<strong>وضع الاختبار (Sandbox).</strong> مستندات تجريبية فقط — لا يتم "
+"الإبلاغ الضريبي الرسمي. وصل هذا المستند من شبكة اختبار، وهو ليس فاتورة "
+"حقيقية: لا تسدده ولا تدرجه في الإقرار الضريبي."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Open the monitoring"
+msgstr "فتح المراقبة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_move_form_nc_einvoice
+msgid ""
+"<strong>E-invoicing: Sandbox Mode.</strong> Test documents only. No official"
+" fiscal reporting."
+msgstr ""
+"<strong>الفوترة الإلكترونية: وضع الاختبار (Sandbox).</strong> مستندات "
+"تجريبية فقط — لا يتم الإبلاغ الضريبي الرسمي."
+
+#. module: ncollection_uae_einvoicing
+msgid ""
+"The FTA answer: warn after at least 1 hour, escalate not before that, and "
+"within 90 days."
+msgstr ""
+"رد الهيئة الضريبية: يكون التنبيه بعد ساعة واحدة على الأقل، والتصعيد ليس "
+"قبله، وخلال 90 يومًا."
+
+#. module: ncollection_uae_einvoicing
+msgid ""
+"Ask the provider whether the tax data was reported. Do not send the "
+"e-invoice again: a missing answer is not a refusal."
+msgstr ""
+"اسأل مزوّد الخدمة هل أُبلغ عن البيانات الضريبية. لا تُرسل الفاتورة "
+"الإلكترونية مرة أخرى: غياب الرد ليس رفضًا."
+
+#. module: ncollection_uae_einvoicing
+msgid ""
+"Nothing to do yet: the answer is looked for regularly. A missing answer is "
+"neither an acceptance nor a refusal."
+msgstr ""
+"لا إجراء مطلوب الآن: يجري الاستعلام عن الرد بانتظام. غياب الرد ليس قبولًا "
+"ولا رفضًا."
+
+#. module: ncollection_uae_einvoicing
+msgid ""
+"The FTA answer: warn after at least 1 hour, escalate not before that, and "
+"within 60 days."
+msgstr ""
+"رد الهيئة الضريبية: يكون التنبيه بعد ساعة واحدة على الأقل، والتصعيد ليس "
+"قبله، وخلال 60 يومًا."
+
+#. module: ncollection_uae_einvoicing
+msgid ""
+"Refresh the status to ask again. A missing answer is neither an acceptance "
+"nor a refusal: do not send the e-invoice again."
+msgstr ""
+"حدّث الحالة للاستعلام مجددًا. غياب الرد ليس قبولًا ولا رفضًا: لا تُرسل "
+"الفاتورة الإلكترونية مرة أخرى."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_account_bank_statement_line__nc_einvoice_mode
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_account_move__nc_einvoice_mode
+msgid "E-Invoicing Mode"
+msgstr "وضع الفوترة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_trn_ownership
+msgid "Buyer Trn Ownership"
+msgstr "ملكية الرقم الضريبي للمشتري"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"<strong>Disabled.</strong> E-invoicing is off or has no service provider: "
+"nothing new is sent or received."
+msgstr ""
+"<strong>معطّل.</strong> الفوترة الإلكترونية متوقفة أو بلا مزوّد خدمة: لا "
+"يُرسَل ولا يُستلَم أي مستند جديد."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+msgid ""
+"<strong>No answer of the tax authority yet.</strong> It is awaited longer than expected. That is neither an\n"
+"                    acceptance nor a refusal: do not send the e-invoice again. Refresh the status to ask once more."
+msgstr ""
+"<strong>لا رد من الهيئة الضريبية بعد.</strong> طال الانتظار أكثر من المتوقع."
+" هذا لا يعني القبول ولا الرفض: لا تُرسل الفاتورة الإلكترونية مرة أخرى. حدّث "
+"الحالة للاستعلام مجددًا."

@@ -8,7 +8,7 @@ from unittest.mock import patch
 from psycopg2 import IntegrityError
 
 from odoo import fields
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -113,7 +113,7 @@ class TestMonitor(OperationCase):
         record, submission = self._accepted()
         old = fields.Datetime.now() - timedelta(days=3)
         self._sql('ncollection_einvoice_submission', submission, last_attempt_at=old, next_poll_at=None, state='done')
-        self._sql('ncollection_einvoice', record, exchange_state='pending')
+        self._sql('ncollection_einvoice', record, exchange_state='pending', fta_state='reported')
         self.assertEqual(set(self._check()), {'stuck'})
         # refused by the buyer: that is one alert, not two, and none once it is corrected
         self._sql('ncollection_einvoice', record, mls_state='rejected')
@@ -121,15 +121,95 @@ class TestMonitor(OperationCase):
         self._sql('ncollection_einvoice', record, superseded_by_id=self._validated_einvoice().id)
         self.assertNotIn('stuck', self._check())
 
+    def _sent(self, record, submission, hours, fta='pending', mls='accepted', next_poll=HOUR):
+        now = fields.Datetime.now()
+        self._sql('ncollection_einvoice_submission', submission, last_attempt_at=now - hours * HOUR,
+                  next_poll_at=next_poll and now + next_poll)
+        self._sql('ncollection_einvoice', record, fta_state=fta, exchange_state='delivered', mls_state=mls)
+
     def test_an_answer_that_never_came_is_reported_and_becomes_history(self):
         record, submission = self._accepted()
-        now = fields.Datetime.now()
-        for days, state, kinds in ((50, 'pending', {'stuck'}), (50, 'tdd_available', set()), (95, 'pending', set())):
-            self._sql('ncollection_einvoice_submission', submission, next_poll_at=None,
-                      last_attempt_at=now - timedelta(days=days))
-            self._sql('ncollection_einvoice', record, fta_state=state, exchange_state='delivered',
-                      mls_state='accepted')
-            self.assertEqual(set(self._check()), kinds, (days, state))
+        for hours, state, kinds in (
+                (23, 'pending', set()), (23, 'tdd_available', set()),
+                (25, 'pending', {'fta_late'}), (25, 'tdd_available', {'fta_late'}),
+                (73, 'tdd_available', {'fta_overdue'}), (50 * 24, 'tdd_available', {'fta_overdue'}),
+                (95 * 24, 'pending', set())):
+            for next_poll in (HOUR, None):  # also when the provider says there is nothing more to read
+                self._sent(record, submission, hours, state, next_poll=next_poll)
+                self.assertEqual(set(self._check()), kinds, (hours, state, next_poll))
+        # the receiving side's answer is another matter, and is still reported as before
+        self._sent(record, submission, 50 * 24, 'reported', 'pending')
+        self.assertEqual(set(self._check()), {'stuck'})
+
+    def test_a_late_fta_answer_escalates_once_and_ends_with_the_answer(self):
+        record, submission = self._accepted()
+        self.config.write({'fta_warn_hours': 5, 'fta_late_hours': 10, 'alert_user_id': self.env.uid})
+        self._sent(record, submission, 4)
+        self.assertEqual(self._check(), {})
+        self.assertEqual(record.fta_wait_level, 'waiting')
+        self._sent(record, submission, 6)
+        late = self._check()['fta_late']
+        self.assertEqual((late.severity, late.record_count, record.fta_wait_level), ('warning', 1, 'late'))
+        self.assertEqual(self._check()['fta_late'], late, 'one alert, however often it is checked')
+        self._sent(record, submission, 11, 'tdd_available')
+        alerts = self._check()
+        self.assertEqual((set(alerts), late.state, record.fta_wait_level), ({'fta_overdue'}, 'resolved', 'overdue'))
+        self.assertEqual(alerts['fta_overdue'].severity, 'critical')
+        action = alerts['fta_overdue'].action_open_records()
+        self.assertEqual(self.env[action['res_model']].search(action['domain']), record)
+        # refused by the buyer's side: the authority's answer is owed all the same
+        self._sent(record, submission, 11, 'tdd_available', 'rejected')
+        self.assertIn('fta_overdue', self._check())
+        self._sent(record, submission, 11, 'tdd_available')
+        # nothing was concluded and nothing was sent again
+        self.assertEqual((record.fta_state, record.submission_state), ('tdd_available', 'asp_accepted'))
+        self.assertEqual((submission.state, len(record.submission_ids)), ('done', 1))
+        # the answer arrives by an ordinary status read: the alert ends by itself
+        event = contract.CallbackEvent(kind='fta', status='reported', message_id='late-answer',
+                                       correlation_id=submission.correlation_id, occurred_at=None,
+                                       asp_document_id=submission.asp_document_id)
+        self.env['ncollection.einvoice.event']._nc_ingest(self.provider, [event], 'poll')
+        self.assertEqual((record.fta_state, record.fta_wait_level, record.fta_waiting_since),
+                         ('reported', False, False))
+        self.assertEqual((self._check(), alerts['fta_overdue'].state), ({}, 'resolved'))
+
+    def test_the_fta_limits_are_the_companys_and_sane(self):
+        for warn, late in ((0, 5), (10, 5), (24, 2000)):
+            with self.assertRaises(ValidationError), self.env.cr.savepoint():
+                self.config.write({'fta_warn_hours': warn, 'fta_late_hours': late})
+
+    def test_a_status_read_that_failed_is_not_a_synchronisation(self):
+        record, submission = self._accepted()
+        with patch.object(type(self.env['ncollection.einvoice']), '_nc_adapter',
+                          side_effect=contract.AdapterError(Category.TRANSIENT, 'down', 'down')):
+            submission._nc_job_poll()
+        self.assertTrue(submission.last_polled_at)
+        self.assertFalse(submission.last_synced_at)
+        submission._nc_job_poll()
+        self.assertTrue(submission.last_synced_at)
+        self.assertEqual(self.env['ncollection.einvoice.monitor'].create(
+            {'company_id': self.company.id}).status_synced_at, submission.last_synced_at)
+
+    def test_the_mode_says_what_the_engine_does(self):
+        record = self._validated_einvoice()
+        move, provider = record.move_id, self.provider
+
+        def modes():
+            self.env.invalidate_all()
+            return {self.config.mode, provider.nc_mode, record.mode, move.nc_einvoice_mode,
+                    self.env['ncollection.einvoice.monitor'].create({'company_id': self.company.id}).mode}
+        environment = type(provider)
+        with patch.object(environment, '_nc_environment', lambda self: 'x:sandbox'):
+            self.assertEqual(modes(), {'sandbox'})
+            self.config.enabled = False
+            self.assertEqual(modes(), {'disabled'})
+            self.assertFalse(provider._nc_ready())
+            self.config.enabled = True
+        with patch.object(environment, '_nc_environment', lambda self: 'x:production'):
+            self.assertEqual(modes(), {'unconfirmed'})
+            self.assertFalse(provider._nc_ready())
+            provider.sudo().nc_live_key = '|'.join(provider._nc_live_identity())
+            self.assertEqual(modes(), {'production'})
 
     def test_a_cancelled_invoice_is_nobodys_deadline(self):
         record = self._validated_einvoice()

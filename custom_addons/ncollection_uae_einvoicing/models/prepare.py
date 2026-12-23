@@ -385,17 +385,35 @@ class EInvoicePrepare(models.Model):
         )
         return decided, found
 
+    def _nc_booked_adjustments(self, lines):
+        """``{line id: toggle values}`` of the lines the invoice itself books as a charge or a discount of the whole
+        document (freight, a global discount, a charge of the order). Only a first answer: the person may change it
+        on the e-invoice, and nothing is guessed from the sign or the text of an ordinary line."""
+        found = {}
+        for line in lines:
+            kind = next((line[name] for name in ('nc_adjustment_id', 'nc_order_charge_type_id')
+                         if name in line._fields and line[name]), None)
+            if kind and line.price_subtotal:
+                label = kind.type_id if 'type_id' in kind._fields else kind
+                found[line.id] = {'adjustment': 'allowance' if line.price_subtotal < 0 else 'charge',
+                                  'reason': label.sudo().display_name}
+        # a document needs an item: an invoice of charges only keeps them as its lines
+        return found if len(found) < len(lines) else {}
+
     def _nc_sync_lines(self):
         """One toggle line per product line of the document; existing toggles are kept."""
         self.ensure_one()
         self.line_ids.filtered(lambda line: not line.move_line_id).sudo().unlink()  # its accounting line was deleted
         existing = {line.move_line_id.id: line for line in self.line_ids}
         sequence = 0
-        for move_line in self.move_id.invoice_line_ids.filtered(lambda ml: ml.display_type == 'product'):
+        lines = self.move_id.invoice_line_ids.filtered(lambda ml: ml.display_type == 'product')
+        booked = self._nc_booked_adjustments(lines)
+        for move_line in lines:
             sequence += 1
             if move_line.id not in existing:
                 self.env['ncollection.einvoice.line'].sudo().create(
-                    {'einvoice_id': self.id, 'move_line_id': move_line.id, 'sequence': sequence}
+                    dict(booked.get(move_line.id, {}), einvoice_id=self.id, move_line_id=move_line.id,
+                         sequence=sequence)
                 )
 
     def _nc_store_findings(self, layer, found):

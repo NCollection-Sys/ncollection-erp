@@ -463,6 +463,7 @@ So tenant key === subdomain === database name, always.
 - `TENANT_EMAIL_MARKETING.md` — campaign include / exclude (the one recipient rule), Import from Contacts, linked contact data, social profiles, the dashboard metric definitions.
 - `TENANT_SETTINGS_COVERAGE.md` — every installed module's native settings vs. what the tenant Settings page offers, why the rest is not offered, role matrix.
 - `UAE_EINVOICING_PRODUCTION_ONBOARDING.md` — a UAE customer on real e-invoicing (EmaraTax, A-Cube, server-side assignment, webhooks, alerts, deploy / rollback): a plan, not executed.
+- `UAE_EINVOICING_COMMERCIAL.md` — what A-Cube and the UAE rules say about cost and terms, with sources, and the open questions; `UAE_EINVOICING_DEMO_GUIDE.md` (+ `_AR`) — the owners' ten sandbox scenarios (`scripts/dev/einvoice_demo_data.py`).
 - `UAE_EINVOICING.md` — the UAE e-invoicing engine: scope, identity model, rounding analysis, validator, retention and offboarding, provisioning gate.
 - `DEPLOYMENT_DOMAIN_CONTRACT.md` — the production domain (`balancecloud.ae` + `*.balancecloud.ae`): the one `DOMAIN` setting, the wildcard route, DNS / TLS / forwarded headers / trusted proxy, what is proven where.
 - `RELEASE_SYNC_WORKFLOW.md` — local / GitHub / BOTH production platforms (Balance Cloud, Atlas Core) stay on one release: lifecycle, intentional differences, release record, and the read-only `scripts/dev/release_sync_check.sh` (PASS/WARN/FAIL per platform, `--json`).

@@ -10,6 +10,17 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='vat']" position="after">
                 <field name="nc_trn" placeholder="15 digits"/>
+                <field name="nc_trn_format" invisible="not nc_trn" decoration-danger="nc_trn_format == 'invalid'"
+                       decoration-warning="nc_trn_format == 'unusual'"/>
+                <label for="nc_trn_ownership" invisible="not nc_trn"/>
+                <div class="o_row" invisible="not nc_trn">
+                    <field name="nc_trn_ownership" class="oe_inline" widget="badge"
+                           decoration-success="nc_trn_ownership == 'verified'"
+                           decoration-danger="nc_trn_ownership == 'failed'"
+                           decoration-warning="nc_trn_ownership in ('unchecked', 'pending')"/>
+                    <button name="action_nc_trn_check" type="object" string="Record a check" class="btn-link"
+                            groups="account.group_account_invoice" invisible="not id"/>
+                </div>
                 <field name="nc_tin" placeholder="10 digits"/>
                 <field name="nc_legal_reg_type"/>
                 <field name="nc_legal_reg_authority" invisible="nc_legal_reg_type != 'TL'"/>
@@ -32,6 +43,8 @@
             <xpath expr="//search" position="inside">
                 <filter name="nc_missing_tin" string="Missing TIN" domain="[('nc_tin', '=', False)]"/>
                 <filter name="nc_missing_trn" string="Missing TRN" domain="[('nc_trn', '=', False)]"/>
+                <filter name="nc_trn_unverified" string="TRN ownership not verified"
+                        domain="[('nc_trn', '!=', False), ('nc_trn_ownership', '!=', 'verified')]"/>
             </xpath>
         </field>
     </record>
@@ -49,5 +62,65 @@
                 </group>
             </xpath>
         </field>
+    </record>
+
+    <record id="view_nc_trn_check_wizard" model="ir.ui.view">
+        <field name="name">ncollection.trn.check.wizard.form</field>
+        <field name="model">ncollection.trn.check.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Record a TRN check">
+                <field name="partner_id" invisible="1"/>
+                <field name="name_differs" invisible="1"/>
+                <div class="alert alert-info" role="status">
+                    Look the number up in the TRN verification of the Federal Tax Authority
+                    (<a href="https://tax.gov.ae" target="_blank" rel="noopener noreferrer">tax.gov.ae</a>), then record what
+                    it showed. A number with 15 digits, or an e-invoice the provider accepted, does not prove who owns it.
+                </div>
+                <group>
+                    <field name="partner_name"/>
+                    <field name="trn" readonly="1" force_save="1"/>
+                    <field name="source"/>
+                    <field name="result" widget="radio"/>
+                    <field name="registered_name" required="result == 'verified'"/>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not name_differs">
+                    The registered name is not the contact's name.
+                </div>
+                <group>
+                    <field name="note" required="result == 'failed' or name_differs and result == 'verified'"/>
+                </group>
+                <footer>
+                    <button name="action_record" type="object" string="Record" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_nc_trn_check_list" model="ir.ui.view">
+        <field name="name">ncollection.trn.check.list</field>
+        <field name="model">ncollection.trn.check</field>
+        <field name="arch" type="xml">
+            <list string="TRN checks" create="false" edit="false" delete="false">
+                <field name="checked_at"/>
+                <field name="partner_id"/>
+                <field name="trn"/>
+                <field name="result"/>
+                <field name="source"/>
+                <field name="registered_name"/>
+                <field name="checked_by"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_nc_trn_check_history" model="ir.actions.act_window">
+        <field name="name">TRN checks</field>
+        <field name="res_model">ncollection.trn.check</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('partner_id', '=', active_id)]</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
     </record>
 </odoo>

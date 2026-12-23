@@ -76,16 +76,21 @@ msgstr "الشركة"
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model,name:ncollection_account_localization_uae.model_res_partner
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__partner_id
 msgid "Contact"
 msgstr "جهة الاتصال"
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_fta_compliance_item__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_fta_compliance_item__create_date
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__create_date
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -94,6 +99,8 @@ msgstr "أنشئ في"
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_product_template__display_name
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_company__display_name
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__display_name
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -173,6 +180,8 @@ msgstr "ICD، 4 أرقام"
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_product_template__id
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_company__id
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_partner__id
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__id
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -183,11 +192,15 @@ msgstr "المفتاح"
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_fta_compliance_item__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_fta_compliance_item__write_date
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__write_date
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -230,6 +243,8 @@ msgstr "غير قابل للتطبيق"
 
 #. module: ncollection_account_localization_uae
 #: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_fta_compliance_item__note
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__note
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__note
 msgid "Note"
 msgstr "ملاحظة"
 
@@ -426,3 +441,240 @@ msgstr "تصنيف الفوترة الإلكترونية الإماراتية"
 #: model:ir.model.fields,help:ncollection_account_localization_uae.field_res_users__nc_legal_reg_type
 msgid "What kind of registration the Company ID (registry number) is. The official PINT-AE list."
 msgstr "نوع التسجيل الذي يمثله معرّف الشركة (رقم السجل). القائمة الرسمية لـ PINT-AE."
+
+#. module: ncollection_account_localization_uae
+#: model:ir.actions.act_window,name:ncollection_account_localization_uae.action_nc_trn_check_history
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_partner__nc_trn_check_ids
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_users__nc_trn_check_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_nc_trn_check_list
+msgid "TRN checks"
+msgstr "فحوصات رقم التسجيل الضريبي"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__checked_at
+msgid "Checked on"
+msgstr "تاريخ الفحص"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__checked_by
+msgid "Checked By"
+msgstr "فحصه"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__registered_name
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__registered_name
+msgid "Name registered for this TRN"
+msgstr "الاسم المسجل لهذا الرقم الضريبي"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__result
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__result
+msgid "Result"
+msgstr "النتيجة"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__source
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__source
+msgid "Source"
+msgstr "المصدر"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__trn
+msgid "TRN checked"
+msgstr "الرقم الضريبي المفحوص"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__name_differs
+msgid "Name Differs"
+msgstr "الاسم مختلف"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__partner_name
+msgid "Contact name"
+msgstr "اسم جهة الاتصال"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check_wizard__trn
+msgid "TRN"
+msgstr "رقم التسجيل الضريبي"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_partner__nc_trn_format
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_users__nc_trn_format
+msgid "TRN format"
+msgstr "صيغة رقم التسجيل الضريبي"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_partner__nc_trn_ownership
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_res_users__nc_trn_ownership
+msgid "TRN ownership"
+msgstr "ملكية رقم التسجيل الضريبي"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check__result__failed
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check_wizard__result__failed
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_trn_ownership__failed
+msgid "Verification failed"
+msgstr "فشل التحقق"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check__result__pending
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check_wizard__result__pending
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_trn_ownership__pending
+msgid "Verification pending"
+msgstr "التحقق معلّق"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check__result__verified
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check_wizard__result__verified
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_trn_ownership__verified
+msgid "Ownership verified"
+msgstr "تم التحقق من الملكية"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check__source__certificate
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check_wizard__source__certificate
+msgid "VAT registration certificate received"
+msgstr "شهادة تسجيل ضريبي مستلمة"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check__source__fta
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check_wizard__source__fta
+msgid "Federal Tax Authority's TRN lookup"
+msgstr "خدمة التحقق من رقم التسجيل الضريبي لدى الهيئة الاتحادية للضرائب"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check__source__other
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__ncollection_trn_check_wizard__source__other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_trn_format__invalid
+msgid "Invalid format"
+msgstr "صيغة غير صحيحة"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_trn_format__unusual
+msgid "Unusual: an e-invoice would refuse it"
+msgstr "غير معتاد: ستُرفض به الفاتورة الإلكترونية"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_trn_format__valid
+msgid "Valid format"
+msgstr "صيغة صحيحة"
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields.selection,name:ncollection_account_localization_uae.selection__res_partner__nc_trn_ownership__unchecked
+msgid "Not checked"
+msgstr "لم يُفحص"
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_nc_trn_check_wizard
+msgid ""
+"Look the number up in the TRN verification of the Federal Tax Authority\n"
+"                    ("
+msgstr ""
+"ابحث عن الرقم في خدمة التحقق من رقم التسجيل الضريبي لدى الهيئة الاتحادية "
+"للضرائب ("
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_nc_trn_check_wizard
+msgid ""
+"), then record what\n"
+"                    it showed. A number with 15 digits, or an e-invoice the provider accepted, does not prove who owns it."
+msgstr ""
+")، ثم سجّل ما ظهر. الرقم المكوّن من 15 خانة، أو قبول مزوّد الخدمة للفاتورة "
+"الإلكترونية، لا يثبت من يملكه."
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_nc_trn_check_wizard
+msgid "The registered name is not the contact's name."
+msgstr "الاسم المسجل ليس اسم جهة الاتصال."
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_nc_trn_check_wizard
+msgid "Record"
+msgstr "السجل"
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_nc_trn_check_wizard
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_nc_trn_check_wizard
+msgid "Record a TRN check"
+msgstr "تسجيل فحص رقم التسجيل الضريبي"
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_partner_form_nc_uae_identity
+msgid "Record a check"
+msgstr "تسجيل فحص"
+
+#. module: ncollection_account_localization_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_account_localization_uae.view_partner_search_nc_uae_identity
+msgid "TRN ownership not verified"
+msgstr "ملكية الرقم الضريبي غير مؤكدة"
+
+#. module: ncollection_account_localization_uae
+msgid "A TRN check is recorded with its own window on the contact."
+msgstr "يُسجَّل فحص الرقم الضريبي من نافذته الخاصة على جهة الاتصال."
+
+#. module: ncollection_account_localization_uae
+msgid "A TRN check is never changed. Record a new one."
+msgstr "لا يُعدَّل فحص الرقم الضريبي أبدًا. سجّل فحصًا جديدًا."
+
+#. module: ncollection_account_localization_uae
+msgid "Only an invoicing user can record a TRN check."
+msgstr "لا يسجّل فحص الرقم الضريبي إلا مستخدم الفوترة."
+
+#. module: ncollection_account_localization_uae
+msgid "Enter the TRN on the contact first."
+msgstr "أدخل رقم التسجيل الضريبي على جهة الاتصال أولًا."
+
+#. module: ncollection_account_localization_uae
+msgid ""
+"Only the Federal Tax Authority's own lookup verifies who owns a TRN. Record "
+"a document the customer sent as pending."
+msgstr ""
+"لا تؤكد ملكيةَ الرقم الضريبي إلا خدمة الهيئة الاتحادية للضرائب نفسها. سجّل "
+"المستند الذي أرسله العميل كتحقق معلّق."
+
+#. module: ncollection_account_localization_uae
+msgid "This TRN does not have the format of a VAT registration number."
+msgstr "هذا الرقم ليس بصيغة رقم تسجيل ضريبي لضريبة القيمة المضافة."
+
+#. module: ncollection_account_localization_uae
+msgid "Enter the name the lookup showed for this TRN."
+msgstr "أدخل الاسم الذي أظهرته خدمة التحقق لهذا الرقم."
+
+#. module: ncollection_account_localization_uae
+msgid ""
+"The registered name is not the contact's name. Say in the note why it is the"
+" same business, or record the check as failed."
+msgstr ""
+"الاسم المسجل ليس اسم جهة الاتصال. اذكر في الملاحظة لماذا هي المنشأة نفسها، "
+"أو سجّل الفحص كفاشل."
+
+#. module: ncollection_account_localization_uae
+msgid "Say in the note what did not match."
+msgstr "اذكر في الملاحظة ما الذي لم يتطابق."
+
+#. module: ncollection_account_localization_uae
+#: model:ir.model.fields,field_description:ncollection_account_localization_uae.field_ncollection_trn_check__contact_name
+msgid "Contact name at the check"
+msgstr "اسم جهة الاتصال عند الفحص"
+
+#. module: ncollection_account_localization_uae
+msgid ""
+"The TRN of the contact was changed meanwhile. Close this window and look the"
+" new number up."
+msgstr ""
+"تغيّر الرقم الضريبي لجهة الاتصال في هذه الأثناء. أغلق هذه النافذة وابحث عن "
+"الرقم الجديد."

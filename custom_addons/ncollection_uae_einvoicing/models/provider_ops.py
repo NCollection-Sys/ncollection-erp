@@ -31,8 +31,8 @@ class EInvoiceProviderOperation(models.Model):
 
     nc_poll_status_minutes = fields.Integer(
         string='Check sent documents every (minutes)', default=15, required=True,
-        help="For the first day after a document was accepted; then every 2 hours for a week and once a day until day "
-        "45. At least 5 minutes.")
+        help="For the first day after a document was accepted; then every 2 hours for a week, once a day until day "
+        "45 and once a week until day 90. At least 5 minutes.")
     nc_poll_inbound_minutes = fields.Integer(
         string='Check received documents every (minutes)', default=15, required=True, help="At least 5 minutes.")
     nc_calls_per_minute = fields.Integer(

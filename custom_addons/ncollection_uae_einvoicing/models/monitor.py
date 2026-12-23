@@ -23,6 +23,7 @@ from odoo.fields import Domain
 
 from .guards import without_unsafe_defaults
 from .health import FAILURE_KINDS
+from .modes import FTA_OPEN, MODES
 from .transport import CHANNEL
 
 _logger = logging.getLogger(__name__)
@@ -37,6 +38,7 @@ REPEATED_TRIES = 4
 POLL_FAILURES = 3
 DEADLINE_DAYS = 7
 RECENT = timedelta(days=7)
+DAILY_READS = timedelta(days=45)
 ANSWER_AWAITED = timedelta(days=90)  # an answer that never came is reported this long, then it is history
 JOB_RETRIED = timedelta(days=1)  # work that is queued again by the schedule: an old failure says nothing any more
 HISTORY_DAYS = 365
@@ -48,6 +50,7 @@ KINDS = [
     ('submission_attention', 'critical', 'Sending stopped: a decision is needed'),
     ('rejected', 'critical', 'Rejected e-invoices not corrected yet'),
     ('fta_failed', 'critical', 'Tax data not accepted'),
+    ('fta_overdue', 'critical', 'No FTA answer for much too long'),
     ('overdue', 'critical', 'Issue deadline passed'),
     ('authentication', 'critical', 'The provider refuses the credentials'),
     ('configuration', 'critical', 'The provider cannot be used as configured'),
@@ -55,6 +58,7 @@ KINDS = [
     ('sync_overdue', 'critical', 'Received e-invoices were not checked for'),
     ('jobs_failed', 'warning', 'Background jobs failed'),
     ('stuck', 'warning', 'E-invoices without progress'),
+    ('fta_late', 'warning', 'FTA answer later than expected'),
     ('inbound_missing', 'warning', 'Received e-invoices not fetched yet'),
     ('inbound_review', 'warning', 'Received e-invoices waiting for review'),
     ('connectivity', 'warning', 'The provider cannot be reached'),
@@ -117,6 +121,10 @@ class EInvoiceAlert(models.Model):
             'submission_attention': _("Check the document at the provider, then restart the submission."),
             'rejected': _("Read the findings, then use Correct and resubmit."),
             'fta_failed': _("Ask the provider for the reason before anything is corrected."),
+            'fta_overdue': _("Ask the provider whether the tax data was reported. Do not send the e-invoice again: a "
+                             "missing answer is not a refusal."),
+            'fta_late': _("Refresh the status to ask again. A missing answer is neither an acceptance nor a "
+                          "refusal: do not send the e-invoice again."),
             'overdue': _("Submit or correct these e-invoices first."),
             'authentication': _("Set the credentials again, then check the connection. Nothing is sent until then."),
             'configuration': _("Open the service provider: the connection check names what is missing."),
@@ -157,6 +165,11 @@ class EInvoiceAlert(models.Model):
         kept = Domain('move_id.state', '!=', 'cancel')
         followed = (Domain('einvoice_id.superseded_by_id', '=', False)
                     & Domain('einvoice_id.mls_state', '!=', 'rejected'))
+        warn, late_after = self.env['ncollection.einvoice.config']._nc_fta_limits(company)
+        # a document the buyer's side refused is reported to the authority all the same: its answer is owed too
+        unanswered = (mine & Domain('state', '=', 'done') & Domain('einvoice_id.superseded_by_id', '=', False)
+                      & Domain('einvoice_id.submission_state', '=', 'asp_accepted')
+                      & Domain('einvoice_id.fta_state', 'in', FTA_OPEN))
         return {
             'submission_failed': (E, current & kept & Domain('submission_state', '=', 'permanent_failure')),
             'submission_attention': (SUB, mine & Domain('state', '=', 'attention')),
@@ -172,13 +185,18 @@ class EInvoiceAlert(models.Model):
                 | Domain('state', '=', 'done') & Domain('next_poll_at', '<', now - INBOUND_LATE)
                 | Domain('state', '=', 'done') & Domain('last_attempt_at', '<', now - DELIVERY_LATE)
                 & followed & Domain('einvoice_id.exchange_state', 'in', ('pending', 'retrying'))
-                # the regular reads ended (day 45) and an answer is still missing
-                | Domain('state', '=', 'done') & Domain('next_poll_at', '=', False) & followed
+                # the daily reads ended (day 45) and the receiving side's answer is still missing
+                | Domain('state', '=', 'done') & followed
+                & (Domain('next_poll_at', '=', False) | Domain('last_attempt_at', '<', now - DAILY_READS))
                 & Domain('last_attempt_at', '>=', now - ANSWER_AWAITED)
                 & Domain('last_attempt_at', '<', now - DELIVERY_LATE)
-                & (Domain('einvoice_id.fta_state', '=', 'pending')
-                   | Domain('einvoice_id.mls_state', '=', 'pending')
-                   & Domain('einvoice_id.exchange_state', '=', 'delivered')))),
+                & Domain('einvoice_id.mls_state', '=', 'pending')
+                & Domain('einvoice_id.exchange_state', '=', 'delivered'))),
+            # accepted by the provider, and nothing known from the tax authority. Never called accepted or refused
+            'fta_late': (SUB, unanswered & Domain('last_attempt_at', '<=', now - warn)
+                         & Domain('last_attempt_at', '>', now - late_after)),
+            'fta_overdue': (SUB, unanswered & Domain('last_attempt_at', '<=', now - late_after)
+                            & Domain('last_attempt_at', '>=', now - ANSWER_AWAITED)),
             'repeated_retries': (SUB, mine & Domain('state', '=', 'retry_wait')
                                  & Domain('attempt_count', '>=', REPEATED_TRIES)),
             'polling_failed': (SUB, mine & Domain('state', '=', 'done')
@@ -337,6 +355,10 @@ class EInvoiceMonitor(models.TransientModel):
     warning_count = fields.Integer(string='Look into it', compute='_compute_figures')
     waiting_count = fields.Integer(string='Waiting to be sent', compute='_compute_figures')
     followed_count = fields.Integer(string='Sent, answer still open', compute='_compute_figures')
+    fta_waiting_count = fields.Integer(string='Waiting for the FTA answer', compute='_compute_figures')
+    fta_oldest_at = fields.Datetime(string='Oldest one sent on', compute='_compute_figures')
+    status_synced_at = fields.Datetime(string='Sent e-invoices last checked', compute='_compute_figures')
+    mode = fields.Selection(MODES, compute='_compute_figures')
     sent_count = fields.Integer(string='Accepted by the provider, last 7 days', compute='_compute_figures')
     received_count = fields.Integer(string='Received, last 7 days', compute='_compute_figures')
     provider_name = fields.Char(string='Service provider', compute='_compute_figures')
@@ -364,7 +386,14 @@ class EInvoiceMonitor(models.TransientModel):
                 mine & Domain('adapter', '!=', False), limit=1)
             Sub, Inbound = self.env[SUB].sudo(), self.env[INBOUND].sudo()
             alerts = self.env['ncollection.einvoice.alert'].search(mine & Domain('state', '!=', 'resolved'))
+            fta = mine & Domain('state', '=', 'done') & Domain('einvoice_id.superseded_by_id', '=', False) & Domain(
+                'einvoice_id.submission_state', '=', 'asp_accepted') & Domain('einvoice_id.fta_state', 'in', FTA_OPEN)
             monitor.update({
+                'mode': self.env['ncollection.einvoice.provider']._nc_modes(monitor.company_id)[monitor.company_id],
+                'fta_waiting_count': Sub.search_count(fta),
+                'fta_oldest_at': Sub.search(fta, order='last_attempt_at', limit=1).last_attempt_at,
+                'status_synced_at': Sub.search(mine & Domain('last_synced_at', '!=', False),
+                                               order='last_synced_at desc', limit=1).last_synced_at,
                 'alert_ids': alerts,
                 'critical_count': len(alerts.filtered(lambda alert: alert.severity == 'critical')),
                 'warning_count': len(alerts.filtered(lambda alert: alert.severity == 'warning')),
@@ -392,7 +421,7 @@ class EInvoiceMonitor(models.TransientModel):
                 'res_id': monitor.id, 'view_mode': 'form', 'target': 'main'}
 
     def action_refresh(self):
-        return self.action_open()
+        return self.with_company(self.company_id).action_open()
 
 
 class EInvoiceConfigAlerts(models.Model):

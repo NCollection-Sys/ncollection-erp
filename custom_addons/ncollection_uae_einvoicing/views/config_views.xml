@@ -10,6 +10,7 @@
             <list string="E-invoicing configuration">
                 <field name="company_id"/>
                 <field name="enabled"/>
+                <field name="mode"/>
                 <field name="spec_version"/>
                 <field name="default_payment_means_code"/>
             </list>
@@ -22,6 +23,20 @@
         <field name="arch" type="xml">
             <form string="E-invoicing configuration">
                 <sheet>
+                    <field name="mode" invisible="1"/>
+                    <div class="alert alert-warning o_nc_mode" role="status" invisible="mode != 'sandbox'">
+                        <strong>Sandbox Mode.</strong> Test documents only. No official fiscal reporting.
+                    </div>
+                    <div class="alert alert-secondary o_nc_mode" role="status" invisible="mode != 'disabled'">
+                        <strong>Disabled.</strong> E-invoicing is off or has no service provider: nothing new is sent or received.
+                    </div>
+                    <div class="alert alert-danger o_nc_mode" role="alert" invisible="mode != 'unconfirmed'">
+                        <strong>Production is not confirmed.</strong> Nothing is sent or received for this company until an
+                        e-invoicing activation administrator confirms it.
+                    </div>
+                    <div class="alert alert-success o_nc_mode" role="status" invisible="mode != 'production'">
+                        <strong>Production Mode.</strong> Real tax documents.
+                    </div>
                     <div class="alert alert-warning o_nc_einvoice_unmapped" role="alert"
                          invisible="not unmapped_sale_tax_ids">
                         Some sales taxes have no PINT-AE VAT category yet. An invoice that uses one of them cannot be
@@ -148,22 +163,40 @@
                     </div>
                     <field name="nc_is_live" invisible="1"/>
                     <field name="nc_live_ok" invisible="1"/>
-                    <div class="alert alert-danger" role="alert" invisible="not nc_is_live or nc_live_ok">
+                    <field name="nc_mode" invisible="1"/>
+                    <div class="alert alert-warning o_nc_mode" role="status" invisible="nc_mode != 'sandbox'">
+                        <strong>Sandbox Mode.</strong> Test documents only. No official fiscal reporting.
+                    </div>
+                    <div class="alert alert-secondary o_nc_mode" role="status" invisible="nc_mode != 'disabled'">
+                        <strong>Disabled.</strong> E-invoicing is off or has no service provider: nothing new is sent or received.
+                    </div>
+                    <div class="alert alert-danger o_nc_mode" role="alert" invisible="nc_mode != 'unconfirmed'">
                         <strong>Production is not confirmed.</strong> Nothing is sent or received for this company until an
                         e-invoicing activation administrator confirms it.
+                    </div>
+                    <div class="alert alert-success o_nc_mode" role="status" invisible="nc_mode != 'production'">
+                        <strong>Production Mode.</strong> Real tax documents.
                     </div>
                     <group>
                         <field name="name"/>
                         <field name="company_id"/>
                         <field name="adapter"/>
+                        <field name="nc_mode" invisible="not adapter"/>
                         <field name="state" readonly="1"/>
                         <field name="asp_participant_id" readonly="1"/>
+                        <field name="nc_transport" invisible="not adapter"/>
                         <field name="nc_last_answer_at"/>
                         <field name="nc_failure_kind" invisible="not nc_failure_kind" class="text-danger"/>
                         <field name="nc_hold_until" invisible="not nc_failure_kind or not nc_hold_until"/>
+                        <field name="nc_status_synced_at"/>
                         <field name="nc_inbound_polled_at"/>
                         <field name="nc_inbound_next_at" invisible="not nc_inbound_next_at"/>
                         <field name="nc_inbound_error" invisible="not nc_inbound_error" class="text-danger"/>
+                        <label for="nc_open_alerts"/>
+                        <div class="o_row">
+                            <field name="nc_open_alerts" class="oe_inline"/>
+                            <button name="action_nc_monitoring" type="object" string="Open the monitoring" class="btn-link"/>
+                        </div>
                     </group>
                     <group string="Operation" name="operation" invisible="not adapter">
                         <group string="Regular checks">

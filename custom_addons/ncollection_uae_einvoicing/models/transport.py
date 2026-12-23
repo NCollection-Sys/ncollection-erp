@@ -58,6 +58,7 @@ POLL_SCHEDULE = (
     (timedelta(days=1), timedelta(0)),
     (timedelta(days=7), timedelta(hours=2)),
     (timedelta(days=45), timedelta(hours=24)),
+    (timedelta(days=90), timedelta(days=7)),  # an answer that is very late is still found by itself
 )
 
 SUBMISSION_FLOW = [
@@ -126,6 +127,8 @@ class EInvoiceSubmission(models.Model):
     last_attempt_at = fields.Datetime(readonly=True)
     lease_until = fields.Datetime(readonly=True)
     last_polled_at = fields.Datetime(readonly=True)
+    last_synced_at = fields.Datetime(
+        string='Status last read', readonly=True, help="The last status read the provider answered.")
     asp_document_id = fields.Char(readonly=True, index=True)
     received_at = fields.Char(string='Received by the ASP at', readonly=True)
     duplicate_seen = fields.Boolean(readonly=True, help="The ASP recognised a repeated send of the same key.")
@@ -721,8 +724,7 @@ class EInvoiceSubmissionEngine(models.Model):
             sub.poll_failures = failures
             return 'poll failed'
         health._nc_note(sub.provider_id)
-        if sub.poll_failures:
-            sub.poll_failures = 0
+        sub.write({'last_synced_at': now, 'poll_failures': 0})
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
         sub.einvoice_id._nc_archive_artifacts(status.artifacts)
         if not status.incomplete and (status.settled or not sub.einvoice_id._nc_awaits_provider()):

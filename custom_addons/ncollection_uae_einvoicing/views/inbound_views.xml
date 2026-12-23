@@ -35,7 +35,7 @@
                 <sheet>
                     <field name="is_test_environment" invisible="1"/>
                     <div class="alert alert-warning o_nc_einvoice_test" role="status" invisible="not is_test_environment">
-                        <strong>Test environment (sandbox).</strong> This document came from a test network. It is not a real invoice: do not pay or
+                        <strong>Sandbox Mode.</strong> Test documents only. No official fiscal reporting. This document came from a test network. It is not a real invoice: do not pay or
                         declare it.
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="state not in ('unmatched', 'review')">

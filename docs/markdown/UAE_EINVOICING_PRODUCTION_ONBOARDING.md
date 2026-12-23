@@ -143,6 +143,8 @@ reader's own rights. History: 365 days.
 | Received e-invoices were not checked for | no successful check for 1 hour, or 4 intervals | act now |
 | Received e-invoices not fetched / waiting for review | listed but not read for 1 hour / waiting for a person | look |
 | E-invoices without progress | queued, in flight or unanswered beyond its time | look |
+| FTA answer later than expected | the tax authority has not answered within the first of the two times under Settings (24 hours unless changed) | refresh the status; do not send again |
+| No FTA answer for much too long | the second time (72 hours unless changed) has passed | ask A-Cube whether the tax data was reported; do not send again |
 | Status checks keep failing, sending is being retried, work is waiting | 3 reads / 5 attempts / 30 minutes | look |
 | Sales taxes without a VAT category; the same e-invoice again | any / last 7 days | look |
 

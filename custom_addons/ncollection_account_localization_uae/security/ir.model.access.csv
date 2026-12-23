@@ -1,2 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_fta_compliance_item_manager,ncollection.fta.compliance.item.manager,model_ncollection_fta_compliance_item,account.group_account_manager,1,1,1,1
+access_nc_trn_check_billing,ncollection.trn.check.billing,model_ncollection_trn_check,account.group_account_invoice,1,0,0,0
+access_nc_trn_check_readonly,ncollection.trn.check.readonly,model_ncollection_trn_check,account.group_account_readonly,1,0,0,0
+access_nc_trn_check_wizard,ncollection.trn.check.wizard,model_ncollection_trn_check_wizard,account.group_account_invoice,1,1,1,1

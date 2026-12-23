@@ -15,5 +15,6 @@ from . import export
 from . import webhook
 from . import health
 from . import provider_ops
+from . import modes
 from . import monitor
 from . import operator_access

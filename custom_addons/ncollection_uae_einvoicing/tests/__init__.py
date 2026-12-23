@@ -29,3 +29,4 @@ from . import test_uuid_identity
 from . import test_onboarding
 from . import test_operations
 from . import test_monitor
+from . import test_booked_adjustments

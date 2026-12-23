@@ -21,9 +21,29 @@
             </xpath>
             <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
                 <field name="is_test_environment" invisible="1"/>
+                <field name="mode" invisible="1"/>
+                <field name="fta_wait_level" invisible="1"/>
+                <field name="buyer_trn_ownership" invisible="1"/>
                 <div class="alert alert-warning o_nc_einvoice_test" role="status" invisible="not is_test_environment">
-                    <strong>Test environment (sandbox).</strong> This document is not legally issued. Every answer shown here,
+                    <strong>Sandbox Mode.</strong> Test documents only. No official fiscal reporting. Every answer shown here,
                     the tax authority's included, comes from a simulation.
+                </div>
+                <div class="alert alert-secondary o_nc_mode" role="status"
+                     invisible="mode != 'disabled' or local_state == 'not_required'">
+                    <strong>Disabled.</strong> E-invoicing is off or has no service provider: nothing new is sent or received.
+                </div>
+                <div class="alert alert-info" role="status" invisible="fta_wait_level != 'waiting'">
+                    Accepted by the service provider. The tax authority's answer is awaited since
+                    <field name="fta_waiting_since" readonly="1" class="fw-bold oe_inline"/>.
+                </div>
+                <div class="alert alert-warning o_nc_fta_wait" role="alert" invisible="fta_wait_level not in ('late', 'overdue')">
+                    <strong>No answer of the tax authority yet.</strong> It is awaited longer than expected. That is neither an
+                    acceptance nor a refusal: do not send the e-invoice again. Refresh the status to ask once more.
+                </div>
+                <div class="alert alert-warning" role="status"
+                     invisible="submission_state != 'not_submitted' or self_billing or not buyer_trn or buyer_trn_ownership == 'verified'">
+                    Nobody confirmed that the buyer's TRN belongs to the buyer. The provider may accept a number of another
+                    business. Check it at the Federal Tax Authority and record it on the contact.
                 </div>
                 <div class="alert alert-warning o_nc_einvoice_fta" role="alert" invisible="fta_state != 'report_failed'">
                     <strong>Tax data not accepted.</strong> The service provider states that the tax authority refused the
@@ -83,6 +103,7 @@
                             <field name="transport_error" readonly="1" invisible="not transport_error"/>
                             <field name="correlation_id" readonly="1"/>
                             <field name="transport_environment" readonly="1"/>
+                            <field name="transport_synced_at" readonly="1"/>
                             <field name="asp_reference" readonly="1"/>
                             <field name="exchange_reference" readonly="1"/>
                             <field name="fta_reference" readonly="1"/>

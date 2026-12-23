@@ -57,6 +57,7 @@ class Tenant(models.Model):
         return {
             'submission_failed': _("not sent"), 'submission_attention': _("sending stopped, a decision is needed"),
             'rejected': _("rejected and not corrected"), 'fta_failed': _("tax data not accepted"),
+            'fta_late': _("FTA answer later than expected"), 'fta_overdue': _("no FTA answer for much too long"),
             'overdue': _("issue deadline passed"), 'deadline_near': _("issue deadline is near"),
             'authentication': _("credentials refused"), 'configuration': _("provider not usable as configured"),
             'connectivity': _("provider not reachable"), 'rate_limited': _("too many requests"),

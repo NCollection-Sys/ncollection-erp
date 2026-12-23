@@ -4777,3 +4777,11 @@ msgstr "لم يُظهر فحص التطبيقات أي نتيجة لـ '%s'."
 #, python-format
 msgid "Modules verified: %s"
 msgstr "تم التحقق من التطبيقات: %s"
+
+#. module: ncollection_saas
+msgid "FTA answer later than expected"
+msgstr "رد الهيئة الضريبية متأخر عن المتوقع"
+
+#. module: ncollection_saas
+msgid "no FTA answer for much too long"
+msgstr "لا رد من الهيئة الضريبية منذ مدة طويلة جدًا"
