@@ -185,19 +185,27 @@ class TestAppPermission(TransactionCase):
             row.profile_id = held
 
     def test_one_row_per_application(self):
-        """Sales and Point of Sale share a category in Odoo: two applications, two rows, both can be given."""
+        """Sales and Point of Sale share a category in Odoo: two applications, two rows, both can be given.
+
+        Two synthetic applications in one category stand for them, so the case runs where Point of Sale is absent."""
+        category = self.env['ir.module.category'].create({'name': 'Shared category T'})
+        pairs = [self.env['res.groups'].create({
+            'name': 'Level', 'privilege_id': self.env['res.groups.privilege'].create({
+                'name': 'Application %s' % name, 'category_id': category.id}).id}) for name in ('A', 'B')]
+        self.env['ncollection.permission.profile']._nc_discover(force=True)
+        levels = self.env['ncollection.permission.profile'].search([('discovered', '=', True)])
         rows = self._rows(self.second)
         self.assertEqual(len(rows), len(rows.mapped('application')), rows.mapped('application'))
         for row in rows:
             self.assertEqual(len(row.level_ids.source_group_id.privilege_id), 1)
         groups = [self.env.ref(x, raise_if_not_found=False)
                   for x in ('sales_team.group_sale_manager', 'point_of_sale.group_pos_manager')]
-        if not all(groups):
-            self.skipTest('Sales and Point of Sale are not both installed')
-        for group in groups:
-            level = self.levels.filtered(lambda p, g=group: p.source_group_id == g)
+        if all(groups):
+            pairs += groups
+        for group in pairs:
+            level = levels.filtered(lambda p, g=group: p.source_group_id == g)
             rows.filtered(lambda r, one=level: one in r.level_ids).profile_id = level
-        for group in groups:
+        for group in pairs:
             self.assertIn(group, self.second.all_group_ids)
 
     def test_only_an_administrator(self):
