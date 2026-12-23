@@ -38,9 +38,11 @@ class Tenant(models.Model):
         string='E-invoicing', readonly=True, copy=False, groups=_PLATFORM_GROUP)
     nc_einvoice_summary = fields.Text(string='E-invoicing problems', readonly=True, copy=False, groups=_PLATFORM_GROUP)
     nc_einvoice_read_at = fields.Datetime(string='E-invoicing read on', readonly=True, copy=False, groups=_PLATFORM_GROUP)
-    nc_einvoice_sync_at = fields.Datetime(string='Received e-invoices last checked', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_sync_at = fields.Datetime(string='Received e-invoices last checked', readonly=True, copy=False,
+                                          groups=_PLATFORM_GROUP)
     nc_einvoice_live = fields.Integer(string='Companies in production', readonly=True, copy=False, groups=_PLATFORM_GROUP)
-    nc_einvoice_webhooks = fields.Integer(string='Companies with webhooks', readonly=True, copy=False, groups=_PLATFORM_GROUP)
+    nc_einvoice_webhooks = fields.Integer(string='Companies with webhooks', readonly=True, copy=False,
+                                          groups=_PLATFORM_GROUP)
     nc_einvoice_unread = fields.Integer(string='E-invoicing reads failed in a row', readonly=True, copy=False,
                                         groups=_PLATFORM_GROUP)
     nc_einvoice_activity_id = fields.Many2one('mail.activity', readonly=True, copy=False, ondelete='set null',
@@ -69,7 +71,8 @@ class Tenant(models.Model):
         if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
             return self._nc_einvoice_unreadable('unexpected answer')
         lines, worst = [], 'ok'
-        for row in sorted(rows[:_MAX_KINDS], key=lambda row: (row.get('severity') != 'critical', str(row.get('kind')))):
+        for row in sorted(rows[:_MAX_KINDS],
+                          key=lambda row: (row.get('severity') != 'critical', str(row.get('kind')))):
             critical = row.get('severity') == 'critical'
             lines.append('%s %s: %d' % ('●' if critical else '○', self._nc_einvoice_label(row.get('kind')),
                                         _number(row.get('count'))))
@@ -116,7 +119,8 @@ class Tenant(models.Model):
         if not tenant._nc_einvoice_entitled():
             return 'not entitled'
         try:
-            answer = tenant._nc_admin_request(tenant.database_name, 'einvoice_health', {}, self.env.ref('base.user_root'))
+            answer = tenant._nc_admin_request(
+                tenant.database_name, 'einvoice_health', {}, self.env.ref('base.user_root'))
         except UserError as exc:
             return tenant._nc_einvoice_unreadable(str(exc)[:200])
         return tenant._nc_einvoice_store(answer)

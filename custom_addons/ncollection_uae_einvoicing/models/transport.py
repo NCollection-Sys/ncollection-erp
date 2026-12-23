@@ -473,7 +473,8 @@ class EInvoiceSubmissionEngine(models.Model):
     def _nc_enqueue_poll(self):
         for submission in self:
             submission.with_company(submission.company_id).with_delay(
-                channel=CHANNEL, priority=PRIORITY_STATUS, description='E-invoice status %s' % submission.einvoice_id.name,
+                channel=CHANNEL, priority=PRIORITY_STATUS,
+                description='E-invoice status %s' % submission.einvoice_id.name,
                 identity_key='nc-einv-poll-%s' % submission.idempotency_key,
             )._nc_job_poll()
 

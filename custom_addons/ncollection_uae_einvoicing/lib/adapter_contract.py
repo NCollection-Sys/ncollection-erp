@@ -40,7 +40,7 @@ class ErrorCategory(enum.Enum):
     CONFIGURATION = 'configuration'  # the adapter or the provider record is not usable as configured
 
 
-# what a failure says about the PROVIDER or the access to it, whatever document was being handled (:func:`failure_kind`)
+# what a failure says about the PROVIDER or the access to it, whatever document was handled (:func:`failure_kind`)
 CONNECTION_CODES = ('timeout', 'timeouterror', 'connectionerror', 'sslerror', 'proxyerror', 'chunkedencodingerror')
 
 RETRYABLE = frozenset({ErrorCategory.TRANSIENT})

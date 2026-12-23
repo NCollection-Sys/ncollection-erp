@@ -43,7 +43,8 @@ class TestEinvoiceHealth(TransactionCase):
         self.addCleanup(entitled.stop)
 
     def _read(self, payload, status=200):
-        with patch.dict('os.environ', ENV), patch(MODULE + '.requests.post', return_value=_reply(payload, status)) as p:
+        with patch.dict('os.environ', ENV), \
+                patch(MODULE + '.requests.post', return_value=_reply(payload, status)) as p:
             self.atlas._nc_job_einvoice_health()
         return p
 

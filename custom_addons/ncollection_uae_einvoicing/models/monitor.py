@@ -155,7 +155,8 @@ class EInvoiceAlert(models.Model):
                    | Domain('exchange_state', '=', 'rejected_by_buyer_asp'))
         # an invoice cancelled in the books before the provider ever took it, or after it was refused, needs nothing
         kept = Domain('move_id.state', '!=', 'cancel')
-        followed = Domain('einvoice_id.superseded_by_id', '=', False) & Domain('einvoice_id.mls_state', '!=', 'rejected')
+        followed = (Domain('einvoice_id.superseded_by_id', '=', False)
+                    & Domain('einvoice_id.mls_state', '!=', 'rejected'))
         return {
             'submission_failed': (E, current & kept & Domain('submission_state', '=', 'permanent_failure')),
             'submission_attention': (SUB, mine & Domain('state', '=', 'attention')),
@@ -180,7 +181,8 @@ class EInvoiceAlert(models.Model):
                    & Domain('einvoice_id.exchange_state', '=', 'delivered')))),
             'repeated_retries': (SUB, mine & Domain('state', '=', 'retry_wait')
                                  & Domain('attempt_count', '>=', REPEATED_TRIES)),
-            'polling_failed': (SUB, mine & Domain('state', '=', 'done') & Domain('poll_failures', '>=', POLL_FAILURES)),
+            'polling_failed': (SUB, mine & Domain('state', '=', 'done')
+                               & Domain('poll_failures', '>=', POLL_FAILURES)),
             'inbound_review': (INBOUND, mine & Domain('state', 'in', ('review', 'unmatched', 'validation_failed'))
                                | mine & Domain('state', 'in', ('received', 'validating', 'matching', 'ready'))
                                & Domain('create_date', '<', now - INBOUND_LATE)),
@@ -402,7 +404,8 @@ FIGURES = [name for name, field in vars(EInvoiceMonitor).items()
 
 
 class AdminService(models.AbstractModel):
-    """The platform's view (the alerts are renewed first): numbers by kind, never a company, document, party, amount or message."""
+    """The platform's view (the alerts are renewed first): numbers by kind, never a company, document,
+    party, amount or message."""
     _inherit = 'ncollection.admin.service'
 
     @api.model

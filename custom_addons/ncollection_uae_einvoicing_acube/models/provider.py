@@ -111,7 +111,8 @@ class EInvoiceProviderAcube(models.Model):
         if os.environ.get(PRODUCTION_ENV) != '1':
             problems.append(self.env._("Production is not enabled on this server by its operator."))
         if self.nc_acube_check != 'ok' or fields.Datetime.now() - self.nc_acube_checked_at > CHECK_VALID:
-            problems.append(self.env._("Check the connection first: the last check is missing, failed or older than a day."))
+            problems.append(self.env._(
+                "Check the connection first: the last check is missing, failed or older than a day."))
         # a sub-account may not read legal entities: A-Cube then refuses a wrong company at the first document itself
         elif self.nc_acube_entity_uuid or self.nc_acube_account == 'platform':
             if self.nc_acube_entity_status != 'Active':

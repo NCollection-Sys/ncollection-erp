@@ -130,7 +130,8 @@ class TestPollingFirst(OperationCase):
         self.assertFalse(submission.next_poll_at)
 
     def test_missed_cycles_are_made_good_from_the_old_position(self):
-        self.provider.write({'nc_inbound_cursor': '0', 'nc_inbound_next_at': fields.Datetime.now() - timedelta(days=9)})
+        self.provider.write({
+            'nc_inbound_cursor': '0', 'nc_inbound_next_at': fields.Datetime.now() - timedelta(days=9)})
         for number in range(3):
             self.adapter.receive('IN-%d' % number, b'<x/>')
         Inbound = self.env['ncollection.einvoice.inbound']

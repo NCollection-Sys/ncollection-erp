@@ -82,7 +82,8 @@ class EInvoiceHealth(models.Model):
         if not kind:
             if error and (error.category == contract.ErrorCategory.TRANSIENT or error.code in contract.LOCAL_CODES):
                 return  # nobody was asked, or "does not show the document yet" proves neither
-            if row and not row.failure_kind and row.last_success_at and now - row.last_success_at < timedelta(minutes=1):
+            if row and not row.failure_kind and row.last_success_at \
+                    and now - row.last_success_at < timedelta(minutes=1):
                 return
             vals = dict(self._nc_blank(), last_success_at=now)
         else:
