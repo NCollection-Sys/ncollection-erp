@@ -78,7 +78,7 @@ msgstr "تُرسَل مراجعة المستند مرة واحدة."
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_secret__secret_name
 msgid "A label chosen by the provider adapter, e.g. 'api_token'."
-msgstr "تسمية يحددها مهيّئ المزوّد، مثل 'api_token'."
+msgstr "تسمية يحددها محوّل المزوّد، مثل 'api_token'."
 
 #. module: ncollection_uae_einvoicing
 #. odoo-python
@@ -113,7 +113,7 @@ msgstr "يظهر البند مرة واحدة فقط في كل فاتورة إل
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/config.py:0
 msgid "A margin-scheme tax is booked at 0% and needs the rate shown on the line."
-msgstr "تُسجَّل ضريبة نظام الهامش بنسبة 0% وتحتاج إلى النسبة الظاهرة على البند."
+msgstr "تُسجَّل ضريبة نظام هامش الربح بنسبة 0% وتحتاج إلى النسبة الظاهرة على البند."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_event_message_unique
@@ -256,7 +256,7 @@ msgstr "المنفّذ"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__adapter
 msgid "Adapter"
-msgstr "المهيّئ"
+msgstr "المحوّل"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_line__adjustment
@@ -773,7 +773,7 @@ msgstr "التفاصيل"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_reference
 msgid "Digest of the Tax Data Document the ASP generated. It is not a confirmation by the FTA."
-msgstr "بصمة مستند البيانات الضريبية الذي أنشأه مزوّد الخدمة. وهي ليست تأكيدًا من الهيئة الاتحادية للضرائب."
+msgstr "بصمة مستند بيانات الضريبة الذي أنشأه مزوّد الخدمة. وهي ليست تأكيدًا من الهيئة الاتحادية للضرائب."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__dimension
@@ -1541,7 +1541,7 @@ msgstr "يحتاج إلى مراجعة"
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/einvoice.py:0
 msgid "Network references are written only by the provider adapter."
-msgstr "مراجع الشبكة يكتبها مهيّئ المزوّد فقط."
+msgstr "مراجع الشبكة يكتبها محوّل المزوّد فقط."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_next_attempt
@@ -1938,7 +1938,7 @@ msgstr "معرّف المشارك (المسجَّل لدى مزوّد الخدم
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/config.py:0
 msgid "Participant and credential state are written by the provider adapter."
-msgstr "معرّف المشارك وحالة بيانات الاعتماد يكتبهما مهيّئ المزوّد."
+msgstr "معرّف المشارك وحالة بيانات الاعتماد يكتبهما محوّل المزوّد."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__company_partner_id
@@ -2236,12 +2236,12 @@ msgstr "رفضها المشتري"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_state__report_failed
 msgid "Not accepted by the FTA (stated by the ASP)"
-msgstr "لم تقبله الهيئة الاتحادية للضرائب (بإفادة مزود الخدمة)"
+msgstr "لم تقبله الهيئة الاتحادية للضرائب (بإفادة مزوّد الخدمة)"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__fta_state__reported
 msgid "Accepted by the FTA (stated by the ASP)"
-msgstr "قبلته الهيئة الاتحادية للضرائب (بإفادة مزود الخدمة)"
+msgstr "قبلته الهيئة الاتحادية للضرائب (بإفادة مزوّد الخدمة)"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_export__requested_at
@@ -2317,7 +2317,7 @@ msgstr "موعد إعادة المحاولة"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__pint_rate
 msgid "Reverse charge (AE) and the margin scheme (N) are booked at 0% in Odoo, but PINT-AE shows the rate on the line (for N the VAT amount stays 0, ibr-108-ae). Used only for categories AE and N."
-msgstr "يُسجَّل الاحتساب العكسي (AE) ونظام الهامش (N) بنسبة 0% في أودو، لكن PINT-AE يُظهر النسبة على البند (ويبقى مبلغ الضريبة 0 لفئة N، ibr-108-ae). يُستخدم للفئتين AE وN فقط."
+msgstr "يُسجَّل الاحتساب العكسي (AE) ونظام هامش الربح (N) بنسبة 0% في أودو، لكن PINT-AE يُظهر النسبة على البند (ويبقى مبلغ الضريبة 0 لفئة N، ibr-108-ae). يُستخدم للفئتين AE وN فقط."
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_tax_map__rcm_goods_type
@@ -2670,7 +2670,7 @@ msgstr "الضرائب"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_reference
 msgid "Tax Data Document"
-msgstr "مستند البيانات الضريبية"
+msgstr "مستند بيانات الضريبة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.ui.menu,name:ncollection_uae_einvoicing.menu_einvoice_tax_map
@@ -3387,7 +3387,7 @@ msgstr "القيمة"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__vat_point_date
 msgid "Vat Point Date"
-msgstr "تاريخ نقطة الضريبة"
+msgstr "تاريخ استحقاق الضريبة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_hold__hold_type__voluntary_disclosure
@@ -3493,7 +3493,7 @@ msgstr "مرات الاستلام"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__bill_created
 msgid "Draft supplier bill created"
-msgstr "أُنشئت فاتورة مورد مسودة"
+msgstr "أُنشئت فاتورة مورّد مسودة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__message_id
@@ -3533,7 +3533,7 @@ msgstr "أُعيدت قراءته من مزوّد الخدمة"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound__state__ready
 msgid "Ready for a supplier bill"
-msgstr "جاهز لإنشاء فاتورة مورد"
+msgstr "جاهز لإنشاء فاتورة مورّد"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__received_at
@@ -3548,7 +3548,7 @@ msgstr "النتيجة"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_attachment_id
 msgid "Tax Data Document (XML)"
-msgstr "مستند البيانات الضريبية (XML)"
+msgstr "مستند بيانات الضريبة (XML)"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__tdd_attachment_id
@@ -3556,7 +3556,7 @@ msgid ""
 "The Tax Data Document exactly as the ASP gave it. It is not a confirmation "
 "by the FTA."
 msgstr ""
-"مستند البيانات الضريبية كما قدّمه مزوّد الخدمة تماماً. وهو ليس تأكيداً من "
+"مستند بيانات الضريبة كما قدّمه مزوّد الخدمة تماماً. وهو ليس تأكيداً من "
 "الهيئة الاتحادية للضرائب."
 
 #. module: ncollection_uae_einvoicing
@@ -3565,7 +3565,7 @@ msgid ""
 "The draft supplier bill, or for a self-billed document the draft customer "
 "invoice."
 msgstr ""
-"فاتورة المورد المسودة، أو فاتورة العميل المسودة في حالة الفوترة الذاتية."
+"فاتورة المورّد المسودة، أو فاتورة العميل المسودة في حالة الفوترة الذاتية."
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.actions.act_window,help:ncollection_uae_einvoicing.action_einvoice_webhook
@@ -3624,7 +3624,7 @@ msgstr "منطقة حرة"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_deemed_supply
 msgid "Deemed supply"
-msgstr "توريد حكمي"
+msgstr "توريد اعتباري"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_margin_scheme
@@ -3659,7 +3659,7 @@ msgstr "تصدير"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_tin
 msgid "Seller TIN"
-msgstr "الرقم التعريفي الضريبي للبائع (TIN)"
+msgstr "رقم التعريف الضريبي للبائع (TIN)"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__seller_trn model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__seller_trn
@@ -3679,7 +3679,7 @@ msgstr "معرّف البائع على الشبكة"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_tin
 msgid "Buyer TIN"
-msgstr "الرقم التعريفي الضريبي للمشتري (TIN)"
+msgstr "رقم التعريف الضريبي للمشتري (TIN)"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__buyer_trn
@@ -3704,7 +3704,7 @@ msgstr "مصدر معرّف المشتري"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__asp_reference model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__asp_document_id
 msgid "Provider document ID"
-msgstr "معرّف المستند لدى مزود الخدمة"
+msgstr "معرّف المستند لدى مزوّد الخدمة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_reference
@@ -3776,7 +3776,7 @@ msgid ""
 "<strong>Tax data not accepted.</strong> The service provider states that the tax authority refused the\n"
 "                    tax data of this document, or did not answer. The buyer may still hold it. Ask the provider for the\n"
 "                    reason before you correct anything."
-msgstr "<strong>لم تُقبل البيانات الضريبية.</strong> يفيد مزود الخدمة بأن الهيئة الضريبية رفضت البيانات الضريبية لهذا المستند أو لم ترد. قد يكون المستند لدى المشتري. اسأل المزود عن السبب قبل أي تصحيح."
+msgstr "<strong>لم تُقبل البيانات الضريبية.</strong> يفيد مزوّد الخدمة بأن الهيئة الضريبية رفضت البيانات الضريبية لهذا المستند أو لم ترد. قد يكون المستند لدى المشتري. اسأل المزوّد عن السبب قبل أي تصحيح."
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
@@ -3825,3 +3825,835 @@ msgstr "يحتاج إلى تدخل"
 #: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
 msgid "TEST DOCUMENT (sandbox): not a real invoice."
 msgstr "مستند اختبار (Sandbox): ليست فاتورة حقيقية."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "<strong>Production is not confirmed.</strong> Nothing is sent or received for this company until an\n                        e-invoicing activation administrator confirms it."
+msgstr "<strong>بيئة الإنتاج غير مؤكَّدة.</strong> لا يُرسل ولا يُستلم أي مستند لهذه الشركة حتى يؤكدها مسؤول تفعيل الفوترة الإلكترونية."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_live_wizard_form
+msgid "<strong>Real tax documents.</strong> After this confirmation the e-invoices of this company are exchanged with\n                    its customers and reported to the Federal Tax Authority. They cannot be withdrawn, only corrected."
+msgstr "<strong>مستندات ضريبية حقيقية.</strong> بعد هذا التأكيد تُتبادل الفواتير الإلكترونية لهذه الشركة مع عملائها ويُبلَّغ عنها إلى الهيئة الاتحادية للضرائب. ولا يمكن سحبها، بل تصحيحها فقط."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "A check runs every 5 minutes at most and once a day at least."
+msgstr "يجري الفحص مرة كل 5 دقائق على الأكثر ومرة في اليوم على الأقل."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_alert_one_per_problem
+msgid "A problem of a company has one alert."
+msgstr "لكل مشكلة في الشركة تنبيه واحد."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_health_provider_unique
+msgid "A provider has one health record."
+msgstr "لكل مزوّد سجل حالة واحد."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__sent_count
+msgid "Accepted by the provider, last 7 days"
+msgstr "قبلها مزوّد الخدمة، آخر 7 أيام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__critical_count
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__severity__critical
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_search
+msgid "Act now"
+msgstr "يلزم التصرف الآن"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Alert history"
+msgstr "سجل التنبيهات"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__state
+msgid "Alert state"
+msgstr "حالة التنبيه"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__alert_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Alerts"
+msgstr "التنبيهات"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Alerts are written by the e-invoicing monitor only."
+msgstr "التنبيهات يكتبها نظام مراقبة الفوترة الإلكترونية فقط."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Ask the provider for the reason before anything is corrected."
+msgstr "اسأل مزوّد الخدمة عن السبب قبل أي تصحيح."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_health__hold_until
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__hold_until
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_hold_until
+msgid "Asked again at"
+msgstr "موعد الاستعلام التالي"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_poll_inbound_minutes
+msgid "At least 5 minutes."
+msgstr "5 دقائق على الأقل."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Attention"
+msgstr "تنبيه"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__jobs_stale
+msgid "Background jobs are not running"
+msgstr "المهام الخلفية متوقفة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__jobs_failed
+msgid "Background jobs failed"
+msgstr "فشلت مهام خلفية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__state__acknowledged
+msgid "Being handled"
+msgstr "قيد المتابعة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Check again"
+msgstr "الفحص مجدداً"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_poll_inbound_minutes
+msgid "Check received documents every (minutes)"
+msgstr "فحص المستندات المستلمة كل (دقيقة)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_poll_status_minutes
+msgid "Check sent documents every (minutes)"
+msgstr "فحص المستندات المرسلة كل (دقيقة)"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Check the connection on the service provider. Nothing is lost: the next check reads everything since the last one."
+msgstr "افحص الاتصال من صفحة مزوّد الخدمة. لا يضيع شيء: يقرأ الفحص التالي كل ما وصل منذ آخر فحص."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Check the document at the provider, then restart the submission."
+msgstr "تحقق من المستند لدى مزوّد الخدمة، ثم أعد تشغيل الإرسال."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Classify each sales tax in the tax mapping; invoices that use it are blocked."
+msgstr "صنّف كل ضريبة مبيعات في ربط الضرائب؛ الفواتير التي تستخدمها محظورة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_live_wizard_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Confirm production"
+msgstr "تأكيد بيئة الإنتاج"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_live_wizard
+msgid "Confirm real UAE e-invoices for a company"
+msgstr "تأكيد الفواتير الإلكترونية الحقيقية لشركة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_live_confirmed_by
+msgid "Confirmed by"
+msgstr "أكّدها"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_live_confirmed_at
+msgid "Confirmed on"
+msgstr "تاريخ التأكيد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_health__failure_kind__authentication
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__problem__authentication
+msgid "Credentials refused"
+msgstr "بيانات الاعتماد مرفوضة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__stuck
+msgid "E-invoices without progress"
+msgstr "فواتير إلكترونية بلا تقدّم"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_alert
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_list
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_search
+msgid "E-invoicing alerts"
+msgstr "تنبيهات الفوترة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "E-invoicing is switched off in the company's settings."
+msgstr "الفوترة الإلكترونية متوقفة في إعدادات الشركة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.actions.server,name:ncollection_uae_einvoicing.action_einvoice_monitor
+msgid "E-invoicing monitoring"
+msgstr "مراقبة الفوترة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_failures
+msgid "Failed incoming checks in a row"
+msgstr "عمليات فحص الوارد الفاشلة المتتالية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_health__failing_since
+msgid "Failing Since"
+msgstr "متعطل منذ"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_health__failure_code
+msgid "Failure Code"
+msgstr "رمز العطل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_health__failure_kind
+msgid "Failure Kind"
+msgstr "نوع العطل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_health__failures
+msgid "Failures in a row"
+msgstr "الأعطال المتتالية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_poll_status_minutes
+msgid "For the first day after a document was accepted; then every 2 hours for a week and once a day until day 45. At least 5 minutes."
+msgstr "لليوم الأول بعد قبول المستند؛ ثم كل ساعتين لمدة أسبوع، ثم مرة يومياً حتى اليوم 45. 5 دقائق على الأقل."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__understood
+msgid "From now on e-invoices of this company are real tax documents"
+msgstr "من الآن فصاعداً، الفواتير الإلكترونية لهذه الشركة مستندات ضريبية حقيقية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__alert_user_id
+msgid "Gets a to-do for every new alert of this company. No e-mail is sent."
+msgstr "تصله مهمة لكل تنبيه جديد لهذه الشركة. لا يُرسل بريد إلكتروني."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__acknowledged_by
+msgid "Handled by"
+msgstr "يتابعه"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_list
+msgid "I take care of it"
+msgstr "سأتولى الأمر"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "If the number does not fall, tell the system operator."
+msgstr "إذا لم ينخفض العدد، فأبلغ مشغّل النظام."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_inbound_next_at
+msgid "Incoming next check"
+msgstr "الفحص التالي للوارد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__is_live
+msgid "Is Live"
+msgstr "بيئة الإنتاج"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__deadline_near
+msgid "Issue deadline is near"
+msgstr "اقترب الموعد النهائي للإصدار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__overdue
+msgid "Issue deadline passed"
+msgstr "انقضى الموعد النهائي للإصدار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_health__last_success_at
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_last_answer_at
+msgid "Last answer"
+msgstr "آخر رد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__last_answer_at
+msgid "Last answer of the provider"
+msgstr "آخر رد من مزوّد الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__monitor_ran_at
+msgid "Last scheduled check"
+msgstr "آخر فحص مجدول"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__last_seen_at
+msgid "Last seen"
+msgstr "آخر رصد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__warning_count
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__severity__warning
+msgid "Look into it"
+msgstr "يحتاج إلى مراجعة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Lower the requests per minute on the service provider, or check less often."
+msgstr "خفّض عدد الطلبات في الدقيقة في صفحة مزوّد الخدمة، أو باعد بين عمليات الفحص."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__monitor_late
+msgid "Monitor Late"
+msgstr "المراقبة متأخرة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+#: model:ir.ui.menu,name:ncollection_uae_einvoicing.menu_einvoice_monitor
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Monitoring"
+msgstr "المراقبة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__next_sync_at
+msgid "Next check"
+msgstr "الفحص التالي"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "No service provider is set up for this company."
+msgstr "لم يُضبط مزوّد خدمة لهذه الشركة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_health__failure_kind__connectivity
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__problem__connectivity
+msgid "Not reachable"
+msgstr "تعذّر الوصول إليه"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_search
+msgid "Not resolved"
+msgstr "غير محلولة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__submission_failed
+msgid "Not sent: every attempt failed"
+msgstr "لم تُرسل: فشلت جميع المحاولات"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_health__failure_kind__configuration
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__problem__configuration
+msgid "Not usable as configured"
+msgstr "غير قابل للاستخدام بالإعداد الحالي"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.actions.act_window,help:ncollection_uae_einvoicing.action_einvoice_alert
+msgid "Nothing needs attention"
+msgstr "لا شيء يحتاج إلى تدخل"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Nothing needs attention."
+msgstr "لا شيء يحتاج إلى تدخل."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Nothing to do at first: it is tried again by itself. If it lasts, ask the provider."
+msgstr "لا يلزم شيء في البداية: تُعاد المحاولة تلقائياً. إذا استمر الأمر فاسأل مزوّد الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Nothing was booked twice. Tell the sender if it repeats."
+msgstr "لم يُسجَّل شيء مرتين. أبلغ المرسِل إذا تكرر الأمر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "Only an e-invoicing activation administrator can do this."
+msgstr "يمكن لمسؤول تفعيل الفوترة الإلكترونية فقط القيام بذلك."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Only an e-invoicing user can open the monitoring."
+msgstr "يمكن لمستخدم الفوترة الإلكترونية فقط فتح المراقبة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Only an e-invoicing user can take over an alert."
+msgstr "يمكن لمستخدم الفوترة الإلكترونية فقط تولّي تنبيه."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__state__open
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_list
+msgid "Open"
+msgstr "مفتوح"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Open the e-invoice, correct what its findings say and submit it again."
+msgstr "افتح الفاتورة الإلكترونية، وصحّح ما تذكره الملاحظات، ثم أرسلها مجدداً."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Open the e-invoices and refresh one to see the reason."
+msgstr "افتح الفواتير الإلكترونية وحدّث إحداها لمعرفة السبب."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Open the service provider: the connection check names what is missing."
+msgstr "افتح مزوّد الخدمة: يبيّن فحص الاتصال ما ينقص."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Open them and refresh the status. If nothing changes, ask the provider."
+msgstr "افتحها وحدّث الحالة. إذا لم يتغير شيء فاسأل مزوّد الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Open them to see the reason. Correct it before the last attempt."
+msgstr "افتحها لمعرفة السبب. صحّحه قبل المحاولة الأخيرة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Open them: each says what is missing, for example the supplier or a tax."
+msgstr "افتحها: يبيّن كل منها ما ينقصه، مثل المورّد أو الضريبة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Operation"
+msgstr "التشغيل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__poll_failures
+msgid "Poll Failures"
+msgstr "حالات فشل الاستعلام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__kind
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__problem
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_failure_kind
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_search
+msgid "Problem"
+msgstr "المشكلة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.actions.act_window,help:ncollection_uae_einvoicing.action_einvoice_alert
+msgid "Problems of UAE e-invoicing appear here by themselves and close by themselves when they are solved."
+msgstr "تظهر مشاكل الفوترة الإلكترونية هنا تلقائياً وتُغلق تلقائياً عند حلها."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Production"
+msgstr "بيئة الإنتاج"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__live_ok
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_live_ok
+msgid "Production confirmed"
+msgstr "بيئة الإنتاج مؤكَّدة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "Production is not confirmed for %s. An e-invoicing activation administrator confirms it on the service provider; until then nothing is sent or received."
+msgstr "بيئة الإنتاج غير مؤكَّدة للشركة %s. يؤكدها مسؤول تفعيل الفوترة الإلكترونية من صفحة مزوّد الخدمة؛ وحتى ذلك الحين لا يُرسل ولا يُستلم شيء."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Production is not confirmed for this company: nothing is sent or received."
+msgstr "بيئة الإنتاج غير مؤكَّدة لهذه الشركة: لا يُرسل ولا يُستلم شيء."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Read the findings, then use Correct and resubmit."
+msgstr "اقرأ الملاحظات، ثم استخدم «تصحيح وإعادة إرسال»."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_is_live
+msgid "Real documents"
+msgstr "مستندات حقيقية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__last_sync_at
+msgid "Received e-invoices last checked"
+msgstr "آخر فحص للفواتير الإلكترونية المستلمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__inbound_missing
+msgid "Received e-invoices not fetched yet"
+msgstr "فواتير إلكترونية واردة لم تُجلب بعد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__inbound_review
+msgid "Received e-invoices waiting for review"
+msgstr "فواتير إلكترونية مستلمة تنتظر المراجعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__sync_overdue
+msgid "Received e-invoices were not checked for"
+msgstr "لم تُفحص الفواتير الإلكترونية الواردة في موعدها"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__received_count
+msgid "Received, last 7 days"
+msgstr "المستلمة، آخر 7 أيام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__record_count
+msgid "Records"
+msgstr "السجلات"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Regular checks"
+msgstr "الفحوص الدورية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__rejected
+msgid "Rejected e-invoices not corrected yet"
+msgstr "فواتير إلكترونية مرفوضة لم تُصحَّح بعد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_calls_per_minute
+msgid "Requests per minute (at most)"
+msgstr "الطلبات في الدقيقة (الحد الأقصى)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__state__resolved
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_alert_search
+msgid "Resolved"
+msgstr "محلولة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__resolved_at
+msgid "Resolved on"
+msgstr "تاريخ الحل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__alert_user_id
+msgid "Responsible for alerts"
+msgstr "المسؤول عن التنبيهات"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__tax_mapping
+msgid "Sales taxes without a VAT category"
+msgstr "ضرائب مبيعات بلا فئة ضريبة قيمة مضافة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__repeated_retries
+msgid "Sending is being retried again and again"
+msgstr "تتكرر محاولات الإرسال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__submission_attention
+msgid "Sending stopped: a decision is needed"
+msgstr "توقف الإرسال: يلزم اتخاذ قرار"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Sent"
+msgstr "المرسلة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__followed_count
+msgid "Sent, answer still open"
+msgstr "أُرسلت، والرد النهائي لم يصل بعد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__provider_name
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Service provider"
+msgstr "مزوّد الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Set the credentials again, then check the connection. Nothing is sent until then."
+msgstr "أعد ضبط بيانات الاعتماد، ثم افحص الاتصال. لا يُرسل شيء حتى ذلك الحين."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__first_seen_at
+msgid "Since"
+msgstr "منذ"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "Some sales taxes have no VAT category in the tax mapping."
+msgstr "بعض ضرائب المبيعات بلا فئة ضريبة قيمة مضافة في ربط الضرائب."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__polling_failed
+msgid "Status checks keep failing"
+msgstr "يستمر فشل فحوص الحالة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__poll_failures
+msgid "Status reads that failed since the last one that worked."
+msgstr "عمليات قراءة الحالة التي فشلت منذ آخر قراءة ناجحة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__problems
+msgid "Still missing"
+msgstr "ما زال ينقص"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Stop production"
+msgstr "إيقاف بيئة الإنتاج"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Stop sending and receiving for this company? Documents already sent are still followed."
+msgstr "إيقاف الإرسال والاستلام لهذه الشركة؟ تستمر متابعة المستندات المرسلة سابقاً."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Submit or correct these e-invoices first."
+msgstr "أرسل هذه الفواتير الإلكترونية أو صحّحها أولاً."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Submit these e-invoices in the next days."
+msgstr "أرسل هذه الفواتير الإلكترونية خلال الأيام القادمة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Switch off webhooks"
+msgstr "إيقاف الإشعارات الفورية"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Switch on webhooks"
+msgstr "تشغيل الإشعارات الفورية"
+
+#. module: ncollection_uae_einvoicing
+#: model:res.groups,comment:ncollection_uae_einvoicing.group_einvoice_operator
+msgid "Switches on webhooks and confirms that a company's real e-invoices may leave. Implied by no group: a Platform Administrator who entered the workspace holds it, nobody else unless named."
+msgstr "يشغّل الإشعارات الفورية ويؤكد السماح بخروج الفواتير الإلكترونية الحقيقية للشركة. لا تتضمنه أي مجموعة أخرى: يحمله مسؤول المنصة الذي دخل مساحة العمل، ولا أحد غيره ما لم يُعيَّن بالاسم."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__company_tin
+msgid "TIN"
+msgstr "رقم التعريف الضريبي (TIN)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__company_trn
+msgid "TRN"
+msgstr "رقم التسجيل الضريبي (TRN)"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Tell the system operator: a job stopped with an error and does not repeat itself."
+msgstr "أبلغ مشغّل النظام: توقفت مهمة بسبب خطأ ولن تتكرر تلقائياً."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Tell the system operator: the background worker or its schedule stopped."
+msgstr "أبلغ مشغّل النظام: توقف عامل المهام الخلفية أو جدوله."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "Test environment (sandbox): these figures are about test documents."
+msgstr "بيئة الاختبار (Sandbox): هذه الأرقام تخص مستندات اختبار."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "The company has no TIN."
+msgstr "ليس للشركة رقم تعريف ضريبي (TIN)."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "The connection to the provider was not verified."
+msgstr "لم يُتحقق من الاتصال بمزوّد الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "The jobs are visible to the system operator. Tell them about this alert."
+msgstr "المهام ظاهرة لمشغّل النظام. أبلغه بهذا التنبيه."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_calls_per_minute
+msgid "The limit agreed with the provider, or a lower one. 0: no limit is set here; the provider's own refusals (too many requests) are respected in any case."
+msgstr "الحد المتفق عليه مع مزوّد الخدمة أو أقل منه. 0: لا يوجد حد مضبوط هنا؛ ويُحترم في كل الأحوال رفض المزوّد (طلبات كثيرة جداً)."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__connectivity
+msgid "The provider cannot be reached"
+msgstr "تعذّر الوصول إلى مزوّد الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__configuration
+msgid "The provider cannot be used as configured"
+msgstr "لا يمكن استخدام مزوّد الخدمة بالإعداد الحالي"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__rate_limited
+msgid "The provider limits the number of requests"
+msgstr "يحدّ مزوّد الخدمة من عدد الطلبات"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "The provider lists them but they were not read yet. Check the connection."
+msgstr "يعرضها مزوّد الخدمة لكنها لم تُقرأ بعد. افحص الاتصال."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__authentication
+msgid "The provider refuses the credentials"
+msgstr "يرفض مزوّد الخدمة بيانات الاعتماد"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/health.py:0
+msgid "The provider's health is recorded by the e-invoicing engine only."
+msgstr "حالة مزوّد الخدمة يسجّلها محرك الفوترة الإلكترونية فقط."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "The request limit is between 0 (none) and 6000 per minute."
+msgstr "حد الطلبات بين 0 (بلا حد) و6000 في الدقيقة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__duplicates
+msgid "The same e-invoice was received again"
+msgstr "استُلمت الفاتورة الإلكترونية نفسها مجدداً"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
+msgid "The scheduled check did not run in the last 30 minutes, so nobody is told about new problems. Tell the\n                        system operator. What is shown here was checked just now."
+msgstr "لم يعمل الفحص المجدول خلال آخر 30 دقيقة، لذا لا يُبلَّغ أحد بالمشاكل الجديدة. أبلغ مشغّل النظام. ما يظهر هنا فُحص الآن."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "This provider is not set to production."
+msgstr "مزوّد الخدمة هذا غير مضبوط على بيئة الإنتاج."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/wizard/live_wizard.py:0
+msgid "Tick the statement and type the TIN of this company."
+msgstr "ضع علامة على الإقرار واكتب رقم التعريف الضريبي (TIN) لهذه الشركة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_health__failure_kind__rate_limited
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__problem__rate_limited
+msgid "Too many requests"
+msgstr "طلبات كثيرة جداً"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__typed_tin
+msgid "Type the company's TIN"
+msgstr "اكتب رقم التعريف الضريبي (TIN) للشركة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_alert
+msgid "UAE e-invoicing alert"
+msgstr "تنبيه الفوترة الإلكترونية الإماراتية"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "UAE e-invoicing is not part of this workspace's subscription."
+msgstr "الفوترة الإلكترونية الإماراتية ليست ضمن اشتراك مساحة العمل هذه."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_monitor
+msgid "UAE e-invoicing monitoring"
+msgstr "مراقبة الفوترة الإلكترونية الإماراتية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_health
+msgid "UAE e-invoicing provider access"
+msgstr "حالة الوصول إلى مزوّد الفوترة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model:res.groups,name:ncollection_uae_einvoicing.group_einvoice_operator
+msgid "UAE e-invoicing: activation administrator"
+msgstr "الفوترة الإلكترونية الإماراتية: مسؤول التفعيل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.actions.server,name:ncollection_uae_einvoicing.cron_einvoice_monitor_ir_actions_server
+msgid "UAE e-invoicing: monitoring"
+msgstr "الفوترة الإلكترونية (الإمارات): المراقبة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_health__failure_kind__unexpected
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_monitor__problem__unexpected
+msgid "Unexpected answer"
+msgstr "رد غير متوقع"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__waiting_count
+msgid "Waiting to be sent"
+msgstr "بانتظار الإرسال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__webhooks
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_webhook_enabled
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Webhooks"
+msgstr "الإشعارات الفورية (Webhooks)"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+msgid "Webhooks and production are switched on by their own actions."
+msgstr "تُشغَّل الإشعارات الفورية وبيئة الإنتاج من الأزرار المخصصة لهما."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Webhooks are not needed: the regular checks read everything. The provider may not sign them, so they only make the system look earlier. Switch them on?"
+msgstr "الإشعارات الفورية غير لازمة: تقرأ الفحوص الدورية كل شيء. قد لا يوقّعها مزوّد الخدمة، لذا فهي تجعل النظام يفحص مبكراً فقط. هل تريد تشغيلها؟"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_alert__advice
+msgid "What to do"
+msgstr "ما يجب فعله"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__backlog
+msgid "Work is waiting in the queue"
+msgstr "أعمال تنتظر في الطابور"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_role
+msgid "Workspace role"
+msgstr "دور مساحة العمل"

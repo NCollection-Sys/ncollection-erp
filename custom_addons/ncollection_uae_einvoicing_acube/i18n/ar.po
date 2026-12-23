@@ -191,3 +191,33 @@ msgstr "رقم التسجيل الضريبي لدى A-Cube"
 #: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
 msgid "What A-Cube reports about the company is written by the adapter only."
 msgstr "ما يبلّغ به A-Cube عن الشركة يكتبه المحوّل وحده."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "Check the connection first: the last check is missing, failed or older than a day."
+msgstr "افحص الاتصال أولاً: آخر فحص غير موجود أو فاشل أو مضى عليه أكثر من يوم."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "Production is not enabled on this server by its operator."
+msgstr "لم يفعّل مشغّل الخادم بيئة الإنتاج على هذا الخادم."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "The TIN at A-Cube is not the TIN of this company."
+msgstr "رقم التعريف الضريبي (TIN) لدى A-Cube لا يطابق رقم هذه الشركة."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "The TRN at A-Cube is not the TRN of this company."
+msgstr "رقم التسجيل الضريبي (TRN) لدى A-Cube لا يطابق رقم هذه الشركة."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
+msgid "The legal entity is not active at A-Cube."
+msgstr "الكيان القانوني غير نشط لدى A-Cube."

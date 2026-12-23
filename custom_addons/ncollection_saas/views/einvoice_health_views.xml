@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tenant_einvoice_health_list" model="ir.ui.view">
+        <field name="name">ncollection.tenant.einvoice.health.list</field>
+        <field name="model">ncollection.tenant</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="E-Invoicing Health" create="false" edit="false" delete="false"
+                  decoration-danger="nc_einvoice_state in ('critical', 'unreachable')"
+                  decoration-warning="nc_einvoice_state == 'warning'">
+                <field name="company_name"/>
+                <field name="nc_einvoice_state"/>
+                <field name="nc_einvoice_summary"/>
+                <field name="nc_einvoice_sync_at"/>
+                <field name="nc_einvoice_live"/>
+                <field name="nc_einvoice_webhooks" optional="hide"/>
+                <field name="nc_einvoice_read_at"/>
+                <button name="action_einvoice_health" type="object" string="Read now"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tenant_einvoice_health" model="ir.actions.act_window">
+        <field name="name">E-Invoicing Health</field>
+        <field name="res_model">ncollection.tenant</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_tenant_einvoice_health_list"/>
+        <field name="domain">[('nc_einvoice_state', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No tenant uses UAE e-invoicing</p>
+            <p>Tenants with UAE e-invoicing appear here within an hour. Only numbers are shown; documents stay inside the
+                company.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ncollection_saas_einvoice_health"
+              name="E-Invoicing Health"
+              parent="ncollection_subscription.menu_ncollection_saas_root"
+              groups="ncollection_subscription.group_platform_admin"
+              action="action_tenant_einvoice_health"
+              sequence="78"/>
+
+    <record id="cron_einvoice_health" model="ir.cron">
+        <field name="name">NCollection: read UAE e-invoicing health of tenants</field>
+        <field name="model_id" ref="model_ncollection_tenant"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_einvoice_health()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

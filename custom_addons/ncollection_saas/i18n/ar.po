@@ -4471,3 +4471,224 @@ msgstr "يقبل محتوى صفحة الدخول المرسل"
 #: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant__config_sync_accepts_login_content
 msgid "Set from the tenant's own sync RESPONSE (accepts_login_content)."
 msgstr "يُضبط من استجابة المزامنة الخاصة بالمستأجر (accepts_login_content)."
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoice_state__critical
+msgid "Act now"
+msgstr "يلزم التصرف الآن"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_live
+msgid "Companies in production"
+msgstr "الشركات في بيئة الإنتاج"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_webhooks
+msgid "Companies with webhooks"
+msgstr "الشركات التي تستخدم الإشعارات الفورية"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoice_state__unreachable
+msgid "Could not be read"
+msgstr "تعذّرت القراءة"
+
+#. module: ncollection_saas
+#: model:ir.actions.act_window,name:ncollection_saas.action_tenant_einvoice_health
+#: model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_einvoice_health
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_einvoice_health_list
+msgid "E-Invoicing Health"
+msgstr "حالة الفوترة الإلكترونية"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_state
+msgid "E-invoicing"
+msgstr "الفوترة الإلكترونية"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_summary
+msgid "E-invoicing problems"
+msgstr "مشاكل الفوترة الإلكترونية"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_read_at
+msgid "E-invoicing read on"
+msgstr "وقت قراءة حالة الفوترة الإلكترونية"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "E-invoicing recovered."
+msgstr "عادت الفوترة الإلكترونية إلى العمل."
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoice_state__warning
+msgid "Look into it"
+msgstr "يحتاج إلى مراجعة"
+
+#. module: ncollection_saas
+#: model:ir.actions.server,name:ncollection_saas.cron_einvoice_health_ir_actions_server
+msgid "NCollection: read UAE e-invoicing health of tenants"
+msgstr "NCollection: قراءة حالة الفوترة الإلكترونية للمستأجرين"
+
+#. module: ncollection_saas
+#: model_terms:ir.actions.act_window,help:ncollection_saas.action_tenant_einvoice_health
+msgid "No tenant uses UAE e-invoicing"
+msgstr "لا يستخدم أي مستأجر الفوترة الإلكترونية الإماراتية"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoice_state__ok
+msgid "Nothing needs attention"
+msgstr "لا شيء يحتاج إلى تدخل"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "Open E-Invoicing Health for the numbers. The details are inside the company."
+msgstr "افتح «حالة الفوترة الإلكترونية» للاطلاع على الأعداد. التفاصيل داخل الشركة نفسها."
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_einvoice_health_list
+msgid "Read now"
+msgstr "قراءة الآن"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoice_sync_at
+msgid "Received e-invoices last checked"
+msgstr "آخر فحص للفواتير الإلكترونية المستلمة"
+
+#. module: ncollection_saas
+#: model_terms:ir.actions.act_window,help:ncollection_saas.action_tenant_einvoice_health
+msgid "Tenants with UAE e-invoicing appear here within an hour. Only numbers are shown; documents stay inside the\n                company."
+msgstr "يظهر هنا المستأجرون الذين لديهم الفوترة الإلكترونية الإماراتية خلال ساعة. تُعرض الأعداد فقط؛ وتبقى المستندات داخل الشركة."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "UAE e-invoicing needs action"
+msgstr "الفوترة الإلكترونية الإماراتية تحتاج إلى تدخل"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "background jobs failed"
+msgstr "مهام خلفية فشلت"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "background jobs not running"
+msgstr "مهام خلفية متوقفة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "credentials refused"
+msgstr "بيانات الاعتماد مرفوضة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "issue deadline is near"
+msgstr "اقترب الموعد النهائي للإصدار"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "issue deadline passed"
+msgstr "انقضى الموعد النهائي للإصدار"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "not sent"
+msgstr "لم تُرسل"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "provider not reachable"
+msgstr "تعذّر الوصول إلى مزوّد الخدمة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "provider not usable as configured"
+msgstr "لا يمكن استخدام مزوّد الخدمة بالإعداد الحالي"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "received again"
+msgstr "استُلمت مجدداً"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "received e-invoices not checked for"
+msgstr "لم تُفحص الفواتير الإلكترونية الواردة في موعدها"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "received e-invoices not fetched"
+msgstr "فواتير إلكترونية واردة لم تُجلب"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "received e-invoices waiting for review"
+msgstr "فواتير إلكترونية مستلمة تنتظر المراجعة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "rejected and not corrected"
+msgstr "مرفوضة ولم تُصحَّح"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "sales taxes without a VAT category"
+msgstr "ضرائب مبيعات بلا فئة ضريبة قيمة مضافة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "sending retried again and again"
+msgstr "تتكرر محاولات الإرسال"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "sending stopped, a decision is needed"
+msgstr "توقف الإرسال ويلزم اتخاذ قرار"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "status checks failing"
+msgstr "فشل فحوص الحالة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "tax data not accepted"
+msgstr "لم تُقبل البيانات الضريبية"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "too many requests"
+msgstr "طلبات كثيرة جداً"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "without progress"
+msgstr "بلا تقدّم"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "work waiting in the queue"
+msgstr "أعمال تنتظر في الطابور"

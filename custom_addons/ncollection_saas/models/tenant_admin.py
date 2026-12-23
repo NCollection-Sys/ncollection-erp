@@ -62,11 +62,14 @@ class Tenant(models.Model):
         """Call ``ncollection.admin.service.<method>`` on this tenant; return the decoded reply (a dict).
 
         The payload may carry a password; it is never logged and never put in an error message."""
-        db = self._nc_admin_authorise()
+        return self._nc_admin_request(self._nc_admin_authorise(), method, payload, self.env.user)
+
+    def _nc_admin_request(self, db, method, payload, user):
+        """The transport of :meth:`_nc_admin_call`, WITHOUT its authorisation. ``user``: who is named to the tenant. Its
+        only other caller is the e-invoicing health job, which reads numbers (models/einvoice_health.py)."""
         master = os.environ.get(_SYNC_KEY_ENV)
         if not master:
             raise UserError(self.env._("The platform is not configured to reach tenants (service key missing)."))
-        user = self.env.user
         body = dict(payload or {}, actor={'ref': 'u%d' % user.id, 'name': user.name})
         try:
             resp = requests.post(

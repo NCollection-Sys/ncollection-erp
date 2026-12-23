@@ -34,3 +34,5 @@ from . import system_branding_sync
 # Delete Tenant: a disposable tenant removed for good (database, filestore, platform records), with an audit record.
 from . import tenant_deletion
 from . import settings_policy
+# UAE e-invoicing: numbers only, read from each entitled tenant through the tenant-administration channel.
+from . import einvoice_health

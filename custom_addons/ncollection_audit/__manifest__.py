@@ -2,7 +2,7 @@
 # (C8101 wants the OCA as author; this is a proprietary NCollection module.)
 {
     'name': 'NCollection Audit Trail',
-    'version': '19.0.2.7.1',
+    'version': '19.0.2.7.2',
     'category': 'Tools',
     'summary': 'Audit-trail infrastructure on OCA auditlog: client IP, seeded '
                'rules, retention and tamper evidence (P8-T05)',
