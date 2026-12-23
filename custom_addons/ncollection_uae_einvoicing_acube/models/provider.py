@@ -4,8 +4,10 @@ this company's legal entity. Credentials are never here: an own account uses the
 (``email``, ``password``), the platform account is a file on the server (lib/acube.py); the hosts are constants, so a
 provider record cannot point the adapter at another server."""
 
-import re
 import logging
+import os
+import re
+from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -13,8 +15,11 @@ from odoo.exceptions import AccessError, UserError
 from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
 from odoo.addons.ncollection_uae_einvoicing.models.transport import CHANNEL
 
+from ..lib.acube import PRODUCTION_ENV
+
 _logger = logging.getLogger(__name__)
 MANAGER = 'ncollection_uae_einvoicing.group_einvoice_manager'
+CHECK_VALID = timedelta(days=1)
 OPEN_SUBMISSIONS = ('queued', 'in_flight', 'retry_wait', 'attention')
 
 
@@ -89,6 +94,34 @@ class EInvoiceProviderAcube(models.Model):
         self.ensure_one()
         return self.adapter, self.company_id.id, self.nc_acube_environment, self.nc_acube_account
 
+    # ------------------------------------------------------------------ real documents
+    def _nc_live_identity(self):
+        identity = super()._nc_live_identity()
+        return identity + [self.nc_acube_account] if self.adapter == 'acube' else identity
+
+    @api.depends('nc_acube_environment', 'nc_acube_account')
+    def _compute_nc_live(self):
+        return super()._compute_nc_live()
+
+    def _nc_live_problems(self):
+        problems = super()._nc_live_problems()
+        if self.adapter != 'acube':
+            return problems
+        partner = self.company_id.partner_id
+        if os.environ.get(PRODUCTION_ENV) != '1':
+            problems.append(self.env._("Production is not enabled on this server by its operator."))
+        if self.nc_acube_check != 'ok' or fields.Datetime.now() - self.nc_acube_checked_at > CHECK_VALID:
+            problems.append(self.env._("Check the connection first: the last check is missing, failed or older than a day."))
+        # a sub-account may not read legal entities: A-Cube then refuses a wrong company at the first document itself
+        elif self.nc_acube_entity_uuid or self.nc_acube_account == 'platform':
+            if self.nc_acube_entity_status != 'Active':
+                problems.append(self.env._("The legal entity is not active at A-Cube."))
+            if self.nc_acube_entity_tin != partner.nc_tin:
+                problems.append(self.env._("The TIN at A-Cube is not the TIN of this company."))
+            if (self.nc_acube_entity_trn or '') != (partner.nc_trn or ''):
+                problems.append(self.env._("The TRN at A-Cube is not the TRN of this company."))
+        return problems
+
     @staticmethod
     def _nc_acube_blank():
         return dict.fromkeys(
@@ -108,8 +141,10 @@ class EInvoiceProviderAcube(models.Model):
     def _nc_acube_enqueue_check(self):
         for provider in self.filtered(lambda record: record.adapter == 'acube').sudo():
             provider.write({'nc_acube_check': 'queued', 'nc_acube_check_error': False})
-            provider.with_delay(channel=CHANNEL, description='Check the A-Cube connection',
-                                identity_key='nc-einv-acube-check-%s' % provider.id)._nc_job_acube_check()
+            self.env['ncollection.einvoice.health']._nc_release(provider)
+            provider.with_company(provider.company_id).with_delay(
+                channel=CHANNEL, priority=1, description='Check the A-Cube connection',
+                identity_key='nc-einv-acube-check-%s' % provider.id)._nc_job_acube_check()
 
     def _nc_participant_changed(self):
         result = super()._nc_participant_changed()
@@ -121,13 +156,15 @@ class EInvoiceProviderAcube(models.Model):
         provider = self.sudo()
         if provider.adapter != 'acube':
             return 'not A-Cube'
-        now = fields.Datetime.now()
+        now, Health = fields.Datetime.now(), self.env['ncollection.einvoice.health']
         try:
             entity = self.env['ncollection.einvoice']._nc_adapter(provider).fetch_participant()
         except (contract.AdapterError, UserError) as exc:
             # category, code and our own sentence: an AdapterError never carries a credential or a provider's text
             provider.write({'nc_acube_check': 'failed', 'nc_acube_checked_at': now,
                             'nc_acube_check_error': str(exc)[:300], 'state': 'configured'})
+            if isinstance(exc, contract.AdapterError):
+                Health._nc_note(provider, exc)
             _logger.warning('A-Cube connection check of provider %s failed: %s', provider.id,
                             getattr(exc, 'code', type(exc).__name__))
             return 'failed'
@@ -141,4 +178,5 @@ class EInvoiceProviderAcube(models.Model):
             # A-Cube registers the TIN on the network when the entity becomes Active (scheme 0235)
             vals['asp_participant_id'] = '0235:%s' % entity['tin'] if entity['status'] == 'Active' else False
         provider.write(vals)
+        Health._nc_note(provider)
         return 'ok'

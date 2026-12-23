@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_einvoice_alert_list" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.alert.list</field>
+        <field name="model">ncollection.einvoice.alert</field>
+        <field name="arch" type="xml">
+            <list string="E-invoicing alerts" create="false" edit="false" delete="false"
+                  decoration-danger="severity == 'critical' and state != 'resolved'"
+                  decoration-warning="severity == 'warning' and state != 'resolved'"
+                  decoration-muted="state == 'resolved'">
+                <field name="severity" optional="show"/>
+                <field name="kind"/>
+                <field name="record_count"/>
+                <field name="advice"/>
+                <field name="first_seen_at"/>
+                <field name="last_seen_at" optional="hide"/>
+                <field name="state"/>
+                <field name="acknowledged_by" optional="show"/>
+                <field name="resolved_at" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <button name="action_open_records" type="object" string="Open" invisible="state == 'resolved'"/>
+                <button name="action_acknowledge" type="object" string="I take care of it"
+                        invisible="state != 'open'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_einvoice_alert_search" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.alert.search</field>
+        <field name="model">ncollection.einvoice.alert</field>
+        <field name="arch" type="xml">
+            <search string="E-invoicing alerts">
+                <field name="kind"/>
+                <filter name="current" string="Not resolved" domain="[('state', '!=', 'resolved')]"/>
+                <filter name="critical" string="Act now" domain="[('severity', '=', 'critical')]"/>
+                <separator/>
+                <filter name="resolved" string="Resolved" domain="[('state', '=', 'resolved')]"/>
+                <group>
+                    <filter name="by_kind" string="Problem" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_einvoice_alert" model="ir.actions.act_window">
+        <field name="name">E-invoicing alerts</field>
+        <field name="res_model">ncollection.einvoice.alert</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_current': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing needs attention</p>
+            <p>Problems of UAE e-invoicing appear here by themselves and close by themselves when they are solved.</p>
+        </field>
+    </record>
+
+    <record id="view_einvoice_monitor_form" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.monitor.form</field>
+        <field name="model">ncollection.einvoice.monitor</field>
+        <field name="arch" type="xml">
+            <form string="Monitoring" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_refresh" type="object" string="Check again" class="btn-primary"/>
+                    <button name="%(action_einvoice_alert)d" type="action" string="Alert history"
+                            context="{'search_default_current': 0}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="company_id" readonly="1" options="{'no_open': True}"/></h1></div>
+                    <field name="monitor_late" invisible="1"/>
+                    <field name="is_live" invisible="1"/>
+                    <field name="live_ok" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not monitor_late">
+                        The scheduled check did not run in the last 30 minutes, so nobody is told about new problems. Tell the
+                        system operator. What is shown here was checked just now.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="provider_name">
+                        No service provider is set up for this company.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not provider_name or live_ok">
+                        Production is not confirmed for this company: nothing is sent or received.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not provider_name or is_live">
+                        Test environment (sandbox): these figures are about test documents.
+                    </div>
+                    <div class="alert alert-success" role="status"
+                         invisible="critical_count or warning_count or not provider_name or monitor_late">
+                        Nothing needs attention.
+                    </div>
+                    <group>
+                        <group string="Attention">
+                            <field name="critical_count"/>
+                            <field name="warning_count"/>
+                            <field name="monitor_ran_at"/>
+                        </group>
+                        <group string="Service provider">
+                            <field name="provider_name"/>
+                            <field name="last_answer_at"/>
+                            <field name="problem" invisible="not problem" class="text-danger"/>
+                            <field name="hold_until" invisible="not problem or not hold_until"/>
+                            <field name="webhooks"/>
+                        </group>
+                        <group string="Sent">
+                            <field name="waiting_count"/>
+                            <field name="followed_count"/>
+                            <field name="sent_count"/>
+                        </group>
+                        <group string="Received">
+                            <field name="received_count"/>
+                            <field name="last_sync_at"/>
+                            <field name="next_sync_at"/>
+                        </group>
+                    </group>
+                    <separator string="Alerts" invisible="not critical_count and not warning_count"/>
+                    <field name="alert_ids" readonly="1" invisible="not critical_count and not warning_count"
+                           context="{'list_view_ref': 'ncollection_uae_einvoicing.view_einvoice_alert_list'}"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_einvoice_monitor" model="ir.actions.server">
+        <field name="name">E-invoicing monitoring</field>
+        <field name="model_id" ref="model_ncollection_einvoice_monitor"/>
+        <field name="group_ids" eval="[(4, ref('group_einvoice_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+
+    <record id="view_einvoice_config_form_alerts" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.config.form.alerts</field>
+        <field name="model">ncollection.einvoice.config</field>
+        <field name="inherit_id" ref="view_einvoice_config_form"/>
+        <field name="arch" type="xml">
+            <field name="vat_issue_days" position="after">
+                <field name="alert_user_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_einvoice_live_wizard_form" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.live.wizard.form</field>
+        <field name="model">ncollection.einvoice.live.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirm production">
+                <field name="provider_id" invisible="1"/>
+                <div class="alert alert-danger" role="alert">
+                    <strong>Real tax documents.</strong> After this confirmation the e-invoices of this company are exchanged with
+                    its customers and reported to the Federal Tax Authority. They cannot be withdrawn, only corrected.
+                </div>
+                <group>
+                    <field name="company_id" options="{'no_open': True}"/>
+                    <field name="company_tin"/>
+                    <field name="company_trn"/>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not problems">
+                    <field name="problems" nolabel="1"/>
+                </div>
+                <group invisible="problems">
+                    <field name="typed_tin"/>
+                    <field name="understood"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm production" class="btn-danger"
+                            invisible="problems"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

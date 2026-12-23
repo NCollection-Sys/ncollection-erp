@@ -456,7 +456,7 @@ class TestHonestStates(CorrectionCase):
                 self.assertFalse(submission.next_poll_at)
             else:
                 self.assertAlmostEqual((submission.next_poll_at - fields.Datetime.now()).total_seconds(),
-                                       expected.total_seconds(), delta=30)
+                                       expected.total_seconds(), delta=expected.total_seconds() * 0.11)
 
     def test_an_invoice_changed_after_validation_is_not_submitted_with_the_old_xml(self):
         record = self._validated_einvoice()

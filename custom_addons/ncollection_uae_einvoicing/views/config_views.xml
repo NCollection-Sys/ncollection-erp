@@ -146,14 +146,50 @@
                     <div class="alert alert-info" role="status" invisible="adapter">
                         No provider adapter is installed: nothing can be submitted from this workspace yet.
                     </div>
+                    <field name="nc_is_live" invisible="1"/>
+                    <field name="nc_live_ok" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not nc_is_live or nc_live_ok">
+                        <strong>Production is not confirmed.</strong> Nothing is sent or received for this company until an
+                        e-invoicing activation administrator confirms it.
+                    </div>
                     <group>
                         <field name="name"/>
                         <field name="company_id"/>
                         <field name="adapter"/>
                         <field name="state" readonly="1"/>
                         <field name="asp_participant_id" readonly="1"/>
+                        <field name="nc_last_answer_at"/>
+                        <field name="nc_failure_kind" invisible="not nc_failure_kind" class="text-danger"/>
+                        <field name="nc_hold_until" invisible="not nc_failure_kind or not nc_hold_until"/>
                         <field name="nc_inbound_polled_at"/>
+                        <field name="nc_inbound_next_at" invisible="not nc_inbound_next_at"/>
                         <field name="nc_inbound_error" invisible="not nc_inbound_error" class="text-danger"/>
+                    </group>
+                    <group string="Operation" name="operation" invisible="not adapter">
+                        <group string="Regular checks">
+                            <field name="nc_poll_status_minutes"/>
+                            <field name="nc_poll_inbound_minutes"/>
+                            <field name="nc_calls_per_minute"/>
+                        </group>
+                        <group string="Production" invisible="not nc_is_live">
+                            <field name="nc_live_confirmed_at"/>
+                            <field name="nc_live_confirmed_by"/>
+                            <button name="action_nc_live_open" type="object" string="Confirm production" class="btn-danger"
+                                    groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="nc_live_ok"/>
+                            <button name="action_nc_live_stop" type="object" string="Stop production" class="btn-secondary"
+                                    groups="ncollection_uae_einvoicing.group_einvoice_operator,ncollection_uae_einvoicing.group_einvoice_manager"
+                                    invisible="not nc_live_ok"
+                                    confirm="Stop sending and receiving for this company? Documents already sent are still followed."/>
+                        </group>
+                        <group string="Webhooks">
+                            <field name="nc_webhook_enabled"/>
+                            <button name="action_nc_webhook_on" type="object" string="Switch on webhooks" class="btn-secondary"
+                                    groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="nc_webhook_enabled"
+                                    confirm="Webhooks are not needed: the regular checks read everything. The provider may not sign them, so they only make the system look earlier. Switch them on?"/>
+                            <button name="action_nc_webhook_off" type="object" string="Switch off webhooks" class="btn-secondary"
+                                    groups="ncollection_uae_einvoicing.group_einvoice_operator,ncollection_uae_einvoicing.group_einvoice_manager"
+                                    invisible="not nc_webhook_enabled"/>
+                        </group>
                     </group>
                     <!-- credentials: status only (configured, key version, who, when); the value is write-only -->
                     <group string="Credentials" name="credentials" groups="ncollection_uae_einvoicing.group_einvoice_manager">

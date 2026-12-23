@@ -95,6 +95,7 @@ class EInvoiceSecret(models.Model):
             raise UserError(self.env._("A credential cannot be empty."))
         self._nc_check_account_change(provider, secret_name)
         record = self.search([('provider_id', '=', provider.id), ('secret_name', '=', secret_name)], limit=1)
+        self.env['ncollection.einvoice.health']._nc_release(provider)  # it may be the correction everybody waits for
         context = {
             'db': self.env.cr.dbname,
             'company_id': provider.company_id.id,

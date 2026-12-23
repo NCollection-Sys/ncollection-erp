@@ -39,5 +39,15 @@
             <field name="interval_type">minutes</field>
             <field name="active" eval="True"/>
         </record>
+        <!-- Reads this database only, and not in the job queue: a queue that stopped must be noticed. -->
+        <record id="cron_einvoice_monitor" model="ir.cron">
+            <field name="name">UAE e-invoicing: monitoring</field>
+            <field name="model_id" ref="model_ncollection_einvoice_alert"/>
+            <field name="state">code</field>
+            <field name="code">model._nc_cron_check()</field>
+            <field name="interval_number">10</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
     </data>
 </odoo>

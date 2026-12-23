@@ -51,10 +51,11 @@ SERVICE_USER_XMLID = 'ncollection_uae_einvoicing.user_einvoice_service'
 POLL_INTERVAL = timedelta(minutes=15)
 LEASE = timedelta(minutes=10)
 RECONCILE_GRACE = timedelta(minutes=15)
-# how often an accepted document is polled while something is still open: quickly at first, then less and less. After
-# the last step only the Refresh button (or a callback) reads it again
+PRIORITY_SUBMIT, PRIORITY_INBOUND, PRIORITY_STATUS = 10, 15, 20  # the queue runs the lowest number first
+# how often an accepted document is polled while something is still open: quickly at first (the company's own setting,
+# POLL_INTERVAL by default), then less and less. After the last step only the Refresh button (or a callback) reads it
 POLL_SCHEDULE = (
-    (timedelta(days=1), POLL_INTERVAL),
+    (timedelta(days=1), timedelta(0)),
     (timedelta(days=7), timedelta(hours=2)),
     (timedelta(days=45), timedelta(hours=24)),
 )
@@ -138,6 +139,7 @@ class EInvoiceSubmission(models.Model):
         "before anything is sent again.")
     restarted_at_attempt = fields.Integer(readonly=True, help="Retries are counted from the last manual restart.")
     next_poll_at = fields.Datetime(readonly=True, index=True)
+    poll_failures = fields.Integer(readonly=True, help="Status reads that failed since the last one that worked.")
     environment = fields.Char(
         readonly=True, help="The provider and the environment (sandbox, production) this document was submitted to. "
         "It is never sent to, or asked of, another one.")
@@ -393,6 +395,7 @@ class EInvoiceTransport(models.Model):
             engine = record.sudo()
             provider = engine._nc_provider()
             request = self.env['ncollection.einvoice.adapter'].sudo()._nc_submission_request(engine)
+            provider._nc_require_live()
             existing = self.env['ncollection.einvoice.submission'].sudo().search(
                 [('idempotency_key', '=', request.idempotency_key)], limit=1)
             if existing:
@@ -430,6 +433,7 @@ class EInvoiceTransport(models.Model):
                 record._nc_freeze_move()
                 record._nc_require_unchanged()
                 record.sudo()._transition('submission_state', 'queued', 'restarted')
+            self.env['ncollection.einvoice.health']._nc_release(submission.provider_id)
             submission.sudo().write({'state': 'retry_wait', 'next_attempt_at': fields.Datetime.now(),
                                      'restarted_at_attempt': submission.attempt_count})
             record.sudo()._log('submission_restarted', 'by an administrator')
@@ -453,16 +457,16 @@ class EInvoiceSubmissionEngine(models.Model):
     def _nc_enqueue(self):
         for submission in self:
             eta = submission.next_attempt_at
-            submission.with_delay(
-                channel=CHANNEL, eta=eta if eta and eta > fields.Datetime.now() else None,
+            submission.with_company(submission.company_id).with_delay(
+                channel=CHANNEL, priority=PRIORITY_SUBMIT, eta=eta if eta and eta > fields.Datetime.now() else None,
                 description='E-invoice submit %s' % submission.einvoice_id.name,
                 identity_key='nc-einv-submit-%s-%d' % (submission.idempotency_key, submission.attempt_count),
             )._nc_job_submit()
 
     def _nc_enqueue_poll(self):
         for submission in self:
-            submission.with_delay(
-                channel=CHANNEL, description='E-invoice status %s' % submission.einvoice_id.name,
+            submission.with_company(submission.company_id).with_delay(
+                channel=CHANNEL, priority=PRIORITY_STATUS, description='E-invoice status %s' % submission.einvoice_id.name,
                 identity_key='nc-einv-poll-%s' % submission.idempotency_key,
             )._nc_job_poll()
 
@@ -479,13 +483,17 @@ class EInvoiceSubmissionEngine(models.Model):
             stale.einvoice_id._log(
                 'lease_expired', 'a worker stopped mid-send; the ASP is asked before anything is sent')
         due = Sub.search([('state', 'in', ('queued', 'retry_wait')), ('next_attempt_at', '<=', now)])
-        companies = due.company_id.filtered(self.env['ncollection.einvoice']._nc_switched_on)
-        due.filtered(lambda sub: sub.company_id in companies)._nc_enqueue()
-        polls = Sub.search([
-            ('state', '=', 'done'), ('asp_document_id', '!=', False),
-            ('next_poll_at', '<=', now),
-        ], order='next_poll_at', limit=200)
-        polls._nc_enqueue_poll()
+        providers = due.provider_id.filtered(lambda provider: provider._nc_ready())
+        due.filtered(lambda sub: sub.provider_id in providers)._nc_enqueue()
+        # company by company, each with its own share: one company's thousands never hold up another's few. What does
+        # not fit is still due at the next run, the longest waiting first
+        for provider in self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]):
+            if self.env['ncollection.einvoice.health']._nc_held_until(provider):
+                continue
+            Sub.search([
+                ('provider_id', '=', provider.id), ('state', '=', 'done'), ('asp_document_id', '!=', False),
+                ('next_poll_at', '<=', now),
+            ], order='next_poll_at', limit=provider._nc_poll_batch())._nc_enqueue_poll()
         return True
 
     # ------------------------------------------------------------------ the jobs (these call the provider)
@@ -511,8 +519,13 @@ class EInvoiceSubmissionEngine(models.Model):
         now = fields.Datetime.now()
         if sub.state not in ('queued', 'retry_wait') or (sub.next_attempt_at and sub.next_attempt_at > now):
             return 'nothing to do (%s)' % sub.state
-        if not self.env['ncollection.einvoice']._nc_switched_on(sub.company_id):
+        if not sub.provider_id._nc_ready():
             return 'switched off'  # it stays queued: the cron enqueues it again once e-invoicing is back on
+        health = self.env['ncollection.einvoice.health']
+        held = health._nc_held_until(sub.provider_id, ('authentication', 'rate_limited'))
+        if held:
+            sub.next_attempt_at = held  # nobody is asked and no attempt is spent
+            return 'held'
         sends = self.env['ncollection.einvoice.submission.send']
         # read before anything that can fail: while an earlier send is open EVERY failure below leaves its outcome
         # unknown. If it cannot be read the job fails here, with nothing written and nothing sent
@@ -550,7 +563,9 @@ class EInvoiceSubmissionEngine(models.Model):
                 status='failed', correlation_id=sub.correlation_id, idempotency_key=sub.idempotency_key,
                 error=contract.AdapterError(contract.ErrorCategory.TRANSIENT, type(exc).__name__, 'adapter failure'),
                 not_stored=not called)
-        return sub._nc_apply_result(result, number, reconciling)
+        outcome = sub._nc_apply_result(result, number, reconciling)
+        health._nc_note(sub.provider_id, result.error)
+        return outcome
 
     def _nc_require_environment(self):
         """The provider must be the one, and in the environment, this document was submitted to: another one would
@@ -674,7 +689,12 @@ class EInvoiceSubmissionEngine(models.Model):
             return 'not acknowledged'
         now = fields.Datetime.now()
         age = now - (sub.last_attempt_at or sub.create_date or now)  # the last attempt is the one that was accepted
-        interval = next((every for until, every in POLL_SCHEDULE if age < until), None)
+        health = self.env['ncollection.einvoice.health']
+        held = health._nc_held_until(sub.provider_id)
+        if held:
+            sub.next_poll_at = held
+            return 'held'
+        interval = sub.provider_id._nc_status_interval(age, sub.idempotency_key)
         sub.write({'last_polled_at': now, 'next_poll_at': now + interval if interval else False})
         try:
             sub._nc_require_environment()
@@ -682,9 +702,16 @@ class EInvoiceSubmissionEngine(models.Model):
                                                                                sub.correlation_id)
         except contract.AdapterError as exc:
             sub.einvoice_id._log('status_poll_failed', str(exc))
-            if exc.retry_after and sub.next_poll_at:
-                sub.next_poll_at = max(sub.next_poll_at, now + timedelta(seconds=exc.retry_after))
+            health._nc_note(sub.provider_id, exc)
+            failures = sub.poll_failures + 1
+            if interval or not backoff.exhausted(failures):  # the last read of the schedule is not lost to one failure
+                sub.next_poll_at = now + max(interval or timedelta(0), timedelta(
+                    seconds=backoff.delay(failures, sub.idempotency_key, exc.retry_after)))
+            sub.poll_failures = failures
             return 'poll failed'
+        health._nc_note(sub.provider_id)
+        if sub.poll_failures:
+            sub.poll_failures = 0
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
         sub.einvoice_id._nc_archive_artifacts(status.artifacts)
         if not status.incomplete and (status.settled or not sub.einvoice_id._nc_awaits_provider()):

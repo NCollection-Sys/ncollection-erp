@@ -21,16 +21,22 @@ def _jitter(key, attempt):
     return (unit * 2 - 1) * JITTER_FRACTION  # -0.2..+0.2
 
 
-def delay(attempt, key='', retry_after=None):
-    """Seconds to wait before attempt ``attempt + 1``, after ``attempt`` failed (attempt >= 1)."""
+def delay(attempt, key='', retry_after=None, cap=CAP_SECONDS):
+    """Seconds to wait before attempt ``attempt + 1``, after ``attempt`` failed (attempt >= 1). ``cap`` shortens the
+    growth only; a provider's ``Retry-After`` is honoured up to CAP_SECONDS."""
     if attempt < 1:
         raise ValueError('attempt starts at 1')
-    raw = min(CAP_SECONDS, BASE_SECONDS * (2 ** (attempt - 1)))
+    raw = min(cap, BASE_SECONDS * (2 ** min(attempt - 1, 16)))
     seconds = int(round(raw * (1 + _jitter(key, attempt))))
-    seconds = max(1, min(CAP_SECONDS, seconds))
+    seconds = max(1, min(cap, seconds))
     if retry_after:
         seconds = max(seconds, min(int(retry_after), CAP_SECONDS))
     return seconds
+
+
+def spread(seconds, key, moment):
+    """A regular interval, moved by up to 10 % so that the companies of one account do not all ask at once."""
+    return int(round(seconds * (1 + _jitter(key, int(moment)) / 2)))
 
 
 def exhausted(attempt):

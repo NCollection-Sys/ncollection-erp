@@ -17,6 +17,12 @@
         <field name="comment">Non-interactive account that runs submission and status jobs and is the only one allowed to decrypt a provider credential. Not for human users.</field>
     </record>
 
+    <record id="group_einvoice_operator" model="res.groups">
+        <field name="name">UAE e-invoicing: activation administrator</field>
+        <field name="comment">Switches on webhooks and confirms that a company's real e-invoices may leave. Implied by no group: a Platform Administrator who entered the workspace holds it, nobody else unless named.</field>
+        <field name="implied_ids" eval="[(4, ref('group_einvoice_manager'))]"/>
+    </record>
+
     <!-- Multi-company: every model of the engine is scoped to the user's companies. A child inherits through its parent. -->
     <record id="rule_einvoice_config_company" model="ir.rule">
         <field name="name">E-invoice config: own company</field>
@@ -136,5 +142,25 @@
         <field name="name">Evidence export: own company</field>
         <field name="model_id" ref="model_ncollection_einvoice_export"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_health_company" model="ir.rule">
+        <field name="name">E-invoice provider access: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_health"/>
+        <field name="domain_force">[('provider_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_alert_company" model="ir.rule">
+        <field name="name">E-invoice alert: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_alert"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_monitor_company" model="ir.rule">
+        <field name="name">E-invoice monitoring: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_monitor"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_live_wizard_company" model="ir.rule">
+        <field name="name">E-invoice production confirmation: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_live_wizard"/>
+        <field name="domain_force">[('provider_id.company_id', 'in', company_ids)]</field>
     </record>
 </odoo>

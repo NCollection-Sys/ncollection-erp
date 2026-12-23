@@ -62,6 +62,8 @@ from urllib.parse import urlencode
 
 from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
 
+from .call_gate import CallGate
+
 HOSTS = {'sandbox': 'https://ae-sandbox.api.acubeapi.com', 'production': 'https://ae.api.acubeapi.com'}
 LOGIN_URL = 'https://common.api.acubeapi.com/login'
 # the server operator's switch: without it the production host is unreachable whatever a provider record says
@@ -69,6 +71,9 @@ PRODUCTION_ENV = 'NC_ACUBE_ALLOW_PRODUCTION'
 ACCOUNT_FILE_ENV = 'NC_ACUBE_ACCOUNT_FILE_%s'  # the operator's login: {"email": ..., "password": ...}
 # {"<database>": {"uuid": "<its database.uuid>",
 #                 "companies": {"<company id>": {"tin": "<TIN>", "entities": ["<current uuid>", "<earlier uuid>"]}}}}
+# requests per minute of the operator's account, all companies together. Unset: no limit of ours, A-Cube's 429 is
+# respected in any case. A-Cube publishes no figure, so none is assumed here
+CALLS_ENV = 'NC_ACUBE_CALLS_PER_MINUTE'
 BINDINGS_FILE_ENV = 'NC_ACUBE_BINDINGS_FILE_%s'
 CALLBACK_HEADER = 'X-NC-Webhook-Token'
 TIMEOUT = 30
@@ -203,6 +208,18 @@ class AcubeAdapter(contract.AdapterBase):
         self.environment = environment
         self.base = HOSTS[environment]
         self.platform_account = getattr(provider, 'nc_acube_account', None) == 'platform'
+        self.gate = None if transport else self._gate(provider)
+        if self.gate:
+            self.transport = self.gate.guard(self.transport)
+
+    def _gate(self, provider):
+        """One pace for everybody who uses the same A-Cube account from this server."""
+        limit = os.environ.get(CALLS_ENV, '') if self.platform_account \
+            else getattr(provider, 'nc_calls_per_minute', 0)
+        return CallGate(
+            'acube-%s-platform' % self.environment if self.platform_account
+            else 'acube-%s-%s-%s' % (self.environment, self._database(), provider.id),
+            int(limit) if str(limit).isdigit() else 0)
 
     # ------------------------------------------------------------------ authentication
     def _database(self):
@@ -591,7 +608,8 @@ class AcubeAdapter(contract.AdapterBase):
         try:
             response = self._post(collection, request.xml, token)
         except contract.AdapterError as exc:
-            return self._failed(request, exc)  # sent, no usable answer: the outcome is UNKNOWN
+            # held back by our own gate: it never left. Otherwise sent, no usable answer: the outcome is UNKNOWN
+            return self._failed(request, exc, not_stored=exc.code == 'rate-limited')
         digest = hashlib.sha256(response.body).hexdigest()
         if response.status in (200, 201, 202):
             try:

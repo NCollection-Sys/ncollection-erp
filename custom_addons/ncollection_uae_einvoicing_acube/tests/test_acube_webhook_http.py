@@ -27,6 +27,7 @@ class TestAcubeWebhookHttp(HttpCase):
         self.provider = self.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'A-Cube HTTP', 'company_id': company.id, 'adapter': 'acube',
              'nc_acube_environment': 'sandbox', 'nc_acube_account': 'own'})
+        self.provider.action_nc_webhook_on()
         manager = self.env.ref('ncollection_uae_einvoicing.group_einvoice_manager')
         self.env.user.write({'group_ids': [(4, manager.id)]})
         self.env['ncollection.einvoice.secret'].set_secret(self.provider, 'webhook_token', TOKEN)
@@ -56,6 +57,12 @@ class TestAcubeWebhookHttp(HttpCase):
     def test_a_stranger_learns_and_changes_nothing(self):
         self.assertEqual(self.post(self.event(), token='x' * 43), 401)
         self.assertEqual(self.post(self.event(), provider=self.provider.id + 100000), 401)
+        self.assertFalse(self.logged())
+
+    def test_a_webhook_that_was_not_switched_on_is_a_stranger(self):
+        self.assertFalse(self.provider.copy_data()[0].get('nc_webhook_enabled'))
+        self.provider.sudo().action_nc_webhook_off()
+        self.assertEqual(self.post(self.event()), 401)
         self.assertFalse(self.logged())
 
     def test_events_without_an_id_are_all_acted_on(self):

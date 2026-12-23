@@ -40,6 +40,9 @@ class ErrorCategory(enum.Enum):
     CONFIGURATION = 'configuration'  # the adapter or the provider record is not usable as configured
 
 
+# what a failure says about the PROVIDER or the access to it, whatever document was being handled (:func:`failure_kind`)
+CONNECTION_CODES = ('timeout', 'timeouterror', 'connectionerror', 'sslerror', 'proxyerror', 'chunkedencodingerror')
+
 RETRYABLE = frozenset({ErrorCategory.TRANSIENT})
 # refused before the document was looked at: the provider cannot hold it
 NEVER_PROCESSED = frozenset({ErrorCategory.AUTHENTICATION, ErrorCategory.CONFIGURATION})
@@ -63,6 +66,23 @@ class AdapterError(Exception):
 
     def __str__(self):
         return '%s/%s: %s' % (self.category.value, self.code, self.message)
+
+
+def failure_kind(error):
+    """'authentication' | 'configuration' | 'rate_limited' | 'connectivity' | 'unexpected', or None when the failure is
+    about one document only and says nothing about the provider."""
+    if error.category == ErrorCategory.AUTHENTICATION:
+        return 'authentication'
+    if error.category == ErrorCategory.CONFIGURATION:
+        return 'configuration'
+    if error.http_status == 429 or error.code == 'rate-limited':
+        return 'rate_limited'
+    if error.category != ErrorCategory.TRANSIENT or error.code in ('outcome-unknown', 'accepted-without-id'):
+        return None
+    if (error.http_status or 0) >= 500 or error.http_status == 408 \
+            or str(error.code).lower().endswith(CONNECTION_CODES):
+        return 'connectivity'
+    return 'unexpected'
 
 
 @dataclass(frozen=True)

@@ -27,3 +27,5 @@ from . import test_export_package
 from . import test_foreign_buyer
 from . import test_uuid_identity
 from . import test_onboarding
+from . import test_operations
+from . import test_monitor

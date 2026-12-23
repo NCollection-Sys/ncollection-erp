@@ -422,7 +422,8 @@ class TestInboundValidation(InboundCase):
         self.assertIn('poll failed', Inbound._nc_job_poll(self.provider.id))
         self.assertEqual(self.provider.nc_inbound_cursor, '3')
         self.assertTrue(self.provider.nc_inbound_error)
-        self.assertGreater(self.provider.nc_inbound_polled_at, fields.Datetime.now() + timedelta(minutes=40))
+        self.assertGreater(self.provider.nc_inbound_next_at, fields.Datetime.now() + timedelta(minutes=55))
+        self.assertFalse(self.provider.nc_inbound_polled_at, 'the last check that WORKED')
 
     def test_what_is_already_recorded_is_not_fetched_again(self):
         self._receive(self._xml())

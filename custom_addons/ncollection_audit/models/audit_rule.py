@@ -179,6 +179,9 @@ SENSITIVE_MODELS = frozenset({
     'ncollection.einvoice.submission',
     # not a document, but the moment a shared provider account was asked: when OTHER customers received something
     'ncollection.einvoice.poll.gate',
+    # written by the engine every few minutes: how the provider answers, and alerts (which keep their own history)
+    'ncollection.einvoice.health',
+    'ncollection.einvoice.alert',
     # the provider's calls: its own log, written by the engine only, shown to the e-invoicing manager
     'ncollection.einvoice.webhook',
     'ncollection.einvoice.submission.attempt',

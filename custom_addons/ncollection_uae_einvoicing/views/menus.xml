@@ -8,6 +8,9 @@
     <menuitem id="menu_einvoice_documents" name="E-Invoices" parent="menu_einvoice_root" sequence="10"
               action="action_einvoice" groups="ncollection_uae_einvoicing.group_einvoice_user"/>
 
+    <menuitem id="menu_einvoice_monitor" name="Monitoring" parent="menu_einvoice_root" sequence="30"
+              action="action_einvoice_monitor" groups="ncollection_uae_einvoicing.group_einvoice_user"/>
+
     <menuitem id="menu_einvoice_configuration" name="Configuration" parent="menu_einvoice_root" sequence="90"
               groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
     <menuitem id="menu_einvoice_config" name="Settings" parent="menu_einvoice_configuration" sequence="10"

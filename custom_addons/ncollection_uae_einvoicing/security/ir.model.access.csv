@@ -49,3 +49,8 @@ access_nc_einv_secret_wizard_manager,ncollection.einvoice.secret.wizard.manager,
 access_nc_einv_export_manager,ncollection.einvoice.export.manager,model_ncollection_einvoice_export,group_einvoice_manager,1,0,0,0
 access_nc_einv_webhook_manager,ncollection.einvoice.webhook.manager,model_ncollection_einvoice_webhook,group_einvoice_manager,1,0,0,0
 access_nc_einv_poll_gate_system,ncollection.einvoice.poll.gate.system,model_ncollection_einvoice_poll_gate,base.group_system,1,0,0,0
+access_nc_einv_health_user,ncollection.einvoice.health.user,model_ncollection_einvoice_health,group_einvoice_user,1,0,0,0
+access_nc_einv_health_service,ncollection.einvoice.health.service,model_ncollection_einvoice_health,group_einvoice_service,1,0,0,0
+access_nc_einv_alert_user,ncollection.einvoice.alert.user,model_ncollection_einvoice_alert,group_einvoice_user,1,0,0,0
+access_nc_einv_monitor_user,ncollection.einvoice.monitor.user,model_ncollection_einvoice_monitor,group_einvoice_user,1,0,1,0
+access_nc_einv_live_wizard_operator,ncollection.einvoice.live.wizard.operator,model_ncollection_einvoice_live_wizard,group_einvoice_operator,1,1,1,0

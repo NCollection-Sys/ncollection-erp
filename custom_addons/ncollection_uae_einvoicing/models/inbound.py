@@ -46,13 +46,14 @@ from odoo.addons.queue_job.exception import RetryableJobError
 from ..lib import adapter_contract as contract
 from ..lib import backoff, inbound_parse, spec, validator
 from .guards import without_unsafe_defaults
+from .transport import PRIORITY_INBOUND
 
 _logger = logging.getLogger(__name__)
 
 CHANNEL = 'root.einvoice'
 VALIDATOR_URL_ENV = 'NC_EINVOICE_VALIDATOR_URL'
 VALIDATOR_TOKEN_ENV = 'NC_EINVOICE_VALIDATOR_TOKEN'
-INBOUND_POLL_INTERVAL = timedelta(minutes=15)
+INBOUND_BACKOFF_CAP = 3600  # seconds: an ASP that is back is asked again within the hour
 ANNOUNCED_POLL_SPACING = timedelta(seconds=30)  # a shared account announces every customer's documents
 FETCH_RETRY_SECONDS = 900
 SWITCHED_OFF_RETRY_SECONDS = 3600
@@ -579,10 +580,11 @@ class EInvoiceInbound(models.Model):
     def _nc_enqueue_process(self):
         for record in self:
             eta = record.next_attempt_at
-            record.with_delay(channel=CHANNEL, eta=eta if eta and eta > fields.Datetime.now() else None,
-                              description='Inbound e-invoice %s' % record.id,
-                              identity_key=record._nc_process_identity(),
-                              )._nc_job_process()
+            record.with_company(record.company_id).with_delay(
+                channel=CHANNEL, priority=PRIORITY_INBOUND,
+                eta=eta if eta and eta > fields.Datetime.now() else None,
+                description='Inbound e-invoice %s' % record.id, identity_key=record._nc_process_identity(),
+            )._nc_job_process()
 
     def _nc_job_process(self):
         self.ensure_one()
@@ -606,8 +608,9 @@ class EInvoiceInbound(models.Model):
                 [('identity_key', '=', identity), ('state', 'not in', ('done', 'cancelled'))], limit=1):
             return False
         # max_retries=0: a provider that cannot be reached is asked until it answers; the document is never given up
-        self.with_delay(channel=CHANNEL, description='Fetch inbound e-invoice', identity_key=identity, max_retries=0,
-                        )._nc_job_fetch(provider.id, asp_document_id)
+        self.with_company(provider.company_id).with_delay(
+            channel=CHANNEL, priority=PRIORITY_INBOUND, description='Fetch inbound e-invoice', identity_key=identity,
+            max_retries=0)._nc_job_fetch(provider.id, asp_document_id)
         return True
 
     @api.model
@@ -615,9 +618,13 @@ class EInvoiceInbound(models.Model):
         provider = self.env['ncollection.einvoice.provider'].sudo().browse(provider_id).exists()
         if not provider:
             return 'no provider'
-        if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
+        if not provider._nc_ready():
             raise RetryableJobError('e-invoicing is switched off', seconds=SWITCHED_OFF_RETRY_SECONDS,
                                     ignore_retry=True)
+        held = self.env['ncollection.einvoice.health']._nc_held_until(provider)
+        if held:
+            raise RetryableJobError('the provider is not asked at the moment', ignore_retry=True,
+                                    seconds=max(1, int((held - fields.Datetime.now()).total_seconds()) + 1))
         try:
             record = self._nc_receive(provider, asp_document_id)
         except contract.AdapterError as exc:
@@ -637,9 +644,10 @@ class EInvoiceInbound(models.Model):
     def _nc_enqueue_poll(self, provider, announced=False):
         """Ask the provider for this company's new documents. ``announced``: a shared account's webhook asks to look,
         for a document that may be another customer's; however many come, one job waits."""
-        self.with_delay(channel=CHANNEL, description='Poll inbound e-invoices',
-                        identity_key='nc-einv-inbound-%s-%s' % ('look' if announced else 'poll', provider.id),
-                        )._nc_job_poll(provider.id, announced)
+        self.with_company(provider.company_id).with_delay(
+            channel=CHANNEL, priority=PRIORITY_INBOUND, description='Poll inbound e-invoices',
+            identity_key='nc-einv-inbound-%s-%s' % ('look' if announced else 'poll', provider.id),
+        )._nc_job_poll(provider.id, announced)
 
     @api.model
     def _nc_job_poll(self, provider_id, announced=False):
@@ -648,8 +656,14 @@ class EInvoiceInbound(models.Model):
         provider = self.env['ncollection.einvoice.provider'].sudo().browse(provider_id).exists()
         if not provider or not provider.adapter:
             return 'no provider'
-        if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
+        if not provider._nc_ready():
             return 'switched off'  # the cursor stays: the next poll starts from it
+        Health = self.env['ncollection.einvoice.health']
+        held = Health._nc_held_until(provider)
+        if held:
+            if not announced:
+                provider.nc_inbound_next_at = held
+            return 'held'
         Gate = self.env['ncollection.einvoice.poll.gate']
         not_before = Gate._nc_enter(provider)
         now = fields.Datetime.now()
@@ -660,13 +674,16 @@ class EInvoiceInbound(models.Model):
         try:
             ids, cursor = adapter.list_inbound(provider.nc_inbound_cursor or None)
         except contract.AdapterError as exc:
-            retry_after = timedelta(seconds=exc.retry_after or 0)
-            Gate._nc_hold(provider, max(retry_after, ANNOUNCED_POLL_SPACING))
+            Gate._nc_hold(provider, max(timedelta(seconds=exc.retry_after or 0), ANNOUNCED_POLL_SPACING))
             _logger.warning('Inbound poll of provider %s failed: %s/%s', provider.id, exc.category.value, exc.code)
             if not announced:
                 # the cursor stays where it was, so nothing is skipped; the next poll starts again from it
-                provider.write({'nc_inbound_polled_at': fields.Datetime.now() + max(
-                    retry_after - INBOUND_POLL_INTERVAL, timedelta(0)), 'nc_inbound_error': str(exc)[:200]})
+                failures = provider.nc_inbound_failures + 1
+                Health._nc_note(provider, exc)
+                provider.write({
+                    'nc_inbound_failures': failures, 'nc_inbound_error': str(exc)[:200],
+                    'nc_inbound_next_at': fields.Datetime.now() + timedelta(seconds=backoff.delay(
+                        failures, 'inbound-%s' % provider.id, exc.retry_after, cap=INBOUND_BACKOFF_CAP))})
             return 'poll failed: %s' % exc.code
         Gate._nc_hold(provider, ANNOUNCED_POLL_SPACING)
         new = [asp_document_id for asp_document_id in ids if self._nc_enqueue_fetch(provider, asp_document_id)]
@@ -674,8 +691,11 @@ class EInvoiceInbound(models.Model):
             for asp_document_id in new:
                 self.env['ncollection.einvoice.webhook']._nc_log_inbound(provider, asp_document_id)
         else:
-            provider.write({'nc_inbound_cursor': cursor, 'nc_inbound_polled_at': fields.Datetime.now(),
-                            'nc_inbound_error': False})
+            now = fields.Datetime.now()
+            Health._nc_note(provider)
+            provider.write({'nc_inbound_cursor': cursor, 'nc_inbound_polled_at': now, 'nc_inbound_error': False,
+                            'nc_inbound_failures': 0, 'nc_inbound_next_at': now + timedelta(seconds=backoff.spread(
+                                provider.nc_poll_inbound_minutes * 60, 'inbound-%s' % provider.id, now.timestamp()))})
         return '%d listed' % len(ids)
 
     @api.model
@@ -683,9 +703,9 @@ class EInvoiceInbound(models.Model):
         """Cron: enqueue inbound polls and due re-validations. Enqueues only; the provider is called by the jobs."""
         now = fields.Datetime.now()
         for provider in self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]):
-            if not self.env['ncollection.einvoice']._nc_switched_on(provider.company_id):
+            if not provider._nc_ready():
                 continue
-            if not provider.nc_inbound_polled_at or provider.nc_inbound_polled_at < now - INBOUND_POLL_INTERVAL:
+            if not provider.nc_inbound_next_at or provider.nc_inbound_next_at <= now:
                 self._nc_enqueue_poll(provider)
         self.sudo().search([('state', '=', 'validating'), ('next_attempt_at', '<=', now)])._nc_enqueue_process()
         return True
@@ -763,6 +783,8 @@ class EInvoiceProviderInbound(models.Model):
 
     nc_inbound_cursor = fields.Char(readonly=True, copy=False, help="The provider's position in its inbound list.")
     nc_inbound_polled_at = fields.Datetime(string='Incoming last checked', readonly=True, copy=False)
+    nc_inbound_next_at = fields.Datetime(string='Incoming next check', readonly=True, copy=False)
+    nc_inbound_failures = fields.Integer(string='Failed incoming checks in a row', readonly=True, copy=False)
     nc_inbound_error = fields.Char(string='Last inbound poll error', readonly=True, copy=False)
     nc_inbound_environment = fields.Char(readonly=True, copy=False, help="Where the received e-invoices came from.")
 

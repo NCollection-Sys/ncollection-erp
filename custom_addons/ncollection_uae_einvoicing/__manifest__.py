@@ -2,7 +2,7 @@
 # (C8101 wants the OCA as author; this is a proprietary NCollection module.)
 {
     'name': 'NCollection UAE E-Invoicing',
-    'version': '19.0.1.9.1',
+    'version': '19.0.1.10.0',
     'category': 'Accounting/Localizations',
     'summary': 'UAE e-invoicing engine (PINT-AE): reconciliation, XML generation, validation boundary, status model, '
     'audit and archive for customer invoices and credit notes, and a provider-independent ASP transport engine '
@@ -42,6 +42,7 @@
         'views/einvoice_views.xml',
         'views/transport_views.xml',
         'views/config_views.xml',
+        'views/monitor_views.xml',
         'views/menus.xml',
         'views/inbound_views.xml',
         'views/self_billing_views.xml',
