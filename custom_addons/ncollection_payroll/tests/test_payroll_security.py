@@ -214,6 +214,28 @@ class TestPayrollSecurity(PayrollCase):
         mine = self.env['hr.department'].create({'name': 'Mine S11', 'manager_id': own.id})
         with self.assertRaises(AccessError), self.env.cr.savepoint():
             outsider.with_user(officer).write({'department_id': mine.id})
+        # the employee's versions: a default, a template, a later date, the current version, an older one coming back
+        Version = self.env['hr.version'].with_user(officer)
+        template = self.env['hr.version'].create({'name': 'Template S11', 'department_id': mine.id})
+        moved = self._employee('Moved S11', 7000.0)
+        moved.version_id.write({'department_id': mine.id, 'date_version': date(2025, 1, 1)})
+        newer = moved.create_version({'date_version': date(2025, 6, 1), 'department_id': department.id})
+        moved.invalidate_recordset()
+        self.assertEqual(moved.current_version_id, newer)
+        routes = {
+            'default': lambda: Version.with_context(default_department_id=mine.id).create(
+                {'employee_id': outsider.id, 'date_version': date(2026, 1, 1)}),
+            'template': lambda: Version.create({'employee_id': outsider.id, 'date_version': date(2026, 1, 1),
+                                                'contract_template_id': template.id, 'department_id': mine.id}),
+            'later date': lambda: Version.create({'employee_id': outsider.id, 'date_version': date(2099, 1, 1),
+                                                  'department_id': mine.id}),
+            'version department': lambda: outsider.version_id.with_user(officer).write({'department_id': mine.id}),
+            'archive the newer version': lambda: newer.with_user(officer).write({'active': False}),
+            'delete the newer version': lambda: newer.with_user(officer).unlink(),
+        }
+        for name, change in routes.items():
+            with self.subTest(change=name), self.assertRaises(AccessError), self.env.cr.savepoint():
+                change()
         self.assertNotIn(slip, self.env['hr.payslip'].with_user(officer).search([]))
         # ordinary HR work is untouched, and a Payroll Manager may do it
         department.with_user(officer).write({'name': 'Renamed S11', 'manager_id': outsider.id})

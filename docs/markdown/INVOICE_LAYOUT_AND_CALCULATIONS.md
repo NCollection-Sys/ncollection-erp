@@ -137,8 +137,9 @@ again the next time the order is invoiced. To stop invoicing the rest, lower the
 invoiced; to charge more, add another charge. A price typed on a charge line is refused by the server. A supplier's
 bill may carry another price, as for any purchase line.
 - The ORDER LINK decides that an invoice line is a charge of the order. The bill screen's Auto-complete, and a line matched
-  with the order afterwards, send only the link; the server sets the marker (`_nc_mark_order_charges`), so the charge follows
-  the quantities, stays out of the products and is never billed twice there either.
+  with the order afterwards, send only the link; the server sets the marker (`_nc_mark_order_charges`), so the charge
+  stays out of the products and is never billed twice there either. An auto-completed charge follows the quantities; the
+  figure of a line matched afterwards is the supplier's own and is kept.
 
 **Accounting.** The invoice line is booked on the definition's own account and analytic distribution, with the taxes of
 the order line. **Stock.** The line's product is a service, created on first use, never offered in product lists.

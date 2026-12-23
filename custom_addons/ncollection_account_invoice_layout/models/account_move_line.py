@@ -412,6 +412,10 @@ class AccountMoveLine(models.Model):
                 super(AccountMoveLine, typed).write({'nc_order_charge_follows': False})
         result = super().write(vals)
         if {'purchase_line_id', 'sale_line_ids'} & set(vals):
+            relinked = self.filtered(lambda line: line.nc_order_charge_type_id and not line._nc_order_charge_line())
+            if relinked:                # linked to a product now, or to nothing: an ordinary line again
+                super(AccountMoveLine, relinked).write({
+                    'nc_order_charge_type_id': False, 'nc_order_charge_follows': False})
             self._nc_mark_order_charges()
         if 'quantity' in vals:
             self.filtered(lambda line: not line.nc_order_charge_type_id).move_id._nc_follow_order_charges()

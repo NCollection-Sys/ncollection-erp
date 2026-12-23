@@ -126,7 +126,7 @@ Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
   and a SECOND manager approves. Allowances: payroll manager / HR manager only. Residual (Odoo core design): the
   contract `wage` stays readable by HR officers.
 - **An officer cannot widen that scope** (`models/payroll_scope.py`). An officer is also an HR officer, who edits
-  departments, employees and their users - the three things the scope is built from. An edit that would open the payroll of
+  departments, employees, their versions and their users. An edit that would open the payroll of
   one more existing employee to the person making it is refused on every route (screen, RPC, resource). New hires, and
   changes by a Payroll Manager, an HR administrator or the workspace Owner, are not affected.
 - **Approved figures are frozen (HIGH 1).** Once a batch is submitted or approved, or a payslip confirmed /

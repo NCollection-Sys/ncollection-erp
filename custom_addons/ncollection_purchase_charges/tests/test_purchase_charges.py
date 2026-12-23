@@ -321,3 +321,5 @@ class TestPurchaseCharges(TransactionCase):
                                                  'account_id': self.expense.id, 'tax_ids': []})]})
         bill.invoice_line_ids.purchase_line_id = self._charge(order)
         self.assertEqual(self._booked(bill, freight), 100.0)
+        bill.invoice_line_ids.purchase_line_id = order.order_line - self._charge(order)
+        self.assertFalse(bill.invoice_line_ids.nc_order_charge_type_id, 'matched with a product: an ordinary line')
