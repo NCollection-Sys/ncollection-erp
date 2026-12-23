@@ -51,14 +51,11 @@ one('res.currency.rate', [('currency_id', '=', env.ref('base.USD').id), ('compan
 supplier = one('res.partner', [('ref', '=', 'DEMO-SUPPLIER')], {
     'name': 'Desert Rose Office Supplies LLC (sample)', 'ref': 'DEMO-SUPPLIER', 'company_type': 'company',
     'city': 'Dubai', 'country_id': env.ref('base.ae').id})
-# scenario 7: everything is there except the emirate, which the official rules require
-incomplete = one('res.partner', [('ref', '=', 'DEMO-INCOMPLETE')], {
-    'name': other.name, 'ref': 'DEMO-INCOMPLETE', 'company_type': 'company', 'street': other.street,
-    'city': other.city, 'country_id': other.country_id.id, 'nc_trn': other.nc_trn,
-    'company_registry': other.company_registry, 'nc_legal_reg_type': other.nc_legal_reg_type,
-    'nc_legal_reg_authority': other.nc_legal_reg_authority})
-if incomplete.nc_tin != other.nc_tin and not incomplete.state_id:
-    incomplete.nc_tin = other.nc_tin
+# scenario 7: the customs code (HS) of the goods is missing, which the official rules require. Not a second contact with the
+# other company's tax number: a received e-invoice could then no longer be matched to ONE supplier.
+lamp = one('product.product', [('default_code', '=', 'DEMO-LAMP')], {
+    'name': 'Desk lamp (HS code missing on purpose)', 'default_code': 'DEMO-LAMP', 'type': 'consu', 'list_price': 100.0,
+    'nc_item_type': 'G', 'taxes_id': [(6, 0, standard.ids)]})
 
 
 def document(ref, partner, lines, move_type='out_invoice', currency=None, adjustments=()):
@@ -93,7 +90,7 @@ wanted['DEMO-02'] = document(
 wanted['DEMO-03'] = document('DEMO-03', other, [(export, 1, 500.0, {'tax_ids': [(6, 0, zero.ids)]})]), (500.0, 0.0, 500.0)
 wanted['DEMO-05'] = document('DEMO-05', other, [(desk, 1, 1000.0, vat)], currency=env.ref('base.USD')), (
     1000.0, 50.0, 1050.0)
-wanted['DEMO-07'] = document('DEMO-07', incomplete, [(chair, 2, 100.0, vat)]), (200.0, 10.0, 210.0)
+wanted['DEMO-07'] = document('DEMO-07', other, [(lamp, 2, 100.0, vat)]), (200.0, 10.0, 210.0)
 wanted['DEMO-BILL'] = document('DEMO-BILL', supplier, [(chair, 4, 60.0, {})], move_type='in_invoice'), None
 env.cr.commit()
 print('DEMO made: %s' % ('; '.join(made) or 'nothing'))

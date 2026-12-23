@@ -34,7 +34,7 @@ what and when.
 | 4 | Open DEMO-01 after it was accepted > **Credit Note** > confirm > e-invoice as above | A credit note that names the invoice it corrects |
 | 5 | Sample **DEMO-05**, USD 1,000 | USD 1,050 on the invoice, and the VAT also in AED at the rate of the invoice |
 | 6 | In the other workspace, send an invoice to this company. Here: **UAE E-Invoicing > Received e-invoices** | It arrives within the checking interval as a **draft** vendor bill, never posted. Checking again does not make a second bill |
-| 7 | Sample **DEMO-07**: the customer has no emirate. Prepare it | It stops before sending and says what is missing. Complete the contact, press **Prepare again**, go on |
+| 7 | Sample **DEMO-07**: goods without a customs code (HS). Prepare it | It stops before sending and says what is missing. Open the product, enter HS code `88098432324`, press **Prepare again**, go on |
 | 8 | Press **Submit to ASP** twice, or open the same invoice in two windows and submit in both | One document at A-Cube. The second attempt is refused |
 | 9 | Prepared with us: we stop the connection of the workspace for some minutes | The invoice waits, an alert appears under **Monitoring**, and it is sent once by itself when the connection returns |
 | 10 | **Monitoring** | Counters, open alerts, what to do, last successful read. An answer of the tax authority that is late is shown as late, never as accepted or refused |
