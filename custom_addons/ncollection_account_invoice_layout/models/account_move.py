@@ -9,6 +9,8 @@ Untaxed Amount; both are derived from the booked lines, so they cannot contradic
 
 from odoo import api, fields, models
 
+from . import adjustment_math
+
 
 class AccountMove(models.Model):
     _inherit = 'account.move'
@@ -52,6 +54,7 @@ class AccountMove(models.Model):
         'invoice_line_ids.price_unit',
         'invoice_line_ids.tax_ids',
         'invoice_line_ids.nc_adjustment_id',
+        'invoice_line_ids.nc_order_charge_type_id',
         'amount_untaxed',
     )
     def _compute_nc_discount_totals(self):
@@ -68,9 +71,9 @@ class AccountMove(models.Model):
                     discount += move.currency_id.round(undiscounted) - line.price_subtotal
             charges = invoice_discounts = 0.0
             for line in move.invoice_line_ids.filtered(
-                lambda line: line.display_type == 'product' and line.nc_adjustment_id
+                lambda line: line.display_type == 'product' and (line.nc_adjustment_id or line.nc_order_charge_type_id)
             ):
-                if line.nc_adjustment_id.kind == 'discount':
+                if (line.nc_adjustment_id.kind or line.nc_order_charge_type_id.sudo().kind) == 'discount':
                     invoice_discounts += -line.price_subtotal
                 else:
                     charges += line.price_subtotal
@@ -98,7 +101,23 @@ class AccountMove(models.Model):
         moves._nc_carry_reversed_adjustments()
         moves._nc_add_default_adjustments()
         moves._nc_sync_adjustments()
+        moves._nc_follow_new_order_charges()
         return moves
+
+    @api.constrains('state')
+    def _check_nc_order_charges_once(self):
+        """Un-cancelling a document whose charge was invoiced again meanwhile would invoice it twice."""
+        self.invoice_line_ids.filtered('nc_order_charge_type_id')._check_nc_order_charge_once()
+
+    def _nc_follow_new_order_charges(self):
+        """A bill filled from an order and saved for the first time with other product quantities: the proportional
+        parts follow. A part typed by hand is kept."""
+        for move in self.filtered(lambda m: m.state == 'draft' and m.move_type in ('out_invoice', 'in_invoice')):
+            for line in move.invoice_line_ids.filtered('nc_order_charge_follows'):
+                order_line = line._nc_order_charge_line()
+                if order_line and not order_line._nc_charge_untouched(line):
+                    line.with_context(nc_order_charge_sync=True).nc_order_charge_follows = False
+            move._nc_follow_order_charges()
 
     def write(self, vals):
         if 'invoice_line_ids' in vals:
@@ -110,11 +129,26 @@ class AccountMove(models.Model):
             self._nc_sync_adjustments()
         return result
 
+    def _nc_follow_order_charges(self):
+        """A draft invoice whose product quantities changed: a proportional order charge / discount follows them (the
+        rule is the order line's own, order_charges.py). A quantity the user typed on the charge line is kept."""
+        if self.env.context.get('nc_order_charge_sync') or self.env.context.get('nc_switch_move_type'):
+            return
+        for move in self.filtered(lambda m: m.state == 'draft' and m.is_invoice(include_receipts=True)):
+            for line in move.invoice_line_ids.filtered('nc_order_charge_follows'):
+                order_line = line._nc_order_charge_line()
+                if not order_line:
+                    continue
+                vals = order_line._nc_charge_followed_vals(line)
+                if vals:
+                    line.with_context(nc_order_charge_sync=True).write(vals)
+
     def _nc_add_default_adjustments(self):
         Type = self.env['ncollection.invoice.adjustment.type']
         Adjustment = self.env['ncollection.invoice.adjustment'].with_context(nc_adjustment_sync=True)
         for move in self.filtered(lambda m: m.state == 'draft' and m.is_invoice(include_receipts=True)):
-            existing = move.nc_adjustment_ids.type_id
+            # a charge the source order already carries is invoiced from the order, never added a second time
+            existing = move.nc_adjustment_ids.type_id | move._nc_source_order_charge_types()
             for type_ in Type.search([('company_id', '=', move.company_id.id), ('auto_add', '=', True)]):
                 if type_ not in existing and type_._applies_to_move(move):
                     Adjustment.create(
@@ -127,27 +161,22 @@ class AccountMove(models.Model):
                         }
                     )
 
+    def _nc_source_order_charge_types(self):
+        """The charge definitions of the orders this invoice comes from. The sales / purchase bridges add the
+        orders' own; the lines already here are known without them."""
+        self.ensure_one()
+        return self.invoice_line_ids.nc_order_charge_type_id
+
     def _nc_adjustment_amounts(self):
         """{adjustment: money} for the adjustments of ONE invoice (saved or still being edited): the single
         calculation behind the stored Amount, the booked lines and the live onchange."""
         self.ensure_one()
         currency = self.currency_id or self.company_id.currency_id
-        basis = currency.round(self._nc_adjustment_basis())
         adjustments = self.nc_adjustment_ids.sorted(lambda a: (a.sequence, a._origin.id or 0))
-        amounts = {}
-        discount_total = 0.0
-        for adj in adjustments.filtered(lambda a: a.kind == 'discount'):
-            amount = adj.value if adj.value_mode == 'fixed' else basis * adj.value / 100.0
-            amounts[adj] = currency.round(min(amount, max(basis - discount_total, 0.0)))
-            discount_total += amounts[adj]
-        for adj in adjustments.filtered(lambda a: a.kind == 'charge'):
-            if adj.value_mode == 'fixed':
-                amount = adj.value
-            else:
-                base = basis - discount_total if adj.type_id.basis == 'lines_after_discount' else basis
-                amount = base * adj.value / 100.0
-            amounts[adj] = currency.round(amount)
-        return amounts
+        return adjustment_math.charge_amounts([
+            {'key': adj, 'kind': adj.kind, 'value_mode': adj.value_mode, 'value': adj.value,
+             'basis': adj.type_id.basis}
+            for adj in adjustments], self._nc_adjustment_basis(), currency)
 
     @api.depends('invoice_line_ids.price_subtotal', 'nc_adjustment_ids.amount', 'nc_adjustment_ids.kind')
     def _compute_nc_adjusted_untaxed(self):
@@ -184,7 +213,7 @@ class AccountMove(models.Model):
 
     @staticmethod
     def _nc_tax_key(taxes):
-        return tuple(sorted(taxes._origin.ids if hasattr(taxes, '_origin') else taxes.ids))
+        return adjustment_math.tax_key(taxes)
 
     def _nc_adjustment_split(self, adj, amount):
         """[(taxes, tax-excluded amount)] for ONE adjustment of this invoice: the booked line(s) it needs.
@@ -202,42 +231,18 @@ class AccountMove(models.Model):
             mode = 'lines'
         if mode != 'lines':
             return [(adj.tax_ids, amount)]
-        groups = {}
-        for line in self.invoice_line_ids.filtered(
-            lambda ln: ln.display_type == 'product' and not ln.nc_adjustment_id
-        ):
-            key = self._nc_tax_key(line.tax_ids)
-            taxes, subtotal = groups.get(key, (line.tax_ids, 0.0))
-            groups[key] = (taxes, subtotal + line.price_subtotal)
-        basis = sum(subtotal for _taxes, subtotal in groups.values())
-        if not groups or currency.is_zero(basis):
-            return [(adj.tax_ids, amount)]
-        ordered = sorted(groups.values(), key=lambda g: abs(g[1]), reverse=True)
-        parts = []
-        allocated = 0.0
-        for taxes, subtotal in ordered[1:]:
-            part = currency.round(amount * subtotal / basis)
-            parts.append((taxes, part))
-            allocated += part
-        parts.insert(0, (ordered[0][0], currency.round(amount - allocated)))
-        return [(taxes, part) for taxes, part in parts if not currency.is_zero(part)]
+        return adjustment_math.split_over_taxes(self._nc_goods_lines(), amount, currency, adj.tax_ids)
 
     def _nc_adjustment_price_unit(self, taxes, amount):
         """The unit price that books ``amount`` TAX-EXCLUDED with these taxes: a price-included tax is added on top,
         so the line's tax-excluded subtotal is the adjustment's amount, not the amount minus its VAT."""
-        taxes = taxes._origin if hasattr(taxes, '_origin') else taxes
-        included = taxes.filtered('price_include')
-        if not included:
-            return amount
-        currency = self.currency_id or self.company_id.currency_id
-        result = taxes.compute_all(amount, currency=currency, quantity=1.0, handle_price_include=False)
-        extra = sum(tax['amount'] for tax in result['taxes'] if tax['id'] in included.ids)
-        return currency.round(amount + extra)
+        return adjustment_math.price_for_amount(taxes, amount, self.currency_id or self.company_id.currency_id)
 
     def _get_move_lines_to_report(self):
         """The printed item list: the commercial lines only. A booked charge / discount prints in its own section
         (``_nc_report_adjustments``), never as a product row as well."""
-        return super()._get_move_lines_to_report().filtered(lambda line: not line.nc_adjustment_id)
+        return super()._get_move_lines_to_report().filtered(
+            lambda line: not line.nc_adjustment_id and not line.nc_order_charge_type_id)
 
     def _nc_report_adjustments(self):
         """The Charges & Discounts section of the printed invoice, from the BOOKED lines (what the journal entry and
@@ -258,6 +263,16 @@ class AccountMove(models.Model):
                     'total': sum(booked.mapped('price_total')),
                 }
             )
+        charges = self.invoice_line_ids.filtered(
+            lambda line: line.display_type == 'product' and line.nc_order_charge_type_id
+            and not (line.currency_id or self.currency_id).is_zero(line.price_total))
+        for type_ in charges.nc_order_charge_type_id.sudo().sorted(lambda t: (t.sequence, t.id)):
+            booked = charges.filtered(lambda line, type_=type_: line.nc_order_charge_type_id == type_)
+            rows.append({
+                'name': type_.name, 'kind': type_.kind, 'value': 0.0, 'value_mode': 'fixed',
+                'taxes': ', '.join(booked.tax_ids.mapped(lambda tax: tax.invoice_label or tax.name)),
+                'subtotal': sum(booked.mapped('price_subtotal')), 'total': sum(booked.mapped('price_total')),
+            })
         return rows
 
     def _nc_carry_reversed_adjustments(self):
@@ -300,14 +315,16 @@ class AccountMove(models.Model):
                         )
                         free -= match
 
+    def _nc_goods_lines(self):
+        """The commercial lines: neither a charge / discount of this invoice nor one that came from an order."""
+        return self.invoice_line_ids.filtered(
+            lambda line: line.display_type == 'product' and not line.nc_adjustment_id
+            and not line.nc_order_charge_type_id)
+
     def _nc_adjustment_basis(self):
-        """P: the discounted, tax-excluded product lines that are NOT adjustment lines."""
+        """P: the discounted, tax-excluded product lines; charges and discounts never count."""
         self.ensure_one()
-        return sum(
-            self.invoice_line_ids.filtered(
-                lambda line: line.display_type == 'product' and not line.nc_adjustment_id
-            ).mapped('price_subtotal')
-        )
+        return sum(self._nc_goods_lines().mapped('price_subtotal'))
 
     def _nc_sync_adjustments(self):
         """Book every adjustment of a draft invoice as a real invoice line, in the documented calculation order."""

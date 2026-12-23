@@ -62,3 +62,14 @@ class TestSettingsEntry(TransactionCase):
         clerk_result = server_action.with_user(clerk).with_context(active_model=None).run()
         self.assertEqual(owner_result['res_model'], 'res.config.settings')
         self.assertEqual(clerk_result['res_model'], 'ncollection.business.settings')
+
+    def test_somebody_with_one_small_section_lands_on_a_page_they_may_open(self):
+        server_action = self.env.ref('ncollection_core.action_nc_settings_entry')
+        for index, group in enumerate(('appearance', 'accounting_defaults', 'interface_text', 'document_layout', 'company')):
+            user = new_test_user(self.env, login='entry_small%s' % index,
+                                 groups='base.group_user,ncollection_core.group_settings_%s' % group)
+            result = server_action.with_user(user).with_context(active_model=None).run()
+            model = self.env[result['res_model']].with_user(user)
+            self.assertNotEqual(result['res_model'], 'ncollection.business.settings', group)
+            self.assertTrue(model.has_access('read'), "%s: %s" % (group, result['res_model']))
+            model.get_views([(False, result['view_mode'].split(',')[0])])

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- See the sales twin. Odoo's purchase tables look at the NEXT line of the order to close a section, so both read
+         the same reported list here. The loop is found by its variable: Odoo writes the list inline in some 19.0 builds
+         and as "filtered_lines" in later ones. -->
+    <template id="report_purchaseorder_document_nc_charges" inherit_id="purchase.report_purchaseorder_document" priority="110">
+        <xpath expr="//t[@t-as='line'][@t-foreach]" position="before">
+            <t t-set="nc_lines" t-value="o._nc_lines_to_report()"/>
+        </xpath>
+        <xpath expr="//t[@t-as='line'][@t-foreach]" position="attributes">
+            <attribute name="t-foreach">nc_lines</attribute>
+        </xpath>
+        <xpath expr="//t[contains(@t-if, '[line_index+1]')]" position="attributes">
+            <attribute name="t-if">current_section and (line_last or nc_lines[line_index+1].display_type in ('line_section', 'line_subsection'))</attribute>
+        </xpath>
+        <xpath expr="//table[hasclass('o_main_table')]" position="after">
+            <t t-call="ncollection_account_invoice_layout.nc_charges_section">
+                <t t-set="nc_adjustments" t-value="o._nc_report_charges()"/>
+                <t t-set="nc_currency" t-value="o.currency_id"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- A request for quotation asks for prices: the charges asked for are named, without amounts. -->
+    <template id="report_purchasequotation_document_nc_charges" inherit_id="purchase.report_purchasequotation_document" priority="110">
+        <xpath expr="//t[@t-as='order_line'][@t-foreach]" position="attributes">
+            <attribute name="t-foreach">o._nc_lines_to_report()</attribute>
+        </xpath>
+        <xpath expr="//table" position="after">
+            <t t-call="ncollection_account_invoice_layout.nc_charges_section">
+                <t t-set="nc_adjustments" t-value="o._nc_report_charges()"/>
+                <t t-set="nc_names_only" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="purchase_order_portal_content_nc_charges" inherit_id="purchase.purchase_order_portal_content" priority="110">
+        <xpath expr="//t[@t-as='line'][@t-foreach]" position="before">
+            <t t-set="nc_lines" t-value="order._nc_lines_to_report()"/>
+        </xpath>
+        <xpath expr="//t[@t-as='line'][@t-foreach]" position="attributes">
+            <attribute name="t-foreach">nc_lines</attribute>
+        </xpath>
+        <xpath expr="//t[contains(@t-if, '[line_index+1]')]" position="attributes">
+            <attribute name="t-if">current_section and (line_last or nc_lines[line_index+1].display_type in ('line_section', 'line_subsection')) and order.state == 'purchase'</attribute>
+        </xpath>
+        <xpath expr="//tbody[hasclass('purchase_tbody')]/.." position="after">
+            <t t-call="ncollection_account_invoice_layout.nc_charges_section">
+                <t t-set="nc_adjustments" t-value="order._nc_report_charges()"/>
+                <t t-set="nc_currency" t-value="order.currency_id"/>
+                <t t-set="nc_names_only" t-value="order.state != 'purchase'"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

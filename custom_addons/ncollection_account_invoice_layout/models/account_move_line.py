@@ -136,6 +136,64 @@ class AccountMoveLine(models.Model):
         help="Line total with tax. Typing a value solves the unit price.",
     )
 
+    # REQ-006 F.2: a charge / discount of the ORDER this line was invoiced from (order_charges.py)
+    nc_order_charge_type_id = fields.Many2one(
+        'ncollection.invoice.adjustment.type', string='Order charge / discount', readonly=True, copy=True,
+        ondelete='restrict', index='btree_not_null',
+        help="This line invoices a charge or discount of a quotation / order. Its quantity is the part invoiced here.")
+    nc_order_charge_follows = fields.Boolean(
+        copy=True, readonly=True, string='Follows the invoiced products',
+        help="While the invoice is a draft, the part of the charge follows the product quantities.")
+
+    def _nc_order_charge_line(self):
+        """The order line (elevated) this line invoices when that is a charge / discount of the order, else None."""
+        self.ensure_one()
+        line = (self._origin or self).sudo()
+        for name in ('sale_line_ids', 'purchase_line_id'):
+            order_line = line[name] if name in line._fields else None
+            if order_line and len(order_line) == 1 and 'nc_charge_type_id' in order_line._fields \
+                    and order_line.nc_charge_type_id:
+                return order_line
+        return None
+
+    @api.constrains('quantity', 'move_id')
+    def _check_nc_order_charge_once(self):
+        """All documents together never invoice more than the whole charge of the order."""
+        for line in self:
+            # a cancelled credit note takes its part back: that is checked like a new invoice
+            if line.display_type != _PRODUCT or (line.move_id.state == 'cancel' and not line._nc_is_refund()):
+                continue
+            order_line = line._nc_order_charge_line()
+            if order_line and float_compare(order_line.qty_invoiced, order_line._nc_qty(),
+                                           precision_digits=order_line._nc_unit_digits()) > 0:
+                raise ValidationError(self.env._(
+                    "\"%(charge)s\" of order %(order)s would be invoiced more than once. The part still to invoice is "
+                    "%(left)s.", charge=order_line.name, order=order_line.order_id.name,
+                    left=max(0.0, round(order_line._nc_qty() - order_line.qty_invoiced + line.quantity, 2))))
+
+    def _nc_is_refund(self):
+        return self.move_id.move_type in ('out_refund', 'in_refund')
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_nc_order_charge_once(self):
+        """Deleting a credit note whose charge was invoiced again meanwhile would leave it invoiced twice."""
+        change = {}
+        for line in self.filtered(lambda l: l.move_id.state != 'cancel'):
+            order_line = line._nc_order_charge_line()
+            if order_line:
+                change[order_line] = change.get(order_line, 0.0) + line.quantity * (1 if line._nc_is_refund() else -1)
+        for order_line, quantity in change.items():
+            if quantity > 0 and float_compare(order_line.qty_invoiced + quantity, order_line._nc_qty(),
+                                              precision_digits=order_line._nc_unit_digits()) > 0:
+                raise ValidationError(self.env._(
+                    "\"%(charge)s\" of order %(order)s was invoiced again after this credit note, so the credit note "
+                    "cannot be deleted. Cancel or credit the later invoice first.",
+                    charge=order_line.name, order=order_line.order_id.name))
+
+    def _is_line_in_section(self, line):
+        """A charge or discount of the document is not part of the last section's subtotal."""
+        return super()._is_line_in_section(line) and not line.nc_adjustment_id and not line.nc_order_charge_type_id
+
     # ------------------------------------------------------------------ discount: percentage <-> money
     @api.depends('nc_discount_mode', 'nc_discount_fixed', 'nc_discount_percent', 'quantity', 'price_unit')
     def _compute_nc_discount(self):
@@ -331,7 +389,17 @@ class AccountMoveLine(models.Model):
                     return True
             else:
                 vals = dict(vals, nc_discount_mode='percent', nc_discount_percent=vals['discount'])
+        if {'quantity', 'price_unit'} & set(vals) and not (
+                self.env.context.get('nc_order_charge_sync') or self.env.context.get('nc_switch_move_type')):
+            # a part of an order charge typed by hand is kept as typed
+            typed = self.filtered(lambda line: line.nc_order_charge_follows and any(
+                name in vals and float_compare(vals[name], line[name], precision_digits=6)
+                for name in ('quantity', 'price_unit')))
+            if typed:
+                super(AccountMoveLine, typed).write({'nc_order_charge_follows': False})
         result = super().write(vals)
+        if 'quantity' in vals:
+            self.filtered(lambda line: not line.nc_order_charge_type_id).move_id._nc_follow_order_charges()
         if {'discount', 'nc_discount_mode', 'nc_discount_amount', 'nc_discount_fixed'} & set(vals) and (
                 'nc_discount_from_order' not in vals and not self.env.context.get('nc_switch_move_type')):
             self._nc_forget_order_share()
@@ -353,7 +421,9 @@ class AccountMoveLine(models.Model):
     def unlink(self):
         self._nc_check_adjustment_lines_untouched()
         moves = self.move_id.filtered('nc_adjustment_ids')
+        charged = self.move_id
         result = super().unlink()
+        charged.exists()._nc_follow_order_charges()
         moves.exists()._nc_sync_adjustments()
         return result
 
@@ -364,6 +434,7 @@ class AccountMoveLine(models.Model):
             return
         moves = self.filtered(
             lambda line: line.display_type == _PRODUCT and not line.nc_adjustment_id
+            and not line.nc_order_charge_type_id
         ).move_id.filtered('nc_adjustment_ids')
         moves._nc_sync_adjustments()
 

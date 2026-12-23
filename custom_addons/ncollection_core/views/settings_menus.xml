@@ -40,6 +40,9 @@
         <field name="model_id" ref="model_ncollection_business_settings"/>
         <field name="state">code</field>
         <field name="code">action = model.nc_settings_entry_action()</field>
+        <!-- It only decides which page opens; that page has its own rights. Without a group Odoo asks for WRITE access
+             on the business settings, which e.g. a stamp manager does not have: Settings then answered "no access". -->
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
     </record>
     <record id="menu_workspace_settings_root" model="ir.ui.menu"><field name="action" ref="action_nc_settings_entry"/></record>
     <!-- REQ-005: ONE entry. "General Settings" opens what the Settings app opens (the complete form for a Workspace

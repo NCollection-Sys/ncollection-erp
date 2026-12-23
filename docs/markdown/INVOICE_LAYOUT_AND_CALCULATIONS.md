@@ -100,6 +100,49 @@ discount -> discount lines -15 (5 %) / -5 (0 %) and -3.75 (5 %) / -1.25 (0 %); V
 **Credit notes and reversals** carry the invoice's adjustments AS adjustments, linked to the lines Odoo copied, so they
 show and print the same way.
 
+## 4b. The same charges on quotations, sales orders, RFQs and purchase orders (REQ-006 F.2)
+
+Owner decision (2026-12-22): each charge or discount is its **own order line**. **Charges & Discounts** under the lines
+opens one row per definition of the company; the definitions and the calculation are the invoice's
+(`models/adjustment_math.py`, called by both). Bridges: `ncollection_sale_charges`, `ncollection_purchase_charges`
+(auto_install; a workspace without Accounting keeps Odoo's own orders).
+
+**What each invoice carries.** The line has quantity 1, so Odoo's own invoiced quantity counts how much of it is invoiced.
+
+| Definition: "From an order, invoice it" | First partial invoice | Later invoices |
+|---|---|---|
+| With the first invoice, then only what is left (charges, default) | the whole charge | only a part the user left out |
+| In proportion to the products invoiced (optional for charges, always for discounts) | the share of the product value invoiced | the next share; the last invoice takes the rest |
+
+Example: 7 units of 100.00, a proportional charge of 99.99, invoiced 1 + 2 + 1 + 3. The parts are 14.00, 28.00, 14.99 and
+43.00, which add up to 99.99 exactly: a part's price is corrected by the cent needed.
+
+* All documents together can never contain more than the whole charge: a larger quantity is refused.
+* Where the charge is split over several taxes, each part goes with the products of its own tax.
+* Ordering more products later never credits a part already invoiced; only returned products do.
+* A cancelled invoice cannot be set back to draft once its charge is on another invoice.
+* In the same way a credit note cannot be cancelled or deleted once its charge is on another invoice.
+* A duplicated order carries the whole charge, also when the original's quantity was lowered.
+* Odoo's Discount button ("on all order lines") discounts the products; the charges are calculated from them.
+* A part lowered or deleted on a draft invoice, a cancelled invoice and a credit note give the part back; the next
+  invoice proposes it again.
+* Changing product quantities on a DRAFT invoice or credit note moves the proportional part with them, unless its
+  quantity or price was typed by hand.
+* A charge is never proposed before a product is invoiced. A down payment includes the charges, like any line.
+* An "add automatically" definition the order already carries is not added to the invoice a second time.
+
+**What may change.** Percentages follow the order lines until a part is invoiced; from then on the amount is final
+(the earlier invoice would otherwise be wrong). When that invoice is cancelled or deleted, the percentage is calculated
+again the next time the order is invoiced. To stop invoicing the rest, lower the line's quantity to what is
+invoiced; to charge more, add another charge. A price typed on a charge line is refused by the server. A supplier's
+bill may carry another price, as for any purchase line.
+
+**Accounting.** The invoice line is booked on the definition's own account and analytic distribution, with the taxes of
+the order line. **Stock.** The line's product is a service, created on first use, never offered in product lists.
+**Merging RFQs** adds the amounts of the same charge; a percentage stays the oldest RFQ's.
+**Limits.** A credit note of a "first invoice" charge gives back the whole charge unless its quantity is lowered. In the
+UAE e-invoice engine an order charge is an ordinary invoice line, not a document-level allowance / charge.
+
 ## 5. Posted invoices (unchanged policy)
 
 No new editing restriction and no new way to re-price a posted line: the editable fields refuse a posted invoice. Core Odoo still lets `price_unit` of a

@@ -13,3 +13,5 @@ access_nc_form_layout_admin,ncollection.form.layout admin,model_ncollection_form
 access_nc_form_layout_item_read,ncollection.form.layout.item read,model_ncollection_form_layout_item,base.group_user,1,0,0,0
 access_nc_form_layout_item_manager,ncollection.form.layout.item manager,model_ncollection_form_layout_item,account.group_account_manager,1,1,1,1
 access_nc_form_layout_item_admin,ncollection.form.layout.item admin,model_ncollection_form_layout_item,ncollection_core.group_tenant_admin,1,1,1,1
+access_nc_order_charges_user,ncollection.order.charges user,model_ncollection_order_charges,base.group_user,1,1,1,1
+access_nc_order_charges_line_user,ncollection.order.charges.line user,model_ncollection_order_charges_line,base.group_user,1,1,1,1

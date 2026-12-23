@@ -1,7 +1,7 @@
 # REQ-006 — Invoice / Bill customizations → Quotation, Sales Order, RFQ, Purchase Order
 
-**Status (2026-12-22): every row is DONE, EXISTS or NATIVE except A3 / A5 / A6 / C6, which wait on ONE owner decision
-(section F.2).** Derived from the source code (branch `feature/req-001-006-owner-mail-settings-docs`, base `bee8ac6e`),
+**Status (2026-12-22): every row is DONE, EXISTS or NATIVE. A3 / A5 / A6 / C6 were built after the owner decision of
+2026-12-22 (section F.2).** Derived from the source code (branch `feature/req-001-006-owner-mail-settings-docs`, base `bee8ac6e`),
 not from the example list in the directive. Every customization that touches invoice or bill lines, totals, forms or
 printing is listed. Tests: `test_req006_order_pricing.py`, `test_req006_print_and_layout.py`, `test_req006_workflow.py`.
 
@@ -17,13 +17,13 @@ Sources: `ncollection_account_invoice_layout` (IL), `ncollection_account_core` (
 |---|---|---|---|---|---|---|
 | A1 | Money **Discount** column, both ways with Disc. %, fixed vs percentage mode (IL `account_move_line.py` `nc_discount_mode/fixed/percent/amount`) | DONE | DONE | DONE | DONE | Same fields on `sale.order.line` / `purchase.order.line`; the order keeps Odoo's own `discount` (%) as the booked value, so invoicing (`_prepare_invoice_line`) carries it unchanged. Shared solver moved to a mixin, no second formula. |
 | A2 | Editable **Amount** and **Total incl. Tax** solving the unit price with Odoo's tax engine (IL `nc_amount`, `nc_total_incl`, `_onchange_nc_amount/_total_incl`) | DONE | DONE | DONE | DONE | Same onchanges through `account.tax._add_tax_details_in_base_line` (the engine orders already use). |
-| A3 | Discount-vs-tax timing (IL `nc_discount_tax_timing`, company calculation rules `calculation_rules.py`) | F.2 | F.2 | F.2 | F.2 | On an invoice this rule places the DOCUMENT-level discount before or after tax; it never applied to a line discount. It follows the owner decision in F.2. |
+| A3 | Discount-vs-tax timing (IL `nc_discount_tax_timing`, company calculation rules `calculation_rules.py`) | DONE | DONE | DONE | DONE | The rule places the DOCUMENT-level discount: before tax (a line that follows the product taxes) or after tax (a line without tax). Same company setting as the invoice. |
 | A4 | **Total Discount / Total After Discount** above Untaxed Amount (IL `account_move.py` `nc_total_discount`, `nc_total_after_discount`) | DONE | DONE | DONE | DONE | Computed from the order lines; shown in the form and the PDF. |
-| A5 | **Charges & discounts of the document** (freight, global discount...: `ncollection.invoice.adjustment(.type)`, booked as real lines on their own account and taxes) | F.2 | F.2 | F.2 | F.2 | Owner decision (section F.2). Today a charge on an order is a normal order line, invoiced once. |
-| A6 | Live recalculation while editing (`_onchange_nc_adjustments`) | F.2 | F.2 | F.2 | F.2 | Owner decision (section F.2). Today a charge on an order is a normal order line, invoiced once. |
+| A5 | **Charges & discounts of the document** (freight, global discount...: `ncollection.invoice.adjustment(.type)`, booked as real lines on their own account and taxes) | DONE | DONE | DONE | DONE | Same definitions, one shared calculation (`adjustment_math.py`); each charge is its own order line (`ncollection_sale_charges`, `ncollection_purchase_charges`). |
+| A6 | Live recalculation while editing (`_onchange_nc_adjustments`) | DONE | DONE | DONE | DONE | Percentages follow the lines while editing (`_onchange_nc_charges`) and are booked when the order is saved. |
 | A7 | Posted / locked document is never re-priced | DONE | DONE | DONE | DONE | Equivalent: confirmed / locked / done orders refuse A1–A5 edits (`state` + `locked`). |
 | A8 | Sections and notes on lines | NATIVE | NATIVE | NATIVE | NATIVE | Odoo `display_type` line_section / line_note on all four. |
-| A9 | Free line order (handle), preserved on save / PDF | NATIVE | NATIVE | NATIVE | NATIVE | `sequence` handle; carried to the invoice by Odoo's `_prepare_invoice_line` (sequence). To verify in E2E, not assumed. |
+| A9 | Free line order (handle), preserved on save / PDF | NATIVE | NATIVE | NATIVE | NATIVE | `sequence` handle; carried to the invoice by Odoo's `_prepare_invoice_line` (sequence). Tested to the invoice and to the bill (`test_req006_order_pricing`, `test_req006_workflow`). |
 | A10 | Placeholder lines: a NEW document opens with N real editable lines (IL `placeholder_lines.py`, `empty_lines`) | DONE | DONE | DONE | DONE | `empty_lines` of the Form Layout `sale_order` / `purchase_order`; an untouched line is never stored (`nc.order.form.mixin`). |
 | A11 | Product image on lines (IL `nc_product_image`, `image_width_mm/height_mm`) | DONE (form) | DONE (form) | DONE (form) | DONE (form) | Form column + PDF column (see C5). |
 
@@ -36,7 +36,7 @@ Sources: `ncollection_account_invoice_layout` (IL), `ncollection_account_core` (
 | B3 | **Form Layout & Field Management** (`ncollection.form.layout`: labels, shown / hidden, order, defaults of NEW documents, tabs) | DONE | DONE | DONE | DONE | One layout per form: a quotation BECOMES the sales order (an RFQ the purchase order), so two layouts would move fields on confirmation. |
 | B4 | Duplicate (always a new draft) | EXISTS (SD) | EXISTS (SD) | EXISTS (PD) | EXISTS (PD) | — |
 | B5 | Files / attachments paperclip column | EXISTS (`ncollection_sale_attachments`) | EXISTS | EXISTS (PD) | EXISTS (PD) | — |
-| B6 | Customer / Vendor role badges | EXISTS (SD mixin) | EXISTS | check | check | Verify on purchase. |
+| B6 | Customer / Vendor role badges | EXISTS (SD mixin) | EXISTS | EXISTS (PD mixin) | EXISTS | Tested in both modules. |
 
 ## C. Printing
 
@@ -44,10 +44,10 @@ Sources: `ncollection_account_invoice_layout` (IL), `ncollection_account_core` (
 |---|---|---|---|---|---|---|
 | C1 | View / Preview = the very PDF Print produces (`nc.document.print.mixin`) | EXISTS (SD) | EXISTS (SD) | EXISTS (PD) | EXISTS (PD) | — |
 | C2 | Document types (paper, stamps scope) | EXISTS (SD `doc_type_sales_quotation`, `doc_type_sales_order`) | EXISTS | EXISTS (PD `doc_type_purchase_rfq`) | EXISTS (PD `doc_type_purchase_order`) | — |
-| C3 | Document Stamps on the PDF | EXISTS (BR, by document type) | EXISTS | EXISTS | EXISTS | Verify by PDF. |
+| C3 | Document Stamps on the PDF | EXISTS (BR, by document type) | EXISTS | EXISTS | EXISTS | Tested on the printed PDF of both modules (`stamps_on`). |
 | C4 | **Per-document Print Settings** (`ncollection.move.print.setting`: title, header / footer text, colours, font, paper, orientation, show quantity / unit price / discount / taxes / product image / bank details / payment terms / notes, stamp mode, language, direction) + Print Template + "reaches every company layout" (AC `print_settings_any_layout.xml`) | DONE | DONE | DONE | DONE | `ncollection.sale.print.setting` / `ncollection.purchase.print.setting` on the shared `nc.print.setting.mixin` (core), under every company layout. Not offered: bank details, payment reference and payment history (an order has none). Default print language stays the partner's. |
 | C5 | Product image column on the PDF (IL `invoice_product_image.xml`) | DONE | DONE | DONE | DONE | Image column and size from Print Settings or the Print Template; section totals stay under Amount. |
-| C6 | Charges & discounts section on the PDF (IL `invoice_adjustments.xml`) | F.2 | F.2 | F.2 | F.2 | Owner decision (section F.2). Today a charge on an order is a normal order line, invoiced once. |
+| C6 | Charges & discounts section on the PDF (IL `invoice_adjustments.xml`) | DONE | DONE | DONE | DONE | The invoice section itself (`nc_charges_section`) on the quotation, sales order, purchase order and customer / supplier portal; an RFQ names the charges without amounts. |
 | C7 | Custom print title (AC `nc_print_title_enabled`, `invoice_title.xml`) | DONE | DONE | DONE | DONE | Same two fields on orders. |
 | C8 | Discount summary on the PDF (A4) | DONE | DONE | DONE | DONE | With A4. |
 
@@ -87,11 +87,7 @@ gets the difference to what the earlier, non-cancelled ones already carry. Conse
 
 A percentage discount needs no rule: Odoo already carries the percentage.
 
-**F.2 Document-level charges and discounts on orders (A5 / A6 / C6): OWNER DECISION REQUIRED, not built.**
-On an invoice these are booked as real lines. An order can be invoiced in parts, so a freight charge of 100 on an order
-must be invoiced:
-(a) entirely on the first invoice,
-(b) pro rata on each invoice by invoiced value, or
-(c) as its own order line, which Odoo then invoices once like any line (the native "delivery" pattern).
-Option (c) needs no new accounting rule and cannot double-charge. Options (a) and (b) are business policy.
-Until the owner chooses, orders keep Odoo's own behaviour (a charge = a normal order line).
+**F.2 Document-level charges and discounts on orders (A3 / A5 / A6 / C6): decided and built.** Owner decision
+(2026-12-22): a charge is its OWN ORDER LINE. The rules (what each invoice carries, when a value is final, what is
+refused) are in `INVOICE_LAYOUT_AND_CALCULATIONS.md` section 4b; the tests are `ncollection_sale_charges` and
+`ncollection_purchase_charges`.

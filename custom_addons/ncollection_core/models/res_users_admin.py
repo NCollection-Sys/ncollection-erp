@@ -95,7 +95,22 @@ class ResUsers(models.Model):
         self.ensure_one()
         held = self._nc_held_roles() if held is None else held
         assigned = self.env['ncollection.role.assignment'].sudo().search([('user_id', '=', self.id)]).role_id
-        return self._nc_primary_roles(held.filtered(lambda r: r.kind == 'standard')) | assigned.filtered('active')
+        return self._nc_primary_roles(self._nc_own_standard_roles(held)) | assigned.filtered('active')
+
+    def _nc_base_groups(self):
+        """What this user holds WITHOUT the permission profiles given straight to them (closure included)."""
+        self.ensure_one()
+        given = self.env['ncollection.role.assignment'].sudo().search(
+            [('user_id', '=', self.id), ('role_id.nc_single_profile_id', '!=', False)])
+        base = self.sudo().group_ids - given.granted_group_ids
+        return base | base.all_implied_ids
+
+    def _nc_own_standard_roles(self, held):
+        """The standard roles in ``held`` that do not appear only because of a profile given to the user. Giving the
+        Point of Sale Administrator level makes the groups of the role Point of Sale Manager complete: counting that
+        role as given would keep the level for ever after the profile is taken back."""
+        base = self._nc_base_groups()
+        return held.filtered(lambda role: role.kind == 'standard' and role.group_ids <= base)
 
     @api.depends('group_ids', 'all_group_ids')
     def _compute_nc_role_ids(self):
@@ -152,7 +167,8 @@ class ResUsers(models.Model):
     def _nc_apply_roles(self, wanted):
         """Add the groups of the roles added, remove those only a removed role justified. Real groups, nothing else."""
         self.ensure_one()
-        if self.share or self.nc_platform_proxy:
+        if self.share or self.nc_platform_proxy or self.sudo().login == '__system__' \
+                or (self.sudo().login or '').endswith('@ncollection.internal'):
             raise UserError(self.env._("Roles apply to the workspace's own users only."))
         Role = self.env['ncollection.role'].sudo()
         self._nc_check_role_change_allowed(Role.browse())          # who may touch roles at all, even for a no-op
@@ -164,7 +180,8 @@ class ResUsers(models.Model):
         wanted = Role.browse(wanted.ids)
         held = self._nc_held_roles()
         current = self._nc_current_roles(held)
-        added, removed = wanted - held, current - wanted
+        have = held - (held.filtered(lambda r: r.kind == 'standard') - self._nc_own_standard_roles(held))
+        added, removed = wanted - have, current - wanted
         Assignment = self.env['ncollection.role.assignment'].sudo()
         mine = {a.role_id.id: a for a in Assignment.search([('user_id', '=', self.id)])}
         if not added and not removed:
@@ -180,18 +197,32 @@ class ResUsers(models.Model):
         keep = self.env['res.groups']
         for role in wanted:
             keep |= role.group_ids
-        keep_closure = keep | keep.all_implied_ids
+        # the user type is never a role's to take while a kept role still needs it
+        user_type = self.env.ref('base.group_user') & (keep | keep.all_implied_ids)
         to_add = self.env['res.groups']
         for role in added:
             to_add |= role.group_ids
+        # A kept role that only IMPLIES a group does not justify holding it directly: the group stays in effect through
+        # that role and must go with it (User, raised to Administrator, then cleared: nothing may be left behind).
         to_remove = self.env['res.groups']
+        moved = self.env['res.groups']      # added by a removed role, now justified only by a kept given role
         for role in removed:
             assignment = mine.get(role.id)
             if role.kind == 'custom' and assignment and assignment.provenance_known:
                 # only what this assignment added: a group the user had otherwise stays (review finding 2)
-                to_remove |= assignment.granted_group_ids - keep_closure
+                to_remove |= assignment.granted_group_ids - keep - user_type
+                moved |= assignment.granted_group_ids & keep
             else:
-                to_remove |= role.group_ids - keep_closure
+                # CRM Manager and Sales Manager are the same rights, and only one of them is shown: it stands for both
+                closure = role.group_ids | role.group_ids.all_implied_ids
+                theirs = role.group_ids
+                for other in (held - wanted).filtered(lambda r: r.kind == 'standard'):
+                    if other.group_ids | other.group_ids.all_implied_ids == closure:
+                        theirs |= other.group_ids
+                to_remove |= theirs - keep - user_type
+                # a level given while this role held its group answers for that group from now on
+                moved |= (theirs & keep & self.sudo().group_ids) - self.env.ref('base.group_user')
+        moved -= wanted.filtered(lambda role: role.kind == 'standard').group_ids
         if removed and not wanted.filtered(lambda role: role.grants_administration) \
                 and any(role.grants_administration for role in removed):
             self._nc_check_not_last_administrator()
@@ -200,11 +231,30 @@ class ResUsers(models.Model):
             custom_added |= role.group_ids
         Role._nc_check_grantable(custom_added)
         before = self.all_group_ids
+        # a wanted role may hold its groups only through a group that now goes (Administrator implies User): give them
+        # directly, and record them as granted by it
+        left = (self.sudo().group_ids - to_remove) | to_add
+        lost = keep - left - left.all_implied_ids
+        to_add |= lost
         self.sudo().write({'group_ids': [(4, group.id) for group in to_add] + [(3, group.id) for group in to_remove]})
-        self._nc_record_assignments(wanted, mine, before)
+        self._nc_record_assignments(wanted, mine, before - lost - moved)
+        for assignment in mine.values():
+            if assignment.exists() and assignment.role_id.kind == 'custom':
+                own = assignment.role_id.group_ids
+                assignment.granted_group_ids |= (lost | moved) & own
+                # a group a standard role now gives stays when the profile goes
+                for role in added.filtered(lambda r: r.kind == 'standard'):
+                    assignment.granted_group_ids -= role.group_ids
         self._nc_audit(
             'admin_roles_change', "added: %s; removed: %s" % (
-                ', '.join(added.mapped('code')) or '-', ', '.join(removed.mapped('code')) or '-'))
+                ', '.join(self._nc_audit_role(role) for role in added) or '-',
+                ', '.join(self._nc_audit_role(role) for role in removed) or '-'))
+
+    @api.model
+    def _nc_audit_role(self, role):
+        """The role's code; for a level given straight to a user also its readable name (application: level)."""
+        profile = role.nc_single_profile_id
+        return '%s (%s)' % (role.code, profile.with_context(lang='en_US').name) if profile else role.code
 
     def _nc_record_assignments(self, wanted, mine, before):
         """Keep the stored custom-role assignments equal to the roles asked for; ``before`` = the user's groups before

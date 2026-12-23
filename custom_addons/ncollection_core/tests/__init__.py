@@ -68,3 +68,4 @@ from . import test_req005_unified_settings
 from . import test_permission_unified
 from . import test_profile_templates
 from . import test_user_edit
+from . import test_app_permission

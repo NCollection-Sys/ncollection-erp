@@ -205,4 +205,31 @@ class NcBusinessSettings(models.TransientModel):
         platform narrows a settings section (the full form would bypass that level)."""
         if self.env.user.has_group(TENANT_ADMIN) and full_form_editable(self.env):
             return self.env['ir.actions.act_window']._for_xml_id('ncollection_core.action_nc_all_app_settings')
+        if not self.has_access('create'):
+            page = self._nc_first_settings_page()
+            if page:
+                return page
         return self.env['ir.actions.act_window']._for_xml_id('ncollection_core.action_nc_business_settings')
+
+    @api.model
+    def _nc_first_settings_page(self):
+        """Somebody who holds only Document Stamps, Appearance or the like has no section on this page: Settings opens
+        on the first page of the menu they do see."""
+        Menu = self.env['ir.ui.menu']
+        visible = Menu._visible_menu_ids()
+        entry = self.env.ref('ncollection_core.action_nc_settings_entry').sudo()
+
+        def first(menu):
+            for child in Menu.sudo().search([('parent_id', '=', menu.id)]):     # in menu order
+                if child.id not in visible or child.action == entry:       # the entry itself: it would ask again
+                    continue
+                action = child.action and child.action.with_env(self.env)
+                if action and action._name == 'ir.actions.act_window':
+                    return action._get_action_dict()
+                if action and action._name == 'ir.actions.server':
+                    return action.with_context(active_model=None, active_id=None, active_ids=None).run()
+                page = first(child)
+                if page:
+                    return page
+            return None
+        return first(self.env.ref('ncollection_core.menu_workspace_settings_root').sudo())

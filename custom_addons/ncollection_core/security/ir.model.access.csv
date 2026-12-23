@@ -46,3 +46,4 @@ access_permission_profile_admin,ncollection.permission.profile.admin,model_ncoll
 access_role_assignment_admin,ncollection.role.assignment.admin,model_ncollection_role_assignment,ncollection_core.group_tenant_admin,1,0,0,0
 access_user_roles_admin,ncollection.user.roles.admin,model_ncollection_user_roles,ncollection_core.group_tenant_admin,1,1,1,1
 access_user_edit_admin,ncollection.user.edit.admin,model_ncollection_user_edit,ncollection_core.group_tenant_admin,1,1,1,1
+access_app_permission_admin,ncollection.app.permission.admin,model_ncollection_app_permission,ncollection_core.group_tenant_admin,1,1,1,1

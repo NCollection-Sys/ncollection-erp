@@ -29,16 +29,19 @@ msgstr "«%s» غير متاح لهذا النوع من المستندات أو 
 
 #. module: ncollection_account_invoice_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_document_nc_adjustments
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.nc_charges_section
 msgid "<span>Amount</span>"
 msgstr "<span>المبلغ</span>"
 
 #. module: ncollection_account_invoice_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_document_nc_adjustments
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.nc_charges_section
 msgid "<span>Description</span>"
 msgstr "<span>الوصف</span>"
 
 #. module: ncollection_account_invoice_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_document_nc_adjustments
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.nc_charges_section
 msgid "<span>Taxes</span>"
 msgstr "<span>الضرائب</span>"
 
@@ -251,6 +254,8 @@ msgid "Charge"
 msgstr "رسم"
 
 #. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_nc_order_charge_line_mixin__nc_charge_type_id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__type_id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_adjustment_id
 msgid "Charge / discount"
 msgstr "رسم / خصم"
@@ -263,12 +268,17 @@ msgid "Charges & Adjustments"
 msgstr "الرسوم والتعديلات"
 
 #. module: ncollection_account_invoice_layout
+#. odoo-python
 #: model:ir.actions.act_window,name:ncollection_account_invoice_layout.action_nc_adjustment_type
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__line_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_order_charges_form
 #: model:ir.ui.menu,name:ncollection_account_invoice_layout.menu_nc_adjustment_type
 msgid "Charges & Discounts"
 msgstr "الرسوم والخصومات"
 
 #. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.nc_charges_section
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_document_nc_adjustments
 msgid "Charges &amp; Discounts"
 msgstr "الرسوم والخصومات"
@@ -326,6 +336,8 @@ msgstr "افتراضي الشركة"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__create_uid
 msgid "Created by"
 msgstr "أنشأه"
@@ -336,12 +348,16 @@ msgstr "أنشأه"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__create_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__create_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__create_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__create_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__create_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__create_date
 msgid "Created on"
 msgstr "أُنشئ في"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment__currency_id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__currency_id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__currency_id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__currency_id
 msgid "Currency"
 msgstr "العملة"
@@ -442,6 +458,10 @@ msgstr "إجمالي البند بعد الخصم وبدون الضريبة. إ�
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_res_company__display_name
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_payment__display_name
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__display_name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_nc_order_charge_line_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_nc_order_charges_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__display_name
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__display_name
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
@@ -529,6 +549,10 @@ msgstr "الأعمدة المخفية"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_res_company__id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_payment__id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_nc_order_charge_line_mixin__id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_nc_order_charges_mixin__id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__id
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__id
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__id
 msgid "ID"
 msgstr "المُعرف"
@@ -627,6 +651,7 @@ msgstr "عنصر اليومية"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment__kind
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__kind
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__kind
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__kind
 msgid "Kind"
 msgstr "النوع"
@@ -645,6 +670,8 @@ msgstr "التسمية"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
@@ -655,6 +682,8 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_calculation_rules__write_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_column_pref__write_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout__write_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__write_date
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__write_date
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_form_layout_item__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
@@ -1040,6 +1069,7 @@ msgstr "المستخدم"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment__value
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment__value_mode
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__value
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__value_mode
 msgid "Value"
 msgstr "القيمة"
@@ -1599,6 +1629,7 @@ msgstr "تم حفظ كل التغييرات"
 #. module: ncollection_account_invoice_layout
 #. odoo-javascript
 #: code:addons/ncollection_account_invoice_layout/static/src/field_manager/field_manager.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_order_charges_form
 msgid "Discard"
 msgstr "تجاهل"
 
@@ -1668,3 +1699,221 @@ msgstr "عدد البنود الفارغة الافتراضي"
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_discount_from_order
 msgid "Discount shared from the order"
 msgstr "خصم محسوب من الأمر"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model,name:ncollection_account_invoice_layout.model_nc_order_charge_line_mixin
+msgid "Order line that is a charge or discount of the document"
+msgstr "سطر طلب يمثل رسمًا أو خصمًا على المستند"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model,name:ncollection_account_invoice_layout.model_nc_order_charges_mixin
+#: model:ir.model,name:ncollection_account_invoice_layout.model_ncollection_order_charges
+msgid "Charges and discounts of an order"
+msgstr "رسوم وخصومات الطلب"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model,name:ncollection_account_invoice_layout.model_ncollection_order_charges_line
+msgid "Charge or discount offered on an order"
+msgstr "رسم أو خصم متاح على الطلب"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_account_move_line__nc_discount_from_order
+msgid "The fixed discount is this line's share of its order line's discount: it follows the quantity while the invoice is a draft. Cleared when the user types a discount."
+msgstr "الخصم الثابت هو حصة هذا السطر من خصم سطر الطلب: يتبع الكمية ما دامت الفاتورة مسودة، ويُلغى عندما يكتب المستخدم خصمًا."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_order_charge_follows
+msgid "Follows the invoiced products"
+msgstr "يتبع المنتجات المفوترة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_account_move_line__nc_order_charge_follows
+msgid "While the invoice is a draft, the part of the charge follows the product quantities."
+msgstr "ما دامت الفاتورة مسودة، يتبع جزء الرسم كميات المنتجات."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_order_charge_type_id
+msgid "Order charge / discount"
+msgstr "رسم / خصم الطلب"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_account_move_line__nc_order_charge_type_id
+msgid "This line invoices a charge or discount of a quotation / order. Its quantity is the part invoiced here."
+msgstr "هذا السطر يفوتر رسمًا أو خصمًا من عرض سعر / طلب، وكميته هي الجزء المفوتر هنا."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_nc_order_charge_line_mixin__nc_charge_value
+msgid "Charge value"
+msgstr "قيمة الرسم"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_nc_order_charge_line_mixin__nc_charge_value
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_order_charges_line__value
+msgid "An amount, or a percentage when the definition is a percentage."
+msgstr "مبلغ، أو نسبة مئوية عندما يكون التعريف نسبة."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__nc_order_product_id
+msgid "Order line product"
+msgstr "منتج سطر الطلب"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__nc_order_product_id
+msgid "Order lines need a product: a service created on first use, never offered in product lists."
+msgstr "تحتاج أسطر الطلب إلى منتج: خدمة تُنشأ عند أول استخدام ولا تظهر في قوائم المنتجات."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__order_invoicing
+msgid "From an order, invoice it"
+msgstr "الفوترة من الطلب"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment_type__order_invoicing
+msgid "How a charge of a quotation or order reaches its invoices. Either way all invoices together contain it once. A discount always follows the products invoiced, so an invoice is never reduced below its own value."
+msgstr "كيف ينتقل رسم عرض السعر أو الطلب إلى فواتيره. في الحالتين تتضمنه كل الفواتير معًا مرة واحدة فقط. يتبع الخصم دائمًا المنتجات المفوترة، فلا تنخفض فاتورة عن قيمتها."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__res_id
+msgid "Res"
+msgstr "السجل"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges__res_model
+msgid "Res Model"
+msgstr "نموذج السجل"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__amount
+msgid "Now"
+msgstr "الآن"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_order_charges_line__amount
+msgid "The amount on the document now, before tax."
+msgstr "المبلغ الحالي على المستند قبل الضريبة."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__final
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_order_charges_form
+msgid "Invoiced"
+msgstr "مفوتر"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,help:ncollection_account_invoice_layout.field_ncollection_order_charges_line__final
+msgid "Already on an invoice: the value is final."
+msgstr "موجود على فاتورة: القيمة نهائية."
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__selected
+msgid "On this document"
+msgstr "على هذا المستند"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__value_mode
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_order_charges_form
+msgid "Type"
+msgstr "طريقة الاحتساب"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_order_charges_line__wizard_id
+msgid "Wizard"
+msgstr "المعالج"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_invoice_adjustment_type__order_invoicing__prorata
+msgid "In proportion to the products invoiced"
+msgstr "بنسبة المنتجات المفوترة"
+
+#. module: ncollection_account_invoice_layout
+#: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_invoice_adjustment_type__order_invoicing__remaining
+msgid "With the first invoice, then only what is left"
+msgstr "مع الفاتورة الأولى، ثم المتبقي فقط"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_order_charges_form
+msgid "Each selected charge or discount becomes its own line of the document, before tax. A percentage follows\n                    the product lines. All invoices of an order together contain it once."
+msgstr "كل رسم أو خصم محدد يصبح سطرًا مستقلًا في المستند قبل الضريبة. النسبة المئوية تتبع\n                    أسطر المنتجات. وتتضمنه كل فواتير الطلب معًا مرة واحدة فقط."
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_order_charges_form
+msgid "No charge or discount is defined for this company yet. An accounting administrator adds them in\n                    Accounting &gt; Configuration &gt; Invoice Layout &amp; Calculations &gt; Charges &amp; Discounts."
+msgstr "لا يوجد رسم أو خصم معرّف لهذه الشركة بعد. يضيفها مدير المحاسبة من\n                    المحاسبة &gt; التهيئة &gt; تخطيط الفاتورة والحسابات &gt; الرسوم والخصومات."
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_order_charges_form
+msgid "Apply"
+msgstr "تطبيق"
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/account_move_line.py:0
+#, python-format
+msgid "\"%(charge)s\" of order %(order)s would be invoiced more than once. The part still to invoice is %(left)s."
+msgstr "سيُفوتر \"%(charge)s\" من الطلب %(order)s أكثر من مرة. الجزء المتبقي للفوترة هو %(left)s."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+msgid "This line is a charge or discount of the document. Change it with Charges & Discounts."
+msgstr "هذا السطر رسم أو خصم على المستند. غيّره من الرسوم والخصومات."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+msgid "This charge or discount is already on an invoice, so its value is final."
+msgstr "هذا الرسم أو الخصم موجود على فاتورة، لذلك قيمته نهائية."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+msgid "This line is a charge or discount of the document. Change its value with Charges & Discounts."
+msgstr "هذا السطر رسم أو خصم على المستند. غيّر قيمته من الرسوم والخصومات."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+#, python-format
+msgid "The line of \"%s\" does not have its own product."
+msgstr "سطر \"%s\" ليس له منتجه الخاص."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+#, python-format
+msgid "The quantity of \"%s\" is between 0 and 1: 1 is the whole charge, 0 cancels it."
+msgstr "كمية \"%s\" بين 0 و1: القيمة 1 هي الرسم كاملًا و0 تلغيه."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+#, python-format
+msgid "%(done)s of \"%(charge)s\" is already invoiced: the quantity cannot be lower."
+msgstr "تمت فوترة %(done)s من \"%(charge)s\": لا يمكن أن تكون الكمية أقل."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+#, python-format
+msgid "Order %s is locked or cancelled. Unlock it first."
+msgstr "الطلب %s مقفل أو ملغى. ألغِ قفله أولًا."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/order_charges.py:0
+#, python-format
+msgid "\"%s\" is already on an invoice, so its value is final. To stop invoicing the rest, lower the quantity of its line to what is invoiced; to charge more, add another charge."
+msgstr "\"%s\" موجود على فاتورة، لذلك قيمته نهائية. لإيقاف فوترة الباقي خفّض كمية سطره إلى ما تمت فوترته؛ ولتحصيل المزيد أضف رسمًا آخر."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/wizards/order_charges.py:0
+msgid "Charges belong to a quotation or an order."
+msgstr "الرسوم تخص عرض سعر أو طلبًا."
+
+#. module: ncollection_account_invoice_layout
+#. odoo-python
+#: code:addons/ncollection_account_invoice_layout/models/account_move_line.py:0
+msgid ""
+"\"%(charge)s\" of order %(order)s was invoiced again after this credit note, so the credit note "
+"cannot be deleted. Cancel or credit the later invoice first."
+msgstr "تمت فوترة \"%(charge)s\" من الأمر %(order)s مرة أخرى بعد هذا الإشعار الدائن، لذلك لا يمكن حذف الإشعار. ألغِ الفاتورة الأحدث أو أصدر لها إشعارًا دائنًا أولًا."

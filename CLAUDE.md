@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **45**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **47**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -138,6 +138,9 @@ adding a module fails CI until someone updates this list.
   Print produces** (`nc.document.print.mixin`, ncollection_core: one report + one context for both). `auto_install` with `sale`.
 - `ncollection_purchase_documents` — the same for Purchase: **Vendor Bills** first, Duplicate, Files, and View / Preview =
   the printed RFQ or purchase order. `auto_install` with `purchase`.
+- `ncollection_sale_charges` / `ncollection_purchase_charges` — BRIDGES (auto_install with the documents bridge + the invoice layout): document-level charges and
+  discounts on quotations, sales orders, RFQs and purchase orders, each its OWN order line, from the invoice's definitions and its one calculation; over all partial
+  invoices a charge is invoiced exactly once. Docs: `INVOICE_LAYOUT_AND_CALCULATIONS.md` §4b.
 - `ncollection_stock_barcode` — the warehouse barcode workflow Community lacks (`stock_barcode` is Enterprise, the OCA
   `stock_barcodes` port is not merged on 19.0): scan receipts / deliveries / transfers (products, lots, serials,
   locations), correct a mis-scan, validate with the stock engine's own `button_validate`, and count inventory with its
@@ -462,8 +465,10 @@ So tenant key === subdomain === database name, always.
 - `SPRINT_SCHEDULE.md` — parallelization / sprint grid.
 - `ARCHITECTURE_DATA_PLATFORM.md` · `ARCHITECTURE_SECURITY.md` — backend & security deep-dives.
 - `TASK_PROMPT_TEMPLATE.md` — canonical Standing Rules + manual issue template.
+- `APPLICATION_PERMISSIONS.md` — who may do what in each application, the defaults (an additional Owner gets no app administration), the one screen that changes it.
 - `WORKSPACE_AND_TENANT_ADMINISTRATION.md` — roles = real groups, password reset, the platform's user-administration service, audit, boundaries.
 - `TENANT_EMAIL_MARKETING.md` — campaign include / exclude (the one recipient rule), Import from Contacts, linked contact data, social profiles, the dashboard metric definitions.
+- `REQ001_OWNER_PARITY.md` — the measured comparison of an Owner with Platform Admin → Enter Company, and the reason of every difference.
 - `TENANT_SETTINGS_COVERAGE.md` — every installed module's native settings vs. what the tenant Settings page offers, why the rest is not offered, role matrix.
 - `UAE_EINVOICING.md` — the UAE e-invoicing engine: scope, identity model, rounding analysis, validator, retention and offboarding, provisioning gate.
 - `DEPLOYMENT_DOMAIN_CONTRACT.md` — the production domain (`balancecloud.ae` + `*.balancecloud.ae`): the one `DOMAIN` setting, the wildcard route, DNS / TLS / forwarded headers / trusted proxy, what is proven where.

@@ -17,7 +17,8 @@ one screen. The rights the Owner role already had are unchanged. This page was w
 
 ## 2. Available levels
 
-Levels are the application's own groups, lowest first. An application that is not installed is not listed.
+Levels are the application's own groups, lowest first. One row = one application (Odoo's own division: Sales and Point of
+Sale are separate rows even though Odoo files them under one heading). An application that is not installed is not listed.
 
 | Application | Levels (Odoo group) |
 |---|---|
@@ -45,7 +46,7 @@ Odoo keeps outside its level list; the roles Accountant and Reports Viewer give 
 | Helpdesk | **none** | Manager (from the module) | none |
 | Purchase | Administrator | Administrator | by role |
 | Inventory | Administrator | Administrator | by role |
-| Payroll | Manager (new in this release: REQ-007) | Manager | none |
+| Payroll | Officer: opens Payroll for the employees assigned to them (new in this release: REQ-007) | Manager | none |
 | Export, product creation | yes (new in this release: REQ-001) | yes | by role |
 | Any other application | none, unless the Owner role says so (`docs/ROLE_MATRIX.md`) | usually Administrator (from Odoo) | none |
 
@@ -58,7 +59,9 @@ shows the level held now and where it comes from:
 
 * **Role**: a role the person holds brings it (the Owner role included);
 * **Given here**: given to this person on this screen (or as a permission profile);
-* **Odoo**: held directly, for example by the workspace's first account. It is shown and never removed here.
+* **Another permission given**: a level given for another application brings it (Payroll Manager brings Employees
+  Administrator);
+* **Held directly**: for example by the workspace's first account. It is shown and never removed here.
 
 Choosing a level gives that level, on top of what the person's roles already bring; clearing it takes back what was given
 here, and nothing else. A level lower than what a role brings changes nothing, so it is refused with that explanation.
@@ -69,5 +72,9 @@ Helpdesk).
 
 * Giving somebody an administrator level of an application lets them change that application's configuration, for
   example journals and taxes for Accounting. Prefer the lowest level that does the work.
+* **Payroll Manager brings Employees Administrator**: Odoo lets only an HR administrator read wages, and computing a
+  payslip reads them. That is why an additional Owner gets Payroll Officer, not Manager, by default.
+* **The Administrator level also opens that application's section in General Settings.** An additional Owner without it does
+  not see, for example, the Accounting or Sales section, and cannot save its fields.
 * An Owner can give a level to any person of the workspace, themself included: the Owner decides who does what in their own
   company. The change is in the audit log with their name.

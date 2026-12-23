@@ -24,6 +24,7 @@ the platform's read-only window all keep working.
 - **Native capture** (`models/audit_policy.py`) for the models OCA cannot audit safely. It is a normal
   `_inherit = 'base'` override, so it runs inside each model's own `super()` chain and the seat limit still runs.
 - It reads only the written fields from the normal cache. There is no ThrowAwayCache and no re-entry.
+- One environment-level repair of OCA's `ThrowAwayCache` is ours (`ncollection_audit/models/throwaway_cache.py`, R-045): an environment first used inside its window gets the real pending-write store back when the window closes.
 - Which models are captured is data: `ncollection.audit.policy` holds the defaults below, which an Audit Log manager
   can change.
   - Contacts (customers / suppliers): `res.partner`

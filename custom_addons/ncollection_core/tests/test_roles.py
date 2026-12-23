@@ -81,7 +81,7 @@ MATRIX_ALLOWED_DIRECT = {
         'base.group_partner_manager',
         'mass_mailing.group_mass_mailing_user',
         'base.group_allow_export',
-        'payroll.group_payroll_manager',
+        'payroll.group_payroll_user',
         'product.group_product_manager',
     },
 }

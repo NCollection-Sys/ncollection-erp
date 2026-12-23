@@ -265,6 +265,7 @@ class TenantModuleInstall(models.Model):
 
     def _nc_release_failed_install(self, db):
         """Cancel ONLY rows left in 'to install' (no schema yet). Returns (released, still_pending) or None."""
+        self._assert_safe_db_name(db)
         script = (
             "import json\n"
             "mods = env['ir.module.module'].search([('state', '=', 'to install')])\n"

@@ -77,6 +77,11 @@ class TestViewIsPrintOnTheRealPdf(HttpCase, _Common):
         noise = ('odoo.addons.ncollection_core.models.aggregation.version', 'odoo.sql_db', 'odoo.http')
         with patch.object(Report, '_render_qweb_pdf', render_for_real), mute_logger(*noise):
             if admin.lang not in TestViewIsPrintOnTheRealPdf._warmed_up:
+                # generate the left-to-right stylesheets here, where writing is possible: inside the read-only request
+                # current Odoo 19 builds answer 500 for them every time, not only the first
+                english = self.env['ir.qweb'].with_context(lang='en_US')
+                for bundle in ('web.report_assets_common', 'web.report_assets_pdf'):
+                    english._get_asset_bundle(bundle, css=True, js=False, rtl=False, autoprefix=True).css()
                 self.env.flush_all()
                 self.url_open(move._nc_view_url())
                 # the print path also loads the LTR bundles for its header / footer: warm them too, or their first

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""REQ-007: EVERY Owner of a workspace with Payroll reaches Payroll (not only uid 2, which OCA's data favours); no
-other role gains it from the Owner link. Synthetic users only; no payslip is computed."""
+"""REQ-007: EVERY Owner of a workspace with Payroll reaches Payroll (not only uid 2, which OCA's data favours), as
+Officer: without HR administration (owner decision 2026-12-22). No other role gains it from the Owner link. Synthetic users only; no payslip is computed."""
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
@@ -20,8 +20,10 @@ class TestReq007OwnerPayroll(TransactionCase):
         cls.manager = new_test_user(cls.env, login='req007_manager',
                                     groups='base.group_user,ncollection_core.group_role_manager', **common)
 
-    def test_a_second_owner_is_payroll_manager(self):
-        self.assertTrue(self.owner2.has_group('payroll.group_payroll_manager'))
+    def test_a_second_owner_opens_payroll_without_hr_administration(self):
+        self.assertTrue(self.owner2.has_group('payroll.group_payroll_user'))
+        for administration in ('payroll.group_payroll_manager', 'hr.group_hr_manager'):
+            self.assertFalse(self.owner2.has_group(administration), administration)
         self.env['hr.payslip'].with_user(self.owner2).check_access('read')
         menu = self.env.ref('payroll.payroll_menu_root')
         visible = self.env['ir.ui.menu'].with_user(self.owner2)._visible_menu_ids()
@@ -38,6 +40,7 @@ class TestReq007OwnerPayroll(TransactionCase):
     def test_owner_cannot_write_salary_rule_code(self):
         """safe_eval over live records reaches .env and .sudo(): writing that text is a platform right."""
         attack = "employee.env['res.users'].sudo().browse(1)\nresult = 0"
+        self.owner2.group_ids = [(4, self.env.ref('payroll.group_payroll_manager').id)]    # given per person
         Rule = self.env['hr.salary.rule'].with_user(self.owner2)
         category = self.env['hr.salary.rule.category'].search([], limit=1)
         base = {'name': 'Synthetic rule', 'code': 'REQ007X', 'category_id': category.id, 'amount_select': 'fix'}

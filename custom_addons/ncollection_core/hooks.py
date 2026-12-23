@@ -81,9 +81,12 @@ ROLE_IMPLICATIONS = {
         'base.group_allow_export',
         # REQ-007: Payroll of an entitled workspace (Al Andalus, 2026-12-21). OCA payroll gives its manager group to
         # uid 2 only (base.user_admin in its data), so a SECOND Owner of the same workspace had no Payroll at all.
+        # OFFICER, not Manager: Payroll Manager implies hr.group_hr_manager (Odoo restricts wages to it), and the owner
+        # decided (2026-12-22) that no Owner gets HR administration automatically. An officer opens Payroll for the
+        # employees assigned to them; Manager is given per person (Settings > Application Permissions).
         # Linked only where payroll is installed (skipped otherwise, on every registry load). Employees, Managers,
         # CEO and Accountants get nothing from this: payroll stays with the Owner and whom a profile grants it to.
-        'payroll.group_payroll_manager',
+        'payroll.group_payroll_user',
         # REQ-001 audit: Odoo gives "Products / Create" to uid 2 and to base.group_system only, so with Option A every
         # ADDITIONAL Owner administered Purchase and Inventory but could not create a product. The other app-manager
         # groups (Sales, Accounting, HR, ...) stay an open owner decision: ARCHITECTURE_SECURITY.md 4.4.
@@ -160,6 +163,11 @@ def _sync_scheduler_read_access(env):
     return {'granted': granted, 'skipped': skipped}
 
 
+# a target that is safe only together with an NCollection module: OCA's Payroll Officer implies HR administration, and
+# only ncollection_payroll takes that away
+_IMPLICATION_NEEDS = {'payroll.group_payroll_user': 'ncollection_payroll'}
+
+
 def _sync_role_implications(env):
     """Link cross-module implied_ids for whatever target groups exist.
 
@@ -175,7 +183,9 @@ def _sync_role_implications(env):
         linked, skipped = [], []
         for target_xmlid in target_xmlids:
             target = env.ref(target_xmlid, raise_if_not_found=False)
-            if not target:
+            needs = _IMPLICATION_NEEDS.get(target_xmlid)
+            if not target or (needs and not env['ir.module.module'].sudo().search_count(
+                    [('name', '=', needs), ('state', 'in', ('installed', 'to upgrade'))])):
                 skipped.append(target_xmlid)
                 continue
             if target not in role.implied_ids:

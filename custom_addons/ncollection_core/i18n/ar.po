@@ -161,6 +161,8 @@ msgstr "المظهر"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_launcher_app__name
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_launcher_app_search
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__category_id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__application
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
 #: model_terms:ir.ui.view,arch_db:ncollection_core.view_permission_profile_search
 msgid "Application"
 msgstr "التطبيق"
@@ -362,6 +364,7 @@ msgstr "الدولة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__create_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__create_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
@@ -391,6 +394,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__create_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__create_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__create_date
 msgid "Created on"
 msgstr "أنشئ في"
@@ -498,6 +502,7 @@ msgstr "مفتاح الكاشف"
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_host_mixin__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__display_name
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_print_title_mixin__display_name
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -722,6 +727,7 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_host_mixin__id
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_print_setting_mixin__id
 #: model:ir.model.fields,field_description:ncollection_core.field_nc_print_title_mixin__id
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -822,6 +828,7 @@ msgstr "مؤشر الأداء"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__write_uid
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__write_uid
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
@@ -851,6 +858,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_permission_profile__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_role_assignment__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_edit__write_date
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__write_date
 #: model:ir.model.fields,field_description:ncollection_core.field_ncollection_user_roles__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
@@ -1135,6 +1143,7 @@ msgstr "الذمم المدينة المفتوحة"
 
 #. module: ncollection_core
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__owner
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__is_owner
 #: model:res.groups,name:ncollection_core.group_role_owner
 msgid "Owner"
 msgstr "المالك"
@@ -6662,3 +6671,167 @@ msgstr "أدخل عنوان الطباعة المخصّص أو أوقف الخي
 #, python-format
 msgid "The custom print title must be one line of at most %(max)s characters."
 msgstr "يجب أن يكون عنوان الطباعة المخصّص سطرًا واحدًا لا يزيد عن %(max)s حرفًا."
+
+#. module: ncollection_core
+#: model:ir.actions.act_window,name:ncollection_core.action_app_permission
+#: model:ir.actions.server,name:ncollection_core.action_app_permission_open
+#: model:ir.ui.menu,name:ncollection_core.menu_workspace_app_permissions
+msgid "Application Permissions"
+msgstr "صلاحيات التطبيقات"
+
+#. module: ncollection_core
+#: model_terms:ir.actions.act_window,help:ncollection_core.action_app_permission
+msgid "Nobody here yet"
+msgstr "لا يوجد أحد هنا بعد"
+
+#. module: ncollection_core
+#: model_terms:ir.actions.act_window,help:ncollection_core.action_app_permission
+msgid "Each row is a person and an application of this workspace. An Owner does not administer every application\n               automatically: give the level needed, per person."
+msgstr "كل سطر هو شخص وتطبيق في مساحة العمل هذه. المالك لا يدير كل التطبيقات\n               تلقائيًا: امنح المستوى المطلوب لكل شخص."
+
+#. module: ncollection_core
+#: model:ir.model,name:ncollection_core.model_ncollection_app_permission
+msgid "Application permission of a user"
+msgstr "صلاحية مستخدم على تطبيق"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__has_level
+msgid "Has Level"
+msgstr "لديه مستوى"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__level
+msgid "Level now"
+msgstr "المستوى الحالي"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__profile_id
+msgid "Give level"
+msgstr "امنح مستوى"
+
+#. module: ncollection_core
+#: model:ir.model.fields,help:ncollection_core.field_ncollection_app_permission__profile_id
+msgid "Given on top of what the person's roles already bring. Clear it to take back what was given here."
+msgstr "يُمنح إضافةً إلى ما تمنحه أدوار الشخص. امسحه لاسترجاع ما مُنح هنا."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__source
+msgid "Comes from"
+msgstr "المصدر"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__user_id
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Person"
+msgstr "الشخص"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_list
+msgid "Choose a level"
+msgstr "اختر مستوى"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Owners"
+msgstr "المالكون"
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Has a level"
+msgstr "لديه مستوى"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_app_permission_search
+msgid "Given here"
+msgstr "مُنح من هنا"
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_helpdesk_manager
+msgid "Helpdesk Manager"
+msgstr "مدير مكتب المساعدة"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_helpdesk_manager
+msgid "Every ticket, the teams and the helpdesk configuration."
+msgstr "كل التذاكر والفِرق وإعدادات مكتب المساعدة."
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_helpdesk_user
+msgid "Helpdesk User"
+msgstr "مستخدم مكتب المساعدة"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_helpdesk_user
+msgid "Works on every ticket."
+msgstr "يعمل على كل التذاكر."
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_pos_manager
+msgid "Point of Sale Manager"
+msgstr "مدير نقطة البيع"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_pos_manager
+msgid "Shops, payment methods, sessions and every point of sale order."
+msgstr "المتاجر وطرق الدفع والجلسات وكل طلبات نقطة البيع."
+
+#. module: ncollection_core
+#: model:ncollection.role,name:ncollection_core.nc_role_pos_user
+msgid "Point of Sale User"
+msgstr "مستخدم نقطة البيع"
+
+#. module: ncollection_core
+#: model:ncollection.role,description:ncollection_core.nc_role_pos_user
+msgid "Opens a session and sells."
+msgstr "يفتح جلسة ويبيع."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#, python-format
+msgid "Role: %s"
+msgstr "الدور: %s"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+msgid "Held directly"
+msgstr "ممنوح مباشرة"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+msgid "Only the level can be changed here."
+msgstr "يمكن تغيير المستوى فقط من هنا."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#, python-format
+msgid "%(level)s is not a level of %(app)s."
+msgstr "%(level)s ليس مستوى من مستويات %(app)s."
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+#, python-format
+msgid "%(person)s already has %(level)s or more in %(app)s through a role or directly, so giving it changes nothing. To lower the level, change the person's roles."
+msgstr "لدى %(person)s بالفعل %(level)s أو أعلى في %(app)s عن طريق دور أو مباشرة، لذلك لن يغيّر منحه شيئًا. لخفض المستوى غيّر أدوار الشخص."
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__privilege_id
+msgid "Privilege"
+msgstr "الصلاحية"
+
+#. module: ncollection_core
+#: model:ir.model.fields,field_description:ncollection_core.field_ncollection_app_permission__level_ids
+msgid "Levels"
+msgstr "المستويات"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/wizards/app_permission.py:0
+msgid "Another permission given"
+msgstr "صلاحية أخرى ممنوحة"

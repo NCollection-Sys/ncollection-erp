@@ -1347,3 +1347,25 @@ compares every tenant with its entitlement AND with its same-plan peers; `releas
 
 **Rule of thumb.** A feature installed into databases by hand is not shipped: put it in the entitlement, or new tenants
 will not have it.
+
+## R-045 — A confirmed sales order left its delivery in Draft (OCA auditlog kept a borrowed cache) ✅ GUARDED
+
+**Symptom.** Found on the release candidate before any deployment: with `ncollection_sale_charges` installed, confirming a
+quotation left the delivery `draft` while its stock moves were `assigned`, and an approval request could stay `none`. The
+14 upgrade rehearsals were green: they compare data before and after and never used the application.
+
+**Root cause.** OCA `auditlog` reads the values of an audited record inside `ThrowAwayCache`, which lends the transaction
+empty stores. `Environment._field_dirty` is a cached property: an environment used for the first time inside that window
+keeps the borrowed store after the window closes, so `flush_model` finds nothing to write and the next search reads old
+rows. `sale.order` is audited; the charges module returned its new order in a fresh environment, so it always hit the
+window. The weakness is older than the module: any new environment could. No live record was affected (0 of 16
+deliveries on copies of the 14 production databases).
+
+**Guard.** `ncollection_audit/models/throwaway_cache.py`: when the window closes, an environment that holds the borrowed
+store drops it. `test_throwaway_cache.py` (also nested windows), and the dashboard / approval tests that failed. The rehearsal
+now also uses each upgraded copy: a synthetic order with a charge is confirmed, its delivery checked, invoiced in two
+parts and rolled back.
+
+**Rule of thumb.** An upgrade that changes no data can still break behaviour: a rehearsal must use the application, not only
+compare its tables. Test on the Odoo build production runs: `odoo:19` is a moving tag, and a local image four months older
+hid two template and access differences.

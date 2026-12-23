@@ -145,15 +145,16 @@ Provisioning installs **only** the plan's modules. What isn't installed cannot b
 > `base.group_erp_manager` CRM "Update Probabilities" button (Option A), and `base.group_system` keys (Google /
 > Outlook calendar, API keys). Granting any of them is an owner decision, not a coverage fix. The mail server
 > "Test Connection" runs the same public-host check as create / write.
-> **Open owner decision:** the Owner ROLE does not imply `account.group_account_manager`, `sales_team.group_sale_manager`,
+> **Owner decision (2026-12-22, closed):** application administration is given per person on Settings > Users & Access >
+> Application Permissions, never automatically (`APPLICATION_PERMISSIONS.md`). The Owner ROLE does not imply `account.group_account_manager`, `sales_team.group_sale_manager`,
 > `hr.group_hr_manager`, `helpdesk_mgmt.group_helpdesk_manager` or `point_of_sale.group_pos_manager`. A provisioned Owner
 > (the tenant's `admin` account) keeps them from Odoo, so it sees every app setting; a second Owner created later does not.
 >
 > **REQ-001 / REQ-007 (2026-12-22).** The Owner role now implies three rights Odoo gives to `uid 2` only, so EVERY Owner
-> has them: `base.group_allow_export`, `payroll.group_payroll_manager` (where Payroll is installed) and
+> has them: `base.group_allow_export`, `payroll.group_payroll_user` (Officer, where Payroll is installed; Manager would bring HR administration) and
 > `product.group_product_manager`. None of them is technical. Because a payroll manager may edit salary rules, whose
 > expressions are evaluated over live records, `ncollection_payroll` refuses new expression text from anyone without
-> `base.group_system` (`models/hr_salary_rule.py`). The five app-manager groups above remain the open owner decision.
+> `base.group_system` (`models/hr_salary_rule.py`). The five app-manager groups above are not implied (decision above).
 
 Settings (`base.menu_administration`) is the one Odoo app a customer's owner reaches to
 configure the workspace, and it is also the surface that can grant rights. Its card on
