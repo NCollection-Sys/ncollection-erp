@@ -17,3 +17,11 @@ def without_unsafe_defaults(records, allowed):
         if not (key.startswith('default_') and key.removeprefix('default_') not in allowed)
     }
     return records.with_env(records.env(context=cleaned))
+
+
+def stays_in_reach(records, vals):
+    """Odoo checks the record rules of a write against the OLD values, so a manager of company A could hand a record to
+    company B. Called after the write: the record must still be one the writer may write."""
+    if 'company_id' in vals and not records.env.su:
+        records.invalidate_recordset(['company_id'])
+        records.check_access('write')

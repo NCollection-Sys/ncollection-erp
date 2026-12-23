@@ -9,7 +9,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..lib import codelists, spec
-from .guards import without_unsafe_defaults
+from .guards import stays_in_reach, without_unsafe_defaults
 
 SERVICE_GROUP = 'ncollection_uae_einvoicing.group_einvoice_service'
 
@@ -94,6 +94,11 @@ class EInvoiceConfig(models.Model):
             mapped = Map.search([('company_id', 'in', chain), ('tax_id', 'in', taxes.ids)]).tax_id
             config.unmapped_sale_tax_ids = (taxes - mapped).with_env(self.env)
 
+    def write(self, vals):
+        result = super().write(vals)
+        stays_in_reach(self, vals)
+        return result
+
     @api.constrains('vat_issue_days')
     def _check_vat_issue_days(self):
         for config in self:
@@ -133,6 +138,11 @@ class EInvoiceHoliday(models.Model):
     )
 
     _date_company_unique = models.Constraint('unique(date, company_id)', 'This holiday is already in the calendar.')
+
+    def write(self, vals):
+        result = super().write(vals)
+        stays_in_reach(self, vals)
+        return result
 
     @api.model
     def _nc_dates(self, company):
@@ -189,7 +199,12 @@ class EInvoiceProvider(models.Model):
             if not self.env.user.has_group(SERVICE_GROUP):
                 raise UserError(self.env._("Participant and credential state are written by the provider adapter."))
         before = {provider: (provider.adapter, provider._nc_environment(), provider.company_id) for provider in self}
+        confirmed = {provider: provider._nc_live_identity() for provider in self.sudo() if provider.nc_live_key}
         result = super().write(vals)
+        stays_in_reach(self, vals)
+        for provider, identity in confirmed.items():
+            if provider._nc_live_identity() != identity:  # ended for good: switching back is a new confirmation
+                provider.write({'nc_live_key': False, 'nc_live_confirmed_at': False, 'nc_live_confirmed_by': False})
         for provider, (adapter, environment, company) in before.items():
             if provider.company_id != company:
                 provider._nc_check_company_change()
@@ -288,6 +303,11 @@ class EInvoiceTaxMap(models.Model):
 
     _tax_unique = models.Constraint('unique(company_id, tax_id)', 'This tax is already mapped.')
 
+    def write(self, vals):
+        result = super().write(vals)
+        stays_in_reach(self, vals)
+        return result
+
     @api.constrains('pint_category', 'exemption_code', 'rcm_goods_type', 'pint_rate')
     def _check_category_requirements(self):
         for record in self:
@@ -324,6 +344,11 @@ class EInvoicePaymentMap(models.Model):
     pint_code = fields.Selection(_codelist_selection('payment_means'), string='Payment means', required=True)
 
     _journal_unique = models.Constraint('unique(company_id, journal_id)', 'This journal is already mapped.')
+
+    def write(self, vals):
+        result = super().write(vals)
+        stays_in_reach(self, vals)
+        return result
 
     @api.constrains('company_id', 'journal_id')
     def _check_company(self):

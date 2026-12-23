@@ -396,7 +396,7 @@ class EInvoicePrepare(models.Model):
             if kind and line.price_subtotal:
                 label = kind.type_id if 'type_id' in kind._fields else kind
                 found[line.id] = {'adjustment': 'allowance' if line.price_subtotal < 0 else 'charge',
-                                  'reason': label.sudo().display_name}
+                                  'reason': label.sudo().with_context(lang=PAYLOAD_LANG).display_name}
         # a document needs an item: an invoice of charges only keeps them as its lines
         return found if len(found) < len(lines) else {}
 
@@ -505,7 +505,7 @@ class EInvoicePrepare(models.Model):
             else:
                 rate = _d(tax.amount)
             quantity, gross = _d(move_line.quantity), _d(move_line.price_unit)
-            discount = _d(move_line.discount)
+            discount = _d(self._nc_booked_discount(move_line))
             net_price = gross * (Decimal(1) - discount / Decimal(100))
             xmlid = (
                 move_line.product_uom_id.get_external_id().get(move_line.product_uom_id.id)
@@ -824,6 +824,12 @@ class EInvoicePrepare(models.Model):
             original_tax=r2(_d(original.amount_tax)),
         )
 
+    def _nc_booked_discount(self, move_line):
+        """The discount percentage the books were computed with. The line's own ``discount`` is a rounded display when
+        the discount was typed as money (100 off 3,000 shows 3.33%), and the e-invoice would not add up."""
+        base_line = move_line.move_id._prepare_product_base_line_for_taxes_computation(move_line)
+        return base_line.get('discount') or 0.0
+
     def _nc_line_tax(self, move_line):
         """Tax of ONE line as the company's tax engine computes it for that line (display / AED split only: the tax
         that
@@ -832,7 +838,7 @@ class EInvoicePrepare(models.Model):
         if not taxes:
             return ZERO
         result = taxes.compute_all(
-            move_line.price_unit * (1 - (move_line.discount or 0.0) / 100.0),
+            move_line.price_unit * (1 - self._nc_booked_discount(move_line) / 100.0),
             currency=move_line.currency_id,
             quantity=move_line.quantity,
             product=move_line.product_id,

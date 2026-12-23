@@ -50,3 +50,25 @@ class TestBookedAdjustments(EInvoiceCase):
         charge.write({'adjustment': False})
         record.action_prepare()
         self.assertFalse(record.line_ids.filtered('adjustment'))
+
+    def test_a_money_discount_is_not_rounded_to_its_percentage(self):
+        """100 off 3 x 1,000 is 2,900.00 in the books; from the shown 3.33% the e-invoice would say 2,900.10."""
+        move = self._invoice(post=False)
+        move.invoice_line_ids[:1].write({'quantity': 3.0, 'price_unit': 1000.0})
+        move.invoice_line_ids[:1].write({'nc_discount_mode': 'amount', 'nc_discount_fixed': 100.0})
+        move.action_post()
+        self.assertEqual((move.amount_untaxed, move.amount_tax), (2900.0, 145.0))
+        record = self._einvoice(move)
+        record.action_prepare()
+        self.assertEqual(record.local_state, 'ready', record.validation_ids.mapped('message'))
+        record.action_generate_xml()
+        self.assertIn('<cbc:LineExtensionAmount currencyID="AED">2900.00<',
+                      record.sudo().xml_attachment_id.raw.decode())
+
+    def test_the_reason_does_not_depend_on_who_prepares(self):
+        self.env['res.lang']._activate_lang('ar_001')
+        move = self._with(('Freight', 'charge', 50.0))
+        move.nc_adjustment_ids.type_id.with_context(lang='ar_001').name = 'شحن'
+        record = self._einvoice(move).with_context(lang='ar_001')
+        record.action_prepare()
+        self.assertEqual(record.line_ids.filtered('adjustment').reason, 'Freight')

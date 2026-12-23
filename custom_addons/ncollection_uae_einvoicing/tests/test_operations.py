@@ -356,6 +356,14 @@ class TestExplicitDecisions(OperationCase):
         self.provider.invalidate_recordset()
         self.assertFalse(self.provider.nc_live_ok)
 
+    def test_a_confirmation_ends_with_the_account_it_was_given_for(self):
+        self.provider.nc_live_key = '|'.join(self.provider._nc_live_identity())
+        self.assertTrue(self.provider.nc_live_key)
+        identities = iter((['one'], ['two']))
+        with patch.object(type(self.provider), '_nc_live_identity', lambda provider: next(identities, ['one'])):
+            self.provider.write({'name': 'switched'})
+        self.assertFalse(self.provider.nc_live_key, 'back on the first account it must be confirmed again')
+
     def test_the_owner_cannot_become_the_operator(self):
         owner = self._user_with('ops-owner', 'ncollection_core.group_role_owner')
         with self.assertRaises(AccessError):

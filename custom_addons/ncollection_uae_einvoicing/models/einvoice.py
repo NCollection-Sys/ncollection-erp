@@ -841,10 +841,11 @@ class EInvoiceLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if not vals.get('move_line_id'):
+            if not vals.get('move_line_id') or not vals.get('einvoice_id'):
                 raise ValidationError(self.env._("An e-invoice line belongs to a line of its document."))
-            self._nc_assert_open(self.env['ncollection.einvoice'].browse(vals.get('einvoice_id')))
-        return super().create(vals_list)
+            self._nc_assert_open(self.env['ncollection.einvoice'].browse(vals['einvoice_id']))
+        # never a document taken from the context: it would not have been checked above
+        return super(EInvoiceLine, without_unsafe_defaults(self, set())).create(vals_list)
 
     def write(self, vals):
         if not self.env.su and set(vals) - {'adjustment', 'reason_code', 'reason', 'sequence'}:
