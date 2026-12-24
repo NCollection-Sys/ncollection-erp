@@ -40,30 +40,16 @@ async function fixtureProblem(page: Page): Promise<string> {
   return res.result === 1 ? '' : `${MODULE} is not installed on ${TENANT}`;
 }
 
-type MenuRef = { name: string; res_id: number };
-
 /**
- * The menu ids, resolved with the owner's session: ir.model.data is readable only by Access Rights, so a restricted
- * user cannot resolve them and must be handed them.
+ * Which of MENUS the session's user can see (load_menus applies every filter and gives each menu its XML id).
+ * ir.model.data is not read: the tenant Owner has no Access Rights (least privilege). The owner seeing all of
+ * them is the positive control for the restricted user seeing none.
  */
-async function resolveMenus(request: APIRequestContext): Promise<MenuRef[]> {
-  const res = await callKw(request, TENANT, 'ir.model.data', 'search_read',
-    [[['module', '=', MODULE], ['model', '=', 'ir.ui.menu'], ['name', 'in', MENUS]], ['name', 'res_id']]);
-  if (res.error) throw new Error(`menu ids not readable: ${JSON.stringify(res.error).slice(0, 200)}`);
-  const ids: MenuRef[] = res.result ?? [];
-  // an empty answer must never read as "no menu visible": every id has to resolve first
-  if (ids.length !== MENUS.length) throw new Error(`resolved ${ids.length}/${MENUS.length} menu ids`);
-  return ids;
-}
-
-/** The names of the given menus that the session's user can see (load_menus applies every filter). */
-async function visibleMenus(request: APIRequestContext, ids?: MenuRef[]): Promise<string[]> {
-  ids = ids ?? await resolveMenus(request);
-  const loadRes = await callKw(request, TENANT, 'ir.ui.menu', 'load_menus', [false]);
-  if (!loadRes.result) throw new Error(`load_menus failed: ${JSON.stringify(loadRes.error ?? {}).slice(0, 200)}`);
-  const loaded = loadRes.result;
-  const shown = new Set(Object.keys(loaded).map(Number));
-  return ids.filter((r) => shown.has(r.res_id)).map((r) => r.name);
+async function visibleMenus(request: APIRequestContext): Promise<string[]> {
+  const res = await callKw(request, TENANT, 'ir.ui.menu', 'load_menus', [false]);
+  if (!res.result) throw new Error(`load_menus failed: ${JSON.stringify(res.error ?? {}).slice(0, 200)}`);
+  const shown = new Set(Object.values(res.result as Record<string, { xmlid?: string }>).map((m) => m.xmlid));
+  return MENUS.filter((name) => shown.has(`${MODULE}.${name}`));
 }
 
 async function openAction(page: Page, xmlid: string, suffix = '') {
@@ -121,7 +107,7 @@ test.describe('UAE e-invoicing: access control', () => {
   test('a user without the e-invoicing groups sees no menu and is refused by the ORM', async ({ page, browser }) => {
     const problem = await fixtureProblem(page);
     test.skip(!!problem, problem);
-    const menus = await resolveMenus(page.request); // as the owner
+    expect((await visibleMenus(page.request)).sort()).toEqual([...MENUS].sort()); // the owner: positive control
     // a fresh context: no cookie of the owner's session can reach the restricted user's requests
     const ctx = await browser.newContext();
     try {
@@ -130,7 +116,7 @@ test.describe('UAE e-invoicing: access control', () => {
       const info = await callKw(biz.request, TENANT, 'res.users', 'search_read',
         [[['login', '=', 'biz']]], { fields: ['id'], limit: 1 });
       expect(info.error, 'the restricted session is a working session').toBeUndefined();
-      expect(await visibleMenus(biz.request, menus)).toEqual([]);
+      expect(await visibleMenus(biz.request)).toEqual([]);
       for (const model of ['ncollection.einvoice', 'ncollection.einvoice.inbound', 'ncollection.einvoice.secret']) {
         const res = await callKw(biz.request, TENANT, model, 'search_read', [[]], { fields: ['id'], limit: 1 });
         expect(res.result, `${model} must return no data`).toBeUndefined();
