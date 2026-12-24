@@ -6,3 +6,4 @@ from . import tenant_user_dialogs
 from . import tenant_delete_wizard
 from . import tenant_audit
 from . import tenant_einvoicing_wizard
+from . import tenant_einvoicing_sandbox_wizard

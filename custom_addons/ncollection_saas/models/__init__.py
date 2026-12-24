@@ -38,3 +38,4 @@ from . import settings_policy
 from . import einvoice_health
 # UAE e-invoicing: the per-tenant switch on the tenant form (the gated override behind two buttons).
 from . import einvoicing_switch
+from . import einvoicing_sandbox

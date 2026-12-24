@@ -26,11 +26,13 @@ msgstr "المحوّل"
 
 #. module: ncollection_uae_einvoicing_acube
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_admin_service__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
 #. module: ncollection_uae_einvoicing_acube
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_einvoice_provider__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_acube.field_ncollection_admin_service__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -221,3 +223,62 @@ msgstr "رقم التسجيل الضريبي (TRN) لدى A-Cube لا يطابق
 #: code:addons/ncollection_uae_einvoicing_acube/models/provider.py:0
 msgid "The legal entity is not active at A-Cube."
 msgstr "الكيان القانوني غير نشط لدى A-Cube."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "This workspace is not linked to the A-Cube Sandbox."
+msgstr "مساحة العمل هذه غير مربوطة ببيئة A-Cube التجريبية."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "A document of this company is still on its way. Try again when it is done."
+msgstr "ما زال أحد مستندات هذه الشركة قيد الإرسال. حاول مرة أخرى بعد اكتماله."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "Malformed request."
+msgstr "الطلب غير صحيح."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "A test workspace holds exactly one company; this one holds %s."
+msgstr "مساحة عمل الاختبار تضم شركة واحدة فقط، وهذه تضم %s."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "This company does not keep UAE books in AED."
+msgstr "هذه الشركة لا تمسك دفاتر إماراتية بالدرهم."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "This company is set up for production, so it cannot become a test company."
+msgstr "هذه الشركة مُعدّة للتشغيل الفعلي، فلا يمكن أن تصبح شركة اختبار."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "This company already has posted accounting documents, so it may be a real one. Use a new workspace for tests."
+msgstr "لدى هذه الشركة مستندات محاسبية مرحّلة، فقد تكون شركة حقيقية. استخدم مساحة عمل جديدة للاختبار."
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "This company already sent test documents under another test identity. Link it to that one again."
+msgstr "أرسلت هذه الشركة مستندات تجريبية بهوية اختبار أخرى. اربطها بتلك الهوية مرة أخرى."
+
+#. module: ncollection_uae_einvoicing_acube
+#: model:ir.model,name:ncollection_uae_einvoicing_acube.model_ncollection_admin_service
+msgid "Workspace user administration for the platform"
+msgstr "إدارة مستخدمي مساحة العمل للمنصة"
+
+#. module: ncollection_uae_einvoicing_acube
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_acube/models/sandbox_setup.py:0
+msgid "This company already has its own tax numbers or e-invoicing provider, so it may be a real one. Use a new workspace for tests."
+msgstr "لدى هذه الشركة أرقام ضريبية أو مزوّد فوترة إلكترونية خاص بها، فقد تكون شركة حقيقية. استخدم مساحة عمل جديدة للاختبار."

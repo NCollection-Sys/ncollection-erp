@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tenant_einvoicing_sandbox_wizard" model="ir.ui.view">
+        <field name="name">ncollection.tenant.einvoicing.sandbox.wizard.form</field>
+        <field name="model">ncollection.tenant.einvoicing.sandbox.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-warning" role="status">
+                    For test companies only. This company takes the name, tax number and address of the test company
+                    below, and its own invoice numbers. A company with posted accounting documents is refused.
+                </div>
+                <group>
+                    <field name="tenant_id"/>
+                    <field name="identity_id" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <div class="text-muted">
+                    Test documents only. No official fiscal reporting. Linking sends no invoice.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Link" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tenant_form_einvoicing_sandbox" model="ir.ui.view">
+        <field name="name">ncollection.tenant.form.einvoicing.sandbox</field>
+        <field name="model">ncollection.tenant</field>
+        <field name="inherit_id" ref="ncollection_saas.view_tenant_form_einvoicing_switch"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='nc_einvoicing']" position="after">
+                <group string="A-Cube Sandbox" name="nc_einvoicing_sandbox" invisible="not nc_sandbox_offered"
+                       groups="ncollection_subscription.group_platform_admin">
+                    <field name="nc_sandbox_offered" invisible="1"/>
+                    <field name="nc_sandbox_state" widget="badge" decoration-success="nc_sandbox_state == 'ok'"
+                           decoration-danger="nc_sandbox_state == 'failed'"
+                           decoration-info="nc_sandbox_state in ('free', 'queued', 'installing')"/>
+                    <div colspan="2" class="text-muted" invisible="nc_sandbox_state != 'installing'">
+                        This takes a few minutes. Refresh the page, then link the company.
+                    </div>
+                    <field name="nc_sandbox_identity_id" options="{'no_open': True}"
+                           invisible="not nc_sandbox_identity_id"/>
+                    <field name="nc_sandbox_message" invisible="not nc_sandbox_message"/>
+                    <div colspan="2">
+                        <button name="action_nc_sandbox_open" type="object" string="Link to the A-Cube Sandbox"
+                                class="btn-primary" invisible="nc_sandbox_state != 'free'"/>
+                        <button name="action_nc_sandbox_check" type="object" string="Check connection"
+                                class="btn-secondary" invisible="not nc_sandbox_identity_id"/>
+                        <button name="action_nc_sandbox_unlink" type="object" string="Unlink" class="btn-secondary"
+                                invisible="not nc_sandbox_identity_id"
+                                confirm="Unlink this company from the A-Cube Sandbox? It can no longer send or receive test documents; its own are kept."/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_einvoicing_sandbox_identity_list" model="ir.ui.view">
+        <field name="name">ncollection.einvoicing.sandbox.identity.list</field>
+        <field name="model">ncollection.einvoicing.sandbox.identity</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="tin"/>
+                <field name="trn"/>
+                <field name="entity_uuid"/>
+                <field name="tenant_id"/>
+                <field name="check_state" widget="badge" decoration-success="check_state == 'ok'"
+                       decoration-danger="check_state == 'failed'" decoration-info="check_state == 'queued'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_einvoicing_sandbox_identity" model="ir.actions.act_window">
+        <field name="name">E-Invoicing Test Companies</field>
+        <field name="res_model">ncollection.einvoicing.sandbox.identity</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No test company yet</p>
+            <p>Add each legal entity of your A-Cube Sandbox account. Each one can be used by one tenant at a time.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ncollection_saas_einvoicing_sandbox" name="E-Invoicing Test Companies"
+              parent="ncollection_subscription.menu_ncollection_saas_root"
+              groups="ncollection_subscription.group_platform_admin"
+              action="action_einvoicing_sandbox_identity" sequence="79"/>
+</odoo>

@@ -55,7 +55,8 @@ class TenantEInvoicingSwitch(models.Model):
         self.ensure_one()
         self._nc_require_einvoicing_operator()
         return {
-            'type': 'ir.actions.act_window', 'res_model': 'ncollection.tenant.einvoicing.wizard', 'view_mode': 'form',
+            'type': 'ir.actions.act_window', 'view_mode': 'form',
+            'res_model': 'ncollection.tenant.einvoicing.wizard',
             'name': self.env._("Switch on UAE e-invoicing"), 'target': 'new', 'context': {'default_tenant_id': self.id},
         }
 
@@ -82,7 +83,8 @@ class GatedOverrideAuthority(models.Model):
 
     def _nc_check_gated_authority(self):
         if not self.env.su:
-            self.filtered(lambda o: is_gated((o.module_name or '').strip())).tenant_id._nc_require_einvoicing_operator()
+            gated = self.filtered(lambda o: is_gated((o.module_name or '').strip()))
+            gated.tenant_id._nc_require_einvoicing_operator()
 
     @api.model_create_multi
     def create(self, vals_list):

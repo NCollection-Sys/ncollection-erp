@@ -164,6 +164,8 @@ class TenantLocalization(models.Model):
                 'message': message,
                 'sticky': sticky,
                 'type': 'warning' if warning else 'success',
+                # a client action leaves the open form as it was: the operator must see the new state
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             },
         }
 

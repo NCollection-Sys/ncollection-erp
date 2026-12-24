@@ -8,8 +8,7 @@ from odoo.tests import TransactionCase, tagged
 from ..models.einvoicing_switch import ADAPTER, ENGINE
 
 
-@tagged('post_install', '-at_install')
-class TestEInvoicingSwitch(TransactionCase):
+class SwitchCase(TransactionCase):
 
     def setUp(self):
         super().setUp()
@@ -40,6 +39,10 @@ class TestEInvoicingSwitch(TransactionCase):
         self.env['ncollection.tenant.einvoicing.wizard'].with_user(self.operator).create(
             dict({'tenant_id': tenant.id, 'reason': 'Owner demo'}, **kw)).action_confirm()
         tenant.invalidate_recordset()
+
+
+@tagged('post_install', '-at_install')
+class TestEInvoicingSwitch(SwitchCase):
 
     def test_on_and_off_for_this_tenant_only(self):
         tenant, other = self._mine(), self._mine()

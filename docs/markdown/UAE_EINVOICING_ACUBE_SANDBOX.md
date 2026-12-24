@@ -57,6 +57,13 @@ One main A-Cube account serves every company; sub-accounts are only for people. 
 | **Platform account** (default) | a file on the server, `NC_ACUBE_ACCOUNT_FILE_SANDBOX` / `_PRODUCTION`; never in a tenant database, never shown | the server: `NC_ACUBE_BINDINGS_FILE_*` names, per database, its `database.uuid` and per company id the TIN and legal entity uuids: `{"<db>": {"uuid": "…", "companies": {"<id>": {"tin": "…", "entities": ["…"]}}}}`. A reused database name or a TIN typed by a second company matches nothing. No assignment, no call. Delete the row when a tenant is deleted. The pair is verified with A-Cube, and every document read must carry that uuid |
 | **Own A-Cube account** | the tenant's write-only encrypted credentials | A-Cube: only a sub-account, or an account with this one legal entity, is accepted |
 
+**On a hosted platform the assignment is made on screen**: *Management > E-Invoicing Test Companies* lists the sandbox legal entities; the
+tenant form, *Modules > A-Cube Sandbox*, has *Link*, *Check connection* and *Unlink* (platform administrators on the tenant's allow-list).
+Linking prepares the workspace through `ncollection.admin.service` (identity, own invoice numbers, tax map, provider on the sandbox, one
+sample customer and product) and writes that tenant's line in the bindings file; a workspace with posted documents, its own tax number or
+another provider is refused. The platform container needs `NC_ACUBE_BINDINGS_FILE_SANDBOX` and write access to its folder. The login is
+still typed on the server; after a restart emptied that memory, type it and press *Check connection*, which writes the line again.
+
 The private test stack and the login (its owner types it; nothing is echoed, logged or stored on disk):
 
     NC_ACUBE_SANDBOX_TENANTS=acubesba=<TIN A>,acubesbb=<TIN B> NC_OCA_DIR=<oca> scripts/dev/acube_sandbox_env.sh up
