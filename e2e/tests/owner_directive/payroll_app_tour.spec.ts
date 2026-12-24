@@ -119,7 +119,10 @@ for (const lang of ['en_US', 'ar_001']) {
     await page.keyboard.type(levels[0].name.split(':')[0]);
     await page.keyboard.press('Enter');
     await settle(page);
-    await expect(dialog.locator('.o_data_row')).toHaveCount(2);
+    // The search may also match other roles that mention Payroll: both discovered levels must be offered.
+    for (const level of levels) {
+      await expect(dialog.locator('.o_data_row', { hasText: level.name }).first()).toBeVisible();
+    }
     await shot('14_roles');
     if (lang === 'ar_001') {
       expect(await page.locator('.o_action_manager').evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');

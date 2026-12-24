@@ -66,9 +66,9 @@ for (const lang of ['en_US', 'ar_001']) {
     // two applications, both discovered automatically
     const levels = (await rpc(page, 'ncollection.permission.profile', 'search_read',
       [[['discovered', '=', true]]], { fields: ['name', 'category_id', 'source_group_id'], context: { lang } })).result;
-    const contacts = levels.find((l) => /Contact|جهة الاتصال|جهات الاتصال/.test(l.name)) || levels[0];
-    const second = levels.find((l) => l.category_id[0] !== contacts.category_id[0] && /Sales|المبيعات/.test(l.category_id[1]))
-      || levels.find((l) => l.category_id[0] !== contacts.category_id[0]);
+    const contacts = levels.find((l: any) => /Contact|جهة الاتصال|جهات الاتصال/.test(l.name)) || levels[0];
+    const second = levels.find((l: any) => l.category_id[0] !== contacts.category_id[0] && /Sales|المبيعات/.test(l.category_id[1]))
+      || levels.find((l: any) => l.category_id[0] !== contacts.category_id[0]);
     expect(second, 'a second application was discovered').toBeTruthy();
 
     // build the multi-application role with real clicks

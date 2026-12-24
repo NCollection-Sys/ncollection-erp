@@ -93,7 +93,7 @@ for (const lang of ['en_US', 'ar_001']) {
     const events = async (move: number) => ok(page, 'ncollection.invoice.stock.event', 'search_read',
       [[['move_id', '=', move]]], { fields: ['event', 'automatic', 'operation', 'picking_id'], order: 'id' });
     const postByClick = async (action: string, moveType: string, qty: number, price: number) => {
-      const id = await ok(page, 'account.move', 'create', [{ move_type: moveType, partner_id: partner, invoice_date: '2026-12-12',
+      const id = await ok(page, 'account.move', 'create', [{ move_type: moveType, partner_id: partner, invoice_date: new Date().toISOString().slice(0, 10),
         invoice_line_ids: [[0, 0, { product_id: product, quantity: qty, price_unit: price }]] }]);
       await page.goto(`/odoo/action-${action}/${id}`);
       await page.locator('button[name="action_post"]').first().click();

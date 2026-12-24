@@ -74,7 +74,7 @@ test.describe('Customer / Vendor badges', () => {
       await expect(customer).toBeVisible();
       await expect(vendor).toBeVisible();
       await expect(customer).toHaveText(lang === 'ar_001' ? 'عميل' : 'Customer');
-      await expect(vendor).toHaveText(lang === 'ar_001' ? 'مورد' : 'Vendor');
+      await expect(vendor).toHaveText(lang === 'ar_001' ? 'مورد' : 'Supplier');
       const formCustomer = await colours(page, '.o_nc_partner_roles .o_nc_role_customer');
       const formVendor = await colours(page, '.o_nc_partner_roles .o_nc_role_vendor');
       expect(formCustomer.background, 'customer and vendor are told apart by colour').not.toEqual(formVendor.background);
@@ -268,8 +268,11 @@ test.describe('Vendor bills take products', () => {
     expect(new URL(page.url()).pathname).toMatch(/^\/atlas\//);
     const lines = page.locator('.o_field_widget[name=invoice_line_ids]');
     await expect(lines.locator('th[data-name=product_id]'), 'the Product column is shown on a bill').toBeVisible();
-    await page.locator('.o_field_widget[name=partner_id] input').first().fill('Azure');
-    await page.locator('.o-autocomplete--dropdown-item').first().click();
+    const vendorInput = page.locator('.o_field_widget[name=partner_id] input').first();
+    await vendorInput.fill('Azure');
+    // the record itself, never a placeholder or 'Create' entry drawn while the search is still running
+    await page.locator('.o-autocomplete--dropdown-item', { hasText: /^\s*Azure/ }).first().click();
+    await expect(vendorInput).toHaveValue(/Azure/);
     await page.locator('.o_field_widget[name=invoice_date] input').fill('01/15/2026');
     await lines.locator('.o_field_x2many_list_row_add a').first().click();
     await page.locator('.o_selected_row .o_field_widget[name=product_id] input').fill('a');

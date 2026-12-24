@@ -246,10 +246,15 @@ test.describe('The platform identity reaches the tenant', () => {
     expect(brand.short_name).toBe(platformBrand.short_name);
     // the bot is base.partner_root, an ARCHIVED partner a user's RPC does not read: ask the database as the superuser
     const botName = odooShell(TENANT, 'print("BOT=" + env.ref("base.partner_root").name)').match(/BOT=(.*)/)?.[1]?.trim();
-    expect(botName).toBe(`${brand.short_name} Bot`);
+    // Requirement 02: while System Branding is still the shipped default, the system speaks as the workspace's own
+    // company, never as the product. Once configured, it speaks in the system's short name.
+    const company = (await rpc(page, TENANT, 'res.company', 'search_read', [[['parent_id', '=', false]]],
+      { fields: ['name'], order: 'id', limit: 1 }))[0];
+    const speaker = brand.name === 'NCollection ERP' && brand.short_name === 'NCollection' ? company.name : brand.short_name;
+    expect(botName).toBe(`${speaker} Bot`);
     await page.goto(`${TENANTS[TENANT]}/atlas/discuss`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.o-mail-Discuss', { timeout: 120_000 });
-    const chat = page.locator('.o-mail-DiscussSidebar, .o-mail-DiscussSidebarChannel', { hasText: `${brand.short_name} Bot` }).first();
+    const chat = page.locator('.o-mail-DiscussSidebar, .o-mail-DiscussSidebarChannel', { hasText: `${speaker} Bot` }).first();
     await expect(chat).toBeVisible({ timeout: 60_000 });
     await chat.click();
     await page.waitForSelector('.o-mail-Message', { timeout: 60_000 });
@@ -258,7 +263,7 @@ test.describe('The platform identity reaches the tenant', () => {
     expect(text).not.toMatch(/\bOdoo\b|OdooBot/);
   });
 
-  test('the Company screen: the system logo, and the email and website entered in Tenants', async ({ page }) => {
+  test('the Company screen: the company logo and no system logo, and the email and website entered in Tenants', async ({ page }) => {
     test.setTimeout(300_000);
     await loginViaRpc(page, PLATFORM);
     const tenant = (await rpc(page, PLATFORM, 'ncollection.tenant', 'search_read',
@@ -266,8 +271,9 @@ test.describe('The platform identity reaches the tenant', () => {
     await loginViaRpc(page, TENANT);
     await page.goto(`${TENANTS[TENANT]}/atlas/action-ncollection_core.action_workspace_company`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.o_form_view', { timeout: 120_000 });
-    const logo = page.locator('.o_field_widget[name=nc_system_logo] img');
-    await expect(logo).toBeVisible();
+    // The tenant edits its COMPANY's logo here; System Branding is never the tenant's (test_delegated_company_forms).
+    await expect(page.locator('.o_field_widget[name=logo]')).toBeVisible();
+    await expect(page.locator('.o_field_widget[name=nc_system_logo]')).toHaveCount(0);
     const company = await rpc(page, TENANT, 'res.company', 'search_read', [[]], { fields: ['email', 'website'] });
     if (tenant.email) {
       await expect(page.locator('.o_field_widget[name=email]')).toContainText(tenant.email);

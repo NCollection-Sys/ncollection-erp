@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { activateLanguage, callKw, loginViaRpc, menuVisible, TENANTS } from '../fixtures/tenants';
+import { activateLanguage, callKw, loginViaRpc, TENANTS } from '../fixtures/tenants';
 
 /**
  * Workspace Administration Center (e2eclienta; admin = workspace Owner), English and Arabic.
@@ -18,9 +18,16 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+/** The Settings root by its XML id: its label has been renamed before and is translated. */
+async function settingsRoot(page: Page): Promise<number> {
+  const ref = await callKw(page.request, TENANT, 'ir.model.data', 'check_object_reference',
+    ['ncollection_core', 'menu_workspace_settings_root']);
+  return ref.result[1];
+}
+
 async function menuActions(page: Page, lang = 'en_US'): Promise<Record<string, string>> {
   const rows = (await callKw(page.request, TENANT, 'ir.ui.menu', 'search_read',
-    [[['parent_id.name', 'in', ['Workspace Administration', 'إدارة مساحة العمل', 'إعدادات مساحة العمل']]]],
+    [[['id', 'child_of', await settingsRoot(page)]]],
     { fields: ['name', 'action'], context: { lang } })).result;
   const out: Record<string, string> = {};
   for (const row of rows) if (row.action) out[row.name] = String(row.action).split(',')[1];
@@ -115,6 +122,7 @@ test.describe('Workspace Administration Center', () => {
   });
 
   test('every screen opens cleanly, in English and in Arabic', async ({ page }) => {
+    test.setTimeout(600_000);              // some 25 screens in two languages on a single-process dev server
     const errors = collectErrors(page);
     for (const lang of ['en_US', 'ar_001']) {
       await activateLanguage(page.request, TENANT, lang);
@@ -127,6 +135,7 @@ test.describe('Workspace Administration Center', () => {
         // absent from the Owner's real menu tree (asserted in product-branding.spec.ts, 'the boundary'). This raw menu
         // search lists every menu whatever its groups, so it is skipped here.
         if (name === 'System Branding' || name === 'هوية النظام') continue;
+        if (name === 'Activate Developer Mode' || name === 'تفعيل وضع المطور') continue;   // a redirect to ?debug=1, not a screen
         if (name === 'Invite User' || name === 'دعوة مستخدم') continue;   // the wizard is Owner-only by its ACL; the fixture admin is a system user, not the Owner role
         await page.goto(`${TENANTS[TENANT]}/odoo/action-${id}`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('.o_main_navbar', { timeout: 60_000 });
@@ -168,7 +177,9 @@ test.describe('Workspace Administration Center', () => {
     const context = await browser.newContext();
     const person = await context.newPage();
     await loginViaRpc(person, TENANT, login, password);
-    expect(await menuVisible(person.request, TENANT, 'Workspace Administration')).toBe(false);
+    const rootId = await settingsRoot(page);
+    const visible = (await callKw(person.request, TENANT, 'ir.ui.menu', 'load_menus', [false])).result;
+    expect(Object.keys(visible)).not.toContain(String(rootId));
     const create = await callKw(person.request, TENANT, 'ncollection.role', 'create', [{ name: 'Mine', custom_group_ids: [[6, 0, []]] }]);
     expect(create.error, 'creating a role is refused').toBeTruthy();
     const grant = await callKw(person.request, TENANT, 'res.users', 'nc_set_roles', [[2], []]);

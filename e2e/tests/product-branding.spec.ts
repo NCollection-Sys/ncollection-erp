@@ -229,7 +229,7 @@ test.describe('System branding: the boundary', () => {
     expect(read.error, 'not even a read of the System Branding record').toBeTruthy();
 
     // the Owner's REAL menu tree (what the web client renders) does not offer System Branding at all
-    const ownerMenus = (await callKw(page.request, TENANT, 'ir.ui.menu', 'load_web_menus', [false, 'en_US'])).result;
+    const ownerMenus = (await callKw(page.request, TENANT, 'ir.ui.menu', 'load_web_menus', [false])).result;
     expect(Object.values(ownerMenus as Record<string, { name: string }>).map((m) => m.name)).not.toContain('System Branding');
 
     // every page still reads the system identity: it is the resolver's, not the Owner's
@@ -257,7 +257,7 @@ test.describe('System branding: the boundary', () => {
     await enterAsPlatformAdmin(page);
     const opened = await callKw(page.request, TENANT, 'ncollection.product.branding', 'action_open');
     expect(opened.error, JSON.stringify(opened.error)).toBeUndefined();
-    const proxyMenus = (await callKw(page.request, TENANT, 'ir.ui.menu', 'load_web_menus', [false, 'en_US'])).result;
+    const proxyMenus = (await callKw(page.request, TENANT, 'ir.ui.menu', 'load_web_menus', [false])).result;
     expect(Object.values(proxyMenus as Record<string, { name: string }>).map((m) => m.name), 'the platform proxy is offered it')
       .toContain('System Branding');
     const id = await brandId(page);

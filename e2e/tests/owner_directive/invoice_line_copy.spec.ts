@@ -63,13 +63,13 @@ for (const lang of ['en_US', 'ar_001']) {
         const findOrCreate = async (model: string, name: string, vals: any) => (await call(model, 'search', [[['name', '=', name]]], { limit: 1 }))[0]
           || call(model, 'create', [{ name, ...vals }]);
         const partner = await findOrCreate('res.partner', 'Test Customer LLC', { is_company: true });
-        for (const [name, price] of [['Widget A', 120], ['Widget B', 80]]) {
+        for (const [name, price] of [['Widget A', 120], ['Widget B', 80]] as [string, number][]) {
           await findOrCreate('product.product', name, { list_price: price, standard_price: price / 2, type: 'consu' });
         }
         const prods = await call('product.product', 'search_read', [[['name', 'in', ['Widget A', 'Widget B']]]], { fields: ['name'], order: 'name' });
         if (prods.length !== 2) throw new Error('setup: expected Widget A and Widget B, got ' + JSON.stringify(prods));
         return await call('account.move', 'create', [{ move_type: moveType, partner_id: partner, invoice_date: '2026-12-11',
-          invoice_line_ids: prods.map((p) => [0, 0, { product_id: p.id, quantity: 1 }]) }]);
+          invoice_line_ids: prods.map((p: any) => [0, 0, { product_id: p.id, quantity: 1 }]) }]);
       }, kind === 'invoice' ? 'out_invoice' : 'in_invoice');
       await page.goto(`/odoo/action-${action}/${moveId}`);
       await expect(lines(page)).toHaveCount(2);

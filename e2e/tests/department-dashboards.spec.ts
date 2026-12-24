@@ -22,7 +22,7 @@ import { TENANTS, loginViaRpc } from '../fixtures/tenants';
  * legitimate "no data" empty state. Asserting a KPI value here would fail for a
  * reason that has nothing to do with the dashboard working.
  *
- * `.nc-fin-dashboard__period` renders under `t-if="state.payload"`. Its presence
+ * `.nc-fin-dashboard__chips` renders under `t-if="state.payload"`. Its presence
  * therefore proves the RPC RETURNED — which is exactly what the #356 role guard
  * breaks when it denies. Empty-but-loaded and denied are different DOM states,
  * and this distinguishes them; asserting only that the root mounted would not,
@@ -84,7 +84,7 @@ test.describe('department dashboards render for their own role (#363)', () => {
       // The load-bearing assertion: `__period` is `t-if="state.payload"`, so it
       // appears only once the RPC has returned. An AccessError leaves
       // state.payload null and this absent.
-      await expect(page.locator('.nc-fin-dashboard__period'))
+      await expect(page.locator('.nc-fin-dashboard__chips'))
         .toBeVisible({ timeout: 20_000 });
 
       // And not the error branch, stated explicitly rather than inferred.
@@ -104,7 +104,7 @@ test.describe('department dashboards refuse a caller without the role (#356)', (
     await expect(page.getByText('Unable to load the dashboard'))
       .toBeVisible({ timeout: 30_000 });
     // No payload reached the client — the guard refused before any data.
-    await expect(page.locator('.nc-fin-dashboard__period')).toHaveCount(0);
+    await expect(page.locator('.nc-fin-dashboard__chips')).toHaveCount(0);
   });
 
   test('a Sales-role user is refused the HR dashboard', async ({ page }) => {
@@ -116,6 +116,6 @@ test.describe('department dashboards refuse a caller without the role (#356)', (
 
     await expect(page.getByText('Unable to load the dashboard'))
       .toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('.nc-fin-dashboard__period')).toHaveCount(0);
+    await expect(page.locator('.nc-fin-dashboard__chips')).toHaveCount(0);
   });
 });

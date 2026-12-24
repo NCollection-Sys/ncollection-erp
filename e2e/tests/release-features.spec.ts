@@ -103,7 +103,7 @@ test.describe('Summary', () => {
       // web-first: the expanded rows are drawn on the next render, not inside the click
       await expect(statement.locator('.nc-statement-row--l2').first()).toBeVisible();
     }
-    const amount = statement.locator('.nc-statement-row__amount').first();
+    const amount = statement.locator('button.nc-fs-amount').first();
     await expect(amount).toBeVisible();
     await amount.click();
     await expect(page.locator('.o_list_renderer').first()).toBeVisible({ timeout: 30_000 });

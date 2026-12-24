@@ -23,6 +23,15 @@ class TestSystemBrandingSync(TransactionCase):
         cls.tenant = cls.env['ncollection.tenant'].with_user(cls.env.ref('base.user_root')).create({
             'company_name': 'Sync Co', 'database_name': 'syncbrand', 'database_status': 'ready', 'status': 'active',
             'email': 'owner@sync.example'})
+        # A one-pass install ('-i ... --test-enable', as CI runs): ncollection_audit subscribes System Branding before
+        # this module is loaded, and auditlog's patched 'write' stays on the registry class for the rest of THAT process
+        # although the rule is then withdrawn (platform-extended model), hiding this module's override. A served
+        # database is a new process and never carries the patch, so it is lifted here for these tests only.
+        branding = cls.env.registry['ncollection.product.branding']
+        patched = vars(branding).get('write')
+        if patched is not None:
+            delattr(branding, 'write')
+            cls.addClassCleanup(setattr, branding, 'write', patched)
 
     def test_nothing_is_sent_before_the_tenant_advertises_it(self):
         vals = self.tenant._config_sync_vals()

@@ -61,9 +61,9 @@ test.describe('financial dashboards render for an admitted role (#363)', () => {
 
       // The load-bearing assertion: a KPI carries real text from the server
       // payload. An empty shell does not satisfy this.
-      const card = page.locator('.nc-fin-dashboard__kpis .nc-kpi-card').first();
+      const card = page.locator('.nc-fin-dashboard__kpis .nc-kpi').first();
       await expect(card).toBeVisible({ timeout: 20_000 });
-      await expect(card.locator('.nc-kpi-card__value')).not.toBeEmpty();
+      await expect(card.locator('.nc-kpi__value')).not.toBeEmpty();
     });
   }
 });
