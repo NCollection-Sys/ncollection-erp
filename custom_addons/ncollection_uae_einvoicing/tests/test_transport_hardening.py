@@ -45,14 +45,15 @@ class TestTransportHardening(CorrectionCase):
         self.assertEqual(self._open_intents(submission), 1)
         broken = contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'production-not-enabled', 'x')
         Model = type(self.env['ncollection.einvoice'])
-        for error in (broken, ValueError('an adapter that cannot be built')):
-            submission.sudo().write({'state': 'retry_wait'})
-            self._due(submission)
-            with patch.object(Model, '_nc_adapter', side_effect=error):
-                self._run(submission)
-            self.assertEqual(self._open_intents(submission), 1, 'nothing was learned about the earlier send')
-            self.assertTrue(submission.outcome_unknown)
-            self.assertFalse(record.needs_correction)
+        with self.assertLogs('odoo.addons.ncollection_uae_einvoicing.models.transport', 'ERROR'):
+            for error in (broken, ValueError('an adapter that cannot be built')):
+                submission.sudo().write({'state': 'retry_wait'})
+                self._due(submission)
+                with patch.object(Model, '_nc_adapter', side_effect=error):
+                    self._run(submission)
+                self.assertEqual(self._open_intents(submission), 1, 'nothing was learned about the earlier send')
+                self.assertTrue(submission.outcome_unknown)
+                self.assertFalse(record.needs_correction)
         submission.sudo().write({'state': 'retry_wait'})
         self._due(submission)
         self.assertEqual(self._run(submission), 'accepted')

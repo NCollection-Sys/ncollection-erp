@@ -281,7 +281,7 @@ class TestConcurrencyCap(TransactionCase):
         def down(slot_self):
             raise RuntimeError('no maintenance database')
 
-        with patch.object(concurrency.GlobalAiSlot, '_cursor', down):
+        with patch.object(concurrency.GlobalAiSlot, '_cursor', down), self.assertLogs(chat_module.__name__, 'WARNING'):
             with self.assertRaisesRegex(UserError, 'busy'):
                 self.Chat.with_user(self.acct)._take_slot()
 

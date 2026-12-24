@@ -212,7 +212,8 @@ class TestSubmission(TransportCase):
         record = self._validated_einvoice()
         submission, _trap = self._submit(record)
         self.adapter.submit = lambda request: 1 / 0
-        self.assertEqual(self._run(submission), 'retry')
+        with self.assertLogs('odoo.addons.ncollection_uae_einvoicing.models.transport', 'ERROR'):
+            self.assertEqual(self._run(submission), 'retry')
         self.assertEqual(submission.error_code, 'ZeroDivisionError')
 
     def test_an_answer_for_another_submission_is_refused(self):

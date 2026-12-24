@@ -9,6 +9,8 @@ META = 'odoo.addons.ncollection_subscription.models.subscription_plan.nc_catalog
 ELIG_META = 'odoo.addons.ncollection_subscription.models.tenant_eligibility.nc_catalog_meta'
 FP = 'odoo.addons.ncollection_subscription.models.module_discovery.addons_fingerprint'
 DISK = 'odoo.addons.ncollection_subscription.models.subscription_plan.nc_module_path'
+# a test that makes the scan fail EXPECTS the logged traceback; unclaimed, it fails the suite's traceback grep
+LOG = 'odoo.addons.ncollection_subscription.models.module_discovery'
 
 
 @tagged('post_install', '-at_install', 'nc_module_discovery')
@@ -188,7 +190,8 @@ class TestModuleDiscovery(TransactionCase):
 
         def boom(_):
             raise RuntimeError('lock timeout')
-        with patch.object(type(self.Module), 'update_list', boom), patch(FP, return_value='fp-1'):
+        with patch.object(type(self.Module), 'update_list', boom), patch(FP, return_value='fp-1'), \
+                self.assertLogs(LOG, 'ERROR'):
             failed = Discovery._nc_run('cron')
         self.assertIn('lock timeout', failed.error)
         with patch(FP, return_value='fp-1'):
@@ -275,7 +278,8 @@ class TestModuleDiscovery(TransactionCase):
 
         def boom(_):
             raise RuntimeError('lock timeout')
-        with patch.object(type(self.Module), 'update_list', boom), patch(FP, return_value='fp-x'):
+        with patch.object(type(self.Module), 'update_list', boom), patch(FP, return_value='fp-x'), \
+                self.assertLogs(LOG, 'ERROR'):
             first = Discovery._nc_run('cron')
             second = Discovery._nc_run('cron')
         self.assertTrue(first.error)
