@@ -36,3 +36,5 @@ from . import tenant_deletion
 from . import settings_policy
 # UAE e-invoicing: numbers only, read from each entitled tenant through the tenant-administration channel.
 from . import einvoice_health
+# UAE e-invoicing: the per-tenant switch on the tenant form (the gated override behind two buttons).
+from . import einvoicing_switch

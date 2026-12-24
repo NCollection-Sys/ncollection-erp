@@ -101,7 +101,7 @@ class TenantLocalization(models.Model):
             script = fh.read()
         cmd = (['odoo', 'shell']
                + self._odoo_conn_args(self.database_name)
-               + ['--log-level=error'])
+               + ['--no-http', '--log-level=error'])  # never bind the port the live server holds
         try:
             out = self._run_odoo_subprocess(
                 cmd, self.env._("apply localization"), stdin=script,

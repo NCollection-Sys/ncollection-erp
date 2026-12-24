@@ -429,6 +429,7 @@ msgstr "فشل الاختبار التجريبي — توقّف طرح الأس�
 
 #. module: ncollection_saas
 #: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_restore_wizard_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_create_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_password_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_roles_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_edit_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_delete_wizard_form
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_einvoicing_wizard
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -584,11 +585,13 @@ msgstr "إنشاء قاعدة بيانات هذا المستأجر ومساحة 
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_domain__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_exchange_rate__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_password__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_users__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_delete_wizard__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_settings_policy_line__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit__create_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit_line__create_uid
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_domain__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_exchange_rate__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_password__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_users__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_delete_wizard__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_settings_policy_line__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit__create_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit_line__create_date
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -686,6 +689,8 @@ msgstr "معطّلة على المستأجر: %(jobs)s"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_domain__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_exchange_rate__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_provisioning_job__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_saas_subprocess_mixin__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription_dashboard__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription_plan__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__display_name model:ir.model.fields,field_description:ncollection_saas.field_res_config_settings__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_password__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_users__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_product_branding__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_delete_wizard__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_settings_policy_line__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit_line__display_name model:ir.model.fields,field_description:ncollection_saas.field_ncollection_login_point__display_name
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__display_name
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_module_override__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -911,6 +916,8 @@ msgstr "سليم"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_domain__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_exchange_rate__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_provisioning_job__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_saas_subprocess_mixin__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription_dashboard__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription_plan__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__id model:ir.model.fields,field_description:ncollection_saas.field_res_config_settings__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_password__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_users__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_product_branding__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_delete_wizard__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_settings_policy_line__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit_line__id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_login_point__id
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__id
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_module_override__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -1061,11 +1068,13 @@ msgstr "آخر دفعة"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_domain__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_exchange_rate__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_password__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_users__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_delete_wizard__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_settings_policy_line__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit__write_uid model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit_line__write_uid
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_domain__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_exchange_rate__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_password__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_users__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_delete_wizard__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_settings_policy_line__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit__write_date model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit_line__write_date
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1368,6 +1377,7 @@ msgstr "عدد الرسائل التي بها خطأ في التسليم"
 
 #. module: ncollection_saas
 #: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_modules
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoicing_state__on
 msgid "On"
 msgstr "مفعّل"
 
@@ -2055,6 +2065,7 @@ msgstr "الأهداف"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_domain__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_password__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_users__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_delete_wizard__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_settings_policy_line__tenant_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_audit__tenant_id
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__tenant_id
 msgid "Tenant"
 msgstr "مستأجر"
 
@@ -4965,3 +4976,117 @@ msgstr "نشاط التحقق من توفر التطبيقات"
 #: code:addons/ncollection_saas/models/module_install.py:0
 msgid "The installation job ended without a result (job %(job)s: %(state)s)."
 msgstr "انتهت مهمة التثبيت دون نتيجة (المهمة %(job)s: %(state)s)."
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoicing_state__na
+msgid "Not for this country"
+msgstr "غير متاح لهذه الدولة"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoicing_state__blocked
+msgid "Not ready"
+msgstr "غير جاهز"
+
+#. module: ncollection_saas
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__nc_einvoicing_state__ready
+msgid "Can be switched on"
+msgstr "يمكن تفعيله"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoicing_state
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_einvoicing_switch
+msgid "UAE E-Invoicing"
+msgstr "الفوترة الإلكترونية الإماراتية"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoicing_note
+msgid "What is missing"
+msgstr "ما الناقص"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoicing_switch.py:0
+msgid "The workspace is not ready yet."
+msgstr "مساحة العمل ليست جاهزة بعد."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoicing_switch.py:0
+msgid "Only a Platform Administrator of this tenant can switch UAE e-invoicing."
+msgstr "لا يمكن تغيير الفوترة الإلكترونية الإماراتية إلا لمسؤول المنصة المصرح له بهذه الشركة."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoicing_switch.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_einvoicing_switch
+msgid "Switch on UAE e-invoicing"
+msgstr "تفعيل الفوترة الإلكترونية الإماراتية"
+
+#. module: ncollection_saas
+#: model:ir.model,name:ncollection_saas.model_ncollection_tenant_einvoicing_wizard
+msgid "Switch On UAE E-Invoicing"
+msgstr "تفعيل الفوترة الإلكترونية الإماراتية"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__adapter
+msgid "A-Cube connection"
+msgstr "الربط مع A-Cube"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__reason
+msgid "Kept with the change: who asked for it and why."
+msgstr "يُحفظ مع التغيير: من طلبه ولماذا."
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_einvoicing_wizard
+msgid ""
+"The module is installed in this company's workspace only, and starts on the test system (Sandbox).\n"
+"                    Live fiscal reporting stays closed."
+msgstr ""
+"يُثبَّت التطبيق في مساحة عمل هذه الشركة فقط، ويبدأ على النظام التجريبي (Sandbox).\n"
+"                    ويبقى الإبلاغ الضريبي الفعلي مغلقًا."
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_einvoicing_wizard
+msgid "For example: demonstration for the owner"
+msgstr "مثال: عرض تجريبي للمالك"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_einvoicing_wizard
+msgid "Switch on"
+msgstr "تفعيل"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_einvoicing_switch
+msgid "Check the UAE books"
+msgstr "فحص الدفاتر الإماراتية"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_einvoicing_switch
+msgid "Switch off"
+msgstr "إيقاف"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_einvoicing_switch
+msgid "Check that this company keeps UAE books in AED? A company with no accounting entries and no UAE chart gets it loaded; one with entries on another chart is refused."
+msgstr "هل تريد التحقق من أن دفاتر هذه الشركة إماراتية وبالدرهم؟ الشركة التي ليس لها قيود محاسبية ولا دليل حسابات إماراتي يُحمَّل لها الدليل، ومن لها قيود على دليل آخر تُرفض."
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_einvoicing_switch
+msgid "Switch off UAE e-invoicing for this company? The screens disappear; its e-invoices are kept."
+msgstr "هل تريد إيقاف الفوترة الإلكترونية الإماراتية لهذه الشركة؟ تختفي الشاشات وتبقى فواتيرها الإلكترونية محفوظة."
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_einvoicing_wizard__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_einvoicing_switched
+msgid "E-invoicing decision recorded"
+msgstr "قرار الفوترة الإلكترونية مسجَّل"
+
+#. module: ncollection_saas
+#: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant__nc_einvoicing_switched
+msgid "An active decision exists, also when it has no effect right now."
+msgstr "يوجد قرار سارٍ، حتى لو لم يكن له أثر الآن."

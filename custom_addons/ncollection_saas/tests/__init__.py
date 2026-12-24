@@ -40,3 +40,4 @@ from . import test_custom_domain
 from . import test_feature_parity
 from . import test_einvoice_health
 from . import test_req007_install_verification
+from . import test_einvoicing_switch
