@@ -57,7 +57,8 @@ class TenantEInvoicingSwitch(models.Model):
         return {
             'type': 'ir.actions.act_window', 'view_mode': 'form',
             'res_model': 'ncollection.tenant.einvoicing.wizard',
-            'name': self.env._("Switch on UAE e-invoicing"), 'target': 'new', 'context': {'default_tenant_id': self.id},
+            'name': self.env._("Switch on UAE e-invoicing"), 'target': 'new',
+            'context': {'default_tenant_id': self.id},
         }
 
     def _nc_einvoicing_on(self, reason, adapter=True):
