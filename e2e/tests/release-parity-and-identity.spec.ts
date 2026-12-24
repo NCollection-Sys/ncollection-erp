@@ -254,7 +254,7 @@ test.describe('The platform identity reaches the tenant', () => {
     expect(botName).toBe(`${speaker} Bot`);
     await page.goto(`${TENANTS[TENANT]}/atlas/discuss`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.o-mail-Discuss', { timeout: 120_000 });
-    const chat = page.locator('.o-mail-DiscussSidebar, .o-mail-DiscussSidebarChannel', { hasText: `${speaker} Bot` }).first();
+    const chat = page.locator('.o-mail-DiscussSidebar').getByRole('button', { name: `${speaker} Bot` });
     await expect(chat).toBeVisible({ timeout: 60_000 });
     await chat.click();
     await page.waitForSelector('.o-mail-Message', { timeout: 60_000 });
