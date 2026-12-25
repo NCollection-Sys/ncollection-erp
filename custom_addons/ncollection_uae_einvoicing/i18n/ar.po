@@ -6371,3 +6371,191 @@ msgid ""
 "Grows with every activation of a company. A document queued for an earlier "
 "one is never sent by a later one."
 msgstr "يزيد مع كل تفعيل للشركة. المستند المنتظر لتفعيل سابق لا يرسله تفعيل لاحق أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__distinct_reason
+msgid ""
+"A manager's decision: the same number, or UUID, and yet another document."
+msgstr "قرار المدير: الرقم نفسه أو المعرّف UUID نفسه، ومع ذلك مستند آخر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"Another connection of this company was put to use since. Settle what is open"
+" here with the provider's written statement, then archive it."
+msgstr ""
+"بدأ استخدام اتصال آخر لهذه الشركة منذ ذلك الحين. احسم المفتوح هنا بإفادة "
+"مكتوبة من مزود الخدمة، ثم أرشِفه."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
+msgid ""
+"Another received e-invoice has the same number or the same UUID and other content. Ask the supplier which one\n"
+"                    is right before you decide."
+msgstr ""
+"توجد فاتورة إلكترونية مستلمة أخرى بالرقم نفسه أو بالمعرّف UUID نفسه ومحتوى "
+"مختلف. اسأل المورّد أيهما الصحيح قبل أن تقرر."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__appointed
+msgid "Appointment recorded"
+msgstr "سُجّل التعيين"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+msgid "Choose a decision and give its reason."
+msgstr "اختر القرار واذكر سببه."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__credential
+msgid "Credential changed"
+msgstr "تغيّرت بيانات الدخول"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_form
+msgid "Decide"
+msgstr "اتخاذ قرار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_inbound_decision
+msgid "Decide about a received e-invoice with a conflicting identity"
+msgstr "اتخاذ قرار بشأن فاتورة إلكترونية مستلمة بهوية متعارضة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
+msgid "Decide about this document"
+msgstr "اتخاذ قرار بشأن هذا المستند"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__decision
+msgid "Decision"
+msgstr "القرار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound_decision__decision__different
+msgid "It is another document: check it and prepare its draft bill"
+msgstr "مستند آخر: افحصه وجهّز مسودة فاتورته"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound_decision__decision__reject
+msgid "It is not valid: keep it on record only"
+msgstr "غير صالح: احفظه في السجل فقط"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__inbound_none
+msgid "No service provider delivers received e-invoices"
+msgstr "لا يوجد مزود خدمة يسلّم الفواتير الإلكترونية المستلمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_settle_wizard__outcome__refused
+msgid "The document was refused or never delivered"
+msgstr "رُفض المستند أو لم يُسلَّم أبدًا"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid ""
+"The new service provider is not known to deliver received e-invoices here. After the change only what the\n"
+"                    old connection still receives is read; read the others in the new provider's portal."
+msgstr ""
+"لا يوجد ما يثبت أن مزود الخدمة الجديد يسلّم الفواتير الإلكترونية المستلمة "
+"هنا. بعد التغيير لا يُقرأ إلا ما يستلمه الاتصال القديم، واقرأ غيره في بوابة "
+"مزود الخدمة الجديد."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid ""
+"The provider reports nothing further about this e-invoice, so looking at it "
+"is not enough. An activation administrator records the provider's written "
+"statement: it was delivered, or it was refused."
+msgstr ""
+"لن يفيد مزود الخدمة بشيء آخر عن هذه الفاتورة الإلكترونية، لذلك لا يكفي "
+"الاطلاع عليها. يسجل مسؤول التفعيل الإفادة المكتوبة من مزود الخدمة: سُلّمت أو"
+" رُفضت."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_provider_ended
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__provider_ended
+msgid ""
+"The provider reports nothing further, and its last word needs a decision by "
+"written evidence."
+msgstr ""
+"لن يفيد مزود الخدمة بشيء آخر، وآخر إفادة له تحتاج إلى قرار بإثبات مكتوب."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "The provider took this e-invoice: it was delivered, or it was refused."
+msgstr "استلم مزود الخدمة هذه الفاتورة الإلكترونية: إما سُلّمت أو رُفضت."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid ""
+"The provider's own answers settle this e-invoice: nothing is left to record."
+msgstr ""
+"ردود مزود الخدمة نفسه تحسم هذه الفاتورة الإلكترونية: لا يوجد ما يُسجل."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid ""
+"The service provider in use is not known to deliver received e-invoices "
+"here. Read them in its own portal, or choose another provider."
+msgstr ""
+"لا يوجد ما يثبت أن مزود الخدمة المستخدم يسلّم الفواتير الإلكترونية المستلمة "
+"هنا. اقرأها في بوابته، أو اختر مزود خدمة آخر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/secret.py:0
+msgid ""
+"This connection was already used with its account: without it nobody could "
+"ask what became of its e-invoices. The account cannot be deleted."
+msgstr ""
+"سبق استخدام هذا الاتصال بحسابه: بدونه لا يمكن لأحد معرفة مصير فواتيره "
+"الإلكترونية. لا يمكن حذف الحساب."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"This connection was approved, or has evidence of an appointment, so it is "
+"archived and never deleted."
+msgstr "هذا الاتصال اعتُمد أو لديه إثبات تعيين، لذلك يُؤرشف ولا يُحذف أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+msgid "This document is not waiting for such a decision."
+msgstr "هذا المستند لا ينتظر مثل هذا القرار."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/transport.py:0
+msgid ""
+"This e-invoice was queued for a connection that is not in use any more, so "
+"it cannot be sent. An activation administrator takes it back on that "
+"connection; then submit it again."
+msgstr ""
+"كانت هذه الفاتورة الإلكترونية تنتظر عبر اتصال لم يعد مستخدمًا، لذلك لا يمكن "
+"إرسالها. يسحبها مسؤول التفعيل من ذلك الاتصال، ثم أعد إرسالها."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__reason
+msgid "What the supplier said"
+msgstr "ما أفاد به المورّد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_checked_account
+msgid "Whose account the last check that worked saw."
+msgstr "الحساب الذي رآه آخر فحص ناجح."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__distinct_reason
+msgid "Why it is another document"
+msgstr "سبب كونه مستندًا آخر"

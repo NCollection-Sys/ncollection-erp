@@ -3,6 +3,7 @@
 always verified, no redirect is followed, and an answer larger than accepted is not read to its end."""
 
 import json
+import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
@@ -10,6 +11,7 @@ from . import adapter_contract as contract
 
 TIMEOUT = 30
 MAX_RESPONSE_BYTES = 20 * 1024 * 1024
+MAX_SECONDS = 90  # TIMEOUT is per read: a provider that answers drop by drop would hold the worker and the route
 
 
 class HttpResponse:
@@ -27,13 +29,17 @@ def requests_transport(method, url, headers=None, body=None, timeout=TIMEOUT):
     try:
         response = requests.request(method, url, headers=headers or {}, data=body, timeout=timeout,
                                     allow_redirects=False, verify=True, stream=True)
-        chunks, size = [], 0
+        chunks, size, until = [], 0, time.monotonic() + MAX_SECONDS
         for chunk in response.iter_content(65536):
             size += len(chunk)
             if size > MAX_RESPONSE_BYTES:
                 response.close()
                 raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'response-too-large',
                                             'the provider answer is larger than accepted')
+            if time.monotonic() > until:
+                response.close()
+                raise contract.AdapterError(contract.ErrorCategory.TRANSIENT, 'answer-too-slow',
+                                            'the provider did not finish its answer in time')
             chunks.append(chunk)
     except requests.RequestException as exc:
         raise contract.AdapterError(contract.ErrorCategory.TRANSIENT, type(exc).__name__,

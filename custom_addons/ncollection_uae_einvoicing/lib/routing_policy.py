@@ -93,6 +93,9 @@ def switch(current, candidate, *, last_generation, verified, approved, outstandi
 # --- the words the engine and this module share
 OUTGOING = ('active', 'draining')  # connection states that send
 LISTENING = ('active', 'draining', 'retired')  # connection states whose documents are read by the schedule
+# approved again, to be used again: what it sent before is still followed meanwhile
+LISTENING_DOMAIN = ['|', ('nc_link_state', 'in', LISTENING),
+                    '&', ('nc_link_state', '=', 'approved'), ('nc_generation', '>', 0)]
 
 
 def scope_of(environment):

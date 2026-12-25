@@ -158,9 +158,31 @@ class TestDocflowSending(DocflowCase):
     def test_another_document_with_our_number_stops_the_send(self):
         self.server.store(ubl('INV/2026/0001', str(uuidlib.uuid4())))
         result = self.adapter.submit(self.make_request())
-        self.assertEqual((result.status, result.error.code, result.not_stored), ('failed', 'number-in-use', True))
+        self.assertEqual((result.status, result.error.code), ('failed', 'number-in-use'))
+        self.assertTrue(result.outcome_unknown, 'the number is taken there: it is not free for another provider')
         self.assertFalse(result.retryable)
         self.assertFalse(self.server.posted)
+
+    def test_a_refusal_carries_its_reason_and_a_known_number_is_no_refusal(self):
+        def answer(status, message, errors):
+            return HttpResponse(status, json.dumps(
+                {'success': False, 'message': message, 'data': None, 'errors': errors}).encode())
+        real = self.server.__call__
+        for status, message, errors, outcome in (
+                (422, 'Validation failed', [{'code': 'E1', 'message': 'The buyer\n TRN is wrong'}], 'rejected'),
+                (400, 'Invoice number already exists', [], 'failed'),
+                (422, 'Failed', ['Duplicate invoice'], 'failed'),
+                (200, 'Something', [], 'failed')):
+            with self.subTest(message, status=status):
+                def once(method, url, headers=None, body=None):
+                    if method == 'POST' and '/ubl' in url:
+                        return answer(status, message, errors)
+                    return real(method, url, headers, body)
+                adapter = docflow.DocflowAdapter(provider_of(), self.values.get, transport=once)
+                result = adapter.submit(self.make_request())
+                self.assertEqual((result.status, result.outcome_unknown), (outcome, outcome == 'failed'))
+                if outcome == 'rejected':
+                    self.assertIn('Validation failed / The buyer TRN is wrong / E1', result.error.message)
 
     def test_a_longer_number_or_a_received_document_is_not_ours(self):
         self.server.store(ubl('INV/2026/00011', str(uuidlib.uuid4())))

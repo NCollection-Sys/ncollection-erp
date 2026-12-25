@@ -66,6 +66,7 @@ class Tenant(models.Model):
             'inbound_missing': _("received e-invoices not fetched"), 'stuck': _("without progress"),
             'inbound_review': _("received e-invoices waiting for review"),
             'polling_failed': _("status checks failing"), 'repeated_retries': _("sending retried again and again"),
+            'inbound_none': _("no provider delivers received e-invoices"),
             'provider_review': _("the provider reported something to decide"),
             'route': _("queued for a connection that is not in use"),
             'old_access': _("a replaced connection cannot be read"), 'quarantine': _("a connection needs a review"),

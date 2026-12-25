@@ -21,6 +21,7 @@ from .common import GROUP
 from .test_credit_notes import REASON
 from .test_transport import SECRET, TransportCase
 
+STORE = patch.dict('os.environ', {'NC_EINVOICE_SECRET_KEY': base64.b64encode(b'k' * 32).decode()})
 USER, MANAGER, OPERATOR = (GROUP + 'group_einvoice_' + name for name in ('user', 'manager', 'operator'))
 
 
@@ -169,6 +170,7 @@ class TestConnectionLifecycle(ConnectionCase):
         self.assertEqual(second.nc_link_state, 'staged')
 
     def test_the_identity_of_a_used_connection_never_changes(self):
+        self.provider.sudo().write({'nc_appointment_reference': 'recorded once'})
         for vals in ({'adapter': False}, {'nc_appointment_reference': 'later'}):
             with self.assertRaises(UserError, msg=str(vals)), self.env.cr.savepoint():
                 self.provider.sudo().write(vals)
@@ -191,20 +193,64 @@ class TestConnectionLifecycle(ConnectionCase):
             self.env['ncollection.einvoice.route'].with_user(self.operator).browse(
                 self.env['ncollection.einvoice.route']._nc_of(self.company, 'sandbox').id).write({'generation': 9})
 
+    def test_another_account_is_checked_and_approved_again(self):
+        second = self._connection()
+        second.sudo().nc_auto_activate = True
+        with STORE, patch.object(SecondFake, 'ACCOUNT_SECRETS', ('email',)):
+            self.env['ncollection.einvoice.secret'].with_user(self.manager).set_secret(
+                second, 'email', 'b@example.com')
+        self.assertEqual((second.nc_link_state, second.state, second.nc_auto_activate),
+                         ('staged', 'configured', False))
+        second.sudo().state = 'verified'
+        second.sudo().action_nc_approve()
+        self.company.partner_id.nc_tin = '1999999999'
+        with self.assertRaisesRegex(UserError, 'has not confirmed'):
+            self._switch(second)
+
+    def test_the_account_of_a_used_connection_is_not_deleted(self):
+        Secret = self.env['ncollection.einvoice.secret']
+        with STORE, patch.object(type(self.adapter), 'ACCOUNT_SECRETS', ()):
+            kept = Secret.with_user(self.manager).set_secret(self.provider, 'email', 'a@example.com')
+            other = Secret.with_user(self.manager).set_secret(self.provider, 'note', 'x')
+        with patch.object(type(self.adapter), 'ACCOUNT_SECRETS', ('email',)):
+            with self.assertRaisesRegex(UserError, 'cannot be deleted'):
+                kept.with_user(self.manager).unlink()
+            other.with_user(self.manager).unlink()
+        self.assertIn('deleted: note', self.provider.sudo().nc_route_event_ids.mapped('detail'))
+
+    def test_what_an_administrator_approved_is_not_deleted(self):
+        second = self._connection()
+        with self.assertRaisesRegex(UserError, 'never deleted'):
+            second.with_user(self.manager).unlink()
+
+    def test_the_appointment_is_unchangeable_once_recorded_and_belongs_to_this_connection(self):
+        elsewhere = self.env['ir.attachment'].sudo().create({
+            'name': 'other.pdf', 'raw': b'other', 'res_model': 'ncollection.einvoice.route.event',
+            'res_id': self.provider._nc_note_event('changed').id})
+        second = self._connection(approve=False)
+        second.sudo().write({'nc_appointment_reference': 'R1', 'nc_appointment_date': fields.Date.today(),
+                             'nc_appointment_attachment_ids': [(6, 0, elsewhere.ids)]})
+        kept = second.sudo().nc_appointment_attachment_ids
+        self.assertNotEqual(kept, elsewhere, 'a copy of its own')
+        self.assertEqual(kept.raw, b'other')
+        with self.assertRaises(UserError):
+            kept.write({'raw': b'forged'})
+        # a connection taken over from the earlier version may get its appointment once
+        self.provider.with_user(self.operator).write({'nc_appointment_reference': 'late', 'nc_appointment_date':
+                                                      fields.Date.today()})
+        with self.assertRaisesRegex(UserError, 'do not change'):
+            self.provider.with_user(self.operator).write({'nc_appointment_reference': 'later'})
+
     def test_a_credential_change_is_recorded_without_its_value(self):
-        environment = patch.dict('os.environ', {
-            'NC_EINVOICE_SECRET_KEY': base64.b64encode(b'k' * 32).decode()})
-        with environment:
+        with STORE:
             self.env['ncollection.einvoice.secret'].with_user(self.manager).set_secret(
                 self.provider.with_user(self.manager), 'password', 'very-secret-value')
         event = self.provider.sudo().nc_route_event_ids[:1]
         self.assertEqual((event.action, event.detail, event.actor_id), ('credential', 'password', self.manager))
 
     def test_the_account_of_a_used_connection_is_fixed_and_its_password_is_not(self):
-        environment = patch.dict('os.environ', {
-            'NC_EINVOICE_SECRET_KEY': base64.b64encode(b'k' * 32).decode()})
         Secret = self.env['ncollection.einvoice.secret']
-        with environment, patch.object(fake_adapter.FakeAdapter, 'ACCOUNT_SECRETS', ('email',)):
+        with STORE, patch.object(fake_adapter.FakeAdapter, 'ACCOUNT_SECRETS', ('email',)):
             with self.assertRaises(UserError):
                 Secret.set_secret(self.provider, 'email', 'other@example.com')
             Secret.set_secret(self.provider, 'password', 'renewed')
@@ -270,6 +316,46 @@ class TestSwitch(ConnectionCase):
         second.action_nc_activate()
         submission, _trap = self._submit(late)
         self.assertEqual(submission.provider_id, second)
+
+    def test_a_sandbox_is_not_read_any_more_once_production_is_used(self):
+        live = self._connection(approve=False)
+        environment = patch.object(type(self.provider), '_nc_environment', lambda provider: (
+            '%s:%s' % (provider.adapter, 'production' if provider == live else 'sandbox')))
+        environment.start()
+        self.addCleanup(environment.stop)
+        live.write({'nc_appointment_reference': 'E1', 'nc_appointment_date': fields.Date.today(),
+                    'nc_appointment_attachment_ids': [(0, 0, {'name': 'e.pdf', 'raw': b'e'})],
+                    'nc_live_key': '|'.join(live._nc_live_identity())})
+        live.action_nc_approve()
+        self.provider.sudo().nc_webhook_enabled = True
+        self._switch(live)
+        self.assertEqual((self.provider.nc_link_state, self.provider.nc_webhook_enabled), ('archived', False))
+        self.assertFalse(self.provider._nc_ready())
+        with trap_jobs() as trap:
+            self.env['ncollection.einvoice.inbound']._nc_cron_enqueue()
+            self.assertFalse([job for job in trap.enqueued_jobs if self.provider.id in job.args])
+
+    def test_a_replaced_connection_is_followed_while_it_is_approved_again(self):
+        _record, submission = self._sent()
+        self._switch(self._connection())
+        self.provider.sudo().action_nc_approve()
+        self.assertTrue(self.provider._nc_ready())
+        submission.sudo().next_poll_at = fields.Datetime.now() - timedelta(minutes=1)
+        with trap_jobs() as trap:
+            self.env['ncollection.einvoice.submission']._nc_cron_enqueue_due()
+            self.assertIn('_nc_job_poll', [job.method_name for job in trap.enqueued_jobs])
+
+    def test_what_an_ended_connection_never_sent_is_not_restarted(self):
+        submission, _trap = self._submit(self._validated_einvoice())
+        submission.sudo().write({'state': 'dead'})
+        submission.einvoice_id._transition('submission_state', 'permanent_failure', 'test')
+        self._switch(self._connection())
+        with self.assertRaisesRegex(UserError, 'not in use any more'):
+            submission.einvoice_id.with_user(self.manager).action_retry_submission()
+        self.assertEqual(self.provider.nc_unsent_count, 1)
+        self.provider.sudo().action_nc_withdraw_unsent()
+        again, _trap = self._submit(submission.einvoice_id)
+        self.assertEqual(self._run(again), 'accepted')
 
     def test_a_change_can_be_cancelled(self):
         self.provider.with_user(self.operator).action_nc_drain()
@@ -456,6 +542,11 @@ class TestFiscalIdentity(ConnectionCase):
         submission, _trap = self._submit(note)
         self.assertEqual((submission.provider_id, submission.origin_id), (second, original))
         self.assertIn('foreign_original_confirmed', note.history_ids.mapped('event'))
+        # taken back, and a third provider: the manager's word was about the second one. A correction asks as well
+        self.assertTrue(submission._nc_withdraw())
+        self.provider.sudo().action_nc_approve()
+        self._switch(self.provider, old=second)
+        self.assertFalse(note.foreign_original_confirmed_by)
         self.assertEqual(original.provider_id, self.provider)
 
     def test_no_absence_proof_means_a_person_decides(self):
@@ -480,6 +571,23 @@ class TestFiscalIdentity(ConnectionCase):
         record.with_user(self.manager).action_retry_submission()
         self._due(submission)
         self.assertEqual(self._run(submission), 'accepted')
+
+    def test_a_corrected_credit_note_still_names_its_invoice(self):
+        _record, original = self._sent()
+        second = self._switch(self._connection())
+        note = self._credit_note_of(original)
+        note.with_user(self.manager).action_confirm_foreign_original()
+        refused, _trap = self._submit(note)
+        self.adapters[second.id].outcome = 'rejected'
+        self.env.flush_all()
+        refused.sudo().write({'state': 'rejected'})
+        for state in ('submitting', 'asp_rejected'):
+            note._transition('submission_state', state, 'test')
+        correction = note._nc_create_correction()
+        self.assertEqual(correction._nc_original_submissions(), (original, refused))
+        self.assertEqual(correction.foreign_original_id, original)
+        with self.assertRaisesRegex(UserError, 'confirms the reference first'):
+            correction._nc_foreign_origin(second)
 
     def _statement(self, user):
         return self.env['ir.attachment'].with_user(user).create({'name': 'statement.txt', 'raw': b'we hold nothing'})
@@ -557,6 +665,31 @@ class TestLegacyAdoption(ConnectionCase):
         self.provider.invalidate_recordset()
         self.provider.with_user(self.operator).action_nc_review_again()
         self.assertEqual((self.provider.nc_link_state, submission.route_generation), ('active', 1))
+
+    def test_what_was_never_confirmed_or_used_is_not_put_to_use(self):
+        self._legacy(state='configured')
+        self.assertEqual(self.Provider._nc_adopt_legacy()['active'], 0)
+        self.assertEqual((self.provider.nc_link_state, self.provider.nc_generation), ('staged', 0))
+
+    def test_what_was_set_aside_keeps_its_numbers_and_holds_the_next_provider(self):
+        _record, submission = self._sent()
+        waiting, _trap = self._submit(self._validated_einvoice())
+        self._legacy(nc_inbound_environment='other:production')
+        self.Provider._nc_adopt_legacy()
+        self.assertEqual((bool(submission.fiscal_key), submission.route_generation), (True, 0))
+        second = self._connection(approve=False)
+        with self.assertRaisesRegex(UserError, 'still to be sent'):
+            second.action_nc_approve()
+        self.provider.sudo().action_nc_withdraw_unsent()
+        self.assertEqual(waiting.state, 'withdrawn')
+        second.action_nc_approve()
+        second.action_nc_activate()
+        self.env.cr.execute('UPDATE ncollection_einvoice_provider SET nc_inbound_environment = NULL WHERE id = %s',
+                            (self.provider.id,))
+        self.provider.invalidate_recordset()
+        with self.assertRaisesRegex(UserError, 'put to use since'):
+            self.provider.with_user(self.operator).action_nc_review_again()
+        self.assertEqual(second.nc_link_state, 'active')
 
     def test_a_connection_prepared_under_this_version_is_not_legacy(self):
         draft = self._connection(approve=False)

@@ -470,6 +470,10 @@ or run nothing), unlike the product's generic enforcement for an empty list.
 
 ## 9a. Transport (models/transport.py, controllers/callback.py)
 
+> Since engine 19.0.2.0.0 a company has versioned **connections**, one in use at a time. Which connection a document belongs to,
+> how the provider is changed and what is settled by written evidence: `UAE_EINVOICING_PROVIDERS.md`. Where this section says "the provider
+> of the company", read "the connection the document was queued for".
+
 **Dimensions.** Seven now: the five above plus `mls_state` (Peppol Message Level Status AB / AP / RE: about the *message*) and a
 real `business_state` (the buyer's Invoice Response: AB, IP, UQ, CA, AP, RE, PD; `rejected` and `paid` are final). The TDD / FTA
 confirmation stays on `fta_state`. None of the transport dimensions can touch another.
@@ -786,6 +790,8 @@ attachment 550, sha256 `97b03402…5b0bc0c`) validated on its only Validate; Cre
 13.1, release 1.0.4, rules `cebdadfd…`; 0 findings; not submitted). No ASP was contacted.
 
 ## 9f. ASP research and the A-Cube adapter (Cycle 4, 2026-10-29)
+
+> A second adapter, DocFlow, was added on 2026-12-25 (never run against a DocFlow server): `UAE_EINVOICING_PROVIDERS.md` §4.
 
 **Landscape (authoritative source).** The MoF page *eInvoicing Accredited Service Providers (ASPs)*
 (`mof.gov.ae/en/about-us/initiatives/einvoicing/einvoicing-accredited-service-providers-asps/`, fetched 2026-10-29) lists 69 accredited

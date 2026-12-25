@@ -346,17 +346,18 @@ class TestExplicitDecisions(OperationCase):
         mine.action_nc_approve()
         old.with_user(self.operator).action_nc_drain()
         mine.action_nc_activate()
-        self.assertEqual((old.nc_link_state, self.provider.nc_link_state), ('retired', 'active'))
+        self.assertEqual((old.nc_link_state, self.provider.nc_link_state), ('archived', 'active'),
+                         'a sandbox brings nothing into the books of a company that is live')
         self.adapter = self._make_adapter(type(self.adapter))
         submission, _t = self._submit(record)
         self.assertEqual(self._run(submission), 'accepted')
-        # another company number is another taxpayer's account: it is not asked about this document (it could truthfully
-        # say that it does not know it), the administrator is told, and the document is followed again once it is back
+        # another company number is another taxpayer's account: it is not asked about this document (it could say, and
+        # truthfully, that it does not know it), the administrator is told, and it is followed again once it is back
         self.company.partner_id.nc_tin = '1999999999'
         self.provider.invalidate_recordset()
         self.assertFalse(self.provider.nc_live_ok)
         self.assertEqual(submission._nc_job_poll(), 'poll failed')
-        self.assertEqual(self.provider.sudo().nc_health_ids.failure_kind, 'configuration')
+        self.assertEqual(self.env['ncollection.einvoice.alert']._nc_findings(self.company)['quarantine'], 1)
         self.assertEqual(submission.state, 'done')
         self.company.partner_id.nc_tin = '1987654321'
         self.provider.invalidate_recordset()

@@ -35,7 +35,7 @@ from odoo.exceptions import AccessError, UserError
 
 from ..lib import adapter_contract as contract
 from ..lib import routing_policy as policy
-from ..lib.routing_policy import OUTGOING, scope_of
+from ..lib.routing_policy import LISTENING, OUTGOING, scope_of
 from .guards import without_unsafe_defaults
 from .provider_ops import MANAGER, OPERATOR
 from .transport import CHANNEL, OPEN_FLOW
@@ -54,7 +54,7 @@ STATES = [
 CONNECTION_FIELDS = {
     'nc_link_state', 'nc_generation', 'nc_bound_adapter', 'nc_bound_environment', 'nc_bound_account',
     'nc_approved_at', 'nc_approved_by', 'nc_activated_at', 'nc_activated_by', 'nc_ended_at', 'nc_replaced_by_id',
-    'nc_review_reason', 'nc_auto_activate', 'nc_check', 'nc_checked_at', 'nc_check_error',
+    'nc_review_reason', 'nc_auto_activate', 'nc_check', 'nc_checked_at', 'nc_check_error', 'nc_checked_account',
 }
 APPOINTMENT_FIELDS = {'nc_appointment_reference', 'nc_appointment_date', 'nc_appointment_attachment_ids'}
 ACTIONS = [
@@ -70,7 +70,8 @@ ACTIONS = [
     ('quarantined', 'Set aside for a review'),
     ('withdrawn', 'Unsent e-invoices taken back'),
     ('evidence', 'Outcome settled by written evidence'),
-    ('credential', 'Credential set'),
+    ('credential', 'Credential changed'),
+    ('appointed', 'Appointment recorded'),
 ]
 
 
@@ -207,6 +208,7 @@ class EInvoiceConnection(models.Model):
                                 string='Connection check', readonly=True, copy=False)
     nc_checked_at = fields.Datetime(string='Checked on', readonly=True, copy=False)
     nc_check_error = fields.Char(string='Check error', readonly=True, copy=False)
+    nc_checked_account = fields.Char(readonly=True, copy=False, help="Whose account the last check that worked saw.")
     nc_foreign_database = fields.Boolean(compute='_compute_nc_foreign_database')
     nc_auto_activate = fields.Boolean(readonly=True, copy=False, help="The platform linked this workspace to a TEST "
                                       "company: used as soon as the provider confirmed it.")
@@ -224,7 +226,9 @@ class EInvoiceConnection(models.Model):
     nc_unknown_count = fields.Integer(string='Outcome unknown', compute='_compute_nc_counts')
     nc_followed_count = fields.Integer(string='Sent, answer still open', compute='_compute_nc_counts')
     nc_blockers = fields.Text(string='What is still missing', compute='_compute_nc_blockers')
+    nc_unsent_count = fields.Integer(compute='_compute_nc_unsent_count')
     nc_can_operate = fields.Boolean(compute='_compute_nc_can_operate')
+    nc_appointment_locked = fields.Boolean(compute='_compute_nc_appointment_locked')
 
     _one_outgoing = models.UniqueIndex("(company_id) WHERE nc_link_state IN ('active', 'draining')",
                                        'A company sends through one connection at a time.')
@@ -244,6 +248,37 @@ class EInvoiceConnection(models.Model):
         self.ensure_one()
         return bool(self.nc_generation) or self.nc_link_state not in ('staged', 'approved')
 
+    def _nc_listens(self):
+        """Is what this connection sent, and what it receives, still read? The domain of it is LISTENING_DOMAIN."""
+        self.ensure_one()
+        return self.nc_link_state in LISTENING or self.nc_link_state == 'approved' and bool(self.nc_generation)
+
+    def _nc_is_checked(self):
+        """Did the provider confirm the account this connection speaks for NOW?"""
+        self.ensure_one()
+        return self.state == 'verified' and (self.nc_checked_account or '') == self._nc_account_key()
+
+    def _nc_appointed(self):
+        self.ensure_one()
+        return bool(self.nc_appointment_reference and self.nc_appointment_date and self.nc_appointment_attachment_ids)
+
+    def _nc_unverify(self):
+        """The account of an unused connection changed: what was checked, and approved, was another one."""
+        for record in self:
+            vals = {'state': 'configured' if record.adapter else 'draft', 'nc_check': False, 'nc_check_error': False,
+                    'nc_checked_account': False, 'nc_auto_activate': False}
+            if record.nc_link_state == 'approved' and not record.nc_generation:
+                vals.update(nc_link_state='staged', nc_approved_at=False, nc_approved_by=False)
+            record.write(vals)
+
+    def _nc_identity_lost(self):
+        """Used, still needed, and no longer the account or the database its documents were sent from (for example the
+        company's TIN was edited): nothing is sent or read through it until that is put right."""
+        self.ensure_one()
+        return self._nc_listens() and self._nc_is_bound() and (
+            self.nc_foreign_database or (self.nc_bound_adapter, self.nc_bound_environment, self.nc_bound_account) != (
+                self.adapter, self._nc_environment(), self._nc_account_key()))
+
     def _nc_policy_route(self, generation=None):
         """This record as configured NOW, for the comparison with what a document was bound to."""
         self.ensure_one()
@@ -258,35 +293,63 @@ class EInvoiceConnection(models.Model):
             self._nc_connection_guard(vals)
         records = super().create(vals_list)
         for record in records.sudo():
-            record._nc_note_event('prepared')
+            if record.state == 'verified':
+                record.nc_checked_account = record._nc_account_key()
+            record._nc_keep_appointment(record._nc_note_event('prepared'))
         return records
 
     def write(self, vals):
         self._nc_connection_guard(vals)
         before = {record: record._nc_identity() for record in self}
+        # a connection taken over from the earlier version has no appointment yet: it may be recorded once
+        first = {record: not any(record[name] for name in APPOINTMENT_FIELDS) for record in self}
         approval = {'adapter', 'company_id'} | APPOINTMENT_FIELDS
         result = super().write(vals)
+        if vals.get('state') == 'verified':
+            for record in self:
+                super(EInvoiceConnection, record.sudo()).write({'nc_checked_account': record._nc_account_key()})
         if 'nc_link_state' in vals:  # the engine's own step (the guard above lets nobody else write it)
             return result
         for record in self:
             if record._nc_identity() == before[record] and not approval & set(vals):
                 continue
             if record._nc_is_bound():
-                if record._nc_identity() == before[record] and not APPOINTMENT_FIELDS & set(vals):
-                    continue
+                if record._nc_identity() == before[record]:
+                    if not APPOINTMENT_FIELDS & set(vals):
+                        continue
+                    if first[record]:
+                        record._nc_keep_appointment(record.sudo()._nc_note_event('appointed'))
+                        continue
                 raise UserError(self.env._(
                     "This connection is or was in use, so its company, provider, environment and appointment do not "
                     "change. Create another connection and switch to it."))
-            if record.nc_link_state == 'approved':
+            if record._nc_identity() != before[record]:
+                record.sudo()._nc_unverify()
+            elif record.nc_link_state == 'approved':
                 record.sudo().write({'nc_link_state': 'staged', 'nc_approved_at': False, 'nc_approved_by': False})
-            record.sudo()._nc_note_event('changed')
+            record._nc_keep_appointment(record.sudo()._nc_note_event('changed'))
         return result
+
+    def _nc_keep_appointment(self, event):
+        """The evidence is unchangeable from the moment it is recorded, as part of the history of THIS connection."""
+        self.ensure_one()
+        files = self.sudo().nc_appointment_attachment_ids
+        mine = files.filtered(lambda file: file.res_model == event._name
+                              and event.browse(file.res_id).exists().provider_id == self)
+        if files - mine:
+            (files - mine).with_env(self.env).check_access('read')
+            kept = mine | (files - mine)._nc_archive_copy(event)
+            super(EInvoiceConnection, self.sudo()).write({'nc_appointment_attachment_ids': [(6, 0, kept.ids)]})
 
     @api.ondelete(at_uninstall=False)
     def _nc_only_unused(self):
         for record in self:
             if record._nc_is_bound():
                 raise UserError(self.env._("A connection that was in use is part of the record and is never deleted."))
+            if record.nc_appointment_attachment_ids or 'approved' in record.sudo().nc_route_event_ids.mapped('action'):
+                raise UserError(self.env._(
+                    "This connection was approved, or has evidence of an appointment, so it is archived and never "
+                    "deleted."))
         # its history says only that an unused draft was prepared, and goes with it
         self.env.cr.execute('DELETE FROM ncollection_einvoice_route_event WHERE provider_id IN %s',
                             (tuple(self.ids),))
@@ -311,6 +374,21 @@ class EInvoiceConnection(models.Model):
     @api.depends_context('uid')
     def _compute_nc_can_operate(self):
         self.nc_can_operate = self.env.user.has_group(OPERATOR)
+
+    @api.depends('nc_generation', 'nc_link_state')
+    def _compute_nc_appointment_locked(self):
+        for record in self:  # the values as stored: what is being typed now does not lock itself
+            stored = record._origin
+            record.nc_appointment_locked = stored._nc_is_bound() and any(
+                stored[name] for name in APPOINTMENT_FIELDS) if stored else False
+
+    def _compute_nc_unsent_count(self):
+        """What an administrator could take back: also what ended without ever being stored."""
+        counts = dict(self.env['ncollection.einvoice.submission'].sudo()._read_group(
+            [('provider_id', 'in', self.ids), ('state', 'in', OPEN_FLOW + ('dead',)), ('outcome_unknown', '=', False),
+             ('einvoice_id.superseded_by_id', '=', False)], ['provider_id'], ['__count']))
+        for record in self:
+            record.nc_unsent_count = counts.get(record._origin, 0)
 
     def _compute_nc_foreign_database(self):
         Route = self.env['ncollection.einvoice.route']
@@ -358,6 +436,9 @@ class EInvoiceConnection(models.Model):
                 problems = record._nc_approval_problems()
             elif record.id and record.nc_link_state == 'draining':
                 problems = record._nc_drain_problems()
+            elif record.nc_link_state == 'active' and not record.nc_foreign_database and record._nc_identity_lost():
+                problems = [self.env._("The account is not the one this connection was used with. Create another "
+                                       "connection.")]
             elif record.nc_link_state == 'quarantined':
                 problems = [record.nc_review_reason or '']
             record.nc_blockers = '\n'.join(problems) or False
@@ -370,7 +451,7 @@ class EInvoiceConnection(models.Model):
         problems = []
         if not record.adapter or not contract.find(record.adapter):
             return [_("Choose an installed service provider.")]
-        if record.state != 'verified':
+        if not record._nc_is_checked():
             problems.append(_("Check the connection first: the provider has not confirmed it."))
         if not record._nc_account_key():
             problems.append(_("The company has no TIN, so the account cannot be tied to it."))
@@ -381,9 +462,12 @@ class EInvoiceConnection(models.Model):
         if record._nc_other_environment():
             problems.append(_("This company already exchanged e-invoices in the other environment. Use a separate "
                               "workspace for sandbox tests."))
+        # what was set aside may be at its provider too: its numbers are settled before anybody else sends
+        for aside in self.sudo().search([('company_id', '=', record.company_id.id), ('id', '!=', record.id),
+                                         ('nc_link_state', '=', 'quarantined')]):
+            problems += ['%s: %s' % (aside.name, problem) for problem in aside._nc_drain_problems()]
         if scope_of(record._nc_environment()) == 'production':
-            if not (record.nc_appointment_reference and record.nc_appointment_date
-                    and record.nc_appointment_attachment_ids):
+            if not record._nc_appointed():
                 problems.append(_("Record the company's appointment of this provider: reference, date and evidence."))
             if not record.nc_live_ok:
                 problems.append(_("Confirm production for this company."))
@@ -433,20 +517,33 @@ class EInvoiceConnection(models.Model):
             problems = record._nc_approval_problems()
             if problems:
                 raise UserError('\n'.join(problems))
-            event = record._nc_note_event('approved', detail=record.nc_appointment_reference)
-            files = record.nc_appointment_attachment_ids
-            files.check_access('read')
-            kept = files.sudo()._nc_archive_copy(event)
+            record._nc_note_event('approved', detail=record.nc_appointment_reference)
             record.sudo().write({'nc_link_state': 'approved', 'nc_approved_at': fields.Datetime.now(),
-                                 'nc_approved_by': self.env.uid, 'nc_appointment_attachment_ids': [(6, 0, kept.ids)]})
+                                 'nc_approved_by': self.env.uid})
         return True
 
     def action_nc_review_again(self):
         """The reason of a review may be gone (the module is back, the TIN is set): look once more."""
         self._nc_require_operator()
+        Route = self.env['ncollection.einvoice.route'].sudo()
         for record in self.filtered(lambda rec: rec.nc_link_state == 'quarantined' and not rec.nc_generation).sudo():
-            record._nc_adopt_one()
+            if not Route.search_count([('company_id', '=', record.company_id.id)], limit=1):
+                record._nc_adopt_one()
+                continue
+            # another connection was put to use since: this one cannot simply go on where it was
+            if record._nc_has_documents():
+                raise UserError(self.env._(
+                    "Another connection of this company was put to use since. Settle what is open here with the "
+                    "provider's written statement, then archive it."))
+            record.write({'nc_link_state': 'staged', 'nc_review_reason': False})
+            record._nc_note_event('changed', detail='reviewed: it must be checked and approved like a new one')
         return True
+
+    def _nc_has_documents(self):
+        self.ensure_one()
+        mine = [('provider_id', '=', self.id)]
+        return bool(self.env['ncollection.einvoice.submission'].sudo().search_count(mine, limit=1)
+                    or self.env['ncollection.einvoice.inbound'].sudo().search_count(mine, limit=1))
 
     def action_nc_confirm_database(self):
         """This database was renamed or copied, so its route is not trusted: confirm that THIS one speaks for the
@@ -509,11 +606,15 @@ class EInvoiceConnection(models.Model):
                 last_generation=route.generation, verified=record.state == 'verified',
                 approved=record.nc_link_state == 'approved',
                 outstanding=sum(current._nc_outstanding()[:2]) if current else 0,
-                appointed=bool(record.nc_appointment_reference and record.nc_appointment_attachment_ids))
+                appointed=record._nc_appointed())
         except policy.Blocked as exc:
             raise UserError(self.env._("This connection cannot be put to use now (%s).", exc.code)) from None
         if current:
-            current.write({'nc_link_state': 'retired', 'nc_ended_at': now, 'nc_replaced_by_id': record.id})
+            # a sandbox that is replaced by production has no documents (they would block it), and must bring none
+            # into the real books afterwards: it is not read any more
+            ended = {'nc_link_state': 'retired'} if same_scope else {
+                'nc_link_state': 'archived', 'nc_webhook_enabled': False}
+            current.write(dict(ended, nc_ended_at=now, nc_replaced_by_id=record.id))
             current._nc_note_event('replaced', other=record)
         self.env.flush_all()  # the index sees the old connection leave before the new one enters
         record.write({
@@ -525,6 +626,10 @@ class EInvoiceConnection(models.Model):
                                                       'changed_by': self.env.uid})
         route.write({'active_id': record.id, 'generation': generation, 'tenant_key': Route._nc_tenant_key(),
                      'changed_at': now, 'changed_by': self.env.uid})
+        # a manager's word that the provider can take a reference to a document of another one was about that provider
+        self.env['ncollection.einvoice'].sudo().search([
+            ('company_id', '=', record.company_id.id), ('submission_state', '=', 'not_submitted'),
+            ('foreign_original_confirmed_by', '!=', False)]).write({'foreign_original_confirmed_by': False})
         record._nc_intake(closed=False)
         record._nc_note_event('activated', other=current or None)
         self.env.flush_all()
@@ -614,6 +719,9 @@ class EInvoiceConnection(models.Model):
             raise UserError(self.env._(
                 "This database was renamed or copied, so it sends nothing until an e-invoicing activation "
                 "administrator confirms it on the service provider."))
+        if self.nc_bound_account != self._nc_account_key():
+            raise UserError(self.env._(
+                "The account is not the one this connection was used with. Create another connection."))
         return {'route_generation': self.nc_generation, 'account_key': self.nc_bound_account,
                 'tenant_key': self.env['ncollection.einvoice.route']._nc_tenant_key()}
 
@@ -726,11 +834,20 @@ class EInvoiceConnection(models.Model):
         if reason:
             self.write({'nc_link_state': 'quarantined', 'nc_review_reason': reason})
             self._nc_note_event('quarantined', detail=reason)
+            for sub in subs:
+                sub._nc_claim_number()  # its numbers are taken, whoever sends next
             return 'quarantined'
         if not self.adapter or not self._nc_account_key():
             self.write({'nc_link_state': 'staged', 'nc_review_reason': False})
             self._nc_note_event('migrated', detail='it was never usable: no provider or no TIN')
             return 'staged'
+        if self.state != 'verified' and not self._nc_has_documents():
+            self.write({'nc_link_state': 'staged', 'nc_review_reason': False})
+            self._nc_note_event('migrated', detail='it was prepared, and neither confirmed nor used')
+            return 'staged'
+        if scope_of(self._nc_environment()) == 'production':
+            # real documents need the company's appointment of the provider on record: production is confirmed again
+            self.write({'nc_live_key': False, 'nc_live_confirmed_at': False, 'nc_live_confirmed_by': False})
         self.write({
             'nc_link_state': 'active', 'nc_generation': 1, 'nc_bound_adapter': self.adapter,
             'nc_bound_environment': self._nc_environment(), 'nc_bound_account': self._nc_account_key(),
@@ -754,6 +871,8 @@ class EInvoiceConnection(models.Model):
             return 'the module of this provider is not installed'
         if seen - {now}:
             return 'documents were exchanged with another provider or environment'
+        if subs.filtered(lambda sub: not sub.environment):
+            return 'a document without a record of where it was sent'
         if subs.filtered(lambda sub: sub.company_id != self.company_id):
             return 'documents of another company'
         if (subs or received) and not self._nc_account_key():
@@ -800,10 +919,10 @@ class IrModuleModule(models.Model):
         """An adapter whose connections were used stays: without it nobody could ask what became of a document."""
         names = set((self | self.downstream_dependencies(
             exclude_states=('uninstalled', 'uninstallable', 'to remove'))).mapped('name'))
-        used = self.env['ncollection.einvoice.provider'].sudo().with_context(active_test=False).search(
-            [('nc_generation', '>', 0)])
+        used = self.env['ncollection.einvoice.provider'].sudo().with_context(active_test=False).search([]).filtered(
+            lambda record: record.nc_generation or record._nc_has_documents())
         for record in used:
-            adapter = contract.find(record.nc_bound_adapter)
+            adapter = contract.find(record.nc_bound_adapter or record.adapter)
             if adapter and adapter.__module__.startswith('odoo.addons.') \
                     and adapter.__module__.split('.')[2] in names:
                 raise UserError(self.env._(

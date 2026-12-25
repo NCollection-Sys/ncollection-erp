@@ -17,7 +17,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..lib import backoff
-from ..lib.routing_policy import LISTENING
+from ..lib.routing_policy import scope_of
 from .guards import without_unsafe_defaults
 
 OPERATOR = 'ncollection_uae_einvoicing.group_einvoice_operator'
@@ -144,7 +144,7 @@ class EInvoiceProviderOperation(models.Model):
     def _nc_ready(self):
         """May work nobody clicked talk to the provider for this company?"""
         self.ensure_one()
-        return (self.nc_link_state in LISTENING and self.nc_live_ok
+        return (self._nc_listens() and self.nc_live_ok
                 and self.env['ncollection.einvoice']._nc_switched_on(self.company_id))
 
     def _nc_live_problems(self):
@@ -160,8 +160,12 @@ class EInvoiceProviderOperation(models.Model):
             problems.append(self.env._("Some sales taxes have no VAT category in the tax mapping."))
         if not company.partner_id.nc_tin:
             problems.append(self.env._("The company has no TIN."))
-        if self.state != 'verified':
+        if not self._nc_is_checked():
             problems.append(self.env._("The connection to the provider was not verified."))
+        if self.nc_generation and scope_of(self._nc_environment()) == 'production' and not self._nc_appointed():
+            # taken over from the earlier version, which did not ask for it
+            problems.append(self.env._(
+                "Record the company's appointment of this provider: reference, date and evidence."))
         return problems
 
     def action_nc_live_open(self):

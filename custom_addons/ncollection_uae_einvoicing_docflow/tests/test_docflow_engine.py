@@ -16,7 +16,7 @@ from odoo.addons.queue_job.tests.common import trap_jobs
 
 from ..lib import docflow
 from .scripted_docflow import COMPANY, ScriptedDocflow
-from .test_docflow_adapter import OTHER
+from .test_docflow_adapter import OTHER, ubl
 
 
 @tagged('post_install', '-at_install')
@@ -113,6 +113,55 @@ class TestDocflowEngine(TransportCase):
         self.assertEqual(submission.review_code, 'DocFlow: Rejected')
         self.assertEqual(states, (einvoice.submission_state, einvoice.exchange_state, einvoice.fta_state,
                                   einvoice.mls_state))
+
+    def _statement(self, *names):
+        return self.env['ir.attachment'].with_user(self.operator).create(
+            [{'name': name, 'raw': name.encode()} for name in names])
+
+    def test_an_ended_document_is_settled_by_the_written_word_only(self):
+        self._use(self.docflow, self.first)
+        submission, _result = self._sent()
+        einvoice = submission.einvoice_id
+        self.operator = self._user('docflow_operator', ['ncollection_uae_einvoicing.group_einvoice_operator'])
+        decided = submission.with_user(self.operator)
+        self.server.documents[submission.asp_document_id]['status'] = 6
+        with trap_jobs():
+            submission._nc_job_poll()
+        self.assertTrue(submission.provider_ended)
+        with self.assertRaisesRegex(UserError, 'written statement'):
+            einvoice.sudo().action_provider_reviewed()
+        with self.assertRaises(UserError):
+            decided._nc_settle('absent', None, 'letter', self._statement('a.pdf'))
+        self.assertFalse(einvoice.needs_correction)
+        decided._nc_settle('refused', None, 'letter 7', self._statement('letter.pdf', 'annex.pdf'))
+        self.assertEqual((einvoice.exchange_state, einvoice.needs_correction, submission.review_code),
+                         ('rejected_by_buyer_asp', True, False))
+        kept = einvoice.history_ids.filtered(lambda row: row.event == 'settled_by_evidence').attachment_id
+        self.assertEqual(sorted(kept.mapped('name')), ['annex.pdf', 'letter.pdf'], 'every file is kept')
+
+    def test_a_number_docflow_knows_from_elsewhere_is_never_freed_by_itself(self):
+        self._use(self.docflow, self.first)
+        record = self._validated_einvoice()
+        self.server.store(ubl(record.invoice_number, str(uuidlib.uuid4())))
+        submission, _trap = self._submit(record)
+        submission.sudo().write({'next_attempt_at': fields.Datetime.now() - timedelta(seconds=1)})
+        with trap_jobs():
+            self.assertEqual(submission._nc_job_submit(), 'attention')
+        self.assertEqual((submission.error_code, submission.outcome_unknown), ('number-in-use', True))
+        self.assertTrue(record.locked)
+        self.assertFalse(record._nc_is_refused())
+        self.assertFalse(submission._nc_withdraw())
+        self.assertFalse(self.server.posted)
+
+    def test_monitoring_and_the_change_say_that_nothing_is_received(self):
+        find = self.env['ncollection.einvoice.alert']._nc_findings
+        self.assertNotIn('inbound_none', find(self.company))
+        wizard = self.env['ncollection.einvoice.switch.wizard'].create({'candidate_id': self.docflow.id})
+        self.assertTrue(wizard.ends_reception)
+        self._use(self.docflow, self.first)
+        self.assertNotIn('inbound_none', find(self.company), 'the replaced connection is still read')
+        self.first.action_nc_archive_connection()
+        self.assertEqual(find(self.company)['inbound_none'], 1)
 
     def test_the_company_id_is_checked_and_fixed_by_the_first_use(self):
         with self.assertRaises(ValidationError), self.env.cr.savepoint():

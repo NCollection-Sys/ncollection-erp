@@ -183,4 +183,9 @@
         <field name="model_id" ref="model_ncollection_einvoice_settle_wizard"/>
         <field name="domain_force">[('submission_id.company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_einvoice_inbound_decision_company" model="ir.rule">
+        <field name="name">E-invoice reception decision: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_inbound_decision"/>
+        <field name="domain_force">[('inbound_id.company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

@@ -42,7 +42,9 @@ HISTORY_FIELDS = ('at', 'actor_id', 'dimension', 'from_state', 'to_state', 'even
 SUBMISSION_FIELDS = ('revision', 'idempotency_key', 'correlation_id', 'state', 'attempt_count', 'asp_document_id',
                      'received_at', 'duplicate_seen', 'error_category', 'error_code', 'error_message', 'http_status',
                      'provider_id', 'create_date', 'environment', 'route_generation', 'account_key', 'fiscal_key',
-                     'origin_id', 'superseded')
+                     'origin_id', 'superseded', 'outcome_unknown', 'provider_status', 'provider_ended', 'review_code',
+                     'absence_checks', 'last_synced_at')
+SEND_FIELDS = ('at', 'number', 'cleared_at', 'cleared_reason')
 ATTEMPT_FIELDS = ('at', 'number', 'outcome', 'error_category', 'error_code', 'http_status', 'retry_at')
 EVENT_FIELDS = ('source', 'message_id', 'kind', 'status', 'correlation_id', 'asp_document_id', 'occurred_at',
                 'metadata_json', 'state', 'note', 'applied_at')
@@ -142,14 +144,17 @@ class EInvoiceExport(models.Model):
         for record in einvoices:
             folder = 'einvoices/%s-%s' % (export_package.safe_part(record.name), record.id)
             attachments = (record.history_ids.attachment_id | record.xml_attachment_id).sorted('id')
-            xmls = []
+            xmls, evidence = [], []
             for number, attachment in enumerate(attachments, 1):
                 raw = attachment.raw or b''
                 sha = hashlib.sha256(raw).hexdigest()
-                path = '%s/xml-%d-%s.xml' % (folder, number, sha[:12])
+                is_xml = (attachment.name or '').lower().endswith('.xml')
+                path = '%s/xml-%d-%s.xml' % (folder, number, sha[:12]) if is_xml else '%s/evidence-%d-%s' % (
+                    folder, number, export_package.safe_part(attachment.name))
                 files[path] = raw
-                xmls.append({'path': path, 'sha256': sha, 'attachment_id': attachment.id,
-                             'current': attachment == record.xml_attachment_id})
+                (xmls if is_xml else evidence).append({
+                    'path': path, 'sha256': sha, 'attachment_id': attachment.id,
+                    'current': attachment == record.xml_attachment_id})
             submissions = self.env['ncollection.einvoice.submission'].sudo().search(
                 [('einvoice_id', '=', record.id)], order='id')
             data = {
@@ -159,10 +164,14 @@ class EInvoiceExport(models.Model):
                                                                                      'date_from', 'date_to'))
                                            if record.self_billing_agreement_id else None),
                 'xml': xmls,
+                'evidence': evidence,
                 'findings': [_plain(v, FINDING_FIELDS) for v in record.validation_ids.sorted('id')],
                 'history': [_plain(h, HISTORY_FIELDS) for h in record.history_ids.sorted('id')],
                 'submissions': [dict(_plain(s, SUBMISSION_FIELDS),
-                                     attempts=[_plain(a, ATTEMPT_FIELDS) for a in s.attempt_ids.sorted('id')])
+                                     attempts=[_plain(a, ATTEMPT_FIELDS) for a in s.attempt_ids.sorted('id')],
+                                     sends=[_plain(i, SEND_FIELDS) for i in self.env[
+                                         'ncollection.einvoice.submission.send'].sudo().search(
+                                             [('submission_id', '=', s.id)], order='id')])
                                 for s in submissions],
                 'events': [_plain(e, EVENT_FIELDS) for e in self.env['ncollection.einvoice.event'].sudo().search(
                     [('einvoice_id', '=', record.id)], order='id')],
@@ -183,7 +192,11 @@ class EInvoiceExport(models.Model):
             [('company_id', '=', company.id)], order='id')
         for record in connections:
             folder = 'connections/%s' % record.id
-            for number, attachment in enumerate(record.nc_appointment_attachment_ids.sorted('id'), 1):
+            # also what an earlier approval rested on and was replaced since
+            evidence = record.nc_appointment_attachment_ids | self.env['ir.attachment'].sudo().search([
+                ('res_model', '=', 'ncollection.einvoice.route.event'),
+                ('res_id', 'in', record.nc_route_event_ids.ids)])
+            for number, attachment in enumerate(evidence.sorted('id'), 1):
                 files['%s/appointment-%d-%s' % (folder, number, export_package.safe_part(attachment.name))] = \
                     attachment.raw or b''
             files['%s/record.json' % folder] = export_package.dumps({

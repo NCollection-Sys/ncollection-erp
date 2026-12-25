@@ -127,6 +127,12 @@ class EInvoiceProviderAcube(models.Model):
                 problems.append(self.env._("The TRN at A-Cube is not the TRN of this company."))
         return problems
 
+    def _nc_unverify(self):
+        super()._nc_unverify()
+        mine = self.filtered(lambda record: record.adapter == 'acube')
+        if mine:
+            mine.write(dict(self._nc_acube_blank(), asp_participant_id=False))
+
     @staticmethod
     def _nc_acube_blank():
         return dict.fromkeys(

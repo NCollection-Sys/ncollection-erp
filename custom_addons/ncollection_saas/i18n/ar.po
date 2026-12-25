@@ -5444,3 +5444,9 @@ msgstr "في الانتظار عبر اتصال غير مستخدم"
 #: code:addons/ncollection_saas/models/einvoice_health.py:0
 msgid "the provider reported something to decide"
 msgstr "أفاد مزود الخدمة بأمر يحتاج إلى قرار"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "no provider delivers received e-invoices"
+msgstr "لا يوجد مزود خدمة يسلّم الفواتير الإلكترونية المستلمة"

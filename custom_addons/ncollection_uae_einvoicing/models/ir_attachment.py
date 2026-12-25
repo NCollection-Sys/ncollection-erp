@@ -46,9 +46,9 @@ class IrAttachment(models.Model):
         return self.filtered(lambda attachment: attachment.res_model in _ARCHIVE_MODELS)
 
     def _nc_archive_copy(self, record):
-        """The same files as evidence of ``record``: unchangeable from now on, wherever the originals were kept. The
-        caller proved that the user may read them."""
-        archive = self._nc_in_einvoice_archive()
+        """The same files as evidence of ``record``: unchangeable from now on, wherever the originals were (also in
+        the archive of something else, perhaps of another company). The caller proved that the user may read them."""
+        archive = self.filtered(lambda file: file.res_model == record._name and file.res_id == record.id)
         copies = archive
         for attachment in self - archive:
             copies |= self.create({

@@ -76,6 +76,17 @@ class EInvoiceSecret(models.Model):
             raise UserError(self.env._("A credential's identity cannot be changed; set it again instead."))
         return super().write(vals)
 
+    @api.ondelete(at_uninstall=False)
+    def _nc_keep_the_account(self):
+        for secret in self:
+            provider = secret.provider_id.sudo()
+            adapter = contract.find(provider.adapter)
+            if provider.nc_generation and (not adapter or secret.secret_name in adapter.ACCOUNT_SECRETS):
+                raise UserError(self.env._(
+                    "This connection was already used with its account: without it nobody could ask what became of "
+                    "its e-invoices. The account cannot be deleted."))
+            provider._nc_note_event('credential', detail='deleted: %s' % secret.secret_name)
+
     @api.model
     def _nc_check_account_change(self, provider, secret_name):
         """Another account may truthfully say it does not know a document this one sent; it would be sent twice. So who
@@ -113,6 +124,10 @@ class EInvoiceSecret(models.Model):
         values = {'ciphertext': blob, 'key_version': version, 'set_by': self.env.user.id,
                   'set_at': fields.Datetime.now()}
         provider._nc_note_event('credential', detail=secret_name)  # its name and who; never a value
+        if adapter and secret_name in adapter.ACCOUNT_SECRETS:
+            # what was checked and approved was the account set until now. Written on the provider's own row, so an
+            # activation that runs at this moment and this change cannot both succeed
+            provider.sudo()._nc_unverify()
         if record:
             record.sudo().write(values)  # the single sudo: ciphertext is service-only at the ORM
             return record

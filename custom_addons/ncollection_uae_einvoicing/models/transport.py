@@ -49,7 +49,7 @@ from odoo.exceptions import UserError
 from ..lib import adapter_contract as contract
 from ..lib import backoff, issues
 from ..lib import routing_policy as policy
-from ..lib.routing_policy import LISTENING, scope_of
+from ..lib.routing_policy import LISTENING_DOMAIN, OUTGOING, scope_of
 from .guards import without_unsafe_defaults
 
 _logger = logging.getLogger(__name__)
@@ -174,6 +174,8 @@ class EInvoiceSubmission(models.Model):
         ondelete='restrict')
     provider_status = fields.Char(string="Status at the provider", readonly=True)
     awaiting_send = fields.Boolean(readonly=True, help="The provider holds it and did not send it on yet.")
+    provider_ended = fields.Boolean(readonly=True, help="The provider reports nothing further, and its last word "
+                                    "needs a decision by written evidence.")
     review_code = fields.Char(string='The provider reported', readonly=True, help="Something its documentation does "
                               "not explain well enough to change a state of the e-invoice.")
     absence_checks = fields.Integer(readonly=True, help="How often in a row the ASP said it does not hold it.")
@@ -368,6 +370,7 @@ class EInvoiceTransport(models.Model):
     transport_error = fields.Char(related='current_submission_id.error_message')
     transport_provider_status = fields.Char(related='current_submission_id.provider_status')
     transport_review_code = fields.Char(related='current_submission_id.review_code')
+    transport_provider_ended = fields.Boolean(related='current_submission_id.provider_ended')
     transport_outcome_unknown = fields.Boolean(related='current_submission_id.outcome_unknown')
     correlation_id = fields.Char(related='current_submission_id.correlation_id')
 
@@ -496,6 +499,13 @@ class EInvoiceTransport(models.Model):
             submission.provider_id._nc_require_live()
             if submission.state not in ('attention', 'dead') or record.superseded_by_id:
                 raise UserError(self.env._("Only a submission waiting for an administrator can be restarted."))
+            provider = submission.provider_id
+            if not submission.outcome_unknown and (  # an unknown one is only asked about, and that is always allowed
+                    provider.nc_link_state not in OUTGOING
+                    or submission.route_generation != provider.nc_generation):
+                raise UserError(self.env._(
+                    "This e-invoice was queued for a connection that is not in use any more, so it cannot be sent. An "
+                    "activation administrator takes it back on that connection; then submit it again."))
             if submission.state == 'dead':
                 record._nc_freeze_move()
                 record._nc_require_unchanged()
@@ -563,7 +573,7 @@ class EInvoiceSubmissionEngine(models.Model):
         # company by company, each with its own share: one company's thousands never hold up another's few. What does
         # not fit is still due at the next run, the longest waiting first
         for provider in self.env['ncollection.einvoice.provider'].sudo().search(
-                [('adapter', '!=', False), ('nc_link_state', 'in', LISTENING)]):
+                [('adapter', '!=', False)] + LISTENING_DOMAIN):
             if self.env['ncollection.einvoice.health']._nc_held_until(provider):
                 continue
             Sub.search([
@@ -832,7 +842,9 @@ class EInvoiceSubmissionEngine(models.Model):
             return 'poll failed'
         health._nc_note(sub.provider_id)
         sub.write({'last_synced_at': now, 'poll_failures': 0, 'awaiting_send': status.awaiting_send,
-                   'provider_status': status.provider_status and _safe_text(status.provider_status, 64)})
+                   'provider_status': status.provider_status and _safe_text(status.provider_status, 64),
+                   'provider_ended': status.settled and any(
+                       (event.metadata or {}).get('needs_review') for event in status.events)})
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
         sub.einvoice_id._nc_archive_artifacts(status.artifacts)
         if not status.incomplete and (status.settled or not sub.einvoice_id._nc_awaits_provider()):

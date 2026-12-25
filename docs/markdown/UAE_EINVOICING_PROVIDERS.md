@@ -33,11 +33,13 @@ A connection is `staged`, `approved`, `active`, `draining`, `retired`, `archived
    only for a provider that can prove it (`proof_of_absence`), after the grace period and after two negative answers at least
    five minutes apart. A provider without that capability leaves the document to a person ("Settle").
 5. **One fiscal number of one taxpayer is submitted once**, whatever the connection (unique index over TIN,
-   environment, document kind and number). A withdrawn or refused document frees it.
+   environment, document kind and number). A withdrawn or refused document frees it. A provider that says it holds another
+   document under the number does not: that is an open outcome, settled by its written statement only.
 6. **No fallback.** Nothing chooses another provider by itself, ever.
 7. **Same id, other provider: another document.** Provider ids, events and inbound cursors are unique per connection.
 8. **A received document is recognised across providers** by supplier, number and UUID. A true duplicate is linked; the
-   same number with other content is held for review. Nothing received is ever posted.
+   same number with other content is held for review, and an e-invoicing manager decides ("Decide", with a reason): another
+   document, or not valid. Nothing received is ever posted.
 9. **A copy or a renamed database sends nothing** until an activation administrator confirms it.
 10. **Used records and used adapters stay.** A connection that carried a document is archived, not deleted, and its adapter
     module cannot be uninstalled.
@@ -48,21 +50,30 @@ Right: *E-Invoicing Activation Administrator* (implied by no role, so an Owner c
 E-Invoicing > Configuration > Service providers.
 
 1. **Prepare** a new connection: provider, environment, account, credentials (write-only, encrypted).
-2. **Check** it: the provider must confirm the login and that the account is this company's TIN. Nothing is sent.
+2. **Check** it: the provider must confirm the login and that the account is this company's TIN. Nothing is sent. Another
+   login, environment or TIN afterwards undoes the check and the approval.
 3. **Approve** it. Production also needs the company's own appointment of that provider (reference, date, evidence file)
    and the explicit production confirmation. A partner account at a provider does not replace either.
 4. **Drain** the one in use: new submissions are refused with a message, what is on its way finishes.
 5. **Switch.** Refused while a document waits to be sent or its outcome is unknown. Documents not sent yet can be withdrawn
    (they are then submitted again by a user) and unknown ones settled with the provider's written statement.
-6. The old connection is *retired*: it still reads the answers to its own documents. **Archive** it when none is awaited.
+6. The old connection is *retired*: it still reads the answers to its own documents. **Archive** it when none is awaited. A
+   sandbox that production replaces is archived at once: test documents never reach the books of a live company.
 
 Going back is the same procedure in the other direction: a new, audited activation with a new generation. Nothing is undone.
+
+A connection that was set aside (*quarantined*) holds the change too, until its open documents are settled.
 
 Credentials may be rotated at any time while they open the same account. Another login name or account is another connection.
 
 **Credit notes for an old invoice** go through the connection in use and refer to the original by number and date. When the
-original was reported through another provider, or outside this system, the document waits until an e-invoicing manager
-confirms that the new provider can take a reference to it.
+original was reported through another connection, the document waits until an e-invoicing manager confirms that the
+provider in use can take a reference to it; the confirmation ends with the next change of provider. When this system holds
+no e-invoice of the original at all, the check of the document says so, and the user decides.
+
+**A document the provider took and later calls refused** in words its documentation leaves open changes no state by itself.
+An activation administrator records the provider's written statement: *delivered* closes the question, *refused* lets the
+invoice be corrected.
 
 ## 4. What each provider is known to support
 
@@ -106,9 +117,11 @@ A module of its own with one adapter class (`lib/adapter_contract.py`), its fiel
 ## 5. Upgrading from the one-provider version
 
 `migrations/19.0.2.0.0` runs without any network call and may run again without effect. A provider record becomes the
-connection in use when its documents all went through the environment and company it names now. Anything else is
-**quarantined**: it sends nothing, its documents and their history stay, and an administrator decides. Nothing that did not
-send before starts sending.
+connection in use when its documents all went through the environment and company it names now, and it was confirmed or used
+before. One that was only prepared stays *staged*. Anything doubtful is **quarantined**: it sends nothing, its documents and
+their history stay, its fiscal numbers stay taken, and an administrator decides. Nothing that did not send before starts
+sending. A production connection must be confirmed again, because the company's appointment of the provider is now required
+on record.
 
 Back to the earlier version: restore the backup taken before the upgrade. The earlier code cannot run on the upgraded
 database (it expects one provider record per company).
@@ -116,7 +129,7 @@ database (it expects one provider record per company).
 ## 6. Watching it
 
 E-Invoicing > Monitoring raises, per connection: route missing or doubtful, a change left unfinished (draining), access to an
-old provider lost while answers are awaited, quarantined records, unknown outcomes, late answers, and "the provider reported
+old provider lost while answers are awaited, no provider that delivers received e-invoices, quarantined records, unknown outcomes, late answers, and "the provider reported
 something that needs a decision". What a provider cannot tell is said on the document, not counted as late.
 
 ## 7. Proving it
@@ -125,5 +138,6 @@ something that needs a decision". What a provider cannot tell is said on the doc
 * `scripts/dev/einvoice_routing_concurrency.py`: real PostgreSQL concurrency on a throwaway database: six workers on one
   document, six documents at once, the process killed after the provider accepted, two activations at once, a change of
   provider during a send. The stand-in providers keep everything they receive, so a second send would be seen.
+* `scripts/dev/docflow_sandbox_check.py`: opt-in, read only, against the real DocFlow sandbox once a login exists.
 * The provider modules' tests run against scripted servers. They prove that we speak the documented interface, not that a
   provider behaves that way.

@@ -60,6 +60,7 @@ GUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 STATUSES = ('Draft', 'Issued', 'Sent', 'Received', 'Accepted', 'Paid', 'Rejected', 'Revoked')
 NOT_SENT_YET = ('Draft', 'Issued')
 ENDED_BADLY = ('Rejected', 'Revoked')
+KNOWN_ALREADY = re.compile(r'duplicat|already|exist|unique|conflict', re.IGNORECASE)
 # (database, its uuid, connection, environment, company, TIN, TRN, credential hash) -> (token, until). Memory only
 _TOKENS = {}
 
@@ -88,6 +89,16 @@ def _uuid_and_number(xml):
     except (etree.XMLSyntaxError, ValueError):
         return '', ''
     return tuple((root.findtext(CBC + name) or '').strip() for name in ('UUID', 'ID'))
+
+
+def _reason(envelope):
+    """What DocFlow says is wrong, short and as plain text; the engine shows it to the company it is about."""
+    words = [envelope.get('message')]
+    errors = envelope.get('errors')
+    for item in errors[:10] if isinstance(errors, list) else [errors]:
+        words += [item.get('message'), item.get('code')] if isinstance(item, dict) else [item]
+    text = ' / '.join(' '.join(word.split()) for word in words if isinstance(word, str) and word.strip())
+    return ''.join(char for char in text if char.isprintable())[:300]
 
 
 class DocflowAdapter(contract.AdapterBase):
@@ -271,7 +282,9 @@ class DocflowAdapter(contract.AdapterBase):
             known = self._find(request)
             token = None if known else self._token()
         except contract.AdapterError as exc:
-            return self._failed(request, exc, not_stored=True)  # nothing was sent
+            # nothing was sent. But when DocFlow holds ANOTHER document under this number, the number is not free: that
+            # stays an open outcome, which only a written statement settles, so nobody sends it elsewhere by mistake
+            return self._failed(request, exc, not_stored=exc.code != 'number-in-use')
         if known:
             return self._accepted(request, known, duplicate=True)
         url = '%s/api/v1/invoices/ubl?%s' % (self.base, urlencode({'companyId': self.company, 'submit': 'true'}))
@@ -288,9 +301,12 @@ class DocflowAdapter(contract.AdapterBase):
             envelope = {}
         if response.status in (401, 403):  # who asks is decided before what is asked
             return self._failed(request, self._failure(response), digest, not_stored=True)
-        if envelope.get('success') is False and response.status in (200, 400, 422):
-            return self._failed(request, _error('REJECTED', 'refused', 'DocFlow refused the document',
-                                                response.status), digest, status='rejected')
+        if envelope.get('success') is False and response.status in (400, 422):
+            reason = _reason(envelope)
+            if not KNOWN_ALREADY.search(reason):
+                return self._failed(request, _error('REJECTED', 'refused', 'DocFlow refused the document: %s' % (
+                    reason or 'no reason given'), response.status), digest, status='rejected')
+            # its words suggest that it has the document or the number: nothing is concluded from them
         if envelope.get('success') is True and response.status in (200, 201, 202):
             data = envelope.get('data')
             claimed = _guid(data.get('id') if isinstance(data, dict) else data)

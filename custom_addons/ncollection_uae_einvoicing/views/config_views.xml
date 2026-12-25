@@ -184,7 +184,7 @@
                             groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="nc_link_state != 'draining'"/>
                     <button name="action_nc_withdraw_unsent" type="object" string="Take back unsent e-invoices"
                             groups="ncollection_uae_einvoicing.group_einvoice_operator"
-                            invisible="nc_link_state not in ('draining', 'retired', 'quarantined') or not nc_pending_count"
+                            invisible="nc_link_state in ('staged', 'approved') or not nc_unsent_count"
                             confirm="Take back the e-invoices that provably never left? They can be submitted again with the same number and XML."/>
                     <button name="action_nc_review_again" type="object" string="Review again"
                             groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="nc_link_state != 'quarantined'"/>
@@ -239,6 +239,8 @@
                     <field name="nc_foreign_database" invisible="1"/>
                     <field name="nc_generation" invisible="1"/>
                     <field name="nc_can_operate" invisible="1"/>
+                    <field name="nc_appointment_locked" invisible="1"/>
+                    <field name="nc_unsent_count" invisible="1"/>
                     <group string="What is still missing" invisible="not nc_blockers">
                         <field name="nc_blockers" nolabel="1" colspan="2"/>
                     </group>
@@ -285,11 +287,11 @@
                         </group>
                         <group string="Appointment by the company">
                             <field name="nc_appointment_reference"
-                                   readonly="not nc_can_operate or nc_generation or nc_link_state not in ('staged', 'approved')"/>
+                                   readonly="not nc_can_operate or nc_appointment_locked"/>
                             <field name="nc_appointment_date"
-                                   readonly="not nc_can_operate or nc_generation or nc_link_state not in ('staged', 'approved')"/>
+                                   readonly="not nc_can_operate or nc_appointment_locked"/>
                             <field name="nc_appointment_attachment_ids" widget="many2many_binary"
-                                   readonly="not nc_can_operate or nc_generation or nc_link_state not in ('staged', 'approved')"/>
+                                   readonly="not nc_can_operate or nc_appointment_locked"/>
                         </group>
                     </group>
                     <group string="Operation" name="operation" invisible="not adapter">

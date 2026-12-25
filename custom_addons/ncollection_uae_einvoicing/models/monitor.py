@@ -64,6 +64,7 @@ KINDS = [
     ('old_access', 'critical', 'A replaced connection cannot be read any more'),
     ('quarantine', 'critical', 'A connection needs a review'),
     ('drain', 'warning', 'A change of provider is not finished'),
+    ('inbound_none', 'warning', 'No service provider delivers received e-invoices'),
     ('jobs_failed', 'warning', 'Background jobs failed'),
     ('stuck', 'warning', 'E-invoices without progress'),
     ('fta_late', 'warning', 'FTA answer later than expected'),
@@ -146,6 +147,8 @@ class EInvoiceAlert(models.Model):
             'old_access': _("Its answers are still awaited. Renew its credentials, or settle every open one with the "
                             "provider's written statement."),
             'quarantine': _("Open the connection: it says why. Nothing is sent through it."),
+            'inbound_none': _("The service provider in use is not known to deliver received e-invoices here. Read "
+                              "them in its own portal, or choose another provider."),
             'drain': _("New e-invoices are not accepted until the change is finished or cancelled."),
             'jobs_failed': _("Tell the system operator: a job stopped with an error and does not repeat itself."),
             'stuck': _("Open them and refresh the status. If nothing changes, ask the provider."),
@@ -257,7 +260,14 @@ class EInvoiceAlert(models.Model):
     @api.model
     def _nc_connection_findings(self, connections):
         now, found = fields.Datetime.now(), {}
-        found['quarantine'] = len(connections.filtered(lambda record: record.nc_link_state == 'quarantined'))
+        found['quarantine'] = len(connections.filtered(
+            lambda record: record.nc_link_state == 'quarantined' or record._nc_identity_lost()))
+        found['quarantine'] += self.env[SUB].sudo().search_count([  # taken over without a claim on its number
+            ('provider_id', 'in', connections.ids), ('fiscal_key', '=', False), ('superseded', '=', False),
+            ('state', 'not in', ('rejected', 'dead', 'withdrawn'))])
+        found['inbound_none'] = int(
+            any(record.nc_link_state in OUTGOING for record in connections)
+            and not any(record._nc_listens() and 'inbound' in record._nc_capabilities() for record in connections))
         found['route'] = self.env[SUB].sudo().search_count([
             ('provider_id', 'in', connections.ids), ('state', 'in', ('queued', 'retry_wait')),
             ('provider_id.nc_link_state', 'not in', OUTGOING)])
