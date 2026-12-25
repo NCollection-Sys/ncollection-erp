@@ -260,3 +260,16 @@ class ProjectProject(models.Model):
         self.ensure_one()
         return {'type': 'ir.actions.client', 'tag': 'ncollection_construction.report', 'name': self.env._('Reports'),
                 'params': {'kind': 'progress', 'project_ids': self.ids}}
+
+    def _nc_site_location(self):
+        """The site's own stock location, made the first time material moves to the site."""
+        self.ensure_one()
+        Location = self.env['stock.location'].sudo()
+        place = Location.browse(self.nc_site_location_ref).exists() if self.nc_site_location_ref else Location
+        if not place:
+            warehouse = self.env['stock.warehouse'].sudo().search([('company_id', '=', self.company_id.id)], limit=1)
+            place = Location.create({
+                'name': self.env._("Site %s", self.nc_code or self.name), 'usage': 'internal',
+                'location_id': warehouse.view_location_id.id, 'company_id': self.company_id.id})
+            self.sudo().nc_site_location_ref = place.id
+        return place

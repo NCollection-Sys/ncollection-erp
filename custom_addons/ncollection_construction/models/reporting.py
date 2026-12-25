@@ -248,7 +248,7 @@ class ConstructionReport(models.AbstractModel):
                 project.display_name, f['revised'], f['budget'], f['actual'], f['revised'] - f['actual'],
                 f['actual'] - f['budget'],
                 *((f['forecast'], f['forecast_margin'],
-                   100.0 * f['forecast_margin'] / f['revised'] if f['revised'] else 0.0)
+                   100.0 * f['forecast_margin'] / f['revised'] if f['revised'] else None)
                   if f['forecast_known'] else (None, None, None))],
                 project.company_id.currency_id, project))
         return [c(self.env._("Project")), c(self.env._("Contract value"), M), c(self.env._("Budget"), M),
@@ -590,7 +590,7 @@ class ConstructionReport(models.AbstractModel):
             is_open = reports.filtered(lambda r: r.state != 'closed')
             late = is_open.filtered(lambda r: r.due_date and r.due_date < options['date_to'])
             rows.append(self._row([project.display_name, len(decided), passed, len(decided) - passed,
-                                   100.0 * passed / len(decided) if decided else 0.0, len(reports), len(is_open),
+                                   100.0 * passed / len(decided) if decided else None, len(reports), len(is_open),
                                    len(late)], None, project))
         return [c(self.env._("Project")), c(self.env._("Decisions"), N), c(self.env._("Passed"), N),
                 c(self.env._("Failed"), N), c(self.env._("Accepted %"), P),
@@ -603,7 +603,7 @@ class ConstructionReport(models.AbstractModel):
         for project in projects:
             f = self.env['ncollection.construction.cost'].sudo()._summary(project, options['date_to'])
             rows.append(self._row([project.display_name, f['revised'], f['revenue'], f['actual'], f['profit'],
-                                   100.0 * f['profit'] / f['revenue'] if f['revenue'] else 0.0,
+                                   100.0 * f['profit'] / f['revenue'] if f['revenue'] else None,
                                    f['forecast_margin'] if f['forecast_known'] else None],
                                   project.company_id.currency_id, project))
         return [c(self.env._("Project")), c(self.env._("Contract value"), M), c(self.env._("Recognised revenue"), M),

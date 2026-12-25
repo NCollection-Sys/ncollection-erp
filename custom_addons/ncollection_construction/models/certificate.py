@@ -356,9 +356,10 @@ class ConstructionCertificate(models.Model):
             self.reversal_of_id.deduction_ids.source_claimed = False
 
     def _after_approved(self):
-        super()._after_approved()
+        result = super()._after_approved()
         if self.is_opening:
             self.env['ncollection.construction.recognition']._opening_confirmed(self.contract_id)
+        return result
 
     def _price_gap_at(self, boq):
         """What the lines were certified for, less what ``boq`` would pay for the same quantities."""

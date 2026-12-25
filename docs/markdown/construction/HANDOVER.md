@@ -48,6 +48,29 @@ are already in the Odoo image. No OCA module and no marketplace module was added
 `matrix.csv` and `DECISIONS.md`. The two public reference pages were read for what a contractor needs. No text, layout, asset or code
 of theirs was used.
 
+## Accounting check to repeat with the accountant
+
+For one project, on the same cut-off date, these must agree. The tests check revenue, retention, advances, cost
+and custody against the ledger on synthetic data:
+
+| In Construction | In Accounting |
+|---|---|
+| Report *Certified and paid*, net and balance | the customer invoices and vendor bills of the certificates, and what is still open on them |
+| Report *Profitability*, recognised revenue | posted lines on income accounts with the project's cost centre |
+| Report *Cost centre: budget against actual*, actual column | posted cost lines with the project's cost centre |
+| Report *Retention and advances* | the balance of the policy's retention and advance accounts for that partner |
+| Custody balance | the custody account for that holder |
+
+## Models used
+
+| Work | Model |
+|---|---|
+| Architecture, accounting, code, tests and fixes (one integrator session) | Claude Opus 5.6 |
+| Independent review of accounting and concurrency | Claude Opus 5.6 |
+| Independent review of the Odoo rules, and of access and isolation | Claude Sonnet 5.6 |
+
+The instruction also allowed cheaper models for routine code. That was not done: the code came from one hand.
+
 ## Before production
 
 These are not technical, and nobody has decided them yet:
@@ -69,4 +92,8 @@ then offer it in a plan.
 - Commitments are as of today, not as of a past date.
 - Withholding tax, stamp duty and tax on the release of retention are not calculated.
 - There is no offline mobile application: the screens work on a phone, with a connection.
+- History (earlier certified work) is imported before the first revenue entry of a contract, never after: it would count twice.
+- An entry undone from its certificate stays undone. The correction is a new certificate, never the old entry posted again.
+- The name of an approval step is kept in the language of whoever approved, so an Arabic print can show an English step name.
+- The audit trail leaves out the values that only some roles may read (`CHECKPOINT.md`, "Limits that stay").
 - Full equality with the reference product is **not** claimed: its private screens could not be seen.

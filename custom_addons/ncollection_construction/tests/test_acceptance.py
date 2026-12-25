@@ -401,6 +401,7 @@ class TestAcceptanceFinance(Register, TestFinance):
         row = self.rows('comparison')[0]
         self.assertEqual((row[1], row[3], row[4]), (1000, 600, 400))
         self.assertEqual(self.rows('profitability')[0][2], 0, 'nothing is earned yet, whatever the difference')
+        self.assertIsNone(self.rows('profitability')[0][5], 'no revenue, no profit percentage')
 
     def test_r036_split_by_kind(self):
         self.bill_lines = [{'name': 'Crew', 'kind': 'labor', 'amount': 60},
