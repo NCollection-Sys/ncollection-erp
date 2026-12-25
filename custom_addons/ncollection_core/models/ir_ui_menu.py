@@ -95,6 +95,20 @@ LAUNCHER_EXCLUDED_MENUS = frozenset({
     'ncollection_core.menu_ncollection_home_root',  # the launcher itself
 })
 
+
+def _nc_readable_color(color):
+    """``#rrggbb`` mixed with black, step by step, until its contrast with white is at least 4.5:1."""
+    rgb = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+
+    def contrast(channels):
+        linear = [c / 255 / 12.92 if c / 255 <= 0.03928 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 1.05 / (0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] + 0.05)
+
+    while contrast(rgb) < 4.5:
+        rgb = [int(c * 0.95) for c in rgb]
+    return '#%02x%02x%02x' % tuple(rgb)
+
+
 # P1-T09 risk note: _visible_menu_ids is an Odoo-internal method. Pin the
 # exact Odoo 19 signature and refuse to filter if upstream drifts.
 _EXPECTED_PARAMS = ('self', 'debug')
@@ -300,6 +314,15 @@ class IrUiMenu(models.Model):
             (0, ordered[_tile_module(a['xmlid'])], a['name'] or '') if _tile_module(a['xmlid']) in ordered
             else (1, a['sequence'], a['name'] or '')))
         return apps
+
+    @api.model
+    def nc_home_color(self, company_id=False):
+        """The active company's identity colour for the Home filter buttons: the colour its documents use, else its
+        interface colour, else the default blue (``res.company._nc_document_color``: always a validated hex). Darkened
+        until white text on it, and it on white, is readable (WCAG 4.5:1), so a pale brand colour stays legible."""
+        company = self.env['res.company'].browse(company_id) if company_id in self.env.user.company_ids.ids \
+            else self.env.company
+        return _nc_readable_color(company._nc_document_color())
 
     def _nc_has_reachable_action(self):
         """Would clicking this app open anything at all? (#459, #477)

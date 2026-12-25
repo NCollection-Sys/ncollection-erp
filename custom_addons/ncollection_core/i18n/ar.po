@@ -1331,6 +1331,8 @@ msgid "Route"
 msgstr "المسار"
 
 #. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
 #: model:ir.model.fields.selection,name:ncollection_core.selection__ncollection_user_invite__role__sales
 #: model:res.groups,name:ncollection_core.group_role_sales
 msgid "Sales"
@@ -6835,3 +6837,57 @@ msgstr "المستويات"
 #: code:addons/ncollection_core/wizards/app_permission.py:0
 msgid "Another permission given"
 msgstr "صلاحية أخرى ممنوحة"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/tenant_home.xml:0
+msgid "All Applications"
+msgstr "كل التطبيقات"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/tenant_home.xml:0
+msgid "Filter applications"
+msgstr "تصفية التطبيقات"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
+msgid "Finance"
+msgstr "المالية"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
+msgid "Websites"
+msgstr "المواقع والمتاجر"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
+msgid "Supply Chain"
+msgstr "سلسلة الإمداد"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
+msgid "Human Resources"
+msgstr "الموارد البشرية"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
+msgid "Marketing"
+msgstr "التسويق"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
+msgid "Services"
+msgstr "الخدمات"
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/home_looks.js:0
+msgid "Productivity"
+msgstr "الإنتاجية"

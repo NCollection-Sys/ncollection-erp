@@ -1,17 +1,23 @@
 // Tenant application launcher (#455).
 //
-// Brand tokens only, so a tenant's theme restyles this with no edit here. The TILES are the shared NCollection
-// card surface (.nc-card / .nc-card--interactive, ncollection_branding): the same border, radius, shadow, hover and
-// keyboard focus as every other card in the product. This file only lays the tiles out. Logical properties
-// throughout, because test_rtl_conformance scans every ncollection_* stylesheet and the Arabic interface has to
-// mirror this grid.
+// Surfaces, text and spacing are brand tokens. Two things are colours of their own: the category pair of a tile
+// (--a / --b, the same pairs as the public website) and --o-nc-home-brand, the active company's identity colour,
+// which the server sends already dark enough for white text (ir.ui.menu.nc_home_color).
+// Logical properties throughout: test_rtl_conformance scans every ncollection_* stylesheet.
+
+$nc-home-categories: (
+    "fin": (#3f7fc4, #9cc4ec),
+    "sal": (#e8923a, #f7cf8a),
+    "web": (#2fa3d6, #9fdcf3),
+    "ops": (#2c9c8f, #9fdccf),
+    "hr": (#e0645f, #f6b3ac),
+    "mkt": (#8a68d3, #cdbcf2),
+    "srv": (#4b5fc9, #b3bdf0),
+    "pro": (#4f6f8f, #b9cadc),
+);
 
 .o_nc_home {
-    // ONE knob for the size of an application tile: the card, its icon, the spacing and the label all scale together,
-    // so they stay in proportion (enlarging only the icon inside an unchanged card is the thing to avoid). 1.2 is the
-    // size the tiles were raised to for readability, from the 1.0 baseline below (8.5rem column, 2.5rem icon, base
-    // tokens). Everything else is the existing token set.
-    --o-nc-home-scale: 1.2;
+    --c: var(--o-nc-home-brand, var(--nc-color-primary));
 
     padding: var(--nc-space-6) var(--nc-space-5);
     background: var(--nc-surface-bg);
@@ -58,56 +64,181 @@
         p { margin: 0; }
     }
 
+    &__filters {
+        max-width: 72rem;
+        margin: 0 auto 1.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    &__filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-block-size: 2.75rem;
+        padding: 0 1rem;
+        border: 1.5px solid color-mix(in srgb, var(--c) 22%, var(--nc-surface-raised));
+        border-radius: 99px;
+        background: var(--nc-surface-raised);
+        color: var(--c);
+        font-size: 0.9rem;
+        font-weight: var(--nc-font-weight-semibold);
+        transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s, color 0.2s;
+
+        .fa { transition: transform 0.25s; }
+
+        &:hover {
+            background: color-mix(in srgb, var(--c) 8%, var(--nc-surface-raised));
+            border-color: var(--c);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--c) 75%, transparent);
+
+            .fa { transform: scale(1.18) rotate(-8deg); }
+        }
+
+        &--on,
+        &--on:hover {
+            background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 72%, #000));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--c) 85%, transparent);
+        }
+    }
+
     &__grid {
         max-width: 72rem;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(calc(8.5rem * var(--o-nc-home-scale)), 1fr));
-        gap: calc(var(--nc-space-3) * var(--o-nc-home-scale));
+        grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
+        gap: 1rem;
     }
 
-    // The tile: surface, hover and focus come from .nc-card--interactive. Compact, centred, no heavy padding.
+    // Icon on top, name under it. --a / --b are the tile's category colours.
     &__card {
+        --a: #4f6f8f;
+        --b: #b9cadc;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: calc(var(--nc-space-2) * var(--o-nc-home-scale));
-        padding: calc(var(--nc-space-4) * var(--o-nc-home-scale)) calc(var(--nc-space-3) * var(--o-nc-home-scale));
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.375rem 0.75rem 1.25rem;
+        background: var(--nc-surface-raised);
+        border: 1px solid var(--nc-surface-border);
+        border-radius: 22px;
+        color: var(--nc-text);
+        text-align: center;
+        transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(110% 120% at 0% 0%, color-mix(in srgb, var(--b) 40%, transparent), transparent 58%);
+            opacity: 0.75;
+            transition: opacity 0.25s;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset-inline: 18px;
+            inset-block-end: 0;
+            block-size: 3px;
+            border-radius: 3px 3px 0 0;
+            background: linear-gradient(90deg, var(--a), var(--b));
+            transform: scaleX(0.18);
+            transition: transform 0.35s;
+        }
+
+        &:hover {
+            transform: translateY(-5px);
+            border-color: color-mix(in srgb, var(--a) 40%, var(--nc-surface-raised));
+            box-shadow: 0 26px 44px -26px color-mix(in srgb, var(--a) 80%, transparent);
+
+            &::before { opacity: 1; }
+            &::after { transform: scaleX(1); }
+            .o_nc_home__icon { transform: rotate(-6deg) scale(1.06); }
+        }
+
+        @each $name, $pair in $nc-home-categories {
+            &--#{$name} {
+                --a: #{nth($pair, 1)};
+                --b: #{nth($pair, 2)};
+            }
+        }
     }
 
+    &__filter:focus-visible,
+    &__card:focus-visible {
+        outline: 3px solid var(--c);
+        outline-offset: 2px;
+    }
+
+    // The 3D tile behind the icon.
     &__icon {
-        // 2.5rem at scale 1: a launcher icon is larger than a card chip, and stays one size for every app.
-        inline-size: calc(2.5rem * var(--o-nc-home-scale));
-        block-size: calc(2.5rem * var(--o-nc-home-scale));
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        position: relative;
+        inline-size: 72px;
+        block-size: 72px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 22px;
+        background: linear-gradient(155deg, color-mix(in srgb, var(--b) 30%, #fff), color-mix(in srgb, var(--b) 70%, #fff));
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -3px 0 color-mix(in srgb, var(--a) 22%, transparent),
+            0 4px 0 color-mix(in srgb, var(--a) 35%, #fff), 0 16px 26px -14px color-mix(in srgb, var(--a) 85%, transparent);
+        transition: transform 0.25s;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 6px 6px auto;
+            block-size: 40%;
+            border-radius: 16px 16px 40% 40%;
+            background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+        }
 
         img {
-            max-inline-size: 100%;
-            max-block-size: 100%;
+            position: relative;
+            z-index: 1;
+            inline-size: 66%;
+            block-size: 66%;
             object-fit: contain;
+            filter: drop-shadow(0 5px 5px color-mix(in srgb, var(--a) 45%, transparent));
         }
     }
 
     &__lettermark {
-        inline-size: 100%;
-        block-size: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--nc-radius-md);
-        background: var(--nc-color-primary);
-        color: var(--nc-surface-raised);
-        font-size: calc(var(--nc-font-size-lg) * var(--o-nc-home-scale));
-        font-weight: var(--nc-font-weight-semibold);
+        position: relative;
+        z-index: 1;
+        color: color-mix(in srgb, var(--a) 80%, #000);
+        font-size: 1.75rem;
+        font-weight: 800;
     }
 
     &__label {
-        font-size: calc(var(--nc-font-size-sm) * var(--o-nc-home-scale));
-        font-weight: var(--nc-font-weight-medium);
-        color: var(--nc-text);
-        text-align: center;
+        font-size: 0.94rem;
+        font-weight: 800;
+        line-height: 1.35;
         overflow-wrap: anywhere;
     }
+
+    @media (max-width: 575px) {
+        &__grid { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__card, &__card::before, &__card::after, &__icon, &__filter, &__filter .fa { transition: none; }
+        &__card:hover, &__card:hover &__icon, &__filter:hover, &__filter:hover .fa { transform: none; }
+    }
+}
+
+// The glow starts at the reading corner.
+.o_rtl .o_nc_home__card::before {
+    background: radial-gradient(110% 120% at 100% 0%, color-mix(in srgb, var(--b) 40%, transparent), transparent 58%);
 }
