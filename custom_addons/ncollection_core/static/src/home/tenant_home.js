@@ -11,13 +11,14 @@
  *
  * So there is no module list in this file, and there must never be one: a
  * client-side list would be a second source of truth that drifts from the
- * plan, which is the whole failure mode #455 exists to remove. Icons are the
- * modules' own `web_icon_data` as Odoo already stores them — nothing invented.
+ * plan, which is the whole failure mode #455 exists to remove. How a tile looks
+ * (3D icon, category colour) comes from home_looks.js, presentation only.
  */
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
+import { CATEGORIES, lookOf } from "./home_looks";
 
 export class NcTenantHome extends Component {
     static template = "ncollection_core.TenantHome";
@@ -40,10 +41,15 @@ export class NcTenantHome extends Component {
         // swallowing a missing dependency would hide the next one exactly the
         // same way, and a blank home page is harder to diagnose than a crash.
         // test_tenant_home.py pins both halves of that.
-        this.state = useState({ apps: [], loaded: false });
+        this.state = useState({ apps: [], loaded: false, category: "all", color: "" });
 
         onWillStart(async () => {
-            this.state.apps = await this.orm.call("ir.ui.menu", "nc_tenant_apps", []);
+            const [apps, color] = await Promise.all([
+                this.orm.call("ir.ui.menu", "nc_tenant_apps", []),
+                this.orm.call("ir.ui.menu", "nc_home_color", [user.activeCompany?.id || false]),
+            ]);
+            this.state.apps = apps.map((app) => ({ ...app, look: lookOf(app) }));
+            this.state.color = color;
             this.state.loaded = true;
         });
     }
@@ -56,11 +62,19 @@ export class NcTenantHome extends Component {
         return user.name || "";
     }
 
-    iconSrc(app) {
-        // The module's own icon, base64 from web_icon_data. When a menu has
-        // none, the template falls back to a lettermark rather than shipping a
-        // substitute icon for a real module.
-        return app.web_icon_data ? `data:image/png;base64,${app.web_icon_data}` : "";
+    // Only the categories this user has an application in; one category alone needs no filter.
+    get categories() {
+        const present = new Set(this.state.apps.map((app) => app.look.category));
+        return present.size > 1 ? CATEGORIES.filter((category) => present.has(category.id)) : [];
+    }
+
+    get visibleApps() {
+        const { apps, category } = this.state;
+        return category === "all" ? apps : apps.filter((app) => app.look.category === category);
+    }
+
+    setCategory(id) {
+        this.state.category = id;
     }
 
     initials(app) {

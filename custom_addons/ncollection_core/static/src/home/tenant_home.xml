@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="ncollection_core.TenantHome">
-        <div class="o_nc_home">
+        <div class="o_nc_home" t-att-style="state.color ? '--o-nc-home-brand: ' + state.color : ''">
             <div class="o_nc_home__header">
                 <h1 class="o_nc_home__title">
                     <t t-esc="workspaceName"/>
@@ -20,22 +20,30 @@
                 </p>
             </div>
 
-            <div t-else="" class="o_nc_home__grid">
-                <t t-foreach="state.apps" t-as="app" t-key="app.id">
-                    <button class="o_nc_home__card nc-card nc-card--interactive" t-on-click="() => this.openApp(app)"
+            <t t-else="">
+                <div t-if="categories.length" class="o_nc_home__filters" role="group" aria-label="Filter applications">
+                    <button type="button" class="o_nc_home__filter" t-att-class="{ 'o_nc_home__filter--on': state.category === 'all' }"
+                            t-att-aria-pressed="state.category === 'all' ? 'true' : 'false'" t-on-click="() => this.setCategory('all')">
+                        <i class="fa fa-th-large" aria-hidden="true"/><span>All Applications</span>
+                    </button>
+                    <button t-foreach="categories" t-as="category" t-key="category.id" type="button" class="o_nc_home__filter"
+                            t-att-class="{ 'o_nc_home__filter--on': state.category === category.id }" t-att-data-category="category.id"
+                            t-att-aria-pressed="state.category === category.id ? 'true' : 'false'" t-on-click="() => this.setCategory(category.id)">
+                        <i t-attf-class="fa {{category.icon}}" aria-hidden="true"/><span t-out="category.label"/>
+                    </button>
+                </div>
+                <div class="o_nc_home__grid">
+                    <button t-foreach="visibleApps" t-as="app" t-key="app.id" type="button"
+                            t-attf-class="o_nc_home__card o_nc_home__card--{{app.look.category}}" t-on-click="() => this.openApp(app)"
                             t-att-data-xmlid="app.xmlid" t-att-title="app.name">
                         <span class="o_nc_home__icon">
-                            <!-- The module's OWN icon. No substitute is shipped:
-                                 a module without one gets a lettermark. -->
-                            <img t-if="app.web_icon_data" t-att-src="iconSrc(app)"
-                                 t-att-alt="app.name"/>
-                            <span t-else="" class="o_nc_home__lettermark"
-                                  t-esc="initials(app)"/>
+                            <img t-if="app.look.src" t-att-src="app.look.src" alt=""/>
+                            <span t-else="" class="o_nc_home__lettermark" t-esc="initials(app)"/>
                         </span>
                         <span class="o_nc_home__label" t-esc="app.name"/>
                     </button>
-                </t>
-            </div>
+                </div>
+            </t>
         </div>
     </t>
 

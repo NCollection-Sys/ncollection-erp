@@ -139,6 +139,7 @@
             'ncollection_core/static/src/dashboard/dashboard.xml',
             # #455 tenant application launcher.
             'ncollection_core/static/src/home/tenant_home.scss',
+            'ncollection_core/static/src/home/home_looks.js',
             'ncollection_core/static/src/home/tenant_home.js',
             'ncollection_core/static/src/home/tenant_home.xml',
             # Platform administrator mode: the strip (company, mode, way back) shown while a platform admin is inside.

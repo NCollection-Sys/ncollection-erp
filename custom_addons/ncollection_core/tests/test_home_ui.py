@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Home launcher: real icons for every NCollection application, stable menu/action identity, the larger tile, and the
-Arabic / English names.
+"""Home launcher: real icons for every NCollection application, stable menu/action identity, the tile design with
+its category filter in the company colour, and the Arabic / English names.
 
 There is ONE source for what a tile says and shows: the root ``ir.ui.menu`` record (``nc_tenant_apps`` reads its name
 and ``web_icon_data``). So these tests look at the menu records, not at a list kept in the client.
 """
 import os
+import re
 
 from odoo.tests import TransactionCase, tagged
 
@@ -85,23 +86,61 @@ class TestHomeUi(TransactionCase):
         accounting = self.env.ref('account.menu_finance')
         self.assertFalse(accounting.parent_id)
 
-    # ------------------------------------------------------------------ the larger tile
-    def test_the_tile_is_scaled_as_a_whole_from_one_knob(self):
-        scss = self._read('static/src/home/tenant_home.scss')
-        self.assertIn('--o-nc-home-scale: 1.2', scss)
-        # the card, the icon, the spacing and the label all read the knob, so they stay in proportion
-        for part in ('grid-template-columns', 'gap: calc(var(--nc-space-3)', 'padding: calc(var(--nc-space-4)',
-                     'inline-size: calc(2.5rem', 'block-size: calc(2.5rem', 'font-size: calc(var(--nc-font-size-sm)'):
-            self.assertIn(part, scss)
-        self.assertGreaterEqual(scss.count('var(--o-nc-home-scale)'), 8)
-        # no fixed-size icon left behind inside an enlarged card
-        self.assertNotIn('inline-size: 2.5rem', scss)
-
-    def test_the_tile_template_still_has_one_card_design_and_a_letter_fallback_only_for_icon_less_menus(self):
+    # ------------------------------------------------------------------ the tile and the filter
+    def test_the_tile_template_has_one_card_design_and_a_letter_only_for_icon_less_menus(self):
         xml = self._read('static/src/home/tenant_home.xml')
-        self.assertEqual(xml.count('class="o_nc_home__card nc-card nc-card--interactive"'), 1)
-        self.assertIn('t-if="app.web_icon_data"', xml)
+        self.assertEqual(xml.count('o_nc_home__card '), 1)
+        self.assertIn('t-if="app.look.src"', xml)
         self.assertIn('o_nc_home__lettermark', xml)
+
+    def _looks(self):
+        """{module or menu xmlid: (category, icon)} as written in home_looks.js."""
+        js = self._read('static/src/home/home_looks.js')
+        return {m[0]: (m[1], m[2]) for m in re.findall(r'^    "?([\w.]+)"?: \["(\w+)", "(\w+)"\],$', js, re.M)}, js
+
+    def test_every_tile_look_has_its_icon_file_its_category_and_its_colours(self):
+        looks, js = self._looks()
+        self.assertGreaterEqual(len(looks), 40)
+        categories = re.findall(r'\{ id: "(\w+)"', js)
+        scss = self._read('static/src/home/tenant_home.scss')
+        for key, (category, icon) in looks.items():
+            self.assertIn(category, categories, key)
+            self.assertTrue(os.path.exists(os.path.join(_CORE, 'static', 'src', 'home', 'icons', icon + '.webp')), key)
+        for category in categories:
+            self.assertIn('"%s": (' % category, scss)
+
+    def test_every_installed_application_has_a_look(self):
+        """A new application without one still shows (Productivity, its own icon); this reminds us to choose one."""
+        looks = self._looks()[0]
+        missing = [xmlid for menu, xmlid in self._roots()
+                   if menu.active and xmlid and not xmlid.startswith('__') and xmlid not in LAUNCHER_EXCLUDED_MENUS
+                   and menu._nc_has_reachable_action()
+                   and xmlid not in looks and xmlid.split('.')[0] not in looks]
+        self.assertFalse(missing)
+
+    def test_the_filter_colour_is_the_active_company_identity_and_stays_readable(self):
+        Menu = self.env['ir.ui.menu']
+        company = self.env.company
+        company.write({'primary_color': False, 'nc_primary_color': '#1F5F3F'})
+        self.assertEqual(Menu.nc_home_color(company.id).lower(), '#1f5f3f')
+        company.primary_color = '#003c47'                       # the colour of its documents comes first
+        self.assertEqual(Menu.nc_home_color(company.id), '#003c47')
+        company.primary_color = '#fff2a0'                       # far too pale for white text
+        pale = Menu.nc_home_color(company.id)
+        self.assertRegex(pale, '^#[0-9a-f]{6}$')
+        self.assertNotEqual(pale, '#fff2a0')
+        company.primary_color = 'red; } body { display: none'   # free text in Odoo: never reaches the page
+        self.assertEqual(Menu.nc_home_color(company.id).lower(), '#1f5f3f')
+
+    def test_the_filter_colour_of_a_company_the_user_is_not_in_is_not_disclosed(self):
+        other = self.env['res.company'].create({'name': 'Home colour other', 'primary_color': '#aa0000'})
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'home clerk', 'login': 'home_ui_clerk', 'company_id': self.env.company.id,
+            'company_ids': [(6, 0, self.env.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
+        Menu = self.env['ir.ui.menu'].with_user(user)
+        self.assertEqual(Menu.nc_home_color(other.id), Menu.nc_home_color(self.env.company.id))
+        self.assertNotEqual(Menu.nc_home_color(other.id), '#aa0000')
 
     # ------------------------------------------------------------------ English and Arabic
     def _arabic(self):
@@ -136,3 +175,6 @@ class TestHomeUi(TransactionCase):
         self.assertEqual(messages.get('Your applications'), 'تطبيقاتك')
         self.assertEqual(messages.get('No applications yet'), 'لا توجد تطبيقات بعد')
         self.assertEqual(messages.get('Loading your applications…'), 'جارٍ تحميل تطبيقاتك…')
+        self.assertEqual(messages.get('All Applications'), 'كل التطبيقات')
+        self.assertEqual(messages.get('Supply Chain'), 'سلسلة الإمداد')
+        self.assertEqual(messages.get('Sales'), 'المبيعات')
