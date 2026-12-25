@@ -17,6 +17,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..lib import backoff
+from ..lib.routing_policy import LISTENING
 from .guards import without_unsafe_defaults
 
 OPERATOR = 'ncollection_uae_einvoicing.group_einvoice_operator'
@@ -143,7 +144,8 @@ class EInvoiceProviderOperation(models.Model):
     def _nc_ready(self):
         """May work nobody clicked talk to the provider for this company?"""
         self.ensure_one()
-        return self.env['ncollection.einvoice']._nc_switched_on(self.company_id) and self.nc_live_ok
+        return (self.nc_link_state in LISTENING and self.nc_live_ok
+                and self.env['ncollection.einvoice']._nc_switched_on(self.company_id))
 
     def _nc_live_problems(self):
         """What still stands between this company and real documents, as sentences. An adapter adds its own."""

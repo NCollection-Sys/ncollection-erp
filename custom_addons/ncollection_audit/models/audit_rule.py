@@ -190,6 +190,9 @@ SENSITIVE_MODELS = frozenset({
     'ncollection.einvoice.inbound',
     'ncollection.einvoice.inbound.history',
     'ncollection.einvoice.export',
+    # who sends for a company, and the append-only history of every change of it
+    'ncollection.einvoice.route',
+    'ncollection.einvoice.route.event',
 })
 
 # Recompute churn, not user intent. Excluded so the trail stays readable.

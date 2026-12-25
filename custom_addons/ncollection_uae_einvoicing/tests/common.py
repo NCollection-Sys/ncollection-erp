@@ -11,6 +11,7 @@ from unittest.mock import patch
 from odoo import Command, fields
 from odoo.tests import TransactionCase
 
+from ..lib import adapter_contract as contract
 from ..lib import validator
 
 GROUP = 'ncollection_uae_einvoicing.'
@@ -42,6 +43,22 @@ def signed_answer(answer, request, token=VALIDATOR_TOKEN, xml_sha256=None, nonce
 def validator_env(url):
     """The environment a test gives the engine to reach a stubbed worker."""
     return {'NC_EINVOICE_VALIDATOR_URL': url, 'NC_EINVOICE_VALIDATOR_TOKEN': VALIDATOR_TOKEN}
+
+
+def use_connection(provider, adapter=None):
+    """Put ``provider`` to use the way an activation administrator does: checked, approved, activated. ``adapter`` is a
+    test adapter CLASS, whose code is no choice of the selection and is therefore written beside the ORM."""
+    provider = provider.sudo()
+    if adapter:
+        contract.register(adapter)
+        provider.env.flush_all()
+        provider.env.cr.execute('UPDATE ncollection_einvoice_provider SET adapter = %s WHERE id = %s',
+                                (adapter.code, provider.id))
+        provider.invalidate_recordset()
+    provider.write({'state': 'verified'})
+    provider.action_nc_approve()
+    provider.action_nc_activate()
+    return provider
 
 
 class EInvoiceCase(TransactionCase):

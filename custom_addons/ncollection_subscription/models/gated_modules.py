@@ -41,6 +41,11 @@ GATED_MODULES = {
         'requires': ('ncollection_uae_einvoicing',),
         'label': 'UAE e-invoicing: A-Cube adapter',
     },
+    'ncollection_uae_einvoicing_docflow': {
+        'country': 'AE',
+        'requires': ('ncollection_uae_einvoicing',),
+        'label': 'UAE e-invoicing: DocFlow adapter',
+    },
 }
 
 

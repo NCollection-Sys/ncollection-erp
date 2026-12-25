@@ -57,12 +57,16 @@ import json
 import os
 import time
 from datetime import datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
 from urllib.parse import urlencode
 
 from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
-
-from .call_gate import CallGate
+from odoo.addons.ncollection_uae_einvoicing.lib.call_gate import CallGate
+from odoo.addons.ncollection_uae_einvoicing.lib.http_client import (  # noqa: F401 - names other files use
+    MAX_RESPONSE_BYTES,
+    HttpResponse,
+    requests_transport,
+    with_retry_after,
+)
 
 HOSTS = {'sandbox': 'https://ae-sandbox.api.acubeapi.com', 'production': 'https://ae.api.acubeapi.com'}
 LOGIN_URL = 'https://common.api.acubeapi.com/login'
@@ -76,7 +80,6 @@ ACCOUNT_FILE_ENV = 'NC_ACUBE_ACCOUNT_FILE_%s'  # the operator's login: {"email":
 CALLS_ENV = 'NC_ACUBE_CALLS_PER_MINUTE'
 BINDINGS_FILE_ENV = 'NC_ACUBE_BINDINGS_FILE_%s'
 CALLBACK_HEADER = 'X-NC-Webhook-Token'
-TIMEOUT = 30
 TOKEN_MARGIN = 600  # renew 10 minutes before the JWT's own expiry
 PAGE_SIZE = 100
 MAX_INBOUND_BYTES = 10 * 1024 * 1024  # = lib/inbound_parse.MAX_BYTES of the engine
@@ -118,43 +121,11 @@ REPORTING_EVENTS = {'accepted': 'reported', 'rejected': 'report_failed', 'failed
 _TOKENS = {}
 _REGISTERED_TRN = {}  # (environment, legal entity uuid) -> (vatTrn, read again after)
 REGISTERED_TRN_SECONDS = 3600
-MAX_RESPONSE_BYTES = 20 * 1024 * 1024  # any provider answer larger than this is refused, never buffered further
 MAX_INBOUND_PAGES = 1000  # 100 000 documents since the last poll: beyond it the poll fails loudly, skipping nothing
 # a document becomes visible some time after its createdAt, and clocks differ: every poll re-reads this much. The
 # engine recognises what it already holds
 INBOUND_OVERLAP = timedelta(days=2)
 MAX_DUPLICATE_PAGES = 50  # the duplicate check scans at most this many pages, then fails SAFE (no blind send)
-
-
-class HttpResponse:
-    def __init__(self, status, body, headers=None):
-        self.status, self.body, self.headers = status, body or b'', headers or {}
-
-    def json(self):
-        return json.loads(self.body.decode('utf-8'))
-
-
-def requests_transport(method, url, headers=None, body=None, timeout=TIMEOUT):
-    """The real transport (``requests`` is in the Odoo image). Never follows a redirect."""
-    import requests
-
-    try:
-        # verify=True: TLS certificates are always checked (stated, not left to a default); no redirect is followed;
-        # the body is read in chunks and refused past MAX_RESPONSE_BYTES
-        response = requests.request(method, url, headers=headers or {}, data=body, timeout=timeout,
-                                    allow_redirects=False, verify=True, stream=True)
-        chunks, size = [], 0
-        for chunk in response.iter_content(65536):
-            size += len(chunk)
-            if size > MAX_RESPONSE_BYTES:
-                response.close()
-                raise contract.AdapterError(contract.ErrorCategory.PERMANENT, 'response-too-large',
-                                            'the provider answer is larger than accepted')
-            chunks.append(chunk)
-    except requests.RequestException as exc:
-        raise contract.AdapterError(contract.ErrorCategory.TRANSIENT, type(exc).__name__,
-                                    'the provider could not be reached') from None
-    return HttpResponse(response.status_code, b''.join(chunks), dict(response.headers))
 
 
 def _is_id(value):
@@ -193,6 +164,9 @@ def _server_json(name, code):
 class AcubeAdapter(contract.AdapterBase):
     code = 'acube'
     ACCOUNT_SECRETS = ('email',)
+    CAPABILITIES = frozenset({
+        'submit_invoice', 'submit_credit_note', 'submit_self_billed', 'proof_of_absence', 'inbound', 'callbacks',
+        'message_status', 'tax_evidence'})
 
     def __init__(self, provider, secrets, transport=None, clock=time.time):
         super().__init__(provider, secrets)
@@ -371,17 +345,7 @@ class AcubeAdapter(contract.AdapterBase):
                 'name': str(entity.get('nameEn') or ''), 'capabilities': sorted(keys),
                 'enabled': bool(entity.get('isEnabled')), 'network_synced_at': str(entity.get('smpSyncAt') or '')}
 
-    @staticmethod
-    def _with_retry_after(error, response):
-        value = next((v for k, v in (response.headers or {}).items() if str(k).lower() == 'retry-after'), None)
-        if value and not str(value).isdigit():
-            try:  # the other form HTTP allows: a date
-                value = max(0, int((parsedate_to_datetime(str(value)) - datetime.now(timezone.utc)).total_seconds()))
-            except (ValueError, TypeError):
-                value = None
-        if value and str(value).isdigit():
-            return contract.AdapterError(error.category, error.code, error.message, error.http_status, int(value))
-        return error
+    _with_retry_after = staticmethod(with_retry_after)
 
     def _call(self, method, path, body=None, content_type=None, query=None, accept='application/json'):
         url = self.base + path + ('?' + urlencode(query, doseq=True) if query else '')

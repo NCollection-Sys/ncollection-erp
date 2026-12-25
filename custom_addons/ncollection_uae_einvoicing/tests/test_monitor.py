@@ -223,7 +223,7 @@ class TestMonitor(OperationCase):
         record = self._inbound('review')
         self._check()
         self.config.enabled = False
-        self._sql('ncollection_einvoice_provider', self.provider, adapter=None)
+        self._sql('ncollection_einvoice_provider', self.provider, adapter=None, nc_link_state='archived')
         self._sql('ncollection_einvoice_inbound', record, state='rejected')
         self.Alert._nc_cron_check()
         self.assertFalse(self.Alert.search([('company_id', '=', self.company.id), ('state', '!=', 'resolved')]))

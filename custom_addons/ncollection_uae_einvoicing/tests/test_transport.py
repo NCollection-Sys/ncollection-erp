@@ -20,7 +20,7 @@ from odoo.addons.queue_job.tests.common import trap_jobs
 from ..lib import adapter_contract as contract
 from ..lib import backoff
 from . import fake_adapter
-from .common import EInvoiceCase
+from .common import EInvoiceCase, use_connection
 
 SECRET = 'callback-secret-for-tests'
 
@@ -47,9 +47,7 @@ class TransportCase(EInvoiceCase):
         super().setUpClass()
         cls.provider = cls.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'Fake ASP', 'company_id': cls.company.id})
-        cls.env.cr.execute('UPDATE ncollection_einvoice_provider SET adapter = %s WHERE id = %s',
-                           (fake_adapter.FakeAdapter.code, cls.provider.id))
-        cls.provider.invalidate_recordset()
+        use_connection(cls.provider, fake_adapter.FakeAdapter)
 
     def setUp(self):
         super().setUp()

@@ -139,19 +139,25 @@ class TestTransportHardening(CorrectionCase):
         self.adapter.faults = ['lost']
         self._run(submission)
         self._age_intents(submission)
-        submission.sudo().write({'environment': 'another:sandbox'})
+        with self.assertRaises(UserError):
+            submission.sudo().write({'environment': 'another:sandbox'})
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ncollection_einvoice_submission SET environment = 'another:sandbox' WHERE id = %s",
+                            (submission.id,))
+        submission.invalidate_recordset()
         self._due(submission)
         self.assertEqual(self._run(submission), 'attention')
         self.assertEqual(submission.error_code, 'environment-changed')
         self.assertEqual((self.adapter.calls, self._open_intents(submission)), (1, 1))
 
-    def test_the_provider_cannot_change_while_a_submission_is_outstanding(self):
+    def test_a_connection_in_use_never_becomes_another_provider(self):
+        """Not even when nothing is outstanding: another provider is another connection (test_connection.py)."""
         _record, submission = self._queued()
         self.assertTrue(submission.environment)
-        with self.assertRaises(UserError), self.env.cr.savepoint():
-            self.provider.write({'adapter': False})
-        self._run(submission)
-        self.provider.write({'adapter': False})  # nothing outstanding: the company may change its ASP
+        for _step in range(2):
+            with self.assertRaises(UserError), self.env.cr.savepoint():
+                self.provider.write({'adapter': False})
+            self._run(submission)
 
 
 @tagged('post_install', '-at_install')

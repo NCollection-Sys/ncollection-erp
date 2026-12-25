@@ -77,7 +77,8 @@ class AdminService(models.AbstractModel):
     def _nc_sandbox_provider(self, env):
         return env['ncollection.einvoice.provider'].search(
             [('adapter', '=', 'acube'), ('nc_acube_account', '=', 'platform'),
-             ('nc_acube_environment', '=', 'sandbox')], limit=1)
+             ('nc_acube_environment', '=', 'sandbox'), ('nc_link_state', 'in', ('staged', 'approved', 'active'))],
+            order='id desc', limit=1)
 
     @api.model
     def _nc_sandbox_company(self, env, tin):
@@ -151,13 +152,16 @@ class AdminService(models.AbstractModel):
             Config.create({'company_id': company.id, 'enabled': True, 'default_payment_means_code': '10'})
         elif not config.enabled:
             config.enabled = True
-        Provider = env['ncollection.einvoice.provider']
-        provider, wanted = Provider.search(mine, limit=1), {
-            'adapter': 'acube', 'nc_acube_environment': 'sandbox', 'nc_acube_account': 'platform'}
-        if not provider:
-            Provider.create(dict(wanted, name='A-Cube Sandbox', company_id=company.id))
-        elif any(provider[name] != value for name, value in wanted.items()):
-            provider.write(wanted)
+        # a new connection is used as soon as A-Cube confirmed it (_nc_check_passed); one that was used under another
+        # test identity is replaced, never renamed
+        provider = self._nc_sandbox_provider(env)
+        if provider and provider.nc_generation and provider.nc_bound_account == provider._nc_account_key():
+            return
+        if not provider or provider.nc_generation:
+            provider = env['ncollection.einvoice.provider'].create({
+                'adapter': 'acube', 'nc_acube_environment': 'sandbox', 'nc_acube_account': 'platform',
+                'name': 'A-Cube Sandbox', 'company_id': company.id})
+        provider.nc_auto_activate = True
 
     @api.model
     def _nc_sandbox_samples(self, env, company, customer):

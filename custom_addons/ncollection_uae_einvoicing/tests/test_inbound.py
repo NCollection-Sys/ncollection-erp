@@ -26,7 +26,7 @@ from odoo.addons.queue_job.tests.common import trap_jobs
 from ..lib import adapter_contract as contract
 from ..lib import inbound_parse, validator
 from . import fake_adapter
-from .common import EInvoiceCase
+from .common import EInvoiceCase, use_connection
 
 BUYER_TIN, BUYER_TRN = '1345678901', '134567890123003'
 SELLER_TIN, SELLER_TRN = '1987654321', '198765432102003'
@@ -43,9 +43,7 @@ class InboundCase(EInvoiceCase):
         cls.env['res.currency'].sudo().search([('name', '=', 'AED')]).write({'active': True})
         cls.provider = cls.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'Fake ASP (tenant)', 'company_id': cls.tenant.id})
-        cls.env.cr.execute('UPDATE ncollection_einvoice_provider SET adapter = %s WHERE id = %s',
-                           (fake_adapter.FakeAdapter.code, cls.provider.id))
-        cls.provider.invalidate_recordset()
+        use_connection(cls.provider, fake_adapter.FakeAdapter)
         cls.supplier = cls.env['res.partner'].create({
             'name': 'EInv Seller Co', 'company_type': 'company', 'company_id': cls.tenant.id,
             'nc_trn': SELLER_TRN, 'country_id': cls.ae.id})

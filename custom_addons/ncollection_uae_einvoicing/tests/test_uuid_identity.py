@@ -47,6 +47,8 @@ class TestUuidIdentity(TransportCase):
         self.env.cr.execute('UPDATE ncollection_einvoice_submission_send SET at = %s WHERE submission_id = %s',
                             (past, submission.id))
         submission.sudo().write({'next_attempt_at': past})
+        self.assertEqual(self._run(submission), 'retry', 'one negative answer is not proof: asked, not sent')
+        submission.sudo().write({'next_attempt_at': past, 'absence_checked_at': past})
         self.assertEqual(self._run(submission), 'accepted')
         self.assertEqual((record.uuid, submission.idempotency_key, submission.correlation_id),
                          (uuid, key, correlation))

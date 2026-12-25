@@ -74,14 +74,8 @@ class EInvoiceProviderAcube(models.Model):
 
     def write(self, vals):
         self._nc_acube_guard(vals)
-        before = {provider: provider.nc_acube_account for provider in self}
         identity = {provider: provider._nc_acube_identity() for provider in self}
         result = super().write(vals)
-        changed = self.filtered(lambda provider: provider.nc_acube_account != before[provider])
-        if changed and self.env['ncollection.einvoice.submission'].sudo().search_count(
-                [('provider_id', 'in', changed.ids), ('state', 'in', OPEN_SUBMISSIONS)], limit=1):
-            # another account may truthfully say it does not know a document this one sent: it would be sent twice
-            raise UserError(self.env._("A submission is still open, so the A-Cube account cannot change yet."))
         for provider in self:
             if provider._nc_acube_identity() != identity[provider]:
                 # what the other account, company or environment said is not true of this one
@@ -93,6 +87,16 @@ class EInvoiceProviderAcube(models.Model):
     def _nc_acube_identity(self):
         self.ensure_one()
         return self.adapter, self.company_id.id, self.nc_acube_environment, self.nc_acube_account
+
+    def _nc_identity(self):
+        """The engine keeps it once the connection was used: another account may truthfully say that it does not know a
+        document this one sent, and it would be sent twice."""
+        identity = super()._nc_identity()
+        return identity + (self.nc_acube_account,) if self.adapter == 'acube' else identity
+
+    def _nc_account_key(self):
+        key = super()._nc_account_key()
+        return '%s:%s' % (self.nc_acube_account, key) if self.adapter == 'acube' and key else key
 
     # ------------------------------------------------------------------ real documents
     def _nc_live_identity(self):
@@ -147,6 +151,11 @@ class EInvoiceProviderAcube(models.Model):
                 channel=CHANNEL, priority=1, description='Check the A-Cube connection',
                 identity_key='nc-einv-acube-check-%s' % provider.id)._nc_job_acube_check()
 
+    def _nc_enqueue_check(self):
+        mine = self.filtered(lambda record: record.adapter == 'acube')
+        mine._nc_acube_enqueue_check()
+        return super(EInvoiceProviderAcube, self - mine)._nc_enqueue_check()
+
     def _nc_participant_changed(self):
         result = super()._nc_participant_changed()
         self._nc_acube_enqueue_check()
@@ -180,4 +189,5 @@ class EInvoiceProviderAcube(models.Model):
             vals['asp_participant_id'] = '0235:%s' % entity['tin'] if entity['status'] == 'Active' else False
         provider.write(vals)
         Health._nc_note(provider)
+        provider._nc_check_passed()
         return 'ok'

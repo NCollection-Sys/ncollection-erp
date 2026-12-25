@@ -96,6 +96,7 @@ class EInvoiceCorrection(models.Model):
                 'reason': line.reason,
             })
         refused.write({'superseded_by_id': correction.id})
+        refused.submission_ids.write({'superseded': True})  # its number is free for the correction
         refused._log('superseded', 'corrected by %s (revision %d)' % (correction.name, correction.revision))
         correction._log('corrects', '%s (UUID %s)' % (refused.name, refused.uuid))
         return correction

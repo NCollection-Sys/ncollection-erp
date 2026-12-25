@@ -68,8 +68,8 @@ one('ncollection.einvoice.config', [('company_id', '=', company.id)],
     {'company_id': company.id, 'enabled': True, 'default_payment_means_code': '10'}, 'e-invoicing configuration')
 one('ncollection.einvoice.provider', [('company_id', '=', company.id)],
     {'name': 'A-Cube sandbox', 'company_id': company.id, 'adapter': 'acube', 'nc_acube_environment': 'sandbox',
-     'nc_acube_account': 'platform'},
-    'provider')
+     'nc_acube_account': 'platform', 'nc_auto_activate': True},
+    'provider')  # test company: put to use by the first check that proves whose account it is
 # who tests the screens: the Tenant Owner (the customer's own administrator) and an accountant without e-invoicing.
 # Local test logins of this throwaway fixture: the password is the login
 for login, name, group in (('sbx-owner', 'Sandbox Owner', 'ncollection_core.group_role_owner'),
@@ -93,8 +93,8 @@ checks = [
     ('company TIN and TRN', company.partner_id.nc_tin == TIN and company.partner_id.nc_trn == TRN),
     ('sale and purchase tax mapped', set(maps.tax_id.mapped('type_tax_use')) == {'sale', 'purchase'}),
     ('e-invoicing licensed and switched on', Einvoice._nc_switched_on(company)),
-    ('provider on the SANDBOX', env['ncollection.einvoice.provider'].search(  # noqa: F821
-        [('company_id', '=', company.id)])._nc_environment() == 'acube:sandbox'),
+    ('every connection on the SANDBOX', set(env['ncollection.einvoice.provider'].search(  # noqa: F821
+        [('company_id', '=', company.id)]).mapped(lambda record: record._nc_environment())) == {'acube:sandbox'}),
     ('production host blocked', os.environ.get('NC_ACUBE_ALLOW_PRODUCTION') != '1'),
     ('credential key on the server', bool(os.environ.get('NC_EINVOICE_SECRET_KEY'))),
     ('validator on the server', bool(os.environ.get('NC_EINVOICE_VALIDATOR_URL'))),
@@ -103,4 +103,6 @@ env.cr.commit()  # noqa: F821
 print('SB changed: %s' % ('; '.join(changed) or 'nothing'))
 for what, good in checks:
     print('SB %s %s' % ('OK  ' if good else 'TODO', what))
+if not env['ncollection.einvoice.provider']._nc_outgoing(company):  # noqa: F821
+    print('SB TODO after the login: Check Connection on the provider; it is put to use when the check passes')
 print('SB TODO A-Cube login: typed by its owner with scripts/dev/acube_sandbox_login.py, never stored here')

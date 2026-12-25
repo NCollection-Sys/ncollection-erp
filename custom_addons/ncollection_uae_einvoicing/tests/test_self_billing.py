@@ -19,7 +19,7 @@ from odoo.addons.queue_job.tests.common import trap_jobs
 
 from ..lib import spec, validator
 from . import fake_adapter
-from .common import EInvoiceCase
+from .common import EInvoiceCase, use_connection
 from .test_real_move_crosscheck import EXPORT_ENV, REQUIRED_CASES
 
 SUPPLIER_TIN, SUPPLIER_TRN = '1456789012', '145678901234003'
@@ -330,9 +330,7 @@ class TestSelfBillingTransport(SelfBillingCase):
         super().setUpClass()
         cls.provider = cls.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'Fake ASP (SB)', 'company_id': cls.company.id})
-        cls.env.cr.execute('UPDATE ncollection_einvoice_provider SET adapter = %s WHERE id = %s',
-                           (fake_adapter.FakeAdapter.code, cls.provider.id))
-        cls.provider.invalidate_recordset()
+        use_connection(cls.provider, fake_adapter.FakeAdapter)
 
     def setUp(self):
         super().setUp()
@@ -393,6 +391,11 @@ class TestSelfBillingTransport(SelfBillingCase):
         self.env.cr.execute("UPDATE ncollection_einvoice_submission_send SET at = at - interval '1 hour'")
         with trap_jobs():
             submission._nc_job_submit()
+        self.assertEqual((submission.state, submission.absence_checks), ('retry_wait', 1), 'asked, not sent')
+        submission.sudo().write({'next_attempt_at': fields.Datetime.now() - timedelta(seconds=1),
+                                 'absence_checked_at': fields.Datetime.now() - timedelta(minutes=6)})
+        with trap_jobs():
+            submission._nc_job_submit()
         self.assertEqual(submission.state, 'done')
         self.assertEqual(len({r.idempotency_key for r in self.captured}), 1)
 
@@ -426,9 +429,7 @@ class TestReceivedSelfBilled(SelfBillingCase):
         super().setUpClass()
         cls.provider = cls.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'Fake ASP (receiving)', 'company_id': cls.company.id})
-        cls.env.cr.execute('UPDATE ncollection_einvoice_provider SET adapter = %s WHERE id = %s',
-                           (fake_adapter.FakeAdapter.code, cls.provider.id))
-        cls.provider.invalidate_recordset()
+        use_connection(cls.provider, fake_adapter.FakeAdapter)
         cls.sale_partner = cls.supplier  # the customer, as a partner of the receiving company (same identifiers)
         cls.receive_agreement = cls._agreement(cls.sale_partner, direction='receive')
 

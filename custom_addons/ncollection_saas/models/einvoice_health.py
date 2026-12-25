@@ -66,6 +66,10 @@ class Tenant(models.Model):
             'inbound_missing': _("received e-invoices not fetched"), 'stuck': _("without progress"),
             'inbound_review': _("received e-invoices waiting for review"),
             'polling_failed': _("status checks failing"), 'repeated_retries': _("sending retried again and again"),
+            'provider_review': _("the provider reported something to decide"),
+            'route': _("queued for a connection that is not in use"),
+            'old_access': _("a replaced connection cannot be read"), 'quarantine': _("a connection needs a review"),
+            'drain': _("a change of provider is not finished"),
             'tax_mapping': _("sales taxes without a VAT category"), 'duplicates': _("received again"),
         }.get(str(kind)) or _("other problems")
 

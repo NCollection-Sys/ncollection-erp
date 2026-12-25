@@ -36,8 +36,9 @@ class EInvoiceProviderMode(models.Model):
                 'webhooks' if provider.nc_webhook_enabled else 'polling')
 
     def _nc_mode(self):
-        """The mode of this provider's company. No provider, or the switch off: disabled."""
-        if not self.adapter or not self.env['ncollection.einvoice']._nc_switched_on(self.company_id):
+        """What this connection does or would do. No provider, or the switch off: disabled."""
+        if (not self.adapter or self.nc_link_state in ('archived', 'quarantined')
+                or not self.env['ncollection.einvoice']._nc_switched_on(self.company_id)):
             return DISABLED
         if not self.nc_is_live:
             return SANDBOX
@@ -46,8 +47,7 @@ class EInvoiceProviderMode(models.Model):
     @api.model
     def _nc_modes(self, companies):
         """``{company: mode}``. The mode alone is no secret; the provider record is read as superuser for it."""
-        providers = {provider.company_id: provider for provider in self.sudo().search(
-            [('company_id', 'in', companies.ids)])}
+        providers = {provider.company_id: provider for provider in self._nc_outgoing(companies)}
         return {company: providers[company]._nc_mode() if company in providers else DISABLED for company in companies}
 
     def _compute_nc_open_alerts(self):
@@ -103,6 +103,8 @@ class EInvoiceMode(models.Model):
     transport_synced_at = fields.Datetime(related='current_submission_id.last_synced_at',
                                           string='Status last read')
     fta_waiting_since = fields.Datetime(string='FTA answer awaited since', compute='_compute_fta_wait')
+    fta_evidence = fields.Boolean(compute='_compute_fta_evidence', help="The provider tells what the tax authority "
+                                  "answered.")
     fta_wait_level = fields.Selection(
         [('waiting', 'Waiting'), ('late', 'Longer than expected'), ('overdue', 'Much too long')],
         string='FTA answer', compute='_compute_fta_wait')
@@ -124,6 +126,13 @@ class EInvoiceMode(models.Model):
             record.mode = modes.get(record.company_id, DISABLED) if not sent_to else (
                 SANDBOX if sent_to.endswith(':sandbox') or ':' not in sent_to else PRODUCTION)
 
+    @api.depends('current_submission_id.provider_id', 'fta_state')
+    def _compute_fta_evidence(self):
+        for record in self:
+            provider = record.sudo().current_submission_id.provider_id
+            record.fta_evidence = (not provider or record.fta_state not in FTA_OPEN
+                                   or 'tax_evidence' in provider._nc_capabilities())
+
     @api.depends('fta_state', 'mls_state', 'submission_state', 'superseded_by_id',
                  'current_submission_id.last_attempt_at')
     def _compute_fta_wait(self):
@@ -133,7 +142,7 @@ class EInvoiceMode(models.Model):
         for record in self:
             since = record.sudo().current_submission_id.last_attempt_at
             waits = (record.submission_state == 'asp_accepted' and record.fta_state in FTA_OPEN and since
-                     and not record.superseded_by_id)
+                     and not record.superseded_by_id and record.fta_evidence)
             record.fta_waiting_since = waits and since
             if not waits:
                 record.fta_wait_level = False

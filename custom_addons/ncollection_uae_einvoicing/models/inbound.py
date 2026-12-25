@@ -45,6 +45,7 @@ from odoo.addons.queue_job.exception import RetryableJobError
 
 from ..lib import adapter_contract as contract
 from ..lib import backoff, inbound_parse, spec, validator
+from ..lib.routing_policy import LISTENING
 from .guards import without_unsafe_defaults
 from .transport import PRIORITY_INBOUND
 
@@ -362,6 +363,19 @@ class EInvoiceInbound(models.Model):
         key = self._nc_domain_key(facts)
         original = self.search([('domain_key', '=', key), ('state', '!=', 'duplicate'), ('id', '!=', self.id)],
                                limit=1)
+        if original and not self._nc_same_document(original):
+            # two providers, or one of them twice, deliver different content under one number: nobody can say here
+            # which is right, so nothing is booked and nothing is called a duplicate
+            self._nc_move('review', 'conflicting_document', 'NCOLLECTION:inbound_conflict',
+                          'the number is known from %s with other content' % original.asp_document_id)
+            return 'review'
+        if not original and facts['uuid'] and self.search_count(
+                [('company_id', '=', self.company_id.id), ('document_uuid', '=', facts['uuid']),
+                 ('id', '!=', self.id), ('domain_key', '!=', False), ('domain_key', '!=', key),
+                 ('state', '!=', 'duplicate')], limit=1):
+            self._nc_move('review', 'uuid_reused', 'NCOLLECTION:inbound_uuid_reused',
+                          'another received document has the same UUID and another number')
+            return 'review'
         if original:
             # state first: the partial unique index covers only rows that are not 'duplicate', so the identity may be
             # written only once this row has left that set (a write that is flushed at once, as under auditlog, would
@@ -377,6 +391,12 @@ class EInvoiceInbound(models.Model):
             # another worker claimed the identity at the same moment: this one is the duplicate
             self.invalidate_recordset()
             original = self.search([('domain_key', '=', key), ('state', '!=', 'duplicate')], limit=1)
+            if not original:  # committed after this transaction's snapshot: the next run compares them
+                raise RetryableJobError('a concurrent delivery claimed the document', seconds=60) from None
+            if not self._nc_same_document(original):
+                self._nc_move('review', 'conflicting_document', 'NCOLLECTION:inbound_conflict',
+                              'the number is known from %s with other content' % original.asp_document_id)
+                return 'review'
             self._nc_move('duplicate', 'duplicate_document', 'NCOLLECTION:inbound_duplicate', 'concurrent delivery')
             self.write({'domain_key': key, 'duplicate_of_id': original.id})
             return 'duplicate'
@@ -424,6 +444,23 @@ class EInvoiceInbound(models.Model):
             return True
         return bool(self.env['res.partner'].sudo().search_count(
             [('company_id', 'in', (False, self.company_id.id)), ('nc_trn', '=', trn), ('nc_tin', '=', tin)], limit=1))
+
+    def _nc_same_document(self, other):
+        """The same bytes, or the same facts written differently by another provider."""
+        if self.xml_sha256 == other.xml_sha256:
+            return True
+        return all(self[name] == other[name] for name in (
+            'document_uuid', 'document_kind', 'type_code', 'issue_date', 'due_date', 'currency_code',
+            'billing_reference', 'line_total', 'tax_exclusive', 'tax_total', 'tax_inclusive', 'payable',
+            'seller_trn', 'buyer_trn', 'self_billed')) and self._nc_line_facts() == other._nc_line_facts()
+
+    def _nc_line_facts(self):
+        try:
+            facts = inbound_parse.parse(self.sudo().xml_attachment_id.raw or b'')
+        except inbound_parse.InboundError:
+            return None
+        return [(line['quantity'], line['net_amount'], line['tax_category'], line['tax_percent'])
+                for line in facts['lines']]
 
     def _nc_domain_key(self, facts):
         # the COUNTERPARTY's identity: the supplier, or the customer that self-billed this company
@@ -702,8 +739,9 @@ class EInvoiceInbound(models.Model):
     def _nc_cron_enqueue(self):
         """Cron: enqueue inbound polls and due re-validations. Enqueues only; the provider is called by the jobs."""
         now = fields.Datetime.now()
-        for provider in self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]):
-            if not provider._nc_ready():
+        for provider in self.env['ncollection.einvoice.provider'].sudo().search(
+                [('adapter', '!=', False), ('nc_link_state', 'in', LISTENING)]):
+            if not provider._nc_ready() or 'inbound' not in provider._nc_capabilities():
                 continue
             if not provider.nc_inbound_next_at or provider.nc_inbound_next_at <= now:
                 self._nc_enqueue_poll(provider)

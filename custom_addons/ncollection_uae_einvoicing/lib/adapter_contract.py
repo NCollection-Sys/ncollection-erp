@@ -69,7 +69,16 @@ class AdapterError(Exception):
 
 
 # refusals of the engine itself, before anybody was asked: they say nothing about the provider
-LOCAL_CODES = ('document-changed', 'environment-changed')
+LOCAL_CODES = ('document-changed', 'environment-changed', 'account-changed', 'stale-route', 'disabled',
+               'unresolved-outcome', 'invalid-route', 'other-scope', 'other-destination', 'absence-unproven')
+# what an adapter may say it can do. Only what the provider's own documentation or a proven run supports is named by an
+# adapter; the engine refuses, before anything is queued, what is not named
+KNOWN_CAPABILITIES = frozenset({
+    'submit_invoice', 'submit_credit_note', 'submit_self_billed',
+    'proof_of_absence',  # find_submission() returning None is a proof, not "I do not see it"
+    'inbound', 'callbacks',
+    'message_status', 'buyer_response', 'tax_evidence',
+})
 
 
 def failure_kind(error):
@@ -160,6 +169,8 @@ class StatusResult:
     # something of this document could not be read this time: keep polling even if every state looks final
     incomplete: bool = False
     retry_after: Optional[int] = None
+    provider_status: Optional[str] = None  # the provider's own word for it, shown as such
+    awaiting_send: bool = False  # the provider itself says that it did not send the document on yet
 
 
 @dataclass(frozen=True)
@@ -226,6 +237,11 @@ class AdapterBase:
         raise AdapterError(ErrorCategory.CONFIGURATION, 'lookup-unsupported',
                            'this provider cannot say whether it holds a document')
 
+    def check_connection(self):
+        """Prove that this account reaches the company it is meant for. Returns the network participant ID, or None
+        when the provider has not registered one. Raises AdapterError otherwise. Never sends a document."""
+        raise AdapterError(ErrorCategory.CONFIGURATION, 'check-unsupported', 'this adapter has no connection check')
+
     def fetch_status(self, asp_document_id, correlation_id=None):
         """Poll the provider for what happened to a document. Returns a :class:`StatusResult` or raises
         :class:`AdapterError`."""
@@ -251,8 +267,9 @@ class AdapterBase:
         raise NotImplementedError
 
     # the secrets that say WHO logs in: another account may not see what this one sent, so the engine refuses to change
-    # them while the outcome of a submission is unknown (a new password of the same account is always allowed)
+    # them once the connection was used (a new password of the same account is always allowed)
     ACCOUNT_SECRETS = ()
+    CAPABILITIES = frozenset()  # of KNOWN_CAPABILITIES
 
     def classify_error(self, http_status=None, provider_code=None, exception=None):
         """An :class:`AdapterError` for a failure; the default uses :func:`classify_http_status`."""
@@ -269,6 +286,8 @@ def register(adapter_class):
     code = getattr(adapter_class, 'code', None)
     if not code or not issubclass(adapter_class, AdapterBase):
         raise ValueError('an adapter needs a code and must subclass AdapterBase')
+    if adapter_class.CAPABILITIES - KNOWN_CAPABILITIES:
+        raise ValueError('unknown capability: %s' % sorted(adapter_class.CAPABILITIES - KNOWN_CAPABILITIES))
     if code in _REGISTRY and _REGISTRY[code] is not adapter_class:
         raise ValueError('adapter code %r is already registered' % code)
     _REGISTRY[code] = adapter_class

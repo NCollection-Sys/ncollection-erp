@@ -158,6 +158,10 @@ class TestNoDuplicates(CorrectionCase):
         self._run(submission)
         self._age_intents(submission)
         self._due(submission)
+        self.assertEqual(self._run(submission), 'retry', 'one negative answer is not proof')
+        self.assertEqual((self.adapter.calls, submission.absence_checks), (1, 1))
+        submission.sudo().absence_checked_at = fields.Datetime.now() - timedelta(minutes=6)
+        self._due(submission)
         self.assertEqual(self._run(submission), 'accepted')
         self.assertEqual((self.adapter.calls, len(self.adapter.documents)), (2, 1))
 
