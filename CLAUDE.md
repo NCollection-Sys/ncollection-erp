@@ -151,6 +151,12 @@ adding a module fails CI until someone updates this list.
   and bounds it, reads the dashboard as the user (its access rules decide), and builds BOTH files from that one snapshot: numbers stay
   numbers, text never becomes a formula, RTL for Arabic. No model, no ACL, one authenticated POST route. `auto_install` with
   `spreadsheet_dashboard`. (The workspace dashboard's own Export lives in `ncollection_core`.)
+- `ncollection_construction` — **Construction Management** (one application, one entitlement): construction projects on Odoo's own `project.project`, owner contracts and
+  subcontracts, BOQ with revisions and variations, budget, material requests on native Purchase / Inventory, inspections and NCRs, measurements, cumulative payment
+  certificates (retention, advances, deductions) invoiced as REAL Odoo invoices / bills, site custodies and expenses, payment requests, cost reports, staged Excel import.
+  Every quantity and balance is derived from approved documents under a row lock; approved documents are frozen and undone by a linked reversal. Accounts and the revenue
+  method come from an APPROVED accounting policy, nothing is suggested. Purchase / Inventory are used only when installed. Sold on its own: `NATIVE_SOLD_APPS`
+  (`ncollection_core`) hides and refuses it when the plan leaves it out. Docs: `docs/markdown/CONSTRUCTION.md`.
 - `ncollection_contacts` — LinkedIn / Facebook / Instagram / X profiles on contacts (people and companies): validated
   server-side (http(s) link or handle; never a script URL or a spreadsheet formula), safe links, searchable; Odoo's contacts
   import template replaced by the same workbook with the four columns right after Website (header-mapped, old files still
@@ -490,6 +496,7 @@ So tenant key === subdomain === database name, always.
 - `RUNBOOK_RELEASE_UPGRADE.md` — deploying code to a database that exists: backup, deploy, preflight, rehearse on a copy, targeted upgrade, smoke, traffic. Never `-u all`.
 - `RELEASE_COMPATIBILITY_GATE.md` — why a database the code is ahead of answers a branded 503 instead of an HTTP 500: the gate before the registry (`ncollection_core/release_gate.py`, server-wide), the states, holds, the platform's status channel, provisioning `validating`, Company Entry, Fleet Migration (platform first, enforced), and how an
   operator reads a blocked PLATFORM database (`make release-status db=ncollection`).
+- `CONSTRUCTION.md` — Construction Management: scope, model map, accounting policy, roles, install / upgrade / rollback, evidence register (`construction/`).
 - `INVOICE_AMOUNT_AUDIT.md` — the invoice-amount audit (#81): why a native model, what is captured and what is not, install and rollback.
 - `INVOICE_LAYOUT_AND_CALCULATIONS.md` — the invoice line discount / Amount / Total formulas with worked examples, the charges & discounts model, calculation order, what is not built.
 - `SYSTEM_BRANDING.md` — system branding vs tenant branding vs company identity, the one resolver, favicon / logo validation, where "Odoo" was removed and what stays.

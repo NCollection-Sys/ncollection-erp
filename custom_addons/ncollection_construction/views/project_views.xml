@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_construction_form" model="ir.ui.view">
+        <field name="name">project.project.construction.form</field>
+        <field name="model">project.project</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_nc_start" type="object" string="Start work" class="btn-primary" invisible="nc_stage != 'planning'" groups="ncollection_construction.group_project_manager"/>
+                    <button name="action_nc_handover" type="object" string="Hand over" class="btn-primary" invisible="nc_stage != 'execution'" groups="ncollection_construction.group_project_manager"/>
+                    <button name="action_nc_close" type="object" string="Close project" invisible="nc_stage != 'handover'" groups="ncollection_construction.group_project_manager"/>
+                    <button name="action_nc_reopen" type="object" string="Reopen" invisible="nc_stage != 'closed'" groups="ncollection_construction.group_manager"/>
+                    <button name="action_nc_report" type="object" string="Reports"/>
+                    <field name="nc_stage" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_nc_contracts" type="object" class="oe_stat_button" icon="fa-handshake-o"><field name="nc_contract_count" widget="statinfo" string="Contracts"/></button>
+                        <button name="action_nc_boqs" type="object" class="oe_stat_button" icon="fa-list-ol"><field name="nc_boq_count" widget="statinfo" string="BOQ"/></button>
+                        <button name="action_nc_measurements" type="object" class="oe_stat_button" icon="fa-arrows-h"><field name="nc_measurement_count" widget="statinfo" string="Measurements"/></button>
+                        <button name="action_nc_certificates" type="object" class="oe_stat_button" icon="fa-certificate"><field name="nc_certificate_count" widget="statinfo" string="Owner certificates"/></button>
+                        <button name="action_nc_subcertificates" type="object" class="oe_stat_button" icon="fa-users"><field name="nc_subcertificate_count" widget="statinfo" string="Subcontract certificates"/></button>
+                        <button name="action_nc_variations" type="object" class="oe_stat_button" icon="fa-random"><field name="nc_variation_count" widget="statinfo" string="Variations"/></button>
+                        <button name="action_nc_materials" type="object" class="oe_stat_button" icon="fa-truck"><field name="nc_material_count" widget="statinfo" string="Material requests"/></button>
+                        <button name="action_nc_inspections" type="object" class="oe_stat_button" icon="fa-check-square-o"><field name="nc_inspection_count" widget="statinfo" string="Inspections"/></button>
+                        <button name="action_nc_expenses" type="object" class="oe_stat_button" icon="fa-credit-card"><field name="nc_expense_count" widget="statinfo" string="Site expenses"/></button>
+                        <button name="action_nc_custodies" type="object" class="oe_stat_button" icon="fa-money"><field name="nc_custody_count" widget="statinfo" string="Custodies"/></button>
+                        <button name="action_nc_payments" type="object" class="oe_stat_button" icon="fa-paper-plane-o"><field name="nc_payment_count" widget="statinfo" string="Payment requests"/></button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="Project name" required="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="is_construction" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="nc_code"/>
+                            <field name="nc_type_id" options="{'no_create': True}"/>
+                            <field name="partner_id" string="Owner"/>
+                            <field name="nc_consultant_id"/>
+                            <field name="nc_location"/>
+                            <field name="nc_value"/>
+                        </group>
+                        <group>
+                            <field name="user_id" string="Project manager" widget="many2one_avatar_user"/>
+                            <field name="date_start" string="Planned dates" widget="daterange" options="{'end_date_field': 'date'}"/>
+                            <field name="date" invisible="1"/>
+                            <field name="nc_baseline_start" invisible="not nc_baseline_start"/>
+                            <field name="nc_baseline_end" invisible="not nc_baseline_end"/>
+                            <field name="nc_progress_planned" widget="progressbar"/>
+                            <field name="nc_progress_actual" widget="progressbar"/>
+                            <field name="nc_require_inspection"/>
+                            <field name="nc_site_location_name" invisible="not nc_site_location_name"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Team" name="team">
+                            <field name="nc_member_ids" widget="many2many_tags_avatar"/>
+                        </page>
+                        <page string="Description" name="description"><field name="description"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_project_construction_list" model="ir.ui.view">
+        <field name="name">project.project.construction.list</field>
+        <field name="model">project.project</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="nc_code"/>
+                <field name="name"/>
+                <field name="partner_id" string="Owner"/>
+                <field name="nc_type_id" optional="show"/>
+                <field name="nc_location" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user" string="Project manager"/>
+                <field name="date_start" optional="show"/>
+                <field name="date" optional="show"/>
+                <field name="nc_progress_planned" widget="progressbar" optional="show"/>
+                <field name="nc_progress_actual" widget="progressbar"/>
+                <field name="nc_stage" widget="badge" decoration-info="nc_stage == 'execution'" decoration-success="nc_stage == 'closed'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_project_construction_kanban" model="ir.ui.view">
+        <field name="name">project.project.construction.kanban</field>
+        <field name="model">project.project</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <div class="text-muted"><field name="nc_code"/> <field name="partner_id"/></div>
+                        <field name="nc_progress_actual" widget="progressbar"/>
+                        <footer>
+                            <field name="nc_stage" widget="badge"/>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_project_construction_search" model="ir.ui.view">
+        <field name="name">project.project.construction.search</field>
+        <field name="model">project.project</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Project" filter_domain="['|', ('name', 'ilike', self), ('nc_code', 'ilike', self)]"/>
+                <field name="partner_id" string="Owner"/>
+                <field name="user_id"/>
+                <filter name="mine" string="Managed by me" domain="[('user_id', '=', uid)]"/>
+                <filter name="open" string="Open" domain="[('nc_stage', '!=', 'closed')]"/>
+                <group>
+                    <filter name="by_stage" string="Stage" context="{'group_by': 'nc_stage'}"/>
+                    <filter name="by_type" string="Type" context="{'group_by': 'nc_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_task_construction_list" model="ir.ui.view">
+        <field name="name">project.task.construction.list</field>
+        <field name="model">project.task</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="project_id"/>
+                <field name="parent_id" string="Under"/>
+                <field name="name" string="Activity"/>
+                <field name="milestone_id" string="Phase"/>
+                <field name="user_ids" widget="many2many_avatar_user"/>
+                <field name="date_deadline"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_task_construction_form" model="ir.ui.view">
+        <field name="name">project.task.construction.form</field>
+        <field name="model">project.task</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Activity"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="project_id" domain="[('is_construction', '=', True)]" required="1" options="{'no_create': True}"/>
+                            <field name="parent_id" string="Under" domain="[('project_id', '=', project_id)]" options="{'no_create': True}"/>
+                            <field name="milestone_id" string="Phase" domain="[('project_id', '=', project_id)]"/>
+                        </group>
+                        <group>
+                            <field name="user_ids" widget="many2many_avatar_user"/>
+                            <field name="date_deadline"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <field name="description"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_milestone_construction_list" model="ir.ui.view">
+        <field name="name">project.milestone.construction.list</field>
+        <field name="model">project.milestone</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="project_id" domain="[('is_construction', '=', True)]" options="{'no_create': True}"/>
+                <field name="name" string="Phase"/>
+                <field name="deadline"/>
+                <field name="is_reached"/>
+            </list>
+        </field>
+    </record>
+</odoo>

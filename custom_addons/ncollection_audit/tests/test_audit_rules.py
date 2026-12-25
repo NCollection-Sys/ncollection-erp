@@ -113,7 +113,7 @@ class TestAuditRules(AuditCommon):
         fail for the wrong reason. In the full matrix the set is large, so the
         assertion has real content there.
         """
-        from ..models.audit_rule import SENSITIVE_MODELS
+        from ..models.audit_rule import NATIVE_ONLY_PREFIX, SENSITIVE_MODELS
         IrModel = self.env['ir.model'].sudo()
         expected = set()
         for record in IrModel.search([('model', '=like', 'ncollection.%')]):
@@ -124,6 +124,8 @@ class TestAuditRules(AuditCommon):
                 continue
             if record.model in SENSITIVE_MODELS:
                 continue          # excluded on purpose — see the auth-log test
+            if record.model.startswith(NATIVE_ONLY_PREFIX):
+                continue          # recorded natively — see the native-only test
             if self.Rule._nc_platform_extended(model):
                 continue          # platform layer: never through auditlog (see the platform test below)
             expected.add(record.model)
@@ -132,6 +134,15 @@ class TestAuditRules(AuditCommon):
             expected - seeded,
             "these ncollection models exist here and are NOT audited: %s"
             % sorted(expected - seeded))
+
+    def test_native_only_models_have_a_policy_and_no_auditlog_rule(self):
+        """Not audited by auditlog must not mean not audited. Vacuous only where no such model is installed."""
+        from ..models.audit_policy import DEFAULT_POLICY_MODELS
+        from ..models.audit_rule import NATIVE_ONLY_PREFIX
+        seeded = self.Rule.search([]).mapped('model_model')
+        self.assertFalse([name for name in seeded if name.startswith(NATIVE_ONLY_PREFIX)])
+        native = {name for name in DEFAULT_POLICY_MODELS if name.startswith(NATIVE_ONLY_PREFIX) and name in self.env}
+        self.assertEqual(set(self.env['ncollection.audit.policy'].search([]).mapped('model')) & native, native)
 
     def test_platform_layer_models_are_never_audited_through_auditlog(self):
         """auditlog's hook on a platform model bypassed the platform's own write logic (plan fan-out, install

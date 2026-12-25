@@ -64,6 +64,10 @@ NATIVE_FOLLOWS_LICENCE = {
     'ncollection_payroll_uae': 'payroll',
     'ncollection_payroll_egypt': 'payroll',
 }
+# A native APPLICATION sold on its own: it has its own tile, and a plan names it. It is blocked exactly when the tenant
+# has an allowed list and the list (with its dependencies) does not contain it, by the same two rings. The
+# blocked-MODULE set never names it (that invariant stays true and tested): see _ncollection_unlicensed_natives.
+NATIVE_SOLD_APPS = frozenset({'ncollection_construction'})
 # ...except their Settings pages: a Settings section follows ITS OWN application (Sales Settings: sale), through the
 # Settings policy's entitlement (ncollection_saas SECTION_MODULE -> hidden), not the module that happens to host it.
 SETTINGS_SECTION_MENUS = frozenset({
@@ -400,6 +404,20 @@ class IrUiMenu(models.Model):
             return set()
 
     @api.model
+    def _ncollection_unlicensed_natives(self, blocked_modules=()):
+        """The ncollection_* modules that count as blocked: those that follow a blocked app, and the native
+        applications sold on their own that the plan does not contain. Fail-open, like the blocked-module set."""
+        natives = {native for native, host in NATIVE_FOLLOWS_LICENCE.items() if host in blocked_modules}
+        try:
+            config = self.env['ncollection.workspace.config'].sudo().get_config()
+            allowed = set(config.get_allowed_module_list()) if config else set()
+            if allowed and NATIVE_SOLD_APPS - allowed:
+                natives |= NATIVE_SOLD_APPS - self._ncollection_expand_dependencies(allowed)
+        except Exception:  # pragma: no cover - defensive fail-open
+            _logger.critical("License derivation for native applications failed (fail-open).", exc_info=True)
+        return natives
+
+    @api.model
     def _ncollection_expand_dependencies(self, module_names):
         """Transitive dependency closure of ``module_names`` via
         ir.module.module — licensing a wrapper module licenses everything it
@@ -425,12 +443,12 @@ class IrUiMenu(models.Model):
         """
         if blocked_modules is None:
             blocked_modules = self._ncollection_blocked_module_names()
+        # A native front door's menus are hidden with the app it fronts, and a native application sold on its own with
+        # the plan that leaves it out. This is a MENU decision, made here: the blocked-MODULE set above never names an
+        # ncollection_* module (that invariant is tested and stays true).
+        blocked_modules = set(blocked_modules) | self._ncollection_unlicensed_natives(blocked_modules)
         if not blocked_modules:
             return set()
-        # A native front door's menus are hidden with the app it fronts. This is a MENU decision, made here: the
-        # blocked-MODULE set above never names an ncollection_* module (that invariant is tested and stays true).
-        blocked_modules = set(blocked_modules) | {
-            native for native, host in NATIVE_FOLLOWS_LICENCE.items() if host in blocked_modules}
 
         # Menus OWNED by a blocked module — root OR nested (#240). A root-menu
         # module hides its whole app tree; a menu-nested module (whose menus live

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reject_wizard" model="ir.ui.view">
+        <field name="name">ncollection.construction.reject.wizard.form</field>
+        <field name="model">ncollection.construction.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_ids" invisible="1"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_reject" type="object" string="Reject" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_pay_wizard" model="ir.ui.view">
+        <field name="name">ncollection.construction.pay.wizard.form</field>
+        <field name="model">ncollection.construction.pay.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="operation" invisible="1"/>
+                    <field name="custody_id" invisible="1"/>
+                    <field name="request_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="amount" readonly="operation == 'disburse'" force_save="1"/>
+                    <field name="date"/>
+                    <field name="journal_id" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_template_wizard" model="ir.ui.view">
+        <field name="name">ncollection.construction.template.wizard.form</field>
+        <field name="model">ncollection.construction.template.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="boq_id" invisible="1"/>
+                    <field name="template_id" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_copy" type="object" string="Copy" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_controls_wizard" model="ir.ui.view">
+        <field name="name">ncollection.construction.controls.form</field>
+        <field name="model">ncollection.construction.controls</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="segregation"/>
+                    <field name="overrun"/>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_import_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.import.list</field>
+        <field name="model">ncollection.construction.import</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="create_uid"/>
+                <field name="create_date"/>
+                <field name="row_count"/>
+                <field name="new_count"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_import_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.import.form</field>
+        <field name="model">ncollection.construction.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_template" type="object" string="Download the template" invisible="not id"/>
+                    <button name="action_match" type="object" string="Read the columns" class="btn-primary" invisible="state == 'done' or column_ids or not id"/>
+                    <button name="action_check" type="object" string="Check" class="btn-primary" invisible="state != 'draft' or not column_ids"/>
+                    <button name="action_import" type="object" string="Import" class="btn-primary" invisible="state != 'checked'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="kind" readonly="state == 'done'"/>
+                            <field name="file" filename="filename" readonly="state == 'done'"/>
+                            <field name="filename" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="project_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="contract_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                        </group>
+                        <group invisible="not row_count">
+                            <field name="row_count" string="Rows"/>
+                            <field name="new_count"/>
+                            <field name="known_count"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-success" role="status" invisible="state != 'checked'">Every row can be imported. Nothing has been written yet.</div>
+                    <div class="alert alert-danger" role="alert" invisible="not error_ids">Correct these rows in the file, or the columns below, and check again. Nothing was written.</div>
+                    <notebook>
+                        <page string="Errors" name="errors" invisible="not error_ids">
+                            <field name="error_ids"><list><field name="row"/><field name="message"/></list></field>
+                        </page>
+                        <page string="Columns" name="columns">
+                            <field name="column_ids" readonly="state == 'done'">
+                                <list editable="bottom" create="0" delete="0" decoration-warning="status == 'unsure'">
+                                    <field name="title"/>
+                                    <field name="field"/>
+                                    <field name="status" readonly="1" force_save="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

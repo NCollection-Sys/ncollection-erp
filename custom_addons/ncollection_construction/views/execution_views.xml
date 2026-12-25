@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_measurement_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.measurement.list</field>
+        <field name="model">ncollection.construction.measurement</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="contract_id"/>
+                <field name="project_id" optional="show"/>
+                <field name="subcontract_id" optional="show"/>
+                <field name="engineer_id" widget="many2one_avatar_user"/>
+                <field name="nc_attachment_count" widget="nc_attachment_count" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_measurement_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.measurement.form</field>
+        <field name="model">ncollection.construction.measurement</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for review" class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
+                    <button name="action_reverse" type="object" string="Reverse" invisible="state != 'approved' or reversal_of_id"/>
+                    <button name="action_nc_view" type="object" string="View" invisible="not id"/>
+                    <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
+                    <button name="action_nc_xlsx" type="object" string="Excel" groups="base.group_allow_export" invisible="not id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancelled', 'closed')" confirm="Cancel this document?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="contract_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="project_id"/>
+                            <field name="subcontract_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="location" readonly="state not in ('draft', 'rejected')"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="engineer_id" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="reversal_of_id" invisible="not reversal_of_id"/>
+                            <field name="is_opening" invisible="not is_opening"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Work" name="work">
+                        <field name="line_ids" readonly="state in ('approved', 'cancelled')" options="{'create': [('state', 'in', ('draft', 'rejected'))], 'delete': [('state', 'in', ('draft', 'rejected'))]}">
+                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="item_id" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="uom_id"/><field name="percent" optional="hide" readonly="parent.state == 'submitted'"/><field name="quantity" readonly="parent.state == 'submitted'"/><field name="accepted_qty" readonly="parent.state != 'submitted'"/><field name="task_id" optional="hide" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="note" optional="show"/></list>
+                        </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                        <field name="note" readonly="state not in ('draft', 'rejected')"/>
+                        </page>
+                        <page string="Approvals" name="approvals">
+                        <p invisible="not next_approval">Waiting for <field name="next_approval" class="oe_inline" readonly="1"/></p>
+                        <field name="approval_log_ids" readonly="1">
+                        <list><field name="create_date" string="On"/><field name="round" string="Round"/><field name="decision"/><field name="step"/><field name="user_id" widget="many2one_avatar_user"/><field name="note"/></list>
+                        </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_certificate_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.certificate.list</field>
+        <field name="model">ncollection.construction.certificate</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="contract_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="project_id" optional="show"/>
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="gross_amount" optional="show"/>
+                <field name="net_amount"/>
+                <field name="due_amount" optional="show"/>
+                <field name="move_id" optional="show"/>
+                <field name="nc_attachment_count" widget="nc_attachment_count" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'submitted'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_certificate_search" model="ir.ui.view">
+        <field name="name">ncollection.construction.certificate.search</field>
+        <field name="model">ncollection.construction.certificate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <filter name="review" string="In review" domain="[('state', '=', 'submitted')]"/>
+                <filter name="to_invoice" string="To invoice" domain="[('state', '=', 'approved'), ('move_id', '=', False), ('is_opening', '=', False)]"/>
+                <group>
+                    <filter name="by_contract" string="Contract" context="{'group_by': 'contract_id'}"/>
+                    <filter name="by_partner" string="Party" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_certificate_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.certificate.form</field>
+        <field name="model">ncollection.construction.certificate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for review" class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
+                    <button name="action_load_available" type="object" string="Bring in accepted work" invisible="state not in ('draft', 'rejected') or kind != 'progress' or not id"/>
+                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" groups="ncollection_construction.group_accountant" invisible="state != 'approved' or move_id or is_opening"/>
+                    <button name="action_reverse" type="object" string="Reverse" invisible="state != 'approved' or reversal_of_id or reversed_by_id or is_opening" confirm="Prepare the reversal of this certificate?"/>
+                    <button name="action_nc_view" type="object" string="View" invisible="not id"/>
+                    <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
+                    <button name="action_nc_xlsx" type="object" string="Excel" groups="base.group_allow_export" invisible="not id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancelled', 'closed')" confirm="Cancel this document?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-pencil-square-o" string="Invoice" invisible="not move_id"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="contract_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="direction" invisible="1"/>
+                            <field name="project_id"/>
+                            <field name="partner_id"/>
+                            <field name="kind" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="is_final" readonly="state not in ('draft', 'rejected')" invisible="kind != 'progress'"/>
+                            <field name="claim_amount" readonly="state not in ('draft', 'rejected')" invisible="kind == 'progress'"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="certify_by" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="date" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="retention_percent" readonly="state not in ('draft', 'rejected')" invisible="kind != 'progress'"/>
+                            <field name="tax_ids" readonly="state not in ('draft', 'rejected')" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="is_opening" invisible="not is_opening"/>
+                            <field name="opening_retention" invisible="not opening_retention"/>
+                            <field name="opening_advance" invisible="not opening_advance"/>
+                            <field name="advance_tax_ids" invisible="not advance_tax_ids" widget="many2many_tags"/>
+                            <field name="reversal_of_id" invisible="not reversal_of_id"/>
+                            <field name="reversed_by_id" invisible="not reversed_by_id"/>
+                            <field name="move_state" invisible="not move_id"/>
+                            <field name="payment_state" invisible="not move_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Work" name="work">
+                        <field name="line_ids" readonly="state not in ('draft', 'rejected')" invisible="kind != 'progress'">
+                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="item_id" options="{'no_create': True}"/><field name="uom_id"/><field name="contract_qty" optional="show"/><field name="before_qty"/><field name="available_qty" column_invisible="parent.state not in ('draft', 'rejected')" optional="show"/><field name="percent" column_invisible="parent.certify_by != 'percent'" readonly="is_adjustment"/><field name="quantity" readonly="is_adjustment"/><field name="cumulative_qty"/><field name="remaining_qty" optional="show"/><field name="unit_price" optional="show"/><field name="is_adjustment" optional="hide"/><field name="manual_amount" optional="hide" readonly="not is_adjustment"/><field name="note" optional="hide"/><field name="amount"/></list>
+                        </field>
+                        <group class="oe_subtotal_footer">
+                        <field name="gross_amount"/>
+                        <field name="retention_amount"/>
+                        <field name="advance_amount" readonly="state not in ('draft', 'rejected')"/>
+                        <field name="deduction_amount"/>
+                        <field name="tax_amount"/>
+                        <field name="net_amount" class="oe_subtotal_footer_separator"/>
+                        </group>
+                        </page>
+                        <page string="Deductions" name="deductions">
+                        <field name="deduction_ids" readonly="state not in ('draft', 'rejected')">
+                        <list editable="bottom"><field name="company_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="kind"/><field name="name"/><field name="material_line_id" readonly="kind != 'material'" options="{'no_create': True}"/><field name="amount"/><field name="reduces_tax"/><field name="account_id" optional="hide" options="{'no_create': True}"/></list>
+                        </field>
+                        </page>
+                        <page string="Payment" name="payment">
+                        <group>
+                        <field name="paid_amount"/>
+                        <field name="due_amount"/>
+                        </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                        <field name="note" readonly="state not in ('draft', 'rejected')"/>
+                        </page>
+                        <page string="Approvals" name="approvals">
+                        <p invisible="not next_approval">Waiting for <field name="next_approval" class="oe_inline" readonly="1"/></p>
+                        <field name="approval_log_ids" readonly="1">
+                        <list><field name="create_date" string="On"/><field name="round" string="Round"/><field name="decision"/><field name="step"/><field name="user_id" widget="many2one_avatar_user"/><field name="note"/></list>
+                        </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_recognition_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.recognition.list</field>
+        <field name="model">ncollection.construction.recognition</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="contract_id"/>
+                <field name="date"/>
+                <field name="method"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="earned"/>
+                <field name="billed"/>
+                <field name="revenue"/>
+                <field name="asset_after"/>
+                <field name="liability_after"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_recognition_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.recognition.form</field>
+        <field name="model">ncollection.construction.recognition</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for review" class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
+                    <button name="action_compute" type="object" string="Compute" invisible="state not in ('draft', 'rejected') or not id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancelled', 'closed')" confirm="Cancel this document?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="contract_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="project_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="date" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="method"/>
+                            <field name="manual_percent" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="opening_amount" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="basis" readonly="state not in ('draft', 'rejected')"/>
+                        </group>
+                        <group>
+                            <field name="earned"/>
+                            <field name="billed"/>
+                            <field name="previous"/>
+                            <field name="revenue"/>
+                            <field name="asset_after"/>
+                            <field name="liability_after"/>
+                            <field name="move_id" invisible="not move_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Approvals" name="approvals">
+                        <p invisible="not next_approval">Waiting for <field name="next_approval" class="oe_inline" readonly="1"/></p>
+                        <field name="approval_log_ids" readonly="1">
+                        <list><field name="create_date" string="On"/><field name="round" string="Round"/><field name="decision"/><field name="step"/><field name="user_id" widget="many2one_avatar_user"/><field name="note"/></list>
+                        </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

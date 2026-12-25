@@ -157,7 +157,9 @@ class IrUiMenuLicenseCache(models.Model):
     @api.model
     def _ncollection_compute_blocked_access(self):
         blocked_modules = self.sudo()._ncollection_blocked_module_names()
-        if not blocked_modules:
+        # Native modules counted as blocked: the followers of a blocked app and the unlicensed native applications.
+        followers = frozenset(self.sudo()._ncollection_unlicensed_natives(blocked_modules))
+        if not blocked_modules and not followers:
             return frozenset(), frozenset()
         # One scan of every DEFINED model → its namespace + exact name, keyed by
         # owning module(s). ir.model rows are ~thousands; amortised by ormcache.
@@ -170,8 +172,6 @@ class IrUiMenuLicenseCache(models.Model):
         # blocked when deciding who OWNS a model. Without this, a native module that extends an app's model (Payroll:
         # ncollection_payroll on hr.payslip) made that model 'not exclusively owned by blocked modules', so a REVOKED
         # app stayed readable over RPC while its menus were hidden (Rule 4). Its own ncollection.* models follow too.
-        from .ir_ui_menu import NATIVE_FOLLOWS_LICENCE
-        followers = frozenset(n for n, host in NATIVE_FOLLOWS_LICENCE.items() if host in blocked_modules)
         owners_blocked = set(blocked_modules) | followers | self._ncollection_blocked_dependents(blocked_modules)
         ns_owners, model_owners = {}, {}
         for r in rows:

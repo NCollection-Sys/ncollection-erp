@@ -54,6 +54,15 @@ DEFAULT_POLICY_MODELS = (
     'account.payment.term', 'account.analytic.account', 'account.asset',
     'purchase.order', 'stock.picking', 'stock.warehouse', 'stock.location',
     'hr.employee',
+    # Construction documents and the settings that decide its money (audit_rule.py NATIVE_ONLY_PREFIX)
+    'ncollection.construction.contract', 'ncollection.construction.variation', 'ncollection.construction.budget',
+    'ncollection.construction.measurement', 'ncollection.construction.certificate',
+    'ncollection.construction.recognition', 'ncollection.construction.expense', 'ncollection.construction.custody',
+    'ncollection.construction.payment.request', 'ncollection.construction.allocation',
+    'ncollection.construction.material.request', 'ncollection.construction.material.move',
+    'ncollection.construction.inspection', 'ncollection.construction.ncr', 'ncollection.construction.dispute',
+    'ncollection.construction.policy', 'ncollection.construction.approval.rule', 'ncollection.construction.forecast',
+    'ncollection.construction.boq', 'ncollection.construction.itp',
 )
 
 SECRET_NAME = re.compile(r'(passw|token|secret|api_?key|signature|totp|otp_|_otp|_hash$|hash_|session|private|'

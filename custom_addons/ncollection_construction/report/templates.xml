@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_report" model="report.paperformat">
+        <field name="name">Construction report (A4 landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">32</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">27</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <template id="print_style">
+        <style>
+            .o_ncc table { width: 100%; border-collapse: collapse; margin: 0 0 5mm 0; }
+            .o_ncc thead { display: table-header-group; }
+            .o_ncc tr { page-break-inside: avoid; }
+            .o_ncc table.o_ncc_data th { background: #eef1f4; border: 0.25mm solid #b9c2cb; padding: 1.3mm 1.6mm; font-size: 8.4pt; font-weight: bold; vertical-align: bottom; }
+            .o_ncc table.o_ncc_data td { border: 0.2mm solid #d5dbe1; padding: 1.2mm 1.6mm; font-size: 8.6pt; vertical-align: top; }
+            .o_ncc table.o_ncc_data tr.o_ncc_bold td { font-weight: bold; background: #f7f9fa; }
+            .o_ncc .o_ncc_num { text-align: right; white-space: nowrap; }
+            .o_ncc_rtl .o_ncc_num { text-align: left; }
+            .o_ncc table.o_ncc_meta td { padding: 0.8mm 1.6mm; font-size: 9.2pt; vertical-align: top; border: 0 none; }
+            .o_ncc table.o_ncc_meta td.o_ncc_label { color: #55606b; width: 17%; white-space: nowrap; }
+            .o_ncc table.o_ncc_meta td.o_ncc_value { width: 33%; font-weight: bold; }
+            .o_ncc table.o_ncc_totals { width: 55%; margin-left: 45%; page-break-inside: avoid; }
+            .o_ncc_rtl table.o_ncc_totals { margin-left: 0; margin-right: 45%; }
+            .o_ncc table.o_ncc_totals td { padding: 1.3mm 1.6mm; font-size: 9.4pt; border: 0 none; border-bottom: 0.2mm solid #d5dbe1; }
+            .o_ncc table.o_ncc_totals tr:last-child td { font-weight: bold; border-top: 0.4mm solid #343a40; border-bottom: 0 none; font-size: 10.6pt; }
+            .o_ncc table.o_ncc_sign { margin-top: 14mm; page-break-inside: avoid; }
+            .o_ncc table.o_ncc_sign td { border: 0 none; padding: 0 4mm; text-align: center; font-size: 9pt; vertical-align: bottom; }
+            .o_ncc table.o_ncc_sign div.o_ncc_line { border-top: 0.3mm solid #495057; margin-top: 14mm; padding-top: 1.5mm; }
+            .o_ncc .o_ncc_small { font-size: 8.4pt; color: #55606b; }
+        </style>
+    </template>
+
+    <!-- Any Construction document, from its own description (models/printing.py). -->
+    <template id="print_document">
+        <t t-call="web.external_layout">
+            <t t-set="payload" t-value="o._construction_payload()"/>
+            <t t-set="rtl" t-value="o._rtl()"/>
+            <t t-set="layout_document_title"><span t-out="payload['title']"/> <span t-out="payload['number']"/></t>
+            <div t-attf-class="page o_ncc o_ignore_layout_styling #{'o_ncc_rtl' if rtl else ''}">
+                <t t-call="ncollection_construction.print_style"/>
+                <p t-if="payload.get('state')" class="o_ncc_small">
+                    <span>Status</span>: <span t-out="payload['state']"/> - <span>Currency</span>: <span t-out="payload['currency'].name"/>
+                </p>
+                <table class="o_ncc_meta o_ignore_layout_styling">
+                    <tr t-foreach="range(0, len(payload['meta']), 2)" t-as="index">
+                        <t t-foreach="payload['meta'][index:index + 2]" t-as="pair">
+                            <td class="o_ncc_label" t-out="pair[0]"/>
+                            <td class="o_ncc_value"><span dir="auto" t-out="pair[1]"/></td>
+                        </t>
+                        <t t-if="len(payload['meta'][index:index + 2]) == 1"><td/><td/></t>
+                    </tr>
+                </table>
+                <t t-foreach="payload['sections']" t-as="section">
+                    <h4 t-if="section['title']" t-out="section['title']"/>
+                    <table class="o_ncc_data o_ignore_layout_styling">
+                        <thead>
+                            <tr>
+                                <th t-foreach="section['columns']" t-as="column" t-out="column['label']"
+                                    t-att-class="'' if column['type'] in ('text', 'date') else 'o_ncc_num'"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="section['rows']" t-as="cells" t-att-class="'o_ncc_bold' if cells_index in section.get('bold', ()) else ''">
+                                <td t-foreach="cells" t-as="cell" t-att-class="'' if section['columns'][cell_index]['type'] in ('text', 'date') else 'o_ncc_num'">
+                                    <span t-att-dir="'auto' if section['columns'][cell_index]['type'] == 'text' else 'ltr'"
+                                          t-out="o._show(cell, section['columns'][cell_index]['type'], payload['currency'])"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+                <table t-if="payload['totals']" class="o_ncc_totals o_ignore_layout_styling">
+                    <tr t-foreach="payload['totals']" t-as="total">
+                        <td t-out="total[0]"/>
+                        <td class="o_ncc_num"><span dir="ltr" t-out="o._show(total[1] or 0.0, 'money', payload['currency'])"/> <span t-if="total_last" t-out="payload['currency'].name"/></td>
+                    </tr>
+                </table>
+                <div t-if="payload.get('html_note')" t-out="payload['html_note']"/>
+                <p t-if="payload['note']" dir="auto" t-out="payload['note']"/>
+                <p t-if="payload.get('approvals')" class="o_ncc_small">
+                    <t t-foreach="payload['approvals']" t-as="step">
+                        <span t-out="step[0]"/>: <span t-out="step[1]"/>, <span t-out="step[2]"/><t t-if="not step_last"> - </t>
+                    </t>
+                </p>
+                <table class="o_ncc_sign o_ignore_layout_styling">
+                    <tr><td t-foreach="payload['signatures']" t-as="signature"><div class="o_ncc_line" t-out="signature"/></td></tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="print_documents">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o"><t t-call="ncollection_construction.print_document"/></t>
+        </t>
+    </template>
+
+    <!-- Any report: the filters are stored, the figures are read here, as the user. -->
+    <template id="print_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.env.company"/>
+                    <t t-set="service" t-value="o.env['ncollection.construction.report']"/>
+                    <t t-set="tool" t-value="o.env['ncollection.construction.printable']"/>
+                    <t t-set="data" t-value="service.run(o.kind, o.filters)"/>
+                    <t t-set="many" t-value="bool(data['currencies'])"/>
+                    <t t-set="layout_document_title"><span t-out="data['title']"/></t>
+                    <div t-attf-class="page o_ncc o_ignore_layout_styling #{'o_ncc_rtl' if tool._rtl() else ''}">
+                        <t t-call="ncollection_construction.print_style"/>
+                        <p class="o_ncc_small">
+                            <span dir="ltr" t-out="' - '.join([d for d in (data['date_from'], data['date_to']) if d])"/>
+                            <t t-if="data['projects']"> - <span t-out="', '.join(data['projects'])"/></t><br/>
+                            <span t-out="data['help']"/>
+                        </p>
+                        <table t-if="data.get('kpis')" class="o_ncc_meta o_ignore_layout_styling">
+                            <tr t-foreach="range(0, len(data['kpis']), 2)" t-as="index">
+                                <t t-foreach="data['kpis'][index:index + 2]" t-as="card">
+                                    <td class="o_ncc_label" t-out="card['label']"/>
+                                    <td class="o_ncc_value"><span dir="ltr" t-out="service._shown(card['value'], 'money', card['digits'])"/> <span t-out="card['symbol']"/></td>
+                                </t>
+                            </tr>
+                        </table>
+                        <table class="o_ncc_data o_ignore_layout_styling">
+                            <thead><tr>
+                                <th t-foreach="data['columns']" t-as="column" t-out="column['label']" t-att-class="'' if column['type'] in ('text', 'date') else 'o_ncc_num'"/>
+                                <th t-if="many">Currency</th>
+                            </tr></thead>
+                            <tbody>
+                                <t t-foreach="data['rows'] + [dict(t, bold=True) for t in data['totals']]" t-as="row">
+                                    <t t-set="money" t-value="data['currencies'].get(row['currency']) or {'digits': 2, 'name': ''}"/>
+                                    <tr t-att-class="'o_ncc_bold' if row.get('bold') else ''">
+                                        <td t-foreach="row['cells']" t-as="cell" t-att-class="'' if data['columns'][cell_index]['type'] in ('text', 'date') else 'o_ncc_num'">
+                                            <span t-if="row.get('bold') and cell_first">Total</span>
+                                            <span t-else="" t-att-dir="'auto' if data['columns'][cell_index]['type'] == 'text' else 'ltr'"
+                                                  t-out="service._shown(cell, data['columns'][cell_index]['type'], money['digits'])"/>
+                                        </td>
+                                        <td t-if="many" t-out="money['name']"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p t-foreach="data.get('alerts') or []" t-as="alert" class="o_ncc_small" t-out="alert['text']"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

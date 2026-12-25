@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="type_residential" model="ncollection.construction.project.type">
+        <field name="name">Residential</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="type_commercial" model="ncollection.construction.project.type">
+        <field name="name">Commercial</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="type_industrial" model="ncollection.construction.project.type">
+        <field name="name">Industrial</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="type_infrastructure" model="ncollection.construction.project.type">
+        <field name="name">Infrastructure</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="type_fit_out" model="ncollection.construction.project.type">
+        <field name="name">Fit-out</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="type_maintenance" model="ncollection.construction.project.type">
+        <field name="name">Maintenance</field>
+        <field name="sequence">60</field>
+    </record>
+</odoo>

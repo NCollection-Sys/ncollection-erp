@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_policy_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.policy.list</field>
+        <field name="model">ncollection.construction.policy</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="effective_date"/>
+                <field name="recognition_method"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_policy_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.policy.form</field>
+        <field name="model">ncollection.construction.policy</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for review" class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancelled', 'closed')" confirm="Cancel this document?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="state not in ('draft', 'rejected')"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="effective_date" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="recognition_method" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="journal_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="advance_taxable" readonly="state not in ('draft', 'rejected')"/>
+                        </group>
+                        <group>
+                            <field name="note" readonly="state not in ('draft', 'rejected')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Accounts" name="accounts">
+                        <p class="text-muted">Nothing is suggested here. The accountant chooses every account, and another person approves the policy.</p>
+                        <group>
+                        <group string="Owner contracts">
+                        <field name="revenue_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="contract_asset_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="contract_liability_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="retention_receivable_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="advance_received_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="deduction_expense_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Subcontracts and site">
+                        <field name="subcontract_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="retention_payable_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="advance_paid_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="deduction_income_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="custody_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="site_cost_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        <field name="material_cost_account_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                        </group>
+                        </group>
+                        </page>
+                        <page string="Approvals" name="approvals">
+                        <p invisible="not next_approval">Waiting for <field name="next_approval" class="oe_inline" readonly="1"/></p>
+                        <field name="approval_log_ids" readonly="1">
+                        <list><field name="create_date" string="On"/><field name="round" string="Round"/><field name="decision"/><field name="step"/><field name="user_id" widget="many2one_avatar_user"/><field name="note"/></list>
+                        </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_approval_rule_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.approval.rule.list</field>
+        <field name="model">ncollection.construction.approval.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="document"/>
+                <field name="sequence"/>
+                <field name="name"/>
+                <field name="group_id" domain="[('privilege_id.category_id', '=', %(ncollection_construction.module_category_construction)d)]" options="{'no_create': True}"/>
+                <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                <field name="minimum_amount"/>
+                <field name="company_id" options="{'no_create': True}"/>
+                <field name="project_id" domain="[('is_construction', '=', True)]" options="{'no_create': True}"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_approval_rule_search" model="ir.ui.view">
+        <field name="name">ncollection.construction.approval.rule.search</field>
+        <field name="model">ncollection.construction.approval.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="document"/>
+                <field name="name"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_document" string="Document" context="{'group_by': 'document'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_project_type_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.project.type.list</field>
+        <field name="model">ncollection.construction.project.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+</odoo>

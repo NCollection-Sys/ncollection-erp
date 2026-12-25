@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_project" model="ir.actions.act_window">
+        <field name="search_view_id" ref="view_project_construction_search"/>
+    </record>
+    <record id="action_project_list" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_project"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_project_construction_list"/>
+        <field name="sequence">1</field>
+    </record>
+    <record id="action_project_kanban" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_project"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_project_construction_kanban"/>
+        <field name="sequence">2</field>
+    </record>
+    <record id="action_project_form" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_project"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_project_construction_form"/>
+        <field name="sequence">3</field>
+    </record>
+    <record id="action_activity_list" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_activity"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_task_construction_list"/>
+        <field name="sequence">4</field>
+    </record>
+    <record id="action_activity_form" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_activity"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_task_construction_form"/>
+        <field name="sequence">5</field>
+    </record>
+    <record id="action_phase_list" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_phase"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_milestone_construction_list"/>
+        <field name="sequence">6</field>
+    </record>
+    <menuitem id="menu_root" name="Construction" sequence="46" groups="group_reader" web_icon="ncollection_construction,static/description/icon.png" action="action_project"/>
+    <menuitem id="menu_overview" name="Overview" parent="menu_root" sequence="10" action="action_overview" groups="group_cost"/>
+    <menuitem id="menu_projects" name="Projects" parent="menu_root" sequence="20"/>
+    <menuitem id="menu_projects_project" name="Projects" parent="menu_projects" action="action_project" sequence="10"/>
+    <menuitem id="menu_projects_activity" name="Activities" parent="menu_projects" action="action_activity" sequence="20"/>
+    <menuitem id="menu_projects_phase" name="Phases" parent="menu_projects" action="action_phase" sequence="30"/>
+    <menuitem id="menu_contracts" name="Contracts" parent="menu_root" sequence="30"/>
+    <menuitem id="menu_contracts_contract_owner" name="Owner Contracts" parent="menu_contracts" action="action_contract_owner" sequence="10"/>
+    <menuitem id="menu_contracts_contract_sub" name="Subcontracts" parent="menu_contracts" action="action_contract_sub" sequence="20"/>
+    <menuitem id="menu_contracts_boq" name="Bills of Quantities" parent="menu_contracts" action="action_boq" sequence="30"/>
+    <menuitem id="menu_contracts_boq_item" name="Item Balances" parent="menu_contracts" action="action_boq_item" sequence="40"/>
+    <menuitem id="menu_contracts_variation" name="Variations" parent="menu_contracts" action="action_variation" sequence="50"/>
+    <menuitem id="menu_contracts_budget" name="Budgets" parent="menu_contracts" action="action_budget" sequence="60" groups="group_cost"/>
+    <menuitem id="menu_contracts_dispute" name="Disputes" parent="menu_contracts" action="action_dispute" sequence="70"/>
+    <menuitem id="menu_contracts_boq_template" name="BOQ Templates" parent="menu_contracts" action="action_boq_template" sequence="80" groups="group_surveyor"/>
+    <menuitem id="menu_execution" name="Execution" parent="menu_root" sequence="40"/>
+    <menuitem id="menu_execution_measurement" name="Site Measurements" parent="menu_execution" action="action_measurement" sequence="10"/>
+    <menuitem id="menu_execution_certificate_owner" name="Owner Certificates" parent="menu_execution" action="action_certificate_owner" sequence="20"/>
+    <menuitem id="menu_execution_certificate_sub" name="Subcontract Certificates" parent="menu_execution" action="action_certificate_sub" sequence="30"/>
+    <menuitem id="menu_execution_recognition" name="Revenue Recognition" parent="menu_execution" action="action_recognition" sequence="40" groups="group_accountant"/>
+    <menuitem id="menu_materials" name="Materials" parent="menu_root" sequence="50"/>
+    <menuitem id="menu_materials_procurement" name="Material Plan" parent="menu_materials" action="action_procurement" sequence="10"/>
+    <menuitem id="menu_materials_material_request" name="Material Requests" parent="menu_materials" action="action_material_request" sequence="20"/>
+    <menuitem id="menu_materials_material_move" name="Material Movements" parent="menu_materials" action="action_material_move" sequence="30"/>
+    <menuitem id="menu_quality" name="Quality" parent="menu_root" sequence="60"/>
+    <menuitem id="menu_quality_inspection" name="Inspections" parent="menu_quality" action="action_inspection" sequence="10"/>
+    <menuitem id="menu_quality_ncr" name="Non-conformances" parent="menu_quality" action="action_ncr" sequence="20"/>
+    <menuitem id="menu_quality_itp" name="Inspection Plans" parent="menu_quality" action="action_itp" sequence="30"/>
+    <menuitem id="menu_finance" name="Finance" parent="menu_root" sequence="70" groups="group_site_engineer,ncollection_construction.group_procurement,ncollection_construction.group_cost,ncollection_construction.group_accountant,ncollection_construction.group_approver"/>
+    <menuitem id="menu_finance_custody" name="Custodies" parent="menu_finance" action="action_custody" sequence="10"/>
+    <menuitem id="menu_finance_expense" name="Site Expenses" parent="menu_finance" action="action_expense" sequence="20"/>
+    <menuitem id="menu_finance_payment_request" name="Payment Requests" parent="menu_finance" action="action_payment_request" sequence="30"/>
+    <menuitem id="menu_finance_forecast" name="Remaining Cost Estimates" parent="menu_finance" action="action_forecast" sequence="40" groups="group_cost"/>
+    <menuitem id="menu_finance_allocation" name="Cost Allocations" parent="menu_finance" action="action_allocation" sequence="50" groups="group_accountant"/>
+    <menuitem id="menu_reports" name="Reports" parent="menu_root" sequence="80" action="action_reports"/>
+    <menuitem id="menu_config" name="Configuration" parent="menu_root" sequence="90" groups="group_surveyor,ncollection_construction.group_quality,ncollection_construction.group_accountant"/>
+    <menuitem id="menu_config_import" name="Import" parent="menu_config" action="action_import" sequence="10"/>
+    <menuitem id="menu_config_policy" name="Accounting Policy" parent="menu_config" action="action_policy" sequence="20" groups="group_accountant"/>
+    <menuitem id="menu_config_approval_rule" name="Approval Steps" parent="menu_config" action="action_approval_rule" sequence="30" groups="group_admin"/>
+    <menuitem id="menu_config_project_type" name="Project Types" parent="menu_config" action="action_project_type" sequence="40" groups="group_manager"/>
+    <menuitem id="menu_config_controls" name="Controls" parent="menu_config" action="action_controls" sequence="50" groups="group_admin"/>
+</odoo>
