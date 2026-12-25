@@ -786,13 +786,13 @@ class ConstructionPosting(models.Model):
                                     ('res_id', '=', record.id), ('purpose', '=', purpose),
                                     ('active_event', '=', True)])
         move = event.move_id
+        event.active_event = False          # first: an entry with a live event refuses every other reversal
         if move.state == 'posted':
             today = fields.Date.context_today(self)
             move._reverse_moves([{'date': max(move.date, today), 'ref': self.env._("Reversal of %s", move.name)}],
                                 cancel=True)
         elif move:
             move.button_cancel()
-        event.active_event = False
 
 
 class AccountMove(models.Model):
@@ -834,18 +834,20 @@ class AccountMove(models.Model):
                     found[other.move_id] = found.get(other.move_id, 0.0) + part['%s_amount_currency' % mine]
         return found
 
-    def _post(self, soft=True):
-        for event in self._nc_construction_events().filtered('signature'):
+    @api.constrains('state')
+    def _check_construction_signature(self):
+        """However it is posted. A check beside the engine, never an override of its posting (test_engine_boundary)."""
+        for event in self.filtered(lambda m: m.state == 'posted')._nc_construction_events().filtered('signature'):
             if event.move_id._nc_construction_signature() != event.signature:
                 raise UserError(self.env._(
                     "This invoice no longer says what %s says. Cancel it and create it again from the document.",
                     self.env[event.res_model].sudo().browse(event.res_id).display_name))
-        return super()._post(soft=soft)
 
     def _nc_construction_guard(self, reverse=False):
         """An entry a construction document made is undone from that document, so both always tell the same story. The
-        server's own reversals run as superuser and pass."""
-        if self.env.su or not self.ids:
+        server's own cancellations run as superuser and pass; a reversal is asked from a constraint, which always runs
+        as superuser, so the caller decides that one by what is recorded."""
+        if (self.env.su and not reverse) or not self.ids:
             return
         for event in self._nc_construction_events():
             document = self.env[event.res_model].sudo().browse(event.res_id)
@@ -869,9 +871,18 @@ class AccountMove(models.Model):
         self._nc_construction_guard()
         return super().button_cancel()
 
-    def _reverse_moves(self, default_values_list=None, cancel=False):
-        self._nc_construction_guard(reverse=True)
-        return super()._reverse_moves(default_values_list=default_values_list, cancel=cancel)
+    @api.constrains('reversed_entry_id')
+    def _check_construction_reversal(self):
+        """Every reversal names the entry it reverses, so this holds for the wizard, a credit note and an import."""
+        Posting = self.env['ncollection.construction.posting'].sudo()
+        for move in self.filtered('reversed_entry_id'):
+            origin = move.reversed_entry_id
+            document = origin.sudo().nc_certificate_ids.reversed_by_id
+            if document and Posting.search_count([     # the credit note of the certificate that reverses it
+                    ('res_model', '=', document._name), ('res_id', 'in', document.ids), ('purpose', '=', 'invoice'),
+                    ('active_event', '=', True), ('move_id', 'in', (False, move.id))], limit=1):
+                continue
+            origin._nc_construction_guard(reverse=True)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_construction(self):

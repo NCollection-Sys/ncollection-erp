@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="ncollection_construction.Report">
-        <Layout className="'o_nc_construction_report'" display="{ controlPanel: {} }">
+        <div class="o_nc_construction_report">
+        <Layout display="{ controlPanel: {} }">
             <t t-set-slot="layout-buttons">
                 <t t-if="state.options.export and state.data">
                     <button type="button" class="btn btn-secondary" t-on-click="() => this.download('pdf')">PDF</button>
@@ -90,5 +91,6 @@
             </t>
             <p t-elif="state.loading" class="o_ncr_empty">Loading...</p>
         </Layout>
+        </div>
     </t>
 </templates>

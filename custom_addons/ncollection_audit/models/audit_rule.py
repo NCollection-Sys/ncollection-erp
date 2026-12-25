@@ -147,6 +147,13 @@ _NC_WITHHELD = {
 # minimises on a schedule this module knows nothing about.
 #
 # These models keep their OWN audit story. Flagged by security review.
+# Models recorded by the NATIVE path only (audit_policy.py), never by an OCA rule. Construction, measured on a workspace
+# with this module: auditlog's create hook reads every stored field in the middle of the create, so the amount a person
+# entered in an editable computed field was replaced by the computed one (a recovered advance of 50 became 20 without a
+# word), and creating a custody after a payment failed with "Could not find all values of account.payment to flush".
+# Its documents have a native policy; its lines and postings are covered by the documents' own frozen approvals.
+NATIVE_ONLY_PREFIX = ('ncollection.construction.',)
+
 _WITHDRAWING = []   # non-empty while this process withdraws platform rules (see _nc_seed_rules)
 # The platform layer (CLAUDE.md two-layer separation); its models are never seeded (see _nc_audited_models).
 PLATFORM_MODULES = frozenset({'ncollection_saas', 'ncollection_subscription', 'ncollection_billing',
@@ -237,7 +244,7 @@ class AuditlogRule(models.Model):
             # writes its rules at every registry load: auditing them would add rows before the seal machinery runs.
             if record.model.startswith('ncollection.label.'):
                 continue
-            if record.model in SENSITIVE_MODELS:
+            if record.model in SENSITIVE_MODELS or record.model.startswith(NATIVE_ONLY_PREFIX):
                 continue
             # PLATFORM-LAYER models (tenants, plans, subscriptions, billing, resellers) are NOT audited through OCA
             # auditlog: its write/create hook on them bypassed the platform's own write logic (plan fan-out,
@@ -321,7 +328,8 @@ class AuditlogRule(models.Model):
             stale = self.sudo().with_context(active_test=False).search([('model_id', '!=', False)]).filtered(
                 lambda rule: (rule.name or '').startswith('NCollection audit:') and rule.model_id.model in self.env
                 and (self._nc_platform_extended(self.env[rule.model_id.model])
-                     or rule.model_id.model in SENSITIVE_MODELS))
+                     or rule.model_id.model in SENSITIVE_MODELS
+                     or rule.model_id.model.startswith(NATIVE_ONLY_PREFIX)))
             if stale:
                 _WITHDRAWING.append(True)
                 try:

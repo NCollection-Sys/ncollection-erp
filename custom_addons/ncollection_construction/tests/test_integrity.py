@@ -222,7 +222,7 @@ class TestIntegrity(ConstructionCommon):
         doc = self.certify(self.contract, 10)
         doc.with_user(self.users['accountant']).action_create_invoice()
         move = doc.move_id
-        move.invoice_line_ids[0].price_unit = 1
+        move.invoice_line_ids[0].price_unit += 1
         with self.assertRaisesRegex(UserError, 'no longer says'):
             move.action_post()
         move.button_cancel()
@@ -231,6 +231,9 @@ class TestIntegrity(ConstructionCommon):
         good.action_post()
         with self.assertRaisesRegex(UserError, 'that document instead'):
             good._reverse_moves()
+        with self.assertRaisesRegex(UserError, 'that document instead'):      # nor by a credit note that names it
+            self.env['account.move'].create({'move_type': 'out_refund', 'partner_id': good.partner_id.id,
+                                             'reversed_entry_id': good.id})
 
     def test_a_contract_does_not_close_on_a_draft_invoice(self):
         contract = self._make_contract([('A', 1, 100)], title='Small', tax_ids=False)

@@ -42,5 +42,8 @@ No OCA module and no third-party code was added.
 | File | Change | When Construction is absent |
 |---|---|---|
 | `ncollection_core/models/ir_ui_menu.py`, `license_enforcement.py` | an application that is a tenant's only licence for a native module does not leave that module's data blocked, and the reverse | same result as before (core tests) |
+| `ncollection_branding/static/src/scss/app_shell.scss` | the report page is listed in the shared scroll contract | an unused selector |
+| `ncollection_audit/models/audit_rule.py`, `audit_policy.py` | Construction documents are recorded by the native audit path, never by an auditlog rule, which changed entered amounts | same rules and policies as before |
+| `ncollection_core/tests/test_settings_coverage.py` | test only: the provisioned Owner holds Odoo's Project administration, as `base.user_admin` does | same result |
 | `ncollection_branding/i18n/ar.po` | Arabic for stamp-mode selections of the new printed documents | unused references |
 | `.github/workflows/ci.yml`, `CLAUDE.md`, `TESTING_STRATEGY.md` | registration, counts | - |
