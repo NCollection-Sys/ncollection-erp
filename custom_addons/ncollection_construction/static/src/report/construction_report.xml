@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_construction.Report">
+        <Layout className="'o_nc_construction_report'" display="{ controlPanel: {} }">
+            <t t-set-slot="layout-buttons">
+                <t t-if="state.options.export and state.data">
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.download('pdf')">PDF</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.download('xlsx')">Excel</button>
+                </t>
+            </t>
+            <div class="o_ncr_filters d-print-none">
+                <label t-if="!fixed">Report
+                    <select class="form-select" name="kind" t-on-change="(ev) => this.onFilter('kind', ev)">
+                        <option t-foreach="state.options.reports" t-as="r" t-key="r.kind" t-att-value="r.kind" t-att-selected="r.kind === state.kind" t-esc="r.label"/>
+                    </select>
+                </label>
+                <label>Project
+                    <select class="form-select" name="project" t-on-change="(ev) => this.onFilter('project', ev)">
+                        <option value="0">All projects</option>
+                        <option t-foreach="state.options.projects" t-as="p" t-key="p.id" t-att-value="p.id" t-att-selected="same(p.id, state.project)" t-esc="p.name"/>
+                    </select>
+                </label>
+                <t t-if="!fixed">
+                    <label>Party
+                        <select class="form-select" name="partner" t-on-change="(ev) => this.onFilter('partner', ev)">
+                            <option value="0">All parties</option>
+                            <option t-foreach="state.options.partners" t-as="p" t-key="p.id" t-att-value="p.id" t-att-selected="same(p.id, state.partner)" t-esc="p.name"/>
+                        </select>
+                    </label>
+                    <label>Status
+                        <select class="form-select" name="status" t-on-change="(ev) => this.onFilter('status', ev)">
+                            <option t-foreach="statuses" t-as="s" t-key="s[0]" t-att-value="s[0]" t-att-selected="s[0] === state.status" t-esc="s[1]"/>
+                        </select>
+                    </label>
+                    <label>From
+                        <input type="date" class="form-control" t-att-value="state.date_from" t-on-change="(ev) => this.onFilter('date_from', ev)"/>
+                    </label>
+                </t>
+                <label>As of
+                    <input type="date" class="form-control" t-att-value="state.date_to || (state.data and state.data.date_to)" t-on-change="(ev) => this.onFilter('date_to', ev)"/>
+                </label>
+            </div>
+            <t t-if="state.data">
+                <div t-att-class="{ 'o_ncr_busy': state.loading }" t-att-aria-busy="state.loading ? 'true' : 'false'">
+                    <div t-if="state.data.kpis and state.data.kpis.length" class="o_ncr_kpis">
+                        <div t-foreach="state.data.kpis" t-as="card" t-key="card_index" class="o_ncr_kpi">
+                            <div class="text-muted" t-esc="card.label"/>
+                            <div class="o_ncr_value"><bdi t-esc="show(card.value, card.type, card.digits)"/> <small t-esc="card.symbol"/></div>
+                        </div>
+                    </div>
+                    <div t-if="state.data.alerts and state.data.alerts.length" class="o_ncr_alerts">
+                        <h3>Needs attention</h3>
+                        <button t-foreach="state.data.alerts" t-as="alert" t-key="alert_index" type="button" class="o_ncr_alert"
+                                t-on-click="() => this.open(alert.open)">
+                            <i t-attf-class="fa fa-exclamation-triangle text-#{alert.level}" role="img" aria-label="Alert"/>
+                            <span t-esc="alert.text"/>
+                        </button>
+                    </div>
+                    <div t-if="state.data.rows.length" class="o_ncr_scroll">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th t-foreach="state.data.columns" t-as="column" t-key="column_index" t-att-class="{ 'text-end': numeric(column) }" t-esc="column.label"/>
+                                    <th t-if="manyCurrencies">Currency</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.rows" t-as="row" t-key="row_index" t-att-class="{ 'o_ncr_open': row.open }" t-on-click="() => this.open(row.open)">
+                                    <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-att-class="{ 'text-end': numeric(state.data.columns[cell_index]) }">
+                                        <a t-if="row.open and cell_first" href="#" t-on-click.prevent.stop="() => this.open(row.open)"><bdi t-esc="show(cell, state.data.columns[cell_index].type, money(row).digits)"/></a>
+                                        <bdi t-else="" t-esc="show(cell, state.data.columns[cell_index].type, money(row).digits)"/>
+                                    </td>
+                                    <td t-if="manyCurrencies" t-esc="money(row).name"/>
+                                </tr>
+                            </tbody>
+                            <tfoot t-if="state.data.totals.length">
+                                <tr t-foreach="state.data.totals" t-as="total" t-key="total_index">
+                                    <td t-foreach="total.cells" t-as="cell" t-key="cell_index" t-att-class="{ 'text-end': numeric(state.data.columns[cell_index]) }">
+                                        <t t-if="cell_first">Total</t>
+                                        <bdi t-else="" t-esc="show(cell, state.data.columns[cell_index].type, money(total).digits)"/>
+                                    </td>
+                                    <td t-if="manyCurrencies" t-esc="money(total).name"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <p t-else="" class="o_ncr_empty">Nothing to show for these filters.</p>
+                    <p class="text-muted o_ncr_help" t-esc="state.data.help"/>
+                </div>
+            </t>
+            <p t-elif="state.loading" class="o_ncr_empty">Loading...</p>
+        </Layout>
+    </t>
+</templates>

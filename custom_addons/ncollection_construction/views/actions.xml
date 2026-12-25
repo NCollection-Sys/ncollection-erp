@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_overview" model="ir.actions.client">
+        <field name="name">Construction Overview</field>
+        <field name="tag">ncollection_construction.report</field>
+        <field name="params" eval="{'kind': 'overview'}"/>
+        <field name="path">construction</field>
+    </record>
+    <record id="action_reports" model="ir.actions.client">
+        <field name="name">Construction Reports</field>
+        <field name="tag">ncollection_construction.report</field>
+        <field name="params" eval="{'kind': 'progress'}"/>
+        <field name="path">construction-reports</field>
+    </record>
+    <record id="action_project" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_construction', '=', True)]</field>
+        <field name="context">{'default_is_construction': True}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Open the first construction project</p></field>
+    </record>
+    <record id="action_activity" model="ir.actions.act_window">
+        <field name="name">Activities</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('project_id.is_construction', '=', True)]</field>
+    </record>
+    <record id="action_phase" model="ir.actions.act_window">
+        <field name="name">Phases</field>
+        <field name="res_model">project.milestone</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('project_id.is_construction', '=', True)]</field>
+    </record>
+    <record id="action_contract_owner" model="ir.actions.act_window">
+        <field name="name">Owner Contracts</field>
+        <field name="res_model">ncollection.construction.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('direction', '=', 'owner')]</field>
+        <field name="context">{'default_direction': 'owner'}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the contract signed with the owner</p></field>
+    </record>
+    <record id="action_contract_sub" model="ir.actions.act_window">
+        <field name="name">Subcontracts</field>
+        <field name="res_model">ncollection.construction.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('direction', '=', 'subcontract')]</field>
+        <field name="context">{'default_direction': 'subcontract'}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add a subcontract</p></field>
+    </record>
+    <record id="action_boq" model="ir.actions.act_window">
+        <field name="name">Bills of Quantities</field>
+        <field name="res_model">ncollection.construction.boq</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_template', '=', False)]</field>
+    </record>
+    <record id="action_boq_template" model="ir.actions.act_window">
+        <field name="name">BOQ Templates</field>
+        <field name="res_model">ncollection.construction.boq</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_template', '=', True)]</field>
+        <field name="context">{'default_is_template': True}</field>
+    </record>
+    <record id="action_boq_item" model="ir.actions.act_window">
+        <field name="name">Item Balances</field>
+        <field name="res_model">ncollection.construction.boq.item</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_contract': 1}</field>
+    </record>
+    <record id="action_budget" model="ir.actions.act_window">
+        <field name="name">Budgets</field>
+        <field name="res_model">ncollection.construction.budget</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_variation" model="ir.actions.act_window">
+        <field name="name">Variations</field>
+        <field name="res_model">ncollection.construction.variation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_dispute" model="ir.actions.act_window">
+        <field name="name">Disputes</field>
+        <field name="res_model">ncollection.construction.dispute</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_measurement" model="ir.actions.act_window">
+        <field name="name">Site Measurements</field>
+        <field name="res_model">ncollection.construction.measurement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_certificate_owner" model="ir.actions.act_window">
+        <field name="name">Owner Certificates</field>
+        <field name="res_model">ncollection.construction.certificate</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('direction', '=', 'owner')]</field>
+    </record>
+    <record id="action_certificate_sub" model="ir.actions.act_window">
+        <field name="name">Subcontract Certificates</field>
+        <field name="res_model">ncollection.construction.certificate</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('direction', '=', 'subcontract')]</field>
+    </record>
+    <record id="action_recognition" model="ir.actions.act_window">
+        <field name="name">Revenue Recognition</field>
+        <field name="res_model">ncollection.construction.recognition</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_itp" model="ir.actions.act_window">
+        <field name="name">Inspection Plans</field>
+        <field name="res_model">ncollection.construction.itp</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_inspection" model="ir.actions.act_window">
+        <field name="name">Inspections</field>
+        <field name="res_model">ncollection.construction.inspection</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_ncr" model="ir.actions.act_window">
+        <field name="name">Non-conformances</field>
+        <field name="res_model">ncollection.construction.ncr</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_material_request" model="ir.actions.act_window">
+        <field name="name">Material Requests</field>
+        <field name="res_model">ncollection.construction.material.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_material_move" model="ir.actions.act_window">
+        <field name="name">Material Movements</field>
+        <field name="res_model">ncollection.construction.material.move</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_procurement" model="ir.actions.client">
+        <field name="name">Material Plan</field>
+        <field name="tag">ncollection_construction.report</field>
+        <field name="params" eval="{'kind': 'procurement'}"/>
+    </record>
+    <record id="action_custody" model="ir.actions.act_window">
+        <field name="name">Custodies</field>
+        <field name="res_model">ncollection.construction.custody</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_expense" model="ir.actions.act_window">
+        <field name="name">Site Expenses</field>
+        <field name="res_model">ncollection.construction.expense</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_payment_request" model="ir.actions.act_window">
+        <field name="name">Payment Requests</field>
+        <field name="res_model">ncollection.construction.payment.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_forecast" model="ir.actions.act_window">
+        <field name="name">Remaining Cost Estimates</field>
+        <field name="res_model">ncollection.construction.forecast</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_allocation" model="ir.actions.act_window">
+        <field name="name">Cost Allocations</field>
+        <field name="res_model">ncollection.construction.allocation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_policy" model="ir.actions.act_window">
+        <field name="name">Accounting Policy</field>
+        <field name="res_model">ncollection.construction.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Choose the accounts and have the policy approved</p></field>
+    </record>
+    <record id="action_approval_rule" model="ir.actions.act_window">
+        <field name="name">Approval Steps</field>
+        <field name="res_model">ncollection.construction.approval.rule</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_by_document': 1}</field>
+    </record>
+    <record id="action_project_type" model="ir.actions.act_window">
+        <field name="name">Project Types</field>
+        <field name="res_model">ncollection.construction.project.type</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_import" model="ir.actions.act_window">
+        <field name="name">Import</field>
+        <field name="res_model">ncollection.construction.import</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_controls" model="ir.actions.act_window">
+        <field name="name">Controls</field>
+        <field name="res_model">ncollection.construction.controls</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

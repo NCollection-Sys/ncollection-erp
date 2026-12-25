@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One layout (print_document, templates.xml); one report action per kind, so each has its own Print Settings, stamps
+         and file name in the shared print engine. -->
+    <template id="print_contract"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_contract" model="ir.actions.report">
+        <field name="name">Contract</field>
+        <field name="model">ncollection.construction.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_contract</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_contract"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_contract" model="ncollection.document.type">
+        <field name="name">Contract</field>
+        <field name="code">construction_contract</field>
+        <field name="sequence">300</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_contract')])]"/>
+    </record>
+    <template id="print_boq"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_boq" model="ir.actions.report">
+        <field name="name">Bill of Quantities</field>
+        <field name="model">ncollection.construction.boq</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_boq</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_boq"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_boq" model="ncollection.document.type">
+        <field name="name">Bill of Quantities</field>
+        <field name="code">construction_boq</field>
+        <field name="sequence">310</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_boq')])]"/>
+    </record>
+    <template id="print_budget"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_budget" model="ir.actions.report">
+        <field name="name">Estimate and Budget</field>
+        <field name="model">ncollection.construction.budget</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_budget</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_budget"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_budget" model="ncollection.document.type">
+        <field name="name">Estimate and Budget</field>
+        <field name="code">construction_budget</field>
+        <field name="sequence">320</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_budget')])]"/>
+    </record>
+    <template id="print_variation"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_variation" model="ir.actions.report">
+        <field name="name">Variation Order</field>
+        <field name="model">ncollection.construction.variation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_variation</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_variation"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_variation" model="ncollection.document.type">
+        <field name="name">Variation Order</field>
+        <field name="code">construction_variation</field>
+        <field name="sequence">330</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_variation')])]"/>
+    </record>
+    <template id="print_measurement"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_measurement" model="ir.actions.report">
+        <field name="name">Site Measurement</field>
+        <field name="model">ncollection.construction.measurement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_measurement</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_measurement"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_measurement" model="ncollection.document.type">
+        <field name="name">Site Measurement</field>
+        <field name="code">construction_measurement</field>
+        <field name="sequence">340</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_measurement')])]"/>
+    </record>
+    <template id="print_certificate"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_certificate" model="ir.actions.report">
+        <field name="name">Payment Certificate</field>
+        <field name="model">ncollection.construction.certificate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_certificate</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_certificate"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_certificate" model="ncollection.document.type">
+        <field name="name">Payment Certificate</field>
+        <field name="code">construction_certificate</field>
+        <field name="sequence">350</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_certificate')])]"/>
+    </record>
+    <template id="print_itp"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_itp" model="ir.actions.report">
+        <field name="name">Inspection and Test Plan</field>
+        <field name="model">ncollection.construction.itp</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_itp</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_itp"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_itp" model="ncollection.document.type">
+        <field name="name">Inspection and Test Plan</field>
+        <field name="code">construction_itp</field>
+        <field name="sequence">360</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_itp')])]"/>
+    </record>
+    <template id="print_inspection"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_inspection" model="ir.actions.report">
+        <field name="name">Inspection</field>
+        <field name="model">ncollection.construction.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_inspection</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_inspection"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_inspection" model="ncollection.document.type">
+        <field name="name">Inspection</field>
+        <field name="code">construction_inspection</field>
+        <field name="sequence">370</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_inspection')])]"/>
+    </record>
+    <template id="print_ncr"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_ncr" model="ir.actions.report">
+        <field name="name">Non-conformance Report</field>
+        <field name="model">ncollection.construction.ncr</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_ncr</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_ncr"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_ncr" model="ncollection.document.type">
+        <field name="name">Non-conformance Report</field>
+        <field name="code">construction_ncr</field>
+        <field name="sequence">380</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_ncr')])]"/>
+    </record>
+    <template id="print_material_request"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_material_request" model="ir.actions.report">
+        <field name="name">Material Request</field>
+        <field name="model">ncollection.construction.material.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_material_request</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_material_request"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_material_request" model="ncollection.document.type">
+        <field name="name">Material Request</field>
+        <field name="code">construction_material_request</field>
+        <field name="sequence">390</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_material_request')])]"/>
+    </record>
+    <template id="print_material_move"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_material_move" model="ir.actions.report">
+        <field name="name">Material Issue</field>
+        <field name="model">ncollection.construction.material.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_material_move</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_material_move"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_material_move" model="ncollection.document.type">
+        <field name="name">Material Issue</field>
+        <field name="code">construction_material_move</field>
+        <field name="sequence">400</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_material_move')])]"/>
+    </record>
+    <template id="print_custody"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_custody" model="ir.actions.report">
+        <field name="name">Site Custody</field>
+        <field name="model">ncollection.construction.custody</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_custody</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_custody"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_custody" model="ncollection.document.type">
+        <field name="name">Site Custody</field>
+        <field name="code">construction_custody</field>
+        <field name="sequence">410</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_custody')])]"/>
+    </record>
+    <template id="print_expense"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_expense" model="ir.actions.report">
+        <field name="name">Site Expense</field>
+        <field name="model">ncollection.construction.expense</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_expense</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_expense"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_expense" model="ncollection.document.type">
+        <field name="name">Site Expense</field>
+        <field name="code">construction_expense</field>
+        <field name="sequence">420</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_expense')])]"/>
+    </record>
+    <template id="print_payment_request"><t t-call="ncollection_construction.print_documents"/></template>
+    <record id="report_payment_request" model="ir.actions.report">
+        <field name="name">Payment Request</field>
+        <field name="model">ncollection.construction.payment.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_payment_request</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+        <field name="binding_model_id" ref="model_ncollection_construction_payment_request"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="doc_type_payment_request" model="ncollection.document.type">
+        <field name="name">Payment Request</field>
+        <field name="code">construction_payment_request</field>
+        <field name="sequence">430</field>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('group_admin')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('report_payment_request')])]"/>
+    </record>
+    <record id="report_report" model="ir.actions.report">
+        <field name="name">Construction Report</field>
+        <field name="model">ncollection.construction.report.print</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_construction.print_report</field>
+        <field name="paperformat_id" ref="paperformat_report"/>
+    </record>
+</odoo>

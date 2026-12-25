@@ -1,0 +1,22 @@
+.o_nc_construction_report {
+    .o_ncr_filters {
+        display: flex; flex-wrap: wrap; gap: .75rem; padding: 1rem;
+        label { display: flex; flex-direction: column; gap: .25rem; min-width: 10rem; font-weight: 500; }
+    }
+    .o_ncr_busy { opacity: .55; }
+    .o_ncr_kpis {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; padding: 0 1rem 1rem;
+    }
+    .o_ncr_kpi { border: 1px solid $border-color; border-radius: $border-radius; padding: .75rem 1rem; }
+    .o_ncr_value { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .o_ncr_alerts { padding: 0 1rem 1rem; h3 { font-size: 1rem; } }
+    .o_ncr_alert {
+        display: flex; gap: .5rem; align-items: baseline; width: 100%; padding: .4rem 0;
+        background: none; border: 0; border-bottom: 1px solid $border-color; text-align: start;
+    }
+    .o_ncr_scroll { overflow-x: auto; padding: 0 1rem; td.text-end { white-space: nowrap; font-variant-numeric: tabular-nums; } }
+    tfoot td { font-weight: 600; }
+    .o_ncr_open { cursor: pointer; }
+    .o_ncr_help, .o_ncr_empty { padding: 1rem; }
+    @include media-breakpoint-down(md) { .o_ncr_filters label { flex: 1 1 45%; min-width: 0; } }
+}

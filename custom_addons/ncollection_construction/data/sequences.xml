@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_project" model="ir.sequence">
+        <field name="name">Construction project</field>
+        <field name="code">ncollection.construction.project</field>
+        <field name="prefix">PRJ-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_contract_owner" model="ir.sequence">
+        <field name="name">Owner contract</field>
+        <field name="code">ncollection.construction.contract.owner</field>
+        <field name="prefix">CON/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_contract_subcontract" model="ir.sequence">
+        <field name="name">Subcontract</field>
+        <field name="code">ncollection.construction.contract.subcontract</field>
+        <field name="prefix">SUB/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_variation" model="ir.sequence">
+        <field name="name">Variation order</field>
+        <field name="code">ncollection.construction.variation</field>
+        <field name="prefix">VO/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_measurement" model="ir.sequence">
+        <field name="name">Site measurement</field>
+        <field name="code">ncollection.construction.measurement</field>
+        <field name="prefix">MS/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_inspection" model="ir.sequence">
+        <field name="name">Inspection</field>
+        <field name="code">ncollection.construction.inspection</field>
+        <field name="prefix">INS/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_ncr" model="ir.sequence">
+        <field name="name">Non-conformance</field>
+        <field name="code">ncollection.construction.ncr</field>
+        <field name="prefix">NCR/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_material_request" model="ir.sequence">
+        <field name="name">Material request</field>
+        <field name="code">ncollection.construction.material.request</field>
+        <field name="prefix">MR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_material_move" model="ir.sequence">
+        <field name="name">Material issue</field>
+        <field name="code">ncollection.construction.material.move</field>
+        <field name="prefix">MI/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_custody" model="ir.sequence">
+        <field name="name">Site custody</field>
+        <field name="code">ncollection.construction.custody</field>
+        <field name="prefix">CUS/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_expense" model="ir.sequence">
+        <field name="name">Site expense</field>
+        <field name="code">ncollection.construction.expense</field>
+        <field name="prefix">SX/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_payment_request" model="ir.sequence">
+        <field name="name">Payment request</field>
+        <field name="code">ncollection.construction.payment.request</field>
+        <field name="prefix">PR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_allocation" model="ir.sequence">
+        <field name="name">Cost allocation</field>
+        <field name="code">ncollection.construction.allocation</field>
+        <field name="prefix">CA/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

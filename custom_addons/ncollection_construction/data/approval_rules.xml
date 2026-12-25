@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The shipped default of every company. A company, or one project, replaces the whole set with its own. -->
+    <record id="approval_contract_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.contract</field>
+        <field name="name">Commercial review</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_contract_2" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.contract</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">20</field>
+        <field name="group_id" ref="group_approver"/>
+    </record>
+    <record id="approval_boq_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.boq</field>
+        <field name="name">Commercial review</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_budget_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.budget</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_manager"/>
+    </record>
+    <record id="approval_variation_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.variation</field>
+        <field name="name">Engineering review</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_variation_2" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.variation</field>
+        <field name="name">Owner or management approval</field>
+        <field name="sequence">20</field>
+        <field name="group_id" ref="group_approver"/>
+    </record>
+    <record id="approval_measurement_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.measurement</field>
+        <field name="name">Technical acceptance</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_certificate_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.certificate</field>
+        <field name="name">Project manager</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_certificate_2" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.certificate</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">20</field>
+        <field name="group_id" ref="group_approver"/>
+    </record>
+    <record id="approval_recognition_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.recognition</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_manager"/>
+    </record>
+    <record id="approval_policy_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.policy</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_approver"/>
+    </record>
+    <record id="approval_itp_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.itp</field>
+        <field name="name">Project manager</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_material_request_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.material.request</field>
+        <field name="name">Project manager</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_material_move_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.material.move</field>
+        <field name="name">Project manager</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_custody_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.custody</field>
+        <field name="name">Project manager</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_custody_2" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.custody</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">20</field>
+        <field name="group_id" ref="group_approver"/>
+    </record>
+    <record id="approval_expense_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.expense</field>
+        <field name="name">Project manager</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_expense_2" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.expense</field>
+        <field name="name">Finance</field>
+        <field name="sequence">20</field>
+        <field name="group_id" ref="group_accountant"/>
+    </record>
+    <record id="approval_payment_request_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.payment.request</field>
+        <field name="name">Site</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_site_engineer"/>
+    </record>
+    <record id="approval_payment_request_2" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.payment.request</field>
+        <field name="name">Project</field>
+        <field name="sequence">20</field>
+        <field name="group_id" ref="group_project_manager"/>
+    </record>
+    <record id="approval_payment_request_3" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.payment.request</field>
+        <field name="name">Finance</field>
+        <field name="sequence">30</field>
+        <field name="group_id" ref="group_accountant"/>
+    </record>
+    <record id="approval_payment_request_4" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.payment.request</field>
+        <field name="name">Senior management</field>
+        <field name="sequence">40</field>
+        <field name="group_id" ref="group_manager"/>
+    </record>
+    <record id="approval_forecast_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.forecast</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_manager"/>
+    </record>
+    <record id="approval_allocation_1" model="ncollection.construction.approval.rule">
+        <field name="document">ncollection.construction.allocation</field>
+        <field name="name">Management approval</field>
+        <field name="sequence">10</field>
+        <field name="group_id" ref="group_manager"/>
+    </record>
+</odoo>

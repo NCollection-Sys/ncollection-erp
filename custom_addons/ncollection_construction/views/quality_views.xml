@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_itp_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.itp.list</field>
+        <field name="model">ncollection.construction.itp</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="version"/>
+                <field name="project_id"/>
+                <field name="specification"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_itp_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.itp.form</field>
+        <field name="model">ncollection.construction.itp</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for review" class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
+                    <button name="action_new_version" type="object" string="New version" invisible="state != 'approved'"/>
+                    <button name="action_nc_view" type="object" string="View" invisible="not id"/>
+                    <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
+                    <button name="action_nc_xlsx" type="object" string="Excel" groups="base.group_allow_export" invisible="not id"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancelled', 'closed')" confirm="Cancel this document?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="state not in ('draft', 'rejected')" placeholder="Plan"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="code" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="version"/>
+                            <field name="previous_id" invisible="not previous_id"/>
+                        </group>
+                        <group>
+                            <field name="specification" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="specification_revision" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="consultant_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checks" name="checks">
+                        <field name="check_ids" readonly="state not in ('draft', 'rejected')">
+                        <list editable="bottom"><field name="sequence" widget="handle"/><field name="code"/><field name="name"/><field name="criteria"/><field name="point"/></list>
+                        </field>
+                        </page>
+                        <page string="Approvals" name="approvals">
+                        <p invisible="not next_approval">Waiting for <field name="next_approval" class="oe_inline" readonly="1"/></p>
+                        <field name="approval_log_ids" readonly="1">
+                        <list><field name="create_date" string="On"/><field name="round" string="Round"/><field name="decision"/><field name="step"/><field name="user_id" widget="many2one_avatar_user"/><field name="note"/></list>
+                        </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_inspection_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.inspection.list</field>
+        <field name="model">ncollection.construction.inspection</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="subject"/>
+                <field name="scope"/>
+                <field name="item_id" optional="show"/>
+                <field name="task_id" optional="show"/>
+                <field name="milestone_id" optional="show"/>
+                <field name="inspector_id" widget="many2one_avatar_user"/>
+                <field name="reinspection_of_id" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'passed'" decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_inspection_search" model="ir.ui.view">
+        <field name="name">ncollection.construction.inspection.search</field>
+        <field name="model">ncollection.construction.inspection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="item_id"/>
+                <filter name="waiting" string="To decide" domain="[('state', '=', 'draft')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <group>
+                    <filter name="by_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_inspection_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.inspection.form</field>
+        <field name="model">ncollection.construction.inspection</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_decide" type="object" string="Decide" class="btn-primary" invisible="state != 'draft'" groups="ncollection_construction.group_quality"/>
+                    <button name="action_load_checks" type="object" string="Bring in the checks" invisible="state != 'draft' or not itp_id"/>
+                    <button name="action_reinspect" type="object" string="Inspect again" invisible="state != 'failed'"/>
+                    <button name="action_open_ncr" type="object" string="Report non-conformance" invisible="state != 'failed'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_nc_view" type="object" string="View" invisible="not id"/>
+                    <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
+                    <button name="action_nc_xlsx" type="object" string="Excel" groups="base.group_allow_export" invisible="not id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,passed,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="subject" readonly="state != 'draft'"/>
+                            <field name="scope" readonly="state != 'draft'"/>
+                            <field name="item_id" readonly="state != 'draft'" invisible="scope != 'item'" required="scope == 'item'" options="{'no_create': True}"/>
+                            <field name="task_id" readonly="state != 'draft'" invisible="scope != 'activity'" required="scope == 'activity'" options="{'no_create': True}"/>
+                            <field name="milestone_id" readonly="state != 'draft'" invisible="scope != 'phase'" required="scope == 'phase'" options="{'no_create': True}"/>
+                            <field name="product_id" readonly="state != 'draft'" invisible="subject != 'material'"/>
+                            <field name="location" readonly="state != 'draft'"/>
+                            <field name="itp_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="requested_by_id"/>
+                            <field name="inspector_id" invisible="not inspector_id"/>
+                            <field name="decided_on" invisible="not decided_on"/>
+                            <field name="consultant_decision" readonly="state != 'draft'"/>
+                            <field name="consultant_reference" readonly="state != 'draft'"/>
+                            <field name="reinspection_of_id" invisible="not reinspection_of_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checks" name="checks">
+                        <field name="check_ids" readonly="state != 'draft'">
+                        <list editable="bottom" decoration-danger="result == 'fail'"><field name="code"/><field name="name"/><field name="criteria"/><field name="point" optional="hide"/><field name="measured"/><field name="result"/><field name="note"/></list>
+                        </field>
+                        </page>
+                        <page string="Non-conformances" name="ncrs">
+                        <field name="ncr_ids" readonly="1">
+                        <list><field name="number"/><field name="name"/><field name="severity"/><field name="state" widget="badge"/></list>
+                        </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                        <field name="note" readonly="state != 'draft'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_ncr_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.ncr.list</field>
+        <field name="model">ncollection.construction.ncr</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="number"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="inspection_id"/>
+                <field name="severity"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date" widget="remaining_days"/>
+                <field name="state" widget="badge" decoration-danger="state == 'open'" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ncr_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.ncr.form</field>
+        <field name="model">ncollection.construction.ncr</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_done" type="object" string="Action done" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_close" type="object" string="Verify and close" class="btn-primary" invisible="state != 'done'" groups="ncollection_construction.group_quality"/>
+                    <button name="action_nc_view" type="object" string="View" invisible="not id"/>
+                    <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
+                    <button name="action_nc_xlsx" type="object" string="Excel" groups="base.group_allow_export" invisible="not id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="state == 'closed'" placeholder="What is wrong"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="number"/>
+                            <field name="project_id" readonly="state == 'closed'" options="{'no_create': True}"/>
+                            <field name="inspection_id" readonly="state == 'closed'" options="{'no_create': True}"/>
+                            <field name="item_id" invisible="not item_id"/>
+                            <field name="severity" readonly="state == 'closed'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state == 'closed'"/>
+                            <field name="due_date" readonly="state == 'closed'"/>
+                            <field name="responsible_id" readonly="state == 'closed'"/>
+                            <field name="verified_by_id" invisible="not verified_by_id"/>
+                            <field name="closed_on" invisible="not closed_on"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Actions" name="actions">
+                        <group>
+                        <field name="root_cause" readonly="state == 'closed'"/>
+                        <field name="corrective_action" readonly="state == 'closed'"/>
+                        <field name="corrective_done" readonly="state == 'closed'"/>
+                        <field name="preventive_action" readonly="state == 'closed'"/>
+                        <field name="preventive_done" readonly="state == 'closed'"/>
+                        </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>
