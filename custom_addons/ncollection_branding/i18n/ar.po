@@ -391,12 +391,14 @@ msgid "VAT & TRN-ready invoicing"
 msgstr "فوترة جاهزة لضريبة القيمة المضافة ورقم التسجيل الضريبي"
 
 #. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
 msgid "Role-based access for every team"
 msgstr "صلاحيات وصول قائمة على الأدوار لكل فريق"
 
 #. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
 msgid "Fully white-labeled to your company"
-msgstr "علامة بيضاء بالكامل لشركتك"
+msgstr "هوية بصرية كاملة تحمل علامة شركتك"
 
 #. module: ncollection_branding
 msgid ""
@@ -2230,3 +2232,146 @@ msgid ""
 msgstr ""
 "حتى 8 نقاط؛ اسحب لإعادة الترتيب، وأوقف التشغيل للإخفاء. بدون نقاط: النقاط "
 "الثلاث القياسية."
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__login_tagline_en
+msgid "A few words under the system name, e.g. Cloud ERP."
+msgstr "كلمات قليلة تحت اسم النظام، مثل Cloud ERP."
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__accounting
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "Accounting"
+msgstr "الحسابات"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "CRM"
+msgstr "العملاء"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/login/user_choice.xml:0
+msgid "Choose a user"
+msgstr "اختر مستخدمًا"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__crm
+msgid "Customers"
+msgstr "العملاء"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__employees
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "Employees"
+msgstr "الموظفين"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_ncollection_login_point__icon
+msgid "Empty: the website icon."
+msgstr "عند تركها فارغة: أيقونة الموقع."
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_login_point__icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__inventory
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "Inventory"
+msgstr "المخزون"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__einvoice
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "Point of Sale"
+msgstr "نقاط البيع"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__pos
+msgid "Point of sale"
+msgstr "نقاط البيع"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__project
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "Projects"
+msgstr "المشاريع"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/login/user_choice.xml:0
+msgid "Recent users"
+msgstr "مستخدمون سابقون"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/login/user_choice.xml:0
+msgid "Remove from this list"
+msgstr "إزالة من القائمة"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__sales
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "Sales"
+msgstr "المبيعات"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "Secure, encrypted sign-in."
+msgstr "تسجيل دخول آمن ومشفّر."
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__lock
+msgid "Security"
+msgstr "الأمان"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_tagline_ar
+msgid "Tagline (Arabic)"
+msgstr "السطر التعريفي (بالعربية)"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_product_branding__login_tagline_en
+msgid "Tagline (English)"
+msgstr "السطر التعريفي (بالإنجليزية)"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid ""
+"Up to 8 points, four look best; drag to reorder, switch off to hide. No points: the\n"
+"                        standard three."
+msgstr ""
+"حتى 8 نقاط، والأفضل أربع. اسحب لإعادة الترتيب، وأوقف الظهور للإخفاء. بدون "
+"نقاط: النقاط الثلاث الأساسية."
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/login/user_choice.xml:0
+msgid "Use another account"
+msgstr "استخدم حسابًا آخر"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__website
+msgid "Website"
+msgstr "الموقع"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
+msgid "e.g. Cloud ERP"
+msgstr "مثال: Cloud ERP"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_oauth_divider
+msgid "or"
+msgstr "أو"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
+msgid "VAT &amp; TRN-ready invoicing"
+msgstr "فوترة جاهزة لضريبة القيمة المضافة والرقم الضريبي"

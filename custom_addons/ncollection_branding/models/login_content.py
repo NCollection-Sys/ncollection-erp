@@ -20,7 +20,14 @@ from odoo.exceptions import ValidationError
 MAX_POINTS = 8
 _CONTROL = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 LIMITS = {'login_headline_en': 120, 'login_headline_ar': 120, 'login_description_en': 400,
-          'login_description_ar': 400}
+          'login_description_ar': 400, 'login_tagline_en': 40, 'login_tagline_ar': 40}
+# Later additions: sent only to a tenant that advertised accepts_login_details (older code refuses an unknown key).
+DETAILS = ('login_tagline_en', 'login_tagline_ar')
+DEFAULT_ICON = 'website'
+# static/src/img/login/<key>.webp
+ICONS = [('sales', 'Sales'), ('accounting', 'Accounting'), ('inventory', 'Inventory'), ('crm', 'Customers'),
+         ('employees', 'Employees'), ('pos', 'Point of sale'), ('project', 'Projects'), ('einvoice', 'Invoices'),
+         ('lock', 'Security'), ('website', 'Website')]
 
 
 def _check_text(env, label, value, limit, multiline=False):
@@ -42,6 +49,7 @@ class LoginPoint(models.Model):
     text_en = fields.Char(string='Point (English)', required=True)
     text_ar = fields.Char(string='Point (Arabic)')
     visible = fields.Boolean(string='Shown', default=True)
+    icon = fields.Selection(ICONS, help="Empty: the website icon.")
 
     @api.constrains('text_en', 'text_ar')
     def _check_texts(self):
@@ -76,9 +84,11 @@ class ProductBrandingLoginContent(models.Model):
     login_headline_ar = fields.Char(string='Headline (Arabic)')
     login_description_en = fields.Text(string='Description (English)')
     login_description_ar = fields.Text(string='Description (Arabic)')
+    login_tagline_en = fields.Char(string='Tagline (English)', help="A few words under the system name, e.g. Cloud ERP.")
+    login_tagline_ar = fields.Char(string='Tagline (Arabic)')
     login_point_ids = fields.One2many('ncollection.login.point', 'brand_id', string='Feature points')
 
-    @api.constrains('login_headline_en', 'login_headline_ar', 'login_description_en', 'login_description_ar')
+    @api.constrains(*LIMITS)
     def _check_login_texts(self):
         for record in self:
             for fname, limit in LIMITS.items():
@@ -88,7 +98,7 @@ class ProductBrandingLoginContent(models.Model):
     # ------------------------------------------------------------------ what the sign-in page reads
     @api.model
     def _nc_login_content(self, lang=None):
-        """``{'headline', 'description', 'points', 'custom_points'}`` in Arabic for an Arabic ``lang``, else English.
+        """``{'tagline', 'headline', 'description', 'points', 'features', 'custom_points'}`` in Arabic for an Arabic ``lang``, else English.
         A missing Arabic value falls back to the English one; empty values mean 'the template's default'."""
         record = self.sudo().search([], limit=1)
         arabic = (lang or self.env.lang or '').startswith('ar')
@@ -96,11 +106,15 @@ class ProductBrandingLoginContent(models.Model):
         def pick(en, ar):
             return ((ar if arabic else '') or en or '').strip()
         if not record:
-            return {'headline': '', 'description': '', 'points': [], 'custom_points': False}
+            return {'tagline': '', 'headline': '', 'description': '', 'points': [], 'features': [], 'custom_points': False}
+        features = [{'text': pick(p.text_en, p.text_ar), 'icon': p.icon or DEFAULT_ICON}
+                    for p in record.login_point_ids if p.visible]
         return {
+            'tagline': pick(record.login_tagline_en, record.login_tagline_ar),
             'headline': pick(record.login_headline_en, record.login_headline_ar),
             'description': pick(record.login_description_en, record.login_description_ar),
-            'points': [pick(p.text_en, p.text_ar) for p in record.login_point_ids if p.visible],
+            'points': [feature['text'] for feature in features],
+            'features': features,
             'custom_points': bool(record.login_point_ids),
         }
 
@@ -110,12 +124,14 @@ class ProductBrandingLoginContent(models.Model):
 
     # ------------------------------------------------------------------ platform -> tenant (config-sync)
     @api.model
-    def _nc_login_payload(self):
+    def _nc_login_payload(self, details=False):
+        """What the platform sends. ``details``: the tenant also takes the tagline and the icon of each point."""
         record = self.sudo().search([], limit=1)
         if not record:
             return {}
-        payload = {fname: record[fname] or False for fname in LIMITS}
-        payload['points'] = [[p.text_en, p.text_ar or False, p.visible] for p in record.login_point_ids]
+        payload = {fname: record[fname] or False for fname in LIMITS if details or fname not in DETAILS}
+        payload['points'] = [[p.text_en, p.text_ar or False, p.visible] + ([p.icon or False] if details else [])
+                             for p in record.login_point_ids]
         return payload
 
     @api.model
@@ -125,17 +141,21 @@ class ProductBrandingLoginContent(models.Model):
             raise ValidationError(self.env._("The sign-in content pushed by the platform is not valid."))
         points = payload.get('points') or []
         if not isinstance(points, list) or len(points) > MAX_POINTS or not all(
-                isinstance(p, list) and len(p) == 3 and isinstance(p[0], str) and isinstance(p[2], bool)
-                and (p[1] is False or isinstance(p[1], str)) for p in points):
+                isinstance(p, list) and len(p) in (3, 4) and isinstance(p[0], str) and isinstance(p[2], bool)
+                and (p[1] is False or isinstance(p[1], str))
+                and (len(p) == 3 or p[3] is False or p[3] in dict(ICONS)) for p in points):
             raise ValidationError(self.env._("The sign-in content pushed by the platform is not valid."))
         record = self.with_user(SUPERUSER_ID)._nc_record()
+        # a platform running earlier code does not name the later fields: what is stored stays
         changes = {fname: payload.get(fname) or False for fname in LIMITS
-                   if (payload.get(fname) or False) != (record[fname] or False)}
-        current = [[p.text_en, p.text_ar or False, p.visible] for p in record.login_point_ids]
+                   if (fname not in DETAILS or fname in payload)
+                   and (payload.get(fname) or False) != (record[fname] or False)}
+        current = [[p.text_en, p.text_ar or False, p.visible, p.icon or False] for p in record.login_point_ids]
+        points = [list(p) if len(p) == 4 else [*p, False] for p in points]
         if current != points:
             changes['login_point_ids'] = [(5, 0, 0)] + [
-                (0, 0, {'sequence': index, 'text_en': en, 'text_ar': ar, 'visible': shown})
-                for index, (en, ar, shown) in enumerate(points)]
+                (0, 0, {'sequence': index, 'text_en': en, 'text_ar': ar, 'visible': shown, 'icon': icon})
+                for index, (en, ar, shown, icon) in enumerate(points)]
         if changes:
             record.write(changes)
         return sorted(changes)

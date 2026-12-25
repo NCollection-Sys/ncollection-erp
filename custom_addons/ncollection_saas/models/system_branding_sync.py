@@ -33,6 +33,9 @@ class TenantSystemBrandingSync(models.Model):
     config_sync_accepts_login_content = fields.Boolean(
         string='Accepts Pushed Login Content', readonly=True, copy=False,
         help="Set from the tenant's own sync RESPONSE (accepts_login_content).")
+    config_sync_accepts_login_details = fields.Boolean(
+        string='Accepts Pushed Login Tagline and Icons', readonly=True, copy=False,
+        help="Set from the tenant's own sync RESPONSE (accepts_login_details).")
 
     def _record_sync_capabilities(self, payload):
         result = super()._record_sync_capabilities(payload)
@@ -42,18 +45,22 @@ class TenantSystemBrandingSync(models.Model):
         login = bool(isinstance(payload, dict) and payload.get('accepts_login_content'))
         if login != self.config_sync_accepts_login_content:
             self.sudo().write({'config_sync_accepts_login_content': login})
+        details = login and bool(payload.get('accepts_login_details'))
+        if details != self.config_sync_accepts_login_details:
+            self.sudo().write({'config_sync_accepts_login_details': details})
         return result
 
     def sync_workspace_config(self):
         """A tenant that advertises the capability for the first time on THIS push (a workspace just provisioned, or
         just upgraded) receives the system's identity in a second push now, not at the next reconciliation hours
         later: until then it showed the seeded default name to its first users. Only on that change: never a loop."""
-        before = {tenant.id: (tenant.config_sync_accepts_system_branding, tenant.config_sync_accepts_login_content)
-                  for tenant in self}
+        before = {tenant.id: (tenant.config_sync_accepts_system_branding, tenant.config_sync_accepts_login_content,
+                              tenant.config_sync_accepts_login_details) for tenant in self}
         result = super().sync_workspace_config()
         for tenant in self:
             gained = ((not before[tenant.id][0] and tenant.config_sync_accepts_system_branding)
-                      or (not before[tenant.id][1] and tenant.config_sync_accepts_login_content))
+                      or (not before[tenant.id][1] and tenant.config_sync_accepts_login_content)
+                      or (not before[tenant.id][2] and tenant.config_sync_accepts_login_details))
             if (gained
                     and tenant.database_status == 'ready' and tenant.database_name):
                 tenant._config_sync_push(tenant.database_name, tenant._config_sync_vals())
@@ -65,13 +72,15 @@ class TenantSystemBrandingSync(models.Model):
         if state != 'ok':
             self.filtered(lambda t: t.config_sync_accepts_system_branding or t.config_sync_accepts_login_content
                           ).sudo().write({'config_sync_accepts_system_branding': False,
-                                         'config_sync_accepts_login_content': False})
+                                         'config_sync_accepts_login_content': False,
+                                         'config_sync_accepts_login_details': False})
         return super()._config_sync_record(state, error=error)
 
     def _config_sync_vals(self):
         vals = super()._config_sync_vals()
         if self.config_sync_accepts_login_content:
-            login = self.env['ncollection.product.branding'].sudo()._nc_login_payload()
+            login = self.env['ncollection.product.branding'].sudo()._nc_login_payload(
+                details=self.config_sync_accepts_login_details)
             if login:
                 vals['nc_login_content'] = login
         if not self.config_sync_accepts_system_branding:

@@ -17,6 +17,8 @@ Module install already fails if any inheritance xpath stops matching, so a
 green suite also proves every anchor still resolves against Odoo 19's markup.
 """
 
+from lxml import html
+
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 
@@ -55,14 +57,43 @@ class TestLoginRedesignHttp(HttpCase):
         # the native "Reset Password" label is gone (relabelled, not duplicated)
         self.assertNotIn("Reset Password", res.text)
 
-    def test_forgot_password_is_offered_twice_and_never_hidden_when_enabled(self):
-        """One beside the Password label and one, larger, under the Log in button: the way back in is unmissable."""
+    def test_forgot_password_is_offered_once_and_never_hidden_when_enabled(self):
+        """Beside the Password label, once (the owner's approved design of 2026-12-25 dropped the second copy)."""
         body = self.url_open("/web/login").text
-        self.assertGreaterEqual(body.count(">Forgot password?</a>"), 2)
-        self.assertIn("o_nc_login__forgot--below", body)
+        self.assertEqual(body.count(">Forgot password?</a>"), 1)
         self.env["ir.config_parameter"].sudo().set_param("auth_signup.reset_password", "False")
         self.env.flush_all()
-        self.assertNotIn("Forgot password?", self.url_open("/web/login").text, "off means off, in both places")
+        self.assertNotIn("Forgot password?", self.url_open("/web/login").text, "off means off")
+
+    def test_the_form_is_there_without_any_script(self):
+        """Odoo hides the form until its script has read the recent users; here the list opens beside it."""
+        form = html.fromstring(self.url_open("/web/login").content).xpath("//form[@action='/web/login']")[0]
+        self.assertNotIn("d-none", form.get("class"))
+        names = {field.get("name") for field in form.xpath(".//input")}
+        self.assertLessEqual({"csrf_token", "login", "password", "redirect", "type", "webauthn_response"}, names)
+        self.assertTrue(form.xpath(".//*[contains(@class, 'passkey_login_link')]"), "the passkey button")
+
+    def test_a_refused_login_says_so_above_the_fields(self):
+        page = html.fromstring(self.url_open("/web/login").content)
+        token = page.xpath("//input[@name='csrf_token']/@value")[0]
+        body = self.url_open("/web/login", data={
+            "csrf_token": token, "login": "nobody", "password": "not-it", "type": "password"}).text
+        self.assertIn("Wrong login/password", body)
+        self.assertLess(body.index("alert-danger"), body.index('name="password"'))
+
+    def test_nothing_is_loaded_from_another_server(self):
+        """The servers' Content-Security-Policy refuses it, and a sign-in page must not depend on anyone else."""
+        page = html.fromstring(self.url_open("/web/login").content)
+        for url in page.xpath("//link[@rel='stylesheet']/@href | //script/@src | //img/@src"):
+            self.assertRegex(url, r"^/(?!/)")
+        for src in page.xpath("//aside//img/@src"):
+            self.assertEqual(self.url_open(src).status_code, 200, src)
+
+    def test_the_page_says_its_language_and_its_scripts_are_translated(self):
+        self.env['res.lang']._activate_lang('ar_001')
+        self.assertEqual(html.fromstring(self.url_open("/web/login?lang=en_US").content).get("lang"), "en-US")
+        self.assertEqual(html.fromstring(self.url_open("/web/login?lang=ar_001").content).get("lang"), "ar-001")
+        self.assertIn("ncollection_branding", self.env["ir.http"]._get_translation_frontend_modules_name())
 
     def test_no_remember_me_control(self):
         """Remember-Me is intentionally omitted (no native support; a cosmetic

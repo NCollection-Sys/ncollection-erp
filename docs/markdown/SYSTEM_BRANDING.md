@@ -113,6 +113,23 @@ A renamed script, a text file or an executable is refused on write.
 **How each format is proven readable.** PNG and JPEG are opened and verified with Pillow. **WebP is never decoded on the server**: Odoo initialises Pillow with only the BMP / GIF / ICO / JPEG / PNG / PPM decoders (`odoo/tools/image.py`: `Image.preinit()`, `_initialized = 2`), and its own `image_process` leaves WebP alone - which is why every WebP upload used to fail with "System logo is not a readable image" while the message promised WebP. A WebP is now checked the way Odoo reads one: the RIFF length matches the file, and `odoo.tools.image.get_webp_size` reads a non-zero size from its VP8 / VP8L / VP8X header; the browser decodes it. Enabling Pillow's WebP decoder process-wide was rejected: it widens the decoder surface of the whole server (libwebp has had remote-code-execution CVEs) for a check a header read answers.
 **Messages say what is wrong**: "System logo could not be read as a PNG image: the file is damaged or incomplete.", or "... must be a PNG, JPEG or WebP image; this file is GIF" (GIF, BMP, TIFF, PDF, SVG / XML / HTML, AVIF / HEIC and non-WebP RIFF are named).
 
+**The sign-in page (owner-approved design, 2026-12-25).** Two columns from 1024px, a compact band above the form below it. Everything shown is configured in
+**System Branding**, nothing about a brand is in the code:
+
+| On the page | Where it is set | Empty |
+|---|---|---|
+| Name, logo, copyright line | System Branding | name alone, no stand-in mark |
+| Every colour | the system primary colour; all shades are mixed from it in `login.scss` (`color-mix`) | the shipped primary |
+| Tagline, headline, description (EN / AR) | System Branding > Login Page Content | tagline hidden; headline and description: the shipped text |
+| Points (up to 8, four look best), each with an optional icon | the same screen | the shipped three |
+| "Secure, encrypted sign-in.", the row of modules | fixed, translated | - |
+
+Odoo's own markup, scripts and routes are kept (CSRF, redirect, passkey, show password, caps lock, spinner, two-factor, reset and sign-up). Two things moved: the
+server's message stands above the fields, and Odoo's list of the users who signed in from this browser opens beside the form ("Choose a user",
+`static/src/login/user_choice.js`) instead of hiding it. The page now declares its language (`<html lang>`), which is what its scripts are translated by. Nothing is
+loaded from another server (the servers' Content-Security-Policy refuses it). A tenant receives the tagline and the icons only after it advertised
+`accepts_login_details`; older code keeps receiving exactly what it did.
+
 **The sign-in logo IS the System Branding logo.** The brand panel and the mobile card show the login logo (else the system logo), served versioned by `/ncollection/brand/login?v=<write stamp in ms>` - a replaced logo gets a new URL, so no browser or CDN keeps showing the old one. Nothing configured: the system name alone. There is no hard-coded mark (the inline SVG "N" that stood in for an unconfigured logo is gone) and the page never reads `/web/binary/company_logo` (the company identity). Proven by uploading logo A, then B, then a WebP C through the real form (`e2e/tests/product-branding.spec.ts`) and by `test_the_sign_in_logo_is_the_system_logo_a_then_b_never_the_company_s`.
 
 ## "Odoo" in the user interface

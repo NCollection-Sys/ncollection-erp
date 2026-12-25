@@ -42,6 +42,41 @@ class TestLoginContent(HttpCase):
         self.assertEqual(content['points'], ['الأولى', 'الثانية'])
         self.assertEqual(content['description'], 'One line.\nSecond line.', 'Arabic empty: the English text')
 
+    def test_tagline_and_the_icon_of_each_point(self):
+        self.assertNotIn('o_nc_login__tagline', self._page(), 'nothing configured, nothing shown')
+        self.brand.sudo().write({
+            'login_tagline_en': 'Cloud ERP', 'login_tagline_ar': 'نظام سحابي',
+            'login_point_ids': [(0, 0, {'text_en': 'With icon', 'icon': 'accounting'}),
+                                (0, 0, {'text_en': 'Without icon'})]})
+        page = self._page()
+        self.assertIn('Cloud ERP', page)
+        self.assertIn('/img/login/accounting.webp', page.split('With icon')[0].rsplit('<li', 1)[1])
+        content = self.Brand._nc_login_content('ar_001')
+        self.assertEqual(content['tagline'], 'نظام سحابي')
+        self.assertEqual([f['icon'] for f in content['features']], ['accounting', 'website'])
+        with self.assertRaises(ValidationError):
+            self.brand.sudo().write({'login_tagline_en': 'x' * 41})
+
+    def test_every_icon_offered_exists(self):
+        from odoo.tools import file_open
+        for key, _label in self.env['ncollection.login.point']._fields['icon'].selection:
+            with file_open('ncollection_branding/static/src/img/login/%s.webp' % key, 'rb') as handle:
+                self.assertEqual(handle.read(4), b'RIFF', key)
+
+    def test_the_later_fields_travel_both_ways_and_an_older_platform_never_clears_them(self):
+        self.brand.sudo().write({'login_tagline_en': 'Cloud ERP',
+                                 'login_point_ids': [(0, 0, {'text_en': 'One', 'icon': 'lock'})]})
+        older = self.Brand._nc_login_payload()
+        self.assertNotIn('login_tagline_en', older)
+        self.assertEqual(older['points'], [['One', False, True]])
+        payload = self.Brand._nc_login_payload(details=True)
+        self.assertEqual(payload['points'], [['One', False, True, 'lock']])
+        self.assertEqual(self.Brand._nc_apply_login_content(payload), [], 'the same content changes nothing')
+        self.Brand._nc_apply_login_content(older)
+        self.assertEqual(self.brand.login_tagline_en, 'Cloud ERP')
+        with self.assertRaises(ValidationError):
+            self.Brand._nc_apply_login_content({'points': [['A', False, True, '../../secret']]})
+
     def test_markup_is_shown_as_text_never_run(self):
         self.brand.sudo().write({'login_headline_en': '<script>alert(1)</script><b>x</b>'})
         page = self._page()

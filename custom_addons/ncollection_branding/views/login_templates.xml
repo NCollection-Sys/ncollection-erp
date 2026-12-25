@@ -7,7 +7,7 @@
 
           1. login_layout_split (inherit web.login_layout, priority 20)
              Replaces the centred 300px card with the split-screen frame
-             (brand panel + form side). Runs AFTER ncollection_branding
+             (brand panel + form side; design approved by the owner 2026-12-25). Runs AFTER ncollection_branding
              .login_layout_branded (priority 16, P1-T13 footer de-Odoo-ing) so
              that override still matches its anchors first. Because
              auth_signup.reset_password and auth_signup.signup also t-call
@@ -30,6 +30,10 @@
     <!-- 1 — split-screen layout frame -->
     <template id="login_layout_split" inherit_id="web.login_layout" priority="20"
               name="NCollection Login Split Layout">
+        <!-- The page says its language: Odoo's scripts take their translations from it, screen readers their voice. -->
+        <xpath expr="//t[@t-set='html_data']" position="attributes">
+            <attribute name="t-value">{'style': 'height: 100%;', 'lang': (request.env.lang or 'en_US').replace('_', '-')}</attribute>
+        </xpath>
         <!-- The sign-in, reset and signup pages are a SYSTEM surface: they carry the system's identity and colours.
              The body class lets views/branding_theme_templates.xml re-assert the system colours here, so a tenant's
              own colours (which apply inside its workspace) can never repaint them. -->
@@ -37,80 +41,92 @@
             <attribute name="t-value">'bg-100 o_nc_system_surface'</attribute>
         </xpath>
         <xpath expr="//div[hasclass('container')]" position="replace">
-            <div class="o_nc_login">
+            <div class="o_nc_login" t-att-lang="(request.env.lang or 'en')[:2]">
                 <t t-set="nc_brand" t-value="nc_product_brand()"/>
-                <!-- Left: the SYSTEM brand panel (name and logo from System Branding; never the company's). -->
+                <!-- N04: System Branding > Login Page Content (plain text, t-out escapes it); empty = the defaults. -->
+                <t t-set="nc_login" t-value="request.env['ncollection.product.branding'].sudo()._nc_login_content(request.env.lang)"/>
+                <!-- The SYSTEM brand panel (name, logo and colour from System Branding; never the company's). On a
+                     phone it becomes the band above the form. -->
                 <aside class="o_nc_login__brand">
-                    <div class="o_nc_login__brand-inner">
+                    <div class="o_nc_login__aurora" aria-hidden="true"/>
+                    <div class="o_nc_login__grid" aria-hidden="true"/>
+                    <div class="o_nc_login__top">
                         <span class="o_nc_login__wordmark">
                             <!-- The System Branding login logo (else its system logo), served versioned by
                                  /ncollection/brand/login. Nothing configured: the system name alone - no
                                  shipped or hard-coded mark stands in for the system's own. -->
-                            <img t-if="nc_brand['has']['login'] or nc_brand['has']['logo']"
-                                 class="o_nc_login__system-logo" t-att-src="nc_brand['login_logo_url']"
-                                 t-att-alt="nc_brand['name']" style="max-height:44px; width:auto;"/>
-                            <span class="o_nc_login__wordmark-text" t-out="nc_brand['name']"/>
+                            <span class="o_nc_login__tile" t-if="nc_brand['has']['login'] or nc_brand['has']['logo']">
+                                <img class="o_nc_login__system-logo" t-att-src="nc_brand['login_logo_url']"
+                                     t-att-alt="nc_brand['name']"/>
+                            </span>
+                            <span>
+                                <span class="o_nc_login__wordmark-text" t-out="nc_brand['name']"/>
+                                <small class="o_nc_login__tagline" t-if="nc_login['tagline']" t-out="nc_login['tagline']"/>
+                            </span>
                         </span>
-                        <!-- N04: System Branding > Login Page Content (plain text, t-out escapes it); empty = these
-                             defaults. -->
-                        <t t-set="nc_login" t-value="request.env['ncollection.product.branding'].sudo()._nc_login_content(request.env.lang)"/>
-                        <div class="o_nc_login__brand-copy">
-                            <h1 t-if="nc_login['headline']" t-out="nc_login['headline']"/>
-                            <h1 t-else="">The unified business platform for GCC companies.</h1>
-                            <p t-if="nc_login['description']" t-out="nc_login['description']" style="white-space: pre-line;"/>
-                            <p t-else="">Sales, inventory, invoicing, and people — one workspace, your brand,
+                        <a class="o_nc_login__lang o_nc_login__lang--band" t-if="nc_lang_toggle"
+                           t-attf-href="/web/login?lang={{ nc_lang_toggle['code'] }}"
+                           t-att-lang="nc_lang_toggle['code'][:2]" t-out="nc_lang_toggle['name']"/>
+                    </div>
+                    <div class="o_nc_login__brand-copy">
+                        <h1 t-if="nc_login['headline']" t-out="nc_login['headline']"/>
+                        <h1 t-else="">The unified business platform for GCC companies.</h1>
+                        <p t-if="nc_login['description']" t-out="nc_login['description']" style="white-space: pre-line;"/>
+                        <p t-else="">Sales, inventory, invoicing, and people — one workspace, your brand,
                                running on infrastructure built for the region.</p>
-                        </div>
                         <ul class="o_nc_login__points" t-if="nc_login['custom_points']">
-                            <li t-foreach="nc_login['points']" t-as="point">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                                     stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20 6 9 17l-5-5"/>
-                                </svg>
-                                <span t-out="point"/>
+                            <li t-foreach="nc_login['features']" t-as="point">
+                                <div class="o_nc_login__ico"><img t-attf-src="/ncollection_branding/static/src/img/login/{{ point['icon'] }}.webp" alt=""/></div>
+                                <span t-out="point['text']"/>
+                                <div class="o_nc_login__check" aria-hidden="true"/>
                             </li>
                         </ul>
                         <ul class="o_nc_login__points" t-else="">
                             <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                                     stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20 6 9 17l-5-5"/>
-                                </svg>
-                                <span>VAT &amp; TRN-ready invoicing</span>
+                                <div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/einvoice.webp" alt=""/></div>
+                                <div>VAT &amp; TRN-ready invoicing</div>
+                                <div class="o_nc_login__check" aria-hidden="true"/>
                             </li>
                             <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                                     stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20 6 9 17l-5-5"/>
-                                </svg>
-                                <span>Role-based access for every team</span>
+                                <div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/lock.webp" alt=""/></div>
+                                <div>Role-based access for every team</div>
+                                <div class="o_nc_login__check" aria-hidden="true"/>
                             </li>
                             <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                                     stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20 6 9 17l-5-5"/>
-                                </svg>
-                                <span>Fully white-labeled to your company</span>
+                                <div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/website.webp" alt=""/></div>
+                                <div>Fully white-labeled to your company</div>
+                                <div class="o_nc_login__check" aria-hidden="true"/>
                             </li>
                         </ul>
                     </div>
-                    <div class="o_nc_login__glow" aria-hidden="true"/>
+                    <!-- Decoration: the modules on one line. login_net.js draws the curve and places them; without it the
+                         block stays empty. -->
+                    <div class="o_nc_login__net" aria-hidden="true">
+                        <svg><path class="o_nc_login__net-base"/><path class="o_nc_login__net-flow"/></svg>
+                        <div class="o_nc_login__node"><div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/sales.webp" alt=""/></div><div>Sales</div></div>
+                        <div class="o_nc_login__node"><div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/accounting.webp" alt=""/></div><div>Accounting</div></div>
+                        <div class="o_nc_login__node"><div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/inventory.webp" alt=""/></div><div>Inventory</div></div>
+                        <div class="o_nc_login__node"><div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/crm.webp" alt=""/></div><div>CRM</div></div>
+                        <div class="o_nc_login__node"><div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/employees.webp" alt=""/></div><div>Employees</div></div>
+                        <div class="o_nc_login__node"><div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/pos.webp" alt=""/></div><div>Point of Sale</div></div>
+                        <div class="o_nc_login__node"><div class="o_nc_login__ico"><img src="/ncollection_branding/static/src/img/login/project.webp" alt=""/></div><div>Projects</div></div>
+                    </div>
+                    <div class="o_nc_login__secure"><div class="o_nc_login__shield" aria-hidden="true"/><div>Secure, encrypted sign-in.</div></div>
                 </aside>
 
-                <!-- Right: form side. The card logo (mobile only, where the brand panel is hidden) is the
-                     same SYSTEM login logo: the sign-in page is the system's, never the company's. -->
+                <!-- The form side. The sign-in page is the system's, never the company's. -->
                 <main class="o_nc_login__form-side">
-                    <div class="o_nc_login__card">
-                        <div class="o_nc_login__card-logo" t-if="nc_brand['has']['login'] or nc_brand['has']['logo']">
-                            <img t-att-src="nc_brand['login_logo_url']" t-att-alt="nc_brand['name']" loading="lazy"/>
-                        </div>
-                        <t t-out="0"/>
+                    <div class="o_nc_login__bar">
+                        <a class="o_nc_login__lang" t-if="nc_lang_toggle"
+                           t-attf-href="/web/login?lang={{ nc_lang_toggle['code'] }}"
+                           t-att-lang="nc_lang_toggle['code'][:2]" t-out="nc_lang_toggle['name']"/>
                     </div>
-                    <div class="o_nc_login__footer" t-if="not disable_footer">
+                    <div class="o_nc_login__center">
+                        <div class="o_nc_login__card">
+                            <t t-out="0"/>
+                        </div>
+                    </div>
+                    <div class="o_nc_login__footer" dir="auto" t-if="not disable_footer">
                         <t t-out="nc_brand['copyright']"/>
                     </div>
                 </main>
@@ -127,7 +143,7 @@
              itself uses t-attf-class (no static class for hasclass() to match). -->
         <xpath expr="//div[@id='oe_structure_login_top']" position="before">
             <div class="o_nc_login__intro">
-                <h1 class="o_nc_login__heading">Sign in to your workspace</h1>
+                <h2 class="o_nc_login__heading">Sign in to your workspace</h2>
                 <p class="o_nc_login__sub">Welcome back. Please enter your details.</p>
             </div>
         </xpath>
@@ -140,7 +156,24 @@
              Anchored on the label's `for` and the input's name rather than on
              position, so an upstream layout change cannot silently misplace it. -->
         <xpath expr="//label[@for='login']" position="replace">
-            <label for="login" class="form-label d-flex justify-content-between">Username</label>
+            <div class="o_nc_login__label-row">
+                <label for="login" class="form-label">Username</label>
+                <span class="o_nc_login__choose"/>
+            </div>
+        </xpath>
+        <!-- Where static/src/login/user_choice.js draws Odoo's own list of recent users (this browser's memory). -->
+        <xpath expr="//input[@name='login']" position="after">
+            <div class="o_nc_login__users-slot"/>
+        </xpath>
+        <!-- Odoo hides the form until its script has read the recent users, to show their list first. The list now
+             opens beside the form, so the form is always there. -->
+        <xpath expr="//form[@data-captcha='login']" position="attributes">
+            <attribute name="t-attf-class">oe_login_form</attribute>
+        </xpath>
+        <!-- The server's own message, unchanged, above the fields. -->
+        <xpath expr="//input[@name='csrf_token']" position="after">
+            <xpath expr="//p[hasclass('alert-danger')]" position="move"/>
+            <xpath expr="//p[hasclass('alert-success')]" position="move"/>
         </xpath>
         <xpath expr="//input[@name='login']" position="attributes">
             <attribute name="placeholder">Enter your username</attribute>
@@ -155,17 +188,11 @@
             <a t-if="reset_password_enabled" class="o_nc_login__forgot" tabindex="1"
                t-attf-href="/web/reset_password?{{ keep_query() }}">Forgot password?</a>
         </xpath>
-        <!-- A second, unmissable copy under the Log in button: the small link beside the Password label was easy to
-             overlook, and on a new workspace nobody has a way back in without it. Same guard, same target. -->
-        <xpath expr="//div[hasclass('oe_login_buttons')]" position="after">
-            <div class="text-center mt-3" t-if="reset_password_enabled">
-                <a class="o_nc_login__forgot o_nc_login__forgot--below" tabindex="2"
-                   t-attf-href="/web/reset_password?{{ keep_query() }}">Forgot password?</a>
-            </div>
-            <div class="text-center mt-2" t-if="nc_lang_toggle">
-                <a class="o_nc_login__lang" tabindex="3" t-attf-href="/web/login?lang={{ nc_lang_toggle['code'] }}"
-                   t-out="nc_lang_toggle['name']"/>
-            </div>
+    </template>
+
+    <template id="login_oauth_divider" inherit_id="web.login_oauth" name="NCollection Login Divider">
+        <xpath expr="//em" position="replace">
+            <div class="o_nc_login__or"><div>or</div></div>
         </xpath>
     </template>
 

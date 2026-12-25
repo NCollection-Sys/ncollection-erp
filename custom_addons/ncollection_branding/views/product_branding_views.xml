@@ -66,10 +66,12 @@
                         form. Empty: the standard text. Arabic empty: the English text. Plain text only (no HTML).</div>
                     <group>
                         <group string="English">
+                            <field name="login_tagline_en" placeholder="e.g. Cloud ERP"/>
                             <field name="login_headline_en" placeholder="The unified business platform for GCC companies."/>
                             <field name="login_description_en"/>
                         </group>
                         <group string="Arabic">
+                            <field name="login_tagline_ar" class="text-end" dir="rtl"/>
                             <field name="login_headline_ar" class="text-end" dir="rtl"/>
                             <field name="login_description_ar" class="text-end" dir="rtl"/>
                         </group>
@@ -79,10 +81,11 @@
                             <field name="sequence" widget="handle"/>
                             <field name="text_en"/>
                             <field name="text_ar"/>
+                            <field name="icon"/>
                             <field name="visible" widget="boolean_toggle"/>
                         </list>
                     </field>
-                    <div class="text-muted small">Up to 8 points; drag to reorder, switch off to hide. No points: the
+                    <div class="text-muted small">Up to 8 points, four look best; drag to reorder, switch off to hide. No points: the
                         standard three.</div>
                     <button name="action_preview_login" type="object" string="Preview sign-in page"
                             class="btn-secondary mt-2" icon="fa-eye"/>
