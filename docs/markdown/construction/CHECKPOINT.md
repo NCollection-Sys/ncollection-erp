@@ -10,7 +10,7 @@
 | `e6854164` | last review points, large-BOQ speed, suspension test |
 | `3c661868` | entered amounts and the engine boundary on a workspace that has every module |
 | `84bdfd35` | findings of the third review: an undone entry stays undone, no history after revenue |
-| the commit that holds this file | three pylint-odoo remarks (two class extensions merged, one return value), this page |
+| `2ceb12bd` | three pylint-odoo remarks (two class extensions merged, one return value), blank percentages without a base |
 
 All 74 requirements of the register are implemented and have a test (`matrix.csv`). None is accepted by the business yet.
 
@@ -31,22 +31,33 @@ Production image `odoo@sha256:0765626…`, PostgreSQL 16, private stack, synthet
 | Construction first, Purchase and Inventory later | installs; 7 material tests passed |
 | Runner without the module | the platform's preflight names the missing module; with the module it finds no problem |
 | Two workspaces on one server | a session of one reads only its own |
-| flake8, invariants, role matrix, doc counts, architecture guard | clean on `84bdfd35` |
+| flake8, invariants, role matrix, doc counts, architecture guard | clean on `2ceb12bd` |
 | pylint-odoo | Construction adds no finding. The project's gate itself is red: 284 findings against its limit of 205, the same 284 on `7f95cb18` without this work |
-| `make verify-all` | **not done** |
+| `verify-all`, each suite by its own target in a sealed box (`2ceb12bd`) | routing, provisioning, config-sync, cron starvation, cron scope, financial bootstrap and upgrade passed. **The browser suite ended red as shipped**: 104 passed, 13 failed, 1 passed on its second try, 11 skipped. See below |
+
+### The browser suite of `verify-all`
+
+- **13 failed** (`e2e/tests/owner_directive`): they stop at "Cannot navigate to invalid URL" before reaching the product. They need a base
+  URL and a prepared tenant that `verify-all` does not set up. The files are the same as on `7f95cb18`. Run on a synthetic tenant with
+  every module and Construction, **all 13 passed**: 11 at once, and the 2 payroll tours after the synthetic administrator was given the
+  payroll right they assume. `verify-all` itself stays red on them until the project gives them a tenant.
+- **1 unstable** (title of the SaaS Summary page after "back", Arabic): then 8 of 8 without a retry. Not explained further.
+- **11 skipped, so not proven here**: 8 for UAE e-invoicing (they need its own server and records) and 3 page-scroll cases whose page
+  is not on the fixture tenant. The scroll rules of the Construction pages are checked by `TestAppShellScroll`, on the style file and not in a browser.
 
 ## Large contract, 2000 items
 
-| Step | Seconds |
-|---|---|
-| Contract approved | 5.1 |
-| Measurement approved | 4.1 |
-| Certificate loaded | 4.4 (over 6 minutes before, not finished) |
-| Certificate approved | 7.5 |
-| Draft invoice of 2000 lines | 18.2 (inside `account.move` creation; not profiled further) |
-| BOQ report | 0.5 |
+| Step | Without the audit trail | With the audit trail |
+|---|---|---|
+| Contract approved | 5.1 s | 3.3 s |
+| Measurement approved | 4.1 s | 3.0 s |
+| Certificate loaded | 4.4 s (over 6 minutes before, not finished) | 3.0 s |
+| Certificate approved | 7.5 s | 5.1 s |
+| Draft invoice of 2000 lines | 18.2 s (inside `account.move` creation; not profiled further) | 17.9 s |
+| BOQ report | 0.5 s | 0.4 s |
 
-One run on a busy desktop computer: an order of magnitude, not a benchmark.
+One run each on a desktop computer, the first while it was busy: an order of magnitude, not a benchmark. The audit trail costs too little
+to show in it.
 
 ## Reviews
 
@@ -62,7 +73,6 @@ Limits that stay:
 
 ## Next
 
-1. (done) The Construction tests again on this code: 350 with the audit, branding, settings, engine-boundary and cheque tests, 0 failed.
-2. `verify-all` in a sealed box, then the large-contract timing on a workspace with the audit trail.
-3. Arabic screenshots and sample PDFs again: the last set was taken before the Arabic terms were loaded.
-4. The handover to the owner.
+Nothing technical is open on this branch. What remains is not ours to decide: the accountant's approval, the owner's acceptance and the
+deployment (`HANDOVER.md`, "Before production"). Before a release the branch takes the newer commits of `develop`, and the checks above
+run again on the result.

@@ -738,7 +738,7 @@ class ConstructionPosting(models.Model):
     res_model = fields.Char(required=True, readonly=True)
     res_id = fields.Many2oneReference(model_field='res_model', required=True, readonly=True)
     purpose = fields.Char(required=True, readonly=True)
-    move_id = fields.Many2one('account.move', readonly=True, ondelete='restrict')
+    move_id = fields.Many2one('account.move', readonly=True, index='btree_not_null', ondelete='restrict')
     active_event = fields.Boolean(default=True, readonly=True)
     signature = fields.Text(readonly=True, help="What the document says of its invoice, compared when it is posted.")
 
@@ -884,6 +884,10 @@ class AccountMove(models.Model):
     def write(self, vals):
         if vals.get('state') in ('draft', 'cancel'):        # also without the buttons
             self._nc_construction_guard()
+        # the link between an undone entry and the entry that undid it is what keeps both closed: it is not cut
+        if not self.env.su and (('reversed_entry_id' in vals and self.reversed_entry_id._nc_construction_retired())
+                                or ('reversal_move_ids' in vals and self._nc_construction_retired())):
+            raise UserError(self.env._("This entry was undone with its construction document, so it stays as it is."))
         return super().write(vals)
 
     def button_draft(self):
@@ -912,3 +916,5 @@ class AccountMove(models.Model):
         if self._nc_construction_events():
             raise UserError(self.env._(
                 "This entry belongs to a construction document. Cancel it instead of deleting it."))
+        if (self | self.reversed_entry_id)._nc_construction_retired():
+            raise UserError(self.env._("This entry was undone with its construction document, so it stays as it is."))

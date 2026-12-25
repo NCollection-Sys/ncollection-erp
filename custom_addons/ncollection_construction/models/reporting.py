@@ -264,7 +264,7 @@ class ConstructionReport(models.AbstractModel):
         rows = [self._row([x.name, self._direction(x.direction), x.partner_id.display_name, x.project_id.display_name,
                            x.original_amount,
                            x.variation_amount, x.revised_amount, x.certified_amount, x.remaining_amount,
-                           x.certified_percent],
+                           x.certified_percent if x.revised_amount else None],
                           x.currency_id, x) for x in self._contracts(projects, options)]
         return [c(self.env._("Contract")), c(self.env._("Type")), c(self.env._("Party")), c(self.env._("Project")),
                 c(self.env._("Original"), M),

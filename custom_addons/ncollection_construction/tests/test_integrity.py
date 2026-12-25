@@ -284,6 +284,14 @@ class TestIntegrity(ConstructionCommon):
                      lambda: back.write({'state': 'draft'})):
             with self.assertRaises(UserError):
                 call()
+        # the reversing entry is neither cut loose nor deleted: the undone one would count again
+        for call in (lambda: back.write({'reversed_entry_id': False}),
+                     lambda: entry.write({'reversal_move_ids': [Command.clear()]}),
+                     lambda: entry.write({'reversal_move_ids': [Command.unlink(back.id)]}),
+                     back.with_context(force_delete=True).unlink, entry.with_context(force_delete=True).unlink):
+            with self.assertRaisesRegex(UserError, 'stays as it is'):
+                call()
+        self.assertEqual(back.reversed_entry_id, entry)
         source.button_draft()
 
     # ------------------------------------------------------------------ money

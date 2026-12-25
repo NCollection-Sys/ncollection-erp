@@ -403,6 +403,13 @@ class TestAcceptanceFinance(Register, TestFinance):
         self.assertEqual(self.rows('profitability')[0][2], 0, 'nothing is earned yet, whatever the difference')
         self.assertIsNone(self.rows('profitability')[0][5], 'no revenue, no profit percentage')
 
+    def test_a_percentage_of_nothing_is_blank(self):
+        self._make_contract([('A', 10, 0)], tax_ids=False, approve=False)
+        row = self.rows('contracts', status='draft')[0]
+        self.assertEqual(row[6], 0, 'no price yet')
+        self.assertIsNone(row[9], 'certified %')
+        self.assertIsNone(self.rows('comparison')[0][8], 'margin %')
+
     def test_r036_split_by_kind(self):
         self.bill_lines = [{'name': 'Crew', 'kind': 'labor', 'amount': 60},
                            {'name': 'Truck', 'kind': 'transport', 'amount': 40}]

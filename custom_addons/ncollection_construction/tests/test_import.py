@@ -207,6 +207,9 @@ class TestImport(ConstructionCommon):
         batch.action_match()
         batch.action_check()
         self.assertIn('already recognised', ' '.join(batch.error_ids.mapped('message')))
+        # and again when an opening balance is approved, whatever let it in
+        with self.assertRaisesRegex(UserError, 'already recognised'):
+            self.env[M % 'recognition']._opening_confirmed(contract)
         first.with_user(self.users['admin']).action_cancel()
         rows[1][0] = 'H-9'
         self.load('certified', rows, 'accountant')
