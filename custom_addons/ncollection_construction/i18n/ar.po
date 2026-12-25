@@ -8955,3 +8955,27 @@ msgstr "اعتمد الرصيد الافتتاحي %s أو ألغه أولًا."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workflow__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "حدث التقويم للنشاط التالي"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This entry was cancelled with its construction document. It is not posted again."
+msgstr "أُلغي هذا القيد مع مستنده في المقاولات، فلا يُرحَّل مرة أخرى."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This entry was undone with its construction document, so it stays as it is."
+msgstr "أُلغي أثر هذا القيد مع مستنده في المقاولات، فيبقى كما هو."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "another company's document"
+msgstr "مستند شركة أخرى"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/recognition.py:0
+msgid "Revenue was already recognised by %s. Cancel it, bring in the history, then recognise again."
+msgstr "سبق إثبات الإيراد في %s. ألغِه، ثم أدخل البيانات السابقة، ثم أثبت الإيراد من جديد."

@@ -235,6 +235,21 @@ class TestIntegrity(ConstructionCommon):
             self.env['account.move'].create({'move_type': 'out_refund', 'partner_id': good.partner_id.id,
                                              'reversed_entry_id': good.id})
 
+    def test_a_replaced_invoice_never_comes_back(self):
+        """Cancelled and made again: the first one cannot be posted beside the second, with or without the buttons."""
+        self.measure(self.contract, 20)
+        doc = self.certify(self.contract, 10)
+        accountant = self.users['accountant']
+        doc.with_user(accountant).action_create_invoice()
+        old = doc.move_id.with_user(accountant)
+        old.button_cancel()
+        new = self.invoice(doc)
+        self.assertNotEqual(old.id, new.id)
+        for call in (old.button_draft, lambda: old.write({'state': 'draft'}),
+                     lambda: old.sudo().write({'state': 'posted'})):
+            with self.assertRaises(UserError):
+                call()
+
     def test_a_contract_does_not_close_on_a_draft_invoice(self):
         contract = self._make_contract([('A', 1, 100)], title='Small', tax_ids=False)
         self.measure(contract, 1)
@@ -257,10 +272,18 @@ class TestIntegrity(ConstructionCommon):
             'source_line_id': source.line_ids.filtered('debit').id, 'basis': 'Hours', 'date': '2026-03-31',
             'line_ids': [Command.create({'project_id': self.project.id, 'amount': 600})]})
         self.approve(doc, 'accountant')
-        for call in (doc.move_id.button_draft, doc.move_id._reverse_moves, source.button_draft, source._reverse_moves):
+        entry = doc.move_id
+        for call in (entry.button_draft, entry._reverse_moves, source.button_draft, source._reverse_moves,
+                     lambda: entry.write({'state': 'draft'}), lambda: source.write({'state': 'cancel'})):
             with self.assertRaises(UserError):
                 call()
         doc.with_user(self.users['admin']).action_cancel()
+        back = entry.sudo().reversal_move_ids.with_env(entry.env)       # both halves of what was undone stay
+        self.assertEqual((entry.state, back.state), ('posted', 'posted'))
+        for call in (entry.button_draft, entry._reverse_moves, back.button_draft, back._reverse_moves,
+                     lambda: back.write({'state': 'draft'})):
+            with self.assertRaises(UserError):
+                call()
         source.button_draft()
 
     # ------------------------------------------------------------------ money

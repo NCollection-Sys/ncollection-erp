@@ -147,11 +147,11 @@ _NC_WITHHELD = {
 # minimises on a schedule this module knows nothing about.
 #
 # These models keep their OWN audit story. Flagged by security review.
-# Models recorded by the NATIVE path only (audit_policy.py), never by an OCA rule. Construction, measured on a workspace
-# with this module: auditlog's create hook reads every stored field in the middle of the create, so the amount a person
-# entered in an editable computed field was replaced by the computed one (a recovered advance of 50 became 20 without a
-# word), and creating a custody after a payment failed with "Could not find all values of account.payment to flush".
-# Its documents have a native policy; its lines and postings are covered by the documents' own frozen approvals.
+# Models recorded by the NATIVE path only (audit_policy.py), never by an OCA rule. With Construction: auditlog's
+# create hook reads every stored field in the middle of the create, so an amount a person entered in an editable
+# computed field was replaced by the computed one (a recovered advance of 50 became 20 without a word), and creating a
+# custody after a payment failed with "Could not find all values of account.payment to flush". Its documents have a
+# native policy; its lines and postings are covered by the documents' own frozen approvals.
 NATIVE_ONLY_PREFIX = ('ncollection.construction.',)
 
 _WITHDRAWING = []   # non-empty while this process withdraws platform rules (see _nc_seed_rules)

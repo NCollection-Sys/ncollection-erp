@@ -842,6 +842,14 @@ class AccountMove(models.Model):
                 raise UserError(self.env._(
                     "This invoice no longer says what %s says. Cancel it and create it again from the document.",
                     self.env[event.res_model].sudo().browse(event.res_id).display_name))
+        if self.filtered(lambda m: m.state == 'posted')._nc_construction_retired():
+            raise UserError(self.env._(
+                "This entry was cancelled with its construction document. It is not posted again."))
+
+    def _nc_construction_retired(self):
+        """Events whose entry was cancelled or reversed: the entry stays as it is, whatever took its place."""
+        return self.env['ncollection.construction.posting'].sudo().search([
+            ('move_id', 'in', self.ids), ('active_event', '=', False)])
 
     def _nc_construction_guard(self, reverse=False):
         """An entry a construction document made is undone from that document, so both always tell the same story. The
@@ -849,11 +857,16 @@ class AccountMove(models.Model):
         as superuser, so the caller decides that one by what is recorded."""
         if (self.env.su and not reverse) or not self.ids:
             return
+        # an entry already undone, and the entry that undid it, are closed history
+        if self.reversed_entry_id._nc_construction_retired() or (
+                self._nc_construction_retired() and not (reverse and self._nc_first_reversal())):
+            raise UserError(self.env._("This entry was undone with its construction document, so it stays as it is."))
         for event in self._nc_construction_events():
             document = self.env[event.res_model].sudo().browse(event.res_id)
             if reverse or event.purpose != 'invoice':
-                raise UserError(self.env._("This entry belongs to %s. Cancel or reverse that document instead.",
-                                           document.display_name))
+                raise UserError(self.env._(
+                    "This entry belongs to %s. Cancel or reverse that document instead.", document.display_name
+                    if event.company_id in self.env.companies else self.env._("another company's document")))
             if event.move_id.state == 'posted':
                 if document.reversed_by_id.move_id.filtered(lambda m: m.state != 'cancel'):
                     raise UserError(self.env._("%s was reversed, so its invoice stays.", document.display_name))
@@ -862,6 +875,15 @@ class AccountMove(models.Model):
             [('state', '=', 'approved'), ('source_line_id.move_id', 'in', self.ids)], limit=1)
         if shared:
             raise UserError(self.env._("The cost of this entry was shared by %s. Cancel that first.", shared.name))
+
+    def _nc_first_reversal(self):
+        """The reversal its own document is making now: the entry is posted and nothing else reverses it."""
+        return all(move.state == 'posted' and len(move.reversal_move_ids) <= 1 for move in self)
+
+    def write(self, vals):
+        if vals.get('state') in ('draft', 'cancel'):        # also without the buttons
+            self._nc_construction_guard()
+        return super().write(vals)
 
     def button_draft(self):
         self._nc_construction_guard()

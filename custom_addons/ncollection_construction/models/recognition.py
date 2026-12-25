@@ -55,9 +55,18 @@ class ConstructionRecognition(models.Model):
                     lambda c: c.is_opening and c.state == 'approved').mapped('gross_amount')))
 
     def _opening_confirmed(self, contract):
-        """The opening balance was approved after these were drafted: they start from it."""
+        """The opening balance was approved after these were drafted: they start from it. After one is approved it is
+        too late: its entry holds revenue the opening balance says was already in the books."""
+        self._refuse_late_opening(contract)
         self.sudo().search([('contract_id', '=', contract.id), ('state', 'in', ('draft', 'submitted', 'rejected'))]
                            )._compute_opening()
+
+    @api.model
+    def _refuse_late_opening(self, contract):
+        booked = self.sudo().search([('contract_id', '=', contract.id), ('state', '=', 'approved')], limit=1)
+        if booked:
+            raise UserError(self.env._("Revenue was already recognised by %s. Cancel it, bring in the history, then "
+                                       "recognise again.", booked.name))
 
     def _others(self):
         return self.sudo().search([('contract_id', '=', self.contract_id.id), ('state', '=', 'approved'),

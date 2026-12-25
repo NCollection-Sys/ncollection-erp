@@ -61,7 +61,8 @@ DEFAULT_POLICY_MODELS = (
     'ncollection.construction.payment.request', 'ncollection.construction.allocation',
     'ncollection.construction.material.request', 'ncollection.construction.material.move',
     'ncollection.construction.inspection', 'ncollection.construction.ncr', 'ncollection.construction.dispute',
-    'ncollection.construction.policy', 'ncollection.construction.approval.rule',
+    'ncollection.construction.policy', 'ncollection.construction.approval.rule', 'ncollection.construction.forecast',
+    'ncollection.construction.boq', 'ncollection.construction.itp',
 )
 
 SECRET_NAME = re.compile(r'(passw|token|secret|api_?key|signature|totp|otp_|_otp|_hash$|hash_|session|private|'

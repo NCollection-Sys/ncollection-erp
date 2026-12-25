@@ -719,6 +719,7 @@ class ConstructionImport(models.Model):
             raise RowError(self.env._("The contract is not in force."))
         if contract.certificate_ids.filtered(lambda c: not c.is_opening and c.state != 'cancelled'):
             raise RowError(self.env._("Bring in the history before the first new certificate."))
+        self.env['ncollection.construction.recognition']._refuse_late_opening(contract)
         for number, v in rows:
             try:
                 lines.append((self._item(contract, v['item']).id, self._number(v['quantity'], self.env._("Quantity"))))
