@@ -84,7 +84,8 @@ class ProductBrandingLoginContent(models.Model):
     login_headline_ar = fields.Char(string='Headline (Arabic)')
     login_description_en = fields.Text(string='Description (English)')
     login_description_ar = fields.Text(string='Description (Arabic)')
-    login_tagline_en = fields.Char(string='Tagline (English)', help="A few words under the system name, e.g. Cloud ERP.")
+    login_tagline_en = fields.Char(string='Tagline (English)',
+                                   help="A few words under the system name, e.g. Cloud ERP.")
     login_tagline_ar = fields.Char(string='Tagline (Arabic)')
     login_point_ids = fields.One2many('ncollection.login.point', 'brand_id', string='Feature points')
 
@@ -98,7 +99,8 @@ class ProductBrandingLoginContent(models.Model):
     # ------------------------------------------------------------------ what the sign-in page reads
     @api.model
     def _nc_login_content(self, lang=None):
-        """``{'tagline', 'headline', 'description', 'points', 'features', 'custom_points'}`` in Arabic for an Arabic ``lang``, else English.
+        """What the page shows (``tagline``, ``headline``, ``description``, ``points``, ``features``,
+        ``custom_points``) in Arabic for an Arabic ``lang``, else English.
         A missing Arabic value falls back to the English one; empty values mean 'the template's default'."""
         record = self.sudo().search([], limit=1)
         arabic = (lang or self.env.lang or '').startswith('ar')
@@ -106,7 +108,8 @@ class ProductBrandingLoginContent(models.Model):
         def pick(en, ar):
             return ((ar if arabic else '') or en or '').strip()
         if not record:
-            return {'tagline': '', 'headline': '', 'description': '', 'points': [], 'features': [], 'custom_points': False}
+            return {'tagline': '', 'headline': '', 'description': '', 'points': [], 'features': [],
+                    'custom_points': False}
         features = [{'text': pick(p.text_en, p.text_ar), 'icon': p.icon or DEFAULT_ICON}
                     for p in record.login_point_ids if p.visible]
         return {

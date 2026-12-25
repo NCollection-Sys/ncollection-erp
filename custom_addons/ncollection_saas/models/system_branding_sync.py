@@ -70,10 +70,12 @@ class TenantSystemBrandingSync(models.Model):
         # Same self-healing rule as the rate: a failed push drops the key, so the next attempt is the payload that
         # is known to work.
         if state != 'ok':
-            self.filtered(lambda t: t.config_sync_accepts_system_branding or t.config_sync_accepts_login_content
-                          ).sudo().write({'config_sync_accepts_system_branding': False,
-                                         'config_sync_accepts_login_content': False,
-                                         'config_sync_accepts_login_details': False})
+            self.filtered(
+                lambda t: t.config_sync_accepts_system_branding or t.config_sync_accepts_login_content).sudo().write({
+                    'config_sync_accepts_system_branding': False,
+                    'config_sync_accepts_login_content': False,
+                    'config_sync_accepts_login_details': False,
+                })
         return super()._config_sync_record(state, error=error)
 
     def _config_sync_vals(self):
