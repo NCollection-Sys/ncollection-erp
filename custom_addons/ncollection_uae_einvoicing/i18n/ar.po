@@ -405,6 +405,7 @@ msgstr "مستند مزوّد الخدمة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__at
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__at
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__at
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__at
 msgid "At"
 msgstr "في"
 
@@ -506,6 +507,8 @@ msgstr "إشعار رجعي"
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_secret_wizard_form
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_live_wizard_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_settle_wizard_form
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -559,6 +562,10 @@ msgstr "تاريخ الإغلاق"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__company_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__company_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__company_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__company_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__company_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__company_id
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
 msgid "Company"
 msgstr "الشركة"
 
@@ -659,6 +666,11 @@ msgstr "إنشاء حزمة الأدلة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -690,6 +702,11 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -790,6 +807,7 @@ msgstr "فشل التسليم، ومزوّد الخدمة يعيد المحاو�
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__detail
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__detail
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__detail
 msgid "Detail"
 msgstr "التفاصيل"
 
@@ -844,6 +862,12 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_platform_entry__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_role__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_res_users__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -1033,6 +1057,10 @@ msgstr "نهاية السنة الميلادية"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__environment
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_bound_environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__candidate_environment
 msgid "Environment"
 msgstr "البيئة"
 
@@ -1226,6 +1254,7 @@ msgstr "العنوان"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__history_ids
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__history_ids
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
 msgid "History"
 msgstr "السجل"
 
@@ -1275,6 +1304,12 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_platform_entry__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_role__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_res_users__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ir_module_module__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -1285,6 +1320,7 @@ msgstr "مفتاح عدم التكرار"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
 msgid "Identity"
 msgstr "الهوية"
 
@@ -1307,6 +1343,7 @@ msgstr "قيد المعالجة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__inbound_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__inbound_id
 msgid "Inbound"
 msgstr "وارد"
 
@@ -1441,6 +1478,11 @@ msgstr "آخر استعلام عن الحالة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -1472,6 +1514,11 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -2129,6 +2176,7 @@ msgstr "يوفّره موديول ncollection_uae_einvoicing_<asp>."
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__provider_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__provider_id
 msgid "Provider"
 msgstr "المزوّد"
 
@@ -2557,6 +2605,7 @@ msgstr "مزوّد الخدمة المعتمد"
 #. module: ncollection_uae_einvoicing
 #: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_provider
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_list
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
 msgid "Service providers (ASP)"
 msgstr "مزوّدو الخدمة المعتمدون"
 
@@ -2654,6 +2703,7 @@ msgstr "الموضوع"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__submission_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__submission_id
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__submission_id
 msgid "Submission"
 msgstr "الإرسال"
 
@@ -4343,6 +4393,7 @@ msgstr "تظهر مشاكل الفوترة الإلكترونية هنا تلق�
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route__environment__production
 msgid "Production"
 msgstr "بيئة الإنتاج"
 
@@ -4458,6 +4509,8 @@ msgstr "المرسلة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__followed_count
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_followed_count
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__followed_count
 msgid "Sent, answer still open"
 msgstr "أُرسلت، والرد النهائي لم يصل بعد"
 
@@ -4538,6 +4591,7 @@ msgstr "يشغّل الإشعارات الفورية ويؤكد السماح ب�
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__company_tin
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__company_tin
 msgid "TIN"
 msgstr "رقم التعريف الضريبي (TIN)"
 
@@ -4654,6 +4708,7 @@ msgstr "طلبات كثيرة جداً"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__typed_tin
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__typed_tin
 msgid "Type the company's TIN"
 msgstr "اكتب رقم التعريف الضريبي (TIN) للشركة"
 
@@ -5859,6 +5914,7 @@ msgstr "بدأ استخدامه"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_settle_wizard_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
 msgid "Record it"
 msgstr "تسجيل"
 

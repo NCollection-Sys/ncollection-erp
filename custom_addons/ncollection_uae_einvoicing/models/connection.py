@@ -102,7 +102,8 @@ class EInvoiceRoute(models.Model):
         self._nc_engine_only()
         return super().write(vals)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _unlink_never(self):
         raise UserError(self.env._("The route of a company is part of its e-invoicing record and is never deleted."))
 
     def _nc_engine_only(self):
@@ -177,7 +178,8 @@ class EInvoiceRouteEvent(models.Model):
             raise UserError(self.env._("The connection history is append-only."))
         return super().write(vals)
 
-    def unlink(self):
+    @api.ondelete(at_uninstall=True)
+    def _unlink_never(self):
         raise UserError(self.env._("The connection history is append-only."))
 
 
@@ -339,6 +341,8 @@ class EInvoiceConnection(models.Model):
         if files - mine:
             (files - mine).with_env(self.env).check_access('read')
             kept = mine | (files - mine)._nc_archive_copy(event)
+            # past this model's own guard, which would treat the copy as another change
+            # pylint: disable-next=super-method-mismatch
             super(EInvoiceConnection, self.sudo()).write({'nc_appointment_attachment_ids': [(6, 0, kept.ids)]})
 
     @api.ondelete(at_uninstall=False)
@@ -447,30 +451,33 @@ class EInvoiceConnection(models.Model):
     def _nc_approval_problems(self):
         """Before this connection may be put to use at all, as sentences."""
         self.ensure_one()
-        record, _ = self.sudo(), self.env._
+        record = self.sudo()
         problems = []
         if not record.adapter or not contract.find(record.adapter):
-            return [_("Choose an installed service provider.")]
+            return [self.env._("Choose an installed service provider.")]
         if not record._nc_is_checked():
-            problems.append(_("Check the connection first: the provider has not confirmed it."))
+            problems.append(self.env._("Check the connection first: the provider has not confirmed it."))
         if not record._nc_account_key():
-            problems.append(_("The company has no TIN, so the account cannot be tied to it."))
+            problems.append(self.env._("The company has no TIN, so the account cannot be tied to it."))
         elif record._nc_is_bound() and (record.nc_bound_adapter, record.nc_bound_environment,
                                         record.nc_bound_account) != (
                 record.adapter, record._nc_environment(), record._nc_account_key()):
-            problems.append(_("The account is not the one this connection was used with. Create another connection."))
+            problems.append(self.env._(
+                "The account is not the one this connection was used with. Create another connection."))
         if record._nc_other_environment():
-            problems.append(_("This company already exchanged e-invoices in the other environment. Use a separate "
-                              "workspace for sandbox tests."))
+            problems.append(self.env._(
+                "This company already exchanged e-invoices in the other environment. Use a separate "
+                "workspace for sandbox tests."))
         # what was set aside may be at its provider too: its numbers are settled before anybody else sends
         for aside in self.sudo().search([('company_id', '=', record.company_id.id), ('id', '!=', record.id),
                                          ('nc_link_state', '=', 'quarantined')]):
             problems += ['%s: %s' % (aside.name, problem) for problem in aside._nc_drain_problems()]
         if scope_of(record._nc_environment()) == 'production':
             if not record._nc_appointed():
-                problems.append(_("Record the company's appointment of this provider: reference, date and evidence."))
+                problems.append(self.env._(
+                    "Record the company's appointment of this provider: reference, date and evidence."))
             if not record.nc_live_ok:
-                problems.append(_("Confirm production for this company."))
+                problems.append(self.env._("Confirm production for this company."))
         return problems
 
     def _nc_other_environment(self):

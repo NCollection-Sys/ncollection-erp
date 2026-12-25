@@ -4,7 +4,7 @@ It never sends a document, and it answers none of the open questions of docs/mar
 that need one.
 
 Opt-in: it refuses to run unless DOCFLOW_SANDBOX=1. The login is read from the environment, never
-printed and never stored. Run it in an Odoo shell of a throwaway database that has the DocFlow module and ONE connection
+printed and never stored. Run it in an Odoo shell of a throwaway database with the DocFlow module and ONE connection
 (sandbox, with its company ID), as:  odoo shell -d <db> < scripts/dev/docflow_sandbox_check.py
 """
 import os

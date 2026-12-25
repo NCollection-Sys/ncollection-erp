@@ -311,10 +311,11 @@ class DocflowAdapter(contract.AdapterBase):
             data = envelope.get('data')
             claimed = _guid(data.get('id') if isinstance(data, dict) else data)
             try:
-                if claimed and self._stored(claimed)[0] == request.einvoice_uuid.lower():
-                    return self._accepted(request, claimed, digest=digest)
+                proven = bool(claimed) and self._stored(claimed)[0] == request.einvoice_uuid.lower()
             except contract.AdapterError:
-                pass  # not readable yet: the engine looks for the document before anything else happens
+                proven = False  # not readable yet: the engine looks for the document before anything else happens
+            if proven:
+                return self._accepted(request, claimed, digest=digest)
             return self._failed(request, _error(
                 'TRANSIENT', 'accepted-without-id', 'accepted, but the document is not proven yet'), digest)
         # anything else says nothing certain about what DocFlow kept

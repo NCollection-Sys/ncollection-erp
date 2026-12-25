@@ -140,16 +140,20 @@ class EInvoiceAlert(models.Model):
             'jobs_stale': _("Tell the system operator: the background worker or its schedule stopped."),
             'sync_overdue': _("Check the connection on the service provider. Nothing is lost: the next check reads "
                               "everything since the last one."),
-            'provider_review': _("Open the e-invoice: it shows the provider's word. Ask the provider what happened "
-                                 "before anything is corrected or sent again."),
-            'route': _("They are not sent by themselves. An activation administrator takes them back on the old "
-                       "connection; then submit them again."),
-            'old_access': _("Its answers are still awaited. Renew its credentials, or settle every open one with the "
-                            "provider's written statement."),
-            'quarantine': _("Open the connection: it says why. Nothing is sent through it."),
-            'inbound_none': _("The service provider in use is not known to deliver received e-invoices here. Read "
-                              "them in its own portal, or choose another provider."),
-            'drain': _("New e-invoices are not accepted until the change is finished or cancelled."),
+            'provider_review': self.env._(
+                "Open the e-invoice: it shows the provider's word. Ask the provider what happened before "
+                "anything is corrected or sent again."),
+            'route': self.env._(
+                "They are not sent by themselves. An activation administrator takes them back on the old "
+                "connection; then submit them again."),
+            'old_access': self.env._(
+                "Its answers are still awaited. Renew its credentials, or settle every open one with the "
+                "provider's written statement."),
+            'quarantine': self.env._("Open the connection: it says why. Nothing is sent through it."),
+            'inbound_none': self.env._(
+                "The service provider in use is not known to deliver received e-invoices here. Read them "
+                "in its own portal, or choose another provider."),
+            'drain': self.env._("New e-invoices are not accepted until the change is finished or cancelled."),
             'jobs_failed': _("Tell the system operator: a job stopped with an error and does not repeat itself."),
             'stuck': _("Open them and refresh the status. If nothing changes, ask the provider."),
             'inbound_missing': _("The provider lists them but they were not read yet. Check the connection."),
