@@ -111,11 +111,15 @@ class TestImport(ConstructionCommon):
                    ['S-1', 'P-1', 'NC Test Subcontractor', 'Labour', 'A', 100, 25]], role)
         rows = [['Reference', 'Contract', 'Item code', 'Quantity', 'Date'], ['H-1', 'C-1', 'A', 40, '2025-12-31']]
         self.load('certified', rows, 'accountant')
+        self.assertEqual((contract.certificate_ids.state, contract.certified_amount), ('submitted', 0),
+                         'a balance is confirmed by somebody else')
+        self.confirm(contract.certificate_ids)
         self.assertEqual(self.load('certified', rows, 'accountant').known_count, 1)
         item = self.item(contract)
         self.assertEqual((item.accepted_qty, item.certified_qty, contract.certified_amount,
                           contract.retention_balance), (40, 40, 4000, 0))
         opening = contract.certificate_ids
+        self.assertEqual(opening.approval_log_ids.mapped('decision'), ['submitted', 'approved', 'approved'])
         with self.assertRaises(UserError):
             opening.with_user(self.users['accountant']).action_create_invoice()
         self.measure(contract, 10)
@@ -133,6 +137,8 @@ class TestImport(ConstructionCommon):
         self.load('custodies', [['Reference', 'Project', 'Holder', 'Amount'],
                                 ['K-1', 'P-1', 'NC Test Site Engineer', 700]], 'accountant')
         custody = self.env[M % 'custody'].search([('project_id', '=', self.project.id)])
+        self.assertEqual((custody.balance, custody.state), (0, 'submitted'))
+        self.confirm(custody)
         self.assertEqual((custody.balance, custody.state), (700, 'approved'))
         more = self.batch('custodies', [['Reference', 'Project', 'Holder', 'Amount'],
                                         ['K-2', 'P-1', 'NC Test Site Engineer', 1]], 'accountant')
@@ -142,6 +148,56 @@ class TestImport(ConstructionCommon):
                                ['X-1', 'P-1', 'Old diesel', 300, move.name, 'A']], 'accountant')
         self.assertEqual(self.env['account.move'].search_count([]), entries, 'opening history posts nothing')
         self.assertEqual(self.env[M % 'cost']._summary(self.project)['actual'], 300)
+
+    def confirm(self, document):
+        for role in ('project_manager', 'approver'):
+            document.with_user(self.users[role]).action_approve()
+
+    def test_opening_retention_and_advance(self):
+        contract = self._make_contract([('A', 100, 100)], retention_percent=5, advance_amount=1000,
+                                       advance_recovery_percent=10, tax_ids=False)
+        rows = [['Reference', 'Contract', 'Item code', 'Quantity', 'Date', 'Retention still held',
+                 'Advance still to recover'], ['H-9', contract.name, 'A', 40, '2025-12-31', 200, 600]]
+        self.load('certified', rows, 'accountant')
+        self.confirm(contract.certificate_ids)
+        self.assertEqual((contract.certified_amount, contract.retention_balance, contract.advance_balance),
+                         (4000, 200, 600))
+        self.measure(contract, 10)
+        doc = self.certify(contract, 10)
+        self.assertEqual((doc.retention_amount, doc.advance_amount, doc.net_amount), (50, 100, 850))
+        self.assertEqual(self.invoice(doc).amount_total, 850)
+        self.assertEqual((contract.retention_balance, contract.advance_balance), (250, 500))
+
+    def test_opening_history_without_separate_duties(self):
+        self.company.nc_construction_segregation = False
+        contract = self._make_contract([('A', 100, 100)], advance_amount=1000, tax_ids=False)
+        rows = [['Reference', 'Contract', 'Item code', 'Quantity', 'Date', 'Advance still to recover'],
+                ['H-7', contract.name, 'A', 60, '2025-12-31', 400]]
+        self.load('certified', rows, 'accountant')
+        self.assertEqual((contract.certified_amount, contract.item_ids.accepted_qty), (6000, 60))
+        with self.assertRaises(UserError):      # the advance was paid in full long ago
+            self.certify(contract, kind='advance', claim_amount=600)
+
+    def test_opening_quantities_come_with_their_certificate(self):
+        contract = self._make_contract([('A', 100, 100)], tax_ids=False)
+        self.load('certified', [['Reference', 'Contract', 'Item code', 'Quantity', 'Date'],
+                                ['H-8', contract.name, 'A', 30, '2025-12-31']], 'accountant')
+        with self.assertRaises(UserError):
+            contract.certificate_ids.opening_measurement_id.with_user(self.users['project_manager']).action_approve()
+
+    def test_an_import_belongs_to_whoever_uploaded_it(self):
+        mine = self.batch('boq', [['Code', 'Description'], ['A', 'Secret price list']])
+        mine.action_match()
+        other = self.users['accountant']
+        for model in ('import', 'import.column', 'import.error'):
+            self.assertFalse(self.env[M % model].with_user(other).search([]), model)
+        with self.assertRaises(AccessError):
+            mine.with_user(other).read(['file'])
+        with self.assertRaises(AccessError):
+            mine.column_ids.with_user(other).write({'field': 'code'})
+        own = self.batch('custodies', [['Reference'], ['1']], 'accountant')
+        with self.assertRaises(AccessError):
+            mine.column_ids[:1].with_user(self.users['surveyor']).write({'import_id': own.id})
 
     def test_who_may_import(self):
         batch = self.batch('projects', [['Reference', 'Name'], ['1', 'X']], 'surveyor')

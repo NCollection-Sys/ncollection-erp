@@ -135,6 +135,34 @@ class TestMaterials(ConstructionCommon):
         self.assertEqual(self.env[M % 'cost']._summary(self.project)['actual'], 1000)
         self.assertEqual(self.ledger('material_cost'), 1000)
 
+    def test_a_quotation_commits_nothing_and_inventory_returns_count(self):
+        doc = self.request()
+        buyer = doc.with_user(self.users['procurement'])
+        buyer.line_ids.vendor_id = self.sub.id
+        buyer.action_create_rfq()
+        order = self.orders(doc)
+        order.order_line.price_unit = 10
+        Cost = self.env[M % 'cost']
+        self.assertEqual(Cost._summary(self.project)['committed'], 0)
+        self.receive(order, 200)
+        self.move('transfer', 120)
+        used = self.move('consume', 100)
+        picking = self.env['stock.picking'].browse(used.picking_ref)
+        wizard = self.env['stock.return.picking'].with_context(
+            active_id=picking.id, active_ids=picking.ids, active_model='stock.picking').create({})
+        wizard.product_return_moves.quantity = 40
+        back = self.env['stock.picking'].browse(wizard.action_create_returns()['res_id'])
+        back.move_ids.picked = True
+        back.button_validate()
+        self.env.invalidate_all()
+        row = self.plan()
+        self.assertEqual((row['used'], row['site'], self.onhand(self.project._nc_site_location())), (60, 60, 60))
+        rows = self.env[M % 'report'].with_user(self.users['manager']).run(
+            'consumption', {'project_ids': self.project.ids})['rows']
+        self.assertEqual(sorted(row['cells'][7] for row in rows), [60, 120])
+        self.assertEqual((Cost._summary(self.project)['actual'], Cost._summary(self.project)['committed']),
+                         (600, 1400))
+
     def test_split_and_cancelled_orders(self):
         doc = self.request()
         buyer = doc.with_user(self.users['procurement'])

@@ -106,6 +106,7 @@ msgstr "%s (قالب)"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
 #: code:addons/ncollection_construction/models/cost.py:0
 #: code:addons/ncollection_construction/models/expense.py:0
 #: code:addons/ncollection_construction/models/material.py:0
@@ -182,6 +183,12 @@ msgstr "ما زال %s في العهدة. قم بتسويته أو ردّه أو
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/policy.py:0
+msgid "%s keeps its account: revenue recognised over time already has a balance there."
+msgstr "يبقى حساب %s كما هو: للإيراد المعترف به على مدى الزمن رصيد فيه بالفعل."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/boq.py:0
 msgid "%s needs a unit and a quantity."
 msgstr "%s يحتاج وحدة وكمية."
@@ -197,6 +204,24 @@ msgstr "تم ترحيل %s من قبل."
 #: code:addons/ncollection_construction/models/workflow.py:0
 msgid "%s was already submitted."
 msgstr "تم إرسال %s من قبل."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "%s was not accepted."
+msgstr "لم يُقبل %s."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "%s was reversed, so its invoice stays."
+msgstr "تم عكس %s، لذلك تبقى فاتورته كما هي."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/payment_request.py:0
+msgid "%s was reversed, so nothing is paid on it."
+msgstr "تم عكس %s، لذلك لا يُدفع عنه شيء."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -268,6 +293,12 @@ msgstr "لا يمكن تعديل عدم مطابقة مغلق."
 #: code:addons/ncollection_construction/models/project.py:0
 msgid "A construction project belongs to one company."
 msgstr "مشروع المقاولات يخص شركة واحدة."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/project.py:0
+msgid "A construction project needs a cost centre of its own."
+msgstr "يحتاج مشروع المقاولات إلى مركز تكلفة خاص به."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -365,9 +396,21 @@ msgstr "حساب مدينين، بحيث تُسوّى مستحقات صاحب ا
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/certificate.py:0
+msgid "A retention release carries no tax here: the tax was due with the work."
+msgstr "الإفراج عن ضمان الأعمال لا يحمل ضريبة هنا: استُحقت الضريبة مع الأعمال."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
 #: code:addons/ncollection_construction/models/measurement.py:0
 msgid "A reversal already exists."
 msgstr "يوجد مستند عكسي بالفعل."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/workflow.py:0
+msgid "A reversal mirrors its original, so it cannot be changed. Cancel it instead."
+msgstr "مستند العكس مطابق لأصله، لذلك لا يمكن تعديله. ألغه بدلًا من ذلك."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -537,6 +580,11 @@ msgstr "تم الإجراء"
 #: code:addons/ncollection_construction/models/quality.py:0
 msgid "Action done by %s"
 msgstr "تم الإجراء بواسطة %s"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__done_by_id
+msgid "Action recorded by"
+msgstr "سجّل الإجراء"
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_ncr_form
@@ -803,9 +851,20 @@ msgid "Advance recovery is between 0 and 100%."
 msgstr "نسبة استرداد الدفعة المقدمة بين 0 و100%."
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/wizards/data_import.py:0
+msgid "Advance still to recover"
+msgstr "المتبقي من الدفعة المقدمة"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__advance_balance
 msgid "Advance to recover"
 msgstr "المتبقي للاسترداد من الدفعة المقدمة"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__opening_advance
+msgid "Advance to recover from before"
+msgstr "رصيد دفعة مقدمة سابق"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__advance_received_account_id
@@ -1504,14 +1563,14 @@ msgstr "المستخلص"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
-msgid "Certificate %s is not final"
-msgstr "المستخلص %s ليس نهائيًا"
+msgid "Certificate %s has no posted invoice"
+msgstr "المستخلص %s ليس له فاتورة مرحّلة"
 
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
-msgid "Certificate %s is not invoiced"
-msgstr "المستخلص %s غير مفوتر"
+msgid "Certificate %s is not final"
+msgstr "المستخلص %s ليس نهائيًا"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__certificate_line_ids
@@ -1561,6 +1620,11 @@ msgstr "المبلغ المعتمد"
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Certified and paid"
 msgstr "المعتمد والمدفوع"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__signed_before_amount
+msgid "Certified before"
+msgstr "المعتمد قبل ذلك"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -2220,6 +2284,11 @@ msgid "Contract value"
 msgstr "قيمة العقد"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__signed_contract_amount
+msgid "Contract value at signature"
+msgstr "قيمة العقد عند التوقيع"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation__origin__contractor
@@ -2353,6 +2422,12 @@ msgstr "طريقة التكلفة إلى التكلفة تحتاج موازنة 
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/recognition.py:0
+msgid "Cost to cost needs one owner contract per project: the costs of %s belong to several."
+msgstr "طريقة التكلفة إلى التكلفة تحتاج عقد مالك واحدًا لكل مشروع: تكاليف %s تخص أكثر من عقد."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
@@ -2478,6 +2553,12 @@ msgstr "أنشأه"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__create_date
 msgid "Created on"
 msgstr "تاريخ الإنشاء"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "Credit note %(credit)s reduced %(invoice)s without a certificate"
+msgstr "خفّض الإشعار الدائن %(credit)s الفاتورة %(invoice)s دون مستخلص"
 
 #. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_ncr__severity__critical
@@ -5133,8 +5214,8 @@ msgstr "هؤلاء المستخدمون فقط"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
-msgid "Only used and wasted material is a cost."
-msgstr "المواد المستخدمة والهالكة فقط هي التكلفة."
+msgid "Only used and wasted material is a cost. What Inventory took back is left out."
+msgstr "المواد المستخدمة والتالفة فقط هي تكلفة. ما استرجعه المخزون مستبعد."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__amount_total
@@ -5166,6 +5247,11 @@ msgstr "عدم مطابقة مفتوح %s"
 #: model_terms:ir.actions.act_window,help:ncollection_construction.action_project
 msgid "Open the first construction project"
 msgstr "افتح أول مشروع مقاولات"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__opening_measurement_id
+msgid "Opening Measurement"
+msgstr "الحصر الافتتاحي"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -5495,6 +5581,12 @@ msgid "Parent code"
 msgstr "كود العنوان الأعلى"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Part of this advance was already recovered. Reverse that first."
+msgstr "تم استرداد جزء من هذه الدفعة المقدمة. اعكس الاسترداد أولًا."
+
+#. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_material_request__purchase_status__partial
 msgid "Partly ordered"
 msgstr "مطلوب جزئيًا"
@@ -5806,6 +5898,12 @@ msgid "Post or cancel the invoice of %s first."
 msgstr "رحّل فاتورة %s أو ألغها أولًا."
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Post the invoice of %s first."
+msgstr "رحّل فاتورة %s أولًا."
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation__source_line_id
 msgid "Posted cost"
 msgstr "التكلفة المرحّلة"
@@ -5879,9 +5977,19 @@ msgid "Price"
 msgstr "السعر"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__price_gap
+msgid "Price Gap"
+msgstr "فرق السعر"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_boq_form
 msgid "Price used"
 msgstr "السعر المستخدم"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__priced_boq_id
+msgid "Priced Boq"
+msgstr "مقايسة التسعير"
 
 #. module: ncollection_construction
 #: model:res.groups,name:ncollection_construction.group_price
@@ -6303,6 +6411,11 @@ msgid "Recognised before"
 msgstr "المعترف به سابقًا"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__opening_amount
+msgid "Recognised before this system"
+msgstr "معترف به قبل هذا النظام"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Recognised revenue"
@@ -6451,6 +6564,12 @@ msgstr "تقدير التكلفة المتبقية"
 #: model:ir.model,name:ncollection_construction.model_ncollection_construction_forecast_line
 msgid "Remaining cost line"
 msgstr "سطر التكلفة المتبقية"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/workflow.py:0
+msgid "Remove the lines first: they belong to the other project or contract."
+msgstr "احذف البنود أولًا: فهي تخص المشروع أو العقد الآخر."
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
@@ -6631,6 +6750,11 @@ msgid "Retention held"
 msgstr "المحتجز القائم"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__opening_retention
+msgid "Retention held before"
+msgstr "رصيد ضمان أعمال سابق"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__retention_receivable_account_id
 msgid "Retention held by customers"
 msgstr "محتجزات لدى العملاء"
@@ -6670,6 +6794,12 @@ msgstr "الإفراج عن المحتجز، العقد %s"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/wizards/data_import.py:0
+msgid "Retention still held"
+msgstr "ضمان الأعمال المحتجز"
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/policy.py:0
 msgid "Retention, advance and contract balances need balance sheet accounts that are neither the receivable nor the payable account."
 msgstr "أرصدة المحتجز والدفعات المقدمة والعقود تحتاج حسابات ميزانية ليست حساب المدينين ولا حساب الدائنين."
@@ -6701,9 +6831,20 @@ msgid "Revenue Recognition"
 msgstr "الاعتراف بالإيراد"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_recognition__opening_amount
+msgid "Revenue already in the books when the contract's history was brought in. It is not recognised again."
+msgstr "إيراد مسجل في الدفاتر عند إدخال تاريخ العقد. لا يُعترف به مرة أخرى."
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__revenue
 msgid "Revenue of the period"
 msgstr "إيراد الفترة"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/recognition.py:0
+msgid "Revenue over time is measured in the company's currency. %s is in another one, so its accountant records it with a journal entry."
+msgstr "يُقاس الإيراد على مدى الزمن بعملة الشركة. %s بعملة أخرى، لذلك يسجله المحاسب بقيد يومية."
 
 #. module: ncollection_construction
 #: model:ir.model,name:ncollection_construction.model_ncollection_construction_recognition
@@ -6715,6 +6856,11 @@ msgstr "الاعتراف بالإيراد"
 #: code:addons/ncollection_construction/models/recognition.py:0
 msgid "Revenue was already recognised up to %s."
 msgstr "تم الاعتراف بالإيراد بالفعل حتى %s."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__reversal_line_id
+msgid "Reversal Line"
+msgstr "بند العكس"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7038,14 +7184,9 @@ msgid "Shortage"
 msgstr "النقص"
 
 #. module: ncollection_construction
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__signed_before_amount
-msgid "Certified before"
-msgstr "المعتمد قبل ذلك"
-
-#. module: ncollection_construction
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__signed_contract_amount
-msgid "Contract value at signature"
-msgstr "قيمة العقد عند التوقيع"
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_posting__signature
+msgid "Signature"
+msgstr "بصمة المستند"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7157,7 +7298,7 @@ msgstr "مصروفات الموقع"
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_project_project__nc_location
 msgid "Site location"
-msgstr "موقع التخزين بالمشروع"
+msgstr "موقع المشروع"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7567,6 +7708,11 @@ msgid "Taxes"
 msgstr "الضرائب"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__advance_tax_ids
+msgid "Taxes of the advance"
+msgstr "ضرائب الدفعة المقدمة"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
 msgid "Team"
 msgstr "الفريق"
@@ -7610,6 +7756,12 @@ msgstr "المقايسة بها سطور بالفعل."
 #: code:addons/ncollection_construction/models/variation.py:0
 msgid "The BOQ in force starts on %s, so a variation cannot take effect before it."
 msgstr "المقايسة السارية تبدأ في %s، فلا يمكن أن يسري أمر تغيير قبلها."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/boq.py:0
+msgid "The BOQ is in the currency of its contract."
+msgstr "عملة جدول الكميات هي عملة العقد."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7711,6 +7863,24 @@ msgstr "العقد غير ساري."
 #: code:addons/ncollection_construction/models/contract.py:0
 msgid "The contract party is not the project's customer."
 msgstr "طرف العقد ليس عميل المشروع."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "The contract's other advance was invoiced with other taxes."
+msgstr "الدفعة المقدمة الأخرى لهذا العقد فُوترت بضرائب مختلفة."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/project.py:0
+msgid "The cost centre of a construction project is its own and does not change."
+msgstr "مركز تكلفة مشروع المقاولات خاص به ولا يتغير."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "The cost of this entry was shared by %s. Cancel that first."
+msgstr "تم توزيع تكلفة هذا القيد في %s. ألغ التوزيع أولًا."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7828,6 +7998,24 @@ msgstr "يسمح الطلب بـ %s إضافية."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/wizards/data_import.py:0
+msgid "The retention and the advance do not fit the work certified before."
+msgstr "مبلغ الضمان والدفعة المقدمة لا يتناسبان مع الأعمال المعتمدة سابقًا."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "The retention of %s was already released. Reverse the release first."
+msgstr "تم الإفراج عن ضمان %s. اعكس الإفراج أولًا."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "The reversal is not the exact opposite of %s."
+msgstr "مستند العكس ليس مطابقًا تمامًا لعكس %s."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/policy.py:0
 msgid "The site custody account must be a receivable account."
 msgstr "يجب أن يكون حساب عهدة الموقع حساب مدينين."
@@ -7849,6 +8037,11 @@ msgid "The stock already moved. Record a movement in the opposite direction, or 
 msgstr "تحرك المخزون بالفعل. سجّل حركة في الاتجاه المعاكس أو أعد التحويل من المخزون."
 
 #. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_certificate__advance_tax_ids
+msgid "The tax already invoiced with the advance comes off with it."
+msgstr "الضريبة التي فُوترت مع الدفعة المقدمة تُخصم معها."
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/boq.py:0
 msgid "The title belongs to another BOQ."
@@ -7859,6 +8052,13 @@ msgstr "العنوان يخص مقايسة أخرى."
 #: code:addons/ncollection_construction/models/boq.py:0
 msgid "The unit cannot be converted to the owner item's unit."
 msgstr "لا يمكن تحويل الوحدة إلى وحدة بند المالك."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+#: code:addons/ncollection_construction/models/variation.py:0
+msgid "The value changed since this was sent. Reject it and send it again."
+msgstr "تغيّرت القيمة بعد الإرسال. ارفض المستند وأرسله من جديد."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7880,6 +8080,18 @@ msgstr "بند العمل يخص عقدًا آخر."
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 msgid "These columns are required: %s"
 msgstr "هذه الأعمدة مطلوبة: %s"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/measurement.py:0
+msgid "These quantities are accepted together with %s: approve that one."
+msgstr "تُقبل هذه الكميات مع %s: اعتمد ذلك المستند."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/workflow.py:0
+msgid "These steps are shared by every company. Add your own company's steps."
+msgstr "هذه الخطوات مشتركة بين كل الشركات. أضف خطوات شركتك."
 
 #. module: ncollection_construction
 #: model:ir.model.constraint,message:ncollection_construction.constraint_ncollection_construction_boq_revision_unique
@@ -7950,6 +8162,12 @@ msgstr "تم ترحيل هذا المستند من قبل."
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This entry belongs to %s. Cancel or reverse that document instead."
+msgstr "هذا القيد تابع للمستند %s. ألغ المستند أو اعكسه بدلًا من ذلك."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
 msgid "This entry belongs to a construction document. Cancel it instead of deleting it."
 msgstr "هذا القيد يخص مستند مقاولات. ألغِه بدلًا من حذفه."
 
@@ -7970,6 +8188,12 @@ msgstr "تم استيراد هذا الملف من قبل."
 #: code:addons/ncollection_construction/models/quality.py:0
 msgid "This inspection was already decided."
 msgstr "صدر قرار هذا الفحص من قبل."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This invoice no longer says what %s says. Cancel it and create it again from the document."
+msgstr "لم تعد هذه الفاتورة مطابقة لما في %s. ألغها وأنشئها من المستند مرة أخرى."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -8527,6 +8751,11 @@ msgid "What it was for"
 msgstr "الغرض من الصرف"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_posting__signature
+msgid "What the document says of its invoice, compared when it is posted."
+msgstr "ما يقوله المستند عن فاتورته، ويُقارن عند الترحيل."
+
+#. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_recognition__basis
 msgid "What the measure of progress rests on."
 msgstr "ما يستند إليه قياس التقدم."
@@ -8555,6 +8784,12 @@ msgstr "من نفّذ الإجراء لا يتحقق منه."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/workflow.py:0
+msgid "Whoever prepared or submitted a document cannot approve it."
+msgstr "من أعد المستند أو أرسله لا يمكنه اعتماده."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/quality.py:0
 msgid "Whoever requested an inspection does not decide it."
 msgstr "من طلب الفحص لا يصدر قراره."
@@ -8568,12 +8803,6 @@ msgstr "من أرسل مستند مقاولات لا يعتمده، ولا يو�
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_controls__segregation
 msgid "Whoever submits a document cannot approve it, and nobody signs two of its steps."
 msgstr "من أرسل المستند لا يعتمده، ولا يوقع أحد خطوتين من خطواته."
-
-#. module: ncollection_construction
-#. odoo-python
-#: code:addons/ncollection_construction/models/workflow.py:0
-msgid "Whoever submitted a document cannot approve it."
-msgstr "من أرسل المستند لا يمكنه اعتماده."
 
 #. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_inspection_check__point__witness
@@ -8593,6 +8822,11 @@ msgstr "الأعمال"
 #: code:addons/ncollection_construction/models/certificate.py:0
 msgid "Work and deductions belong on a progress certificate."
 msgstr "الأعمال والخصومات مكانها مستخلص التقدم."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_certificate__price_gap
+msgid "Work certified at the price of its date while the contract already has another."
+msgstr "أعمال معتمدة بسعر تاريخها بينما أصبح للعقد سعر آخر."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_project_project__nc_require_inspection
@@ -8681,6 +8915,7 @@ msgstr "دورك في المقاولات لا يسمح بهذا التقرير."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/models/workflow.py:0
 #: code:addons/ncollection_construction/wizards/actions.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0

@@ -103,15 +103,36 @@ class ConstructionContract(models.Model):
         return self.state in ('approved', 'closed')
 
     @api.depends('variation_ids.state', 'variation_ids.amount_delta', 'boq_id', 'state', 'original_amount',
-                 'boq_ids.amount_total')
+                 'boq_ids.amount_total', 'certificate_ids.price_gap')
     def _compute_variations(self):
         for contract in self:
             approved = contract.sudo().variation_ids.filtered(lambda v: v.state == 'approved')
             contract.variation_amount = sum(approved.mapped('amount_delta'))
             contract.extension_days = sum(approved.mapped('extension_days'))
             # not the BOQ total: a new price is worth something only on the work that was still to certify
-            contract.revised_amount = contract.original_amount + contract.variation_amount if contract._is_live() \
+            contract.revised_amount = contract._value_at() if contract._is_live() \
                 else contract.boq_ids[:1].amount_total
+
+    def _value_at(self, date=None):
+        """The approved value, with the variations in effect on ``date`` (all of them without one). Work certified at
+        the price of its own date, when the contract already had another, counts at what it was certified for."""
+        this = self.sudo()
+        variations = this.variation_ids.filtered(
+            lambda v: v.state == 'approved' and (not date or v.effective_date <= date))
+        certificates, gap = this.certificate_ids.filtered(
+            lambda c: c.state == 'approved' and (not date or c.date <= date)), 0.0
+        for certificate in certificates:
+            priced = certificate.priced_boq_id.effective_date
+            gap += certificate._price_gap_at(this._boq_at(date)) if date and priced and priced > date \
+                else certificate.price_gap
+        return this.original_amount + sum(variations.mapped('amount_delta')) + gap
+
+    def _net_of_tax(self, amount):
+        """Prices that include a tax hold money that is neither revenue nor cost."""
+        taxes = self.sudo().tax_ids
+        if not amount or not any(taxes.mapped('price_include')):
+            return amount
+        return taxes.compute_all(amount, self.currency_id, 1.0, partner=self.partner_id)['total_excluded']
 
     @api.depends('certificate_ids.state', 'certificate_ids.move_id.payment_state')
     def _compute_ledger(self):
@@ -122,19 +143,23 @@ class ConstructionContract(models.Model):
             contract.certified_percent = 100.0 * contract.certified_amount / contract.revised_amount \
                 if contract.revised_amount else 0.0
             contract.retention_balance = sum(certificates.mapped('retention_amount')) \
+                + sum(certificates.mapped('opening_retention')) \
                 - sum(certificates.filtered(lambda c: c.kind == 'retention').mapped('claim_amount'))
             contract.advance_balance = sum(
                 certificates.filtered(lambda c: c.kind == 'advance').mapped('claim_amount')) \
+                + sum(certificates.mapped('opening_advance')) \
                 - sum(certificates.mapped('advance_amount'))
-            total = residual = 0.0
+            total = residual = credited = 0.0
             for move in certificates.move_id.filtered(lambda m: m.state == 'posted'):
                 sign = -1 if move.move_type.endswith('refund') else 1
                 total += sign * move.currency_id._convert(
                     move.amount_total, contract.currency_id, contract.company_id, move.date)
                 residual += sign * move.currency_id._convert(
                     move.amount_residual, contract.currency_id, contract.company_id, move.date)
+                credited += sign * move.currency_id._convert(
+                    sum(move._nc_foreign_credits().values()), contract.currency_id, contract.company_id, move.date)
             contract.invoiced_amount, contract.due_amount = total, residual
-            contract.paid_amount = total - residual
+            contract.paid_amount = total - residual - credited
 
     # ------------------------------------------------------------------ rules
     @api.constrains('project_id', 'owner_contract_id', 'direction', 'partner_id', 'currency_id')
@@ -210,9 +235,13 @@ class ConstructionContract(models.Model):
         for doc in contract.certificate_ids.filtered(lambda c: c.state in ('draft', 'submitted', 'rejected')):
             points.append(self.env._("Certificate %s is not final", doc.name))
         for doc in contract.certificate_ids.filtered(
-                lambda c: c.state == 'approved' and not c.is_opening and not c.move_id
+                lambda c: c.state == 'approved' and not c.is_opening and c.move_id.state != 'posted'
                 and not c._is_settled_without_invoice()):
-            points.append(self.env._("Certificate %s is not invoiced", doc.name))
+            points.append(self.env._("Certificate %s has no posted invoice", doc.name))
+        for move in contract.certificate_ids.move_id.filtered(lambda m: m.state == 'posted'):
+            for credit in move._nc_foreign_credits():
+                points.append(self.env._("Credit note %(credit)s reduced %(invoice)s without a certificate",
+                                         credit=credit.name, invoice=move.name))
         for doc in contract.variation_ids.filtered(lambda v: v.state in ('draft', 'submitted')):
             points.append(self.env._("Variation %s is not decided", doc.name))
         for balance, label in ((contract.retention_balance, self.env._("Retention not released: %s")),
@@ -224,6 +253,7 @@ class ConstructionContract(models.Model):
 
     def action_close(self):
         self._require_group('manager', 'accountant')
+        self.check_access('read')
         for contract in self:
             contract.sudo()._construction_lock()
             if contract.state != 'approved':
@@ -235,6 +265,8 @@ class ConstructionContract(models.Model):
             contract.sudo().message_post(body=self.env._("Final settlement: every balance is zero."))
 
     def action_open_points(self):
+        self._require_group('price')
+        self.check_access('read')
         points = self._open_points()
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
             'title': self.env._("Before closing"), 'sticky': bool(points), 'type': 'warning' if points else 'success',

@@ -5,6 +5,7 @@ import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { useService } from "@web/core/utils/hooks";
+import { useSetupAction } from "@web/search/action_hook";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { formatDate, deserializeDate } from "@web/core/l10n/dates";
@@ -38,7 +39,13 @@ export class ConstructionReport extends Component {
             date_to: "",
             ...saved,
         });
-        this.props.setActionState?.(this.state);
+        // coming back from a document finds the same report and filters
+        useSetupAction({
+            getLocalState: () => {
+                const { kind, project, partner, status, date_from, date_to } = this.state;
+                return { filters: { kind, project, partner, status, date_from, date_to } };
+            },
+        });
         onWillStart(async () => {
             this.state.options = await this.orm.call(MODEL, "options", []);
             const kinds = this.state.options.reports.map((r) => r.kind);

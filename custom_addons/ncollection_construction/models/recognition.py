@@ -30,6 +30,9 @@ class ConstructionRecognition(models.Model):
     method = fields.Selection(METHODS, readonly=True, copy=False)
     manual_percent = fields.Float(string='Approved progress %', help="Used only by the approved-percentage method.")
     earned = fields.Monetary(string='Earned to date', readonly=True, copy=False)
+    opening_amount = fields.Monetary(
+        string='Recognised before this system', compute='_compute_opening', store=True, readonly=False,
+        help="Revenue already in the books when the contract's history was brought in. It is not recognised again.")
     billed = fields.Monetary(string='Billed to date', readonly=True, copy=False)
     previous = fields.Monetary(string='Recognised before', readonly=True, copy=False)
     revenue = fields.Monetary(string='Revenue of the period', readonly=True, copy=False)
@@ -43,9 +46,21 @@ class ConstructionRecognition(models.Model):
         for record in self:
             record.name = '%s %s' % (record.contract_id.name or '', record.date or '')
 
+    @api.depends('contract_id')
+    def _compute_opening(self):
+        for record in self:
+            contract, last = record.contract_id.sudo(), record._last()
+            record.opening_amount = last.opening_amount if last else contract._net_of_tax(
+                sum(contract.certificate_ids.filtered(
+                    lambda c: c.is_opening and c.state == 'approved').mapped('gross_amount')))
+
+    def _others(self):
+        return self.sudo().search([('contract_id', '=', self.contract_id.id), ('state', '=', 'approved'),
+                                   ('id', '!=', self._origin.id)])
+
     def _last(self):
         return self.sudo().search([('contract_id', '=', self.contract_id.id), ('state', '=', 'approved'),
-                                   ('id', '!=', self.id)], order='date desc, id desc', limit=1)
+                                   ('id', '!=', self._origin.id)], order='date desc, id desc', limit=1)
 
     def _measure(self):
         """The figures as of the document's date, in company currency."""
@@ -58,18 +73,28 @@ class ConstructionRecognition(models.Model):
         method = policy.recognition_method
         if method == 'invoice':
             raise UserError(self.env._("The approved policy recognises revenue when it is invoiced."))
-        value = contract.currency_id._convert(contract.revised_amount, currency, company, this.date)
+        if contract.currency_id != currency:
+            raise UserError(self.env._(
+                "Revenue over time is measured in the company's currency. %s is in another one, so its accountant "
+                "records it with a journal entry.", contract.name))
+        value = contract._net_of_tax(contract._value_at(this.date))
         if method == 'output':
-            certified = sum(contract.certificate_ids.filtered(
-                lambda c: c.state == 'approved' and c.date <= this.date).mapped('gross_amount'))
-            earned = contract.currency_id._convert(certified, currency, company, this.date)
+            earned = contract._net_of_tax(sum(contract.certificate_ids.filtered(
+                lambda c: c.state == 'approved' and c.date <= this.date).mapped('gross_amount')))
         elif method == 'accepted':
             lines = self.env['ncollection.construction.measurement.line'].sudo().search([
                 ('contract_id', '=', contract.id), ('measurement_id.state', '=', 'approved'),
                 ('date', '<=', this.date)])
-            work = sum(line.accepted_qty * line.item_id.unit_price for line in lines)
-            earned = contract.currency_id._convert(work, currency, company, this.date)
+            work = 0.0
+            for day, done in lines.grouped('date').items():         # at the price of the day it was done
+                prices = {row.item_id: row.unit_price for row in contract._boq_at(day).line_ids if row.item_id}
+                work += sum(x.accepted_qty * prices.get(x.item_id, x.item_id.unit_price) for x in done)
+            earned = contract._net_of_tax(work)
         elif method == 'cost':
+            if len(this.project_id.nc_contract_ids.filtered(lambda c: c.direction == 'owner' and c._is_live())) > 1:
+                raise UserError(self.env._(
+                    "Cost to cost needs one owner contract per project: the costs of %s belong to several.",
+                    this.project_id.name))
             costs = self.env['ncollection.construction.cost']._summary(this.project_id, this.date)
             if not costs['forecast_known']:
                 raise UserError(self.env._(
@@ -83,20 +108,31 @@ class ConstructionRecognition(models.Model):
         lines = contract.certificate_ids.move_id.filtered(
             lambda m: m.state == 'posted' and m.date <= this.date).line_ids
         billed = -sum(lines.filtered(lambda x: x.account_id == policy.contract_liability_account_id).mapped('balance'))
-        previous, last = 0.0, this._last()
-        if last:
-            previous = last.earned
+        # what an invoice put straight into revenue, under an earlier policy, is not recognised again
+        revenue_accounts = self.env['ncollection.construction.policy'].sudo().search(
+            [('company_id', '=', company.id), ('state', '=', 'approved')]).revenue_account_id
+        direct = -sum(lines.filtered(lambda x: x.account_id in revenue_accounts).mapped('balance'))
+        others, last = this._others(), this._last()
+        recognised = sum(others.mapped('revenue'))
+        # one opening figure for the whole contract: the first recognition approved settles it
+        opening = last.opening_amount if last else this.opening_amount
+        before = direct + opening
         earned = currency.round(earned)
-        return {'policy': policy, 'method': method, 'earned': earned, 'billed': billed, 'previous': previous,
-                'revenue': currency.round(earned - previous), 'asset_after': max(earned - billed, 0.0),
-                'liability_after': max(billed - earned, 0.0), 'asset_before': last.asset_after}
+        own = currency.round(earned - before)       # what recognition entries have to hold after this one
+        return {'policy': policy, 'method': method, 'opening_amount': opening, 'earned': earned, 'billed': billed,
+                'previous': currency.round(recognised + before), 'recognised': recognised,
+                'revenue': currency.round(own - recognised), 'asset_after': max(own - billed, 0.0),
+                'liability_after': max(billed - own, 0.0), 'asset_before': last.asset_after}
 
     def action_compute(self):
+        self._require_group('accountant')
+        self.check_access('write')
         for record in self:
             record._require_editable()
             data = record._measure()
             record.sudo().write({k: data[k] for k in (
-                'method', 'earned', 'billed', 'previous', 'revenue', 'asset_after', 'liability_after')})
+                'method', 'opening_amount', 'earned', 'billed', 'previous', 'revenue', 'asset_after',
+                'liability_after')})
 
     def _approval_amount(self):
         return self.revenue
@@ -110,11 +146,11 @@ class ConstructionRecognition(models.Model):
     def _before_approved(self):
         self.contract_id._construction_lock()
         data = self._measure()
-        self.write({k: data[k] for k in ('method', 'earned', 'billed', 'previous', 'revenue', 'asset_after',
-                                         'liability_after')})
+        self.write({k: data[k] for k in ('method', 'opening_amount', 'earned', 'billed', 'previous', 'revenue',
+                                         'asset_after', 'liability_after')})
         policy, currency = data['policy'], self.currency_id
         analytic = {str(self.project_id.account_id.id): 100.0} if self.project_id.account_id else False
-        liability_now = data['billed'] - data['previous'] + data['asset_before']
+        liability_now = data['billed'] - data['recognised'] + data['asset_before']
         amounts = [(policy.contract_liability_account_id, liability_now - data['liability_after'], False),
                    (policy.contract_asset_account_id, data['asset_after'] - data['asset_before'], False),
                    (policy.revenue_account_id, -data['revenue'], analytic)]

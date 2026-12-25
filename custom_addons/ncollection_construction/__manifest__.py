@@ -3,7 +3,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'Construction',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Construction',
     'summary': 'Contracts, BOQ, certificates, subcontractors, site costs and quality for contracting companies',
     'author': 'NCollection',

@@ -167,9 +167,13 @@ class ConstructionPaymentRequest(models.Model):
         source = self.certificate_id.contract_id | self.contract_id
         source._construction_lock()
         self.custody_id._construction_lock()
+        for certificate in (self.certificate_id | self.bill_id.nc_certificate_ids).filtered(
+                lambda c: c.reversed_by_id or c.reversal_of_id):
+            raise UserError(self.env._("%s was reversed, so nothing is paid on it.", certificate.name))
         if self.bill_id:        # the debt itself: every request on one bill waits here
-            self.env.cr.execute('SELECT id FROM account_move WHERE id = %s FOR UPDATE', [self.bill_id.id])
-            self.env.invalidate_all()
+            if self.bill_id.move_type != 'in_invoice':
+                raise UserError(self.env._("Choose a vendor bill of %s.", self.company_id.name))
+            self.env['ncollection.construction.posting']._touch(self.bill_id)
         elif not self.custody_id:
             raise UserError(self.env._("Make the bill of this document first."))
         if self.bill_id and self.bill_id.state != 'posted':
@@ -234,6 +238,7 @@ class ConstructionPaymentRequest(models.Model):
 
     def action_open_payments(self):
         self.ensure_one()
+        self.check_access('read')
         return {'type': 'ir.actions.act_window', 'res_model': 'account.payment', 'name': self.env._('Payments'),
                 'view_mode': 'list,form', 'domain': [('id', 'in', self.sudo().payment_ids.ids)]}
 

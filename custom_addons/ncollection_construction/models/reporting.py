@@ -64,6 +64,9 @@ class ConstructionReport(models.AbstractModel):
     @api.model
     def options(self):
         """What the filters may offer: the user's own projects and the parties of those projects."""
+        if not self.env.user.has_group('ncollection_construction.group_reader'):
+            raise AccessError(self.env._("Your Construction role does not allow this."))
+        self.env['ncollection.construction.contract'].check_access('read')
         projects = self._projects({})
         parties = projects.sudo().nc_contract_ids.partner_id
         return {'reports': self.catalogue(), 'projects': [{'id': p.id, 'name': p.display_name} for p in projects],
@@ -351,8 +354,9 @@ class ConstructionReport(models.AbstractModel):
         c, rows = self._c, []
         for x in self._contracts(projects, options):
             certificates = x.certificate_ids.filtered(lambda k: k.state == 'approved')
-            held, paid = sum(certificates.mapped('retention_amount')), sum(
-                certificates.filtered(lambda k: k.kind == 'advance').mapped('claim_amount'))
+            held = sum(certificates.mapped('retention_amount')) + sum(certificates.mapped('opening_retention'))
+            paid = sum(certificates.filtered(lambda k: k.kind == 'advance').mapped('claim_amount')) \
+                + sum(certificates.mapped('opening_advance'))
             rows.append(self._row([x.name, self._direction(x.direction), x.partner_id.display_name, held,
                                    held - x.retention_balance,
                                    x.retention_balance, paid, paid - x.advance_balance, x.advance_balance],
@@ -366,9 +370,10 @@ class ConstructionReport(models.AbstractModel):
 
     def _report_overdue(self, projects, options):
         c, rows = self._c, []
-        moves = projects.nc_contract_ids.certificate_ids.move_id | self.env[
-            'ncollection.construction.expense'].sudo().search(
-            [('project_id', 'in', projects.ids)]).filtered(lambda e: e.funding == 'vendor').move_id
+        moves = projects.nc_contract_ids.certificate_ids.move_id
+        if self.env['ncollection.construction.expense'].has_access('read'):     # a price role sees no site cost
+            moves |= self.env['ncollection.construction.expense'].sudo().search(
+                [('project_id', 'in', projects.ids)]).filtered(lambda e: e.funding == 'vendor').move_id
         for x in moves.filtered(lambda m: m.state == 'posted' and m.invoice_date_due
                                 and m.invoice_date_due < options['date_to']
                                 and m.amount_residual).sorted('invoice_date_due'):
@@ -413,18 +418,23 @@ class ConstructionReport(models.AbstractModel):
         lines = self.env['ncollection.construction.material.move.line'].sudo().search([
             ('project_id', 'in', projects.ids), ('move_state', '=', 'approved'), ('date', '<=', options['date_to'])],
             order='date, id')
-        cost = self.env.user.has_group('ncollection_construction.group_cost')
+        cost, back = self.env.user.has_group('ncollection_construction.group_cost'), lines._returned_shares()
         for x in lines.filtered(lambda x: self._within(x.date, options)):
+            kept = 1.0 - back[x]
+            if not kept and x.quantity:
+                continue
             rows.append(self._row([x.date, x.move_id.name, self._state(x, 'kind'), x.project_id.display_name,
                                    x.item_id.display_name,
-                                   x.product_id.display_name, x.uom_id.name, x.quantity] + ([x.value] if cost else []),
+                                   x.product_id.display_name, x.uom_id.name, x.quantity * kept]
+                                  + ([x.value * kept] if cost else []),
                                   x.currency_id if cost else None, x.move_id))
         return [c(self.env._("Date"), D), c(self.env._("Document")), c(self.env._("Movement")),
                 c(self.env._("Project")), c(self.env._("Work item")),
                 c(self.env._("Material")), c(self.env._("Unit")),
                 c(self.env._("Quantity"),
                   Q)] + ([c(self.env._("Cost"), M)] if cost
-                         else []), rows, self.env._("Only used and wasted material is a cost.")
+                         else []), rows, self.env._(
+            "Only used and wasted material is a cost. What Inventory took back is left out.")
 
     def _cost_facts(self, projects, options):
         """Actual cost, one row per source document: (project, item, type, amount, date, record), company currency."""
@@ -436,11 +446,11 @@ class ConstructionReport(models.AbstractModel):
                 continue
             if self._within(expense.date, options):
                 facts.append((x.project_id, x.item_id, x.kind, x._untaxed(), expense.date, expense))
-        for x in self.env['ncollection.construction.material.move.line'].sudo().search([
-                ('project_id', 'in', projects.ids), ('move_state', '=', 'approved'),
-                ('kind', 'in', ('consume', 'waste'))]):
+        used = self.env['ncollection.construction.material.move.line'].sudo().search([
+            ('project_id', 'in', projects.ids), ('move_state', '=', 'approved'), ('kind', 'in', ('consume', 'waste'))])
+        for x, back in used._returned_shares().items():
             if self._within(x.date, options):
-                facts.append((x.project_id, x.item_id, 'material', x.value, x.date, x.move_id))
+                facts.append((x.project_id, x.item_id, 'material', x.value * (1.0 - back), x.date, x.move_id))
         for x in self.env['ncollection.construction.allocation.line'].sudo().search([
                 ('project_id', 'in', projects.ids), ('state', '=', 'approved')]):
             if self._within(x.date, options):
@@ -451,7 +461,8 @@ class ConstructionReport(models.AbstractModel):
             bill = x.certificate_id.move_id
             if bill.state == 'posted' and self._within(bill.date, options):
                 facts.append((x.project_id, x.item_id.source_item_id, 'subcontract', x.currency_id._convert(
-                    x.amount, x.company_id.currency_id, x.company_id, bill.date), bill.date, x.certificate_id))
+                    x.contract_id._net_of_tax(x.amount), x.company_id.currency_id, x.company_id, bill.date),
+                    bill.date, x.certificate_id))
         return facts
 
     def _report_costs(self, projects, options):
@@ -536,10 +547,14 @@ class ConstructionReport(models.AbstractModel):
                     if not self._within(other.date, options):
                         continue
                     mine = part.debit_move_id if part.debit_move_id in lines else part.credit_move_id
+                    # the money at the payment's own rate; the exchange difference is not cash
+                    side = 'credit' if mine == part.debit_move_id else 'debit'
+                    cash = part['%s_amount_currency' % side] * abs(other.balance / other.amount_currency) \
+                        if other.amount_currency else part.amount
                     if direction == 'in':
-                        received += part.amount if mine.balance > 0 else -part.amount
+                        received += cash if mine.balance > 0 else -cash
                     else:
-                        paid += part.amount if mine.balance < 0 else -part.amount
+                        paid += cash if mine.balance < 0 else -cash
             custodies = self.env['ncollection.construction.custody'].sudo().search([('project_id', '=', project.id)])
             for payment in custodies.payment_ids:
                 if payment.state in ('in_process', 'paid') and self._within(payment.date, options):

@@ -125,7 +125,7 @@ class ConstructionExpense(models.Model):
                     'tax_ids': [Command.set(line.tax_ids.ids)],
                     'account_id': (line.account_id or policy.site_cost_account_id).id,
                     'analytic_distribution': analytic}) for line in self.line_ids]})
-            event.move_id = bill
+            event._sign(bill)
             self.move_id = bill
             return
         lines = [Command.create({
@@ -133,8 +133,7 @@ class ConstructionExpense(models.Model):
             'debit': line._untaxed(),
             'credit': 0.0, 'tax_ids': [Command.set(line.tax_ids.ids)], 'analytic_distribution': analytic,
             'partner_id': self.partner_id.id}) for line in self.line_ids]
-        account = self.env['ncollection.construction.policy']._for(self.company_id, self.date,
-                                                                   'custody_account_id').custody_account_id
+        account = self.custody_id._account()
         lines.append(Command.create({'name': self.title, 'account_id': account.id, 'debit': 0.0,
                                      'credit': self.amount_total,
                                      'partner_id': self.custody_id.partner_id.id, 'tax_ids': [Command.clear()]}))

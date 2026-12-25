@@ -200,6 +200,24 @@
         <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id', '=', False), '|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
+    <record id="rule_import" model="ir.rule">
+        <field name="name">Construction import: its own user</field>
+        <field name="model_id" ref="model_ncollection_construction_import"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="rule_import_column" model="ir.rule">
+        <field name="name">Construction import column: its own user</field>
+        <field name="model_id" ref="model_ncollection_construction_import_column"/>
+        <field name="domain_force">[('import_id.company_id', 'in', company_ids), ('import_id.create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="rule_import_error" model="ir.rule">
+        <field name="name">Construction import error: its own user</field>
+        <field name="model_id" ref="model_ncollection_construction_import_error"/>
+        <field name="domain_force">[('import_id.company_id', 'in', company_ids), ('import_id.create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(5, 0, 0)]"/>
+    </record>
     <record id="rule_policy" model="ir.rule">
         <field name="name">Construction policy: company</field>
         <field name="model_id" ref="model_ncollection_construction_policy"/>
@@ -218,12 +236,6 @@
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
-    <record id="rule_import" model="ir.rule">
-        <field name="name">Construction import: company</field>
-        <field name="model_id" ref="model_ncollection_construction_import"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-        <field name="groups" eval="[(5, 0, 0)]"/>
-    </record>
     <record id="rule_approval_rule" model="ir.rule">
         <field name="name">Construction approval steps: company</field>
         <field name="model_id" ref="model_ncollection_construction_approval_rule"/>
@@ -233,7 +245,7 @@
     <record id="rule_approval_log" model="ir.rule">
         <field name="name">Construction approval history: company and team</field>
         <field name="model_id" ref="model_ncollection_construction_approval_log"/>
-        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids + [False])] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id', '=', False), '|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
+        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids + [False])] + ([] if user.has_group('ncollection_construction.group_cost') else ['&amp;', ('res_model', 'not in', ['ncollection.construction.budget', 'ncollection.construction.forecast', 'ncollection.construction.allocation', 'ncollection.construction.recognition'])]) + ([] if user.has_group('ncollection_construction.group_site_engineer') or user.has_group('ncollection_construction.group_procurement') or user.has_group('ncollection_construction.group_cost') or user.has_group('ncollection_construction.group_approver') else ['&amp;', ('res_model', 'not in', ['ncollection.construction.custody', 'ncollection.construction.expense', 'ncollection.construction.payment.request'])]) + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id', '=', False), '|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
     <record id="rule_project" model="ir.rule">
@@ -245,7 +257,7 @@
     <record id="rule_task" model="ir.rule">
         <field name="name">Activities of construction projects: the team only</field>
         <field name="model_id" ref="project.model_project_task"/>
-        <field name="domain_force">[(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.is_construction', '!=', True), '|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])]</field>
+        <field name="domain_force">[(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', '|', ('project_id', '=', False), ('project_id.is_construction', '!=', True), '|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])]</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
     <record id="rule_project_reader" model="ir.rule">
@@ -259,5 +271,35 @@
         <field name="model_id" ref="project.model_project_task"/>
         <field name="domain_force">[('project_id.is_construction', '=', True)]</field>
         <field name="groups" eval="[(4, ref('group_reader'))]"/>
+    </record>
+    <!-- A Construction role lets its holder change construction projects and tasks, never the ordinary ones, unless the
+         Project application's own role says so. -->
+    <record id="rule_project_write" model="ir.rule">
+        <field name="name">Construction roles change construction projects only</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="domain_force">[('is_construction', '=', True)] if user.has_group('ncollection_construction.group_reader') and not user.has_group('project.group_project_manager') else [(1, '=', 1)]</field>
+        <field name="groups" eval="[(5, 0, 0)]"/>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_analytic_write" model="ir.rule">
+        <field name="name">Construction roles rename the cost centres of construction projects only</field>
+        <field name="model_id" ref="analytic.model_account_analytic_account"/>
+        <field name="domain_force">([('project_ids.is_construction', '=', True)] if user.has_group('ncollection_construction.group_all_projects') else ['&amp;', ('project_ids.is_construction', '=', True), '|', ('project_ids.user_id', '=', user.id), ('project_ids.nc_member_ids', 'in', [user.id])]) if user.has_group('ncollection_construction.group_reader') and not (user.has_group('analytic.group_analytic_accounting') or user.has_group('account.group_account_user') or user.has_group('project.group_project_manager')) else [(1, '=', 1)]</field>
+        <field name="groups" eval="[(5, 0, 0)]"/>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_task_write" model="ir.rule">
+        <field name="name">Construction roles change construction activities only</field>
+        <field name="model_id" ref="project.model_project_task"/>
+        <field name="domain_force">['|', ('project_id', '=', False), ('project_id.is_construction', '=', True)] if user.has_group('ncollection_construction.group_reader') and not user.has_group('project.group_project_user') else [(1, '=', 1)]</field>
+        <field name="groups" eval="[(5, 0, 0)]"/>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_milestone_write" model="ir.rule">
+        <field name="name">Construction roles change construction phases only</field>
+        <field name="model_id" ref="project.model_project_milestone"/>
+        <field name="domain_force">[('project_id.is_construction', '=', True)] if user.has_group('ncollection_construction.group_reader') and not user.has_group('project.group_project_user') else [(1, '=', 1)]</field>
+        <field name="groups" eval="[(5, 0, 0)]"/>
+        <field name="perm_read" eval="False"/>
     </record>
 </odoo>

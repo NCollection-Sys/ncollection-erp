@@ -44,7 +44,8 @@ class ConstructionLock(models.AbstractModel):
 
 class ConstructionGuard(models.AbstractModel):
     """What the server decides, a user cannot send: a stored field declared readonly is refused in ``create`` and
-    ``write``, whichever way the call arrives. Odoo itself enforces ``readonly`` in the form only."""
+    ``write``, whichever way the call arrives. Odoo itself enforces ``readonly`` in the form only. That covers a stored
+    computed or related field too: an amount or a parent's state would otherwise be kept as it was sent."""
     _name = 'ncollection.construction.guard'
     _description = 'Server-decided fields'
 
@@ -52,9 +53,65 @@ class ConstructionGuard(models.AbstractModel):
     def _server_decided(self, vals):
         return [name for name in vals if name in self._fields and self._fields[name].store
                 and self._fields[name].readonly
-                and not self._fields[name].compute and not self._fields[name].related and name != 'company_id'
+                and (name != 'company_id' or self._fields[name].related or self._fields[name].compute)
                 and name not in models.MAGIC_COLUMNS
                 and not name.startswith(('message_', 'activity_', 'website_message'))]
+
+    @api.model
+    def _guarded_links(self):
+        return [name for name, field in self._fields.items() if field.type == 'many2one' and not field.readonly
+                and field.comodel_name.startswith(('ncollection.construction.', 'account.move', 'project.'))]
+
+    @api.model
+    def _check_references(self, vals_list, defaults=False):
+        """A document points only at what its author may read: the link itself would otherwise tell them about it.
+        ``defaults``: the values Odoo fills in by itself count too, wherever they come from."""
+        if self.env.su:
+            return
+        found = {}
+        links = self._guarded_links()
+        for vals in vals_list:
+            if defaults:
+                vals = {**self.default_get([name for name in links if name not in vals]), **vals}
+            for name in links:
+                value = vals.get(name)
+                value = value.get('id') if isinstance(value, dict) else value
+                if value and isinstance(value, int):
+                    found.setdefault(self._fields[name].comodel_name, set()).add(value)
+        for model, ids in found.items():
+            self.env[model].browse(sorted(ids)).check_access('read')
+
+    @api.model
+    def default_get(self, fields):
+        """Odoo lets every user keep defaults of their own. What the server decides takes none of them."""
+        values = super().default_get(fields)
+        kept = self.env['ir.default']._get_model_defaults(self._name)
+        for name in self._server_decided(values):
+            if name in kept and 'default_%s' % name not in self.env.context:
+                field = self._fields[name]
+                values.pop(name)
+                if field.default:
+                    values[name] = field.convert_to_write(field.convert_to_cache(field.default(self), self), self)
+        return values
+
+    def onchange(self, values, field_names, fields_spec):
+        """A form that is only being filled in computes figures of what it points at, so the same check applies."""
+        def check(model, vals):
+            model._check_references([vals])
+            for name, commands in vals.items():
+                field = model._fields.get(name)
+                lines = self.env[field.comodel_name] if field is not None and field.type == 'one2many' else None
+                if lines is not None and hasattr(lines, '_check_references'):
+                    for command in commands or ():
+                        if len(command) == 3 and isinstance(command[2], dict):
+                            check(lines, command[2])
+        saved = self.sudo()
+        check(self, {name: value for name, value in values.items() if not (
+            saved and self._fields.get(name) is not None and self._fields[name].type == 'many2one'
+            and saved[name].id == value)})
+        if not field_names:
+            self._check_references([values], defaults=True)
+        return super().onchange(values, field_names, fields_spec)
 
     # server-decided fields a model's own create() hands over through the context
     _own_defaults = frozenset()
@@ -66,15 +123,22 @@ class ConstructionGuard(models.AbstractModel):
         barred = set(self._server_decided(sent)) - self._own_defaults
         if barred:
             self = self.with_env(self.env(context=without_defaults(self.env.context, barred)))
-        if not self.env.su and any(vals[name] for vals in vals_list for name in self._server_decided(vals)
-                                   if vals[name] not in ('/', 'draft', 'open')):
+        # a computed amount sent as 0 would be kept as 0: it is refused whatever its value
+        if not self.env.su and any(self._fields[name].compute
+                                   or vals[name] and vals[name] not in ('/', 'draft', 'open')
+                                   for vals in vals_list for name in self._server_decided(vals)):
             raise AccessError(self.env._("The status changes only through its own buttons."))
+        self._check_references(vals_list, defaults=True)
         return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su and self._server_decided(vals):
             raise AccessError(self.env._("The status changes only through its own buttons."))
-        return super().write(vals)
+        self._check_references([vals])
+        result = super().write(vals)
+        if not self.env.su and any(self._fields[n].type == 'many2one' for n in vals if n in self._fields):
+            self.check_access('write')      # nobody moves a document to where they could not have made it
+        return result
 
 
 class ConstructionWorkflow(models.AbstractModel):
@@ -148,7 +212,16 @@ class ConstructionWorkflow(models.AbstractModel):
                 n for n in changed if n.startswith(('message_', 'activity_', 'website_message'))}
             if changed - allowed:
                 self._require_editable()
-        return super().write(vals)
+            if changed - allowed - {'date', 'note'}:
+                self._require_own_content()
+        head = {'contract_id', 'project_id'} & set(vals) if 'line_ids' in self._fields else set()
+        kept = {r.id: (r.line_ids.ids, [r[n].id for n in head]) for r in self} if head else {}
+        result = super().write(vals)
+        for record in self if head else ():
+            lines, before = kept[record.id]
+            if before != [record[n].id for n in head] and set(lines) & set(record.line_ids.ids):
+                raise UserError(self.env._("Remove the lines first: they belong to the other project or contract."))
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_draft(self):
@@ -161,6 +234,16 @@ class ConstructionWorkflow(models.AbstractModel):
                 raise UserError(self.env._(
                     "%s is no longer a draft, so it cannot be changed. Reject it or make a new revision.",
                     record.display_name))
+
+    def _require_own_content(self):
+        """A reversal says exactly the opposite of its original. Nobody edits it into something else."""
+        if 'reversal_of_id' in self._fields and self.reversal_of_id:
+            raise UserError(self.env._("A reversal mirrors its original, so it cannot be changed. Cancel it instead."))
+
+    def _app_open(self, model):
+        """The optional application behind ``model`` is installed, and this workspace may still use it: work done here
+        with server rights must not revive an application the plan no longer has."""
+        return model in self.env and model not in self.env['ir.ui.menu']._ncollection_blocked_models_cached()
 
     def _require_group(self, *names):
         """The caller holds one of the Construction groups named."""
@@ -211,8 +294,8 @@ class ConstructionWorkflow(models.AbstractModel):
             raise AccessError(self.env._("This step is waiting for %s.",
                                          step.name if step else self.env._('Approver')))
         if self._approval_company().sudo().nc_construction_segregation:
-            if user == self.submitted_by_id:
-                raise AccessError(self.env._("Whoever submitted a document cannot approve it."))
+            if user in (self.submitted_by_id, self.create_uid):
+                raise AccessError(self.env._("Whoever prepared or submitted a document cannot approve it."))
             if self.sudo().approval_log_ids.filtered(
                     lambda log: log.round == self.approval_round and log.decision == 'approved'
                     and log.user_id == user):
@@ -283,20 +366,24 @@ class ConstructionLine(models.AbstractModel):
         lines = super().create(vals_list)
         if not self.env.su:
             lines._document()._require_editable()
+            lines._document()._require_own_content()
         return lines
 
     def write(self, vals):
         if not self.env.su:
             self._document()._require_editable()
+            self._document()._require_own_content()
         result = super().write(vals)
         if not self.env.su and self._document_field in vals:
             self._document()._require_editable()
+            self._document()._require_own_content()
         return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_editable(self):
         if not self.env.su:
             self._document()._require_editable()
+            self._document()._require_own_content()
 
 
 class ConstructionApprovalRule(models.Model):
@@ -322,8 +409,43 @@ class ConstructionApprovalRule(models.Model):
     @api.constrains('company_id', 'project_id')
     def _check_company(self):
         for rule in self:
-            if rule.project_id and rule.company_id and rule.project_id.company_id not in (False, rule.company_id):
+            if rule.project_id and rule.project_id.company_id != rule.company_id:
                 raise ValidationError(self.env._("The project belongs to another company."))
+
+    def _check_shared(self):
+        """The steps with no company bind every company: only somebody who has them all changes them."""
+        if not self.env.su and any(not rule.company_id and not rule.project_id for rule in self) and \
+                self.env['res.company'].sudo().search_count(
+                    [('id', 'not in', self.env.user.company_ids.ids)], limit=1):
+            raise AccessError(self.env._("These steps are shared by every company. Add your own company's steps."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        rules = super().create([self._with_company(vals) for vals in vals_list])
+        rules._check_shared()
+        return rules
+
+    def write(self, vals):
+        self._check_shared()
+        result = super().write(self._with_company(vals))
+        self._check_shared()
+        if not self.env.su:
+            self.check_access('write')
+        return result
+
+    @api.model
+    def _with_company(self, vals):
+        """The steps of a project belong to its company, whatever was left empty."""
+        if not vals.get('project_id'):
+            return vals
+        project = self.env['project.project'].browse(vals['project_id'])
+        project.check_access('read')
+        given = {k: v for k, v in vals.items() if k != 'company_id' or v}
+        return {'company_id': project.sudo().company_id.id, **given}
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_shared(self):
+        self._check_shared()
 
 
 class ConstructionApprovalLog(models.Model):

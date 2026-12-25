@@ -122,5 +122,22 @@ for (let i = 0; i < N; i++) slips.push(await make('accountant', `${M}pay.wizard`
 r = await together(slips.map((id) => () => rpc('accountant', `${M}pay.wizard`, 'action_confirm', [[id]])));
 const paid = await one('accountant', `${M}payment.request`, open, ['paid_amount', 'payment_ids']);
 check(`one request paid ${N} times at once`, [r.ok, paid.paid_amount, paid.payment_ids.length], [1, amount, 1], r.refused.join(' | '));
+
+// 7. one posted cost of 1000 shared twice, 700 each, last signature at once
+const account = async (type) => (await rpc('accountant', 'account.account', 'search', [[['account_type', '=', type]]], { limit: 1 }))[0];
+const misc = (await rpc('accountant', 'account.journal', 'search', [[['type', '=', 'general']]], { limit: 1 }))[0];
+const entry = await make('accountant', 'account.move', { journal_id: misc, date: '2026-03-31', line_ids: [
+    [0, 0, { name: 'Payroll', account_id: await account('expense'), debit: 1000 }],
+    [0, 0, { name: 'Due', account_id: await account('liability_current'), credit: 1000 }]] });
+await rpc('accountant', 'account.move', 'action_post', [[entry]]);
+const cost = (await rpc('accountant', 'account.move.line', 'search', [[['move_id', '=', entry], ['debit', '>', 0]]]))[0];
+const shares = [];
+for (let i = 0; i < 2; i++) {
+    const id = await make('accountant', `${M}allocation`, { source_line_id: cost, basis: 'Hours', date: '2026-03-31', line_ids: [[0, 0, { project_id: project, amount: 700 }]] });
+    await rpc('accountant', `${M}allocation`, 'action_submit', [[id]]);
+    shares.push(id);
+}
+r = await together(shares.map((id) => () => rpc('manager', `${M}allocation`, 'action_approve', [[id]])));
+check('one cost of 1000 shared as 700 twice, at once', r.ok, 1, r.refused.join(' | '));
 console.log(failed ? `${failed} FAILED` : 'all passed');
 process.exit(failed ? 1 : 0);

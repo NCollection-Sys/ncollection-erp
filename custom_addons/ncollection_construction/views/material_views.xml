@@ -50,8 +50,8 @@
                     </group>
                     <notebook>
                         <page string="Materials" name="materials">
-                        <field name="line_ids" readonly="state in ('submitted', 'cancelled')">
-                        <list editable="bottom" create="parent.state in ('draft', 'rejected')" delete="parent.state in ('draft', 'rejected')"><field name="project_id" column_invisible="1"/><field name="product_id" readonly="parent.state == 'approved'"/><field name="item_id" readonly="parent.state == 'approved'" options="{'no_create': True}"/><field name="quantity" readonly="parent.state == 'approved'"/><field name="uom_id" readonly="parent.state == 'approved'"/><field name="vendor_id" optional="show"/><field name="ordered_qty"/><field name="received_qty"/></list>
+                        <field name="line_ids" readonly="state in ('submitted', 'cancelled')" options="{'create': [('state', 'in', ('draft', 'rejected'))], 'delete': [('state', 'in', ('draft', 'rejected'))]}">
+                        <list editable="bottom"><field name="project_id" column_invisible="1"/><field name="product_id" readonly="parent.state == 'approved'"/><field name="item_id" readonly="parent.state == 'approved'" options="{'no_create': True}"/><field name="quantity" readonly="parent.state == 'approved'"/><field name="uom_id" readonly="parent.state == 'approved'"/><field name="vendor_id" optional="show"/><field name="ordered_qty"/><field name="received_qty"/></list>
                         </field>
                         </page>
                         <page string="Notes" name="notes">

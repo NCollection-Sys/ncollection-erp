@@ -126,3 +126,78 @@ class TestSecurity(ConstructionCommon):
                          for n in env[action.res_model].get_views([(i, t) for i,
                                                                    t in views])['models'][action.res_model]['fields']]
                 env[action.res_model].search([], limit=3).read(names)
+
+    def test_a_computed_or_related_field_is_not_an_input(self):
+        contract = self._make_contract([('A', 10, 100)])
+        self.measure(contract, 5)
+        cert = self.certify(contract, 5, approve=False)
+        surveyor = self.users['surveyor']
+        for record, vals in ((cert, {'net_amount': 1}), (cert, {'direction': 'subcontract'}),
+                             (cert.line_ids, {'amount': 9999}), (cert, {'project_id': self.other_project().id})):
+            with self.assertRaises(AccessError, msg=str(vals)):
+                record.with_user(surveyor).write(vals)
+        with self.assertRaises(AccessError):
+            self.env[M % 'expense.line'].with_user(self.users['site_engineer']).create({
+                'expense_id': 1, 'state': 'approved', 'name': 'x', 'amount': 1})
+        self.assertEqual(cert.line_ids.amount, 500)
+
+    def other_project(self):
+        return self._make_project('Another site')
+
+    def test_open_points_and_closing_need_access(self):
+        contract = self._make_contract([('A', 10, 100)])
+        plain = new_test_user(self.env, 'nc_plain', groups='base.group_user', company_id=self.env.company.id)
+        outsider = new_test_user(self.env, 'nc_outsider', groups='base.group_user,' + G % 'accountant',
+                                 company_id=self.env.company.id)
+        for user in (plain, self.users['site_engineer'], outsider):
+            with self.assertRaises(AccessError, msg=user.login):
+                contract.with_user(user).action_open_points()
+        with self.assertRaises(AccessError):
+            contract.with_user(outsider).action_close()
+        shown = contract.with_user(self.users['surveyor']).action_open_points()
+        self.assertEqual(shown['tag'], 'display_notification')
+        with self.assertRaises(AccessError):
+            self.env[M % 'report'].with_user(plain).options()
+
+    def test_ordinary_projects_and_todos_stay_as_they_were(self):
+        plain = new_test_user(self.env, 'nc_todo', groups='base.group_user', company_id=self.env.company.id)
+        ordinary = self.env['project.project'].sudo().create({
+            'name': 'Office move', 'privacy_visibility': 'employees'})
+        private = self.env['project.task'].create({'name': 'My own', 'user_ids': [(4, plain.id)]})
+        todo = self.env['project.task'].sudo().create({'name': 'Office task', 'project_id': ordinary.id})
+        Task = self.env['project.task'].with_user(plain)
+        self.assertEqual(Task.search([('id', 'in', (private | todo).ids)]), private | todo)
+        manager, engineer = self.users['project_manager'], self.users['site_engineer']
+        self.assertFalse(manager.has_group('project.group_project_user'))
+        with self.assertRaises(AccessError):
+            ordinary.with_user(manager).write({'name': 'Changed'})
+        with self.assertRaises(AccessError):
+            todo.with_user(engineer).write({'name': 'Changed'})
+        with self.assertRaises(AccessError):
+            self.env['project.task'].with_user(engineer).create({'name': 'x', 'project_id': ordinary.id})
+        self.project.with_user(manager).write({'description': 'Ours'})
+        self.env['project.task'].with_user(engineer).create({'name': 'Pour slab', 'project_id': self.project.id})
+        engineer.group_ids += self.env.ref('project.group_project_user')
+        todo.with_user(engineer).write({'name': 'Changed by a project user'})
+
+    def test_shared_approval_steps_belong_to_every_company(self):
+        admin, step = self.users['admin'], self.env.ref('ncollection_construction.approval_boq_1')
+        admin.company_ids = self.env['res.company'].search([])
+        step.with_user(admin).minimum_amount = 5
+        self.env['res.company'].create({'name': 'A company of others'})
+        with self.assertRaises(AccessError):
+            step.with_user(admin).minimum_amount = 7
+        with self.assertRaises(AccessError):
+            step.with_user(admin).unlink()
+        own = self.env[M % 'approval.rule'].with_user(admin).create({
+            'name': 'Ours', 'document': M % 'boq', 'group_id': self.env.ref(G % 'manager').id,
+            'company_id': self.env.company.id})
+        self.assertTrue(own)
+
+    def test_a_paid_request_does_not_hold_the_project_open(self):
+        bill = self.init_invoice('in_invoice', partner=self.sub, amounts=[10], post=True)
+        request = self.env[M % 'payment.request'].sudo().create({
+            'project_id': self.project.id, 'kind': 'supplier', 'partner_id': self.sub.id, 'amount': 10,
+            'purpose': 'old', 'is_opening': True, 'move_id': bill.id, 'opening_paid': True, 'state': 'approved'})
+        self.assertEqual(request.status, 'paid')
+        self.assertFalse([p for p in self.project._nc_open_points() if request.name in p])

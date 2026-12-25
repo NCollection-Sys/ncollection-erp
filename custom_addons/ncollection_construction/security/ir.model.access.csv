@@ -121,7 +121,6 @@ access_project_project_project_manager,project.project project_manager,project.m
 access_project_project_manager,project.project manager,project.model_project_project,group_manager,1,1,1,0
 access_account_analytic_account_reader,account.analytic.account reader,analytic.model_account_analytic_account,group_reader,1,0,0,0
 access_account_analytic_account_project_manager,account.analytic.account project_manager,analytic.model_account_analytic_account,group_project_manager,1,1,0,0
-access_account_analytic_account_manager,account.analytic.account manager,analytic.model_account_analytic_account,group_manager,1,1,1,0
 access_project_task_reader,project.task reader,project.model_project_task,group_reader,1,0,0,0
 access_project_task_site_engineer,project.task site_engineer,project.model_project_task,group_site_engineer,1,1,1,0
 access_project_milestone_reader,project.milestone reader,project.model_project_milestone,group_reader,1,0,0,0

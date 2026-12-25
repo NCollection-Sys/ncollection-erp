@@ -50,8 +50,8 @@
                     </group>
                     <notebook>
                         <page string="Work" name="work">
-                        <field name="line_ids" readonly="state in ('approved', 'cancelled')">
-                        <list editable="bottom" create="parent.state in ('draft', 'rejected')" delete="parent.state in ('draft', 'rejected')"><field name="contract_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="item_id" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="uom_id"/><field name="percent" optional="hide" readonly="parent.state == 'submitted'"/><field name="quantity" readonly="parent.state == 'submitted'"/><field name="accepted_qty" readonly="parent.state != 'submitted'"/><field name="task_id" optional="hide" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="note" optional="show"/></list>
+                        <field name="line_ids" readonly="state in ('approved', 'cancelled')" options="{'create': [('state', 'in', ('draft', 'rejected'))], 'delete': [('state', 'in', ('draft', 'rejected'))]}">
+                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="item_id" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="uom_id"/><field name="percent" optional="hide" readonly="parent.state == 'submitted'"/><field name="quantity" readonly="parent.state == 'submitted'"/><field name="accepted_qty" readonly="parent.state != 'submitted'"/><field name="task_id" optional="hide" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="note" optional="show"/></list>
                         </field>
                         </page>
                         <page string="Notes" name="notes">
@@ -151,6 +151,9 @@
                             <field name="retention_percent" readonly="state not in ('draft', 'rejected')" invisible="kind != 'progress'"/>
                             <field name="tax_ids" readonly="state not in ('draft', 'rejected')" widget="many2many_tags" options="{'no_create': True}"/>
                             <field name="is_opening" invisible="not is_opening"/>
+                            <field name="opening_retention" invisible="not opening_retention"/>
+                            <field name="opening_advance" invisible="not opening_advance"/>
+                            <field name="advance_tax_ids" invisible="not advance_tax_ids" widget="many2many_tags"/>
                             <field name="reversal_of_id" invisible="not reversal_of_id"/>
                             <field name="reversed_by_id" invisible="not reversed_by_id"/>
                             <field name="move_state" invisible="not move_id"/>
@@ -238,6 +241,7 @@
                             <field name="date" readonly="state not in ('draft', 'rejected')"/>
                             <field name="method"/>
                             <field name="manual_percent" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="opening_amount" readonly="state not in ('draft', 'rejected')"/>
                             <field name="basis" readonly="state not in ('draft', 'rejected')"/>
                         </group>
                         <group>

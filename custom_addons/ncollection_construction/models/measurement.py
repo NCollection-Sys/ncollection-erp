@@ -91,6 +91,14 @@ class ConstructionMeasurement(models.Model):
             if qty_gt(item.uom_id, item.certified_qty, after) or qty_gt(item.uom_id, 0.0, after):
                 raise UserError(self.env._("%s: this work was already certified.", item.display_name))
 
+    def action_approve(self):
+        waiting = self.env['ncollection.construction.certificate'].sudo().search(
+            [('opening_measurement_id', 'in', self.ids), ('state', '!=', 'cancelled')], limit=1)
+        if waiting:
+            raise UserError(self.env._("These quantities are accepted together with %s: approve that one.",
+                                       waiting.name))
+        return super().action_approve()
+
     def _before_cancel(self):
         if self.state == 'approved':
             raise UserError(self.env._("Accepted work is corrected with a reversal."))
@@ -148,6 +156,7 @@ class ConstructionMeasurementLine(models.Model):
             documents = self.measurement_id
             if all(d.state == 'submitted' for d in documents):
                 for doc in documents:
+                    doc._require_own_content()
                     steps = doc._approval_steps()
                     doc._check_may_approve(steps[doc.approval_step:doc.approval_step + 1])
                 return super(ConstructionMeasurementLine, self.sudo()).write(vals)

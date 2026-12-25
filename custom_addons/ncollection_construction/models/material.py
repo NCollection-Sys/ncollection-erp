@@ -70,7 +70,7 @@ class ConstructionMaterialRequest(models.Model):
         request, ordered, on site or used is already subtracted."""
         for request in self:
             request._require_editable()
-            request.sudo().project_id_lock()
+            request.sudo()._lock_project()
             rows = self.env['ncollection.construction.material.plan']._rows(request.project_id, request.contract_id)
             mine = {(line.product_id.id, line.item_id.id) for line in request.line_ids}
             request.line_ids = [Command.create({
@@ -78,7 +78,7 @@ class ConstructionMaterialRequest(models.Model):
                 'uom_id': row['product'].uom_id.id}) for row in rows
                 if row['to_request'] > 0 and (row['product'].id, row['item'].id) not in mine]
 
-    def project_id_lock(self):
+    def _lock_project(self):
         self.ensure_one()
         contracts = self.project_id.nc_contract_ids
         contracts._construction_lock()
@@ -131,6 +131,7 @@ class ConstructionMaterialRequest(models.Model):
         return {**action, 'view_mode': 'list,form', 'domain': [('id', 'in', orders.ids)]}
 
     def action_open_orders(self):
+        self.check_access('read')
         allocations = self.sudo().line_ids.allocation_ids
         if 'purchase.order' not in self.env:
             raise UserError(self.env._("The Purchase application is not installed in this workspace."))
@@ -301,7 +302,7 @@ class ConstructionMaterialMove(models.Model):
         return moves
 
     def _check_ready(self):
-        if 'stock.picking' not in self.env:
+        if not self._app_open('stock.picking'):
             raise UserError(self.env._("The Inventory application is not installed in this workspace."))
         if not self.line_ids:
             raise UserError(self.env._("Add the materials."))
@@ -310,9 +311,9 @@ class ConstructionMaterialMove(models.Model):
         """(from, to) of this kind of movement. Moving to the site keeps the stock ours; using it does not."""
         store = self.env['stock.warehouse'].search([('company_id', '=', self.company_id.id)], limit=1).lot_stock_id
         site = self.project_id._nc_site_location()
-        used = self.company_id._nc_consumption_location(self.date)
-        return {'transfer': (store, site), 'consume': (site, used), 'waste': (site, used),
-                'return': (site, store)}[self.kind]
+        if self.kind in ('consume', 'waste'):
+            return site, self.company_id._nc_consumption_location(self.date)
+        return (store, site) if self.kind == 'transfer' else (site, store)
 
     def _before_approved(self):
         self._check_ready()
@@ -417,6 +418,22 @@ class ConstructionMaterialMoveLine(models.Model):
             if line.item_id and line.item_id.project_id != line.project_id:
                 raise ValidationError(self.env._("%s belongs to another project.", line.item_id.display_name))
 
+    def _returned_shares(self):
+        """{line: the share Inventory took back}: a transfer returned there never happened here."""
+        shares = dict.fromkeys(self, 0.0)
+        if 'stock.picking' not in self.env:
+            return shares
+        for document, lines in self.sudo().grouped('move_id').items():
+            moves = self.env['stock.picking'].sudo().browse(document.picking_ref or 0).exists().move_ids
+            returns = moves.returned_move_ids.filtered(lambda m: m.state == 'done')
+            for product, same in lines.grouped('product_id').items() if returns else ():
+                def total(stock_moves, product=product):
+                    return sum(m.product_uom._compute_quantity(m.quantity, product.uom_id, round=False)
+                               for m in stock_moves if m.product_id == product)
+                moved = total(moves)
+                shares.update(dict.fromkeys(self & same, min(total(returns) / moved, 1.0) if moved else 0.0))
+        return shares
+
 
 class ConstructionMaterialPlan(models.AbstractModel):
     """The purchasing BOQ: planned, used, on site, coming and asked for, per material and work item."""
@@ -430,7 +447,7 @@ class ConstructionMaterialPlan(models.AbstractModel):
         shortage without saying so (``surplus`` and ``shortage`` are separate figures)."""
         project = project.sudo()
         contracts = contract.sudo() if contract else project.nc_contract_ids.filtered(
-            lambda c: c.direction == 'owner' and c.state == 'approved')
+            lambda c: c.direction == 'owner' and c._is_live())
         rows = {}
 
         def row(product, item):
@@ -444,8 +461,10 @@ class ConstructionMaterialPlan(models.AbstractModel):
                 row(resource.product_id, line.item_id)['planned'] += needed
         lines = self.env['ncollection.construction.material.move.line'].sudo().search(
             [('project_id', '=', project.id), ('move_state', '=', 'approved')])
+        back = lines._returned_shares()
         for line in lines:
-            quantity = line.uom_id._compute_quantity(line.quantity, line.product_id.uom_id, round=False)
+            quantity = line.uom_id._compute_quantity(line.quantity, line.product_id.uom_id, round=False) \
+                * (1.0 - back[line])
             entry = row(line.product_id, line.item_id)
             if line.kind in ('consume', 'waste'):
                 entry['used'] += quantity
@@ -469,7 +488,9 @@ class ConstructionMaterialPlan(models.AbstractModel):
             entry['available'] = max(entry['site'], 0.0) + store
             entry['inbound'] = entry['ordered'] - entry['received']
             cover = entry['used'] + entry['available'] + entry['inbound']
-            entry['to_request'] = max(entry['planned'] - cover - entry['asked'], 0.0)
+            # a closed contract keeps its plan on the report, and nothing more is bought for it
+            closed = entry['item'].contract_id.state == 'closed'
+            entry['to_request'] = 0.0 if closed else max(entry['planned'] - cover - entry['asked'], 0.0)
             entry['surplus'] = max(cover - entry['planned'], 0.0)
             entry['shortage'] = max(entry['planned'] - cover, 0.0)
             for name in ('to_request', 'surplus', 'shortage'):

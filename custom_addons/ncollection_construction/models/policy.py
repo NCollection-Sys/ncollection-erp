@@ -94,6 +94,15 @@ class ConstructionPolicy(models.Model):
         if self.search_count([('company_id', '=', self.company_id.id), ('state', '=', 'approved'),
                               ('effective_date', '=', self.effective_date)], limit=1):
             raise UserError(self.env._("An approved policy already starts on that date."))
+        others = self.search([('company_id', '=', self.company_id.id), ('state', '=', 'approved')])
+        for name in ('contract_asset_account_id', 'contract_liability_account_id'):
+            old = others[name] - self[name] if self[name] else self[name]
+            if old and self.env['account.move.line'].search_count(
+                    [('account_id', 'in', old.ids), ('company_id', '=', self.company_id.id),
+                     ('parent_state', '!=', 'cancel')], limit=1):
+                raise UserError(self.env._(
+                    "%s keeps its account: revenue recognised over time already has a balance there.",
+                    self._fields[name]._description_string(self.env)))
 
     @api.model
     def _for(self, company, date=None, *needs):

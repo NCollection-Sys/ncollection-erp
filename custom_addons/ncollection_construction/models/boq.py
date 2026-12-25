@@ -71,9 +71,11 @@ class ConstructionBoq(models.Model):
             boq.cost_total = sum(items.mapped('cost'))
             boq.margin = boq.amount_total - boq.cost_total
 
-    @api.constrains('contract_id', 'is_template')
+    @api.constrains('contract_id', 'is_template', 'currency_id')
     def _check_template(self):
         for boq in self:
+            if boq.contract_id and boq.currency_id != boq.contract_id.currency_id:
+                raise ValidationError(self.env._("The BOQ is in the currency of its contract."))
             if boq.is_template and boq.contract_id:
                 raise ValidationError(self.env._("A template does not belong to a contract."))
 
@@ -162,9 +164,13 @@ class ConstructionBoq(models.Model):
 
     def action_save_template(self):
         self.ensure_one()
-        template = self.create({'name': self.env._("%s (template)", self.name), 'is_template': True,
-                                'company_id': self.company_id.id, 'currency_id': self.currency_id.id})
-        self._copy_lines_to(template, keep_items=False)
+        self.check_access('read')
+        self.browse().check_access('create')
+        # prices and rate analysis are copied whatever the copier may see of them
+        template = self.sudo().create({
+            'name': self.env._("%s (template)", self.name), 'is_template': True, 'company_id': self.company_id.id,
+            'currency_id': self.currency_id.id})
+        self.sudo()._copy_lines_to(template, keep_items=False)
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': template.id, 'view_mode': 'form'}
 
     def _nc_print_kind_label(self):
@@ -195,7 +201,7 @@ class ConstructionBoqItem(models.Model):
                                      string='Subcontract shares')
     current_line_id = fields.Many2one('ncollection.construction.boq.line', readonly=True)
     planned_qty = fields.Float(string='Contract quantity', digits='Product Unit', readonly=True)
-    unit_price = fields.Monetary(related='current_line_id.unit_price', groups='ncollection_construction.group_price')
+    unit_price = fields.Float(related='current_line_id.unit_price', groups='ncollection_construction.group_price')
 
     measured_qty = fields.Float(string='Executed', compute='_compute_quantities', digits='Product Unit')
     accepted_qty = fields.Float(string='Accepted', compute='_compute_quantities', digits='Product Unit')
@@ -317,14 +323,19 @@ class ConstructionBoqLine(models.Model):
                                 ('margin', 'Margin of the price')],
                                default='manual', required=True)
     pricing_percent = fields.Float(string='Markup / margin %')
-    manual_price = fields.Monetary(string='Entered price', groups='ncollection_construction.group_price')
-    unit_price = fields.Monetary(compute='_compute_price', store=True, groups='ncollection_construction.group_price')
+    # a rate keeps the decimals of "Product Price"; the amount is what is rounded to the currency
+    manual_price = fields.Float(string='Entered price', digits='Product Price',
+                                groups='ncollection_construction.group_price')
+    unit_price = fields.Float(compute='_compute_price', store=True, digits='Product Price',
+                              groups='ncollection_construction.group_price')
     amount = fields.Monetary(compute='_compute_amount', store=True, recursive=True,
                              groups='ncollection_construction.group_price')
     resource_ids = fields.One2many('ncollection.construction.resource', 'line_id', string='Rate analysis',
                                    groups='ncollection_construction.group_resource')
-    manual_cost = fields.Monetary(string='Entered cost', groups='ncollection_construction.group_estimate')
-    unit_cost = fields.Monetary(compute='_compute_cost', store=True, groups='ncollection_construction.group_estimate')
+    manual_cost = fields.Float(string='Entered cost', digits='Product Price',
+                               groups='ncollection_construction.group_estimate')
+    unit_cost = fields.Float(compute='_compute_cost', store=True, digits='Product Price',
+                             groups='ncollection_construction.group_estimate')
     cost = fields.Monetary(compute='_compute_amount', store=True, recursive=True,
                            groups='ncollection_construction.group_estimate')
 
@@ -401,10 +412,11 @@ class ConstructionBoqLine(models.Model):
                 raise ValidationError(self.env._("The activity belongs to another project."))
 
     def _planned_share(self):
-        """How much of the line should be done by today, in percent, on a straight line between its dates."""
+        """How much of the line should be done by today, in percent, on a straight line between its dates, the
+        contract's when it has none, or the project's."""
         self.ensure_one()
-        start = self.date_start or self.contract_id.date_start
-        end = self.date_end or self.contract_id.date_end
+        start = self.date_start or self.contract_id.date_start or self.contract_id.project_id.date_start
+        end = self.date_end or self.contract_id.date_end or self.contract_id.project_id.date
         today = fields.Date.context_today(self)
         if not start or not end or today < start:
             return 0.0
@@ -440,9 +452,9 @@ class ConstructionResource(models.Model):
     factor = fields.Float(string='Per unit', default=1.0, digits='Product Unit',
                           help="Quantity for one unit of the item.")
     waste_percent = fields.Float(string='Waste %')
-    unit_cost = fields.Monetary(groups='ncollection_construction.group_estimate')
-    amount = fields.Monetary(string='Cost per unit', compute='_compute_amount', store=True,
-                             groups='ncollection_construction.group_estimate')
+    unit_cost = fields.Float(digits='Product Price', groups='ncollection_construction.group_estimate')
+    amount = fields.Float(string='Cost per unit', compute='_compute_amount', store=True, digits='Product Price',
+                          groups='ncollection_construction.group_estimate')
 
     _factor_positive = models.Constraint('CHECK(factor >= 0 AND waste_percent >= 0)', 'Quantities cannot be negative.')
 

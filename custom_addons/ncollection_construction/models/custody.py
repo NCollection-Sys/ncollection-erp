@@ -86,8 +86,10 @@ class ConstructionCustody(models.Model):
 
     # ------------------------------------------------------------------ money
     def _account(self):
-        return self.env['ncollection.construction.policy']._for(self.company_id, None,
-                                                                'custody_account_id').custody_account_id
+        """Where this custody sits: the account it was paid out on, also after the policy named another."""
+        paid = self.payment_ids.filtered(lambda p: p.state in ('in_process', 'paid')).destination_account_id[:1]
+        return paid or self.env['ncollection.construction.policy']._for(
+            self.company_id, None, 'custody_account_id').custody_account_id
 
     def _pay(self, direction, amount, journal, date):
         """A standard payment on the custody account, posted. The bank side stays Odoo's outstanding account until the
@@ -135,6 +137,8 @@ class ConstructionCustody(models.Model):
 
     def action_return(self):
         self.ensure_one()
+        self._require_group('accountant')
+        self.check_access('read')
         return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard',
                 'view_mode': 'form',
                 'target': 'new', 'name': self.env._('Return the rest'),
@@ -143,6 +147,8 @@ class ConstructionCustody(models.Model):
 
     def action_disburse(self):
         self.ensure_one()
+        self._require_group('accountant')
+        self.check_access('read')
         return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard',
                 'view_mode': 'form',
                 'target': 'new', 'name': self.env._('Pay out'),

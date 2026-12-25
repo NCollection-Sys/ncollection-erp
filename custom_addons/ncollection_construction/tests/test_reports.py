@@ -68,7 +68,11 @@ class TestReports(ConstructionCommon, HttpCase):
         eur = self.env['res.currency'].with_context(active_test=False).search([('name', '=', 'GBP')])
         eur.active = True
         self._make_contract([('A', 1, 7)], currency_id=eur.id, title='GBP')
-        self.assertEqual(len(self.run_report('contracts')['totals']), 2)
+        data = self.run_report('contracts')
+        # one total per currency, and what is owed to us apart from what we owe
+        self.assertEqual(sorted((data['currencies'][t['currency']]['name'], t['cells'][4]) for t in data['totals']),
+                         sorted([(self.company.currency_id.name, 10050), (self.company.currency_id.name, 2500),
+                                 ('GBP', 7)]))
 
     def test_roles(self):
         self.fill()

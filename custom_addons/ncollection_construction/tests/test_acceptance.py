@@ -99,6 +99,9 @@ class TestAcceptanceContracts(Register, ConstructionCommon):
         self.project.invalidate_recordset()
         self.assertEqual((self.project.nc_progress_planned, self.project.nc_progress_actual,
                           self.project.nc_progress_gap), (50, 40, -10))
+        plain = self._make_contract([('A', 1, 0)], title='No dates of its own').sudo().boq_id.line_ids
+        self.project.write({'date_start': today - timedelta(days=9), 'date': today + timedelta(days=10)})
+        self.assertEqual(plain._planned_share(), 50, 'then the dates of the project')
 
     def test_r007_value_and_budget(self):
         contract = self._make_contract([('A', 10, 50, 30)])
@@ -386,6 +389,7 @@ class TestAcceptanceCertificates(Register, ConstructionCommon):
         lines = self.env['account.move.line'].search([('account_id', '=', gain.id), ('parent_state', '=', 'posted')])
         self.assertAlmostEqual(-sum(lines.mapped('balance')), 20, 2)
         self.assertEqual(self.ledger('revenue'), -300, 'an exchange difference is not contract revenue')
+        self.assertAlmostEqual(self.rows('cashflow')[0][1], 320, 2, 'cash is what the bank received')
 
 
 @builders_only
@@ -564,6 +568,7 @@ class TestAcceptanceImport(Register, TestImport):
         contract = self._make_contract([('A', 100, 10)], reference='C-9', tax_ids=False)
         self.load('certified', [['Reference', 'Contract', 'Item code', 'Quantity', 'Date'],
                                 ['H1', 'C-9', 'A', 30, '2025-12-31']], 'accountant')
+        self.confirm(contract.certificate_ids)
         self.measure(contract, 10)
         doc = self.certify(contract, 10)
         self.assertEqual(doc.line_ids.cumulative_qty, 40)
@@ -606,6 +611,7 @@ class TestAcceptanceImport(Register, TestImport):
         self.load('custodies', [['Reference', 'Project', 'Holder', 'Amount'],
                                 ['K1', self.project.nc_code, 'NC Test Site Engineer', 400]], 'accountant')
         custody = self.env[M % 'custody'].search([('project_id', '=', self.project.id)])
+        self.confirm(custody)
         self.assertEqual((custody.balance, self.ledger('custody'), len(custody.payment_ids)), (400, 400, 0))
 
     def test_r049_paid_and_open_requests(self):
@@ -692,6 +698,11 @@ class TestAcceptanceMaterials(Register, TestMaterials):
         self.buy(product, item, 10)
         row = self.entry(product)
         self.assertEqual((row['used'], row['available'], row['inbound'], row['to_request']), (20, 30, 10, 40))
+        contract = item.contract_id
+        contract.sudo().state = 'closed'
+        row = self.entry(product)
+        self.assertEqual((row['planned'], row['to_request']), (100, 0), 'a closed contract buys nothing more')
+        contract.sudo().state = 'approved'
         for expected in ([40], []):
             doc = self.env[M % 'material.request'].with_user(self.users['procurement']).create(
                 {'project_id': self.project.id})

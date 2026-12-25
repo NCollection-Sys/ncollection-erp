@@ -49,7 +49,8 @@ class ConstructionCost(models.AbstractModel):
                     billed += certificate.gross_amount
             left = contract.revised_amount - billed
             if left > 0:
-                rows.append((contract, contract.currency_id._convert(left, currency, company, day)))
+                rows.append((contract, contract.currency_id._convert(
+                    contract._net_of_tax(left), currency, company, day)))
         if 'purchase.order.line' in self.env and project.account_id:
             Line = self.env['purchase.order.line'].sudo()
             lines = Line.search([('order_id.state', '=', 'purchase'), ('order_id.company_id', '=', company.id),
@@ -57,15 +58,14 @@ class ConstructionCost(models.AbstractModel):
             for line in lines:
                 share = sum(p for key, p in (line.analytic_distribution or {}).items()
                             if str(project.account_id.id) in key.split(',')) / 100.0
-                left = max(line.product_qty - line.qty_invoiced,
-                           0.0) * line.price_unit * (1 - (line.discount or 0.0) / 100.0) * share
+                left = max(line.product_qty - line.qty_invoiced, 0.0) * share * (
+                    line.price_subtotal / line.product_qty if line.product_qty else 0.0)
                 if left > 0:
                     rows.append((line.order_id, line.currency_id._convert(left, currency, company, day)))
             # stored material: ordered for this project, and not used yet
             Allocation = self.env['ncollection.construction.material.allocation'].sudo()
             for plan in self.env['ncollection.construction.material.plan']._rows(project):
-                waiting = max(plan['ordered'] - plan['used'], 0.0)
-                if not waiting:
+                if plan['ordered'] <= plan['used']:
                     continue
                 orders = Allocation.search([('project_id', '=', project.id), (
                     'request_line_id.product_id', '=', plan['product'].id),
@@ -74,9 +74,14 @@ class ConstructionCost(models.AbstractModel):
                 stored = bought.filtered(lambda x: not x.analytic_distribution)
                 quantity = sum(x.product_uom_id._compute_quantity(x.product_qty, plan['product'].uom_id,
                                                                   round=False) for x in stored)
-                if quantity:
+                # a request for quotation commits nothing: only confirmed orders count
+                confirmed = sum(a.request_line_id.uom_id._compute_quantity(
+                    a._quantities()[0], plan['product'].uom_id, round=False)
+                    for a in orders if a._purchase_lines() & stored)
+                waiting = max(min(confirmed, quantity) - plan['used'], 0.0)
+                if waiting:
                     value = sum(x.currency_id._convert(x.price_subtotal, currency, company, day) for x in stored)
-                    rows.append((stored.order_id[:1], value / quantity * min(waiting, quantity)))
+                    rows.append((stored.order_id[:1], value / quantity * waiting))
         return rows
 
     @api.model
@@ -96,8 +101,8 @@ class ConstructionCost(models.AbstractModel):
             ('project_id', '=', project.id), ('in_force', '=', True)])
 
         def company_amount(contract, amount):
-            return contract.currency_id._convert(amount, currency, project.company_id, day)
-        revised = sum(company_amount(c, c.revised_amount) for c in contracts)
+            return contract.currency_id._convert(contract._net_of_tax(amount), currency, project.company_id, day)
+        revised = sum(company_amount(c, c._value_at(date)) for c in contracts)
         invoiced = 0.0
         if project.account_id:
             invoiced = sum(Line.search([
@@ -116,8 +121,12 @@ class ConstructionCost(models.AbstractModel):
                 'forecast_known': bool(estimate or budget),
                 'budget': budget, 'revised': revised,
                 'original': sum(company_amount(c, c.original_amount) for c in contracts),
-                'variations': sum(company_amount(c, c.variation_amount) for c in contracts),
-                'certified': sum(company_amount(c, c.certified_amount) for c in contracts), 'revenue': invoiced,
+                'variations': sum(company_amount(c, sum(c.variation_ids.filtered(
+                    lambda v: v.state == 'approved' and v.effective_date <= day).mapped('amount_delta')))
+                    for c in contracts),
+                'certified': sum(company_amount(c, sum(c.certificate_ids.filtered(
+                    lambda x: x.state == 'approved' and x.date <= day).mapped('gross_amount'))) for c in contracts),
+                'revenue': invoiced,
                 'profit': invoiced - actual, 'margin_to_date': revised - actual, 'forecast_margin': revised - forecast,
                 'overrun': budget and max(forecast - budget, 0.0), 'effort_estimate': effort}
 
@@ -213,7 +222,7 @@ class ConstructionAllocation(models.Model):
             raise UserError(self.env._("Choose a posted cost of %s.", self.company_id.name))
         if not self.line_ids:
             raise UserError(self.env._("Add the projects that share the cost."))
-        self.env.cr.execute('SELECT id FROM account_move_line WHERE id = %s FOR UPDATE', [source.id])
+        self.env['ncollection.construction.posting'].sudo()._touch(source)
         done = sum(self.sudo().search([('source_line_id', '=', source.id), ('state', '=', 'approved'),
                                        ('id', '!=', self.id)]).line_ids.mapped('amount'))
         if currency.compare_amounts(done + sum(self.line_ids.mapped('amount')), source.debit) > 0:

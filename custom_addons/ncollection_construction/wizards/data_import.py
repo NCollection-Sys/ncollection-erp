@@ -143,7 +143,11 @@ class ConstructionImport(models.Model):
                 ('bill', self.env._("Bill"), True, 'vendor bill;الفاتوره;رقم الفاتوره'),
                 ('paid', self.env._("Paid"), False, 'is paid;مدفوع')]),
             'certified': (self.env._("Certified before this system"), 'accountant',
-                          [ref, contract, item_must, date, qty]),
+                          [ref, contract, item_must, date, qty,
+                           ('retention', self.env._("Retention still held"), False,
+                            'retention held;retention balance;رصيد التامين;التامين المحتجز'),
+                           ('advance', self.env._("Advance still to recover"), False,
+                            'advance balance;رصيد الدفعه المقدمه')]),
         }
 
     @api.model
@@ -342,7 +346,14 @@ class ConstructionImport(models.Model):
     def _known(self, model, reference):
         name = self._xmlid(model, reference)
         record = self.env.ref('__construction_import__.%s' % name, raise_if_not_found=False)
-        return record if record and record._name == model else self.env[model]
+        if not record or record._name != model:
+            return self.env[model]
+        record.check_access('read')
+        if 'state' in record._fields and record.state == 'cancelled':      # refused, so the row may come again
+            self.env['ir.model.data'].sudo().search([
+                ('module', '=', '__construction_import__'), ('name', '=', name)]).unlink()
+            return self.env[model]
+        return record
 
     def _xmlid(self, model, reference):
         clean = re.sub(r'[^\w]+', '_', unicodedata.normalize('NFKC', str(reference)).strip()).lower()
@@ -598,9 +609,13 @@ class ConstructionImport(models.Model):
                                            'sequence': 10 * index}) for index, (_n, v) in enumerate(rows, 1)]})
         return True
 
-    def _approve_opening(self, record):
-        """Opening history is a fact, not a decision: it is recorded as approved by the import, and the log says so."""
-        record.sudo().write({'state': 'approved', 'submitted_by_id': self.env.user.id})
+    def _approve_opening(self, record, balance=False):
+        """Opening history is a fact, not a decision: the import records it as approved, and the log says so. A
+        ``balance`` that later work draws on is different: with separate duties somebody else confirms it."""
+        review = balance and self.company_id.sudo().nc_construction_segregation
+        record.sudo().write({'submitted_by_id': self.env.user.id, 'approval_round': 1,
+                             'state': 'submitted' if review else 'approved'})
+        record.sudo()._log('submitted' if review else 'approved')
         record.message_post(body=self.env._("Opening balance from the import %s.", self.filename or self.id))
 
     def _import_expenses(self, rows):
@@ -649,7 +664,9 @@ class ConstructionImport(models.Model):
             ('parent_state', '=', 'posted')]).mapped('balance'))
         Custody = self.env['ncollection.construction.custody'].sudo()
         followed = sum(Custody.search([('partner_id', '=', partner.id), ('company_id', '=', self.company_id.id),
-                                       ('state', '=', 'approved')]).mapped('balance'))
+                                       ('state', '=', 'approved')]).mapped('balance')) \
+            + sum(Custody.search([('partner_id', '=', partner.id), ('company_id', '=', self.company_id.id),
+                                  ('state', '=', 'submitted'), ('is_opening', '=', True)]).mapped('amount'))
         if self.company_id.currency_id.compare_amounts(amount + followed, ledger) > 0:
             raise RowError(self.env._(
                 "The ledger shows %(ledger)s for this holder, and %(followed)s is already followed here.",
@@ -660,7 +677,7 @@ class ConstructionImport(models.Model):
             'purpose': str(v.get('purpose') or self.env._("Opening balance")), 'site': v.get('site') or False,
             'date': self._date(v.get('date'), self.env._("Date"), fields.Date.context_today(self)),
             'due_date': self._date(v.get('due_date'), self.env._("Settle by"))})
-        self._approve_opening(custody)
+        self._approve_opening(custody, balance=True)
         self._remember(custody, v['ref'])
         return True
 
@@ -713,14 +730,19 @@ class ConstructionImport(models.Model):
             'note': self.env._("Certified before this system"),
             'line_ids': [(0, 0, {'item_id': item, 'quantity': quantity, 'accepted_qty': quantity}) for item,
                          quantity in lines]})
-        opening._before_approved()
-        self._approve_opening(opening)
+        balances = {'opening_%s' % name: self._number(first.get(name), name) for name in ('retention', 'advance')}
         certificate = Certificate.create({
             'contract_id': contract.id, 'date': date, 'is_opening': True, 'retention_percent': 0.0,
+            'opening_measurement_id': opening.id, **balances,
             'line_ids': [(0, 0, {'item_id': item, 'quantity': quantity}) for item, quantity in lines]})
         certificate.write({'retention_percent': 0.0, 'advance_amount': 0.0, 'tax_ids': [(5, 0, 0)]})
-        certificate._before_approved()
-        self._approve_opening(certificate)
+        if min(balances.values()) < 0 or contract.currency_id.compare_amounts(
+                sum(balances.values()), certificate.gross_amount + contract.advance_amount) > 0:
+            raise RowError(self.env._("The retention and the advance do not fit the work certified before."))
+        for document in (opening, certificate):
+            if not self.company_id.sudo().nc_construction_segregation:
+                document._before_approved()         # while it is still a draft, so it does not count itself
+            self._approve_opening(document, balance=True)
         self._remember(certificate, first['ref'])
         return True
 
@@ -747,6 +769,8 @@ class ConstructionImportColumn(models.Model):
         return list(labels.items())
 
     def write(self, vals):
+        if 'import_id' in vals:
+            raise AccessError(self.env._("Your Construction role does not allow this."))
         result = super().write(vals)
         if 'field' in vals or 'status' in vals:
             self.import_id.sudo().filtered(lambda i: i.state == 'checked').state = 'draft'

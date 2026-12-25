@@ -81,7 +81,12 @@ class ConstructionVariation(models.Model):
         if self.effective_date < current.effective_date:
             raise UserError(self.env._(
                 "The BOQ in force starts on %s, so a variation cannot take effect before it.", current.effective_date))
+        steps = self._approval_steps()
         self.line_ids._compute_effect()      # with today's certified quantities, under the lock
+        self._compute_effect()
+        if self._approval_steps() != steps:
+            raise UserError(self.env._(
+                "The value changed since this was sent. Reject it and send it again."))
         if self.line_ids:
             new = self.env['ncollection.construction.boq'].create({
                 'name': self.env._("%(boq)s, after %(variation)s", boq=contract.title, variation=self.name),
@@ -124,9 +129,9 @@ class ConstructionVariationLine(models.Model):
                                             "('project_id', '=', project_id)]")
     quantity_delta = fields.Float(string='Quantity change', digits='Product Unit', help="Negative for an omission.")
     change_price = fields.Boolean(string='New price')
-    unit_price = fields.Monetary(string='Price', groups='ncollection_construction.group_price')
-    unit_cost = fields.Monetary(string='Cost', groups='ncollection_construction.group_estimate',
-                                help="Empty: the item's current cost.")
+    unit_price = fields.Float(string='Price', digits='Product Price', groups='ncollection_construction.group_price')
+    unit_cost = fields.Float(string='Cost', digits='Product Price', groups='ncollection_construction.group_estimate',
+                             help="Empty: the item's current cost.")
     amount_delta = fields.Monetary(string='Value', compute='_compute_effect', store=True,
                                    groups='ncollection_construction.group_price')
     cost_delta = fields.Monetary(string='Cost effect', compute='_compute_effect', store=True,

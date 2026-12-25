@@ -202,6 +202,7 @@
                             <field name="date" readonly="state == 'closed'"/>
                             <field name="due_date" readonly="state == 'closed'"/>
                             <field name="responsible_id" readonly="state == 'closed'"/>
+                            <field name="done_by_id" invisible="not done_by_id"/>
                             <field name="verified_by_id" invisible="not verified_by_id"/>
                             <field name="closed_on" invisible="not closed_on"/>
                         </group>

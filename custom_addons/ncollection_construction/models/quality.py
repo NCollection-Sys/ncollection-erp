@@ -295,6 +295,7 @@ class ConstructionNcr(models.Model):
     corrective_done = fields.Date(string='Corrected on')
     preventive_action = fields.Text()
     preventive_done = fields.Date(string='Prevention in place on')
+    done_by_id = fields.Many2one('res.users', string='Action recorded by', readonly=True, copy=False)
     verified_by_id = fields.Many2one('res.users', readonly=True, copy=False)
     closed_on = fields.Date(readonly=True, copy=False)
     state = fields.Selection([('open', 'Open'), ('done', 'Action done'), ('closed', 'Closed')], default='open',
@@ -344,7 +345,7 @@ class ConstructionNcr(models.Model):
             if not ((report.corrective_action or '').strip() and (report.preventive_action or '').strip()
                     and report.corrective_done and report.preventive_done):
                 raise UserError(self.env._("Record the corrective and the preventive action, and when each was done."))
-            report.sudo().write({'state': 'done'})
+            report.sudo().write({'state': 'done', 'done_by_id': self.env.user.id})
             report.sudo().message_post(body=self.env._("Action done by %s", self.env.user.name))
 
     def action_close(self):
@@ -355,7 +356,8 @@ class ConstructionNcr(models.Model):
             report.check_access('write')
             if report.state != 'done':
                 raise UserError(self.env._("Record the corrective and the preventive action, and when each was done."))
-            if report.company_id.sudo().nc_construction_segregation and report.responsible_id == self.env.user:
+            if report.company_id.sudo().nc_construction_segregation \
+                    and self.env.user in (report.responsible_id, report.done_by_id):
                 raise AccessError(self.env._("Whoever carried out the action does not verify it."))
             if report.inspection_id and 'passed' not in report._later_inspections().mapped('state'):
                 raise UserError(self.env._("The failed work has not passed a new inspection yet."))

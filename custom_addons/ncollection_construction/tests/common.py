@@ -86,7 +86,7 @@ class ConstructionCommon(AccountTestInvoicingCommon):
         """Through the real steps: one person submits, each step is signed by a different one who holds its role."""
         document = document.sudo(False)
         document.with_user(cls.users[submit]).action_submit()
-        used = {cls.users[submit]}
+        used = {cls.users[submit], document.create_uid}
         order = ('project_manager', 'approver', 'accountant', 'manager', 'admin', 'quality', 'site_engineer')
         while document.state == 'submitted':
             step = document._approval_steps()[document.approval_step:document.approval_step + 1]

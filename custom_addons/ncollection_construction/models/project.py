@@ -108,6 +108,8 @@ class ProjectProject(models.Model):
                 for name in server:
                     vals.pop(name, None)
             if vals.get('is_construction', self.env.context.get('default_is_construction')):
+                if not self.env.su:     # another project's cost centre would show its ledger here
+                    vals.pop('account_id', None)
                 vals['is_construction'] = True
                 if not self.env.su and not self.env.user.has_group('ncollection_construction.group_manager'):
                     raise UserError(self.env._("Only a Construction Manager opens a construction project."))
@@ -131,6 +133,9 @@ class ProjectProject(models.Model):
         guarded = {'nc_stage', 'nc_baseline_start', 'nc_baseline_end', 'nc_site_location_ref'}
         if guarded & set(vals) and not self.env.su:
             raise UserError(self.env._("The project stage changes only through its own buttons."))
+        if 'account_id' in vals and not self.env.su and any(
+                p.sudo().account_id.id != vals['account_id'] for p in self.filtered('is_construction')):
+            raise UserError(self.env._("The cost centre of a construction project is its own and does not change."))
         if 'is_construction' in vals and not vals['is_construction'] and self.sudo().nc_contract_ids:
             raise UserError(self.env._("A project with contracts stays a construction project."))
         if 'company_id' in vals and any(p.company_id.id != vals['company_id'] and p.sudo().nc_contract_ids
@@ -150,6 +155,13 @@ class ProjectProject(models.Model):
                 raise ValidationError(self.env._("A construction project belongs to one company."))
             if any(c.company_id != project.company_id for c in project.sudo().nc_contract_ids):
                 raise ValidationError(self.env._("The project has contracts of another company."))
+
+    @api.constrains('account_id', 'is_construction')
+    def _check_nc_cost_centre(self):
+        for project in self.sudo().filtered(lambda p: p.is_construction and p.account_id):
+            if self.sudo().with_context(active_test=False).search_count(
+                    [('account_id', '=', project.account_id.id), ('id', '!=', project.id)], limit=1):
+                raise ValidationError(self.env._("A construction project needs a cost centre of its own."))
 
     # ------------------------------------------------------------------ stages
     def _nc_require_manager(self):
@@ -183,7 +195,8 @@ class ProjectProject(models.Model):
                 [('project_id', '=', project.id), ('state', 'not in', ('closed', 'cancelled', 'rejected'))]):
             points.append(self.env._("Custody %s is not settled", custody.name))
         for request in self.env['ncollection.construction.payment.request'].sudo().search(
-                [('project_id', '=', project.id), ('state', 'in', ('submitted', 'approved'))]):
+                [('project_id', '=', project.id), ('state', 'in', ('submitted', 'approved'))]
+        ).filtered(lambda r: r.status != 'paid'):
             points.append(self.env._("Payment request %s is open", request.name))
         return points
 
@@ -198,6 +211,7 @@ class ProjectProject(models.Model):
     def action_nc_reopen(self):
         if not self.env.user.has_group('ncollection_construction.group_manager'):
             raise UserError(self.env._("Only a Construction Manager reopens a project."))
+        self.check_access('write')
         self.sudo().write({'nc_stage': 'execution'})
 
     # ------------------------------------------------------------------ navigation
