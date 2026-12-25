@@ -241,8 +241,15 @@ class ConstructionBoqItem(models.Model):
             [('item_id', 'in', items.ids), ('certificate_id.state', '=', 'approved'), ('is_adjustment', '=', False)],
             ['item_id'], ['quantity:sum'])}
 
+        def per_item(data):
+            sums = {}
+            for (item_id, _sub), value in data.items():
+                sums[item_id] = sums.get(item_id, 0.0) + value
+            return sums
+        sums = {id(data): per_item(data) for data in (accepted, waiting, raw)}
+
         def total(data, item):
-            result = sum(v for (i, _sub), v in data.items() if i == item.id)
+            result = sums[id(data)].get(item.id, 0.0)
             if item.source_item_id:         # the owner item's measurements of work this subcontractor did
                 shared = data.get((item.source_item_id.id, item.contract_id.id), 0.0)
                 result += item.source_item_id.uom_id._compute_quantity(shared, item.uom_id, round=False)
@@ -257,8 +264,11 @@ class ConstructionBoqItem(models.Model):
 
     def _refresh_current(self):
         """Point at the row of the BOQ in force."""
+        rows = {}
+        for line in self.contract_id.boq_id.line_ids:
+            rows.setdefault(line.item_id, line)
         for item in self:
-            line = item.contract_id.boq_id.line_ids.filtered(lambda x: x.item_id == item)[:1]
+            line = rows.get(item, self.env['ncollection.construction.boq.line'])
             item.write({'current_line_id': line.id, 'planned_qty': line.quantity, 'name': line.name or item.name})
 
     def _open(self, model, name, domain):

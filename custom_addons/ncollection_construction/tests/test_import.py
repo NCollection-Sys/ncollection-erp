@@ -178,6 +178,19 @@ class TestImport(ConstructionCommon):
         with self.assertRaises(UserError):      # the advance was paid in full long ago
             self.certify(contract, kind='advance', claim_amount=600)
 
+    def test_revenue_waits_for_the_opening_balance(self):
+        self._make_policy(self.company, self.accounts, method='output', date='2026-01-01')
+        contract = self._make_contract([('A', 100, 100)], tax_ids=False)
+        self.load('certified', [['Reference', 'Contract', 'Item code', 'Quantity', 'Date'],
+                                ['H-6', contract.name, 'A', 30, '2025-12-31']], 'accountant')
+        doc = self.env[M % 'recognition'].with_user(self.users['accountant']).create({
+            'contract_id': contract.id, 'date': '2026-03-31', 'basis': 'x'})
+        with self.assertRaisesRegex(UserError, 'opening balance'):
+            doc.action_submit()
+        self.confirm(contract.certificate_ids)
+        self.approve(doc, 'accountant')
+        self.assertEqual((doc.earned, doc.opening_amount, doc.revenue), (3000, 3000, 0))
+
     def test_opening_quantities_come_with_their_certificate(self):
         contract = self._make_contract([('A', 100, 100)], tax_ids=False)
         self.load('certified', [['Reference', 'Contract', 'Item code', 'Quantity', 'Date'],

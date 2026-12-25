@@ -55,6 +55,9 @@ class TestIntegrity(ConstructionCommon):
         base = {'project_id': self.project.id, 'partner_id': self.sub.id, 'amount': 1, 'purpose': 'x'}
         with self.assertRaises(AccessError):
             Request.create({**base, 'kind': 'supplier', 'move_id': bill.id})
+        for disguised in (str(bill.id), float(bill.id)):
+            with self.assertRaises(AccessError):
+                Request.create({**base, 'kind': 'supplier', 'move_id': disguised})
         with self.assertRaises(AccessError):
             Request.create({**base, 'kind': 'site', 'custody_id': secret.id})
         # the same links, as a default of the call, as the user's own default, and in a form nobody saved
@@ -87,7 +90,8 @@ class TestIntegrity(ConstructionCommon):
         for name, value in (('is_opening', True), ('state', 'approved'), ('amount_total', 5)):
             Default.set(M % 'expense', name, value, user_id=True)
         doc = self.env[M % 'expense'].with_user(user).create({
-            'title': 'Fuel', 'project_id': self.project.id, 'funding': 'vendor', 'partner_id': self.sub.id, 'line_ids': [
+            'title': 'Fuel', 'project_id': self.project.id, 'funding': 'vendor',
+            'partner_id': self.sub.id, 'line_ids': [
                 Command.create({'name': 'Fuel', 'amount': 40})]}).sudo()
         self.assertEqual((doc.is_opening, doc.state, doc.amount_total), (False, 'draft', 40))
 

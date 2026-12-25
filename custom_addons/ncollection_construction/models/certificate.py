@@ -268,9 +268,10 @@ class ConstructionCertificate(models.Model):
             return
         advance = self.advance_amount
         chosen = self.currency_id.compare_amounts(advance, self._usual_advance())
-        for line in self.line_ids:
-            line.write({'previous_qty': line.item_id.certified_qty, 'approved_qty': line.item_id.planned_qty,
-                        'unit_price': line._price()})
+        prices = self.line_ids._prices()
+        now = [(line, line.item_id.certified_qty, line.item_id.planned_qty) for line in self.line_ids]
+        for line, before, planned in now:
+            line.write({'previous_qty': before, 'approved_qty': planned, 'unit_price': prices[line]})
         self.line_ids._compute_amount()
         if chosen and self.currency_id.compare_amounts(advance, self.advance_amount):
             self.advance_amount = advance       # somebody entered it: it stays, or is refused below
@@ -313,13 +314,15 @@ class ConstructionCertificate(models.Model):
                                        money.format(contract.advance_balance)))
         if self.kind == 'progress' and money.compare_amounts(self.net_amount, 0.0) < 0:
             raise UserError(self.env._("The deductions are more than the work."))
+        asked = {}
+        for line in self.line_ids.filtered(lambda x: not x.is_adjustment):
+            asked[line.item_id] = asked.get(line.item_id, 0.0) + line.quantity
         for line in self.line_ids.filtered(lambda x: not x.is_adjustment):
             item = line.item_id
             if line.quantity < 0:
                 raise UserError(self.env._("%s: certified work is reduced by reversing its certificate.",
                                            item.display_name))
-            same = sum(self.line_ids.filtered(lambda x,
-                                              i=item: x.item_id == i and not x.is_adjustment).mapped('quantity'))
+            same = asked[item]
             if not self.is_opening and qty_gt(item.uom_id, same, item.available_qty):
                 raise UserError(self.env._(
                     "%(item)s: %(available)s was accepted and is not certified yet, so %(asked)s cannot be certified.",
@@ -351,6 +354,11 @@ class ConstructionCertificate(models.Model):
         if self.reversal_of_id:
             self.reversal_of_id.reversed_by_id = self
             self.reversal_of_id.deduction_ids.source_claimed = False
+
+    def _after_approved(self):
+        super()._after_approved()
+        if self.is_opening:
+            self.env['ncollection.construction.recognition']._opening_confirmed(self.contract_id)
 
     def _price_gap_at(self, boq):
         """What the lines were certified for, less what ``boq`` would pay for the same quantities."""
@@ -609,20 +617,28 @@ class ConstructionCertificateLine(models.Model):
             line.cumulative_qty = line.before_qty + (0.0 if line.is_adjustment else line.quantity)
             line.remaining_qty = line.contract_qty - line.cumulative_qty
 
-    def _price(self):
-        """The price in force on the certificate's date. A reversal keeps the price of what it reverses."""
-        self.ensure_one()
-        if self.certificate_id.reversal_of_id:
-            return self.unit_price
-        boq = self.certificate_id.contract_id._boq_at(self.certificate_id.date)
-        row = boq.line_ids.filtered(lambda x: x.item_id == self.item_id)[:1] or self.sudo().item_id.current_line_id
-        return row.unit_price
+    def _prices(self):
+        """{line: the price in force on its certificate's date}. A reversal keeps the price of what it reverses. The
+        BOQ is read once for all the lines of a certificate."""
+        prices = {}
+        for certificate, lines in self.sudo().grouped('certificate_id').items():
+            if certificate.reversal_of_id:
+                prices.update({line: line.unit_price for line in lines})
+                continue
+            rows = {row.item_id: row.unit_price for row in certificate.contract_id._boq_at(
+                certificate.date).line_ids if row.item_id}
+            for line in lines:
+                prices[line] = rows[line.item_id] if line.item_id in rows else line.item_id.unit_price
+        return prices
 
     @api.depends('quantity', 'unit_price', 'is_adjustment', 'manual_amount', 'item_id', 'certificate_id.date',
                  'previous_qty', 'reversal_line_id')
     def _compute_amount(self):
         """The value to date less the value before: cents lost on one certificate come back on the next, so the last
         one ends on the contract's own amount."""
+        ready = self.sudo().filtered(lambda x: x.item_id and x.certificate_id.contract_id
+                                     and x.certificate_id.state != 'approved')
+        prices = ready._prices()
         for line in self.sudo():
             signed = line.certificate_id.state == 'approved'
             currency = line.currency_id or self.env.company.currency_id
@@ -631,8 +647,7 @@ class ConstructionCertificateLine(models.Model):
             elif line.reversal_line_id:
                 line.amount = -line.reversal_line_id.amount
             else:
-                price = line.unit_price if signed \
-                    else line._price() if line.item_id and line.certificate_id.contract_id else 0.0
+                price = line.unit_price if signed else prices.get(line, 0.0)
                 before = line.previous_qty if signed else line.item_id.certified_qty
                 line.amount = currency.round(currency.round((before + line.quantity) * price)
                                              - currency.round(before * price))
@@ -640,8 +655,8 @@ class ConstructionCertificateLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        for line in lines.sudo().filtered(lambda x: not x.certificate_id.reversal_of_id):
-            line.unit_price = line._price()
+        for line, price in lines.sudo().filtered(lambda x: not x.certificate_id.reversal_of_id)._prices().items():
+            line.unit_price = price
         return lines
 
     @api.constrains('item_id', 'certificate_id', 'is_adjustment', 'quantity', 'manual_amount')

@@ -8926,3 +8926,9 @@ msgstr "دورك في المقاولات لا يسمح بهذا."
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_import_column__status__unsure
 msgid "Your choice is needed"
 msgstr "اختيارك مطلوب"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/recognition.py:0
+msgid "Approve or cancel the opening balance %s first."
+msgstr "اعتمد الرصيد الافتتاحي %s أو ألغه أولًا."

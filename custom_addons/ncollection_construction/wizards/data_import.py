@@ -743,6 +743,8 @@ class ConstructionImport(models.Model):
             if not self.company_id.sudo().nc_construction_segregation:
                 document._before_approved()         # while it is still a draft, so it does not count itself
             self._approve_opening(document, balance=True)
+        if certificate.state == 'approved':
+            certificate._after_approved()
         self._remember(certificate, first['ref'])
         return True
 

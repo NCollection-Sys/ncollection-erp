@@ -76,7 +76,11 @@ class ConstructionGuard(models.AbstractModel):
             for name in links:
                 value = vals.get(name)
                 value = value.get('id') if isinstance(value, dict) else value
-                if value and isinstance(value, int):
+                if isinstance(value, models.BaseModel):
+                    value = value.id
+                if value and not isinstance(value, int):        # '12' would reach the same row unchecked
+                    raise AccessError(self.env._("Your Construction role does not allow this."))
+                if value:
                     found.setdefault(self._fields[name].comodel_name, set()).add(value)
         for model, ids in found.items():
             self.env[model].browse(sorted(ids)).check_access('read')

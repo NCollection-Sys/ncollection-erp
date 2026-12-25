@@ -54,6 +54,11 @@ class ConstructionRecognition(models.Model):
                 sum(contract.certificate_ids.filtered(
                     lambda c: c.is_opening and c.state == 'approved').mapped('gross_amount')))
 
+    def _opening_confirmed(self, contract):
+        """The opening balance was approved after these were drafted: they start from it."""
+        self.sudo().search([('contract_id', '=', contract.id), ('state', 'in', ('draft', 'submitted', 'rejected'))]
+                           )._compute_opening()
+
     def _others(self):
         return self.sudo().search([('contract_id', '=', self.contract_id.id), ('state', '=', 'approved'),
                                    ('id', '!=', self._origin.id)])
@@ -77,6 +82,10 @@ class ConstructionRecognition(models.Model):
             raise UserError(self.env._(
                 "Revenue over time is measured in the company's currency. %s is in another one, so its accountant "
                 "records it with a journal entry.", contract.name))
+        waiting = contract.certificate_ids.filtered(
+            lambda c: c.is_opening and c.state not in ('approved', 'cancelled'))
+        if waiting:
+            raise UserError(self.env._("Approve or cancel the opening balance %s first.", waiting[0].name))
         value = contract._net_of_tax(contract._value_at(this.date))
         if method == 'output':
             earned = contract._net_of_tax(sum(contract.certificate_ids.filtered(

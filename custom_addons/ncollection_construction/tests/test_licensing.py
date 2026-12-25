@@ -2,7 +2,7 @@
 """The application is sold on its own: a tenant whose plan leaves it out has no tile, no menu and no data, whatever is
 installed; one whose plan names it has all of them; a workspace with no plan at all is not touched."""
 from odoo.exceptions import AccessError
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 
 from .common import M, ConstructionCommon
 
@@ -51,3 +51,23 @@ class TestLicensing(ConstructionCommon):
         self.assertNotIn(MODULE, self.env['ir.ui.menu']._ncollection_blocked_module_names())
         self.plan('account,project,%s' % MODULE)
         self.assertEqual(contract.with_user(user).title, 'NC owner works', 'the data was kept')
+
+
+@tagged('post_install', '-at_install', 'nc_construction')
+class TestSuspension(ConstructionCommon, HttpCase):
+
+    def test_suspended_then_active_again(self):
+        """The platform's own suspension page closes the application; nothing is deleted while it is closed."""
+        contract = self._make_contract([('A', 5, 10)])
+        manager = self.users['manager']
+        manager.password = manager.login
+        Config = self.env['ncollection.workspace.config']
+        config = Config.sudo().search([], limit=1) or Config.sudo().create({})
+        self.authenticate(manager.login, manager.login)
+        for status, closed in (('active', False), ('suspended', True), ('expired', True), ('active', False)):
+            config.subscription_status = status
+            self.env.flush_all()
+            self.env.registry.clear_cache()
+            answer = self.url_open('/odoo')
+            self.assertEqual('o_web_client' not in answer.text, closed, status)
+        self.assertEqual((contract.with_user(manager).title, len(contract.boq_id.line_ids)), ('NC owner works', 1))
