@@ -85,4 +85,17 @@ msgstr ""
 "معرّف الشركة (GUID) الذي يعرضه DocFlow لهذه الشركة. يثبت الفحص أنه يحمل رقم "
 "التسجيل الضريبي (TRN) لهذه الشركة."
 
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__adapter
+msgid "Adapter"
+msgstr "المحوّل"
 
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__id
+msgid "ID"
+msgstr "المعرّف"

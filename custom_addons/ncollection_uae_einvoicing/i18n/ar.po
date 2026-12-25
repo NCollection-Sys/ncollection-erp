@@ -6615,3 +6615,100 @@ msgstr "الحساب الذي رآه آخر فحص ناجح."
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__distinct_reason
 msgid "Why it is another document"
 msgstr "سبب كونه مستندًا آخر"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__absence_checked_at
+msgid "Absence Checked At"
+msgstr "وقت آخر تحقق من عدم الوجود"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__absence_checks
+msgid "Absence Checks"
+msgstr "مرات التحقق من عدم الوجود"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__account_key
+msgid "Account Key"
+msgstr "معرّف الحساب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__ends_reception
+msgid "Ends Reception"
+msgstr "ينهي استلام الفواتير"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__fiscal_key
+msgid "Fiscal Key"
+msgstr "المعرّف الضريبي للمستند"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_evidence
+msgid "Fta Evidence"
+msgstr "إثبات الهيئة الاتحادية للضرائب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__is_taken
+msgid "Is Taken"
+msgstr "استلمه مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_appointment_locked
+msgid "Nc Appointment Locked"
+msgstr "التعيين مقفل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_auto_activate
+msgid "Nc Auto Activate"
+msgstr "التفعيل بعد التجهيز"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_bound_adapter
+msgid "Nc Bound Adapter"
+msgstr "المحوّل المرتبط"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_can_operate
+msgid "Nc Can Operate"
+msgstr "يمكنه إدارة الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_checked_account
+msgid "Nc Checked Account"
+msgstr "الحساب الذي تم التحقق منه"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_foreign_database
+msgid "Nc Foreign Database"
+msgstr "قاعدة بيانات أخرى"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_route_event_ids
+msgid "Nc Route Event"
+msgstr "سجل الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_unsent_count
+msgid "Nc Unsent Count"
+msgstr "عدد ما لم يُرسل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_provider_ended
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__provider_ended
+msgid "Provider Ended"
+msgstr "أنهى مزود الخدمة المتابعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__route_generation
+msgid "Route Generation"
+msgstr "رقم التفعيل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__superseded
+msgid "Superseded"
+msgstr "حلّ محله مستند آخر"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__tenant_key
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__tenant_key
+msgid "Tenant Key"
+msgstr "معرّف قاعدة البيانات"
