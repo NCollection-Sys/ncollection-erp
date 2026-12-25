@@ -27,18 +27,20 @@ body:has(.nc-sb.nc-sb-is-collapsed) .o_action_manager { margin-inline-start: var
 }
 .nc-sb-item {
     display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; margin-bottom: 2px;
-    border-radius: $btn-border-radius; color: $body-color; text-decoration: none; white-space: nowrap;
+    border-radius: 10px; color: $body-color; text-decoration: none; white-space: nowrap;
     border: 1px solid transparent;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
-    &:hover { background-color: rgba($primary, 0.06); color: $body-color; }
+    transition: background-color 0.15s ease, color 0.15s ease;
+    // one calm change: a soft neutral row and a slightly larger icon (no lift, no shadow, no colour wash)
+    &:hover { background-color: $gray-100; color: $primary; }
+    &:hover .nc-sb-icon { transform: scale(1.1); }
     &:focus-visible { outline: 2px solid $primary; outline-offset: 1px; }
     &.active {
-        background-color: rgba($primary, 0.1); border-color: rgba($primary, 0.25); color: $primary; font-weight: 600;
+        background-color: rgba($primary, 0.09); color: $primary; font-weight: 600;
     }
 }
 .nc-sb-icon {
-    flex: 0 0 28px; width: 28px; height: 28px; border-radius: 6px; object-fit: contain;
-    &.nc-sb-glyph { display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+    flex: 0 0 28px; width: 28px; height: 28px; object-fit: contain; transition: transform 0.15s ease;
+    &.nc-sb-glyph { border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
 }
 .nc-sb-label { overflow: hidden; text-overflow: ellipsis; transition: opacity 0.12s ease; }
 .nc-sb-toggle {
@@ -58,11 +60,20 @@ body:has(.nc-sb.nc-sb-is-collapsed) .o_action_manager { margin-inline-start: var
     body:has(.nc-sb) .o_action_manager { margin-inline-start: var(--nc-sb-w-collapsed); }
     .nc-sb:not(.nc-sb-is-collapsed) { box-shadow: 0 6px 24px rgba(16, 24, 40, 0.14); }
 }
+// the list of applications beside the Settings page: the same icons and the same calm hover
+.o_setting_container .settings_tab .tab {
+    transition: background-color 0.15s ease, color 0.15s ease;
+    .icon { width: 26px; min-width: 26px; transition: transform 0.15s ease; }
+    &:hover:not(.selected) { background-color: $gray-100; color: $primary; }
+    &:hover .icon { transform: scale(1.1); }
+}
 @media print {
     body:has(.nc-sb) .o_action_manager { margin-inline-start: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .nc-sb, .nc-sb-label, body:has(.nc-sb) .o_action_manager { transition: none; }
+    .nc-sb, .nc-sb-label, .nc-sb-item, .nc-sb-icon, body:has(.nc-sb) .o_action_manager,
+    .o_setting_container .settings_tab .tab, .o_setting_container .settings_tab .tab .icon { transition: none; }
+    .nc-sb-item:hover .nc-sb-icon, .o_setting_container .settings_tab .tab:hover .icon { transform: none; }
 }
 
 // apps dropdown icons

@@ -13,6 +13,8 @@ import { browser } from "@web/core/browser/browser";
 import { localization } from "@web/core/l10n/localization";
 import { WebClient } from "@web/webclient/webclient";
 import { _t } from "@web/core/l10n/translation";
+import { SettingsPage } from "@web/webclient/settings_form_view/settings/settings_page";
+import { iconOfMenu, iconOfSettings } from "../home/home_looks";
 
 
 export const DEFAULT_ICON = "/web/static/img/default_icon_app.png";
@@ -38,7 +40,12 @@ export function readCollapsed() {
     return saved ? saved === "collapsed" : isOverlay();
 }
 
+// the same 3D icon as the tile on Home; an application without one keeps its own icon
 export function appIcon(app) {
+    const icon = iconOfMenu(app.xmlid);
+    if (icon) {
+        return { src: icon };
+    }
     if (app.webIconData) {
         return { src: app.webIconData };
     }
@@ -206,6 +213,12 @@ export class NcAppSidebar extends Component {
 }
 
 WebClient.components = { ...WebClient.components, NcAppSidebar };
+// the list of applications beside the Settings page uses the same icons
+patch(SettingsPage.prototype, {
+    ncIconStyle(module) {
+        return `background: url("${iconOfSettings(module.key) || module.imgurl}") no-repeat center; background-size: contain;`;
+    },
+});
 patch(WebClient.prototype, {
     setup() {
         super.setup(...arguments);

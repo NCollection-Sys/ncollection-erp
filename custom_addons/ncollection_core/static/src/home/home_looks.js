@@ -1,6 +1,6 @@
 /** @odoo-module **/
 /*
- * How an application tile LOOKS on Home: its 3D icon and its category. Presentation only.
+ * How an application LOOKS: its 3D icon (Home, the side menu and the Settings list) and its category. Presentation only.
  *
  * This is NOT a list of applications: which tiles exist is decided by the server (`ir.ui.menu.nc_tenant_apps`) and
  * nothing here can add or remove one. A module that is not named below still gets its tile, in the "Productivity"
@@ -75,8 +75,29 @@ const LOOKS = {
 // a module with more than one application
 const LOOKS_BY_MENU = {
     "base.menu_administration": ["pro", "settings"],
+    "base.menu_management": ["pro", "apps"],
+    "ncollection_core.menu_ncollection_home_root": ["pro", "home"],
     "ncollection_core.menu_workspace_settings_root": ["pro", "settings"],
 };
+
+// sections of the Settings page that are not named after the application's module
+const SETTINGS_SECTIONS = {
+    general_settings: "settings",
+    nc_general_settings: "settings",
+    ncollection_saas: "management",
+};
+
+/** The 3D icon of a root menu, or "" when the application has none (the caller keeps the module's own icon). */
+export function iconOfMenu(xmlid) {
+    const look = LOOKS_BY_MENU[xmlid] || LOOKS[(xmlid || "").split(".")[0]];
+    return look ? `${ICONS}${look[1]}.webp` : "";
+}
+
+/** The 3D icon of a section of the Settings page (its key is the module's name), or "". */
+export function iconOfSettings(key) {
+    const icon = SETTINGS_SECTIONS[key] || LOOKS[key]?.[1];
+    return icon ? `${ICONS}${icon}.webp` : "";
+}
 
 export function lookOf(app) {
     const xmlid = app.xmlid || "";
