@@ -5451,6 +5451,7 @@ msgstr "أفاد مزود الخدمة بأمر يحتاج إلى قرار"
 msgid "no provider delivers received e-invoices"
 msgstr "لا يوجد مزود خدمة يسلّم الفواتير الإلكترونية المستلمة"
 
+#. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__config_sync_accepts_login_details
 msgid "Accepts Pushed Login Tagline and Icons"
 msgstr "يقبل السطر التعريفي وأيقونات صفحة الدخول"
