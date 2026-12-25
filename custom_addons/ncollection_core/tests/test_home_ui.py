@@ -118,6 +118,20 @@ class TestHomeUi(TransactionCase):
                    and xmlid not in looks and xmlid.split('.')[0] not in looks]
         self.assertFalse(missing)
 
+    def test_the_side_menu_and_the_settings_list_use_the_same_icons(self):
+        """One icon map for Home, the side menu and the applications listed beside the Settings page."""
+        looks, js = self._looks()
+        for menu in ('base.menu_management', 'ncollection_core.menu_ncollection_home_root'):
+            self.assertIn(menu, looks)                          # not tiles on Home, but shown in the side menu
+        sections = dict(re.findall(r'^    (\w+): "(\w+)",$', js, re.M))
+        self.assertIn('general_settings', sections)
+        for section, icon in sections.items():
+            path = os.path.join(_CORE, 'static', 'src', 'home', 'icons', icon + '.webp')
+            self.assertTrue(os.path.exists(path), section)
+        sidebar = self._read('static/src/app_sidebar/app_sidebar.js')
+        self.assertIn('iconOfMenu(app.xmlid)', sidebar)
+        self.assertIn('iconOfSettings(module.key)', sidebar)
+
     def test_the_filter_colour_is_the_active_company_identity_and_stays_readable(self):
         Menu = self.env['ir.ui.menu']
         company = self.env.company

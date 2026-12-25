@@ -6,6 +6,13 @@
         </xpath>
     </t>
 
+    <t t-inherit="web.SettingsPage" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('settings_tab')]//span[hasclass('icon')]" position="attributes">
+            <attribute name="t-attf-style"/>
+            <attribute name="t-att-style">this.ncIconStyle(module)</attribute>
+        </xpath>
+    </t>
+
     <t t-name="ncollection_core.AppSidebar">
         <nav class="nc-sb d-print-none" t-ref="root" t-att-class="{ 'nc-sb-is-collapsed': collapsed }" aria-label="Applications">
             <button type="button" class="nc-sb-toggle" t-ref="toggle" t-on-click="toggle"
