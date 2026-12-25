@@ -21,7 +21,8 @@ class TestQuality(ConstructionCommon):
 
     def inspect(self, results=('pass', 'pass'), decide=True, **values):
         doc = self.env[M % 'inspection'].with_user(self.users['site_engineer']).create({
-            'project_id': self.project.id, 'scope': 'item', 'item_id': self.item(self.contract).id, 'itp_id': self.plan.id, **values})
+            'project_id': self.project.id, 'scope': 'item', 'item_id': self.item(self.contract).id,
+            'itp_id': self.plan.id, **values})
         return self.decide(doc, results) if decide else doc
 
     def decide(self, doc, results):
@@ -65,7 +66,8 @@ class TestQuality(ConstructionCommon):
             self.inspect(scope='activity')
         other = self._make_project('Other')
         with self.assertRaises(UserError):
-            self.inspect(scope='activity', task_id=self.env['project.task'].create({'name': 'x', 'project_id': other.id}).id)
+            self.inspect(scope='activity',
+                         task_id=self.env['project.task'].create({'name': 'x', 'project_id': other.id}).id)
 
     def test_gate(self):
         self.project.nc_require_inspection = True

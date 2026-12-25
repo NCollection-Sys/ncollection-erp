@@ -30,15 +30,18 @@ class TestContracts(ConstructionCommon):
 
     def test_only_a_manager_opens_a_project(self):
         with self.assertRaises(UserError):
-            self.env['project.project'].with_user(self.users['project_manager']).create({'name': 'X', 'is_construction': True})
+            self.env['project.project'].with_user(self.users['project_manager']).create(
+                {'name': 'X', 'is_construction': True})
         project = self.env['project.project'].with_user(self.users['manager']).with_context(
             default_nc_stage='closed').create({'name': 'X', 'is_construction': True})
         self.assertEqual(project.nc_stage, 'planning')
 
     def test_phase_activity_tree(self):
         phase = self.env['project.milestone'].create({'name': 'Structure', 'project_id': self.project.id})
-        parent = self.env['project.task'].create({'name': 'Concrete', 'project_id': self.project.id, 'milestone_id': phase.id})
-        child = self.env['project.task'].create({'name': 'Slab 1', 'project_id': self.project.id, 'parent_id': parent.id})
+        parent = self.env['project.task'].create({'name': 'Concrete', 'project_id': self.project.id,
+                                                  'milestone_id': phase.id})
+        child = self.env['project.task'].create({'name': 'Slab 1', 'project_id': self.project.id,
+                                                 'parent_id': parent.id})
         self.assertEqual(child.parent_id, parent)
         with self.assertRaises(UserError):
             parent.parent_id = child
@@ -50,8 +53,10 @@ class TestContracts(ConstructionCommon):
         main = Line.create({'boq_id': boq.id, 'code': '1', 'name': 'Structure', 'kind': 'main'})
         title = Line.create({'boq_id': boq.id, 'code': '1.1', 'name': 'Concrete', 'kind': 'sub', 'parent_id': main.id})
         base = {'boq_id': boq.id, 'kind': 'item', 'parent_id': title.id, 'uom_id': self.unit.id, 'quantity': 2}
-        markup = Line.create({**base, 'code': '1.1.1', 'name': 'Markup', 'manual_cost': 90, 'pricing': 'markup', 'pricing_percent': 10})
-        margin = Line.create({**base, 'code': '1.1.2', 'name': 'Margin', 'manual_cost': 90, 'pricing': 'margin', 'pricing_percent': 10})
+        markup = Line.create({**base, 'code': '1.1.1', 'name': 'Markup', 'manual_cost': 90, 'pricing': 'markup',
+                              'pricing_percent': 10})
+        margin = Line.create({**base, 'code': '1.1.2', 'name': 'Margin', 'manual_cost': 90, 'pricing': 'margin',
+                              'pricing_percent': 10})
         self.assertEqual((markup.unit_price, margin.unit_price), (99, 100))
         self.assertEqual((main.amount, title.cost), (398, 360))
         self.assertEqual((boq.amount_total, boq.cost_total), (1398, 360), 'titles are not counted twice')
@@ -67,7 +72,8 @@ class TestContracts(ConstructionCommon):
         contract = self._make_contract([('A', 10, 100)], approve=False)
         line = contract.with_env(self.env).boq_ids.line_ids
         line.resource_ids = [
-            Command.create({'kind': 'material', 'name': 'Cement', 'uom_id': self.unit.id, 'factor': 2, 'waste_percent': 5, 'unit_cost': 10}),
+            Command.create({'kind': 'material', 'name': 'Cement', 'uom_id': self.unit.id, 'factor': 2,
+                            'waste_percent': 5, 'unit_cost': 10}),
             Command.create({'kind': 'labor', 'name': 'Crew', 'factor': 0.5, 'unit_cost': 40}),
             Command.create({'kind': 'equipment', 'name': 'Pump', 'factor': 0.1, 'unit_cost': 90})]
         self.assertEqual(line.unit_cost, 21 + 20 + 9)
@@ -91,7 +97,8 @@ class TestContracts(ConstructionCommon):
         self.assertEqual((contract.state, contract.original_amount), ('approved', 10000))
         self.assertEqual(contract.boq_id.revision, 0)
         surveyor = contract.with_user(self.users['surveyor'])
-        for call in (lambda: surveyor.write({'retention_percent': 0}), lambda: surveyor.boq_id.line_ids.write({'quantity': 1}),
+        for call in (lambda: surveyor.write({'retention_percent': 0}),
+                     lambda: surveyor.boq_id.line_ids.write({'quantity': 1}),
                      lambda: surveyor.boq_id.line_ids.unlink(), lambda: surveyor.boq_id.write({'name': 'x'}),
                      lambda: surveyor.unlink()):
             with self.assertRaises(UserError):
@@ -121,18 +128,21 @@ class TestContracts(ConstructionCommon):
         self.measure(contract, 30)
         self.certify(contract, 30)
         change = self.env[M % 'variation'].with_user(self.users['surveyor']).create({
-            'title': 'More of A, new C', 'contract_id': contract.id, 'effective_date': '2026-04-01', 'extension_days': 10,
+            'title': 'More of A, new C', 'contract_id': contract.id, 'effective_date': '2026-04-01',
+            'extension_days': 10,
             'consultant_reference': 'CI-1', 'line_ids': [
                 Command.create({'item_id': self.item(contract).id, 'quantity_delta': 10}),
                 Command.create({'item_id': self.item(contract, 'B').id, 'quantity_delta': -10}),
-                Command.create({'kind': 'new', 'code': 'C', 'name': 'Extra', 'uom_id': self.unit.id, 'quantity_delta': 5,
+                Command.create({'kind': 'new', 'code': 'C', 'name': 'Extra', 'uom_id': self.unit.id,
+                                'quantity_delta': 5,
                                 'unit_price': 20, 'unit_cost': 12})]})
         self.assertEqual(change.with_env(self.env).amount_delta, 1000 - 100 + 100)
         before = contract.boq_id
         self.approve(change)
         self.assertEqual((contract.boq_id.revision, contract.boq_id.amount_total), (1, 11100))
         self.assertEqual((before.amount_total, before.state), (10100, 'approved'), 'the signed revision is unchanged')
-        self.assertEqual((contract.original_amount, contract.variation_amount, contract.revised_amount), (10100, 1000, 11100))
+        self.assertEqual((contract.original_amount, contract.variation_amount, contract.revised_amount),
+                         (10100, 1000, 11100))
         self.assertEqual((str(contract.date_end), str(contract.original_end)), ('2027-01-10', '2026-12-31'))
         self.assertEqual(self.item(contract).planned_qty, 110)
         self.assertEqual(self.item(contract).certified_qty, 30, 'the item is the same record through the revisions')
@@ -163,7 +173,8 @@ class TestContracts(ConstructionCommon):
         first = self._make_contract([('A', 60, 25, 0, item)], 'subcontract', owner_contract_id=contract.id)
         self.assertEqual(first.state, 'approved')
         with self.assertRaises(UserError):
-            self._make_contract([('A', 50, 25, 0, item)], 'subcontract', owner_contract_id=contract.id, title='Too much')
+            self._make_contract([('A', 50, 25, 0, item)], 'subcontract', owner_contract_id=contract.id,
+                                title='Too much')
         self._make_contract([('A', 40, 26, 0, item)], 'subcontract', owner_contract_id=contract.id, title='The rest')
 
     def test_closing_needs_zero_balances(self):

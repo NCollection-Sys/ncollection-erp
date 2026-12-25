@@ -7,7 +7,8 @@
 from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-COST_TYPES = [('material', 'Material'), ('labor', 'Labour'), ('equipment', 'Equipment'), ('subcontract', 'Subcontract'),
+COST_TYPES = [('material', 'Material'), ('labor', 'Labour'), ('equipment', 'Equipment'),
+              ('subcontract', 'Subcontract'),
               ('transport', 'Transport'), ('indirect', 'Indirect'), ('other', 'Other')]
 
 
@@ -48,7 +49,8 @@ class ConstructionExpense(models.Model):
     def _compute_amounts(self):
         for expense in self:
             totals = expense._totals()
-            expense.amount_untaxed = totals['base_amount_currency'] if totals else sum(expense.line_ids.mapped('amount'))
+            expense.amount_untaxed = totals['base_amount_currency'] if totals \
+                else sum(expense.line_ids.mapped('amount'))
             expense.amount_tax = totals['tax_amount_currency'] if totals else 0.0
             expense.amount_total = expense.amount_untaxed + expense.amount_tax
 
@@ -115,21 +117,26 @@ class ConstructionExpense(models.Model):
         if self.funding == 'vendor':
             event = Posting._claim(self, 'bill')
             bill = self.env['account.move'].with_company(self.company_id).create({
-                'move_type': 'in_invoice', 'partner_id': self.partner_id.id, 'invoice_date': self.date, 'date': self.date,
+                'move_type': 'in_invoice', 'partner_id': self.partner_id.id, 'invoice_date': self.date,
+                'date': self.date,
                 'ref': self.reference or self.name, 'invoice_origin': self.name, 'currency_id': self.currency_id.id,
                 'invoice_line_ids': [Command.create({
-                    'name': line.name, 'quantity': 1.0, 'price_unit': line.amount, 'tax_ids': [Command.set(line.tax_ids.ids)],
+                    'name': line.name, 'quantity': 1.0, 'price_unit': line.amount,
+                    'tax_ids': [Command.set(line.tax_ids.ids)],
                     'account_id': (line.account_id or policy.site_cost_account_id).id,
                     'analytic_distribution': analytic}) for line in self.line_ids]})
             event.move_id = bill
             self.move_id = bill
             return
         lines = [Command.create({
-            'name': line.name, 'account_id': (line.account_id or policy.site_cost_account_id).id, 'debit': line._untaxed(),
+            'name': line.name, 'account_id': (line.account_id or policy.site_cost_account_id).id,
+            'debit': line._untaxed(),
             'credit': 0.0, 'tax_ids': [Command.set(line.tax_ids.ids)], 'analytic_distribution': analytic,
             'partner_id': self.partner_id.id}) for line in self.line_ids]
-        account = self.env['ncollection.construction.policy']._for(self.company_id, self.date, 'custody_account_id').custody_account_id
-        lines.append(Command.create({'name': self.title, 'account_id': account.id, 'debit': 0.0, 'credit': self.amount_total,
+        account = self.env['ncollection.construction.policy']._for(self.company_id, self.date,
+                                                                   'custody_account_id').custody_account_id
+        lines.append(Command.create({'name': self.title, 'account_id': account.id, 'debit': 0.0,
+                                     'credit': self.amount_total,
                                      'partner_id': self.custody_id.partner_id.id, 'tax_ids': [Command.clear()]}))
         self.move_id = Posting._post_entry(self, 'expense', policy.journal_id, self.date, lines)
 
@@ -146,7 +153,8 @@ class ConstructionExpense(models.Model):
             raise UserError(self.env._("The custody is closed."))
         if self.funding == 'vendor' and self.move_id.payment_state not in (False, 'not_paid'):
             raise UserError(self.env._("The bill was already paid."))
-        self.env['ncollection.construction.posting']._reverse_entry(self, 'bill' if self.funding == 'vendor' else 'expense')
+        self.env['ncollection.construction.posting']._reverse_entry(self,
+                                                                    'bill' if self.funding == 'vendor' else 'expense')
 
     def _nc_print_kind_label(self):
         return self.env._('Custody settlement') if self.funding == 'custody' else self.env._('Site expense')
@@ -171,13 +179,15 @@ class ConstructionExpenseLine(models.Model):
     account_id = fields.Many2one('account.account', groups='ncollection_construction.group_accountant',
                                  help="Empty: the site cost account of the accounting policy.")
     amount = fields.Monetary(required=True)
-    tax_ids = fields.Many2many('account.tax', string='Taxes', domain="[('type_tax_use', '=', 'purchase'), ('company_id', 'parent_of', company_id)]")
+    tax_ids = fields.Many2many('account.tax', string='Taxes',
+                               domain="[('type_tax_use', '=', 'purchase'), ('company_id', 'parent_of', company_id)]")
 
     _amount_positive = models.Constraint('CHECK(amount > 0)', 'The amount must be positive.')
 
     def _untaxed(self):
         self.ensure_one()
-        return self.tax_ids.compute_all(self.amount, self.currency_id, 1.0, partner=self.expense_id.partner_id)['total_excluded'] \
+        return self.tax_ids.compute_all(self.amount, self.currency_id, 1.0,
+                                        partner=self.expense_id.partner_id)['total_excluded'] \
             if self.tax_ids else self.amount
 
     @api.constrains('item_id', 'expense_id')

@@ -30,7 +30,8 @@ class ConstructionFiles(http.Controller):
     def document(self, model, record_id, **_ignored):
         self._may_export()
         Model = request.env.get(model)
-        if Model is None or not model.startswith('ncollection.construction.') or not hasattr(Model, '_construction_payload'):
+        ours = Model is not None and model.startswith('ncollection.construction.')
+        if not ours or not hasattr(Model, '_construction_payload'):
             raise NotFound()
         record = Model.browse(record_id).exists()
         if not record:
@@ -63,7 +64,8 @@ class ConstructionFiles(http.Controller):
             return self._file(request.env['ncollection.construction.workbook']._report(data), name + '.xlsx', XLSX)
         printout = request.env['ncollection.construction.report.print'].create({'kind': kind, 'filters': filters})
         action = request.env.ref('ncollection_construction.report_report')
-        return self._file(action._render_qweb_pdf(action.report_name, printout.ids)[0], name + '.pdf', 'application/pdf')
+        return self._file(action._render_qweb_pdf(action.report_name, printout.ids)[0], name + '.pdf',
+                          'application/pdf')
 
     @http.route('/ncollection/construction/import/template/<string:kind>', type='http', auth='user', methods=['GET'],
                 sitemap=False)

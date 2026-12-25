@@ -86,7 +86,8 @@ class ConstructionMaterialRequest(models.Model):
     def action_create_rfq(self):
         """One standard RFQ per vendor, in draft, for what is not ordered yet."""
         self._require_group('procurement')
-        self.line_ids.invalidate_recordset(['ordered_qty', 'received_qty'])     # read from Purchase, never from a cache
+        self.line_ids.invalidate_recordset(['ordered_qty',
+                                            'received_qty'])     # read from Purchase, never from a cache
         if 'purchase.order' not in self.env:
             raise UserError(self.env._("The Purchase application is not installed in this workspace."))
         orders = self.env['purchase.order']
@@ -99,7 +100,8 @@ class ConstructionMaterialRequest(models.Model):
                 raise UserError(self.env._("Everything on this request is already ordered."))
             missing = lines.filtered(lambda x: not x.vendor_id)
             if missing:
-                raise UserError(self.env._("Choose a vendor for: %s", ', '.join(missing.mapped('product_id.display_name'))))
+                raise UserError(self.env._("Choose a vendor for: %s",
+                                           ', '.join(missing.mapped('product_id.display_name'))))
             for vendor, vendor_lines in lines.grouped('vendor_id').items():
                 order = orders.with_company(request.company_id).create({
                     'partner_id': vendor.id, 'company_id': request.company_id.id, 'origin': request.name,
@@ -122,7 +124,8 @@ class ConstructionMaterialRequest(models.Model):
         return self._open_orders(orders)
 
     def _open_orders(self, orders):
-        action = {'type': 'ir.actions.act_window', 'res_model': 'purchase.order', 'name': self.env._('Purchase orders')}
+        action = {'type': 'ir.actions.act_window', 'res_model': 'purchase.order',
+                  'name': self.env._('Purchase orders')}
         if len(orders) == 1:
             return {**action, 'view_mode': 'form', 'res_id': orders.id}
         return {**action, 'view_mode': 'list,form', 'domain': [('id', 'in', orders.ids)]}
@@ -143,7 +146,8 @@ class ConstructionMaterialRequestLine(models.Model):
     _description = 'Requested material'
     _document_field = 'request_id'
 
-    request_id = fields.Many2one('ncollection.construction.material.request', required=True, index=True, ondelete='cascade')
+    request_id = fields.Many2one('ncollection.construction.material.request', required=True, index=True,
+                                 ondelete='cascade')
     project_id = fields.Many2one(related='request_id.project_id', store=True, index=True)
     company_id = fields.Many2one(related='request_id.company_id', store=True)
     state = fields.Selection(related='request_id.state')
@@ -151,13 +155,15 @@ class ConstructionMaterialRequestLine(models.Model):
     name = fields.Char(string='Description')
     item_id = fields.Many2one('ncollection.construction.boq.item', string='Work item', ondelete='restrict',
                               domain="[('project_id', '=', project_id), ('direction', '=', 'owner')]")
-    uom_id = fields.Many2one('uom.uom', string='Unit', compute='_compute_uom', store=True, precompute=True, readonly=False,
+    uom_id = fields.Many2one('uom.uom', string='Unit', compute='_compute_uom', store=True, precompute=True,
+                             readonly=False,
                              required=True)
     quantity = fields.Float(digits='Product Unit', required=True, default=1.0)
-    vendor_id = fields.Many2one('res.partner', string='Vendor')
+    vendor_id = fields.Many2one('res.partner')
     allocation_ids = fields.One2many('ncollection.construction.material.allocation', 'request_line_id')
     ordered_qty = fields.Float(string='Ordered', compute='_compute_ordered', compute_sudo=True, digits='Product Unit')
-    received_qty = fields.Float(string='Received', compute='_compute_ordered', compute_sudo=True, digits='Product Unit')
+    received_qty = fields.Float(string='Received', compute='_compute_ordered', compute_sudo=True,
+                                digits='Product Unit')
 
     _quantity_positive = models.Constraint('CHECK(quantity > 0)', 'The quantity must be positive.')
 
@@ -193,7 +199,9 @@ class ConstructionMaterialRequestLine(models.Model):
 
 
 class ConstructionMaterialAllocation(models.Model):
-    """Which purchase line serves which requested line, and how much of it. Survives a split and Odoo's own RFQ merge."""
+    """Which purchase line serves which requested line, and how much of it.
+
+    Survives a split and Odoo's own RFQ merge."""
     _name = 'ncollection.construction.material.allocation'
     _description = 'Purchase allocation'
 
@@ -219,10 +227,12 @@ class ConstructionMaterialAllocation(models.Model):
                 continue
             product, number = allocation.request_line_id.product_id, allocation.request_line_id.request_id.name
             into = Line.search([('product_id', '=', product.id), ('order_id.state', '!=', 'cancel'),
-                                ('order_id.origin', 'like', number), ('order_id.company_id', '=', allocation.company_id.id),
+                                ('order_id.origin', 'like', number),
+                                ('order_id.company_id', '=', allocation.company_id.id),
                                 *([('order_id.partner_id', '=', line.order_id.partner_id.id)] if line else [])])
             taken = self.sudo().search([('purchase_line_ref', 'in', into.ids),
-                                        ('request_line_id', '=', allocation.request_line_id.id)]).mapped('purchase_line_ref')
+                                        ('request_line_id', '=',
+                                         allocation.request_line_id.id)]).mapped('purchase_line_ref')
             into = into.filtered(lambda x, taken=taken: x.id not in taken)[:1]
             if into and number in [o.strip() for o in (into.order_id.origin or '').split(',')]:
                 allocation.sudo().purchase_line_ref = into.id
@@ -301,7 +311,8 @@ class ConstructionMaterialMove(models.Model):
         store = self.env['stock.warehouse'].search([('company_id', '=', self.company_id.id)], limit=1).lot_stock_id
         site = self.project_id._nc_site_location()
         used = self.company_id._nc_consumption_location(self.date)
-        return {'transfer': (store, site), 'consume': (site, used), 'waste': (site, used), 'return': (site, store)}[self.kind]
+        return {'transfer': (store, site), 'consume': (site, used), 'waste': (site, used),
+                'return': (site, store)}[self.kind]
 
     def _before_approved(self):
         self._check_ready()
@@ -315,7 +326,8 @@ class ConstructionMaterialMove(models.Model):
             available = Quant._get_available_quantity(product, source)
             if float_compare(asked, available, precision_rounding=product.uom_id.rounding) > 0:
                 raise UserError(self.env._(
-                    "%(product)s: %(available)s available at %(place)s, %(asked)s asked.", product=product.display_name,
+                    "%(product)s: %(available)s available at %(place)s, %(asked)s asked.",
+                    product=product.display_name,
                     available=available, place=source.display_name, asked=asked))
         spends = self.kind in ('consume', 'waste')
         operation = self.company_id._nc_site_operation_type(spends)
@@ -323,7 +335,8 @@ class ConstructionMaterialMove(models.Model):
             'picking_type_id': operation.id, 'location_id': source.id, 'location_dest_id': target.id,
             'origin': self.name, 'company_id': self.company_id.id,
             'scheduled_date': fields.Datetime.to_datetime(self.date),
-            **({'project_id': self.project_id.id} if spends and 'project_id' in self.env['stock.picking']._fields else {}),
+            **({'project_id': self.project_id.id} if spends and 'project_id' in self.env['stock.picking']._fields
+               else {}),
             'move_ids': [Command.create({
                 'product_id': line.product_id.id, 'product_uom': line.uom_id.id, 'product_uom_qty': line.quantity,
                 'location_id': source.id, 'location_dest_id': target.id, 'company_id': self.company_id.id})
@@ -332,8 +345,9 @@ class ConstructionMaterialMove(models.Model):
         picking.action_assign()
         for move in picking.move_ids:
             if float_compare(move.quantity, move.product_uom_qty, precision_rounding=move.product_uom.rounding) < 0:
-                raise UserError(self.env._("%s could not be reserved in full. Lots or serial numbers are moved in Inventory.",
-                                           move.product_id.display_name))
+                raise UserError(self.env._(
+                    "%s could not be reserved in full. Lots or serial numbers are moved in Inventory.",
+                    move.product_id.display_name))
             move.picked = True
         picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
         if picking.state != 'done':
@@ -342,19 +356,22 @@ class ConstructionMaterialMove(models.Model):
         moves = list(picking.move_ids)
         for line in self.line_ids:      # stock may merge equal lines: take each line's share of the product's value
             same = [m for m in moves if m.product_id == line.product_id]
-            quantity = sum(m.product_uom._compute_quantity(m.quantity, line.product_id.uom_id, round=False) for m in same)
+            quantity = sum(m.product_uom._compute_quantity(m.quantity, line.product_id.uom_id,
+                                                           round=False) for m in same)
             mine = line.uom_id._compute_quantity(line.quantity, line.product_id.uom_id, round=False)
             value = sum(abs(m.value) for m in same) if 'value' in self.env['stock.move']._fields else 0.0
             line.value = value * mine / quantity if spends and quantity else 0.0
 
     def _before_cancel(self):
         if self.state == 'approved':
-            raise UserError(self.env._("The stock already moved. Record a movement in the opposite direction, or return the "
-                                       "transfer in Inventory."))
+            raise UserError(self.env._(
+                "The stock already moved. Record a movement in the opposite direction, or return the "
+                "transfer in Inventory."))
 
     def action_open_picking(self):
         self.ensure_one()
-        return {'type': 'ir.actions.act_window', 'res_model': 'stock.picking', 'res_id': self.picking_ref, 'view_mode': 'form'}
+        return {'type': 'ir.actions.act_window', 'res_model': 'stock.picking', 'res_id': self.picking_ref,
+                'view_mode': 'form'}
 
     def _nc_print_kind_label(self):
         return self.env._('Material issue')
@@ -378,7 +395,8 @@ class ConstructionMaterialMoveLine(models.Model):
     product_id = fields.Many2one('product.product', required=True, ondelete='restrict')
     item_id = fields.Many2one('ncollection.construction.boq.item', string='Work item', index=True, ondelete='restrict',
                               domain="[('project_id', '=', project_id), ('direction', '=', 'owner')]")
-    uom_id = fields.Many2one('uom.uom', string='Unit', compute='_compute_uom', store=True, precompute=True, readonly=False,
+    uom_id = fields.Many2one('uom.uom', string='Unit', compute='_compute_uom', store=True, precompute=True,
+                             readonly=False,
                              required=True)
     quantity = fields.Float(digits='Product Unit', required=True, default=1.0)
     value = fields.Monetary(readonly=True, copy=False, groups='ncollection_construction.group_cost')
@@ -421,7 +439,8 @@ class ConstructionMaterialPlan(models.AbstractModel):
                 'received': 0.0, 'asked': 0.0})
         for line in contracts.boq_id.line_ids.filtered(lambda x: x.kind == 'item'):
             for resource in line.resource_ids.filtered(lambda r: r.kind == 'material' and r.product_id):
-                needed = resource.uom_id._compute_quantity(resource._needed_qty(), resource.product_id.uom_id, round=False)
+                needed = resource.uom_id._compute_quantity(resource._needed_qty(), resource.product_id.uom_id,
+                                                           round=False)
                 row(resource.product_id, line.item_id)['planned'] += needed
         lines = self.env['ncollection.construction.material.move.line'].sudo().search(
             [('project_id', '=', project.id), ('move_state', '=', 'approved')])
@@ -504,8 +523,10 @@ class CompanyStore(models.Model):
         if not found:
             warehouse = self.env['stock.warehouse'].sudo().search([('company_id', '=', self.id)], limit=1)
             found = Type.create({
-                'name': self.env._("Site use") if spends else self.env._("Site transfer"), 'code': 'outgoing' if spends else 'internal',
+                'name': self.env._("Site use") if spends else self.env._("Site transfer"),
+                'code': 'outgoing' if spends else 'internal',
                 'sequence_code': code, 'warehouse_id': warehouse.id, 'company_id': self.id,
-                'default_location_src_id': warehouse.lot_stock_id.id, 'default_location_dest_id': warehouse.lot_stock_id.id,
+                'default_location_src_id': warehouse.lot_stock_id.id,
+                'default_location_dest_id': warehouse.lot_stock_id.id,
                 **({'analytic_costs': spends} if 'analytic_costs' in Type._fields else {})})
         return found

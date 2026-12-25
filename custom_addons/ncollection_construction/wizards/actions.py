@@ -26,7 +26,8 @@ class ConstructionPay(models.TransientModel):
     _name = 'ncollection.construction.pay.wizard'
     _description = 'Pay out, return or pay a request'
 
-    operation = fields.Selection([('disburse', 'Pay out'), ('return', 'Return'), ('request', 'Pay a request')], required=True)
+    operation = fields.Selection([('disburse', 'Pay out'), ('return', 'Return'), ('request', 'Pay a request')],
+                                 required=True)
     custody_id = fields.Many2one('ncollection.construction.custody')
     request_id = fields.Many2one('ncollection.construction.payment.request')
     company_id = fields.Many2one('res.company', compute='_compute_company')
@@ -44,7 +45,7 @@ class ConstructionPay(models.TransientModel):
             wizard.currency_id = document.currency_id
 
     def action_confirm(self):
-        """The accountant's own rights make the payment: the document is read as the user, the posting is the server's."""
+        """The accountant's own rights make the payment: the posting is the server's."""
         self.ensure_one()
         document = self.request_id if self.operation == 'request' else self.custody_id
         if not document:
@@ -59,7 +60,8 @@ class ConstructionPay(models.TransientModel):
             payment = this._disburse(self.journal_id.sudo(), self.date)
         else:
             payment = this._return(self.amount, self.journal_id.sudo(), self.date)
-        return {'type': 'ir.actions.act_window', 'res_model': 'account.payment', 'res_id': payment.id, 'view_mode': 'form'}
+        return {'type': 'ir.actions.act_window', 'res_model': 'account.payment', 'res_id': payment.id,
+                'view_mode': 'form'}
 
 
 class ConstructionTemplate(models.TransientModel):
@@ -90,9 +92,12 @@ class ConstructionControls(models.TransientModel):
     company_id = fields.Many2one('res.company', default=lambda self: self.env.company, readonly=True, required=True)
     segregation = fields.Boolean(string='Separate construction duties',
                                  default=lambda self: self.env.company.nc_construction_segregation,
-                                 help="Whoever submits a document cannot approve it, and nobody signs two of its steps.")
-    overrun = fields.Float(string='Accepted quantity overrun %', default=lambda self: self.env.company.nc_construction_overrun,
-                           help="How far measured work may exceed the approved quantity before a variation is required.")
+                                 help="Whoever submits a document "
+                                      "cannot approve it, and nobody signs two of its steps.")
+    overrun = fields.Float(string='Accepted quantity overrun %',
+                           default=lambda self: self.env.company.nc_construction_overrun,
+                           help="How far measured work may exceed the approved quantity "
+                                "before a variation is required.")
 
     def action_save(self):
         self.ensure_one()
@@ -100,5 +105,15 @@ class ConstructionControls(models.TransientModel):
             raise AccessError(self.env._("Your Construction role does not allow this."))
         if not 0 <= self.overrun <= 100:
             raise UserError(self.env._("The overrun is between 0 and 100%."))
-        self.env.company.sudo().write({'nc_construction_segregation': self.segregation, 'nc_construction_overrun': self.overrun})
+        self.env.company.sudo().write({'nc_construction_segregation': self.segregation,
+                                       'nc_construction_overrun': self.overrun})
         return {'type': 'ir.actions.act_window_close'}
+
+
+class ConstructionReportPrint(models.TransientModel):
+    """What a report is printed from: the filters, never the figures. The figures are read again as the user."""
+    _name = 'ncollection.construction.report.print'
+    _description = 'Construction report printout'
+
+    kind = fields.Char(required=True)
+    filters = fields.Json()

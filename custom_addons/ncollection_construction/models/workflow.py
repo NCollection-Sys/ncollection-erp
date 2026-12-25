@@ -18,6 +18,11 @@ STATES = [('draft', 'Draft'), ('submitted', 'In review'), ('approved', 'Approved
 EDITABLE = ('draft', 'rejected')
 
 
+def without_defaults(context, names):
+    """The context, less the default_<name> keys: nobody sets a server-kept field through a link."""
+    return {key: value for key, value in context.items() if key not in {'default_%s' % name for name in names}}
+
+
 class ConstructionLock(models.AbstractModel):
     _name = 'ncollection.construction.lock'
     _description = 'Row lock for Construction balances'
@@ -32,7 +37,8 @@ class ConstructionLock(models.AbstractModel):
         wait for each other in a circle."""
         for record in self.sorted('id'):
             self.env.cr.execute(
-                'UPDATE "%s" SET lock_version = COALESCE(lock_version, 0) + 1 WHERE id = %%s' % self._table, [record.id])
+                'UPDATE "%s" SET lock_version = COALESCE(lock_version, 0) + 1 WHERE id = %%s' % self._table,
+                [record.id])
         self.env.invalidate_all(flush=True)
 
 
@@ -44,9 +50,11 @@ class ConstructionGuard(models.AbstractModel):
 
     @api.model
     def _server_decided(self, vals):
-        return [name for name in vals if name in self._fields and self._fields[name].store and self._fields[name].readonly
+        return [name for name in vals if name in self._fields and self._fields[name].store
+                and self._fields[name].readonly
                 and not self._fields[name].compute and not self._fields[name].related and name != 'company_id'
-                and name not in models.MAGIC_COLUMNS and not name.startswith(('message_', 'activity_', 'website_message'))]
+                and name not in models.MAGIC_COLUMNS
+                and not name.startswith(('message_', 'activity_', 'website_message'))]
 
     # server-decided fields a model's own create() hands over through the context
     _own_defaults = frozenset()
@@ -57,7 +65,7 @@ class ConstructionGuard(models.AbstractModel):
         sent = {k[8:]: v for k, v in self.env.context.items() if k.startswith('default_')}
         barred = set(self._server_decided(sent)) - self._own_defaults
         if barred:
-            self = self.with_context({k: v for k, v in self.env.context.items() if k[8:] not in barred or k[:8] != 'default_'})
+            self = self.with_env(self.env(context=without_defaults(self.env.context, barred)))
         if not self.env.su and any(vals[name] for vals in vals_list for name in self._server_decided(vals)
                                    if vals[name] not in ('/', 'draft', 'open')):
             raise AccessError(self.env._("The status changes only through its own buttons."))
@@ -71,10 +79,12 @@ class ConstructionGuard(models.AbstractModel):
 
 class ConstructionWorkflow(models.AbstractModel):
     _name = 'ncollection.construction.workflow'
-    _inherit = ['mail.thread', 'mail.activity.mixin', 'ncollection.construction.lock', 'ncollection.construction.guard']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'ncollection.construction.lock',
+                'ncollection.construction.guard']
     _description = 'Construction document workflow'
 
-    state = fields.Selection(STATES, default='draft', required=True, readonly=True, copy=False, tracking=True, index=True)
+    state = fields.Selection(STATES, default='draft', required=True, readonly=True, copy=False, tracking=True,
+                             index=True)
     submitted_by_id = fields.Many2one('res.users', string='Submitted by', readonly=True, copy=False)
     approval_round = fields.Integer(readonly=True, copy=False, default=0)
     approval_step = fields.Integer(readonly=True, copy=False, default=0)
@@ -131,7 +141,8 @@ class ConstructionWorkflow(models.AbstractModel):
     def write(self, vals):
         if not self.env.su:
             changed = {name for name in vals if name in self._fields}
-            if changed & {'state', 'approval_step', 'approval_round', 'submitted_by_id', 'approval_log_ids', 'lock_version'}:
+            if changed & {'state', 'approval_step', 'approval_round', 'submitted_by_id', 'approval_log_ids',
+                          'lock_version'}:
                 raise AccessError(self.env._("The status changes only through its own buttons."))
             allowed = self._workflow_open_fields | {
                 n for n in changed if n.startswith(('message_', 'activity_', 'website_message'))}
@@ -193,16 +204,18 @@ class ConstructionWorkflow(models.AbstractModel):
         self.ensure_one()
         user = self.env.user
         if step:
-            allowed = step.user_ids and user in step.user_ids or not step.user_ids and step.group_id in user.all_group_ids
+            allowed = user in step.user_ids if step.user_ids else step.group_id in user.all_group_ids
         else:
             allowed = user.has_group(G % 'approver')
         if not allowed:
-            raise AccessError(self.env._("This step is waiting for %s.", step.name if step else self.env._('Approver')))
+            raise AccessError(self.env._("This step is waiting for %s.",
+                                         step.name if step else self.env._('Approver')))
         if self._approval_company().sudo().nc_construction_segregation:
             if user == self.submitted_by_id:
                 raise AccessError(self.env._("Whoever submitted a document cannot approve it."))
             if self.sudo().approval_log_ids.filtered(
-                    lambda log: log.round == self.approval_round and log.decision == 'approved' and log.user_id == user):
+                    lambda log: log.round == self.approval_round and log.decision == 'approved'
+                    and log.user_id == user):
                 raise AccessError(self.env._("You already approved an earlier step of this document."))
 
     def action_approve(self):
@@ -331,5 +344,5 @@ class ConstructionApprovalLog(models.Model):
     company_id = fields.Many2one('res.company', readonly=True)
     project_id = fields.Many2one('project.project', readonly=True, ondelete='set null')
 
-    def write(self, vals):
+    def write(self, vals):  # pylint: disable=method-required-super
         raise UserError(self.env._("The approval history cannot be changed."))

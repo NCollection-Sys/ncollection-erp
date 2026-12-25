@@ -65,8 +65,8 @@ NATIVE_FOLLOWS_LICENCE = {
     'ncollection_payroll_egypt': 'payroll',
 }
 # A native APPLICATION sold on its own: it has its own tile, and a plan names it. It is blocked exactly when the tenant
-# has an allowed list and the list (with its dependencies) does not contain it, by the same two rings. The blocked-MODULE
-# set never names it (that invariant stays true and tested): see _ncollection_unlicensed_natives.
+# has an allowed list and the list (with its dependencies) does not contain it, by the same two rings. The
+# blocked-MODULE set never names it (that invariant stays true and tested): see _ncollection_unlicensed_natives.
 NATIVE_SOLD_APPS = frozenset({'ncollection_construction'})
 # ...except their Settings pages: a Settings section follows ITS OWN application (Sales Settings: sale), through the
 # Settings policy's entitlement (ncollection_saas SECTION_MODULE -> hidden), not the module that happens to host it.
@@ -382,8 +382,8 @@ class IrUiMenu(models.Model):
 
     @api.model
     def _ncollection_unlicensed_natives(self, blocked_modules=()):
-        """The ncollection_* modules that count as blocked: those that follow a blocked app, and the native applications
-        sold on their own that the plan does not contain. Fail-open, like the blocked-module set."""
+        """The ncollection_* modules that count as blocked: those that follow a blocked app, and the native
+        applications sold on their own that the plan does not contain. Fail-open, like the blocked-module set."""
         natives = {native for native, host in NATIVE_FOLLOWS_LICENCE.items() if host in blocked_modules}
         try:
             config = self.env['ncollection.workspace.config'].sudo().get_config()

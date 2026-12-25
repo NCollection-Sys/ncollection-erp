@@ -23,15 +23,17 @@ class ConstructionCustody(models.Model):
     holder_type = fields.Selection([('employee', 'Employee'), ('engineer', 'Engineer'), ('manager', 'Manager'),
                                     ('site', 'Site')], default='engineer', required=True)
     partner_id = fields.Many2one('res.partner', string='Holder', required=True, index=True, ondelete='restrict',
-                                 check_company=True, help="Who answers for the money. A site has a responsible person too.")
-    site = fields.Char(string='Site')
+                                 check_company=True,
+                                 help="Who answers for the money. A site has a responsible person too.")
+    site = fields.Char()
     purpose = fields.Char(required=True)
     date = fields.Date(default=fields.Date.context_today, required=True)
     due_date = fields.Date(string='Settle by')
     amount = fields.Monetary(required=True)
     is_opening = fields.Boolean(string='Opening balance', readonly=True, copy=False,
                                 help="Already in the ledger: it is followed here and never paid again.")
-    payment_ids = fields.Many2many('account.payment', 'nc_construction_custody_payment_rel', 'custody_id', 'payment_id',
+    payment_ids = fields.Many2many('account.payment', 'nc_construction_custody_payment_rel', 'custody_id',
+                                   'payment_id',
                                    string='Payments', readonly=True, copy=False)
     expense_ids = fields.One2many('ncollection.construction.expense', 'custody_id', string='Expenses')
     disbursed_amount = fields.Monetary(string='Paid out', compute='_compute_balance', compute_sudo=True)
@@ -44,16 +46,19 @@ class ConstructionCustody(models.Model):
     _amount_positive = models.Constraint('CHECK(amount > 0)', 'The amount must be positive.')
     _nc_report = 'ncollection_construction.report_custody'
 
-    @api.depends('payment_ids.state', 'expense_ids.state', 'expense_ids.amount_total', 'is_opening', 'state', 'due_date')
+    @api.depends('payment_ids.state', 'expense_ids.state', 'expense_ids.amount_total', 'is_opening', 'state',
+                 'due_date')
     def _compute_balance(self):
         today = fields.Date.context_today(self)
         for custody in self:
             live = custody.payment_ids.filtered(lambda p: p.state in ('in_process', 'paid'))
             out = sum(live.filtered(lambda p: p.payment_type == 'outbound').mapped('amount_company_currency_signed'))
-            custody.disbursed_amount = custody.amount if custody.is_opening and custody.state in ('approved', 'closed') \
-                else abs(out)
-            custody.returned_amount = sum(live.filtered(lambda p: p.payment_type == 'inbound').mapped('amount_company_currency_signed'))
-            custody.spent_amount = sum(custody.expense_ids.filtered(lambda e: e.state == 'approved').mapped('amount_total'))
+            opened = custody.is_opening and custody.state in ('approved', 'closed')
+            custody.disbursed_amount = custody.amount if opened else abs(out)
+            custody.returned_amount = sum(
+                live.filtered(lambda p: p.payment_type == 'inbound').mapped('amount_company_currency_signed'))
+            custody.spent_amount = sum(
+                custody.expense_ids.filtered(lambda e: e.state == 'approved').mapped('amount_total'))
             custody.balance = custody.disbursed_amount - custody.spent_amount - custody.returned_amount
             late = custody.balance > 0 and custody.due_date and custody.due_date < today
             custody.overdue_days = (today - custody.due_date).days if late else 0
@@ -81,7 +86,8 @@ class ConstructionCustody(models.Model):
 
     # ------------------------------------------------------------------ money
     def _account(self):
-        return self.env['ncollection.construction.policy']._for(self.company_id, None, 'custody_account_id').custody_account_id
+        return self.env['ncollection.construction.policy']._for(self.company_id, None,
+                                                                'custody_account_id').custody_account_id
 
     def _pay(self, direction, amount, journal, date):
         """A standard payment on the custody account, posted. The bank side stays Odoo's outstanding account until the
@@ -129,15 +135,19 @@ class ConstructionCustody(models.Model):
 
     def action_return(self):
         self.ensure_one()
-        return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard', 'view_mode': 'form',
+        return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard',
+                'view_mode': 'form',
                 'target': 'new', 'name': self.env._('Return the rest'),
-                'context': {'default_custody_id': self.id, 'default_operation': 'return', 'default_amount': self.balance}}
+                'context': {'default_custody_id': self.id, 'default_operation': 'return',
+                            'default_amount': self.balance}}
 
     def action_disburse(self):
         self.ensure_one()
-        return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard', 'view_mode': 'form',
+        return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard',
+                'view_mode': 'form',
                 'target': 'new', 'name': self.env._('Pay out'),
-                'context': {'default_custody_id': self.id, 'default_operation': 'disburse', 'default_amount': self.amount}}
+                'context': {'default_custody_id': self.id, 'default_operation': 'disburse',
+                            'default_amount': self.amount}}
 
     def action_close(self):
         self._require_group('accountant')

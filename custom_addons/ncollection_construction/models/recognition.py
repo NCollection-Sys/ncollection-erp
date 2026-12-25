@@ -35,7 +35,7 @@ class ConstructionRecognition(models.Model):
     revenue = fields.Monetary(string='Revenue of the period', readonly=True, copy=False)
     asset_after = fields.Monetary(string='Contract asset', readonly=True, copy=False)
     liability_after = fields.Monetary(string='Contract liability', readonly=True, copy=False)
-    basis = fields.Text(string='Basis', required=True, help="What the measure of progress rests on.")
+    basis = fields.Text(required=True, help="What the measure of progress rests on.")
     move_id = fields.Many2one('account.move', string='Entry', readonly=True, copy=False)
 
     @api.depends('contract_id.name', 'date')
@@ -53,7 +53,8 @@ class ConstructionRecognition(models.Model):
         this, contract = self.sudo(), self.sudo().contract_id
         company, currency = this.company_id, this.company_id.currency_id
         policy = self.env['ncollection.construction.policy']._for(
-            company, this.date, 'contract_asset_account_id', 'contract_liability_account_id', 'revenue_account_id', 'journal_id')
+            company, this.date, 'contract_asset_account_id', 'contract_liability_account_id', 'revenue_account_id',
+            'journal_id')
         method = policy.recognition_method
         if method == 'invoice':
             raise UserError(self.env._("The approved policy recognises revenue when it is invoiced."))
@@ -64,13 +65,15 @@ class ConstructionRecognition(models.Model):
             earned = contract.currency_id._convert(certified, currency, company, this.date)
         elif method == 'accepted':
             lines = self.env['ncollection.construction.measurement.line'].sudo().search([
-                ('contract_id', '=', contract.id), ('measurement_id.state', '=', 'approved'), ('date', '<=', this.date)])
+                ('contract_id', '=', contract.id), ('measurement_id.state', '=', 'approved'),
+                ('date', '<=', this.date)])
             work = sum(line.accepted_qty * line.item_id.unit_price for line in lines)
             earned = contract.currency_id._convert(work, currency, company, this.date)
         elif method == 'cost':
             costs = self.env['ncollection.construction.cost']._summary(this.project_id, this.date)
             if not costs['forecast_known']:
-                raise UserError(self.env._("Cost to cost needs an approved budget or an approved estimate of the remaining cost."))
+                raise UserError(self.env._(
+                    "Cost to cost needs an approved budget or an approved estimate of the remaining cost."))
             earned = value * min(costs['actual'] / costs['forecast'], 1.0) if costs['forecast'] else 0.0
         else:
             if not 0 <= this.manual_percent <= 100:
@@ -107,7 +110,8 @@ class ConstructionRecognition(models.Model):
     def _before_approved(self):
         self.contract_id._construction_lock()
         data = self._measure()
-        self.write({k: data[k] for k in ('method', 'earned', 'billed', 'previous', 'revenue', 'asset_after', 'liability_after')})
+        self.write({k: data[k] for k in ('method', 'earned', 'billed', 'previous', 'revenue', 'asset_after',
+                                         'liability_after')})
         policy, currency = data['policy'], self.currency_id
         analytic = {str(self.project_id.account_id.id): 100.0} if self.project_id.account_id else False
         liability_now = data['billed'] - data['previous'] + data['asset_before']
@@ -126,7 +130,9 @@ class ConstructionRecognition(models.Model):
     def _before_cancel(self):
         if self.state != 'approved':
             return
-        if self.search_count([('contract_id', '=', self.contract_id.id), ('state', '=', 'approved'), ('id', '!=', self.id),
-                              '|', ('date', '>', self.date), '&', ('date', '=', self.date), ('id', '>', self.id)], limit=1):
+        if self.search_count([('contract_id', '=', self.contract_id.id), ('state', '=', 'approved'),
+                              ('id', '!=', self.id),
+                              '|', ('date', '>', self.date), '&', ('date', '=', self.date), ('id', '>', self.id)],
+                             limit=1):
             raise UserError(self.env._("Cancel the later recognitions first."))
         self.env['ncollection.construction.posting']._reverse_entry(self, 'recognition')

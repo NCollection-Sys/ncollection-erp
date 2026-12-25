@@ -29,7 +29,8 @@ class ConstructionItp(models.Model):
     check_ids = fields.One2many('ncollection.construction.itp.check', 'itp_id', string='Checks', copy=True)
 
     _own_defaults = frozenset({'version'})
-    _version_unique = models.Constraint('unique(project_id, code, version)', 'This version of the plan already exists.')
+    _version_unique = models.Constraint('unique(project_id, code, version)',
+                                        'This version of the plan already exists.')
     _nc_report = 'ncollection_construction.report_itp'
 
     @api.depends('code', 'name', 'version')
@@ -51,10 +52,11 @@ class ConstructionItp(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         plans = self.browse()
-        for vals in vals_list:      # one by one: the unique key is checked on insert, so the version is taken before it
+        for vals in vals_list:      # one by one: the unique key is checked on insert
             latest = self.sudo().search([('project_id', '=', vals.get('project_id')), ('code', '=', vals.get('code'))],
                                         order='version desc', limit=1)
-            plans |= super(ConstructionItp, self.with_context(default_version=(latest.version or 0) + 1)).create([vals])
+            plans |= super(ConstructionItp,
+                           self.with_context(default_version=(latest.version or 0) + 1)).create([vals])
         return plans.with_env(self.env)
 
     def _nc_print_kind_label(self):
@@ -75,7 +77,7 @@ class ConstructionItpCheck(models.Model):
     code = fields.Char(required=True)
     name = fields.Char(string='Check', required=True)
     criteria = fields.Char(string='Acceptance criteria')
-    point = fields.Selection([('review', 'Review'), ('witness', 'Witness'), ('hold', 'Hold')], string='Point',
+    point = fields.Selection([('review', 'Review'), ('witness', 'Witness'), ('hold', 'Hold')],
                              default='review', required=True)
 
     _code_unique = models.Constraint('unique(itp_id, code)', 'This check code is already used in the plan.')
@@ -150,7 +152,8 @@ class ConstructionInspection(models.Model):
     @api.constrains('scope', 'task_id', 'milestone_id', 'item_id', 'project_id', 'itp_id')
     def _check_scope(self):
         for inspection in self:
-            target = {'activity': inspection.task_id, 'phase': inspection.milestone_id, 'item': inspection.item_id}[inspection.scope]
+            target = {'activity': inspection.task_id, 'phase': inspection.milestone_id,
+                      'item': inspection.item_id}[inspection.scope]
             if not target:
                 raise ValidationError(self.env._("Choose what is inspected."))
             for record in (inspection.task_id, inspection.milestone_id, inspection.item_id, inspection.itp_id):
@@ -180,7 +183,8 @@ class ConstructionInspection(models.Model):
             inspection.sudo()._construction_lock()
             if inspection.state != 'draft':
                 raise UserError(self.env._("This inspection was already decided."))
-            if inspection.company_id.sudo().nc_construction_segregation and inspection.requested_by_id == self.env.user:
+            if inspection.company_id.sudo().nc_construction_segregation \
+                    and inspection.requested_by_id == self.env.user:
                 raise AccessError(self.env._("Whoever requested an inspection does not decide it."))
             if not inspection.check_ids or any(not c.result for c in inspection.check_ids):
                 raise UserError(self.env._("Record the result of every check first."))
@@ -212,12 +216,14 @@ class ConstructionInspection(models.Model):
             raise UserError(self.env._("A non-conformance starts from a failed inspection."))
         return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.ncr', 'view_mode': 'form',
                 'context': {'default_project_id': self.project_id.id, 'default_inspection_id': self.id,
-                            'default_name': '; '.join(self.check_ids.filtered(lambda c: c.result == 'fail').mapped('name'))}}
+                            'default_name': '; '.join(
+                                self.check_ids.filtered(lambda c: c.result == 'fail').mapped('name'))}}
 
     @api.model
     def _require_passed(self, item):
         """The gate: the LATEST decision on the item is what counts."""
-        last = self.sudo().search([('item_id', '=', (item.source_item_id or item).id), ('state', 'in', ('passed', 'failed')),
+        last = self.sudo().search([('item_id', '=', (item.source_item_id or item).id),
+                                   ('state', 'in', ('passed', 'failed')),
                                    ('subject', '=', 'work')], order='decided_on desc, id desc', limit=1)
         if last.state != 'passed':
             raise UserError(self.env._("%s: no passed inspection, so the work cannot be accepted.", item.display_name))
@@ -231,7 +237,8 @@ class ConstructionInspectionCheck(models.Model):
     _description = 'Inspection check'
     _order = 'inspection_id, id'
 
-    inspection_id = fields.Many2one('ncollection.construction.inspection', required=True, index=True, ondelete='cascade')
+    inspection_id = fields.Many2one('ncollection.construction.inspection', required=True, index=True,
+                                    ondelete='cascade')
     project_id = fields.Many2one(related='inspection_id.project_id', store=True, index=True)
     company_id = fields.Many2one(related='inspection_id.company_id', store=True)
     code = fields.Char(required=True)
@@ -280,7 +287,8 @@ class ConstructionNcr(models.Model):
     item_id = fields.Many2one(related='inspection_id.item_id', store=True)
     date = fields.Date(default=fields.Date.context_today, required=True)
     due_date = fields.Date()
-    severity = fields.Selection([('minor', 'Minor'), ('major', 'Major'), ('critical', 'Critical')], default='minor', required=True)
+    severity = fields.Selection([('minor', 'Minor'), ('major', 'Major'), ('critical', 'Critical')], default='minor',
+                                required=True)
     responsible_id = fields.Many2one('res.users', default=lambda self: self.env.user)
     root_cause = fields.Text()
     corrective_action = fields.Text()

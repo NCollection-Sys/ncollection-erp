@@ -37,7 +37,8 @@ class ConstructionCertificate(models.Model):
     kind = fields.Selection(CERTIFICATE_KINDS, required=True, default='progress')
     is_final = fields.Boolean(string='Final account')
     is_opening = fields.Boolean(string='Opening history', readonly=True, copy=False,
-                                help="Certified before this system: it counts in the quantities and is never invoiced again.")
+                                help="Certified before this system: it counts in the quantities and is "
+                                     "never invoiced again.")
     contract_id = fields.Many2one('ncollection.construction.contract', required=True, index=True, ondelete='restrict',
                                   domain=[('state', '=', 'approved')])
     direction = fields.Selection(related='contract_id.direction', store=True, index=True)
@@ -54,8 +55,15 @@ class ConstructionCertificate(models.Model):
     tax_ids = fields.Many2many('account.tax', compute='_compute_taxes', store=True, readonly=False, string='Taxes',
                                domain="[('company_id', 'parent_of', company_id)]")
     retention_percent = fields.Float(string='Retention %', compute='_compute_retention', store=True, readonly=False)
-    advance_amount = fields.Monetary(string='Advance recovered', compute='_compute_advance', store=True, readonly=False,
+    advance_amount = fields.Monetary(string='Advance recovered', compute='_compute_advance', store=True,
+                                     readonly=False,
                                      copy=False, groups='ncollection_construction.group_price')
+
+    # the position of the contract as this certificate was signed: later work or variations never rewrite it
+    signed_contract_amount = fields.Monetary(string='Contract value at signature', readonly=True, copy=False,
+                                             groups='ncollection_construction.group_price')
+    signed_before_amount = fields.Monetary(string='Certified before', readonly=True, copy=False,
+                                           groups='ncollection_construction.group_price')
 
     gross_amount = fields.Monetary(string='Work value', compute='_compute_amounts', store=True,
                                    groups='ncollection_construction.group_price')
@@ -70,21 +78,26 @@ class ConstructionCertificate(models.Model):
     move_id = fields.Many2one('account.move', string='Invoice', readonly=True, copy=False, index='btree_not_null')
     move_state = fields.Selection(related='move_id.state', string='Invoice status')
     payment_state = fields.Selection(related='move_id.payment_state')
-    paid_amount = fields.Monetary(compute='_compute_paid', compute_sudo=True, groups='ncollection_construction.group_price')
+    paid_amount = fields.Monetary(compute='_compute_paid', compute_sudo=True,
+                                  groups='ncollection_construction.group_price')
     due_amount = fields.Monetary(string='Still to pay', compute='_compute_paid', compute_sudo=True,
                                  groups='ncollection_construction.group_price')
-    reversal_of_id = fields.Many2one('ncollection.construction.certificate', string='Reverses', readonly=True, copy=False)
-    reversed_by_id = fields.Many2one('ncollection.construction.certificate', string='Reversed by', readonly=True, copy=False)
+    reversal_of_id = fields.Many2one('ncollection.construction.certificate', string='Reverses', readonly=True,
+                                     copy=False)
+    reversed_by_id = fields.Many2one('ncollection.construction.certificate', string='Reversed by', readonly=True,
+                                     copy=False)
     note = fields.Text()
 
-    _number_unique = models.UniqueIndex('(contract_id, number) WHERE number > 0', 'This certificate number already exists.')
+    _number_unique = models.UniqueIndex('(contract_id, number) WHERE number > 0',
+                                        'This certificate number already exists.')
     _nc_report = 'ncollection_construction.report_certificate'
 
     # ------------------------------------------------------------------ amounts
     @api.depends('contract_id', 'kind')
     def _compute_retention(self):
         for certificate in self:
-            certificate.retention_percent = certificate.contract_id.retention_percent if certificate.kind == 'progress' else 0.0
+            held = certificate.kind == 'progress'
+            certificate.retention_percent = certificate.contract_id.retention_percent if held else 0.0
 
     @api.depends('contract_id', 'kind')
     def _compute_taxes(self):
@@ -107,17 +120,20 @@ class ConstructionCertificate(models.Model):
                 certificate.advance_amount = certificate.advance_amount if certificate.kind == 'progress' else 0.0
                 continue
             share = sum(certificate.line_ids.mapped('amount')) * contract.advance_recovery_percent / 100.0
-            certificate.advance_amount = max(min(certificate.currency_id.round(share), contract.advance_balance), 0.0) \
+            certificate.advance_amount = max(min(certificate.currency_id.round(share), contract.advance_balance),
+                                             0.0) \
                 if certificate.currency_id else 0.0
 
-    @api.depends('line_ids.amount', 'deduction_ids.amount', 'deduction_ids.reduces_tax', 'retention_percent', 'tax_ids',
+    @api.depends('line_ids.amount', 'deduction_ids.amount', 'deduction_ids.reduces_tax', 'retention_percent',
+                 'tax_ids',
                  'advance_amount', 'claim_amount', 'kind')
     def _compute_amounts(self):
         for certificate in self:
             currency = certificate.currency_id or self.env.company.currency_id
             work = certificate.kind == 'progress'
             certificate.gross_amount = sum(certificate.line_ids.mapped('amount')) if work else 0.0
-            certificate.retention_amount = currency.round(certificate.gross_amount * certificate.retention_percent / 100.0)
+            certificate.retention_amount = currency.round(
+                certificate.gross_amount * certificate.retention_percent / 100.0)
             certificate.deduction_amount = sum(certificate.deduction_ids.mapped('amount')) if work else 0.0
             # tax follows the lines exactly as the invoice will compute them
             bases = [(line.amount, certificate.tax_ids) for line in certificate.line_ids] if work \
@@ -135,8 +151,10 @@ class ConstructionCertificate(models.Model):
         self.ensure_one()
         Tax = self.env['account.tax']
         rows = [Tax._prepare_base_line_for_taxes_computation(
-            None, id=index, price_unit=amount, quantity=1.0, tax_ids=taxes._origin or taxes, currency_id=self.currency_id,
-            partner_id=self.partner_id, sign=1, special_mode=False) for index, (amount, taxes) in enumerate(bases) if amount]
+            None, id=index, price_unit=amount, quantity=1.0, tax_ids=taxes._origin or taxes,
+            currency_id=self.currency_id,
+            partner_id=self.partner_id, sign=1, special_mode=False) for index,
+            (amount, taxes) in enumerate(bases) if amount]
         if not rows or not self.currency_id:
             return False
         Tax._add_tax_details_in_base_lines(rows, self.company_id)
@@ -209,22 +227,27 @@ class ConstructionCertificate(models.Model):
         if self.reversal_of_id:
             return
         if self.kind == 'retention' and money.compare_amounts(self.claim_amount, contract.retention_balance) > 0:
-            raise UserError(self.env._("Only %s of retention is still held.", money.format(contract.retention_balance)))
+            raise UserError(self.env._("Only %s of retention is still held.",
+                                       money.format(contract.retention_balance)))
         if self.kind == 'advance':
             claimed = sum(contract.certificate_ids.filtered(
                 lambda c: c.kind == 'advance' and c.state == 'approved').mapped('claim_amount'))
             if money.compare_amounts(claimed + self.claim_amount, contract.advance_amount) > 0:
-                raise UserError(self.env._("The contract allows an advance of %s.", money.format(contract.advance_amount)))
+                raise UserError(self.env._("The contract allows an advance of %s.",
+                                           money.format(contract.advance_amount)))
         if self.kind == 'progress' and not self.is_opening \
                 and money.compare_amounts(self.advance_amount, contract.advance_balance) > 0:
-            raise UserError(self.env._("Only %s of the advance is still to recover.", money.format(contract.advance_balance)))
+            raise UserError(self.env._("Only %s of the advance is still to recover.",
+                                       money.format(contract.advance_balance)))
         if self.kind == 'progress' and money.compare_amounts(self.net_amount, 0.0) < 0:
             raise UserError(self.env._("The deductions are more than the work."))
         for line in self.line_ids.filtered(lambda x: not x.is_adjustment):
             item = line.item_id
             if line.quantity < 0:
-                raise UserError(self.env._("%s: certified work is reduced by reversing its certificate.", item.display_name))
-            same = sum(self.line_ids.filtered(lambda x, i=item: x.item_id == i and not x.is_adjustment).mapped('quantity'))
+                raise UserError(self.env._("%s: certified work is reduced by reversing its certificate.",
+                                           item.display_name))
+            same = sum(self.line_ids.filtered(lambda x,
+                                              i=item: x.item_id == i and not x.is_adjustment).mapped('quantity'))
             if not self.is_opening and qty_gt(item.uom_id, same, item.available_qty):
                 raise UserError(self.env._(
                     "%(item)s: %(available)s was accepted and is not certified yet, so %(asked)s cannot be certified.",
@@ -239,6 +262,8 @@ class ConstructionCertificate(models.Model):
         if self.reversal_of_id and self.reversal_of_id.reversed_by_id not in (self, self.browse()):
             raise UserError(self.env._("That certificate was already reversed."))
         self._check_ready()
+        self.write({'signed_contract_amount': contract.revised_amount,
+                    'signed_before_amount': contract.certified_amount})
         for line in self.line_ids:
             line.write({'previous_qty': line.item_id.certified_qty, 'approved_qty': line.item_id.planned_qty,
                         'unit_price': line._price()})
@@ -339,7 +364,7 @@ class ConstructionCertificate(models.Model):
         """What the invoice says, line by line. Retention, advance and deductions carry no tax of their own unless the
         deduction reduces the taxable value."""
         self.ensure_one()
-        owner, _ = self.direction == 'owner', self.env._
+        owner = self.direction == 'owner'
         policy = self.env['ncollection.construction.policy']._for(self.company_id, self.date)
         analytic = {str(self.project_id.account_id.id): 100.0} if self.project_id.account_id else False
         plain = {'quantity': 1.0, 'tax_ids': [Command.clear()], 'analytic_distribution': False}
@@ -347,10 +372,11 @@ class ConstructionCertificate(models.Model):
         advance = policy.advance_received_account_id if owner else policy.advance_paid_account_id
         taxes = [Command.set(self.tax_ids.ids)]
         if self.kind == 'advance':
-            return [{**plain, 'name': _("Advance payment, contract %s", self.contract_id.name), 'account_id': advance.id,
+            return [{**plain, 'name': self.env._("Advance payment, contract %s", self.contract_id.name),
+                     'account_id': advance.id,
                      'price_unit': self.claim_amount, 'tax_ids': taxes}]
         if self.kind == 'retention':
-            return [{**plain, 'name': _("Retention released, contract %s", self.contract_id.name),
+            return [{**plain, 'name': self.env._("Retention released, contract %s", self.contract_id.name),
                      'account_id': retention.id, 'price_unit': self.claim_amount, 'tax_ids': taxes}]
         if not owner:
             work = policy.subcontract_account_id
@@ -361,22 +387,26 @@ class ConstructionCertificate(models.Model):
         in_result = not owner or policy.recognition_method == 'invoice'
         rows = []
         for line in self.line_ids:
-            # quantity x price only when that IS the certified amount; otherwise the invoice says the amount and names the
-            # quantity, so a company that rounds tax over the whole invoice still bills exactly what was certified
+            # quantity x price only when that IS the certified amount; otherwise the invoice says the amount and names
+            # the quantity, so a company that rounds tax over the whole invoice still bills exactly what was certified
             whole = not line.is_adjustment and abs(line.amount - line.quantity * line.unit_price) < 1e-7
             detail = line.note or ''
             if not whole and not line.is_adjustment:
                 detail = ' '.join(filter(None, ['%g %s' % (line.quantity, line.uom_id.name), line.note]))
-            rows.append({'name': '%s %s' % (line.item_id.code, line.item_id.name) + (' - %s' % detail if detail else ''),
+            rows.append({'name': '%s %s' % (line.item_id.code,
+                                            line.item_id.name) + (' - %s' % detail if detail else ''),
                          'quantity': abs(line.quantity) if whole else 1.0,
-                         'price_unit': (line.unit_price if line.quantity >= 0 else -line.unit_price) if whole else line.amount,
+                         'price_unit': (line.unit_price if line.quantity >= 0 else -line.unit_price) if whole
+                         else line.amount,
                          'tax_ids': taxes, 'account_id': work.id,
                          'analytic_distribution': analytic if in_result else False})
         if self.retention_amount:
-            rows.append({**plain, 'name': _("Retention %s%%", self.retention_percent), 'account_id': retention.id,
+            rows.append({**plain, 'name': self.env._("Retention %s%%", self.retention_percent),
+                         'account_id': retention.id,
                          'price_unit': -self.retention_amount})
         if self.advance_amount:
-            rows.append({**plain, 'name': _("Advance recovered"), 'account_id': advance.id, 'price_unit': -self.advance_amount})
+            rows.append({**plain, 'name': self.env._("Advance recovered"), 'account_id': advance.id,
+                         'price_unit': -self.advance_amount})
         for deduction in self.deduction_ids:
             account = deduction.account_id or deduction._default_account(policy)
             rows.append({**plain, 'name': deduction.name, 'account_id': account.id, 'price_unit': -deduction.amount,
@@ -392,7 +422,9 @@ class ConstructionCertificate(models.Model):
         return {**action, 'view_mode': 'list,form', 'domain': [('id', 'in', moves.ids)]}
 
     def _nc_print_kind_label(self):
-        return self.env._('Payment certificate') if self.direction == 'owner' else self.env._('Subcontract certificate')
+        if self.direction == 'owner':
+            return self.env._('Payment certificate')
+        return self.env._('Subcontract certificate')
 
 
 class ConstructionCertificateLine(models.Model):
@@ -401,7 +433,8 @@ class ConstructionCertificateLine(models.Model):
     _description = 'Certified item'
     _document_field = 'certificate_id'
 
-    certificate_id = fields.Many2one('ncollection.construction.certificate', required=True, index=True, ondelete='cascade')
+    certificate_id = fields.Many2one('ncollection.construction.certificate', required=True, index=True,
+                                     ondelete='cascade')
     contract_id = fields.Many2one(related='certificate_id.contract_id', store=True, index=True)
     project_id = fields.Many2one(related='certificate_id.project_id', store=True, index=True)
     company_id = fields.Many2one(related='certificate_id.company_id', store=True)
@@ -412,7 +445,8 @@ class ConstructionCertificateLine(models.Model):
                               ondelete='restrict', domain="[('contract_id', '=', contract_id)]")
     uom_id = fields.Many2one(related='item_id.uom_id')
     contract_qty = fields.Float(string='Contract quantity', compute='_compute_progress', digits='Product Unit')
-    approved_qty = fields.Float(string='Contract quantity when approved', readonly=True, digits='Product Unit', copy=False)
+    approved_qty = fields.Float(string='Contract quantity when approved', readonly=True, digits='Product Unit',
+                                copy=False)
     available_qty = fields.Float(related='item_id.available_qty', string='To certify', digits='Product Unit')
     percent = fields.Float(string='% of the item')
     quantity = fields.Float(string='This period', digits='Product Unit', compute='_compute_quantity', store=True,
@@ -483,7 +517,8 @@ class ConstructionCertificateDeduction(models.Model):
     _description = 'Certificate deduction'
     _document_field = 'certificate_id'
 
-    certificate_id = fields.Many2one('ncollection.construction.certificate', required=True, index=True, ondelete='cascade')
+    certificate_id = fields.Many2one('ncollection.construction.certificate', required=True, index=True,
+                                     ondelete='cascade')
     contract_id = fields.Many2one(related='certificate_id.contract_id', store=True)
     project_id = fields.Many2one(related='certificate_id.project_id', store=True, index=True)
     company_id = fields.Many2one(related='certificate_id.company_id', store=True)
@@ -513,7 +548,8 @@ class ConstructionCertificateDeduction(models.Model):
         for line in self.filtered('material_line_id'):
             if line.material_line_id.subcontract_id and line.material_line_id.subcontract_id != line.contract_id:
                 raise UserError(self.env._("That material was issued to another subcontractor."))
-            if self.search_count([('material_line_id', '=', line.material_line_id.id), ('source_claimed', '=', True)], limit=1):
+            if self.search_count([('material_line_id', '=', line.material_line_id.id), ('source_claimed', '=', True)],
+                                 limit=1):
                 raise UserError(self.env._("This material was already deducted on another certificate."))
             line.source_claimed = True
 
@@ -564,7 +600,8 @@ class ConstructionPosting(models.Model):
         """One posted journal entry for this event. The accounting lock dates are Odoo's and are not bypassed."""
         event = self._claim(record, purpose)
         move = self.env['account.move'].sudo().with_company(record.company_id).create({
-            'move_type': 'entry', 'journal_id': journal.id, 'date': date, 'ref': record.display_name, 'line_ids': lines})
+            'move_type': 'entry', 'journal_id': journal.id, 'date': date, 'ref': record.display_name,
+            'line_ids': lines})
         move._post(soft=False)
         event.move_id = move
         return move
@@ -573,11 +610,13 @@ class ConstructionPosting(models.Model):
     def _reverse_entry(self, record, purpose):
         """The linked opposite entry; the event is then free for a corrected document."""
         event = self.sudo().search([('company_id', '=', record.company_id.id), ('res_model', '=', record._name),
-                                    ('res_id', '=', record.id), ('purpose', '=', purpose), ('active_event', '=', True)])
+                                    ('res_id', '=', record.id), ('purpose', '=', purpose),
+                                    ('active_event', '=', True)])
         move = event.move_id
         if move.state == 'posted':
             today = fields.Date.context_today(self)
-            move._reverse_moves([{'date': max(move.date, today), 'ref': self.env._("Reversal of %s", move.name)}], cancel=True)
+            move._reverse_moves([{'date': max(move.date, today), 'ref': self.env._("Reversal of %s", move.name)}],
+                                cancel=True)
         elif move:
             move.button_cancel()
         event.active_event = False
@@ -586,7 +625,8 @@ class ConstructionPosting(models.Model):
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    nc_certificate_ids = fields.One2many('ncollection.construction.certificate', 'move_id', string='Payment certificates',
+    nc_certificate_ids = fields.One2many('ncollection.construction.certificate', 'move_id',
+                                         string='Payment certificates',
                                          groups='ncollection_construction.group_reader')
 
     def _nc_construction_events(self):
@@ -597,4 +637,5 @@ class AccountMove(models.Model):
     @api.ondelete(at_uninstall=False)
     def _unlink_except_construction(self):
         if self._nc_construction_events():
-            raise UserError(self.env._("This entry belongs to a construction document. Cancel it instead of deleting it."))
+            raise UserError(self.env._(
+                "This entry belongs to a construction document. Cancel it instead of deleting it."))

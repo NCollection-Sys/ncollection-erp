@@ -30,7 +30,8 @@ class ConstructionMeasurement(models.Model):
     location = fields.Char(string='Place on site')
     note = fields.Text()
     line_ids = fields.One2many('ncollection.construction.measurement.line', 'measurement_id', copy=True)
-    reversal_of_id = fields.Many2one('ncollection.construction.measurement', string='Corrects', readonly=True, copy=False)
+    reversal_of_id = fields.Many2one('ncollection.construction.measurement', string='Corrects', readonly=True,
+                                     copy=False)
     is_opening = fields.Boolean(string='Opening quantities', readonly=True, copy=False)
 
     # the reviewer sets the accepted quantity while the document is in review
@@ -48,7 +49,8 @@ class ConstructionMeasurement(models.Model):
     def _check_subcontract(self):
         for doc in self.filtered('subcontract_id'):
             sub = doc.subcontract_id
-            if doc.contract_id.direction != 'owner' or sub.direction != 'subcontract' or sub.project_id != doc.project_id:
+            if doc.contract_id.direction != 'owner' or sub.direction != 'subcontract' \
+                    or sub.project_id != doc.project_id:
                 raise ValidationError(self.env._("Name a subcontract of the same project on an owner measurement."))
 
     def _check_ready(self):
@@ -69,7 +71,8 @@ class ConstructionMeasurement(models.Model):
         limit = 1 + self.company_id.nc_construction_overrun / 100.0
         for line in self.line_ids:
             item = line.item_id
-            if line.accepted_qty and not self.reversal_of_id and self.project_id.nc_require_inspection and not self.is_opening:
+            if line.accepted_qty and not self.reversal_of_id and self.project_id.nc_require_inspection \
+                    and not self.is_opening:
                 self.env['ncollection.construction.inspection']._require_passed(item)
             after = item.accepted_qty + line.accepted_qty
             if qty_gt(item.uom_id, after, item.planned_qty * limit):
@@ -116,7 +119,8 @@ class ConstructionMeasurementLine(models.Model):
     _description = 'Measured item'
     _document_field = 'measurement_id'
 
-    measurement_id = fields.Many2one('ncollection.construction.measurement', required=True, index=True, ondelete='cascade')
+    measurement_id = fields.Many2one('ncollection.construction.measurement', required=True, index=True,
+                                     ondelete='cascade')
     contract_id = fields.Many2one(related='measurement_id.contract_id', store=True, index=True)
     subcontract_id = fields.Many2one(related='measurement_id.subcontract_id', store=True, index=True)
     project_id = fields.Many2one(related='measurement_id.project_id', store=True, index=True)

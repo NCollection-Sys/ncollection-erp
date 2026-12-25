@@ -19,7 +19,8 @@ class TestCertificates(ConstructionCommon):
     def test_measured_is_not_accepted_is_not_certified(self):
         self.measure(self.contract, 50, accept=40)
         item = self.item(self.contract)
-        self.assertEqual((item.measured_qty, item.accepted_qty, item.review_qty, item.certified_qty, item.available_qty),
+        self.assertEqual((item.measured_qty, item.accepted_qty, item.review_qty, item.certified_qty,
+                          item.available_qty),
                          (50, 40, 10, 0, 40))
         with self.assertRaises(UserError):
             self.certify(self.contract, 41)
@@ -70,14 +71,18 @@ class TestCertificates(ConstructionCommon):
     def test_tax_retention_deduction(self):
         """1000 of work, 5% kept, 20 deducted after tax, 10% tax on the work: 1030."""
         tax = self._make_tax(10)
-        contract = self._make_contract([('A', 10, 100)], title='Taxed', retention_percent=5, tax_ids=[Command.set(tax.ids)])
+        contract = self._make_contract([('A', 10, 100)], title='Taxed', retention_percent=5,
+                                       tax_ids=[Command.set(tax.ids)])
         self.measure(contract, 10)
-        doc = self.certify(contract, 10, deduction_ids=[Command.create({'name': 'Late', 'kind': 'settlement', 'amount': 20})])
-        self.assertEqual((doc.gross_amount, doc.retention_amount, doc.deduction_amount, doc.tax_amount, doc.net_amount),
+        doc = self.certify(contract, 10,
+                           deduction_ids=[Command.create({'name': 'Late', 'kind': 'settlement', 'amount': 20})])
+        self.assertEqual((doc.gross_amount, doc.retention_amount, doc.deduction_amount, doc.tax_amount,
+                          doc.net_amount),
                          (1000, 50, 20, 100, 1030))
         move = self.invoice(doc)
         self.assertEqual((move.move_type, move.amount_total, move.amount_tax), ('out_invoice', 1030, 100))
-        self.assertEqual((self.ledger('revenue'), self.ledger('retention_receivable'), self.ledger('deduction_expense')),
+        self.assertEqual((self.ledger('revenue'), self.ledger('retention_receivable'),
+                          self.ledger('deduction_expense')),
                          (-1000, 50, 20))
 
     def test_tax_included_price(self):
@@ -101,7 +106,8 @@ class TestCertificates(ConstructionCommon):
         tax = self._make_tax(5)
         for method in ('round_per_line', 'round_globally'):
             self.company.tax_calculation_rounding_method = method
-            contract = self._make_contract([(str(i), 7, 3.33) for i in range(9)], title=method, tax_ids=[Command.set(tax.ids)],
+            contract = self._make_contract([(str(i), 7, 3.33) for i in range(9)], title=method,
+                                           tax_ids=[Command.set(tax.ids)],
                                            retention_percent=3.33)
             measurement = self.env[M % 'measurement'].with_user(self.users['site_engineer']).create({
                 'contract_id': contract.id, 'date': '2026-03-01', 'line_ids': [
@@ -119,7 +125,8 @@ class TestCertificates(ConstructionCommon):
         with self.assertRaises(UserError):
             self.certify(contract, kind='advance', claim_amount=501)
         self.invoice(self.certify(contract, kind='advance', claim_amount=500), pay=True)
-        self.assertEqual((contract.advance_balance, self.ledger('revenue'), self.ledger('advance_received')), (500, 0, -500))
+        self.assertEqual((contract.advance_balance, self.ledger('revenue'), self.ledger('advance_received')),
+                         (500, 0, -500))
         doc = self.certify(contract, 30)
         self.assertEqual((doc.retention_amount, doc.advance_amount, doc.net_amount), (150, 300, 2550))
         self.invoice(doc, pay=True)
@@ -127,20 +134,24 @@ class TestCertificates(ConstructionCommon):
         self.assertEqual(last.advance_amount, 200, 'never more than what is left of the advance')
         self.invoice(last, pay=True)
         self.assertEqual((contract.advance_balance, contract.retention_balance), (0, 250))
-        self.assertEqual((self.ledger('revenue'), self.ledger('advance_received'), self.ledger('retention_receivable')), (-5000, 0, 250))
+        self.assertEqual((self.ledger('revenue'), self.ledger('advance_received'),
+                          self.ledger('retention_receivable')), (-5000, 0, 250))
         self.assertEqual(contract.paid_amount, 500 + 4250)
         with self.assertRaises(UserError):
             self.certify(contract, kind='retention', claim_amount=251)
         self.invoice(self.certify(contract, kind='retention', claim_amount=250, date='2026-06-30'), pay=True)
-        self.assertEqual((self.ledger('revenue'), self.ledger('retention_receivable'), contract.retention_balance), (-5000, 0, 0))
+        self.assertEqual((self.ledger('revenue'), self.ledger('retention_receivable'), contract.retention_balance),
+                         (-5000, 0, 0))
 
     def test_subcontract_side(self):
         self.measure(self.contract, 1)
-        sub = self._make_contract([('A', 100, 25, 0, self.owner_item)], 'subcontract', owner_contract_id=self.contract.id,
+        sub = self._make_contract([('A', 100, 25, 0, self.owner_item)], 'subcontract',
+                                  owner_contract_id=self.contract.id,
                                   retention_percent=5, tax_ids=False)
         self.measure(self.contract, 40, subcontract=sub)
         share = self.item(sub)
-        self.assertEqual((share.accepted_qty, self.owner_item.accepted_qty), (40, 41), 'one measurement serves both sides')
+        self.assertEqual((share.accepted_qty, self.owner_item.accepted_qty), (40, 41),
+                         'one measurement serves both sides')
         with self.assertRaises(UserError):
             self.certify(sub, 41)
         doc = self.certify(sub, 40)
@@ -170,7 +181,8 @@ class TestCertificates(ConstructionCommon):
         move.button_cancel()
         accountant.action_create_invoice()
         self.assertNotEqual(draft.move_id, move, 'a cancelled invoice is replaced by a new one')
-        self.assertEqual(self.env[M % 'posting'].search_count([('res_id', '=', draft.id), ('active_event', '=', True)]), 1)
+        self.assertEqual(self.env[M % 'posting'].search_count([('res_id', '=', draft.id),
+                                                               ('active_event', '=', True)]), 1)
 
     def test_reversal(self):
         self.measure(self.contract, 40)
@@ -185,7 +197,8 @@ class TestCertificates(ConstructionCommon):
         self.approve(new)
         self.assertEqual((doc.reversed_by_id, self.item(self.contract).available_qty), (new, 40))
         move = self.invoice(new)
-        self.assertEqual((move.move_type, move.amount_total, move.reversed_entry_id), ('out_refund', 4000, doc.move_id))
+        self.assertEqual((move.move_type, move.amount_total, move.reversed_entry_id),
+                         ('out_refund', 4000, doc.move_id))
         self.assertEqual((self.ledger('revenue'), self.contract.certified_amount), (0, 0))
         self.certify(self.contract, 40, date='2026-05-31')
 
@@ -201,7 +214,8 @@ class TestCertificates(ConstructionCommon):
         self.certify(self.contract, 10)
         doc = self.certify(self.contract, approve=False, date='2026-04-30')
         with self.assertRaises(UserError):
-            doc.line_ids = [Command.create({'item_id': self.owner_item.id, 'is_adjustment': True, 'manual_amount': 50})]
+            doc.line_ids = [Command.create({'item_id': self.owner_item.id, 'is_adjustment': True,
+                                            'manual_amount': 50})]
         doc.line_ids = [Command.create({'item_id': self.owner_item.id, 'is_adjustment': True, 'manual_amount': 50,
                                         'note': 'Price of March agreed in April'})]
         self.approve(doc)
@@ -211,8 +225,10 @@ class TestCertificates(ConstructionCommon):
     def test_foreign_currency(self):
         currency = self.env['res.currency'].with_context(active_test=False).search([('name', '=', 'GBP')])
         currency.active = True
-        self.env['res.currency.rate'].create({'name': '2026-01-01', 'rate': 0.5, 'currency_id': currency.id, 'company_id': self.company.id})
-        contract = self._make_contract([('A', 10, 100)], title='GBP', currency_id=currency.id, retention_percent=5, tax_ids=False)
+        self.env['res.currency.rate'].create({'name': '2026-01-01', 'rate': 0.5, 'currency_id': currency.id,
+                                              'company_id': self.company.id})
+        contract = self._make_contract([('A', 10, 100)], title='GBP', currency_id=currency.id, retention_percent=5,
+                                       tax_ids=False)
         self.measure(contract, 10)
         move = self.invoice(self.certify(contract, 10))
         self.assertEqual((move.currency_id, move.amount_total, move.amount_total_signed), (currency, 950, 1900))
@@ -221,10 +237,12 @@ class TestCertificates(ConstructionCommon):
     def test_terms_do_not_depend_on_each_other(self):
         """Giving one term of a certificate leaves the others as the contract says."""
         tax = self._make_tax(10)
-        contract = self._make_contract([('A', 10, 100)], title='Taxed', retention_percent=5, tax_ids=[Command.set(tax.ids)])
+        contract = self._make_contract([('A', 10, 100)], title='Taxed', retention_percent=5,
+                                       tax_ids=[Command.set(tax.ids)])
         self.assertEqual(self.certify(contract, approve=False, retention_percent=7).tax_ids, tax)
         self.assertEqual(self.certify(contract, approve=False, tax_ids=[Command.clear()]).retention_percent, 5)
-        self.assertEqual((contract.boq_id.project_id, contract.boq_id.line_ids.project_id), (self.project, self.project))
+        self.assertEqual((contract.boq_id.project_id, contract.boq_id.line_ids.project_id),
+                         (self.project, self.project))
 
     def test_a_signed_certificate_does_not_move(self):
         self.measure(self.contract, 30)
@@ -233,7 +251,8 @@ class TestCertificates(ConstructionCommon):
             'title': 'More', 'contract_id': self.contract.id, 'effective_date': '2026-04-01',
             'line_ids': [Command.create({'item_id': self.owner_item.id, 'quantity_delta': 10})]}))
         self.env.invalidate_all()
-        self.assertEqual((self.owner_item.planned_qty, doc.line_ids.contract_qty, doc.line_ids.remaining_qty), (110, 100, 70))
+        self.assertEqual((self.owner_item.planned_qty, doc.line_ids.contract_qty, doc.line_ids.remaining_qty),
+                         (110, 100, 70))
 
     def test_cost_to_cost_needs_an_estimate(self):
         self._make_policy(self.company, self.accounts, method='cost', date='2026-01-01')
@@ -256,7 +275,8 @@ class TestCertificates(ConstructionCommon):
         contract = self._make_contract([('A', 1000, 1)], title='Over time', tax_ids=False)
         self.measure(contract, 380)
         self.invoice(self.certify(contract, 250, date='2026-03-31'))
-        self.assertEqual((self.ledger('revenue'), self.ledger('contract_liability')), (0, -250), 'billing is not revenue here')
+        self.assertEqual((self.ledger('revenue'), self.ledger('contract_liability')), (0, -250),
+                         'billing is not revenue here')
 
         def recognise(percent, date):
             doc = self.env[M % 'recognition'].with_user(self.users['accountant']).create({
@@ -264,10 +284,12 @@ class TestCertificates(ConstructionCommon):
             return self.approve(doc, 'accountant')
         first = recognise(30, '2026-03-31')
         self.assertEqual((first.earned, first.billed, first.asset_after, first.liability_after), (300, 250, 50, 0))
-        self.assertEqual((self.ledger('revenue'), self.ledger('contract_asset'), self.ledger('contract_liability')), (-300, 50, 0))
+        self.assertEqual((self.ledger('revenue'), self.ledger('contract_asset'), self.ledger('contract_liability')),
+                         (-300, 50, 0))
         self.invoice(self.certify(contract, 130, date='2026-04-30'))
         second = recognise(30, '2026-04-30')
         self.assertEqual((second.revenue, second.asset_after, second.liability_after), (0, 0, 80))
-        self.assertEqual((self.ledger('revenue'), self.ledger('contract_asset'), self.ledger('contract_liability')), (-300, 0, -80))
+        self.assertEqual((self.ledger('revenue'), self.ledger('contract_asset'), self.ledger('contract_liability')),
+                         (-300, 0, -80))
         with self.assertRaises(UserError):
             first.with_user(self.users['admin']).sudo(False)._before_cancel()

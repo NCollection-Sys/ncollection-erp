@@ -39,13 +39,15 @@ class TestLicensing(ConstructionCommon):
         blocked = self.env['ir.ui.menu']._ncollection_blocked_models_cached()
         ours = {m for m in self.env if m.startswith('ncollection.construction.') and not self.env[m]._abstract}
         self.assertFalse(ours - blocked)
-        self.assertFalse([m for m in blocked if m.startswith('ncollection.') and m not in ours and 'construction' not in m
+        self.assertFalse([m for m in blocked if m.startswith('ncollection.') and m not in ours
+                          and 'construction' not in m
                           and 'payroll' not in m and 'cheque' not in m], 'no other module is blocked with it')
         with self.assertRaises(AccessError):
             contract.with_user(user).read(['title'])
         with self.assertRaises(AccessError):
             self.env[M % 'report'].with_user(user).run('progress', {})
-        self.assertTrue(self.env['project.project'].with_user(user).has_access('read'), 'Project itself is in this plan')
+        self.assertTrue(self.env['project.project'].with_user(user).has_access('read'),
+                        'Project itself is in this plan')
         self.assertNotIn(MODULE, self.env['ir.ui.menu']._ncollection_blocked_module_names())
         self.plan('account,project,%s' % MODULE)
         self.assertEqual(contract.with_user(user).title, 'NC owner works', 'the data was kept')

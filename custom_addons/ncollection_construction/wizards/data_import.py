@@ -44,7 +44,8 @@ class ConstructionImport(models.Model):
     name = fields.Char(compute='_compute_name')
     kind = fields.Selection(selection='_selection_kind', required=True, default='projects')
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company, readonly=True)
-    project_id = fields.Many2one('project.project', domain="[('is_construction', '=', True), ('company_id', '=', company_id)]",
+    project_id = fields.Many2one('project.project',
+                                 domain="[('is_construction', '=', True), ('company_id', '=', company_id)]",
                                  help="Used for the rows that name no project.")
     contract_id = fields.Many2one('ncollection.construction.contract', domain="[('company_id', '=', company_id)]",
                                   help="Used for the rows that name no contract.")
@@ -76,61 +77,86 @@ class ConstructionImport(models.Model):
     @api.model
     def _specs(self):
         """kind: (label, needed group, [(field, label, required, synonyms)])"""
-        _ = self.env._
-        ref = ('ref', _("Reference"), True, 'external id;id;المرجع;معرف')
-        project = ('project', _("Project"), False, 'project code;المشروع;كود المشروع')
-        contract = ('contract', _("Contract"), False, 'contract number;contract reference;العقد;رقم العقد')
-        item = ('item', _("Item code"), False, 'code;boq code;work item;كود البند;البند')
+        ref = ('ref', self.env._("Reference"), True, 'external id;id;المرجع;معرف')
+        project = ('project', self.env._("Project"), False, 'project code;المشروع;كود المشروع')
+        contract = ('contract', self.env._("Contract"), False, 'contract number;contract reference;العقد;رقم العقد')
+        item = ('item', self.env._("Item code"), False, 'code;boq code;work item;كود البند;البند')
         item_must = (item[0], item[1], True, item[3])
-        date = ('date', _("Date"), False, 'التاريخ')
-        party = ('partner', _("Party"), True, 'customer;vendor;subcontractor;client;العميل;الطرف;المقاول;المورد;المالك')
-        unit = ('uom', _("Unit"), False, 'uom;unit of measure;الوحده;وحده القياس')
-        qty = ('quantity', _("Quantity"), True, 'qty;الكميه')
-        amount = ('amount', _("Amount"), True, 'value;المبلغ;القيمه')
+        date = ('date', self.env._("Date"), False, 'التاريخ')
+        party = ('partner', self.env._("Party"), True,
+                 'customer;vendor;subcontractor;client;العميل;الطرف;المقاول;المورد;المالك')
+        unit = ('uom', self.env._("Unit"), False, 'uom;unit of measure;الوحده;وحده القياس')
+        qty = ('quantity', self.env._("Quantity"), True, 'qty;الكميه')
+        amount = ('amount', self.env._("Amount"), True, 'value;المبلغ;القيمه')
         return {
-            'projects': (_("Projects"), 'manager', [
-                ref, ('name', _("Name"), True, 'project;project name;اسم المشروع;المشروع'), ('code', _("Code"), False, 'project code;كود المشروع'),
-                ('partner', _("Owner"), False, 'customer;client;العميل;المالك'), ('type', _("Type"), False, 'project type;نوع المشروع;النوع'),
-                ('location', _("Location"), False, 'site;الموقع'), ('date_start', _("Start"), False, 'start date;تاريخ البدايه;البدايه'),
-                ('date_end', _("End"), False, 'end date;تاريخ النهايه;النهايه'), ('value', _("Expected value"), False, 'value;القيمه')]),
-            'contracts': (_("Contracts"), 'manager', self._contract_columns(ref, project, party)),
-            'subcontracts': (_("Subcontracts with items"), 'manager', self._contract_columns(ref, project, party) + [
-                ('item', _("Owner item code"), True, 'item code;code;كود البند;البند'), ('quantity', _("Quantity"), True, 'qty;الكميه'),
-                ('price', _("Price"), True, 'unit price;rate;السعر;الفئه')]),
-            'boq': (_("BOQ"), 'surveyor', [
-                contract, ('code', _("Code"), True, 'item code;الكود;كود البند'), ('parent', _("Parent code"), False, 'parent;الاب;كود الاب'),
-                ('kind', _("Level"), False, 'type;kind;المستوي;النوع'), ('name', _("Description"), True, 'item;work item;الوصف;البيان;البند'), unit,
-                ('quantity', _("Quantity"), False, 'qty;الكميه'), ('price', _("Price"), False, 'unit price;rate;selling price;السعر;سعر البيع;الفئه'),
-                ('cost', _("Cost"), False, 'unit cost;التكلفه;سعر التكلفه'), ('weight', _("Weight"), False, 'الوزن')]),
-            'materials': (_("Materials of the BOQ"), 'surveyor', [
-                contract, item_must, ('product', _("Product"), True, 'material;product code;sku;internal reference;كود الصنف;الصنف;الماده'),
-                ('factor', _("Per unit"), True, 'factor;consumption;المعامل;معدل الاستهلاك'), unit, ('waste', _("Waste %"), False, 'waste;الهالك'),
-                ('cost', _("Unit cost"), False, 'cost;التكلفه')]),
-            'checklist': (_("Checks of a plan"), 'quality', [
-                project, ('plan', _("Plan code"), True, 'itp;plan;كود الخطه;الخطه'), ('plan_name', _("Plan name"), False, 'اسم الخطه'),
-                ('code', _("Check code"), True, 'code;كود الفحص;الكود'), ('name', _("Check"), True, 'test;description;الفحص;الوصف;الاختبار'),
-                ('criteria', _("Acceptance criteria"), False, 'criteria;معيار القبول')]),
-            'expenses': (_("Expenses already in the books"), 'accountant', [
-                ref, project, date, ('name', _("Description"), True, 'الوصف;البيان'), amount, ('kind', _("Cost type"), False, 'type;نوع التكلفه;النوع'),
-                item, ('partner', _("Paid to"), False, 'vendor;المورد'), ('entry', _("Journal entry"), True, 'entry;move;القيد;رقم القيد')]),
-            'custodies': (_("Opening custodies"), 'accountant', [
-                ref, project, ('partner', _("Holder"), True, 'employee;الحافظ;الموظف;صاحب العهده'), date, amount,
-                ('purpose', _("Purpose"), False, 'الغرض'), ('due_date', _("Settle by"), False, 'due date;تاريخ الاستحقاق'), ('site', _("Site"), False, 'الموقع')]),
-            'payments': (_("Payment requests"), 'accountant', [
-                ref, project, ('partner', _("Pay to"), True, 'vendor;المستفيد;المورد'), date, amount, ('purpose', _("Purpose"), True, 'الغرض;البيان'),
-                ('bill', _("Bill"), True, 'vendor bill;الفاتوره;رقم الفاتوره'), ('paid', _("Paid"), False, 'is paid;مدفوع')]),
-            'certified': (_("Certified before this system"), 'accountant', [ref, contract, item_must, date, qty]),
+            'projects': (self.env._("Projects"), 'manager', [
+                ref, ('name', self.env._("Name"), True, 'project;project name;اسم المشروع;المشروع'),
+                ('code', self.env._("Code"), False, 'project code;كود المشروع'),
+                ('partner', self.env._("Owner"), False, 'customer;client;العميل;المالك'),
+                ('type', self.env._("Type"), False, 'project type;نوع المشروع;النوع'),
+                ('location', self.env._("Location"), False, 'site;الموقع'),
+                ('date_start', self.env._("Start"), False, 'start date;تاريخ البدايه;البدايه'),
+                ('date_end', self.env._("End"), False, 'end date;تاريخ النهايه;النهايه'),
+                ('value', self.env._("Expected value"), False, 'value;القيمه')]),
+            'contracts': (self.env._("Contracts"), 'manager', self._contract_columns(ref, project, party)),
+            'subcontracts': (self.env._("Subcontracts with items"), 'manager',
+                             self._contract_columns(ref, project, party) + [
+                ('item', self.env._("Owner item code"), True, 'item code;code;كود البند;البند'),
+                ('quantity', self.env._("Quantity"), True, 'qty;الكميه'),
+                ('price', self.env._("Price"), True, 'unit price;rate;السعر;الفئه')]),
+            'boq': (self.env._("BOQ"), 'surveyor', [
+                contract, ('code', self.env._("Code"), True, 'item code;الكود;كود البند'),
+                ('parent', self.env._("Parent code"), False, 'parent;الاب;كود الاب'),
+                ('kind', self.env._("Level"), False, 'type;kind;المستوي;النوع'),
+                ('name', self.env._("Description"), True, 'item;work item;الوصف;البيان;البند'), unit,
+                ('quantity', self.env._("Quantity"), False, 'qty;الكميه'),
+                ('price', self.env._("Price"), False, 'unit price;rate;selling price;السعر;سعر البيع;الفئه'),
+                ('cost', self.env._("Cost"), False, 'unit cost;التكلفه;سعر التكلفه'),
+                ('weight', self.env._("Weight"), False, 'الوزن')]),
+            'materials': (self.env._("Materials of the BOQ"), 'surveyor', [
+                contract, item_must,
+                ('product', self.env._("Product"), True,
+                 'material;product code;sku;internal reference;كود الصنف;الصنف;الماده'),
+                ('factor', self.env._("Per unit"), True, 'factor;consumption;المعامل;معدل الاستهلاك'), unit,
+                ('waste', self.env._("Waste %"), False, 'waste;الهالك'),
+                ('cost', self.env._("Unit cost"), False, 'cost;التكلفه')]),
+            'checklist': (self.env._("Checks of a plan"), 'quality', [
+                project, ('plan', self.env._("Plan code"), True, 'itp;plan;كود الخطه;الخطه'),
+                ('plan_name', self.env._("Plan name"), False, 'اسم الخطه'),
+                ('code', self.env._("Check code"), True, 'code;كود الفحص;الكود'),
+                ('name', self.env._("Check"), True, 'test;description;الفحص;الوصف;الاختبار'),
+                ('criteria', self.env._("Acceptance criteria"), False, 'criteria;معيار القبول')]),
+            'expenses': (self.env._("Expenses already in the books"), 'accountant', [
+                ref, project, date, ('name', self.env._("Description"), True, 'الوصف;البيان'), amount,
+                ('kind', self.env._("Cost type"), False, 'type;نوع التكلفه;النوع'),
+                item, ('partner', self.env._("Paid to"), False, 'vendor;المورد'),
+                ('entry', self.env._("Journal entry"), True, 'entry;move;القيد;رقم القيد')]),
+            'custodies': (self.env._("Opening custodies"), 'accountant', [
+                ref, project, ('partner', self.env._("Holder"), True, 'employee;الحافظ;الموظف;صاحب العهده'), date,
+                amount,
+                ('purpose', self.env._("Purpose"), False, 'الغرض'),
+                ('due_date', self.env._("Settle by"), False, 'due date;تاريخ الاستحقاق'),
+                ('site', self.env._("Site"), False, 'الموقع')]),
+            'payments': (self.env._("Payment requests"), 'accountant', [
+                ref, project, ('partner', self.env._("Pay to"), True, 'vendor;المستفيد;المورد'), date, amount,
+                ('purpose', self.env._("Purpose"), True, 'الغرض;البيان'),
+                ('bill', self.env._("Bill"), True, 'vendor bill;الفاتوره;رقم الفاتوره'),
+                ('paid', self.env._("Paid"), False, 'is paid;مدفوع')]),
+            'certified': (self.env._("Certified before this system"), 'accountant',
+                          [ref, contract, item_must, date, qty]),
         }
 
     @api.model
     def _contract_columns(self, ref, project, party):
-        _ = self.env._
-        return [ref, (project[0], project[1], True, project[3]), party, ('title', _("Subject"), True, 'title;name;الموضوع;اسم العقد'),
-                ('date', _("Signed on"), False, 'date;تاريخ العقد;التاريخ'), ('date_start', _("Start"), False, 'start date;البدايه'),
-                ('date_end', _("End"), False, 'end date;النهايه'), ('currency', _("Currency"), False, 'العمله'),
-                ('retention', _("Retention %"), False, 'retention;التامين;نسبه التامين;ضمان الاعمال'),
-                ('advance', _("Advance"), False, 'advance payment;الدفعه المقدمه'),
-                ('recovery', _("Advance recovery %"), False, 'recovery;نسبه استرداد الدفعه')]
+        return [ref, (project[0], project[1], True, project[3]), party,
+                ('title', self.env._("Subject"), True, 'title;name;الموضوع;اسم العقد'),
+                ('date', self.env._("Signed on"), False, 'date;تاريخ العقد;التاريخ'),
+                ('date_start', self.env._("Start"), False, 'start date;البدايه'),
+                ('date_end', self.env._("End"), False, 'end date;النهايه'),
+                ('currency', self.env._("Currency"), False, 'العمله'),
+                ('retention', self.env._("Retention %"), False, 'retention;التامين;نسبه التامين;ضمان الاعمال'),
+                ('advance', self.env._("Advance"), False, 'advance payment;الدفعه المقدمه'),
+                ('recovery', self.env._("Advance recovery %"), False, 'recovery;نسبه استرداد الدفعه')]
 
     @api.model
     def _selection_kind(self):
@@ -143,7 +169,8 @@ class ConstructionImport(models.Model):
         sheet = book.add_worksheet()
         if self.env['ncollection.construction.printable']._rtl():
             sheet.right_to_left()
-        must, may = book.add_format({'bold': True, 'bg_color': '#FCE4D6', 'border': 1}), book.add_format({'bold': True, 'border': 1})
+        must = book.add_format({'bold': True, 'bg_color': '#FCE4D6', 'border': 1})
+        may = book.add_format({'bold': True, 'border': 1})
         for index, (_name, label, required, _synonyms) in enumerate(self._specs()[kind][2]):
             sheet.write_string(0, index, label, must if required else may)
         sheet.set_column(0, len(self._specs()[kind][2]), 20)
@@ -152,12 +179,14 @@ class ConstructionImport(models.Model):
 
     def action_template(self):
         self.ensure_one()
-        return {'type': 'ir.actions.act_url', 'target': 'self', 'url': '/ncollection/construction/import/template/%s' % self.kind}
+        return {'type': 'ir.actions.act_url', 'target': 'self',
+                'url': '/ncollection/construction/import/template/%s' % self.kind}
 
     # ------------------------------------------------------------------ reading the file
     def _require_kind(self):
         self.ensure_one()
-        if not self.env.su and not self.env.user.has_group('ncollection_construction.group_%s' % self._specs()[self.kind][1]):
+        role = 'ncollection_construction.group_%s' % self._specs()[self.kind][1]
+        if not self.env.su and not self.env.user.has_group(role):
             raise AccessError(self.env._("Your Construction role does not allow this."))
 
     def _rows_of(self):
@@ -169,7 +198,7 @@ class ConstructionImport(models.Model):
         if content[:2] == b'PK':
             try:
                 book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
-            except Exception as error:      # noqa: BLE001 - whatever a broken workbook raises, the user gets one message
+            except Exception as error:      # whatever a broken workbook raises: one message
                 raise UserError(self.env._("This is not a readable Excel file.")) from error
             rows = [list(row) for row in book.worksheets[0].iter_rows(values_only=True, max_row=MAX_ROWS + 2)]
         else:
@@ -209,13 +238,16 @@ class ConstructionImport(models.Model):
         exact = {own[plain(title)] for _i, title, _f in columns if plain(title) in own}
         values = []
         for index, title, found in columns:
-            unsure = len(found) > 1 or any(len(taken[f]) > 1 and not (f in exact and plain(title) in own) for f in found)
+            unsure = len(found) > 1 or any(len(taken[f]) > 1 and not (f in exact and plain(title) in own)
+                                           for f in found)
             if len(found) == 1 and found[0] in exact and plain(title) not in own:
                 found, unsure = [], False
-            values.append((0, 0, {'position': index, 'title': title, 'field': found[0] if found and not unsure else False,
-                                  'status': 'unsure' if unsure else 'matched' if found else 'ignored'}))
+            values.append((0, 0,
+                           {'position': index, 'title': title, 'field': found[0] if found and not unsure else False,
+                            'status': 'unsure' if unsure else 'matched' if found else 'ignored'}))
         self.write({'column_ids': [(5, 0, 0)] + values})
-        self.sudo().write({'state': 'draft', 'error_ids': [(5, 0, 0)], 'row_count': 0, 'new_count': 0, 'known_count': 0})
+        self.sudo().write({'state': 'draft', 'error_ids': [(5, 0, 0)], 'row_count': 0, 'new_count': 0,
+                           'known_count': 0})
         return True
 
     def _rows(self):
@@ -225,7 +257,8 @@ class ConstructionImport(models.Model):
             columns = self.column_ids
         unsure = columns.filtered(lambda c: c.status == 'unsure' and not c.field)
         if unsure:
-            raise UserError(self.env._("Choose what these columns are, or mark them as ignored: %s", ', '.join(unsure.mapped('title'))))
+            raise UserError(self.env._("Choose what these columns are, or mark them as ignored: %s",
+                                       ', '.join(unsure.mapped('title'))))
         chosen = columns.filtered('field')
         if len(set(chosen.mapped('field'))) != len(chosen):
             raise UserError(self.env._("Two columns are matched to the same field."))
@@ -328,7 +361,8 @@ class ConstructionImport(models.Model):
             raise RowError(self.env._("%s is not a number.", label))
         if isinstance(value, (int, float)):
             return float(value)
-        text = unicodedata.normalize('NFKC', str(value)).replace('\u066c', '').replace(',', '').replace('\u066b', '.').strip()
+        text = unicodedata.normalize('NFKC', str(value)).replace('\u066c', '').replace(',', '')
+        text = text.replace('\u066b', '.').strip()
         try:
             return float(text)
         except ValueError:
@@ -344,12 +378,14 @@ class ConstructionImport(models.Model):
         try:
             return datetime.date.fromisoformat(str(value).strip()[:10])
         except ValueError:
-            raise RowError(self.env._("%(label)s: write \"%(value)s\" as year-month-day.", label=label, value=value)) from None
+            raise RowError(self.env._("%(label)s: write \"%(value)s\" as year-month-day.", label=label,
+                                      value=value)) from None
 
     def _one(self, records, value, label):
         if len(records) == 1:
             return records
-        raise RowError(self.env._("%(label)s \"%(value)s\" matches more than one record.", label=label, value=value) if records
+        raise RowError(self.env._("%(label)s \"%(value)s\" matches more than one record.", label=label,
+                                  value=value) if records
                        else self.env._("%(label)s \"%(value)s\" was not found.", label=label, value=value))
 
     def _partner(self, value, label):
@@ -367,8 +403,10 @@ class ConstructionImport(models.Model):
                 self.project_id.check_access('read')
                 return self.project_id
             raise RowError(self.env._("Name the project."))
-        Project, domain = self.env['project.project'], [('is_construction', '=', True), ('company_id', '=', self.company_id.id)]
-        found = self._known('project.project', value) or Project.search(domain + [('nc_code', '=', str(value))], limit=2) \
+        Project, domain = self.env['project.project'], [('is_construction', '=', True),
+                                                        ('company_id', '=', self.company_id.id)]
+        found = self._known('project.project', value) or Project.search(domain + [('nc_code', '=', str(value))],
+                                                                        limit=2) \
             or Project.search(domain + [('name', '=', str(value))], limit=2)
         return self._one(found, value, self.env._("Project"))
 
@@ -387,7 +425,8 @@ class ConstructionImport(models.Model):
 
     def _uom(self, value):
         Unit = self.env['uom.uom'].with_context(lang='en_US')
-        found = Unit.search([('name', '=ilike', str(value))], limit=2) or self.env['uom.uom'].search([('name', '=ilike', str(value))], limit=2)
+        found = Unit.search([('name', '=ilike', str(value))],
+                            limit=2) or self.env['uom.uom'].search([('name', '=ilike', str(value))], limit=2)
         return self._one(found, value, self.env._("Unit"))
 
     def _item(self, contract_or_project, value):
@@ -411,33 +450,36 @@ class ConstructionImport(models.Model):
     # ------------------------------------------------------------------ one document each
     def _import_projects(self, rows):
         _number, v = rows[0]
-        _ = self.env._
         if self._known('project.project', v['ref']):
             return False
         kind = self.env['ncollection.construction.project.type']
         if v.get('type'):
-            kind = self._one(kind.search([('name', '=ilike', str(v['type']))], limit=2), v['type'], _("Type"))
+            kind = self._one(kind.search([('name', '=ilike', str(v['type']))], limit=2), v['type'], self.env._("Type"))
         project = self.env['project.project'].create({
             'name': str(v['name']), 'is_construction': True, 'company_id': self.company_id.id,
-            **({'nc_code': str(v['code'])} if v.get('code') else {}), 'nc_type_id': kind.id, 'nc_location': v.get('location') or False,
-            'partner_id': self._partner(v['partner'], _("Owner")).id if v.get('partner') else False,
-            'date_start': self._date(v.get('date_start'), _("Start")), 'date': self._date(v.get('date_end'), _("End")),
-            'nc_value': self._number(v.get('value'), _("Expected value"))})
+            **({'nc_code': str(v['code'])} if v.get('code') else {}), 'nc_type_id': kind.id,
+            'nc_location': v.get('location') or False,
+            'partner_id': self._partner(v['partner'], self.env._("Owner")).id if v.get('partner') else False,
+            'date_start': self._date(v.get('date_start'), self.env._("Start")),
+            'date': self._date(v.get('date_end'), self.env._("End")),
+            'nc_value': self._number(v.get('value'), self.env._("Expected value"))})
         self._remember(project, v['ref'])
         return True
 
     def _contract_values(self, v, direction):
-        _ = self.env._
         currency = self.company_id.currency_id
         if v.get('currency'):
-            currency = self._one(self.env['res.currency'].search([('name', '=ilike', str(v['currency']))], limit=2), v['currency'], _("Currency"))
-        return {'direction': direction, 'title': str(v['title']), 'project_id': self._project(v).id, 'currency_id': currency.id,
-                'partner_id': self._partner(v['partner'], _("Party")).id, 'reference': str(v['ref']),
-                'date': self._date(v.get('date'), _("Signed on"), fields.Date.context_today(self)),
-                'date_start': self._date(v.get('date_start'), _("Start")), 'date_end': self._date(v.get('date_end'), _("End")),
-                'retention_percent': self._number(v.get('retention'), _("Retention %")),
-                'advance_amount': self._number(v.get('advance'), _("Advance")),
-                'advance_recovery_percent': self._number(v.get('recovery'), _("Advance recovery %"))}
+            currency = self._one(self.env['res.currency'].search([('name', '=ilike', str(v['currency']))], limit=2),
+                                 v['currency'], self.env._("Currency"))
+        return {'direction': direction, 'title': str(v['title']), 'project_id': self._project(v).id,
+                'currency_id': currency.id,
+                'partner_id': self._partner(v['partner'], self.env._("Party")).id, 'reference': str(v['ref']),
+                'date': self._date(v.get('date'), self.env._("Signed on"), fields.Date.context_today(self)),
+                'date_start': self._date(v.get('date_start'), self.env._("Start")),
+                'date_end': self._date(v.get('date_end'), self.env._("End")),
+                'retention_percent': self._number(v.get('retention'), self.env._("Retention %")),
+                'advance_amount': self._number(v.get('advance'), self.env._("Advance")),
+                'advance_recovery_percent': self._number(v.get('recovery'), self.env._("Advance recovery %"))}
 
     def _import_contracts(self, rows):
         _number, v = rows[0]
@@ -448,7 +490,6 @@ class ConstructionImport(models.Model):
         return True
 
     def _import_subcontracts(self, rows):
-        _ = self.env._
         first = rows[0][1]
         if self._known('ncollection.construction.contract', first['ref']):
             return False
@@ -457,22 +498,25 @@ class ConstructionImport(models.Model):
             try:
                 item = self._item(project, v['item'])
                 lines.append((0, 0, {'kind': 'item', 'code': item.code, 'name': item.name, 'uom_id': item.uom_id.id,
-                                     'source_item_id': item.id, 'quantity': self._number(v['quantity'], _("Quantity")),
-                                     'manual_price': self._number(v['price'], _("Price"))}))
+                                     'source_item_id': item.id,
+                                     'quantity': self._number(v['quantity'], self.env._("Quantity")),
+                                     'manual_price': self._number(v['price'], self.env._("Price"))}))
                 owner |= item.contract_id
             except RowError as error:
                 raise RowError(error.args[0], number) from None
         contract = self.env['ncollection.construction.contract'].create({
-            **self._contract_values(first, 'subcontract'), 'owner_contract_id': owner.id if len(owner) == 1 else False})
-        self.env['ncollection.construction.boq'].create({'contract_id': contract.id, 'name': contract.title, 'line_ids': lines})
+            **self._contract_values(first, 'subcontract'),
+            'owner_contract_id': owner.id if len(owner) == 1 else False})
+        self.env['ncollection.construction.boq'].create({'contract_id': contract.id, 'name': contract.title,
+                                                         'line_ids': lines})
         self._remember(contract, first['ref'])
         return True
 
     def _import_boq(self, rows):
-        _ = self.env._
         contract = self._contract(rows[0][1])
         Boq = self.env['ncollection.construction.boq']
-        boq = contract.boq_ids.filtered(lambda b: b.revision == 0) or Boq.create({'contract_id': contract.id, 'name': contract.title})
+        boq = contract.boq_ids.filtered(lambda b: b.revision == 0) or Boq.create(
+            {'contract_id': contract.id, 'name': contract.title})
         present = {line.code: line for line in boq.line_ids}
         if present and all(str(v['code']) in present for _n, v in rows):
             return False
@@ -480,24 +524,32 @@ class ConstructionImport(models.Model):
         codes, Line = {}, self.env['ncollection.construction.boq.line']
         for number, v in rows:
             if str(v['code']) in codes:
-                raise RowError(_("Code %(code)s is also on row %(row)s.", code=v['code'], row=codes[str(v['code'])]), number)
+                raise RowError(self.env._("Code %(code)s is also on row %(row)s.", code=v['code'],
+                                          row=codes[str(v['code'])]),
+                               number)
             codes[str(v['code'])] = number
         waiting, sequence = list(rows), max(boq.line_ids.mapped('sequence') or [0])
         order = {str(v['code']): index for index, (_n, v) in enumerate(rows)}
         while waiting:
             ready = [r for r in waiting if not r[1].get('parent') or str(r[1]['parent']) in present]
             if not ready:
-                raise RowError(_("The parent \"%s\" is not in the BOQ, or the titles go in a circle.", waiting[0][1]['parent']), waiting[0][0])
+                raise RowError(self.env._("The parent \"%s\" is not in the BOQ, or the titles go in a circle.",
+                                          waiting[0][1]['parent']), waiting[0][0])
             for number, v in ready:
                 try:
-                    kind = self._choice(Line._name, 'kind', v.get('kind'), 'item' if v.get('uom') else 'sub' if v.get('parent') else 'main')
+                    kind = self._choice(Line._name, 'kind', v.get('kind'),
+                                        'item' if v.get('uom') else 'sub' if v.get('parent') else 'main')
                     present[str(v['code'])] = Line.create({
                         'boq_id': boq.id, 'code': str(v['code']), 'name': str(v['name']), 'kind': kind,
                         'parent_id': present[str(v['parent'])].id if v.get('parent') else False,
                         'uom_id': self._uom(v['uom']).id if v.get('uom') else False,
-                        'quantity': self._number(v.get('quantity'), _("Quantity")), 'manual_price': self._number(v.get('price'), _("Price")),
-                        **({'manual_cost': self._number(v.get('cost'), _("Cost"))} if v.get('cost') not in (None, '') else {}),
-                        'weight': self._number(v.get('weight'), _("Weight")), 'sequence': sequence + 10 * (order[str(v['code'])] + 1)})
+                        'quantity': self._number(v.get('quantity'), self.env._("Quantity")),
+                        'manual_price': self._number(v.get('price'), self.env._("Price")),
+                        **({'manual_cost': self._number(v.get('cost'), self.env._("Cost"))}
+                           if v.get('cost') not in (None, '')
+                           else {}),
+                        'weight': self._number(v.get('weight'), self.env._("Weight")),
+                        'sequence': sequence + 10 * (order[str(v['code'])] + 1)})
                 except RowError as error:
                     raise RowError(error.args[0], number) from None
                 except (UserError, ValidationError) as error:
@@ -506,38 +558,43 @@ class ConstructionImport(models.Model):
         return True
 
     def _import_materials(self, rows):
-        _ = self.env._
         _number, v = rows[0]
         boq = self._contract(v).boq_ids.filtered(lambda b: b.revision == 0)
-        line = self._one(boq.line_ids.filtered(lambda x: x.code == str(v['item']) and x.kind == 'item'), v['item'], _("Work item"))
+        line = self._one(boq.line_ids.filtered(lambda x: x.code == str(v['item']) and x.kind == 'item'), v['item'],
+                         self.env._("Work item"))
         Product, product = self.env['product.product'], self.env['product.product']
         for field in ('default_code', 'barcode', 'name'):
-            product = Product.search([(field, '=', str(v['product'])), ('company_id', 'in', (False, self.company_id.id))], limit=2)
+            product = Product.search([(field, '=', str(v['product'])),
+                                      ('company_id', 'in', (False, self.company_id.id))], limit=2)
             if product:
                 break
-        product = self._one(product, v['product'], _("Product"))
+        product = self._one(product, v['product'], self.env._("Product"))
         if product in line.resource_ids.product_id:
             return False
         boq._require_editable()
         self.env['ncollection.construction.resource'].create({
             'line_id': line.id, 'kind': 'material', 'product_id': product.id,
-            'uom_id': self._uom(v['uom']).id if v.get('uom') else product.uom_id.id, 'factor': self._number(v['factor'], _("Per unit")),
-            'waste_percent': self._number(v.get('waste'), _("Waste %")),
-            'unit_cost': self._number(v.get('cost'), _("Unit cost"), product.standard_price)})
+            'uom_id': self._uom(v['uom']).id if v.get('uom') else product.uom_id.id,
+            'factor': self._number(v['factor'], self.env._("Per unit")),
+            'waste_percent': self._number(v.get('waste'), self.env._("Waste %")),
+            'unit_cost': self._number(v.get('cost'), self.env._("Unit cost"), product.standard_price)})
         return True
 
     def _import_checklist(self, rows):
-        _ = self.env._
         first, codes = rows[0][1], {}
         for number, v in rows:
             if plain(v['code']) in codes:
-                raise RowError(_("Code %(code)s is also on row %(row)s.", code=v['code'], row=codes[plain(v['code'])]), number)
+                raise RowError(self.env._("Code %(code)s is also on row %(row)s.", code=v['code'],
+                                          row=codes[plain(v['code'])]),
+                               number)
             codes[plain(v['code'])] = number
         project, Plan = self._project(first), self.env['ncollection.construction.itp']
         if Plan.search_count([('project_id', '=', project.id), ('code', '=', str(first['plan']))], limit=1):
             return False
-        Plan.create({'project_id': project.id, 'code': str(first['plan']), 'name': str(first.get('plan_name') or first['plan']),
-                     'check_ids': [(0, 0, {'code': str(v['code']), 'name': str(v['name']), 'criteria': v.get('criteria') or False,
+        Plan.create({'project_id': project.id, 'code': str(first['plan']),
+                     'name': str(first.get('plan_name') or first['plan']),
+                     'check_ids': [(0, 0, {'code': str(v['code']), 'name': str(v['name']),
+                                           'criteria': v.get('criteria') or False,
                                            'sequence': 10 * index}) for index, (_n, v) in enumerate(rows, 1)]})
         return True
 
@@ -547,74 +604,86 @@ class ConstructionImport(models.Model):
         record.message_post(body=self.env._("Opening balance from the import %s.", self.filename or self.id))
 
     def _import_expenses(self, rows):
-        _ = self.env._
         first = rows[0][1]
         if self._known('ncollection.construction.expense', first['ref']):
             return False
         project, lines = self._project(first), []
         entry = self._one(self.env['account.move'].search([
-            ('name', '=', str(first['entry'])), ('company_id', '=', self.company_id.id), ('state', '=', 'posted')], limit=2),
-            first['entry'], _("Journal entry"))
+            ('name', '=', str(first['entry'])), ('company_id', '=', self.company_id.id), ('state', '=', 'posted')],
+            limit=2),
+            first['entry'], self.env._("Journal entry"))
         for number, v in rows:
             try:
                 lines.append((0, 0, {
-                    'name': str(v['name']), 'amount': self._number(v['amount'], _("Amount")),
+                    'name': str(v['name']), 'amount': self._number(v['amount'], self.env._("Amount")),
                     'kind': self._choice('ncollection.construction.expense.line', 'kind', v.get('kind'), 'other'),
                     'item_id': self._item(project, v['item']).id if v.get('item') else False}))
             except RowError as error:
                 raise RowError(error.args[0], number) from None
         expense = self.env['ncollection.construction.expense'].sudo().create({
-            'title': str(first['name']), 'project_id': project.id, 'date': self._date(first.get('date'), _("Date"), entry.date),
+            'title': str(first['name']), 'project_id': project.id,
+            'date': self._date(first.get('date'), self.env._("Date"), entry.date),
             'funding': 'posted', 'is_opening': True, 'move_id': entry.id,
-            'partner_id': self._partner(first['partner'], _("Paid to")).id if first.get('partner') else False, 'line_ids': lines})
+            'partner_id': self._partner(first['partner'], self.env._("Paid to")).id if first.get('partner') else False,
+            'line_ids': lines})
         cost = sum(entry.line_ids.filtered(lambda x: x.account_id.internal_group == 'expense').mapped('balance'))
         explained = sum(self.env['ncollection.construction.expense'].sudo().search(
             [('move_id', '=', entry.id), ('state', '!=', 'cancelled')]).mapped('amount_untaxed'))
         if self.company_id.currency_id.compare_amounts(explained, cost) > 0:
-            raise RowError(_("Entry %(entry)s holds only %(cost)s of cost.", entry=entry.name, cost=self.company_id.currency_id.format(cost)))
+            raise RowError(self.env._("Entry %(entry)s holds only %(cost)s of cost.", entry=entry.name,
+                                      cost=self.company_id.currency_id.format(cost)))
         self._approve_opening(expense)
         self._remember(expense, first['ref'])
         return True
 
     def _import_custodies(self, rows):
-        _ = self.env._
         _number, v = rows[0]
         if self._known('ncollection.construction.custody', v['ref']):
             return False
-        partner, amount = self._partner(v['partner'], _("Holder")), self._number(v['amount'], _("Amount"))
-        account = self.env['ncollection.construction.policy']._for(self.company_id, None, 'custody_account_id').custody_account_id
+        partner, amount = self._partner(v['partner'], self.env._("Holder")), self._number(v['amount'],
+                                                                                          self.env._("Amount"))
+        account = self.env['ncollection.construction.policy']._for(self.company_id, None,
+                                                                   'custody_account_id').custody_account_id
         ledger = sum(self.env['account.move.line'].sudo().search([
-            ('account_id', '=', account.id), ('partner_id', '=', partner.id), ('parent_state', '=', 'posted')]).mapped('balance'))
+            ('account_id', '=', account.id), ('partner_id', '=', partner.id),
+            ('parent_state', '=', 'posted')]).mapped('balance'))
         Custody = self.env['ncollection.construction.custody'].sudo()
         followed = sum(Custody.search([('partner_id', '=', partner.id), ('company_id', '=', self.company_id.id),
                                        ('state', '=', 'approved')]).mapped('balance'))
         if self.company_id.currency_id.compare_amounts(amount + followed, ledger) > 0:
-            raise RowError(_("The ledger shows %(ledger)s for this holder, and %(followed)s is already followed here.",
-                             ledger=self.company_id.currency_id.format(ledger), followed=self.company_id.currency_id.format(followed)))
+            raise RowError(self.env._(
+                "The ledger shows %(ledger)s for this holder, and %(followed)s is already followed here.",
+                ledger=self.company_id.currency_id.format(ledger),
+                followed=self.company_id.currency_id.format(followed)))
         custody = Custody.create({
             'project_id': self._project(v).id, 'partner_id': partner.id, 'amount': amount, 'is_opening': True,
-            'purpose': str(v.get('purpose') or _("Opening balance")), 'site': v.get('site') or False,
-            'date': self._date(v.get('date'), _("Date"), fields.Date.context_today(self)), 'due_date': self._date(v.get('due_date'), _("Settle by"))})
+            'purpose': str(v.get('purpose') or self.env._("Opening balance")), 'site': v.get('site') or False,
+            'date': self._date(v.get('date'), self.env._("Date"), fields.Date.context_today(self)),
+            'due_date': self._date(v.get('due_date'), self.env._("Settle by"))})
         self._approve_opening(custody)
         self._remember(custody, v['ref'])
         return True
 
     def _import_payments(self, rows):
-        _ = self.env._
         _number, v = rows[0]
         Request = self.env['ncollection.construction.payment.request']
         if self._known(Request._name, v['ref']):
             return False
-        partner = self._partner(v['partner'], _("Pay to"))
+        partner = self._partner(v['partner'], self.env._("Pay to"))
         bill = self._one(self.env['account.move'].search([
-            ('move_type', '=', 'in_invoice'), ('state', '=', 'posted'), ('company_id', '=', self.company_id.id), '|', ('name', '=', str(v['bill'])),
-            '&', ('ref', '=', str(v['bill'])), ('commercial_partner_id', '=', partner.commercial_partner_id.id)], limit=2), v['bill'], _("Bill"))
+            ('move_type', '=', 'in_invoice'), ('state', '=', 'posted'), ('company_id', '=', self.company_id.id), '|',
+            ('name', '=', str(v['bill'])),
+            '&', ('ref', '=', str(v['bill'])), ('commercial_partner_id', '=', partner.commercial_partner_id.id)],
+            limit=2), v['bill'], self.env._("Bill"))
         paid = plain(v.get('paid')) in ('1', 'yes', 'true', 'paid', 'نعم', 'مدفوع')
-        if paid and not bill.currency_id.is_zero(bill.amount_residual) and bill.amount_total - bill.amount_residual < self._number(v['amount'], _("Amount")):
-            raise RowError(_("%s is marked as paid and the bill is not paid in the books.", bill.name))
+        if paid and not bill.currency_id.is_zero(bill.amount_residual) \
+                and bill.amount_total - bill.amount_residual < self._number(v['amount'], self.env._("Amount")):
+            raise RowError(self.env._("%s is marked as paid and the bill is not paid in the books.", bill.name))
         request = Request.sudo().create({
-            'kind': 'supplier', 'project_id': self._project(v).id, 'partner_id': partner.id, 'amount': self._number(v['amount'], _("Amount")),
-            'purpose': str(v['purpose']), 'move_id': bill.id, 'date': self._date(v.get('date'), _("Date"), fields.Date.context_today(self)),
+            'kind': 'supplier', 'project_id': self._project(v).id, 'partner_id': partner.id,
+            'amount': self._number(v['amount'], self.env._("Amount")),
+            'purpose': str(v['purpose']), 'move_id': bill.id,
+            'date': self._date(v.get('date'), self.env._("Date"), fields.Date.context_today(self)),
             'is_opening': True, 'opening_paid': paid})
         if paid:
             self._approve_opening(request)
@@ -623,7 +692,6 @@ class ConstructionImport(models.Model):
 
     def _import_certified(self, rows):
         """Quantities certified before this system: an opening measurement and an opening certificate."""
-        _ = self.env._
         first = rows[0][1]
         Certificate = self.env['ncollection.construction.certificate'].sudo()
         if self._known(Certificate._name, first['ref']):
@@ -631,18 +699,20 @@ class ConstructionImport(models.Model):
         contract, lines = self._contract(first).sudo(), []
         contract._construction_lock()
         if contract.state != 'approved':
-            raise RowError(_("The contract is not in force."))
+            raise RowError(self.env._("The contract is not in force."))
         if contract.certificate_ids.filtered(lambda c: not c.is_opening and c.state != 'cancelled'):
-            raise RowError(_("Bring in the history before the first new certificate."))
+            raise RowError(self.env._("Bring in the history before the first new certificate."))
         for number, v in rows:
             try:
-                lines.append((self._item(contract, v['item']).id, self._number(v['quantity'], _("Quantity"))))
+                lines.append((self._item(contract, v['item']).id, self._number(v['quantity'], self.env._("Quantity"))))
             except RowError as error:
                 raise RowError(error.args[0], number) from None
-        date = self._date(first.get('date'), _("Date"), contract.date)
+        date = self._date(first.get('date'), self.env._("Date"), contract.date)
         opening = self.env['ncollection.construction.measurement'].sudo().create({
-            'contract_id': contract.id, 'date': date, 'is_opening': True, 'note': _("Certified before this system"),
-            'line_ids': [(0, 0, {'item_id': item, 'quantity': quantity, 'accepted_qty': quantity}) for item, quantity in lines]})
+            'contract_id': contract.id, 'date': date, 'is_opening': True,
+            'note': self.env._("Certified before this system"),
+            'line_ids': [(0, 0, {'item_id': item, 'quantity': quantity, 'accepted_qty': quantity}) for item,
+                         quantity in lines]})
         opening._before_approved()
         self._approve_opening(opening)
         certificate = Certificate.create({
@@ -665,7 +735,8 @@ class ConstructionImportColumn(models.Model):
     position = fields.Integer(readonly=True)
     title = fields.Char(string='Column in the file', readonly=True)
     field = fields.Selection(selection='_selection_field', string='Is')
-    status = fields.Selection([('matched', 'Matched'), ('unsure', 'Your choice is needed'), ('ignored', 'Ignored')], default='ignored')
+    status = fields.Selection([('matched', 'Matched'), ('unsure', 'Your choice is needed'), ('ignored', 'Ignored')],
+                              default='ignored')
 
     @api.model
     def _selection_field(self):

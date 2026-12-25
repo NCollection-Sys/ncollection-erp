@@ -30,7 +30,8 @@ class ConstructionBoq(models.Model):
     project_id = fields.Many2one(related='contract_id.project_id', store=True, index=True)
     # one compute per field: Odoo skips a compute shared with a field that was given a value
     company_id = fields.Many2one('res.company', compute='_compute_company', store=True, precompute=True)
-    currency_id = fields.Many2one('res.currency', compute='_compute_currency', store=True, readonly=False, precompute=True)
+    currency_id = fields.Many2one('res.currency', compute='_compute_currency', store=True, readonly=False,
+                                  precompute=True)
     direction = fields.Selection(related='contract_id.direction')
     revision = fields.Integer(readonly=True, copy=False, default=0)
     effective_date = fields.Date(readonly=True, copy=False)
@@ -88,9 +89,9 @@ class ConstructionBoq(models.Model):
         return boqs
 
     def _require_editable(self):
-        super()._require_editable()
         # the first BOQ is reviewed with its contract
         self.contract_id._require_editable()
+        return super()._require_editable()
 
     def action_submit(self):
         if self.contract_id:
@@ -145,7 +146,8 @@ class ConstructionBoq(models.Model):
                       'sequence': line.sequence, 'code': line.code, 'name': line.name, 'uom_id': line.uom_id.id,
                       'quantity': line.quantity, 'pricing': line.pricing, 'pricing_percent': line.pricing_percent,
                       'manual_price': line.unit_price, 'manual_cost': line.manual_cost, 'weight': line.weight,
-                      'date_start': line.date_start, 'date_end': line.date_end, 'task_id': line.task_id.id if keep_items else False,
+                      'date_start': line.date_start, 'date_end': line.date_end,
+                      'task_id': line.task_id.id if keep_items else False,
                       'item_id': line.item_id.id if keep_items else False,
                       'source_item_id': line.source_item_id.id if keep_items else False,
                       'resource_ids': [(0, 0, r._copy_values()) for r in line.resource_ids]}
@@ -184,11 +186,13 @@ class ConstructionBoqItem(models.Model):
     code = fields.Char(required=True, readonly=True, index=True)
     name = fields.Char(required=True, readonly=True)
     uom_id = fields.Many2one('uom.uom', string='Unit', required=True, readonly=True)
-    source_item_id = fields.Many2one('ncollection.construction.boq.item', string='Owner item', readonly=True, index=True,
+    source_item_id = fields.Many2one('ncollection.construction.boq.item', string='Owner item', readonly=True,
+                                     index=True,
                                      ondelete='restrict')
     measurement_line_ids = fields.One2many('ncollection.construction.measurement.line', 'item_id')
     certificate_line_ids = fields.One2many('ncollection.construction.certificate.line', 'item_id')
-    share_item_ids = fields.One2many('ncollection.construction.boq.item', 'source_item_id', string='Subcontract shares')
+    share_item_ids = fields.One2many('ncollection.construction.boq.item', 'source_item_id',
+                                     string='Subcontract shares')
     current_line_id = fields.Many2one('ncollection.construction.boq.line', readonly=True)
     planned_qty = fields.Float(string='Contract quantity', digits='Product Unit', readonly=True)
     unit_price = fields.Monetary(related='current_line_id.unit_price', groups='ncollection_construction.group_price')
@@ -208,9 +212,11 @@ class ConstructionBoqItem(models.Model):
         for item in self:
             item.display_name = '%s %s' % (item.code, item.name)
 
-    @api.depends('measurement_line_ids.quantity', 'measurement_line_ids.accepted_qty', 'measurement_line_ids.measurement_id.state',
+    @api.depends('measurement_line_ids.quantity', 'measurement_line_ids.accepted_qty',
+                 'measurement_line_ids.measurement_id.state',
                  'source_item_id.measurement_line_ids.quantity', 'source_item_id.measurement_line_ids.accepted_qty',
-                 'source_item_id.measurement_line_ids.measurement_id.state', 'source_item_id.measurement_line_ids.subcontract_id',
+                 'source_item_id.measurement_line_ids.measurement_id.state',
+                 'source_item_id.measurement_line_ids.subcontract_id',
                  'certificate_line_ids.quantity', 'certificate_line_ids.certificate_id.state', 'planned_qty')
     def _compute_quantities(self):
         """Read from the documents each time: there is no second running balance that could disagree with them."""
@@ -220,7 +226,8 @@ class ConstructionBoqItem(models.Model):
 
         def grouped(domain, field):
             return {(item.id, sub.id): total for item, sub, total in Measure._read_group(
-                domain + [('item_id', 'in', (items | items.source_item_id).ids)], ['item_id', 'subcontract_id'], [field + ':sum'])}
+                domain + [('item_id', 'in', (items | items.source_item_id).ids)], ['item_id', 'subcontract_id'],
+                [field + ':sum'])}
         accepted = grouped([('measurement_id.state', '=', 'approved')], 'accepted_qty')
         waiting = grouped([('measurement_id.state', 'in', ('draft', 'submitted'))], 'quantity')
         raw = grouped([('measurement_id.state', '=', 'approved')], 'quantity')
@@ -306,7 +313,8 @@ class ConstructionBoqLine(models.Model):
     date_end = fields.Date(string='Planned end')
     weight = fields.Float(help="Share in the project's progress. Empty: the line's value.")
 
-    pricing = fields.Selection([('manual', 'Entered price'), ('markup', 'Markup on cost'), ('margin', 'Margin of the price')],
+    pricing = fields.Selection([('manual', 'Entered price'), ('markup', 'Markup on cost'),
+                                ('margin', 'Margin of the price')],
                                default='manual', required=True)
     pricing_percent = fields.Float(string='Markup / margin %')
     manual_price = fields.Monetary(string='Entered price', groups='ncollection_construction.group_price')
@@ -322,8 +330,9 @@ class ConstructionBoqLine(models.Model):
 
     _code_unique = models.Constraint('unique(boq_id, code)', 'This code is already used in the BOQ.')
     _quantity_positive = models.Constraint('CHECK(quantity >= 0)', 'A quantity cannot be negative.')
-    _percent_range = models.Constraint("CHECK(pricing <> 'margin' OR (pricing_percent >= 0 AND pricing_percent < 100))",
-                                       'A margin is below 100%.')
+    _percent_range = models.Constraint(
+        "CHECK(pricing <> 'margin' OR (pricing_percent >= 0 AND pricing_percent < 100))",
+        'A margin is below 100%.')
 
     @api.depends('code', 'name')
     def _compute_display_name(self):
@@ -407,7 +416,8 @@ class ConstructionBoqLine(models.Model):
         Item = self.env['ncollection.construction.boq.item'].sudo()
         for line in self.filtered(lambda x: x.kind == 'item' and x.boq_id.contract_id and not x.item_id):
             line.sudo().item_id = Item.create({
-                'contract_id': line.boq_id.contract_id.id, 'code': line.code, 'name': line.name, 'uom_id': line.uom_id.id,
+                'contract_id': line.boq_id.contract_id.id, 'code': line.code, 'name': line.name,
+                'uom_id': line.uom_id.id,
                 'source_item_id': line.source_item_id.id})
 
 
@@ -425,8 +435,10 @@ class ConstructionResource(models.Model):
     product_id = fields.Many2one('product.product', ondelete='restrict')
     name = fields.Char(string='Description', compute='_compute_name', store=True, precompute=True, readonly=False,
                        required=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit', compute='_compute_uom', store=True, precompute=True, readonly=False)
-    factor = fields.Float(string='Per unit', default=1.0, digits='Product Unit', help="Quantity for one unit of the item.")
+    uom_id = fields.Many2one('uom.uom', string='Unit', compute='_compute_uom', store=True, precompute=True,
+                             readonly=False)
+    factor = fields.Float(string='Per unit', default=1.0, digits='Product Unit',
+                          help="Quantity for one unit of the item.")
     waste_percent = fields.Float(string='Waste %')
     unit_cost = fields.Monetary(groups='ncollection_construction.group_estimate')
     amount = fields.Monetary(string='Cost per unit', compute='_compute_amount', store=True,

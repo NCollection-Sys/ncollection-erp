@@ -2,6 +2,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .workflow import without_defaults
+
 
 class ConstructionProjectType(models.Model):
     _name = 'ncollection.construction.project.type'
@@ -100,7 +102,7 @@ class ProjectProject(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         server = ('nc_stage', 'nc_baseline_start', 'nc_baseline_end', 'nc_site_location_ref')
-        self = self.with_context({k: v for k, v in self.env.context.items() if k not in ['default_%s' % n for n in server]})
+        self = self.with_env(self.env(context=without_defaults(self.env.context, server)))
         for vals in vals_list:
             if not self.env.su:
                 for name in server:
@@ -113,10 +115,11 @@ class ProjectProject(models.Model):
                 vals['company_id'] = company.id
                 vals.setdefault('nc_code', self.env['ir.sequence'].with_company(company).next_by_code(
                     'ncollection.construction.project'))
-        # the cost centre comes first and from the server: opening a project does not need the right to edit cost centres
+        # the cost centre comes first and from the server: opening a project needs no right to edit them
         missing = [vals for vals in vals_list if vals.get('is_construction') and not vals.get('account_id')]
         if missing:
-            accounts = self.env['account.analytic.account'].sudo().create(self.sudo()._get_values_analytic_account_batch(missing))
+            accounts = self.env['account.analytic.account'].sudo().create(
+                self.sudo()._get_values_analytic_account_batch(missing))
             for vals, account in zip(missing, accounts):
                 vals['account_id'] = account.id
         return super().create(vals_list)
@@ -125,11 +128,13 @@ class ProjectProject(models.Model):
         if 'is_construction' in vals and not self.env.su \
                 and not self.env.user.has_group('ncollection_construction.group_manager'):
             raise UserError(self.env._("Only a Construction Manager opens a construction project."))
-        if {'nc_stage', 'nc_baseline_start', 'nc_baseline_end', 'nc_site_location_ref'} & set(vals) and not self.env.su:
+        guarded = {'nc_stage', 'nc_baseline_start', 'nc_baseline_end', 'nc_site_location_ref'}
+        if guarded & set(vals) and not self.env.su:
             raise UserError(self.env._("The project stage changes only through its own buttons."))
         if 'is_construction' in vals and not vals['is_construction'] and self.sudo().nc_contract_ids:
             raise UserError(self.env._("A project with contracts stays a construction project."))
-        if 'company_id' in vals and any(p.company_id.id != vals['company_id'] and p.sudo().nc_contract_ids for p in self):
+        if 'company_id' in vals and any(p.company_id.id != vals['company_id'] and p.sudo().nc_contract_ids
+                                        for p in self):
             raise UserError(self.env._("A project with contracts keeps its company."))
         result = super().write(vals)
         if vals.get('is_construction'):
@@ -213,7 +218,8 @@ class ProjectProject(models.Model):
         return self._nc_open('certificate', self.env._('Owner certificates'), [('direction', '=', 'owner')])
 
     def action_nc_subcertificates(self):
-        return self._nc_open('certificate', self.env._('Subcontract certificates'), [('direction', '=', 'subcontract')])
+        return self._nc_open('certificate', self.env._('Subcontract certificates'),
+                             [('direction', '=', 'subcontract')])
 
     def action_nc_measurements(self):
         return self._nc_open('measurement', self.env._('Site measurements'))

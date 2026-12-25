@@ -76,7 +76,8 @@ class ConstructionBudget(models.Model):
             boq = contract.boq_id or contract.boq_ids[:1]
             rows = {}
             for line in boq.line_ids.filtered(lambda x: x.kind == 'item'):
-                parts = line.resource_ids and [(r.kind, r.amount) for r in line.resource_ids] or [('indirect', line.unit_cost)]
+                parts = line.resource_ids and [(r.kind, r.amount) for r in line.resource_ids] \
+                    or [('indirect', line.unit_cost)]
                 for kind, amount in parts:
                     rows[line, kind] = rows.get((line, kind), 0.0) + amount * line.quantity
             budget.line_ids = [(5, 0, 0)] + [(0, 0, {

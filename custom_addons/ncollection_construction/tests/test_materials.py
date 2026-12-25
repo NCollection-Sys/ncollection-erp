@@ -16,7 +16,8 @@ class TestMaterialsWithoutStock(ConstructionCommon):
     def test_missing_application_is_said(self):
         product = self.env['product.product'].create({'name': 'NC Cement'})
         request = self.env[M % 'material.request'].with_user(self.users['site_engineer']).create({
-            'project_id': self.project.id, 'line_ids': [Command.create({'product_id': product.id, 'quantity': 5, 'vendor_id': self.sub.id})]})
+            'project_id': self.project.id,
+            'line_ids': [Command.create({'product_id': product.id, 'quantity': 5, 'vendor_id': self.sub.id})]})
         self.approve(request, 'site_engineer')
         if 'purchase.order' not in self.env:
             with self.assertRaisesRegex(UserError, 'Purchase'):
@@ -37,14 +38,16 @@ class TestMaterials(ConstructionCommon):
         if 'stock.picking' not in cls.env or 'purchase.order' not in cls.env:
             raise unittest.SkipTest('Purchase and Inventory are not installed in this database')
         cls.users['procurement'].group_ids += cls.env.ref('purchase.group_purchase_user')
-        cls.cement = cls.env['product.product'].create({'name': 'NC Cement', 'is_storable': True, 'standard_price': 10})
+        cls.cement = cls.env['product.product'].create({'name': 'NC Cement', 'is_storable': True,
+                                                        'standard_price': 10})
         cls.contract = cls._make_contract([('A', 100, 100)], approve=False, tax_ids=False).with_env(cls.env)
         cls.contract.boq_ids.line_ids.resource_ids = [Command.create({
             'kind': 'material', 'product_id': cls.cement.id, 'name': 'Cement', 'factor': 2, 'unit_cost': 10})]
         cls.approve(cls.contract)
 
     def request(self, approve=True):
-        doc = self.env[M % 'material.request'].with_user(self.users['procurement']).create({'project_id': self.project.id})
+        doc = self.env[M % 'material.request'].with_user(self.users['procurement']).create(
+            {'project_id': self.project.id})
         doc.action_from_plan()
         if approve:
             self.approve(doc, 'procurement')
@@ -84,7 +87,8 @@ class TestMaterials(ConstructionCommon):
         buyer.line_ids.vendor_id = self.sub.id
         buyer.action_create_rfq()
         order = self.orders(doc)
-        self.assertEqual((order.state, order.order_line.product_qty, order.order_line.analytic_distribution), ('draft', 200, False))
+        self.assertEqual((order.state, order.order_line.product_qty, order.order_line.analytic_distribution),
+                         ('draft', 200, False))
         with self.assertRaises(UserError):
             buyer.action_create_rfq()
         order.order_line.price_unit = 10
@@ -105,17 +109,20 @@ class TestMaterials(ConstructionCommon):
             self.move('consume', 121)
         used = self.move('consume', 100)
         self.assertEqual((self.onhand(store), self.onhand(site)), (80, 20))
-        self.assertEqual((used.line_ids.value, cost._summary(self.project)['actual'], cost._summary(self.project)['committed']),
+        self.assertEqual((used.line_ids.value, cost._summary(self.project)['actual'],
+                          cost._summary(self.project)['committed']),
                          (1000, 1000, 1000))
         row = self.plan()
-        self.assertEqual((row['planned'], row['used'], row['site'], row['available'], row['to_request']), (200, 100, 20, 100, 0))
+        self.assertEqual((row['planned'], row['used'], row['site'], row['available'], row['to_request']),
+                         (200, 100, 20, 100, 0))
         self.move('waste', 5)
         self.assertEqual((self.plan()['to_request'], self.plan()['shortage']), (0, 0))
         self.move('return', 15)
         self.assertEqual((self.onhand(store), self.onhand(site)), (95, 0))
 
     def test_real_time_valuation_counts_once(self):
-        self.cement.categ_id = self.env['product.category'].create({'name': 'NC real time', 'property_valuation': 'real_time',
+        self.cement.categ_id = self.env['product.category'].create({'name': 'NC real time',
+                                                                    'property_valuation': 'real_time',
                                                                     'property_cost_method': 'fifo'})
         doc = self.request()
         doc.with_user(self.users['procurement']).line_ids.vendor_id = self.sub.id
@@ -146,7 +153,8 @@ class TestMaterials(ConstructionCommon):
         for quantity in (30, 50):
             doc = self.env[M % 'material.request'].with_user(self.users['procurement']).create({
                 'project_id': self.project.id, 'line_ids': [Command.create({
-                    'product_id': self.cement.id, 'quantity': quantity, 'vendor_id': self.sub.id, 'item_id': self.item(self.contract).id})]})
+                    'product_id': self.cement.id, 'quantity': quantity, 'vendor_id': self.sub.id,
+                    'item_id': self.item(self.contract).id})]})
             self.approve(doc, 'procurement')
             doc.action_create_rfq()
             docs.append(doc.with_env(self.env))
@@ -161,14 +169,16 @@ class TestMaterials(ConstructionCommon):
 
     def test_material_deducted_from_subcontractor_once(self):
         item = self.item(self.contract)
-        sub = self._make_contract([('A', 100, 25, 0, item)], 'subcontract', owner_contract_id=self.contract.id, tax_ids=False)
+        sub = self._make_contract([('A', 100, 25, 0, item)], 'subcontract', owner_contract_id=self.contract.id,
+                                  tax_ids=False)
         self.env['stock.quant']._update_available_quantity(self.cement, self.project._nc_site_location(), 50)
         issue = self.env[M % 'material.move'].with_user(self.users['storekeeper']).create({
             'project_id': self.project.id, 'kind': 'consume', 'subcontract_id': sub.id, 'date': '2026-03-10',
             'line_ids': [Command.create({'product_id': self.cement.id, 'item_id': item.id, 'quantity': 10})]})
         self.approve(issue, 'storekeeper')
         self.measure(self.contract, 40, subcontract=sub)
-        line = {'name': 'Cement issued', 'kind': 'material', 'amount': 100, 'material_line_id': issue.sudo().line_ids.id}
+        line = {'name': 'Cement issued', 'kind': 'material', 'amount': 100,
+                'material_line_id': issue.sudo().line_ids.id}
         first = self.certify(sub, 20, deduction_ids=[Command.create(line)])
         self.assertEqual(first.net_amount, 400)
         with self.assertRaises(UserError):

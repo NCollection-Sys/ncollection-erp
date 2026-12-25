@@ -62,7 +62,8 @@ class ConstructionVariation(models.Model):
         return variations
 
     def _approval_amount(self):
-        return self.currency_id._convert(self.sudo().amount_delta, self.company_id.currency_id, self.company_id, self.date)
+        return self.currency_id._convert(self.sudo().amount_delta, self.company_id.currency_id, self.company_id,
+                                         self.date)
 
     def _check_ready(self):
         if self.contract_id.state != 'approved':
@@ -119,7 +120,8 @@ class ConstructionVariationLine(models.Model):
     name = fields.Char(string='Description')
     uom_id = fields.Many2one('uom.uom', string='Unit')
     source_item_id = fields.Many2one('ncollection.construction.boq.item', string='Owner item',
-                                     domain="[('contract_id.direction', '=', 'owner'), ('project_id', '=', project_id)]")
+                                     domain="[('contract_id.direction', '=', 'owner'), "
+                                            "('project_id', '=', project_id)]")
     quantity_delta = fields.Float(string='Quantity change', digits='Product Unit', help="Negative for an omission.")
     change_price = fields.Boolean(string='New price')
     unit_price = fields.Monetary(string='Price', groups='ncollection_construction.group_price')
@@ -141,7 +143,8 @@ class ConstructionVariationLine(models.Model):
             open_qty = now.quantity - certified
             line.amount_delta = rounding.round(line.quantity_delta * price) \
                 + rounding.round(open_qty * (price - now.unit_price))
-            line.cost_delta = rounding.round((now.quantity + line.quantity_delta) * cost - now.quantity * now.unit_cost)
+            line.cost_delta = rounding.round((now.quantity + line.quantity_delta) * cost
+                                             - now.quantity * now.unit_cost)
 
     @api.constrains('kind', 'item_id', 'code', 'uom_id', 'quantity_delta', 'variation_id')
     def _check_line(self):

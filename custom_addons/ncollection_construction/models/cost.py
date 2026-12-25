@@ -40,9 +40,11 @@ class ConstructionCost(models.AbstractModel):
         project, rows = project.sudo(), []
         company, currency = project.company_id, project.company_id.currency_id
         day = date or fields.Date.context_today(self)
-        for contract in project.nc_contract_ids.filtered(lambda c: c.direction == 'subcontract' and c.state == 'approved'):
+        for contract in project.nc_contract_ids.filtered(lambda c: c.direction == 'subcontract'
+                                                         and c.state == 'approved'):
             billed = 0.0
-            for certificate in contract.certificate_ids.filtered(lambda c: c.kind == 'progress' and c.state == 'approved'):
+            for certificate in contract.certificate_ids.filtered(lambda c: c.kind == 'progress'
+                                                                 and c.state == 'approved'):
                 if certificate.is_opening or certificate.move_id.state == 'posted' and certificate.move_id.date <= day:
                     billed += certificate.gross_amount
             left = contract.revised_amount - billed
@@ -55,7 +57,8 @@ class ConstructionCost(models.AbstractModel):
             for line in lines:
                 share = sum(p for key, p in (line.analytic_distribution or {}).items()
                             if str(project.account_id.id) in key.split(',')) / 100.0
-                left = max(line.product_qty - line.qty_invoiced, 0.0) * line.price_unit * (1 - (line.discount or 0.0) / 100.0) * share
+                left = max(line.product_qty - line.qty_invoiced,
+                           0.0) * line.price_unit * (1 - (line.discount or 0.0) / 100.0) * share
                 if left > 0:
                     rows.append((line.order_id, line.currency_id._convert(left, currency, company, day)))
             # stored material: ordered for this project, and not used yet
@@ -65,10 +68,12 @@ class ConstructionCost(models.AbstractModel):
                 if not waiting:
                     continue
                 orders = Allocation.search([('project_id', '=', project.id), (
-                    'request_line_id.product_id', '=', plan['product'].id), ('request_line_id.item_id', '=', plan['item'].id)])
+                    'request_line_id.product_id', '=', plan['product'].id),
+                    ('request_line_id.item_id', '=', plan['item'].id)])
                 bought = orders._purchase_lines().filtered(lambda x: x.order_id.state == 'purchase')
                 stored = bought.filtered(lambda x: not x.analytic_distribution)
-                quantity = sum(x.product_uom_id._compute_quantity(x.product_qty, plan['product'].uom_id, round=False) for x in stored)
+                quantity = sum(x.product_uom_id._compute_quantity(x.product_qty, plan['product'].uom_id,
+                                                                  round=False) for x in stored)
                 if quantity:
                     value = sum(x.currency_id._convert(x.price_subtotal, currency, company, day) for x in stored)
                     rows.append((stored.order_id[:1], value / quantity * min(waiting, quantity)))
@@ -80,10 +85,12 @@ class ConstructionCost(models.AbstractModel):
         currency = project.company_id.currency_id
         day = date or fields.Date.context_today(self)
         Line = self.env['account.analytic.line'].sudo()
-        actual = -sum(Line.search(self._analytic_domain(project, date)).mapped('amount')) if project.account_id else 0.0
+        actual = -sum(Line.search(self._analytic_domain(project,
+                                                        date)).mapped('amount')) if project.account_id else 0.0
         committed = sum(amount for _source, amount in self._committed(project, date))
         estimate = self.env['ncollection.construction.forecast'].sudo().search([
-            ('project_id', '=', project.id), ('state', '=', 'approved'), ('date', '<=', day)], order='date desc, id desc', limit=1)
+            ('project_id', '=', project.id), ('state', '=', 'approved'), ('date', '<=', day)],
+            order='date desc, id desc', limit=1)
         contracts = project.nc_contract_ids.filtered(lambda c: c.direction == 'owner' and c._is_live())
         budgets = self.env['ncollection.construction.budget'].sudo().search([
             ('project_id', '=', project.id), ('in_force', '=', True)])
@@ -107,7 +114,8 @@ class ConstructionCost(models.AbstractModel):
         forecast = spent + estimate.amount_total if estimate else max(spent, budget)
         return {'actual': actual, 'committed': committed, 'estimate': estimate.amount_total, 'forecast': forecast,
                 'forecast_known': bool(estimate or budget),
-                'budget': budget, 'revised': revised, 'original': sum(company_amount(c, c.original_amount) for c in contracts),
+                'budget': budget, 'revised': revised,
+                'original': sum(company_amount(c, c.original_amount) for c in contracts),
                 'variations': sum(company_amount(c, c.variation_amount) for c in contracts),
                 'certified': sum(company_amount(c, c.certified_amount) for c in contracts), 'revenue': invoiced,
                 'profit': invoiced - actual, 'margin_to_date': revised - actual, 'forecast_margin': revised - forecast,
@@ -177,9 +185,10 @@ class ConstructionAllocation(models.Model):
     date = fields.Date(default=fields.Date.context_today, required=True)
     source_line_id = fields.Many2one(
         'account.move.line', string='Posted cost', required=True, ondelete='restrict', index=True,
-        domain="[('company_id', '=', company_id), ('parent_state', '=', 'posted'), ('account_id.internal_group', '=', 'expense'), ('debit', '>', 0)]")
+        domain="[('company_id', '=', company_id), ('parent_state', '=', 'posted'), "
+               "('account_id.internal_group', '=', 'expense'), ('debit', '>', 0)]")
     source_amount = fields.Monetary(related='source_line_id.debit', string='Cost')
-    basis = fields.Char(string='Basis', required=True, help="How the shares were set, for example hours worked.")
+    basis = fields.Char(required=True, help="How the shares were set, for example hours worked.")
     line_ids = fields.One2many('ncollection.construction.allocation.line', 'allocation_id', copy=True)
     move_id = fields.Many2one('account.move', string='Entry', readonly=True, copy=False)
 
@@ -208,7 +217,8 @@ class ConstructionAllocation(models.Model):
         done = sum(self.sudo().search([('source_line_id', '=', source.id), ('state', '=', 'approved'),
                                        ('id', '!=', self.id)]).line_ids.mapped('amount'))
         if currency.compare_amounts(done + sum(self.line_ids.mapped('amount')), source.debit) > 0:
-            raise UserError(self.env._("Only %s of this cost is not allocated yet.", currency.format(source.debit - done)))
+            raise UserError(self.env._("Only %s of this cost is not allocated yet.",
+                                       currency.format(source.debit - done)))
 
     def _before_approved(self):
         self._check_ready()
@@ -237,7 +247,8 @@ class ConstructionAllocationLine(models.Model):
     _description = 'Cost share'
     _document_field = 'allocation_id'
 
-    allocation_id = fields.Many2one('ncollection.construction.allocation', required=True, index=True, ondelete='cascade')
+    allocation_id = fields.Many2one('ncollection.construction.allocation', required=True, index=True,
+                                    ondelete='cascade')
     company_id = fields.Many2one(related='allocation_id.company_id', store=True)
     currency_id = fields.Many2one(related='allocation_id.currency_id')
     kind = fields.Selection(related='allocation_id.kind', store=True)
@@ -257,7 +268,8 @@ class ConstructionAllocationLine(models.Model):
     def _compute_amount(self):
         for line in self:
             if line.percent:
-                line.amount = line.currency_id.round(line.allocation_id.sudo().source_line_id.debit * line.percent / 100.0)
+                line.amount = line.currency_id.round(
+                    line.allocation_id.sudo().source_line_id.debit * line.percent / 100.0)
 
     @api.constrains('project_id', 'item_id', 'allocation_id')
     def _check_project(self):

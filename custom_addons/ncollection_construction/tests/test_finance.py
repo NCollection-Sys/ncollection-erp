@@ -21,7 +21,8 @@ class TestFinance(ConstructionCommon):
     def wizard(self, doc, operation, amount):
         name = 'request_id' if operation == 'request' else 'custody_id'
         self.env[M % 'pay.wizard'].with_user(self.users['accountant']).create({
-            'operation': operation, name: doc.id, 'amount': amount, 'journal_id': self.bank.id, 'date': '2026-03-02'}).action_confirm()
+            'operation': operation, name: doc.id, 'amount': amount, 'journal_id': self.bank.id,
+            'date': '2026-03-02'}).action_confirm()
 
     def expense(self, amount, approve=True, submit='site_engineer', **values):
         lines = values.pop('lines', [{'name': 'Diesel', 'kind': 'transport', 'amount': amount}])
@@ -41,7 +42,8 @@ class TestFinance(ConstructionCommon):
         with self.assertRaises(UserError):
             self.wizard(custody, 'disburse', 1000)
         spent = self.expense(800, custody_id=custody.id, funding='custody')
-        self.assertEqual((custody.spent_amount, custody.balance, self.ledger('custody'), self.ledger('site_cost')), (800, 200, 200, 800))
+        self.assertEqual((custody.spent_amount, custody.balance, self.ledger('custody'), self.ledger('site_cost')),
+                         (800, 200, 200, 800))
         self.assertEqual(self.cost()['actual'], 800)
         with self.assertRaises(UserError):
             self.expense(201, custody_id=custody.id, funding='custody')
@@ -51,7 +53,8 @@ class TestFinance(ConstructionCommon):
             self.wizard(custody, 'return', 201)
         self.wizard(custody, 'return', 200)
         self.assertEqual((custody.returned_amount, custody.balance, self.ledger('custody')), (200, 0, 0))
-        lines = (custody.payment_ids.move_id | spent.move_id).line_ids.filtered(lambda x: x.account_id == self.accounts['custody'])
+        lines = (custody.payment_ids.move_id | spent.move_id).line_ids.filtered(
+            lambda x: x.account_id == self.accounts['custody'])
         self.assertTrue(all(lines.mapped('reconciled')))
         custody.with_user(self.users['accountant']).action_close()
         self.assertEqual(custody.state, 'closed')
@@ -72,7 +75,8 @@ class TestFinance(ConstructionCommon):
         tax = self._make_tax(10, 'purchase')
         custody = self.custody()
         doc = self.expense(0, custody_id=custody.id, funding='custody', lines=[
-            {'name': 'Sand', 'kind': 'material', 'amount': 100, 'item_id': self.item(contract).id, 'tax_ids': [Command.set(tax.ids)]},
+            {'name': 'Sand', 'kind': 'material', 'amount': 100, 'item_id': self.item(contract).id,
+             'tax_ids': [Command.set(tax.ids)]},
             {'name': 'Crane', 'kind': 'equipment', 'amount': 50, 'item_id': self.item(contract, 'B').id}])
         self.assertEqual((doc.amount_untaxed, doc.amount_tax, doc.amount_total), (150, 10, 160))
         self.assertEqual((doc.move_id.state, sum(doc.move_id.line_ids.mapped('debit'))), ('posted', 160))
@@ -102,7 +106,8 @@ class TestFinance(ConstructionCommon):
 
     def request(self, doc, amount, approve=True, **values):
         request = self.env[M % 'payment.request'].with_user(self.users['procurement']).create({
-            'kind': 'supplier', 'project_id': self.project.id, 'partner_id': self.sub.id, 'expense_id': doc.id, 'amount': amount,
+            'kind': 'supplier', 'project_id': self.project.id, 'partner_id': self.sub.id, 'expense_id': doc.id,
+            'amount': amount,
             'purpose': 'Pay the bill', 'date': '2026-03-10', **values})
         return self.approve(request, 'procurement').with_env(self.env) if approve else request.with_env(self.env)
 
@@ -128,7 +133,8 @@ class TestFinance(ConstructionCommon):
 
     def test_request_must_match_its_source(self):
         doc = self.bill()
-        for values in ({'partner_id': self.owner.id}, {'project_id': self._make_project('Third site').id}, {'expense_id': False}):
+        for values in ({'partner_id': self.owner.id}, {'project_id': self._make_project('Third site').id},
+                       {'expense_id': False}):
             with self.assertRaises(UserError):
                 self.request(doc, 10, approve=False, **values)
 
@@ -140,7 +146,8 @@ class TestFinance(ConstructionCommon):
     def test_custody_request(self):
         custody = self.custody(500, pay=False)
         request = self.env[M % 'payment.request'].with_user(self.users['site_engineer']).create({
-            'kind': 'site', 'project_id': self.project.id, 'partner_id': self.holder.id, 'custody_id': custody.id, 'amount': 500,
+            'kind': 'site', 'project_id': self.project.id, 'partner_id': self.holder.id, 'custody_id': custody.id,
+            'amount': 500,
             'purpose': 'Hand over the cash'})
         self.approve(request, 'site_engineer')
         self.wizard(request, 'request', 500)
@@ -157,17 +164,21 @@ class TestFinance(ConstructionCommon):
                 custody.with_user(self.users['site_engineer']).write(vals)
         with self.assertRaises(UserError):
             self.env[M % 'custody'].with_user(self.users['site_engineer']).create({
-                'project_id': self.project.id, 'partner_id': self.holder.id, 'amount': 1, 'purpose': 'x', 'is_opening': True})
-        sneaky = self.env[M % 'custody'].with_user(self.users['site_engineer']).with_context(default_is_opening=True).create({
+                'project_id': self.project.id, 'partner_id': self.holder.id, 'amount': 1, 'purpose': 'x',
+                'is_opening': True})
+        Custody = self.env[M % 'custody'].with_user(self.users['site_engineer'])
+        sneaky = Custody.with_context(default_is_opening=True).create({
             'project_id': self.project.id, 'partner_id': self.holder.id, 'amount': 1, 'purpose': 'x'})
         self.assertFalse(sneaky.is_opening)
 
     # ------------------------------------------------------------------ cost
     def test_allocation_moves_cost_without_adding(self):
         other = self._make_project('Second site')
-        salaries = self.env['account.move'].create({'journal_id': self.policy.journal_id.id, 'date': '2026-03-31', 'line_ids': [
-            Command.create({'name': 'Payroll', 'account_id': self.accounts['site_cost'].id, 'debit': 1000}),
-            Command.create({'name': 'Payable', 'account_id': self.accounts['retention_payable'].id, 'credit': 1000})]})
+        salaries = self.env['account.move'].create({
+            'journal_id': self.policy.journal_id.id, 'date': '2026-03-31', 'line_ids': [
+                Command.create({'name': 'Payroll', 'account_id': self.accounts['site_cost'].id, 'debit': 1000}),
+                Command.create({'name': 'Payable', 'account_id': self.accounts['retention_payable'].id,
+                                'credit': 1000})]})
         salaries.action_post()
         source = salaries.line_ids.filtered('debit')
         doc = self.env[M % 'allocation'].with_user(self.users['accountant']).create({
@@ -176,9 +187,11 @@ class TestFinance(ConstructionCommon):
                 Command.create({'project_id': other.id, 'percent': 40, 'hours': 40})]})
         self.approve(doc, 'accountant')
         Cost = self.env[M % 'cost']
-        self.assertEqual((Cost._summary(self.project)['actual'], Cost._summary(other)['actual'], self.ledger('site_cost')), (600, 400, 1000))
+        self.assertEqual((Cost._summary(self.project)['actual'], Cost._summary(other)['actual'],
+                          self.ledger('site_cost')), (600, 400, 1000))
         again = self.env[M % 'allocation'].with_user(self.users['accountant']).create({
-            'source_line_id': source.id, 'basis': 'Again', 'line_ids': [Command.create({'project_id': other.id, 'amount': 1})]})
+            'source_line_id': source.id, 'basis': 'Again',
+            'line_ids': [Command.create({'project_id': other.id, 'amount': 1})]})
         with self.assertRaises(UserError):
             again.action_submit()
         doc.with_user(self.users['admin']).action_cancel()
@@ -201,13 +214,16 @@ class TestFinance(ConstructionCommon):
 
     def test_committed_and_forecast(self):
         contract = self._make_contract([('A', 100, 100, 70)], tax_ids=False)
-        sub = self._make_contract([('A', 100, 25, 0, self.item(contract))], 'subcontract', owner_contract_id=contract.id, tax_ids=False)
+        sub = self._make_contract([('A', 100, 25, 0, self.item(contract))], 'subcontract',
+                                  owner_contract_id=contract.id, tax_ids=False)
         self.measure(contract, 40, subcontract=sub)
         self.assertEqual((self.cost()['actual'], self.cost()['committed']), (0, 2500))
         self.invoice(self.certify(sub, 40))
         estimate = self.env[M % 'forecast'].with_user(self.users['cost_controller']).create({
-            'project_id': self.project.id, 'date': '2026-03-31', 'line_ids': [Command.create({'name': 'Finishes', 'amount': 700})]})
+            'project_id': self.project.id, 'date': '2026-03-31',
+            'line_ids': [Command.create({'name': 'Finishes', 'amount': 700})]})
         self.approve(estimate, 'cost_controller')
         figures = self.cost()
-        self.assertEqual((figures['actual'], figures['committed'], figures['estimate'], figures['forecast'], figures['forecast_margin']),
+        self.assertEqual((figures['actual'], figures['committed'], figures['estimate'], figures['forecast'],
+                          figures['forecast_margin']),
                          (1000, 1500, 700, 3200, 6800))

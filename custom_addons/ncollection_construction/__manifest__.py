@@ -12,7 +12,8 @@
     # ONE application, one licence. Project and Invoicing are what every contract needs and are declared; Purchase,
     # Inventory, Timesheets, CRM, Sales and Payroll are reached only when they are installed (never a dependency, so
     # Construction never licenses or installs them). docs/markdown/CONSTRUCTION.md has the full list.
-    'depends': ['project_account', 'account', 'mail', 'ncollection_core', 'ncollection_branding', 'ncollection_account_core'],
+    'depends': ['project_account', 'account', 'mail', 'ncollection_core', 'ncollection_branding',
+                'ncollection_account_core'],
     'external_dependencies': {'python': ['openpyxl', 'xlsxwriter']},
     'data': [
         'security/groups.xml',
@@ -39,7 +40,5 @@
             'ncollection_construction/static/src/**/*',
         ],
     },
-    'installable': True,
-    'application': True,
-    'auto_install': False,
+    'application': True,        # never auto_install: it exists in a workspace only when its plan names it
 }

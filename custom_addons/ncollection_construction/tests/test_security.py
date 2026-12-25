@@ -13,9 +13,11 @@ class TestSecurity(ConstructionCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.contract = cls._make_contract([('A', 100, 100, 70)])
-        cls.other = cls._make_project('Hidden project', nc_member_ids=[Command.clear()], user_id=cls.users['manager'].id)
+        cls.other = cls._make_project('Hidden project', nc_member_ids=[Command.clear()],
+                                      user_id=cls.users['manager'].id)
         cls.hidden = cls.env[M % 'contract'].create({
-            'title': 'Hidden', 'project_id': cls.other.id, 'partner_id': cls.owner.id, 'currency_id': cls.company.currency_id.id})
+            'title': 'Hidden', 'project_id': cls.other.id, 'partner_id': cls.owner.id,
+            'currency_id': cls.company.currency_id.id})
         cls.env[M % 'boq'].create({'contract_id': cls.hidden.id, 'name': 'Hidden BOQ'})
         cls.plain = new_test_user(cls.env, login='nc_constr_none', groups='base.group_user', company_id=cls.company.id,
                                   company_ids=[Command.set(cls.company.ids)])
@@ -24,7 +26,8 @@ class TestSecurity(ConstructionCommon):
         for model in self.env:
             if model.startswith('ncollection.construction.') and not self.env[model]._abstract:
                 self.assertFalse(self.env[model].with_user(self.plain).has_access('read'), model)
-        admin = new_test_user(self.env, login='nc_constr_settings', groups='base.group_system', company_id=self.company.id)
+        admin = new_test_user(self.env, login='nc_constr_settings', groups='base.group_system',
+                              company_id=self.company.id)
         self.assertFalse(admin.has_group(G % 'reader'), 'an administrator of the system is given no Construction role')
         self.assertNotIn(self.env.ref('ncollection_construction.menu_root').id,
                          self.env['ir.ui.menu'].with_user(self.plain)._visible_menu_ids())
@@ -34,17 +37,21 @@ class TestSecurity(ConstructionCommon):
             Contract = self.env[M % 'contract'].with_user(self.users[role])
             sees_all = self.users[role].has_group(G % 'all_projects')
             self.assertEqual(bool(Contract.search([('id', '=', self.hidden.id)])), sees_all, role)
-            self.assertEqual(bool(self.env['project.project'].with_user(self.users[role]).search([('id', '=', self.other.id)])), sees_all, role)
+            Project = self.env['project.project'].with_user(self.users[role])
+            self.assertEqual(bool(Project.search([('id', '=', self.other.id)])), sees_all, role)
             self.assertTrue(Contract.search([('id', '=', self.contract.id)]), role)
             if not sees_all:
                 with self.assertRaises(AccessError):
                     self.hidden.with_user(self.users[role]).read(['title'])
-                self.assertFalse(self.env[M % 'boq'].with_user(self.users[role]).search([('id', 'in', self.hidden.sudo().boq_ids.ids)]), role)
-        self.assertEqual(self.env[M % 'contract'].with_user(self.users['reader'])._read_group([], aggregates=['__count'])[0][0], 1)
+                Boq = self.env[M % 'boq'].with_user(self.users[role])
+                self.assertFalse(Boq.search([('id', 'in', self.hidden.sudo().boq_ids.ids)]), role)
+        Contract = self.env[M % 'contract'].with_user(self.users['reader'])
+        self.assertEqual(Contract._read_group([], aggregates=['__count'])[0][0], 1)
 
     def test_companies(self):
         other = self.env['res.company'].create({'name': 'NC Second Contracting'})
-        boss = new_test_user(self.env, login='nc_constr_two', groups='base.group_user,%s' % (G % 'manager'), company_id=other.id,
+        boss = new_test_user(self.env, login='nc_constr_two', groups='base.group_user,%s' % (G % 'manager'),
+                             company_id=other.id,
                              company_ids=[Command.set(other.ids)])
         self.assertFalse(self.env[M % 'contract'].with_user(boss).search([]))
         with self.assertRaises(AccessError):
@@ -57,7 +64,8 @@ class TestSecurity(ConstructionCommon):
     def test_money_is_hidden_by_field(self):
         line, item = self.contract.boq_id.line_ids, self.contract.sudo().item_ids
         engineer, surveyor, buyer = (self.users[r] for r in ('site_engineer', 'surveyor', 'procurement'))
-        for record, name in ((line, 'unit_price'), (line, 'unit_cost'), (self.contract, 'original_amount'), (item, 'unit_price')):
+        for record, name in ((line, 'unit_price'), (line, 'unit_cost'), (self.contract, 'original_amount'),
+                             (item, 'unit_price')):
             with self.assertRaises(AccessError, msg=name):
                 record.with_user(engineer).read([name])
             with self.assertRaises(AccessError, msg=name):
@@ -76,7 +84,8 @@ class TestSecurity(ConstructionCommon):
                     'title': 'x', 'project_id': self.project.id, 'partner_id': self.owner.id, **vals})
         contract = self.env[M % 'contract'].with_user(surveyor).with_context(
             default_state='approved', default_original_amount=9).create({
-                'title': 'x', 'project_id': self.project.id, 'partner_id': self.owner.id, 'currency_id': self.company.currency_id.id})
+                'title': 'x', 'project_id': self.project.id, 'partner_id': self.owner.id,
+                'currency_id': self.company.currency_id.id})
         self.assertEqual((contract.state, contract.original_amount), ('draft', 0))
         with self.assertRaises(UserError):
             self.env[M % 'approval.log'].with_user(self.users['admin']).create({'decision': 'approved'})
@@ -113,5 +122,7 @@ class TestSecurity(ConstructionCommon):
                 for kind in ('list', 'form'):
                     if kind in got:
                         self.assertTrue(got[kind]['arch'])
-                names = [n for n in env[action.res_model].get_views([(i, t) for i, t in views])['models'][action.res_model]['fields']]
+                names = [n
+                         for n in env[action.res_model].get_views([(i, t) for i,
+                                                                   t in views])['models'][action.res_model]['fields']]
                 env[action.res_model].search([], limit=3).read(names)

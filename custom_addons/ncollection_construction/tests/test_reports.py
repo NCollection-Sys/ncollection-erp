@@ -24,7 +24,8 @@ class TestReports(ConstructionCommon, HttpCase):
     def fill(self):
         contract = self._make_contract([('A', 100, 100, 70), ('B', 10, 5, 3)], tax_ids=False, retention_percent=5,
                                        title='=HYPERLINK("http://x")')
-        sub = self._make_contract([('A', 100, 25, 0, self.item(contract))], 'subcontract', owner_contract_id=contract.id, tax_ids=False)
+        sub = self._make_contract([('A', 100, 25, 0, self.item(contract))], 'subcontract',
+                                  owner_contract_id=contract.id, tax_ids=False)
         self.measure(contract, 50, subcontract=sub)
         self.invoice(self.certify(contract, 30))
         self.invoice(self.certify(sub, 40), pay=True)
@@ -49,11 +50,13 @@ class TestReports(ConstructionCommon, HttpCase):
         self.fill()
         self.assertEqual(sorted(r['cells'][4] for r in self.run_report('contracts')['rows']), [2500, 10050])
         cert = sorted(self.run_report('certificates')['rows'], key=lambda r: -r['cells'][4])
-        self.assertEqual([(r['cells'][4], r['cells'][5], r['cells'][6], r['cells'][7]) for r in cert], [(3000, 2850, 0, 2850), (1000, 1000, 1000, 0)])
+        self.assertEqual([(r['cells'][4], r['cells'][5], r['cells'][6], r['cells'][7]) for r in cert],
+                         [(3000, 2850, 0, 2850), (1000, 1000, 1000, 0)])
         cost = self.run_report('costs')
         self.assertEqual(sum(r['cells'][4] for r in cost['rows']), 1000)
         lines = self.run_report('cost_lines')
-        self.assertEqual(sum(t['cells'][i] or 0 for t in lines['totals'] for i, c in enumerate(lines['columns']) if c['type'] == 'money'), 1000)
+        self.assertEqual(sum(t['cells'][i] or 0 for t in lines['totals'] for i,
+                             c in enumerate(lines['columns']) if c['type'] == 'money'), 1000)
         profit = self.run_report('profitability')['rows'][0]['cells']
         self.assertEqual((profit[2], profit[3], profit[4]), (3000, 1000, 2000))
         parties = self.run_report('parties')['rows'][0]['cells']
@@ -69,7 +72,8 @@ class TestReports(ConstructionCommon, HttpCase):
 
     def test_roles(self):
         self.fill()
-        for role, refused in (('reader', 'contracts'), ('surveyor', 'costs'), ('site_engineer', 'certificates'), ('procurement', 'cost_lines')):
+        for role, refused in (('reader', 'contracts'), ('surveyor', 'costs'), ('site_engineer', 'certificates'),
+                              ('procurement', 'cost_lines')):
             with self.assertRaises(AccessError):
                 self.run_report(refused, role)
         for role in ('reader', 'procurement', 'surveyor'):
@@ -85,12 +89,14 @@ class TestReports(ConstructionCommon, HttpCase):
         self.authenticate('nc_constr_surveyor', 'nc_constr_surveyor')
         response = self.url_open(url)
         self.assertEqual(response.status_code, 200)
-        cells = [c for row in openpyxl.load_workbook(io.BytesIO(response.content)).worksheets[0].iter_rows() for c in row if c.value]
+        cells = [c for row in openpyxl.load_workbook(io.BytesIO(response.content)).worksheets[0].iter_rows()
+                 for c in row if c.value]
         self.assertFalse([c for c in cells if c.data_type == 'f'], 'text never becomes a formula')
         self.assertEqual(self.url_open('/ncollection/construction/document/res.partner/1/xlsx').status_code, 404)
         self.assertEqual(self.url_open('/ncollection/construction/report/costs/xlsx').status_code, 403)
         self.assertEqual(self.url_open('/ncollection/construction/report/contracts/xlsx?filters=%7B').status_code, 404)
-        self.assertEqual(self.url_open('/ncollection/construction/report/contracts/xlsx?filters=%7B%7D').status_code, 200)
+        self.assertEqual(self.url_open('/ncollection/construction/report/contracts/xlsx?filters=%7B%7D').status_code,
+                         200)
         self.assertEqual(self.url_open('/ncollection/construction/import/template/boq').status_code, 200)
         self.authenticate('nc_constr_site_engineer', 'nc_constr_site_engineer')
         self.assertEqual(self.url_open(url).status_code, 403, 'the prices of a contract are not for this role')
@@ -101,7 +107,8 @@ class TestReports(ConstructionCommon, HttpCase):
     def test_prints(self):
         """Every document renders, in both directions."""
         contract, _sub = self.fill()
-        records = [contract, contract.boq_id, contract.certificate_ids, contract.measurement_ids if 'measurement_ids' in contract._fields
+        records = [contract, contract.boq_id, contract.certificate_ids,
+                   contract.measurement_ids if 'measurement_ids' in contract._fields
                    else self.env[M % 'measurement'].search([], limit=1)]
         records += [self.env[M % 'budget'].search([], limit=1)]
         for lang in ('en_US', 'ar_001'):
@@ -110,4 +117,5 @@ class TestReports(ConstructionCommon, HttpCase):
                 report = record[:1].with_context(lang=lang)._nc_print_report()
                 html = report.with_context(lang=lang)._render_qweb_html(report.report_name, record[:1].ids)[0].decode()
                 self.assertIn(record[:1].display_name.split(' ')[0], html)
-                self.assertEqual('dir="rtl"' in html or "o_rtl" in html or 'direction: rtl' in html, lang == 'ar_001', record._name)
+                self.assertEqual('dir="rtl"' in html or "o_rtl" in html or 'direction: rtl' in html, lang == 'ar_001',
+                                 record._name)

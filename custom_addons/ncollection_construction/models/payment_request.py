@@ -30,22 +30,26 @@ class ConstructionPaymentRequest(models.Model):
         'ncollection.construction.certificate', ondelete='restrict',
         domain="[('project_id', '=', project_id), ('direction', '=', 'subcontract'), ('state', '=', 'approved')]")
     expense_id = fields.Many2one('ncollection.construction.expense', ondelete='restrict',
-                                 domain="[('project_id', '=', project_id), ('funding', '=', 'vendor'), ('state', '=', 'approved')]")
+                                 domain="[('project_id', '=', project_id), ('funding', '=', 'vendor'), "
+                                        "('state', '=', 'approved')]")
     custody_id = fields.Many2one('ncollection.construction.custody', ondelete='restrict',
                                  domain="[('project_id', '=', project_id), ('state', '=', 'approved')]")
     move_id = fields.Many2one('account.move', string='Vendor bill', ondelete='restrict',
-                              domain="[('move_type', '=', 'in_invoice'), ('company_id', '=', company_id), ('state', '=', 'posted')]")
+                              domain="[('move_type', '=', 'in_invoice'), ('company_id', '=', company_id), "
+                                     "('state', '=', 'posted')]")
     bill_id = fields.Many2one('account.move', string='Bill to pay', compute='_compute_bill', compute_sudo=True)
     currency_id = fields.Many2one('res.currency', compute='_compute_currency', store=True)
     amount = fields.Monetary(required=True)
     residual_amount = fields.Monetary(string='Still owed', compute='_compute_residual', compute_sudo=True)
     promised_amount = fields.Monetary(string='On other requests', compute='_compute_residual', compute_sudo=True)
-    payment_ids = fields.Many2many('account.payment', 'nc_construction_request_payment_rel', 'request_id', 'payment_id',
+    payment_ids = fields.Many2many('account.payment', 'nc_construction_request_payment_rel', 'request_id',
+                                   'payment_id',
                                    readonly=True, copy=False)
     paid_amount = fields.Monetary(compute='_compute_paid', compute_sudo=True)
     is_opening = fields.Boolean(string='Opening history', readonly=True, copy=False)
     opening_paid = fields.Boolean(string='Paid before this system', readonly=True, copy=False)
-    status = fields.Selection([('open', 'To pay'), ('partial', 'Partly paid'), ('paid', 'Paid')], string='Payment status',
+    status = fields.Selection([('open', 'To pay'), ('partial', 'Partly paid'), ('paid', 'Paid')],
+                              string='Payment status',
                               compute='_compute_paid', compute_sudo=True)
 
     _amount_positive = models.Constraint('CHECK(amount > 0)', 'The amount must be positive.')
@@ -70,10 +74,12 @@ class ConstructionPaymentRequest(models.Model):
             source = [('custody_id', '=', self.custody_id.id)]
         elif self.bill_id:
             bill = self.bill_id.id
-            source = ['|', '|', ('move_id', '=', bill), ('certificate_id.move_id', '=', bill), ('expense_id.move_id', '=', bill)]
+            source = ['|', '|', ('move_id', '=', bill), ('certificate_id.move_id', '=', bill),
+                      ('expense_id.move_id', '=', bill)]
         else:
             return self.browse()
-        return self.sudo().search(source + [('state', 'in', ('submitted', 'approved')), ('id', '!=', self._origin.id or 0)])
+        return self.sudo().search(source + [('state', 'in', ('submitted', 'approved')),
+                                            ('id', '!=', self._origin.id or 0)])
 
     @api.depends('bill_id', 'custody_id', 'amount', 'state')
     def _compute_residual(self):
@@ -90,7 +96,8 @@ class ConstructionPaymentRequest(models.Model):
         for request in self:
             paid = sum(request.payment_ids.filtered(lambda p: p.state in ('in_process', 'paid')).mapped('amount'))
             request.paid_amount = request.amount if request.opening_paid else paid
-            compare = request.currency_id.compare_amounts(request.paid_amount, request.amount) if request.currency_id else -1
+            compare = request.currency_id.compare_amounts(request.paid_amount,
+                                                          request.amount) if request.currency_id else -1
             request.status = 'paid' if compare >= 0 else 'partial' if request.paid_amount else 'open'
 
     @api.model_create_multi
@@ -109,40 +116,43 @@ class ConstructionPaymentRequest(models.Model):
             self.contract_id = self.certificate_id.contract_id or self.contract_id
             self.amount = max(self.residual_amount - self.promised_amount, 0.0)
 
-    @api.constrains('kind', 'project_id', 'partner_id', 'contract_id', 'certificate_id', 'expense_id', 'custody_id', 'move_id')
+    @api.constrains('kind', 'project_id', 'partner_id', 'contract_id', 'certificate_id', 'expense_id', 'custody_id',
+                    'move_id')
     def _check_source(self):
         """The beneficiary, the company and the project are the source's own. A customer is never paid by mistake."""
-        _ = self.env._
         for request in self.sudo():
-            if len([s for s in (request.certificate_id, request.expense_id, request.custody_id, request.move_id) if s]) > 1:
-                raise ValidationError(_("Choose one source to pay."))
+            if len([s for s in (request.certificate_id, request.expense_id, request.custody_id,
+                                request.move_id) if s]) > 1:
+                raise ValidationError(self.env._("Choose one source to pay."))
             for source in (request.contract_id, request.certificate_id, request.expense_id, request.custody_id):
                 if source and source.project_id != request.project_id:
-                    raise ValidationError(_("%s belongs to another project.", source.display_name))
+                    raise ValidationError(self.env._("%s belongs to another project.", source.display_name))
                 if source and source.partner_id.commercial_partner_id != request.partner_id.commercial_partner_id:
-                    raise ValidationError(_("%s is not for this beneficiary.", source.display_name))
+                    raise ValidationError(self.env._("%s is not for this beneficiary.", source.display_name))
             bill = request.move_id
             if bill and (bill.company_id != request.company_id or bill.move_type != 'in_invoice'):
-                raise ValidationError(_("Choose a vendor bill of %s.", request.company_id.name))
+                raise ValidationError(self.env._("Choose a vendor bill of %s.", request.company_id.name))
             if bill and bill.commercial_partner_id != request.partner_id.commercial_partner_id:
-                raise ValidationError(_("%s is not for this beneficiary.", bill.display_name))
+                raise ValidationError(self.env._("%s is not for this beneficiary.", bill.display_name))
             if (request.contract_id or request.certificate_id) and 'owner' in (
                     request.contract_id.direction, request.certificate_id.direction):
-                raise ValidationError(_("An owner contract is collected, not paid."))
-            needs = {'supplier': request.move_id or request.expense_id, 'subcontract': request.certificate_id or request.move_id,
-                     'employee': request.expense_id or request.move_id or request.custody_id, 'site': request.custody_id,
+                raise ValidationError(self.env._("An owner contract is collected, not paid."))
+            needs = {'supplier': request.move_id or request.expense_id,
+                     'subcontract': request.certificate_id or request.move_id,
+                     'employee': request.expense_id or request.move_id or request.custody_id,
+                     'site': request.custody_id,
                      'advance': request.certificate_id or request.custody_id,
                      'settlement': request.certificate_id or request.expense_id or request.move_id}
             if not needs[request.kind]:
                 raise ValidationError({
-                    'supplier': _("A supplier request needs a vendor bill or a site expense."),
-                    'subcontract': _("A subcontractor request needs a certificate or its bill."),
-                    'employee': _("An employee request needs an expense, a bill or a custody."),
-                    'site': _("A site request needs a custody."),
-                    'advance': _("An advance request needs an advance certificate or a custody."),
-                    'settlement': _("A settlement request needs the document it settles.")}[request.kind])
+                    'supplier': self.env._("A supplier request needs a vendor bill or a site expense."),
+                    'subcontract': self.env._("A subcontractor request needs a certificate or its bill."),
+                    'employee': self.env._("An employee request needs an expense, a bill or a custody."),
+                    'site': self.env._("A site request needs a custody."),
+                    'advance': self.env._("An advance request needs an advance certificate or a custody."),
+                    'settlement': self.env._("A settlement request needs the document it settles.")}[request.kind])
             if request.kind == 'advance' and request.certificate_id and request.certificate_id.kind != 'advance':
-                raise ValidationError(_("Choose an advance certificate."))
+                raise ValidationError(self.env._("Choose an advance certificate."))
 
     def _approval_amount(self):
         return self.currency_id._convert(self.amount, self.company_id.currency_id, self.company_id, self.date)
@@ -169,10 +179,11 @@ class ConstructionPaymentRequest(models.Model):
         (others | self)._construction_lock()
         free = self.residual_amount - self.promised_amount
         if self.currency_id.compare_amounts(self.amount - self.paid_amount, free) > 0:
-            raise UserError(self.env._("Only %(free)s can still be authorised: %(owed)s is owed and %(promised)s is on other "
-                                       "requests.", free=self.currency_id.format(max(free, 0.0)),
-                                       owed=self.currency_id.format(self.residual_amount),
-                                       promised=self.currency_id.format(self.promised_amount)))
+            raise UserError(self.env._(
+                "Only %(free)s can still be authorised: %(owed)s is owed and %(promised)s is on other "
+                "requests.", free=self.currency_id.format(max(free, 0.0)),
+                owed=self.currency_id.format(self.residual_amount),
+                promised=self.currency_id.format(self.promised_amount)))
 
     def _before_approved(self):
         self._check_residual()
@@ -184,7 +195,8 @@ class ConstructionPaymentRequest(models.Model):
     def action_pay(self):
         self.ensure_one()
         self._require_group('accountant')
-        return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard', 'view_mode': 'form',
+        return {'type': 'ir.actions.act_window', 'res_model': 'ncollection.construction.pay.wizard',
+                'view_mode': 'form',
                 'target': 'new', 'name': self.env._('Pay'), 'context': {
                     'default_request_id': self.id, 'default_operation': 'request',
                     'default_amount': self.amount - self.paid_amount}}
@@ -195,7 +207,8 @@ class ConstructionPaymentRequest(models.Model):
         if self.state != 'approved' or self.opening_paid:
             raise UserError(self.env._("Only an approved request is paid."))
         if amount <= 0 or self.currency_id.compare_amounts(amount, self.amount - self.paid_amount) > 0:
-            raise UserError(self.env._("The request allows %s more.", self.currency_id.format(self.amount - self.paid_amount)))
+            raise UserError(self.env._("The request allows %s more.",
+                                       self.currency_id.format(self.amount - self.paid_amount)))
         self._check_residual()
         if journal.company_id != self.company_id or journal.type not in ('bank', 'cash'):
             raise UserError(self.env._("Choose a bank or cash journal of %s.", self.company_id.name))
@@ -206,7 +219,8 @@ class ConstructionPaymentRequest(models.Model):
         else:
             register = self.env['account.payment.register'].with_company(self.company_id).with_context(
                 active_model='account.move', active_ids=self.bill_id.ids).create({
-                    'payment_date': date, 'journal_id': journal.id, 'amount': amount, 'currency_id': self.currency_id.id,
+                    'payment_date': date, 'journal_id': journal.id, 'amount': amount,
+                    'currency_id': self.currency_id.id,
                     'payment_difference_handling': 'open', 'communication': self.name})
             payment = register._create_payments()
         self.payment_ids = [(4, payment.id)]

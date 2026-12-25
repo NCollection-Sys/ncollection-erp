@@ -25,7 +25,8 @@ class ConstructionWorkbook(models.AbstractModel):
     @api.model
     def _formats(self, book, digits):
         number = '#,##0' + ('.' + '0' * digits if digits else '')
-        styles = {'text': {}, 'money': {'num_format': number}, 'qty': {'num_format': '#,##0.00'}, 'percent': {'num_format': '0.00"%"'},
+        styles = {'text': {}, 'money': {'num_format': number}, 'qty': {'num_format': '#,##0.00'},
+                  'percent': {'num_format': '0.00"%"'},
                   'date': {'num_format': 'yyyy-mm-dd'}, 'int': {'num_format': '0'}}
         return {(kind, bold): book.add_format({**style, 'bold': bold, 'valign': 'top', 'text_wrap': kind == 'text'})
                 for kind, style in styles.items() for bold in (False, True)}
@@ -68,7 +69,8 @@ class ConstructionWorkbook(models.AbstractModel):
         sheet.write_string(row, 1, payload['currency'].name)
         row += 2
         for section in payload['sections']:
-            row = self._rows_of(book, sheet, row, section['columns'], section['rows'], formats, section.get('bold', ()))
+            row = self._rows_of(book, sheet, row, section['columns'], section['rows'], formats,
+                                section.get('bold', ()))
         for label, value in payload['totals']:
             sheet.write_string(row, 0, label, formats['text', True])
             self._write(sheet, row, 1, value, 'money', formats, True)
@@ -84,7 +86,8 @@ class ConstructionWorkbook(models.AbstractModel):
         stream, book, sheet = self._open()
         formats = self._formats(book, max([c['digits'] for c in data['currencies'].values()] or [2]))
         sheet.write_string(0, 0, data['title'], book.add_format({'bold': True, 'font_size': 14}))
-        sheet.write_string(1, 0, ' - '.join(filter(None, [data['date_from'], data['date_to'], ', '.join(data['projects'])])))
+        sheet.write_string(1, 0,
+                           ' - '.join(filter(None, [data['date_from'], data['date_to'], ', '.join(data['projects'])])))
         sheet.write_string(2, 0, data['help'])
         row = 4
         for card in data.get('kpis', []):
@@ -93,14 +96,17 @@ class ConstructionWorkbook(models.AbstractModel):
             sheet.write_string(row, 2, card['symbol'])
             row += 1
         row += 1 if data.get('kpis') else 0
-        columns = data['columns'] + [{'label': self.env._("Currency"), 'type': 'text'}] if data['currencies'] else data['columns']
+        columns = data['columns'] + [{'label': self.env._("Currency"),
+                                      'type': 'text'}] if data['currencies'] else data['columns']
 
         def cells(entry):
-            return entry['cells'] + ([data['currencies'].get(entry['currency'], {}).get('name', '')] if data['currencies'] else [])
+            return entry['cells'] + ([data['currencies'].get(entry['currency'], {}).get('name', '')]
+                                     if data['currencies'] else [])
         row = self._rows_of(book, sheet, row, columns, [cells(r) for r in data['rows']], formats)
         for total in data['totals']:
             for index, (value, column) in enumerate(zip(cells(total), columns)):
-                self._write(sheet, row - 1, index, value if value is not None else (self.env._("Total") if not index else None),
+                self._write(sheet, row - 1, index,
+                            value if value is not None else (self.env._("Total") if not index else None),
                             column['type'] if value is not None else 'text', formats, True)
             row += 1
         sheet.set_column(0, len(columns), 18)

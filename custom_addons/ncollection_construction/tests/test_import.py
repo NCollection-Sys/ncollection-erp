@@ -25,7 +25,8 @@ class TestImport(ConstructionCommon):
         return base64.b64encode(stream.getvalue())
 
     def batch(self, kind, rows, role='surveyor', **values):
-        return self.env[M % 'import'].with_user(self.users[role]).create({'kind': kind, 'file': self.file(rows), 'filename': 'x.xlsx', **values})
+        return self.env[M % 'import'].with_user(self.users[role]).create({'kind': kind, 'file': self.file(rows),
+                                                                          'filename': 'x.xlsx', **values})
 
     def load(self, kind, rows, role='surveyor', **values):
         batch = self.batch(kind, rows, role, **values)
@@ -58,7 +59,8 @@ class TestImport(ConstructionCommon):
 
     def test_errors_name_the_row_and_write_nothing(self):
         contract = self._make_contract([], approve=False)
-        rows = [['Code', 'Description', 'Unit', 'Quantity', 'Price'], ['A', 'Good', 'Units', 5, 5], ['B', 'Bad', 'Units', 'many', 5],
+        rows = [['Code', 'Description', 'Unit', 'Quantity', 'Price'], ['A', 'Good', 'Units', 5, 5],
+                ['B', 'Bad', 'Units', 'many', 5],
                 ['', 'No code', 'Units', 1, 1]]
         batch = self.batch('boq', rows, contract_id=contract.id)
         batch.action_check()
@@ -71,7 +73,8 @@ class TestImport(ConstructionCommon):
         self.assertEqual(double.error_ids.row, 3)
 
     def test_unsure_column_is_asked(self):
-        batch = self.batch('projects', [['Reference', 'Name', 'Expected value', 'Start date', 'البداية'], ['R1', 'P', 5, '2026-01-01', '2026-02-01']], 'manager')
+        batch = self.batch('projects', [['Reference', 'Name', 'Expected value', 'Start date', 'البداية'],
+                                        ['R1', 'P', 5, '2026-01-01', '2026-02-01']], 'manager')
         batch.action_match()
         self.assertEqual(batch.column_ids.filtered(lambda c: c.status == 'unsure').mapped('position'), [3, 4])
         with self.assertRaises(UserError):
@@ -81,10 +84,11 @@ class TestImport(ConstructionCommon):
         batch.action_check()
         batch.action_import()
         project = self.env['project.project'].search([('name', '=', 'P')])
-        self.assertEqual((str(project.date_start), project.is_construction), ('2026-01-01', True) if project.date else (str(project.date_start), True))
+        self.assertEqual((str(project.date_start), project.is_construction),
+                         ('2026-01-01', True) if project.date else (str(project.date_start), True))
 
     def test_whole_history(self):
-        """A project half way: contracts, items, what was certified, the custodies and expenses the books already hold."""
+        """A project half way: contracts, items, what was certified, what the books already hold."""
         role = 'manager'
         self.load('projects', [['Reference', 'Name', 'Owner'], ['P-1', 'Old tower', 'NC Test Owner']], role)
         self.load('contracts', [['Reference', 'Project', 'Party', 'Subject', 'Date', 'Retention %'],
@@ -92,37 +96,46 @@ class TestImport(ConstructionCommon):
         contract = self.env[M % 'contract'].search([('reference', '=', 'C-1')])
         self.project = contract.project_id
         self.project.nc_member_ids = self.team
-        self.load('boq', [['Contract', 'Code', 'Description', 'Unit', 'Quantity', 'Price', 'Cost'], ['C-1', 'A', 'Work', 'Units', 100, 100, 70]])
+        self.load('boq', [['Contract', 'Code', 'Description', 'Unit', 'Quantity', 'Price', 'Cost'],
+                          ['C-1', 'A', 'Work', 'Units', 100, 100, 70]])
         cement = self.env['product.product'].create({'name': 'NC Cement', 'default_code': 'CEM'})
-        self.load('materials', [['Contract', 'Item code', 'Product', 'Per unit', 'Waste %'], ['C-1', 'A', 'CEM', 2, 5]])
+        self.load('materials',
+                  [['Contract', 'Item code', 'Product', 'Per unit', 'Waste %'], ['C-1', 'A', 'CEM', 2, 5]])
         self.assertEqual(contract.boq_ids.line_ids.resource_ids.product_id, cement)
-        self.load('checklist', [['Project', 'Plan code', 'Check code', 'Check', 'Acceptance criteria'], ['P-1', 'ITP1', '1', 'Slump', '75'],
+        self.load('checklist', [['Project', 'Plan code', 'Check code', 'Check', 'Acceptance criteria'],
+                                ['P-1', 'ITP1', '1', 'Slump', '75'],
                                 ['P-1', 'ITP1', '2', 'Cover', '40']], 'quality')
         self.approve(contract)
-        self.load('subcontracts', [['Reference', 'Project', 'Party', 'Subject', 'Owner item code', 'Quantity', 'Price'],
-                                   ['S-1', 'P-1', 'NC Test Subcontractor', 'Labour', 'A', 100, 25]], role)
+        self.load('subcontracts',
+                  [['Reference', 'Project', 'Party', 'Subject', 'Owner item code', 'Quantity', 'Price'],
+                   ['S-1', 'P-1', 'NC Test Subcontractor', 'Labour', 'A', 100, 25]], role)
         rows = [['Reference', 'Contract', 'Item code', 'Quantity', 'Date'], ['H-1', 'C-1', 'A', 40, '2025-12-31']]
         self.load('certified', rows, 'accountant')
         self.assertEqual(self.load('certified', rows, 'accountant').known_count, 1)
         item = self.item(contract)
-        self.assertEqual((item.accepted_qty, item.certified_qty, contract.certified_amount, contract.retention_balance), (40, 40, 4000, 0))
+        self.assertEqual((item.accepted_qty, item.certified_qty, contract.certified_amount,
+                          contract.retention_balance), (40, 40, 4000, 0))
         opening = contract.certificate_ids
         with self.assertRaises(UserError):
             opening.with_user(self.users['accountant']).action_create_invoice()
         self.measure(contract, 10)
         self.assertEqual(self.certify(contract, 10).line_ids.previous_qty, 40)
 
-        move = self.env['account.move'].create({'journal_id': self.policy.journal_id.id, 'date': '2025-12-31', 'line_ids': [
-            Command.create({'account_id': self.accounts['custody'].id, 'partner_id': self.holder.id, 'debit': 700}),
-            Command.create({'account_id': self.accounts['site_cost'].id, 'debit': 300,
-                            'analytic_distribution': {str(self.project.account_id.id): 100}}),
-            Command.create({'account_id': self.accounts['retention_payable'].id, 'credit': 1000})]})
+        move = self.env['account.move'].create({
+            'journal_id': self.policy.journal_id.id, 'date': '2025-12-31', 'line_ids': [
+                Command.create({'account_id': self.accounts['custody'].id, 'partner_id': self.holder.id,
+                                'debit': 700}),
+                Command.create({'account_id': self.accounts['site_cost'].id, 'debit': 300,
+                                'analytic_distribution': {str(self.project.account_id.id): 100}}),
+                Command.create({'account_id': self.accounts['retention_payable'].id, 'credit': 1000})]})
         move.action_post()
         entries = self.env['account.move'].search_count([])
-        self.load('custodies', [['Reference', 'Project', 'Holder', 'Amount'], ['K-1', 'P-1', 'NC Test Site Engineer', 700]], 'accountant')
+        self.load('custodies', [['Reference', 'Project', 'Holder', 'Amount'],
+                                ['K-1', 'P-1', 'NC Test Site Engineer', 700]], 'accountant')
         custody = self.env[M % 'custody'].search([('project_id', '=', self.project.id)])
         self.assertEqual((custody.balance, custody.state), (700, 'approved'))
-        more = self.batch('custodies', [['Reference', 'Project', 'Holder', 'Amount'], ['K-2', 'P-1', 'NC Test Site Engineer', 1]], 'accountant')
+        more = self.batch('custodies', [['Reference', 'Project', 'Holder', 'Amount'],
+                                        ['K-2', 'P-1', 'NC Test Site Engineer', 1]], 'accountant')
         more.action_check()
         self.assertTrue(more.error_ids, 'more than the ledger holds')
         self.load('expenses', [['Reference', 'Project', 'Description', 'Amount', 'Journal entry', 'Item code'],
@@ -137,14 +150,17 @@ class TestImport(ConstructionCommon):
         with self.assertRaises(AccessError):
             self.batch('projects', [['Reference', 'Name'], ['1', 'X']], 'site_engineer')
         hidden = self._make_project('Hidden', nc_member_ids=[Command.clear()])
-        contract = self.env[M % 'contract'].create({'title': 'H', 'project_id': hidden.id, 'partner_id': self.owner.id})
-        batch = self.batch('boq', [['Code', 'Description', 'Unit', 'Quantity'], ['A', 'x', 'Units', 1]], contract_id=contract.id)
+        contract = self.env[M % 'contract'].create({'title': 'H', 'project_id': hidden.id,
+                                                    'partner_id': self.owner.id})
+        batch = self.batch('boq', [['Code', 'Description', 'Unit', 'Quantity'], ['A', 'x', 'Units', 1]],
+                           contract_id=contract.id)
         batch.action_check()
         self.assertEqual((batch.state, len(batch.error_ids)), ('draft', 1))
         self.assertFalse(contract.boq_ids.line_ids)
 
     def test_not_a_workbook(self):
         for content in (b'PK broken', b'\xff\xfe\x00', b''):
-            batch = self.env[M % 'import'].create({'kind': 'boq', 'file': base64.b64encode(content) or b'IA==', 'filename': 'x'})
+            batch = self.env[M % 'import'].create({'kind': 'boq', 'file': base64.b64encode(content) or b'IA==',
+                                                   'filename': 'x'})
             with self.assertRaises(UserError):
                 batch.action_match()

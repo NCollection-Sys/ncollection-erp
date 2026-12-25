@@ -46,7 +46,8 @@ class ConstructionPolicy(models.Model):
     deduction_expense_account_id = fields.Many2one(
         'account.account', string='Deductions by customers', check_company=True)
     custody_account_id = fields.Many2one(
-        'account.account', string='Site custody', check_company=True, domain=[('account_type', '=', 'asset_receivable')],
+        'account.account', string='Site custody', check_company=True,
+        domain=[('account_type', '=', 'asset_receivable')],
         help="A receivable account, so what a holder owes is reconciled and aged like any other balance.")
     site_cost_account_id = fields.Many2one('account.account', string='Site cost (default)', check_company=True)
     material_cost_account_id = fields.Many2one('account.account', string='Materials used', check_company=True)

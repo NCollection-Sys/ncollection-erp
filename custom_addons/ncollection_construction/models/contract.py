@@ -31,7 +31,8 @@ class ConstructionContract(models.Model):
                                  check_company=True)
     currency_id = fields.Many2one('res.currency', required=True, default=lambda self: self.env.company.currency_id)
     owner_contract_id = fields.Many2one(
-        'ncollection.construction.contract', string='Works for owner contract', check_company=True, ondelete='restrict',
+        'ncollection.construction.contract', string='Works for owner contract', check_company=True,
+        ondelete='restrict',
         domain="[('project_id', '=', project_id), ('direction', '=', 'owner')]")
     origin_ref = fields.Reference(selection='_selection_origin', string='Origin',
                                   help="The opportunity or sales order the contract came from.")
@@ -40,7 +41,8 @@ class ConstructionContract(models.Model):
     date_end = fields.Date(string='Contract end')
     original_end = fields.Date(readonly=True, copy=False)
     original_amount = fields.Monetary(readonly=True, copy=False, groups='ncollection_construction.group_price')
-    extension_days = fields.Integer(string='Approved extension (days)', compute='_compute_variations', compute_sudo=True)
+    extension_days = fields.Integer(string='Approved extension (days)', compute='_compute_variations',
+                                    compute_sudo=True)
     variation_amount = fields.Monetary(string='Approved variations', compute='_compute_variations', compute_sudo=True,
                                        groups='ncollection_construction.group_price')
     revised_amount = fields.Monetary(string='Revised value', compute='_compute_variations', compute_sudo=True,
@@ -54,9 +56,10 @@ class ConstructionContract(models.Model):
     tax_ids = fields.Many2many('account.tax', string='Taxes', check_company=True)
     payment_term_id = fields.Many2one('account.payment.term', check_company=True)
     fiscal_position_id = fields.Many2one('account.fiscal.position', check_company=True)
-    certify_by = fields.Selection([('quantity', 'Quantity'), ('percent', 'Percentage')], default='quantity', required=True)
+    certify_by = fields.Selection([('quantity', 'Quantity'), ('percent', 'Percentage')], default='quantity',
+                                  required=True)
     analytic_account_id = fields.Many2one(related='project_id.account_id', string='Project cost centre')
-    terms = fields.Html(string='Terms')
+    terms = fields.Html()
 
     item_ids = fields.One2many('ncollection.construction.boq.item', 'contract_id', string='Items')
     boq_ids = fields.One2many('ncollection.construction.boq', 'contract_id', string='BOQ revisions')
@@ -66,11 +69,14 @@ class ConstructionContract(models.Model):
     dispute_ids = fields.One2many('ncollection.construction.dispute', 'contract_id', string='Disputes')
     subcontract_ids = fields.One2many('ncollection.construction.contract', 'owner_contract_id', string='Subcontracts')
 
-    certified_amount = fields.Monetary(compute='_compute_ledger', compute_sudo=True, groups='ncollection_construction.group_price')
+    certified_amount = fields.Monetary(compute='_compute_ledger', compute_sudo=True,
+                                       groups='ncollection_construction.group_price')
     remaining_amount = fields.Monetary(string='Not certified yet', compute='_compute_ledger', compute_sudo=True,
                                        groups='ncollection_construction.group_price')
-    invoiced_amount = fields.Monetary(compute='_compute_ledger', compute_sudo=True, groups='ncollection_construction.group_price')
-    paid_amount = fields.Monetary(compute='_compute_ledger', compute_sudo=True, groups='ncollection_construction.group_price')
+    invoiced_amount = fields.Monetary(compute='_compute_ledger', compute_sudo=True,
+                                      groups='ncollection_construction.group_price')
+    paid_amount = fields.Monetary(compute='_compute_ledger', compute_sudo=True,
+                                  groups='ncollection_construction.group_price')
     due_amount = fields.Monetary(string='Open balance', compute='_compute_ledger', compute_sudo=True,
                                  groups='ncollection_construction.group_price')
     retention_balance = fields.Monetary(string='Retention held', compute='_compute_ledger', compute_sudo=True,
@@ -96,7 +102,8 @@ class ConstructionContract(models.Model):
     def _is_live(self):
         return self.state in ('approved', 'closed')
 
-    @api.depends('variation_ids.state', 'variation_ids.amount_delta', 'boq_id', 'state', 'original_amount', 'boq_ids.amount_total')
+    @api.depends('variation_ids.state', 'variation_ids.amount_delta', 'boq_id', 'state', 'original_amount',
+                 'boq_ids.amount_total')
     def _compute_variations(self):
         for contract in self:
             approved = contract.sudo().variation_ids.filtered(lambda v: v.state == 'approved')
@@ -116,7 +123,8 @@ class ConstructionContract(models.Model):
                 if contract.revised_amount else 0.0
             contract.retention_balance = sum(certificates.mapped('retention_amount')) \
                 - sum(certificates.filtered(lambda c: c.kind == 'retention').mapped('claim_amount'))
-            contract.advance_balance = sum(certificates.filtered(lambda c: c.kind == 'advance').mapped('claim_amount')) \
+            contract.advance_balance = sum(
+                certificates.filtered(lambda c: c.kind == 'advance').mapped('claim_amount')) \
                 - sum(certificates.mapped('advance_amount'))
             total = residual = 0.0
             for move in certificates.move_id.filtered(lambda m: m.state == 'posted'):
@@ -140,7 +148,8 @@ class ConstructionContract(models.Model):
             if owner and contract.direction == 'owner':
                 raise ValidationError(self.env._("Only a subcontract works for an owner contract."))
             if contract.direction == 'owner' and contract.project_id.partner_id \
-                    and contract.partner_id.commercial_partner_id != contract.project_id.partner_id.commercial_partner_id:
+                    and contract.partner_id.commercial_partner_id \
+                    != contract.project_id.partner_id.commercial_partner_id:
                 raise ValidationError(self.env._("The contract party is not the project's customer."))
 
     @api.constrains('date_start', 'date_end')
@@ -158,7 +167,8 @@ class ConstructionContract(models.Model):
         return contracts
 
     def write(self, vals):
-        if {'project_id', 'direction', 'currency_id'} & set(vals) and any(c.sudo().boq_ids or c.sudo().certificate_ids for c in self):
+        fixed = {'project_id', 'direction', 'currency_id'} & set(vals)
+        if fixed and any(c.sudo().boq_ids or c.sudo().certificate_ids for c in self):
             for name in ('project_id', 'direction', 'currency_id'):
                 if name in vals and any((c[name].id if name != 'direction' else c[name]) != vals[name] for c in self):
                     raise UserError(self.env._("A contract with a BOQ keeps its project, direction and currency."))
@@ -186,26 +196,28 @@ class ConstructionContract(models.Model):
     def _before_cancel(self):
         if self.certificate_ids.filtered(lambda c: c.state == 'approved') or self.env[
                 'ncollection.construction.measurement'].search_count(
-                    [('state', '=', 'approved'), '|', ('contract_id', '=', self.id), ('subcontract_id', '=', self.id)], limit=1):
+                    [('state', '=', 'approved'), '|', ('contract_id', '=', self.id), ('subcontract_id', '=', self.id)],
+                    limit=1):
             raise UserError(self.env._("Work was already accepted or certified on this contract. Close it instead."))
 
     def _open_points(self):
         """What is still pending before the final settlement, in words."""
         self.ensure_one()
-        contract, points, _ = self.sudo(), [], self.env._
+        contract, points = self.sudo(), []
         money = contract.currency_id
         for dispute in contract.dispute_ids.filtered(lambda d: d.state == 'open'):
-            points.append(_("Dispute not settled: %s", dispute.name))
+            points.append(self.env._("Dispute not settled: %s", dispute.name))
         for doc in contract.certificate_ids.filtered(lambda c: c.state in ('draft', 'submitted', 'rejected')):
-            points.append(_("Certificate %s is not final", doc.name))
+            points.append(self.env._("Certificate %s is not final", doc.name))
         for doc in contract.certificate_ids.filtered(
-                lambda c: c.state == 'approved' and not c.is_opening and not c.move_id and not c._is_settled_without_invoice()):
-            points.append(_("Certificate %s is not invoiced", doc.name))
+                lambda c: c.state == 'approved' and not c.is_opening and not c.move_id
+                and not c._is_settled_without_invoice()):
+            points.append(self.env._("Certificate %s is not invoiced", doc.name))
         for doc in contract.variation_ids.filtered(lambda v: v.state in ('draft', 'submitted')):
-            points.append(_("Variation %s is not decided", doc.name))
-        for balance, label in ((contract.retention_balance, _("Retention not released: %s")),
-                               (contract.advance_balance, _("Advance not recovered: %s")),
-                               (contract.due_amount, _("Unpaid balance: %s"))):
+            points.append(self.env._("Variation %s is not decided", doc.name))
+        for balance, label in ((contract.retention_balance, self.env._("Retention not released: %s")),
+                               (contract.advance_balance, self.env._("Advance not recovered: %s")),
+                               (contract.due_amount, self.env._("Unpaid balance: %s"))):
             if not money.is_zero(balance):
                 points.append(label % money.format(balance))
         return points
