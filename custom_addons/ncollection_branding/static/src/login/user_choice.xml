@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_branding.UserSwitch" t-inherit="web.login_user_switch" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='state.users.length']" position="replace">
+            <t t-if="state.users.length">
+                <t t-portal="'.o_nc_login__choose'">
+                    <button type="button" class="o_user_switch_btn btn btn-link p-0" aria-controls="nc_login_users"
+                            t-att-aria-expanded="state.displayUserChoice ? 'true' : 'false'"
+                            t-on-click="() => this.toggleFormDisplay()">Choose a user</button>
+                </t>
+                <t t-if="state.displayUserChoice" t-portal="'.o_nc_login__users-slot'">
+                    <div class="o_nc_login__users" id="nc_login_users" t-ref="root">
+                        <div class="o_nc_login__users-title">Recent users</div>
+                        <div t-foreach="state.users" t-as="user" t-key="user_index" class="o_nc_login__user">
+                            <button type="button" class="o_nc_login__pick list-group-item-action"
+                                    t-on-click="() => this.fillForm(user.login)">
+                                <img t-att-src="getAvatarUrl(user)" alt=""/>
+                                <span><b t-out="user.name"/><small dir="ltr" t-out="user.login"/></span>
+                            </button>
+                            <button type="button" class="o_nc_login__forget" title="Remove from this list"
+                                    aria-label="Remove from this list" t-on-click.stop="() => this.remove(user)">
+                                <i class="fa fa-times"/>
+                            </button>
+                        </div>
+                        <div class="o_nc_login__user">
+                            <button type="button" class="o_nc_login__pick" t-on-click="() => this.fillForm()">
+                                <i class="fa fa-user-plus"/><b>Use another account</b>
+                            </button>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </xpath>
+    </t>
+</templates>

@@ -251,7 +251,9 @@ class WorkspaceConfig(models.Model):
                 'accepts_rate': True,
                 # Same rule for the platform's System Branding (one dict under _SYSTEM_BRANDING_KEY).
                 'accepts_system_branding': True,
-                'accepts_login_content': True}
+                'accepts_login_content': True,
+                # its later fields: the tagline and the icon of each point
+                'accepts_login_details': True}
 
     @api.model
     def _nc_apply_pushed_rate(self, rate):

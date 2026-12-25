@@ -58,3 +58,8 @@ class IrHttp(models.AbstractModel):
             translations[module] = dict(translations[module], messages=tuple(
                 {'id': source, 'string': value} for source, value in messages.items()))
         return translations, lang_params
+
+    @classmethod
+    def _get_translation_frontend_modules_name(cls):
+        # the sign-in page's own scripts (static/src/login) are worded in the page's language
+        return super()._get_translation_frontend_modules_name() + ['ncollection_branding']

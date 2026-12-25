@@ -1,6 +1,6 @@
 {
     'name': 'NCollection Branding',
-    'version': '19.0.1.32.0',
+    'version': '19.0.1.33.0',
     'category': 'Theme/Customization',
     'summary': 'NCollection branding: system branding, tenant colours, document layout and stamps',
     'description': """
@@ -87,6 +87,9 @@ Applies NCollection corporate identity across the Odoo backend:
             'ncollection_branding/static/src/scss/tokens.scss',
             'ncollection_branding/static/src/scss/theme_colors.scss',
             'ncollection_branding/static/src/scss/login.scss',
+            'ncollection_branding/static/src/login/login_net.js',
+            'ncollection_branding/static/src/login/user_choice.js',
+            'ncollection_branding/static/src/login/user_choice.xml',
         ],
     },
     'images': ['static/description/icon.png'],

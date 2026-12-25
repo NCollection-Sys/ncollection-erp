@@ -104,5 +104,12 @@ class TestSystemBrandingSync(TransactionCase):
         login = self.tenant._config_sync_vals()['nc_login_content']
         self.assertEqual(login['login_headline_en'], 'Platform headline')
         self.assertEqual(login['points'], [['One', False, True]])
+        self.assertNotIn('login_tagline_en', login, 'not advertised: an older tenant would refuse the key')
+        self.tenant._record_sync_capabilities({'accepts_system_branding': True, 'accepts_login_content': True,
+                                               'accepts_login_details': True})
+        login = self.tenant._config_sync_vals()['nc_login_content']
+        self.assertIn('login_tagline_en', login)
+        self.assertEqual(login['points'], [['One', False, True, False]])
         self.tenant._config_sync_record('transient', error='boom')
         self.assertFalse(self.tenant.config_sync_accepts_login_content)
+        self.assertFalse(self.tenant.config_sync_accepts_login_details)
