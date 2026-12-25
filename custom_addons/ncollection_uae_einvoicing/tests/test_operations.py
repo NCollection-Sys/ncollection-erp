@@ -350,10 +350,17 @@ class TestExplicitDecisions(OperationCase):
         self.adapter = self._make_adapter(type(self.adapter))
         submission, _t = self._submit(record)
         self.assertEqual(self._run(submission), 'accepted')
-        # another company number is another confirmation; what was sent is still followed
+        # another company number is another taxpayer's account: it is not asked about this document (it could truthfully
+        # say that it does not know it), the administrator is told, and the document is followed again once it is back
         self.company.partner_id.nc_tin = '1999999999'
         self.provider.invalidate_recordset()
         self.assertFalse(self.provider.nc_live_ok)
+        self.assertEqual(submission._nc_job_poll(), 'poll failed')
+        self.assertEqual(self.provider.sudo().nc_health_ids.failure_kind, 'configuration')
+        self.assertEqual(submission.state, 'done')
+        self.company.partner_id.nc_tin = '1987654321'
+        self.provider.invalidate_recordset()
+        submission.sudo().next_poll_at = False
         self.assertEqual(submission._nc_job_poll(), 'polled')
 
     def test_a_queued_document_waits_when_production_is_stopped(self):
