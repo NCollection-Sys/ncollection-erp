@@ -11,7 +11,7 @@ class EInvoiceInboundDecision(models.TransientModel):
     inbound_id = fields.Many2one('ncollection.einvoice.inbound', required=True, readonly=True, ondelete='cascade')
     decision = fields.Selection(
         [('different', 'It is another document: check it and prepare its draft bill'),
-         ('reject', 'It is not valid: keep it on record only')], string='Decision')
+         ('reject', 'It is not valid: keep it on record only')])
     reason = fields.Char(string='What the supplier said')
 
     def action_decide(self):

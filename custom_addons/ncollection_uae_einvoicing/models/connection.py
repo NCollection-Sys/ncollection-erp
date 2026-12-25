@@ -627,9 +627,11 @@ class EInvoiceConnection(models.Model):
         route.write({'active_id': record.id, 'generation': generation, 'tenant_key': Route._nc_tenant_key(),
                      'changed_at': now, 'changed_by': self.env.uid})
         # a manager's word that the provider can take a reference to a document of another one was about that provider
-        self.env['ncollection.einvoice'].sudo().search([
+        confirmed = self.env['ncollection.einvoice'].sudo().search([
             ('company_id', '=', record.company_id.id), ('submission_state', '=', 'not_submitted'),
-            ('foreign_original_confirmed_by', '!=', False)]).write({'foreign_original_confirmed_by': False})
+            ('foreign_original_confirmed_by', '!=', False)])
+        if confirmed:
+            confirmed.write({'foreign_original_confirmed_by': False})
         record._nc_intake(closed=False)
         record._nc_note_event('activated', other=current or None)
         self.env.flush_all()

@@ -128,10 +128,11 @@ class EInvoiceProviderAcube(models.Model):
         return problems
 
     def _nc_unverify(self):
-        super()._nc_unverify()
+        result = super()._nc_unverify()
         mine = self.filtered(lambda record: record.adapter == 'acube')
         if mine:
             mine.write(dict(self._nc_acube_blank(), asp_participant_id=False))
+        return result
 
     @staticmethod
     def _nc_acube_blank():
