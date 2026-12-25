@@ -11,6 +11,8 @@
 | `3c661868` | entered amounts and the engine boundary on a workspace that has every module |
 | `84bdfd35` | findings of the third review: an undone entry stays undone, no history after revenue |
 | `2ceb12bd` | three pylint-odoo remarks (two class extensions merged, one return value), blank percentages without a base |
+| `79ce316e` | findings of the last review: the entry that undid another can be neither detached nor deleted |
+| `543b14f1` | local merge of `develop` (`a1a6d4cc`, the new Home tiles) |
 
 All 74 requirements of the register are implemented and have a test (`matrix.csv`). None is accepted by the business yet.
 
@@ -21,6 +23,7 @@ Production image `odoo@sha256:0765626…`, PostgreSQL 16, private stack, synthet
 | Check | Result |
 |---|---|
 | All 47 modules with their tests, Construction installed, audit trail on, database with its files (`84bdfd35`) | 5164 tests, 0 failed, 0 errors; 1 skipped, and it is on the project's list of expected skips |
+| Merged code (`543b14f1`), all 47 modules installed: the Construction, audit, stock, branding, settings, Home, engine-boundary and cheque tests | 363 tests, 0 failed, 0 errors, 0 skipped |
 | Same regression, first run (`e6854164`) | 5 failed: 3 were Construction defects (page scroll, an Arabic term, the engine boundary) and are fixed; 1 fails on `7f95cb18` without Construction (test fixture, fixed); 1 came from a database copy without its files |
 | Two simultaneous users (`evidence/race.mjs`, 7 cases) | 7 of 7, on `84bdfd35` |
 | Activation on an existing workspace | installed; no user and no role received a Construction right |
@@ -31,7 +34,7 @@ Production image `odoo@sha256:0765626…`, PostgreSQL 16, private stack, synthet
 | Construction first, Purchase and Inventory later | installs; 7 material tests passed |
 | Runner without the module | the platform's preflight names the missing module; with the module it finds no problem |
 | Two workspaces on one server | a session of one reads only its own |
-| flake8, invariants, role matrix, doc counts, architecture guard | clean on `2ceb12bd` |
+| flake8, invariants, role matrix, doc counts, architecture guard | clean on `543b14f1` |
 | pylint-odoo | Construction adds no finding. The project's gate itself is red: 284 findings against its limit of 205, the same 284 on `7f95cb18` without this work |
 | `verify-all`, each suite by its own target in a sealed box (`2ceb12bd`) | routing, provisioning, config-sync, cron starvation, cron scope, financial bootstrap and upgrade passed. **The browser suite ended red as shipped**: 104 passed, 13 failed, 1 passed on its second try, 11 skipped. See below |
 
@@ -61,9 +64,14 @@ to show in it.
 
 ## Reviews
 
-Two independent read-only reviews, four passes each. The last pass covered up to `3c661868` and found two serious defects: history
+Two independent read-only reviews, four passes each, covered up to `3c661868`. The last of them found two serious defects: history
 imported after revenue counted it twice, and a released entry could be posted again. Both, and the smaller ones, are fixed in
-`84bdfd35` with tests that passed. Those last fixes were written after the pass, so no reviewer has seen them.
+`84bdfd35` with tests that passed.
+
+A third reviewer then read those fixes (`3c661868` to `2ceb12bd`): nothing critical or high. One medium: with a direct call to the
+server, someone with invoicing rights could detach or delete the entry that undid another, and the undone one counted again. It is
+closed in `79ce316e`; its test fails on the old code and passes on the new. Three small remarks are fixed too. No reviewer has read
+`79ce316e` itself.
 
 Limits that stay:
 
@@ -75,4 +83,4 @@ Limits that stay:
 
 Nothing technical is open on this branch. What remains is not ours to decide: the accountant's approval, the owner's acceptance and the
 deployment (`HANDOVER.md`, "Before production"). Before a release the branch takes the newer commits of `develop`, and the checks above
-run again on the result.
+run again on the result: `verify-all` and the 5164 tests ran before the last fix and the merge, and only the 363 ran after them.
