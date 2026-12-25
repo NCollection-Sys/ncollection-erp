@@ -344,6 +344,7 @@ class EInvoiceConnection(models.Model):
             # past this model's own guard, which would treat the copy as another change
             # pylint: disable-next=super-method-mismatch
             super(EInvoiceConnection, self.sudo()).write({'nc_appointment_attachment_ids': [(6, 0, kept.ids)]})
+        return True
 
     @api.ondelete(at_uninstall=False)
     def _nc_only_unused(self):
@@ -928,7 +929,8 @@ class IrModuleModule(models.Model):
         """An adapter whose connections were used stays: without it nobody could ask what became of a document."""
         names = set((self | self.downstream_dependencies(
             exclude_states=('uninstalled', 'uninstallable', 'to remove'))).mapped('name'))
-        used = self.env['ncollection.einvoice.provider'].sudo().with_context(active_test=False).search([]).filtered(
+        used = self.env['ncollection.einvoice.provider'].sudo().with_context(active_test=False).search(
+            ['|', ('adapter', '!=', False), ('nc_bound_adapter', '!=', False)]).filtered(
             lambda record: record.nc_generation or record._nc_has_documents())
         for record in used:
             adapter = contract.find(record.nc_bound_adapter or record.adapter)
