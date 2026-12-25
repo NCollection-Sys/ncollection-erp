@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_einvoice_provider_search" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.provider.search</field>
+        <field name="model">ncollection.einvoice.provider</field>
+        <field name="arch" type="xml">
+            <search string="Service providers (ASP)">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter name="in_use" string="In use" domain="[('nc_link_state', 'in', ('active', 'draining'))]"/>
+                <filter name="prepared" string="Being prepared" domain="[('nc_link_state', 'in', ('staged', 'approved'))]"/>
+                <filter name="replaced" string="Replaced" domain="[('nc_link_state', 'in', ('retired', 'archived'))]"/>
+                <filter name="review" string="Needs a review" domain="[('nc_link_state', '=', 'quarantined')]"/>
+                <group>
+                    <filter name="by_company" string="Company" context="{'group_by': 'company_id'}"/>
+                    <filter name="by_status" string="Connection status" context="{'group_by': 'nc_link_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_einvoice_switch_wizard_form" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.switch.wizard.form</field>
+        <field name="model">ncollection.einvoice.switch.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change of service provider">
+                <field name="current_state" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not blockers">
+                    <strong>Not possible yet.</strong>
+                    <field name="blockers" readonly="1"/>
+                </div>
+                <div class="alert alert-info" role="status" invisible="current_state != 'active'">
+                    First stop new e-invoices: what is queued is still sent through the old connection. Then finish the change
+                    here.
+                </div>
+                <div class="alert alert-info" role="status" invisible="not followed_count">
+                    E-invoices already sent stay with the old connection. Their answers are still read there.
+                </div>
+                <field name="ends_reception" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not ends_reception">
+                    The new service provider is not known to deliver received e-invoices here. After the change only what the
+                    old connection still receives is read; read the others in the new provider's portal.
+                </div>
+                <group>
+                    <group string="Now">
+                        <field name="company_id"/>
+                        <field name="current_id"/>
+                        <field name="pending_count" invisible="not current_id"/>
+                        <field name="unknown_count" invisible="not current_id"/>
+                        <field name="followed_count" invisible="not current_id"/>
+                    </group>
+                    <group string="Afterwards">
+                        <field name="candidate_id"/>
+                        <field name="candidate_environment"/>
+                        <field name="company_tin"/>
+                        <field name="typed_tin" invisible="blockers or current_state == 'active'"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_drain" type="object" string="Stop new e-invoices" class="btn-primary"
+                            invisible="current_state != 'active'"/>
+                    <button name="action_switch" type="object" string="Put to use" class="btn-primary"
+                            invisible="blockers or current_state == 'active'"/>
+                    <button name="action_resume" type="object" string="Cancel the change" class="btn-secondary"
+                            invisible="current_state != 'draining'"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_einvoice_settle_wizard_form" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.settle.wizard.form</field>
+        <field name="model">ncollection.einvoice.settle.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Settle by written evidence">
+                <div class="alert alert-warning" role="alert">
+                    Only what the provider stated in writing settles an unknown outcome. A missing answer proves nothing, and a
+                    document sent twice is a second tax document.
+                </div>
+                <group>
+                    <field name="submission_id"/>
+                    <field name="provider_id"/>
+                    <field name="outcome" widget="radio"/>
+                    <field name="is_taken" invisible="1"/>
+                    <field name="document_id" invisible="is_taken or outcome != 'held'" required="not is_taken and outcome == 'held'"/>
+                    <field name="reference"/>
+                    <field name="attachment_ids" widget="many2many_binary"/>
+                </group>
+                <footer>
+                    <button name="action_settle" type="object" string="Record it" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_einvoice_form_connection" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.form.connection</field>
+        <field name="model">ncollection.einvoice</field>
+        <field name="inherit_id" ref="view_einvoice_form_transport"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_poll_status']" position="after">
+                <button name="action_settle_open" type="object" string="Settle by written evidence"
+                        groups="ncollection_uae_einvoicing.group_einvoice_operator"
+                        invisible="superseded_by_id or needs_correction or not ((transport_state in ('attention', 'retry_wait', 'dead') and transport_outcome_unknown) or (transport_state == 'done' and (transport_review_code or transport_provider_ended)))"/>
+                <button name="action_provider_reviewed" type="object" string="Reviewed"
+                        groups="ncollection_uae_einvoicing.group_einvoice_manager" invisible="not transport_review_code or transport_provider_ended"/>
+                <button name="action_confirm_foreign_original" type="object" string="Confirm the original"
+                        groups="ncollection_uae_einvoicing.group_einvoice_manager"
+                        confirm="Did you compare the original document with its evidence?"
+                        invisible="submission_state != 'not_submitted' or not foreign_original_id or foreign_original_confirmed_by"/>
+            </xpath>
+            <xpath expr="//field[@name='is_test_environment']" position="after">
+                <div class="alert alert-warning" role="alert" invisible="not transport_review_code">
+                    The service provider reported
+                    <field name="transport_review_code" readonly="1" class="fw-bold oe_inline"/>. Its documentation does not say
+                    exactly what that means, so no state was changed. Ask the provider before you correct anything.
+                </div>
+                <div class="alert alert-info" role="status" invisible="fta_evidence or submission_state != 'asp_accepted'">
+                    This service provider's interface gives no answer of the tax authority, so none can be shown here. Ask the
+                    provider for the evidence.
+                </div>
+                <field name="fta_evidence" invisible="1"/>
+                <field name="transport_provider_ended" invisible="1"/>
+                <div class="text-muted" invisible="not transport_provider_status">
+                    Status at the provider: <field name="transport_provider_status" readonly="1" class="oe_inline"/>
+                </div>
+                <div class="alert alert-info" role="status" invisible="not foreign_original_id">
+                    The original e-invoice went through another connection:
+                    <field name="foreign_original_id" readonly="1" class="fw-bold oe_inline"/>. It stays there with its history.
+                    <span invisible="submission_state != 'not_submitted' or foreign_original_confirmed_by">
+                        An e-invoicing manager confirms the reference before this document is sent.
+                    </span>
+                </div>
+                <field name="foreign_original_confirmed_by" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

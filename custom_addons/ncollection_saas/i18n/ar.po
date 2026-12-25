@@ -5414,3 +5414,39 @@ msgstr "يستغرق هذا بضع دقائق. حدّث الصفحة ثم ارب
 #: code:addons/ncollection_saas/models/einvoicing_sandbox.py:0
 msgid "The modules are still being installed. Try again in a few minutes."
 msgstr "ما زال تثبيت الوحدات جاريًا. حاول مرة أخرى بعد بضع دقائق."
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "a change of provider is not finished"
+msgstr "تغيير مزود الخدمة لم يكتمل"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "a connection needs a review"
+msgstr "اتصال يحتاج إلى مراجعة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "a replaced connection cannot be read"
+msgstr "لا يمكن القراءة من اتصال مستبدل"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "queued for a connection that is not in use"
+msgstr "في الانتظار عبر اتصال غير مستخدم"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "the provider reported something to decide"
+msgstr "أفاد مزود الخدمة بأمر يحتاج إلى قرار"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
+msgid "no provider delivers received e-invoices"
+msgstr "لا يوجد مزود خدمة يسلّم الفواتير الإلكترونية المستلمة"

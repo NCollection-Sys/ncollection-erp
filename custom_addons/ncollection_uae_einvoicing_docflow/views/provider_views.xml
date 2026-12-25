@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_einvoice_provider_form_docflow" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.provider.form.docflow</field>
+        <field name="model">ncollection.einvoice.provider</field>
+        <field name="inherit_id" ref="ncollection_uae_einvoicing.view_einvoice_provider_form"/>
+        <field name="arch" type="xml">
+            <field name="adapter" position="after">
+                <field name="nc_docflow_environment" invisible="adapter != 'docflow'"
+                       readonly="nc_generation or nc_link_state not in ('staged', 'approved')"/>
+                <field name="nc_docflow_company" invisible="adapter != 'docflow'" required="adapter == 'docflow'"
+                       readonly="nc_generation or nc_link_state not in ('staged', 'approved')"/>
+            </field>
+            <xpath expr="//group[@name='credentials']" position="before">
+                <div class="alert alert-info" role="status" invisible="adapter != 'docflow'">
+                    <strong>DocFlow: for trials.</strong> Credentials to set: <code>email</code>, <code>password</code> and, only
+                    for webhooks, <code>webhook_secret</code>. Its documentation does not cover received e-invoices, the tax
+                    authority's answer or a proof that a document did not arrive. So received e-invoices are not read, and a
+                    document whose outcome is unknown waits for a person.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

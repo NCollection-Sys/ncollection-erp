@@ -100,14 +100,15 @@ TRANSITIONS = {
     },
     'submission_state': {
         'not_submitted': {'queued'},
-        'queued': {'submitting', 'permanent_failure'},
+        # back to not_submitted: only what provably never left, taken back by an activation administrator
+        'queued': {'submitting', 'permanent_failure', 'not_submitted'},
         'submitting': {'submitted', 'transient_failure', 'permanent_failure', 'asp_rejected'},
         'submitted': {'asp_accepted', 'asp_rejected', 'transient_failure'},
-        'transient_failure': {'queued', 'permanent_failure'},
+        'transient_failure': {'queued', 'permanent_failure', 'not_submitted'},
         'asp_accepted': set(),
         'asp_rejected': set(),
         # only a manager's explicit restart of a document the ASP provably never stored
-        'permanent_failure': {'queued'},
+        'permanent_failure': {'queued', 'not_submitted'},
     },
     'exchange_state': {
         'pending': {'retrying', 'delivered', 'rejected_by_buyer_asp', 'report_only'},

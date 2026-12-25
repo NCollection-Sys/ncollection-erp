@@ -14,6 +14,11 @@ credentials. What this file owns:
   recovered. Proven absent, and older than ``RECONCILE_GRACE`` (a provider may still be storing it): sent again. No
   answer: an administrator is called; the document is never declared failed, so it cannot be corrected into a second
   fiscal document either.
+* **One connection for ever.** A submission belongs to the connection, account and generation it was queued for
+  (models/connection.py). It is sent only while exactly that route is in use, asked about only there, and never
+  handed to another provider: a document that never left may be TAKEN BACK by a person and submitted anew.
+* **One fiscal document.** The same number of the same taxpayer has one living submission, whatever connection,
+  company record or e-invoice record it came from: a database index says so (``fiscal_key``).
 * **Mutual exclusion.** A job locks its submission row (``FOR NO KEY UPDATE NOWAIT``) before calling the adapter; a
   second worker that finds the row locked does nothing.
 * **Retries.** Only a TRANSIENT failure is retried, with the backoff of lib/backoff.py (exponential, capped,
@@ -33,6 +38,7 @@ Work that waits on a provider runs in queue_job on the ``einvoice`` channel, nev
 import hashlib
 import json
 import logging
+from dataclasses import replace
 from datetime import timedelta
 
 import psycopg2
@@ -42,6 +48,8 @@ from odoo.exceptions import UserError
 
 from ..lib import adapter_contract as contract
 from ..lib import backoff, issues
+from ..lib import routing_policy as policy
+from ..lib.routing_policy import LISTENING_DOMAIN, OUTGOING, scope_of
 from .guards import without_unsafe_defaults
 
 _logger = logging.getLogger(__name__)
@@ -51,6 +59,8 @@ SERVICE_USER_XMLID = 'ncollection_uae_einvoicing.user_einvoice_service'
 POLL_INTERVAL = timedelta(minutes=15)
 LEASE = timedelta(minutes=10)
 RECONCILE_GRACE = timedelta(minutes=15)
+# one "not here" proves nothing: a list may lag behind. It takes two, this far apart, the last one after the grace
+ABSENCE_CHECKS, ABSENCE_SPACING = 2, timedelta(minutes=5)
 PRIORITY_SUBMIT, PRIORITY_INBOUND, PRIORITY_STATUS = 10, 15, 20  # the queue runs the lowest number first
 # how often an accepted document is polled while something is still open: quickly at first (the company's own setting,
 # POLL_INTERVAL by default), then less and less. After the last step only the Refresh button (or a callback) reads it
@@ -69,6 +79,7 @@ SUBMISSION_FLOW = [
     ('done', 'Accepted by the ASP'),
     ('rejected', 'Rejected by the ASP'),
     ('dead', 'Failed (final)'),
+    ('withdrawn', 'Taken back, never sent'),
 ]
 OPEN_FLOW = ('queued', 'in_flight', 'retry_wait', 'attention')
 
@@ -101,6 +112,11 @@ NEEDS_ACCEPTED = {'exchange_state', 'fta_state', 'mls_state', 'business_state'}
 # metadata keys an event may carry onto the e-invoice (reference fields only; never free text into a state)
 REFERENCE_KEYS = {'exchange_reference': 'exchange_reference', 'fta_reference': 'fta_reference',
                   'tdd_reference': 'tdd_reference'}
+
+
+# where a submission belongs and what it is: written once
+BINDING = {'einvoice_id', 'provider_id', 'environment', 'route_generation', 'account_key', 'tenant_key', 'revision',
+           'xml_sha256', 'idempotency_key', 'correlation_id', 'fiscal_key', 'origin_id'}
 
 
 def _safe_text(value, limit=500):
@@ -147,7 +163,30 @@ class EInvoiceSubmission(models.Model):
         readonly=True, help="The provider and the environment (sandbox, production) this document was submitted to. "
         "It is never sent to, or asked of, another one.")
 
-    _key_unique = models.Constraint('unique(idempotency_key)', 'A document revision is submitted once.')
+    # --- what it was bound to when it was queued (see _nc_bound_route); it never changes
+    route_generation = fields.Integer(readonly=True, required=True, default=0)
+    account_key = fields.Char(readonly=True)
+    tenant_key = fields.Char(readonly=True)
+    fiscal_key = fields.Char(readonly=True, index=True, help="Environment, taxpayer, kind and number.")
+    superseded = fields.Boolean(readonly=True, help="A correction with a new identity took its place.")
+    origin_id = fields.Many2one(
+        'ncollection.einvoice.submission', string='Original, sent through another connection', readonly=True,
+        ondelete='restrict')
+    provider_status = fields.Char(string="Status at the provider", readonly=True)
+    awaiting_send = fields.Boolean(readonly=True, help="The provider holds it and did not send it on yet.")
+    provider_ended = fields.Boolean(readonly=True, help="The provider reports nothing further, and its last word "
+                                    "needs a decision by written evidence.")
+    review_code = fields.Char(string='The provider reported', readonly=True, help="Something its documentation does "
+                              "not explain well enough to change a state of the e-invoice.")
+    absence_checks = fields.Integer(readonly=True, help="How often in a row the ASP said it does not hold it.")
+    absence_checked_at = fields.Datetime(readonly=True)
+
+    _key_unique = models.UniqueIndex("(idempotency_key) WHERE state <> 'withdrawn'",
+                                     'A document revision is submitted once.')
+    _fiscal_unique = models.UniqueIndex(
+        "(fiscal_key) WHERE fiscal_key IS NOT NULL AND superseded IS NOT TRUE "
+        "AND state NOT IN ('rejected', 'dead', 'withdrawn')",
+        'An e-invoice with this number was already submitted for this taxpayer.')
     _correlation_unique = models.Constraint('unique(correlation_id)', 'A correlation id identifies one submission.')
 
     @api.model_create_multi
@@ -159,6 +198,12 @@ class EInvoiceSubmission(models.Model):
     def write(self, vals):
         if not self.env.su:
             raise UserError(self.env._("Submissions are written by the e-invoicing engine only."))
+        for name in BINDING & set(vals):
+            for submission in self:
+                old = submission[name]
+                old = old.id if isinstance(old, models.BaseModel) else old
+                if old and old != vals[name]:  # also for the engine itself: evidence is not re-addressed
+                    raise UserError(self.env._("What a submission was sent as, and where, never changes."))
         return super().write(vals)
 
     @api.ondelete(at_uninstall=False)
@@ -244,6 +289,15 @@ class EInvoiceSubmissionSend(models.Model):
             return cr.fetchone()[0]
 
     @api.model
+    def _nc_attempt_state(self, submission):
+        """In the words of lib/routing_policy.py, from what every worker committed."""
+        with self.env.registry.cursor() as cr:
+            cr.execute('SELECT count(*), count(*) FILTER (WHERE cleared_at IS NULL) '
+                       'FROM ncollection_einvoice_submission_send WHERE submission_id = %s', (submission.id,))
+            sent, still_open = cr.fetchone()
+        return 'unknown' if still_open else 'confirmed_absent' if sent else 'never_attempted'
+
+    @api.model
     def _nc_open(self, submission, number):
         with self.env.registry.cursor() as cr:
             self.with_env(self.env(cr=cr)).sudo().create({'submission_id': submission.id, 'number': number})
@@ -314,6 +368,9 @@ class EInvoiceTransport(models.Model):
     transport_attempts = fields.Integer(related='current_submission_id.attempt_count')
     transport_next_attempt = fields.Datetime(related='current_submission_id.next_attempt_at')
     transport_error = fields.Char(related='current_submission_id.error_message')
+    transport_provider_status = fields.Char(related='current_submission_id.provider_status')
+    transport_review_code = fields.Char(related='current_submission_id.review_code')
+    transport_provider_ended = fields.Boolean(related='current_submission_id.provider_ended')
     transport_outcome_unknown = fields.Boolean(related='current_submission_id.outcome_unknown')
     correlation_id = fields.Char(related='current_submission_id.correlation_id')
 
@@ -326,7 +383,7 @@ class EInvoiceTransport(models.Model):
     def _compute_is_test_environment(self):
         """Sent to a sandbox, or about to be: such a document is never issued, and the screen must say so."""
         providers = {provider.company_id: provider._nc_is_test() for provider in self.env[
-            'ncollection.einvoice.provider'].sudo().search([('company_id', 'in', self.company_id.ids)])}
+            'ncollection.einvoice.provider'].sudo()._nc_outgoing(self.company_id)}
         for record in self:
             sent_to = record.sudo().current_submission_id.environment
             record.is_test_environment = (
@@ -371,10 +428,10 @@ class EInvoiceTransport(models.Model):
 
     def _nc_provider(self):
         self.ensure_one()
-        provider = self.env['ncollection.einvoice.provider'].sudo().search(
-            [('company_id', '=', self.company_id.id)], limit=1)
+        provider = self.env['ncollection.einvoice.provider'].sudo()._nc_outgoing(self.company_id)
         if not provider or not provider.adapter:
-            raise UserError(self.env._("No ASP is configured for %s.", self.company_id.name))
+            raise UserError(self.env._("No ASP is in use for %s. An e-invoicing activation administrator puts a "
+                                       "connection to use.", self.company_id.name))
         return provider
 
     def _nc_adapter(self, provider):
@@ -396,18 +453,27 @@ class EInvoiceTransport(models.Model):
             record._nc_freeze_move()
             record._nc_require_unchanged()
             engine = record.sudo()
+            self.env['ncollection.einvoice.config']._nc_hold_intake(record.company_id)
             provider = engine._nc_provider()
+            if provider.nc_link_state != 'active':
+                raise UserError(self.env._("The service provider of %s is being changed.", record.company_id.name))
             request = self.env['ncollection.einvoice.adapter'].sudo()._nc_submission_request(engine)
             provider._nc_require_live()
+            provider._nc_require_capability(request)
+            origin = engine._nc_foreign_origin(provider)
+            # what this transaction corrected or withdrew frees its number before the index is asked
+            self.env['ncollection.einvoice.submission'].flush_model()
             existing = self.env['ncollection.einvoice.submission'].sudo().search(
-                [('idempotency_key', '=', request.idempotency_key)], limit=1)
+                [('idempotency_key', '=', request.idempotency_key), ('state', '!=', 'withdrawn')], limit=1)
             if existing:
                 continue
             submission = self.env['ncollection.einvoice.submission'].sudo().create({
                 'einvoice_id': record.id, 'provider_id': provider.id, 'revision': record.revision,
                 'xml_sha256': request.xml_sha256, 'idempotency_key': request.idempotency_key,
                 'correlation_id': request.correlation_id, 'next_attempt_at': fields.Datetime.now(),
-                'environment': provider._nc_environment(),
+                'environment': provider._nc_environment(), 'origin_id': origin.id,
+                'fiscal_key': engine._nc_fiscal_key(provider._nc_environment()),
+                **provider._nc_binding(),
             })
             engine._transition('submission_state', 'queued', 'submission_queued',
                                'correlation %s' % submission.correlation_id)
@@ -433,6 +499,13 @@ class EInvoiceTransport(models.Model):
             submission.provider_id._nc_require_live()
             if submission.state not in ('attention', 'dead') or record.superseded_by_id:
                 raise UserError(self.env._("Only a submission waiting for an administrator can be restarted."))
+            provider = submission.provider_id
+            if not submission.outcome_unknown and (  # an unknown one is only asked about, and that is always allowed
+                    provider.nc_link_state not in OUTGOING
+                    or submission.route_generation != provider.nc_generation):
+                raise UserError(self.env._(
+                    "This e-invoice was queued for a connection that is not in use any more, so it cannot be sent. An "
+                    "activation administrator takes it back on that connection; then submit it again."))
             if submission.state == 'dead':
                 record._nc_freeze_move()
                 record._nc_require_unchanged()
@@ -470,7 +543,8 @@ class EInvoiceSubmissionEngine(models.Model):
                 channel=CHANNEL, priority=PRIORITY_SUBMIT + behind,
                 eta=eta if eta and eta > fields.Datetime.now() else None,
                 description='E-invoice submit %s' % submission.einvoice_id.name,
-                identity_key='nc-einv-submit-%s-%d' % (submission.idempotency_key, submission.attempt_count),
+                identity_key='nc-einv-submit-%s-%s-%d' % (
+                    submission.idempotency_key, submission.id, submission.attempt_count),
             )._nc_job_submit()
 
     def _nc_enqueue_poll(self):
@@ -478,7 +552,7 @@ class EInvoiceSubmissionEngine(models.Model):
             submission.with_company(submission.company_id).with_delay(
                 channel=CHANNEL, priority=PRIORITY_STATUS,
                 description='E-invoice status %s' % submission.einvoice_id.name,
-                identity_key='nc-einv-poll-%s' % submission.idempotency_key,
+                identity_key='nc-einv-poll-%s-%s' % (submission.idempotency_key, submission.id),
             )._nc_job_poll()
 
     @api.model
@@ -498,7 +572,8 @@ class EInvoiceSubmissionEngine(models.Model):
         due.filtered(lambda sub: sub.provider_id in providers)._nc_enqueue()
         # company by company, each with its own share: one company's thousands never hold up another's few. What does
         # not fit is still due at the next run, the longest waiting first
-        for provider in self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]):
+        for provider in self.env['ncollection.einvoice.provider'].sudo().search(
+                [('adapter', '!=', False)] + LISTENING_DOMAIN):
             if self.env['ncollection.einvoice.health']._nc_held_until(provider):
                 continue
             Sub.search([
@@ -532,6 +607,8 @@ class EInvoiceSubmissionEngine(models.Model):
             return 'nothing to do (%s)' % sub.state
         if not sub.provider_id._nc_ready():
             return 'switched off'  # it stays queued: the cron enqueues it again once e-invoicing is back on
+        # held until this transaction ends: the provider of a company is never changed under a document on its way
+        route = self.env['ncollection.einvoice.route']._nc_hold(sub.company_id, scope_of(sub.environment))
         health = self.env['ncollection.einvoice.health']
         held = health._nc_held_until(sub.provider_id, ('authentication', 'rate_limited'))
         if held:
@@ -550,7 +627,9 @@ class EInvoiceSubmissionEngine(models.Model):
         # without an open send nothing has left until the new intent is committed: a failure before it is certain
         result, called, reconciling = None, bool(since), bool(since)
         try:
-            sub._nc_require_environment()
+            sub._nc_require_destination()
+            if not since:
+                sub._nc_require_route(route)
             adapter = einvoice._nc_adapter(sub.provider_id)
             request = self.env['ncollection.einvoice.adapter'].sudo()._nc_submission_request(einvoice)
             request = contract.SubmissionRequest(**{**request.__dict__, 'correlation_id': sub.correlation_id})
@@ -561,6 +640,7 @@ class EInvoiceSubmissionEngine(models.Model):
                 result = sub._nc_reconcile(adapter, request, since, sends)
             if result is None:
                 called = reconciling = False
+                sub._nc_require_route(route)  # asking is always allowed, sending only while this route is in use
                 sends._nc_open(sub, number)
                 called = True
                 result = adapter.submit(request)
@@ -578,13 +658,42 @@ class EInvoiceSubmissionEngine(models.Model):
         health._nc_note(sub.provider_id, result.error)
         return outcome
 
-    def _nc_require_environment(self):
-        """The provider must be the one, and in the environment, this document was submitted to: another one would
-        truthfully say that it does not know the document."""
-        if self.environment and self.environment != self.provider_id._nc_environment():
+    def _nc_bound_route(self):
+        """The route this submission was queued for, from its own columns."""
+        self.ensure_one()
+        return policy.Route(self.tenant_key or '', self.company_id.id, scope_of(self.environment),
+                            self.provider_id.id, (self.environment or '').split(':')[0], self.account_key or '',
+                            self.route_generation)
+
+    def _nc_require_destination(self):
+        """The connection must still be the provider, environment and account this document was submitted to: another
+        one would truthfully say that it does not know the document."""
+        provider = self.provider_id
+        if self.environment and self.environment != provider._nc_environment():
             raise contract.AdapterError(
                 contract.ErrorCategory.CONFIGURATION, 'environment-changed',
                 'the document was submitted to %s; the provider is now set to another' % self.environment)
+        try:
+            bound = self._nc_bound_route()
+            # a renamed database may still ASK about its own documents; it sends nothing (_nc_require_route)
+            policy.authorize_read(bound, replace(provider._nc_policy_route(self.route_generation),
+                                                 tenant=bound.tenant))
+        except policy.Blocked:
+            raise contract.AdapterError(
+                contract.ErrorCategory.CONFIGURATION, 'account-changed',
+                'the connection no longer speaks for the account this document was submitted with') from None
+
+    def _nc_require_route(self, active):
+        """The last word before a document leaves. ``active`` is the route in use, locked by this transaction."""
+        sends = self.env['ncollection.einvoice.submission.send']
+        try:
+            policy.authorize_send(
+                self._nc_bound_route(), self.provider_id._nc_policy_route(self.route_generation), active,
+                state=sends._nc_attempt_state(self), enabled=self.provider_id._nc_ready())
+        except policy.Blocked as exc:
+            raise contract.AdapterError(
+                contract.ErrorCategory.CONFIGURATION, exc.code,
+                'not sent: the connection it was queued for is not the one in use') from None
 
     def _nc_reconcile(self, adapter, request, since, sends):
         """An earlier send has no known outcome: ask the provider, never send blind. Returns the recovered result, a
@@ -592,17 +701,25 @@ class EInvoiceSubmissionEngine(models.Model):
         not hold the document (its open intents are cleared and it may be sent)."""
         self.ensure_one()
         found = adapter.find_submission(request)
+        if found is None and 'proof_of_absence' not in adapter.CAPABILITIES:
+            raise contract.AdapterError(contract.ErrorCategory.CONFIGURATION, 'absence-unproven',
+                                        'this provider cannot prove that it does not hold a document')
         if found is not None:
             self.einvoice_id._log('reconciled', 'the ASP already holds the document: %s' % found.asp_document_id)
             return found
-        waited = fields.Datetime.now() - since
-        if waited < RECONCILE_GRACE:
+        now, ready_at = fields.Datetime.now(), since + RECONCILE_GRACE
+        if not self.absence_checked_at or now - self.absence_checked_at >= ABSENCE_SPACING:
+            self.write({'absence_checks': self.absence_checks + 1, 'absence_checked_at': now})
+        if self.absence_checks < ABSENCE_CHECKS:
+            ready_at = max(ready_at, self.absence_checked_at + ABSENCE_SPACING)
+        if now < ready_at:
             return contract.SubmissionResult(
                 status='failed', correlation_id=request.correlation_id, idempotency_key=request.idempotency_key,
                 error=contract.AdapterError(
                     contract.ErrorCategory.TRANSIENT, 'outcome-unknown',
                     'the ASP does not show the document yet; it is asked again before anything is sent',
-                    retry_after=int((RECONCILE_GRACE - waited).total_seconds()) + 1))
+                    retry_after=int((ready_at - now).total_seconds()) + 1))
+        self.write({'absence_checks': 0, 'absence_checked_at': False})
         sends._nc_clear(self, 'absent')
         self.einvoice_id._log('reconciled', 'the ASP does not hold the document; it is sent again')
         return None
@@ -711,7 +828,7 @@ class EInvoiceSubmissionEngine(models.Model):
         interval = sub.provider_id._nc_status_interval(age, sub.idempotency_key)
         sub.write({'last_polled_at': now, 'next_poll_at': now + interval if interval else False})
         try:
-            sub._nc_require_environment()
+            sub._nc_require_destination()
             status = sub.einvoice_id._nc_adapter(sub.provider_id).fetch_status(sub.asp_document_id,
                                                                                sub.correlation_id)
         except contract.AdapterError as exc:
@@ -724,7 +841,10 @@ class EInvoiceSubmissionEngine(models.Model):
             sub.poll_failures = failures
             return 'poll failed'
         health._nc_note(sub.provider_id)
-        sub.write({'last_synced_at': now, 'poll_failures': 0})
+        sub.write({'last_synced_at': now, 'poll_failures': 0, 'awaiting_send': status.awaiting_send,
+                   'provider_status': status.provider_status and _safe_text(status.provider_status, 64),
+                   'provider_ended': status.settled and any(
+                       (event.metadata or {}).get('needs_review') for event in status.events)})
         self.env['ncollection.einvoice.event']._nc_ingest(sub.provider_id, list(status.events), 'poll')
         sub.einvoice_id._nc_archive_artifacts(status.artifacts)
         if not status.incomplete and (status.settled or not sub.einvoice_id._nc_awaits_provider()):
@@ -835,6 +955,14 @@ class EInvoiceEventEngine(models.Model):
         target = EVENT_MAP.get((event.kind, event.status))
         if not target:
             event.write({'state': 'ignored', 'note': 'unknown event kind or status'})
+            code = json.loads(event.metadata_json or '{}').get('needs_review')
+            if code:
+                # the provider says something about the document whose meaning its documentation leaves open. No state
+                # is guessed from it; a person reads it (alert 'provider_review')
+                einvoice.submission_ids.filtered(
+                    lambda sub: sub.provider_id == event.provider_id and sub.state == 'done')[:1].write(
+                        {'review_code': _safe_text(str(code), 64)})
+                einvoice._log('provider_review', _safe_text(str(code), 64))
             return True
         dimension, new_state = target
         if new_state == 'tdd_available' and einvoice.fta_state in ('reported', 'report_failed'):

@@ -17,7 +17,8 @@ retention.py).
 from odoo import api, models
 from odoo.exceptions import UserError
 
-_ARCHIVE_MODELS = ('ncollection.einvoice', 'ncollection.einvoice.inbound', 'ncollection.einvoice.export')
+_ARCHIVE_MODELS = ('ncollection.einvoice', 'ncollection.einvoice.inbound', 'ncollection.einvoice.export',
+                   'ncollection.einvoice.route.event')
 _IMMUTABLE = {
     'datas',
     'raw',
@@ -43,6 +44,17 @@ class IrAttachment(models.Model):
 
     def _nc_in_einvoice_archive(self):
         return self.filtered(lambda attachment: attachment.res_model in _ARCHIVE_MODELS)
+
+    def _nc_archive_copy(self, record):
+        """The same files as evidence of ``record``: unchangeable from now on, wherever the originals were (also in
+        the archive of something else, perhaps of another company). The caller proved that the user may read them."""
+        archive = self.filtered(lambda file: file.res_model == record._name and file.res_id == record.id)
+        copies = archive
+        for attachment in self - archive:
+            copies |= self.create({
+                'name': attachment.name, 'raw': attachment.raw, 'mimetype': attachment.mimetype, 'public': False,
+                'res_model': record._name, 'res_id': record.id, 'company_id': record.company_id.id})
+        return copies
 
     @api.model_create_multi
     def create(self, vals_list):

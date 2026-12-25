@@ -22,6 +22,7 @@ def sign(secret, timestamp, nonce, body):
 
 class FakeAdapter(contract.AdapterBase):
     code = 'nc_test_fake'
+    CAPABILITIES = contract.KNOWN_CAPABILITIES
 
     def __init__(self, provider, secrets, clock=time.time):
         super().__init__(provider, secrets)

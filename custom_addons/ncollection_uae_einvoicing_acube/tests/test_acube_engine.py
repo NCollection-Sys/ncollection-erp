@@ -12,6 +12,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contract
+from odoo.addons.ncollection_uae_einvoicing.tests.common import use_connection
 from odoo.addons.ncollection_uae_einvoicing.tests.test_inbound import BUYER_TIN, SELLER_TIN, InboundCase
 from odoo.addons.queue_job.tests.common import trap_jobs
 
@@ -28,7 +29,12 @@ class TestAcubeEngine(InboundCase):
         cls.sender = cls.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'A-Cube (seller)', 'company_id': cls.company.id, 'adapter': 'acube',
              'nc_acube_account': 'own'})
-        cls.provider.write({'name': 'A-Cube (buyer)', 'adapter': 'acube', 'nc_acube_account': 'own'})
+        use_connection(cls.sender)
+        fake = cls.provider  # the fixture's connection is replaced, the way a company changes its provider
+        cls.provider = cls.env['ncollection.einvoice.provider'].sudo().create(
+            {'name': 'A-Cube (buyer)', 'company_id': cls.tenant.id, 'adapter': 'acube', 'nc_acube_account': 'own'})
+        fake.sudo().action_nc_drain()
+        use_connection(cls.provider)
 
     def setUp(self):
         super().setUp()
@@ -68,43 +74,42 @@ class TestAcubeEngine(InboundCase):
         with trap_jobs():
             return submission._nc_job_poll()
 
-    def test_the_environment_is_fixed_by_the_first_submission(self):
-        _record, submission = self._queued()
-        self.assertEqual(submission.environment, 'acube:sandbox')
-        self._run(submission)
-        with self.assertRaises(UserError):
-            self.sender.write({'nc_acube_environment': 'production'})
-        # nor by way of "no provider"
-        self._run(submission)
-        self.sender.write({'adapter': False})
-        with self.assertRaises(UserError):
-            self.sender.write({'adapter': 'acube', 'nc_acube_environment': 'production'})
-        self.sender.write({'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
-        with self.assertRaises(UserError):
-            self.sender.write({'company_id': self._company('Elsewhere LLC', tin='1456789012').id})
+    def test_the_identity_is_fixed_by_the_first_use(self):
+        for vals in ({'nc_acube_environment': 'production'}, {'nc_acube_account': 'platform'}, {'adapter': False},
+                     {'company_id': self._company('Elsewhere LLC', tin='1456789012').id}):
+            with self.assertRaises(UserError, msg=str(vals)), self.env.cr.savepoint():
+                self.sender.write(vals)
+            self.sender.invalidate_recordset()
+        self.assertEqual(self.sender._nc_environment(), 'acube:sandbox')
 
-    def test_the_environment_is_fixed_by_the_first_received_document(self):
-        provider = self.provider
-        provider.sudo().write({'nc_inbound_cursor': '{"invoices": "2026-12-01T00:00:00+00:00"}'})
-        provider.write({'nc_acube_environment': 'production'})
-        self.assertFalse(provider.nc_inbound_cursor, 'a position in the sandbox list is not one in production')
-        provider.write({'nc_acube_environment': 'sandbox'})
-        record, _submission = self._queued()
-        mine = 'invoices:' + self.servers[provider.id].receive(
+    def test_a_connection_being_prepared_may_still_change(self):
+        draft = self.env['ncollection.einvoice.provider'].create(
+            {'name': 'Next', 'company_id': self.company.id, 'adapter': 'acube'})
+        draft.sudo().write({'state': 'verified', 'nc_inbound_cursor': '{"invoices": "2026-12-01T00:00:00+00:00"}'})
+        draft.action_nc_approve()
+        draft.write({'nc_acube_account': 'own'})
+        self.assertEqual((draft.nc_link_state, draft.state), ('staged', 'configured'), 'checked and approved anew')
+        draft.write({'nc_acube_environment': 'production'})
+        self.assertFalse(draft.nc_inbound_cursor, 'a position in the sandbox list is not one in production')
+
+    def test_sandbox_and_production_never_meet_in_one_company(self):
+        record, submission = self._queued()
+        self._run(submission)
+        production = {'name': 'Real', 'adapter': 'acube', 'nc_acube_environment': 'production'}
+        Provider = self.env['ncollection.einvoice.provider']
+        sender = Provider.create(dict(production, company_id=self.company.id))
+        self.assertTrue(sender._nc_other_environment(), 'it sent test documents')
+        mine = 'invoices:' + self.servers[self.provider.id].receive(
             record.invoice_number, record.xml_attachment_id.raw, BUYER_TIN, SELLER_TIN)
         with trap_jobs():
-            self.env['ncollection.einvoice.inbound']._nc_job_fetch(provider.id, mine)
-        self.assertEqual(provider.nc_inbound_environment, 'acube:sandbox')
-        with self.assertRaises(UserError):
-            provider.write({'nc_acube_environment': 'production'})
-        provider.write({'adapter': False})
-        with self.assertRaises(UserError):
-            provider.write({'adapter': 'acube', 'nc_acube_environment': 'production'})
-        provider.write({'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
-        # nor by way of ANOTHER ASP that delivered a document in between: no environment is forgotten
-        provider.sudo().write({'nc_inbound_environment': 'acube:sandbox,other'})
-        with self.assertRaises(UserError):
-            provider.write({'nc_acube_environment': 'production'})
+            self.env['ncollection.einvoice.inbound']._nc_job_fetch(self.provider.id, mine)
+        self.assertEqual(self.provider.nc_inbound_environment, 'acube:sandbox')
+        receiver = Provider.create(dict(production, company_id=self.tenant.id))
+        self.assertTrue(receiver._nc_other_environment(), 'it received test documents')
+        for connection in (sender, receiver):
+            connection.sudo().state = 'verified'
+            with self.assertRaises(UserError), self.env.cr.savepoint():
+                connection.action_nc_approve()
 
     def test_an_invoice_from_sending_to_its_final_states(self):
         record, submission = self._queued()
@@ -192,17 +197,24 @@ class TestAcubeEngine(InboundCase):
             self.assertEqual(self._run(submission), 'retry')
         self.assertEqual((submission.outcome_unknown, submission.error_code), (True, 'accepted-without-id'))
 
-    def test_the_account_cannot_change_while_an_outcome_is_unknown(self):
+    def test_the_account_of_a_connection_in_use_never_changes(self):
+        """Not only while an outcome is unknown: every document it ever sent is answered by that account."""
         _record, submission = self._queued()
         Secret = self.env['ncollection.einvoice.secret']
-        Secret._nc_check_account_change(self.sender, 'email')
+
+        def refused():
+            with self.assertRaises(UserError):
+                Secret._nc_check_account_change(self.sender, 'email')
+            Secret._nc_check_account_change(self.sender, 'password')  # a rotated password is the same account
+        refused()
         self.server.lose_next_answer = True
         self._run(submission)
-        with self.assertRaises(UserError):
-            Secret._nc_check_account_change(self.sender, 'email')
-        Secret._nc_check_account_change(self.sender, 'password')  # a rotated password is the same account
+        refused()
         self.assertEqual(self._run(submission), 'accepted')
-        Secret._nc_check_account_change(self.sender, 'email')
+        refused()
+        draft = self.env['ncollection.einvoice.provider'].create(
+            {'name': 'Next', 'company_id': self.company.id, 'adapter': 'acube'})
+        Secret._nc_check_account_change(draft, 'email')
 
     def test_a_document_not_listed_yet_is_waited_for(self):
         _record, submission = self._queued()

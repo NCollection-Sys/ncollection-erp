@@ -313,7 +313,19 @@ class TestExplicitDecisions(OperationCase):
 
     def test_the_confirmation_is_explicit_complete_and_about_this_company(self):
         record = self._validated_einvoice()
-        self._live()
+        tests_only = self.provider
+        environment = patch.object(type(self.provider), '_nc_environment', lambda provider: (
+            '%s:%s' % (tests_only.adapter, 'sandbox' if provider == tests_only else 'production')))
+        environment.start()
+        self.addCleanup(environment.stop)
+        # production is a connection of its own: the one checked and used for tests never becomes it
+        old, self.provider = self.provider, self.provider.sudo().create(
+            {'name': 'Fake ASP (production)', 'company_id': self.company.id})
+        self.env.flush_all()
+        self.env.cr.execute('UPDATE ncollection_einvoice_provider SET adapter = %s WHERE id = %s',
+                            (old.adapter, self.provider.id))
+        self.provider.invalidate_recordset()
+        self.provider.state = 'verified'
         with self.assertRaises(AccessError):
             self._wizard(self.manager)
         with self.assertRaises(UserError):  # not verified, taxes not mapped
@@ -326,12 +338,30 @@ class TestExplicitDecisions(OperationCase):
         self.provider.invalidate_recordset()
         self.assertTrue(self.provider.nc_live_ok)
         self.assertEqual(self.provider.nc_live_confirmed_by, self.operator)
+        mine = self.provider.with_user(self.operator)
+        with self.assertRaisesRegex(UserError, 'appointment'):
+            mine.action_nc_approve()
+        mine.write({'nc_appointment_reference': 'EMT-1', 'nc_appointment_date': fields.Date.today(),
+                    'nc_appointment_attachment_ids': [(0, 0, {'name': 'appointment.pdf', 'raw': b'evidence'})]})
+        mine.action_nc_approve()
+        old.with_user(self.operator).action_nc_drain()
+        mine.action_nc_activate()
+        self.assertEqual((old.nc_link_state, self.provider.nc_link_state), ('archived', 'active'),
+                         'a sandbox brings nothing into the books of a company that is live')
+        self.adapter = self._make_adapter(type(self.adapter))
         submission, _t = self._submit(record)
         self.assertEqual(self._run(submission), 'accepted')
-        # another company number is another confirmation; what was sent is still followed
+        # another company number is another taxpayer's account: it is not asked about this document (it could say, and
+        # truthfully, that it does not know it), the administrator is told, and it is followed again once it is back
         self.company.partner_id.nc_tin = '1999999999'
         self.provider.invalidate_recordset()
         self.assertFalse(self.provider.nc_live_ok)
+        self.assertEqual(submission._nc_job_poll(), 'poll failed')
+        self.assertEqual(self.env['ncollection.einvoice.alert']._nc_findings(self.company)['quarantine'], 1)
+        self.assertEqual(submission.state, 'done')
+        self.company.partner_id.nc_tin = '1987654321'
+        self.provider.invalidate_recordset()
+        submission.sudo().next_poll_at = False
         self.assertEqual(submission._nc_job_poll(), 'polled')
 
     def test_a_queued_document_waits_when_production_is_stopped(self):
@@ -374,6 +404,7 @@ class TestExplicitDecisions(OperationCase):
     def test_the_problems_are_named(self):
         self.config.enabled = False
         self.company.partner_id.nc_tin = False
+        self.provider.sudo().state = 'configured'
         problems = ' '.join(self.provider._nc_live_problems())
         for word in ('switched off', 'no TIN', 'not verified'):
             self.assertIn(word, problems)

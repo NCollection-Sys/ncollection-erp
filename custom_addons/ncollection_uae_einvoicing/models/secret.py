@@ -34,7 +34,7 @@ class EInvoiceSecret(models.Model):
     _rec_name = 'secret_name'
 
     company_id = fields.Many2one('res.company', required=True, index=True, ondelete='cascade')
-    provider_id = fields.Many2one('ncollection.einvoice.provider', required=True, ondelete='cascade')
+    provider_id = fields.Many2one('ncollection.einvoice.provider', required=True, ondelete='cascade')  # unused ones
     secret_name = fields.Char(required=True, help="A label chosen by the provider adapter, e.g. 'api_token'.")
     ciphertext = fields.Char(groups='ncollection_uae_einvoicing.group_einvoice_service', copy=False, prefetch=False)
     key_version = fields.Integer(default=1, readonly=True)
@@ -76,15 +76,26 @@ class EInvoiceSecret(models.Model):
             raise UserError(self.env._("A credential's identity cannot be changed; set it again instead."))
         return super().write(vals)
 
+    @api.ondelete(at_uninstall=False)
+    def _nc_keep_the_account(self):
+        for secret in self:
+            provider = secret.provider_id.sudo()
+            adapter = contract.find(provider.adapter)
+            if provider.nc_generation and (not adapter or secret.secret_name in adapter.ACCOUNT_SECRETS):
+                raise UserError(self.env._(
+                    "This connection was already used with its account: without it nobody could ask what became of "
+                    "its e-invoices. The account cannot be deleted."))
+            provider._nc_note_event('credential', detail='deleted: %s' % secret.secret_name)
+
     @api.model
     def _nc_check_account_change(self, provider, secret_name):
-        """Another account may truthfully say it does not know a document this one sent; it would be sent twice."""
+        """Another account may truthfully say it does not know a document this one sent; it would be sent twice. So who
+        logs in is fixed by the first use of a connection; what they log in with may be renewed at any time."""
         adapter = contract.find(provider.adapter)
-        if adapter and secret_name in adapter.ACCOUNT_SECRETS and self.env['ncollection.einvoice.submission'].sudo(
-        ).search_count([('provider_id', '=', provider.id), ('outcome_unknown', '=', True)], limit=1):
+        if adapter and secret_name in adapter.ACCOUNT_SECRETS and provider.nc_generation:
             raise UserError(self.env._(
-                "The outcome of a submission is still unknown, so the provider account cannot change. Settle it first "
-                "(a new password for the same account can be set at any time)."))
+                "This connection was already used with its account, so the account cannot change (a new password for "
+                "the same account can be set at any time). Create another connection for another account."))
 
     @api.model
     def set_secret(self, provider, secret_name, plaintext):
@@ -112,6 +123,11 @@ class EInvoiceSecret(models.Model):
             raise UserError(str(exc)) from None
         values = {'ciphertext': blob, 'key_version': version, 'set_by': self.env.user.id,
                   'set_at': fields.Datetime.now()}
+        provider._nc_note_event('credential', detail=secret_name)  # its name and who; never a value
+        if adapter and secret_name in adapter.ACCOUNT_SECRETS:
+            # what was checked and approved was the account set until now. Written on the provider's own row, so an
+            # activation that runs at this moment and this change cannot both succeed
+            provider.sudo()._nc_unverify()
         if record:
             record.sudo().write(values)  # the single sudo: ciphertext is service-only at the ORM
             return record

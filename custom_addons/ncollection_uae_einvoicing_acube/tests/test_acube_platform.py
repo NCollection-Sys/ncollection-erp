@@ -14,6 +14,8 @@ from odoo.addons.ncollection_uae_einvoicing.lib import adapter_contract as contr
 from odoo.addons.queue_job.exception import RetryableJobError
 from odoo.addons.queue_job.tests.common import trap_jobs
 
+from odoo.addons.ncollection_uae_einvoicing.tests.common import use_connection
+
 from ..lib import acube
 from .scripted_acube import ScriptedAcube, ubl
 from .test_acube_adapter import OTHER_TIN, OWNER_TIN, STRANGER_TIN, TOKEN, AcubeCase, provider_of, webhook
@@ -281,6 +283,7 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
     def test_another_customers_webhook_leaves_no_trace(self):
         """The operator's account announces every customer's documents to every tenant: one that logged them would
         show its owner when, and how often, the others trade."""
+        use_connection(self.provider)
         Log, uuid = self.env['ncollection.einvoice.webhook'], '01a0c453-5398-728c-8b10-84dd471cd797'
         for event_type in ('invoice.outbound', 'credit_note.outbound'):
             self.ingest(event_type, uuid, eventId='stranger-' + event_type).assert_jobs_count(0)
@@ -296,6 +299,7 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
         self.assertFalse(Log.search([('provider_id', '=', self.provider.id)]))
 
     def test_an_own_received_document_is_fetched_and_logged_once(self):
+        use_connection(self.provider)
         Log, Inbound = self.env['ncollection.einvoice.webhook'], self.env['ncollection.einvoice.inbound']
         uuid = self.server.receive('S-2', ubl('S-2', STRANGER_TIN, OWNER_TIN), OWNER_TIN, STRANGER_TIN)
         self.ingest('invoice.inbound', uuid)
@@ -325,6 +329,7 @@ class TestAcubeProviderRecord(PlatformFiles, TransactionCase):
 
     def test_looking_for_nothing_changes_nothing_a_user_can_read(self):
         """When it looked is when ANOTHER customer received a document."""
+        use_connection(self.provider)
         self.env.flush_all()
         self.env.cr.execute("UPDATE ncollection_einvoice_provider SET write_date = '2020-01-01' WHERE id = %s",
                             (self.provider.id,))
@@ -373,6 +378,10 @@ class TestAcubeTestEnvironment(TransactionCase):
         provider = self.env['ncollection.einvoice.provider'].create({
             'name': 'A-Cube', 'company_id': company.id, 'adapter': 'acube', 'nc_acube_environment': 'sandbox'})
         document = self.env['ncollection.einvoice'].new({'company_id': company.id})
+        self.assertFalse(document.is_test_environment, 'a connection being prepared says nothing about a document')
+        company.partner_id.nc_tin = OWNER_TIN
+        use_connection(provider)
+        document.invalidate_recordset(['is_test_environment'])
         inbound = self.env['ncollection.einvoice.inbound'].new(
             {'provider_id': provider.id, 'environment': provider._nc_environment()})
         self.assertTrue(document.is_test_environment)

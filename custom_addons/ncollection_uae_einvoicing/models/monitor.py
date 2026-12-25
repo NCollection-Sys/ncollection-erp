@@ -21,6 +21,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
+from ..lib import adapter_contract as contract
+from ..lib.routing_policy import OUTGOING
 from .guards import without_unsafe_defaults
 from .health import FAILURE_KINDS
 from .modes import FTA_OPEN, MODES
@@ -38,6 +40,7 @@ REPEATED_TRIES = 4
 POLL_FAILURES = 3
 DEADLINE_DAYS = 7
 RECENT = timedelta(days=7)
+DRAIN_LATE = timedelta(days=1)
 DAILY_READS = timedelta(days=45)
 ANSWER_AWAITED = timedelta(days=90)  # an answer that never came is reported this long, then it is history
 JOB_RETRIED = timedelta(days=1)  # work that is queued again by the schedule: an old failure says nothing any more
@@ -56,6 +59,12 @@ KINDS = [
     ('configuration', 'critical', 'The provider cannot be used as configured'),
     ('jobs_stale', 'critical', 'Background jobs are not running'),
     ('sync_overdue', 'critical', 'Received e-invoices were not checked for'),
+    ('provider_review', 'critical', 'The provider reported something that needs a decision'),
+    ('route', 'critical', 'E-invoices queued for a connection that is not in use'),
+    ('old_access', 'critical', 'A replaced connection cannot be read any more'),
+    ('quarantine', 'critical', 'A connection needs a review'),
+    ('drain', 'warning', 'A change of provider is not finished'),
+    ('inbound_none', 'warning', 'No service provider delivers received e-invoices'),
     ('jobs_failed', 'warning', 'Background jobs failed'),
     ('stuck', 'warning', 'E-invoices without progress'),
     ('fta_late', 'warning', 'FTA answer later than expected'),
@@ -131,6 +140,20 @@ class EInvoiceAlert(models.Model):
             'jobs_stale': _("Tell the system operator: the background worker or its schedule stopped."),
             'sync_overdue': _("Check the connection on the service provider. Nothing is lost: the next check reads "
                               "everything since the last one."),
+            'provider_review': self.env._(
+                "Open the e-invoice: it shows the provider's word. Ask the provider what happened before "
+                "anything is corrected or sent again."),
+            'route': self.env._(
+                "They are not sent by themselves. An activation administrator takes them back on the old "
+                "connection; then submit them again."),
+            'old_access': self.env._(
+                "Its answers are still awaited. Renew its credentials, or settle every open one with the "
+                "provider's written statement."),
+            'quarantine': self.env._("Open the connection: it says why. Nothing is sent through it."),
+            'inbound_none': self.env._(
+                "The service provider in use is not known to deliver received e-invoices here. Read them "
+                "in its own portal, or choose another provider."),
+            'drain': self.env._("New e-invoices are not accepted until the change is finished or cancelled."),
             'jobs_failed': _("Tell the system operator: a job stopped with an error and does not repeat itself."),
             'stuck': _("Open them and refresh the status. If nothing changes, ask the provider."),
             'inbound_missing': _("The provider lists them but they were not read yet. Check the connection."),
@@ -166,11 +189,17 @@ class EInvoiceAlert(models.Model):
         followed = (Domain('einvoice_id.superseded_by_id', '=', False)
                     & Domain('einvoice_id.mls_state', '!=', 'rejected'))
         warn, late_after = self.env['ncollection.einvoice.config']._nc_fta_limits(company)
+        # what a provider's interface cannot tell is not waited for: it is said on the document instead
+        connections = self.env['ncollection.einvoice.provider'].sudo().search([('company_id', '=', company.id)])
+        silent = {capability: Domain('provider_id', 'not in', connections.filtered(
+            lambda record: record.adapter and capability not in record._nc_capabilities()).ids)
+            for capability in ('tax_evidence', 'message_status')}
         # a document the buyer's side refused is reported to the authority all the same: its answer is owed too
         unanswered = (mine & Domain('state', '=', 'done') & Domain('einvoice_id.superseded_by_id', '=', False)
                       & Domain('einvoice_id.submission_state', '=', 'asp_accepted')
-                      & Domain('einvoice_id.fta_state', 'in', FTA_OPEN))
+                      & Domain('einvoice_id.fta_state', 'in', FTA_OPEN) & silent['tax_evidence'])
         return {
+            'provider_review': (SUB, mine & Domain('review_code', '!=', False)),
             'submission_failed': (E, current & kept & Domain('submission_state', '=', 'permanent_failure')),
             'submission_attention': (SUB, mine & Domain('state', '=', 'attention')),
             'rejected': (E, current & kept & refused),
@@ -184,9 +213,12 @@ class EInvoiceAlert(models.Model):
                 | Domain('state', '=', 'in_flight') & Domain('lease_until', '<', late)
                 | Domain('state', '=', 'done') & Domain('next_poll_at', '<', now - INBOUND_LATE)
                 | Domain('state', '=', 'done') & Domain('last_attempt_at', '<', now - DELIVERY_LATE)
-                & followed & Domain('einvoice_id.exchange_state', 'in', ('pending', 'retrying'))
+                & Domain('awaiting_send', '=', True)
+                | Domain('state', '=', 'done') & Domain('last_attempt_at', '<', now - DELIVERY_LATE)
+                & silent['message_status'] & followed
+                & Domain('einvoice_id.exchange_state', 'in', ('pending', 'retrying'))
                 # the daily reads ended (day 45) and the receiving side's answer is still missing
-                | Domain('state', '=', 'done') & followed
+                | Domain('state', '=', 'done') & silent['message_status'] & followed
                 & (Domain('next_poll_at', '=', False) | Domain('last_attempt_at', '<', now - DAILY_READS))
                 & Domain('last_attempt_at', '>=', now - ANSWER_AWAITED)
                 & Domain('last_attempt_at', '<', now - DELIVERY_LATE)
@@ -223,21 +255,49 @@ class EInvoiceAlert(models.Model):
             found[kind] = self.env[model].sudo().search_count(domain)
         config = self.env['ncollection.einvoice.config'].sudo().search([('company_id', '=', company.id)], limit=1)
         found['tax_mapping'] = len(config.unmapped_sale_tax_ids) if config.enabled else 0
-        provider = self.env['ncollection.einvoice.provider'].sudo().search(
-            [('company_id', '=', company.id), ('adapter', '!=', False)], limit=1)
+        connections = self.env['ncollection.einvoice.provider'].sudo().search([('company_id', '=', company.id)])
+        found.update(self._nc_connection_findings(connections))
+        for provider in connections.filtered(lambda record: record.adapter and record._nc_ready()):
+            self._nc_access_findings(provider, found, now)
+        return {kind: number for kind, number in found.items() if number}
+
+    @api.model
+    def _nc_connection_findings(self, connections):
+        now, found = fields.Datetime.now(), {}
+        found['quarantine'] = len(connections.filtered(
+            lambda record: record.nc_link_state == 'quarantined' or record._nc_identity_lost()))
+        found['quarantine'] += self.env[SUB].sudo().search_count([  # taken over without a claim on its number
+            ('provider_id', 'in', connections.ids), ('fiscal_key', '=', False), ('superseded', '=', False),
+            ('state', 'not in', ('rejected', 'dead', 'withdrawn'))])
+        found['inbound_none'] = int(
+            any(record.nc_link_state in OUTGOING for record in connections)
+            and not any(record._nc_listens() and 'inbound' in record._nc_capabilities() for record in connections))
+        found['route'] = self.env[SUB].sudo().search_count([
+            ('provider_id', 'in', connections.ids), ('state', 'in', ('queued', 'retry_wait')),
+            ('provider_id.nc_link_state', 'not in', OUTGOING)])
+        for record in connections:
+            if record.nc_link_state == 'draining':
+                started = record.nc_route_event_ids.filtered(lambda event: event.action == 'drain')[:1].at
+                found['drain'] = int(bool(started) and now - started >= DRAIN_LATE)
+            elif record.nc_link_state == 'retired' and record.nc_followed_count and (
+                    record.nc_health_ids.failure_kind in ('authentication', 'configuration')
+                    or not record.adapter or not contract.find(record.adapter)):
+                found['old_access'] = found.get('old_access', 0) + record.nc_followed_count
+        return found
+
+    @api.model
+    def _nc_access_findings(self, provider, found, now):
         health = provider.nc_health_ids
-        ready = bool(provider) and provider._nc_ready()
-        if ready and health.failure_kind in HEALTH_KINDS and (
+        if health.failure_kind in HEALTH_KINDS and (
                 health.failure_kind != 'connectivity' or now - health.failing_since >= CONNECTIVITY_AFTER):
-            found[health.failure_kind] = 1
-        if ready:
+            found.setdefault(health.failure_kind, 1)
+        if 'inbound' in provider._nc_capabilities():
             # from the last check that WORKED (or since it was set up), with room for one that failed
             since = provider.nc_inbound_polled_at or provider.create_date
             since = max(since, provider.nc_live_confirmed_at or since)
             if now - since > max(INBOUND_LATE, timedelta(minutes=4 * provider.nc_poll_inbound_minutes)):
                 found['sync_overdue'] = 1
-            found['jobs_stale'] = self._nc_stale_crons()
-        return {kind: number for kind, number in found.items() if number}
+        found['jobs_stale'] = self._nc_stale_crons()
 
     @api.model
     def _nc_stale_crons(self):
@@ -382,8 +442,7 @@ class EInvoiceMonitor(models.TransientModel):
         foreign.update(dict.fromkeys(FIGURES, False))  # the figures are read as superuser: own companies only
         for monitor in self - foreign:
             mine = Domain('company_id', '=', monitor.company_id.id)
-            provider = self.env['ncollection.einvoice.provider'].sudo().search(
-                mine & Domain('adapter', '!=', False), limit=1)
+            provider = self.env['ncollection.einvoice.provider'].sudo()._nc_outgoing(monitor.company_id)
             Sub, Inbound = self.env[SUB].sudo(), self.env[INBOUND].sudo()
             alerts = self.env['ncollection.einvoice.alert'].search(mine & Domain('state', '!=', 'resolved'))
             fta = mine & Domain('state', '=', 'done') & Domain('einvoice_id.superseded_by_id', '=', False) & Domain(
@@ -457,7 +516,8 @@ class AdminService(models.AbstractModel):
             row['count'] += alert.record_count
             row['companies'] += 1
             row['since'] = min(row['since'], alert.first_seen_at)
-        providers = env['ncollection.einvoice.provider'].search([('adapter', '!=', False)])
+        providers = env['ncollection.einvoice.provider'].search(
+            [('adapter', '!=', False), ('nc_link_state', 'in', OUTGOING)])
         checks = [provider.nc_inbound_polled_at for provider in providers if provider._nc_ready()]
         return {
             'alerts': [dict(row, since=fields.Datetime.to_string(row['since'])) for row in alerts.values()],

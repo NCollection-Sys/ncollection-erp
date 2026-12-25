@@ -41,7 +41,10 @@ HISTORY_FIELDS = ('at', 'actor_id', 'dimension', 'from_state', 'to_state', 'even
                   'attachment_id')
 SUBMISSION_FIELDS = ('revision', 'idempotency_key', 'correlation_id', 'state', 'attempt_count', 'asp_document_id',
                      'received_at', 'duplicate_seen', 'error_category', 'error_code', 'error_message', 'http_status',
-                     'provider_id', 'create_date')
+                     'provider_id', 'create_date', 'environment', 'route_generation', 'account_key', 'fiscal_key',
+                     'origin_id', 'superseded', 'outcome_unknown', 'provider_status', 'provider_ended', 'review_code',
+                     'absence_checks', 'last_synced_at')
+SEND_FIELDS = ('at', 'number', 'cleared_at', 'cleared_reason')
 ATTEMPT_FIELDS = ('at', 'number', 'outcome', 'error_category', 'error_code', 'http_status', 'retry_at')
 EVENT_FIELDS = ('source', 'message_id', 'kind', 'status', 'correlation_id', 'asp_document_id', 'occurred_at',
                 'metadata_json', 'state', 'note', 'applied_at')
@@ -50,7 +53,12 @@ INBOUND_FIELDS = ('message_id', 'asp_document_id', 'correlation_id', 'sender_end
                   'document_uuid', 'issue_date', 'due_date', 'currency_code', 'billing_reference', 'tax_exclusive',
                   'tax_total', 'tax_inclusive', 'payable', 'seller_name', 'seller_trn', 'seller_endpoint',
                   'buyer_trn', 'buyer_endpoint', 'state', 'reason_code', 'reason', 'partner_id', 'bill_id',
-                  'duplicate_of_id', 'provider_id', 'create_date')
+                  'duplicate_of_id', 'provider_id', 'create_date', 'environment')
+CONNECTION_FIELDS = ('name', 'nc_link_state', 'nc_generation', 'nc_bound_adapter', 'nc_bound_environment',
+                     'nc_bound_account', 'nc_approved_at', 'nc_approved_by', 'nc_activated_at', 'nc_activated_by',
+                     'nc_ended_at', 'nc_replaced_by_id', 'nc_appointment_reference', 'nc_appointment_date',
+                     'nc_review_reason')
+ROUTE_EVENT_FIELDS = ('at', 'actor_id', 'action', 'environment', 'generation', 'other_id', 'detail')
 INBOUND_HISTORY_FIELDS = ('at', 'actor_id', 'from_state', 'to_state', 'event', 'detail')
 
 
@@ -136,14 +144,17 @@ class EInvoiceExport(models.Model):
         for record in einvoices:
             folder = 'einvoices/%s-%s' % (export_package.safe_part(record.name), record.id)
             attachments = (record.history_ids.attachment_id | record.xml_attachment_id).sorted('id')
-            xmls = []
+            xmls, evidence = [], []
             for number, attachment in enumerate(attachments, 1):
                 raw = attachment.raw or b''
                 sha = hashlib.sha256(raw).hexdigest()
-                path = '%s/xml-%d-%s.xml' % (folder, number, sha[:12])
+                is_xml = (attachment.name or '').lower().endswith('.xml')
+                path = '%s/xml-%d-%s.xml' % (folder, number, sha[:12]) if is_xml else '%s/evidence-%d-%s' % (
+                    folder, number, export_package.safe_part(attachment.name))
                 files[path] = raw
-                xmls.append({'path': path, 'sha256': sha, 'attachment_id': attachment.id,
-                             'current': attachment == record.xml_attachment_id})
+                (xmls if is_xml else evidence).append({
+                    'path': path, 'sha256': sha, 'attachment_id': attachment.id,
+                    'current': attachment == record.xml_attachment_id})
             submissions = self.env['ncollection.einvoice.submission'].sudo().search(
                 [('einvoice_id', '=', record.id)], order='id')
             data = {
@@ -153,10 +164,14 @@ class EInvoiceExport(models.Model):
                                                                                      'date_from', 'date_to'))
                                            if record.self_billing_agreement_id else None),
                 'xml': xmls,
+                'evidence': evidence,
                 'findings': [_plain(v, FINDING_FIELDS) for v in record.validation_ids.sorted('id')],
                 'history': [_plain(h, HISTORY_FIELDS) for h in record.history_ids.sorted('id')],
                 'submissions': [dict(_plain(s, SUBMISSION_FIELDS),
-                                     attempts=[_plain(a, ATTEMPT_FIELDS) for a in s.attempt_ids.sorted('id')])
+                                     attempts=[_plain(a, ATTEMPT_FIELDS) for a in s.attempt_ids.sorted('id')],
+                                     sends=[_plain(i, SEND_FIELDS) for i in self.env[
+                                         'ncollection.einvoice.submission.send'].sudo().search(
+                                             [('submission_id', '=', s.id)], order='id')])
                                 for s in submissions],
                 'events': [_plain(e, EVENT_FIELDS) for e in self.env['ncollection.einvoice.event'].sudo().search(
                     [('einvoice_id', '=', record.id)], order='id')],
@@ -173,6 +188,20 @@ class EInvoiceExport(models.Model):
                     'received_xml_sha256': hashlib.sha256(raw).hexdigest() if raw else None,
                     'history': [_plain(h, INBOUND_HISTORY_FIELDS) for h in record.history_ids.sorted('id')]}
             files['%s/record.json' % folder] = export_package.dumps(data)
+        connections = self.env['ncollection.einvoice.provider'].sudo().search(
+            [('company_id', '=', company.id)], order='id')
+        for record in connections:
+            folder = 'connections/%s' % record.id
+            # also what an earlier approval rested on and was replaced since
+            evidence = record.nc_appointment_attachment_ids | self.env['ir.attachment'].sudo().search([
+                ('res_model', '=', 'ncollection.einvoice.route.event'),
+                ('res_id', 'in', record.nc_route_event_ids.ids)])
+            for number, attachment in enumerate(evidence.sorted('id'), 1):
+                files['%s/appointment-%d-%s' % (folder, number, export_package.safe_part(attachment.name))] = \
+                    attachment.raw or b''
+            files['%s/record.json' % folder] = export_package.dumps({
+                'connection': _plain(record, CONNECTION_FIELDS),
+                'history': [_plain(event, ROUTE_EVENT_FIELDS) for event in record.nc_route_event_ids.sorted('id')]})
         header = {
             'database': self.env.cr.dbname,
             'company': [company.id, company.name],
@@ -181,7 +210,7 @@ class EInvoiceExport(models.Model):
             'inbound': len(inbound),
             'contains': ['identity and states', 'payload', 'findings', 'history', 'archived XML with sha256',
                          'submissions and attempts', 'provider events and TDD / MLS references',
-                         'received documents'],
+                         'received documents', 'connections and their history'],
             'excludes': ['provider credentials', 'provider message bodies (never stored)'],
         }
         return files, header

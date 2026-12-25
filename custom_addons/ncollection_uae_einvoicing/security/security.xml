@@ -19,7 +19,7 @@
 
     <record id="group_einvoice_operator" model="res.groups">
         <field name="name">UAE e-invoicing: activation administrator</field>
-        <field name="comment">Switches on webhooks and confirms that a company's real e-invoices may leave. Implied by no group: a Platform Administrator who entered the workspace holds it, nobody else unless named.</field>
+        <field name="comment">Approves, activates, replaces and archives a company's service provider connection, switches on webhooks and confirms that a company's real e-invoices may leave. Implied by no group: a Platform Administrator who entered the workspace holds it, nobody else unless named.</field>
         <field name="implied_ids" eval="[(4, ref('group_einvoice_manager'))]"/>
     </record>
 
@@ -162,5 +162,30 @@
         <field name="name">E-invoice production confirmation: own company</field>
         <field name="model_id" ref="model_ncollection_einvoice_live_wizard"/>
         <field name="domain_force">[('provider_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_route_company" model="ir.rule">
+        <field name="name">E-invoice route: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_route"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_route_event_company" model="ir.rule">
+        <field name="name">E-invoice connection history: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_route_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_switch_wizard_company" model="ir.rule">
+        <field name="name">E-invoice change of provider: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_switch_wizard"/>
+        <field name="domain_force">[('candidate_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_settle_wizard_company" model="ir.rule">
+        <field name="name">E-invoice settlement: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_settle_wizard"/>
+        <field name="domain_force">[('submission_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_einvoice_inbound_decision_company" model="ir.rule">
+        <field name="name">E-invoice reception decision: own company</field>
+        <field name="model_id" ref="model_ncollection_einvoice_inbound_decision"/>
+        <field name="domain_force">[('inbound_id.company_id', 'in', company_ids)]</field>
     </record>
 </odoo>

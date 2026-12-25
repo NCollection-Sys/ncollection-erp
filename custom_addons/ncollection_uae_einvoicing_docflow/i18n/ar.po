@@ -1,0 +1,101 @@
+# Arabic (ar_001) translation of ncollection_uae_einvoicing_docflow.
+# NCollection ERP. Engineering draft; pending native review.
+msgid ""
+msgstr ""
+"Project-Id-Version: ncollection_uae_einvoicing_docflow\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing_docflow.view_einvoice_provider_form_docflow
+msgid ""
+"<strong>DocFlow: for trials.</strong> Credentials to set: <code>email</code>, <code>password</code> and, only\n"
+"                    for webhooks, <code>webhook_secret</code>. Its documentation does not cover received e-invoices, the tax\n"
+"                    authority's answer or a proof that a document did not arrive. So received e-invoices are not read, and a\n"
+"                    document whose outcome is unknown waits for a person."
+msgstr ""
+"<strong>DocFlow: للتجربة.</strong> بيانات الدخول المطلوبة: "
+"<code>email</code> و<code>password</code>، و<code>webhook_secret</code> "
+"للإشعارات الواردة فقط. لا تغطي وثائقه الفواتير الإلكترونية المستلمة ولا رد "
+"الهيئة الضريبية ولا إثبات عدم وصول مستند. لذلك لا تُقرأ الفواتير المستلمة، "
+"وينتظر المستند مجهول النتيجة قرار شخص."
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__nc_docflow_company
+msgid "Company ID at DocFlow"
+msgstr "معرّف الشركة لدى DocFlow"
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_docflow.selection__ncollection_einvoice_provider__adapter__docflow
+msgid "DocFlow"
+msgstr "DocFlow"
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__nc_docflow_environment
+msgid "DocFlow environment"
+msgstr "بيئة DocFlow"
+
+#. module: ncollection_uae_einvoicing_docflow
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_docflow/models/provider.py:0
+msgid ""
+"DocFlow production is not released: it was never tried with a DocFlow "
+"account, and its documentation does not cover received e-invoices or the tax"
+" authority's answer."
+msgstr ""
+"بيئة إنتاج DocFlow غير متاحة: لم تُجرَّب بحساب DocFlow، ولا تغطي وثائقه "
+"الفواتير الإلكترونية المستلمة ولا رد الهيئة الضريبية."
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_docflow.selection__ncollection_einvoice_provider__nc_docflow_environment__production
+msgid "Production"
+msgstr "بيئة الإنتاج"
+
+#. module: ncollection_uae_einvoicing_docflow
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_docflow/models/provider.py:0
+msgid "Production is not enabled on this server by its operator."
+msgstr "لم يفعّل مشغل الخادم بيئة الإنتاج على هذا الخادم."
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing_docflow.selection__ncollection_einvoice_provider__nc_docflow_environment__sandbox
+msgid "Sandbox"
+msgstr "بيئة تجريبية"
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,help:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__nc_docflow_environment
+msgid "Sandbox: sandbox-api.docflow.ae. Production: api.docflow.ae."
+msgstr "التجريبية: sandbox-api.docflow.ae. الإنتاج: api.docflow.ae."
+
+#. module: ncollection_uae_einvoicing_docflow
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing_docflow/models/provider.py:0
+msgid "The company ID at DocFlow is a GUID (8-4-4-4-12 characters)."
+msgstr "معرّف الشركة لدى DocFlow بصيغة GUID (8-4-4-4-12 حرفًا)."
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,help:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__nc_docflow_company
+msgid ""
+"The company identifier (GUID) DocFlow shows for this company. The check "
+"proves that it has this company's TRN."
+msgstr ""
+"معرّف الشركة (GUID) الذي يعرضه DocFlow لهذه الشركة. يثبت الفحص أنه يحمل رقم "
+"التسجيل الضريبي (TRN) لهذه الشركة."
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__adapter
+msgid "Adapter"
+msgstr "المحوّل"
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_uae_einvoicing_docflow
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing_docflow.field_ncollection_einvoice_provider__id
+msgid "ID"
+msgstr "المعرّف"

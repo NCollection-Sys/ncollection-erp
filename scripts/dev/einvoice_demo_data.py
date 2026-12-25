@@ -8,9 +8,10 @@ if not env['ir.config_parameter'].sudo().get_param(MARK):  # noqa: F821
     raise SystemExit('REFUSE: this database is not an e-invoicing sandbox workspace')
 company = env['res.company'].search([], order='id', limit=1)  # noqa: F821
 env = env(context=dict(env.context, allowed_company_ids=company.ids))  # noqa: F821
-provider = env['ncollection.einvoice.provider'].search([('company_id', '=', company.id)], limit=1)
+provider = env['ncollection.einvoice.provider'].search(
+    [('company_id', '=', company.id), ('nc_link_state', '=', 'active')], limit=1)
 if provider._nc_environment() != 'acube:sandbox':
-    raise SystemExit('REFUSE: the provider of this workspace is not on the sandbox')
+    raise SystemExit('REFUSE: this workspace has no active connection on the sandbox (check the connection first)')
 other = env['res.partner'].search([('nc_tin', '!=', False), ('id', '!=', company.partner_id.id),
                                    ('commercial_partner_id', '!=', company.partner_id.id)], order='id', limit=1)
 made = []

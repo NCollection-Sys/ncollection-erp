@@ -48,7 +48,8 @@ class EInvoiceCallback(http.Controller):
             return _reply(401)
         provider = env['ncollection.einvoice.provider'].browse(provider_id).exists()
         # polling is the operating mode; a webhook is listened to only where it was switched on (provider_ops.py)
-        if not provider or not provider.adapter or not provider.nc_webhook_enabled:
+        if not provider or not provider.adapter or not provider.nc_webhook_enabled \
+                or not provider._nc_listens():
             return _reply(401)
         headers = {key.lower(): value for key, value in request.httprequest.headers.items()}
         # until the caller is verified every failure is the same 401 and one log line: neither the existence nor the

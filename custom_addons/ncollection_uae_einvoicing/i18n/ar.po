@@ -405,6 +405,7 @@ msgstr "مستند مزوّد الخدمة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__at
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__at
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__at
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__at
 msgid "At"
 msgstr "في"
 
@@ -506,6 +507,8 @@ msgstr "إشعار رجعي"
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_secret_wizard_form
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_live_wizard_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_settle_wizard_form
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -559,6 +562,10 @@ msgstr "تاريخ الإغلاق"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__company_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__company_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__company_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__company_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__company_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__company_id
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
 msgid "Company"
 msgstr "الشركة"
 
@@ -659,6 +666,11 @@ msgstr "إنشاء حزمة الأدلة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__create_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__create_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
@@ -690,6 +702,11 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__create_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__create_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -790,6 +807,7 @@ msgstr "فشل التسليم، ومزوّد الخدمة يعيد المحاو�
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_history__detail
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__detail
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__detail
 msgid "Detail"
 msgstr "التفاصيل"
 
@@ -844,6 +862,12 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_platform_entry__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_role__display_name
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_res_users__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__display_name
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -1033,6 +1057,10 @@ msgstr "نهاية السنة الميلادية"
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__environment
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_bound_environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__candidate_environment
 msgid "Environment"
 msgstr "البيئة"
 
@@ -1226,6 +1254,7 @@ msgstr "العنوان"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__history_ids
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__history_ids
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
 msgid "History"
 msgstr "السجل"
 
@@ -1275,6 +1304,12 @@ msgstr "حالة HTTP"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_platform_entry__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_role__id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_res_users__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ir_module_module__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -1285,6 +1320,7 @@ msgstr "مفتاح عدم التكرار"
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
 msgid "Identity"
 msgstr "الهوية"
 
@@ -1307,6 +1343,7 @@ msgstr "قيد المعالجة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_history__inbound_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__inbound_id
 msgid "Inbound"
 msgstr "وارد"
 
@@ -1441,6 +1478,11 @@ msgstr "آخر استعلام عن الحالة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__write_uid
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__write_uid
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
@@ -1472,6 +1514,11 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__write_date
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__write_date
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -2129,6 +2176,7 @@ msgstr "يوفّره موديول ncollection_uae_einvoicing_<asp>."
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__provider_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__provider_id
 msgid "Provider"
 msgstr "المزوّد"
 
@@ -2557,6 +2605,7 @@ msgstr "مزوّد الخدمة المعتمد"
 #. module: ncollection_uae_einvoicing
 #: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_provider
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_list
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
 msgid "Service providers (ASP)"
 msgstr "مزوّدو الخدمة المعتمدون"
 
@@ -2654,6 +2703,7 @@ msgstr "الموضوع"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_attempt__submission_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission_send__submission_id
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__submission_id
 msgid "Submission"
 msgstr "الإرسال"
 
@@ -4343,6 +4393,7 @@ msgstr "تظهر مشاكل الفوترة الإلكترونية هنا تلق�
 
 #. module: ncollection_uae_einvoicing
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route__environment__production
 msgid "Production"
 msgstr "بيئة الإنتاج"
 
@@ -4458,6 +4509,8 @@ msgstr "المرسلة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_monitor__followed_count
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_followed_count
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__followed_count
 msgid "Sent, answer still open"
 msgstr "أُرسلت، والرد النهائي لم يصل بعد"
 
@@ -4538,6 +4591,7 @@ msgstr "يشغّل الإشعارات الفورية ويؤكد السماح ب�
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__company_tin
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__company_tin
 msgid "TIN"
 msgstr "رقم التعريف الضريبي (TIN)"
 
@@ -4654,6 +4708,7 @@ msgstr "طلبات كثيرة جداً"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__typed_tin
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__typed_tin
 msgid "Type the company's TIN"
 msgstr "اكتب رقم التعريف الضريبي (TIN) للشركة"
 
@@ -5173,3 +5228,1487 @@ msgstr ""
 "<strong>لا رد من الهيئة الضريبية بعد.</strong> طال الانتظار أكثر من المتوقع."
 " هذا لا يعني القبول ولا الرفض: لا تُرسل الفاتورة الإلكترونية مرة أخرى. حدّث "
 "الحالة للاستعلام مجددًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"%(taken)s e-invoices taken back. %(kept)s stay: they may have left, or are "
+"being sent."
+msgstr ""
+"تم سحب %(taken)s فاتورة إلكترونية. وبقيت %(kept)s: ربما خرجت بالفعل أو يجري "
+"إرسالها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"%s e-invoices sent through this connection still wait for an answer. Archive"
+" it when they are settled."
+msgstr ""
+"ما زالت %s فاتورة إلكترونية أُرسلت عبر هذا الاتصال تنتظر ردًا. أرشِفه بعد "
+"حسمها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"%s e-invoices still to be sent: wait, or take back the ones that never left."
+msgstr "%s فاتورة إلكترونية لم تُرسل بعد: انتظر، أو اسحب ما لم يخرج منها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"%s e-invoices whose outcome is unknown: the provider may hold them. Settle "
+"each one first."
+msgstr ""
+"%s فاتورة إلكترونية نتيجتها غير معروفة: قد تكون لدى مزود الخدمة. احسم كل "
+"واحدة منها أولًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"%s is in use. Start the change of provider first, so that it finishes its "
+"work."
+msgstr "%s قيد الاستخدام. ابدأ تغيير مزود الخدمة أولًا حتى يُنهي عمله."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "%s is not known to accept this kind of document, so nothing was sent."
+msgstr "لا يوجد ما يثبت أن %s يقبل هذا النوع من المستندات، لذلك لم يُرسل شيء."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid ""
+". It stays there with its history.\n"
+"                    <span invisible=\"submission_state != 'not_submitted' or foreign_original_confirmed_by\">\n"
+"                        An e-invoicing manager confirms the reference before this document is sent.\n"
+"                    </span>"
+msgstr ""
+". ويبقى هناك مع سجله. <span invisible=\"submission_state != 'not_submitted' "
+"or foreign_original_confirmed_by\">يؤكد مدير الفوترة الإلكترونية المرجع قبل "
+"إرسال هذا المستند.</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid ""
+". Its documentation does not say\n"
+"                    exactly what that means, so no state was changed. Ask the provider before you correct anything."
+msgstr ""
+". ولا توضح وثائقه معنى ذلك بدقة، لذلك لم تتغير أي حالة. اسأل مزود الخدمة قبل"
+" أن تصحح أي شيء."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "<strong>Not possible yet.</strong>"
+msgstr "<strong>غير ممكن بعد.</strong>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"<strong>Set aside for a review.</strong> It cannot be proven which provider this connection's\n"
+"                        documents went through, so nothing is sent through it."
+msgstr ""
+"<strong>موقوف للمراجعة.</strong> لا يمكن إثبات مزود الخدمة الذي مرّت عبره "
+"مستندات هذا الاتصال، لذلك لا يُرسل شيء من خلاله."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"<strong>This database was renamed or copied.</strong> Nothing is sent until an activation administrator\n"
+"                        confirms it."
+msgstr ""
+"<strong>أُعيدت تسمية قاعدة البيانات هذه أو نُسخت.</strong> لا يُرسل شيء حتى "
+"يؤكدها مسؤول التفعيل."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__drain
+msgid "A change of provider is not finished"
+msgstr "تغيير مزود الخدمة لم يكتمل"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"A change of provider is under way: new e-invoices of this company are not accepted, queued ones are\n"
+"                        still sent."
+msgstr ""
+"يجري تغيير مزود الخدمة: لا تُقبل فواتير إلكترونية جديدة لهذه الشركة، وما هو "
+"في الانتظار ما زال يُرسل."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_route_scope_unique
+msgid "A company has one route per environment."
+msgstr "لكل شركة مسار واحد في كل بيئة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.actions.act_window,help:ncollection_uae_einvoicing.action_einvoice_provider
+msgid ""
+"A company may prepare several connections; it sends through one at a time."
+msgstr "يمكن للشركة تجهيز أكثر من اتصال، لكنها ترسل عبر اتصال واحد في كل وقت."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_provider_one_outgoing
+msgid "A company sends through one connection at a time."
+msgstr "ترسل الشركة عبر اتصال واحد في كل وقت."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "A connection is approved, used and replaced by its own actions."
+msgstr "يُعتمد الاتصال ويُستخدم ويُستبدل بإجراءاته الخاصة فقط."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__quarantine
+msgid "A connection needs a review"
+msgstr "اتصال يحتاج إلى مراجعة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"A connection that was in use is part of the record and is never deleted."
+msgstr "الاتصال الذي استُخدم جزء من السجل ولا يُحذف أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__superseded
+msgid "A correction with a new identity took its place."
+msgstr "حلّ محله تصحيح بهوية جديدة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__old_access
+msgid "A replaced connection cannot be read any more"
+msgstr "لم يعد من الممكن القراءة من اتصال مستبدل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_bound_account
+msgid "Account"
+msgstr "الحساب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__action
+msgid "Action"
+msgstr "الإجراء"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "Afterwards"
+msgstr "بعد ذلك"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"An e-invoice is being sent, or somebody else is changing the provider, at "
+"this moment. Try again in a minute."
+msgstr ""
+"تُرسل فاتورة إلكترونية الآن، أو يغيّر شخص آخر مزود الخدمة في هذه اللحظة. "
+"حاول مرة أخرى بعد دقيقة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.constraint,message:ncollection_uae_einvoicing.constraint_ncollection_einvoice_submission_fiscal_unique
+msgid "An e-invoice with this number was already submitted for this taxpayer."
+msgstr "سبق إرسال فاتورة إلكترونية بهذا الرقم لهذا المكلف."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_appointment_date
+msgid "Appointed on"
+msgstr "تاريخ التعيين"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Appointment by the company"
+msgstr "تعيين الشركة لمزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_appointment_attachment_ids
+msgid "Appointment evidence"
+msgstr "إثبات التعيين"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_appointment_reference
+msgid "Appointment reference"
+msgstr "مرجع التعيين"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__approved
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_approved_by
+msgid "Approved by"
+msgstr "اعتمده"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_approved_at
+msgid "Approved on"
+msgstr "تاريخ الاعتماد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__approved
+msgid "Approved, not in use yet"
+msgstr "معتمد، ولم يُستخدم بعد"
+
+#. module: ncollection_uae_einvoicing
+#: model:res.groups,comment:ncollection_uae_einvoicing.group_einvoice_operator
+msgid ""
+"Approves, activates, replaces and archives a company's service provider "
+"connection, switches on webhooks and confirms that a company's real "
+"e-invoices may leave. Implied by no group: a Platform Administrator who "
+"entered the workspace holds it, nobody else unless named."
+msgstr ""
+"يعتمد اتصال الشركة بمزود الخدمة ويفعّله ويستبدله ويؤرشفه، ويشغّل الإشعارات "
+"الواردة، ويؤكد السماح بخروج الفواتير الإلكترونية الحقيقية للشركة. لا تمنحها "
+"أي مجموعة أخرى: يحملها مسؤول المنصة الذي دخل مساحة العمل، ولا أحد غيره إلا "
+"من يُعيَّن بالاسم."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Archive"
+msgstr "أرشفة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__archived
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__archived
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__awaiting_send
+msgid "Awaiting Send"
+msgstr "بانتظار الإرسال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__blockers
+msgid "Before the change"
+msgstr "قبل التغيير"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__staged
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
+msgid "Being prepared"
+msgstr "قيد التجهيز"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__actor_id
+msgid "By"
+msgstr "بواسطة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "Cancel the change"
+msgstr "إلغاء التغيير"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__resumed
+msgid "Change of provider cancelled"
+msgstr "أُلغي تغيير مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__nc_intake_closed
+msgid "Change of provider under way"
+msgstr "يجري تغيير مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+#: code:addons/ncollection_uae_einvoicing/wizard/switch_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "Change of service provider"
+msgstr "تغيير مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_switch_wizard
+msgid "Change the UAE e-invoicing service provider of a company"
+msgstr "تغيير مزود خدمة الفوترة الإلكترونية الإماراتية لشركة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__changed_by
+msgid "Changed By"
+msgstr "غيّره"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__changed
+msgid "Changed while being prepared"
+msgstr "تغيّر أثناء التجهيز"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Check connection"
+msgstr "فحص الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_check_error
+msgid "Check error"
+msgstr "خطأ الفحص"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "Check the connection first: the provider has not confirmed it."
+msgstr "افحص الاتصال أولًا: لم يؤكده مزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_checked_at
+msgid "Checked on"
+msgstr "تاريخ الفحص"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_check__queued
+msgid "Checking"
+msgstr "جارٍ الفحص"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "Choose an installed service provider."
+msgstr "اختر مزود خدمة مثبتًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/wizard/switch_wizard.py:0
+msgid "Choose what the provider stated."
+msgstr "اختر ما أفاد به مزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "Confirm production for this company."
+msgstr "أكّد بيئة الإنتاج لهذه الشركة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid "Confirm the original"
+msgstr "تأكيد المستند الأصلي"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Confirm this database"
+msgstr "تأكيد قاعدة البيانات هذه"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_check__ok
+msgid "Connected"
+msgstr "متصل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__provider_id
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Connection"
+msgstr "الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_check
+msgid "Connection check"
+msgstr "فحص الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__active_id
+msgid "Connection in use"
+msgstr "الاتصال المستخدم"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_link_state
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
+msgid "Connection status"
+msgstr "حالة الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid "Did you compare the original document with its evidence?"
+msgstr "هل قارنت المستند الأصلي بإثباته؟"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid ""
+"E-invoices already sent stay with the old connection. Their answers are "
+"still read there."
+msgstr ""
+"الفواتير الإلكترونية المرسلة تبقى مع الاتصال القديم، وتستمر قراءة ردودها "
+"منه."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__route
+msgid "E-invoices queued for a connection that is not in use"
+msgstr "فواتير إلكترونية تنتظر عبر اتصال غير مستخدم"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"End the regular checks of this connection? Its documents and history are "
+"kept."
+msgstr "هل تريد إنهاء الفحص الدوري لهذا الاتصال؟ تبقى مستنداته وسجله محفوظة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__fiscal_key
+msgid "Environment, taxpayer, kind and number."
+msgstr "البيئة والمكلف والنوع والرقم."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_check__failed
+msgid "Failed"
+msgstr "فشل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__draining
+msgid "Finishing its work"
+msgstr "يُنهي عمله"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid ""
+"First stop new e-invoices: what is queued is still sent through the old connection. Then finish the change\n"
+"                    here."
+msgstr ""
+"أوقف الفواتير الإلكترونية الجديدة أولًا: ما هو في الانتظار يُرسل عبر الاتصال"
+" القديم. ثم أكمل التغيير هنا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_generation
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__generation
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__generation
+msgid "Generation"
+msgstr "رقم التفعيل"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "Give the provider's written statement: its reference and the file."
+msgstr "أدخل الإفادة المكتوبة من مزود الخدمة: مرجعها والملف."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__absence_checks
+msgid "How often in a row the ASP said it does not hold it."
+msgstr "عدد المرات المتتالية التي أفاد فيها مزود الخدمة بأن المستند ليس لديه."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__changed_at
+msgid "In effect since"
+msgstr "سارٍ منذ"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__active
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
+msgid "In use"
+msgstr "قيد الاستخدام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__current_id
+msgid "In use now"
+msgstr "المستخدم الآن"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_activated_at
+msgid "In use since"
+msgstr "مستخدم منذ"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid ""
+"Its answers are still awaited. Renew its credentials, or settle every open "
+"one with the provider's written statement."
+msgstr ""
+"ما زالت ردوده منتظرة. جدّد بيانات الدخول، أو احسم كل فاتورة مفتوحة بإفادة "
+"مكتوبة من مزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__current_state
+msgid "Its status"
+msgstr "حالته"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Its work"
+msgstr "عمله"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "Name the document the provider holds."
+msgstr "حدد المستند الموجود لدى مزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__quarantined
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
+msgid "Needs a review"
+msgstr "يحتاج إلى مراجعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__candidate_id
+msgid "New connection"
+msgstr "اتصال جديد"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid ""
+"New e-invoices are not accepted until the change is finished or cancelled."
+msgstr "لا تُقبل فواتير إلكترونية جديدة حتى يكتمل التغيير أو يُلغى."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "New e-invoices are stopped by the change of provider only."
+msgstr "لا يوقف الفواتير الإلكترونية الجديدة إلا تغيير مزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__drain
+msgid "New e-invoices stopped for a change of provider"
+msgstr "أُوقفت الفواتير الإلكترونية الجديدة لتغيير مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/transport.py:0
+msgid ""
+"No ASP is in use for %s. An e-invoicing activation administrator puts a "
+"connection to use."
+msgstr ""
+"لا يوجد مزود خدمة مستخدم لشركة %s. يفعّل الاتصالَ مسؤولُ تفعيل الفوترة "
+"الإلكترونية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "No change of provider is under way."
+msgstr "لا يجري أي تغيير لمزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.actions.act_window,help:ncollection_uae_einvoicing.action_einvoice_provider
+msgid "No service provider yet"
+msgstr "لا يوجد مزود خدمة بعد"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"Nothing to confirm: this database is the one the connection is used in."
+msgstr "لا شيء للتأكيد: هذه هي قاعدة البيانات التي يُستخدم فيها الاتصال."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "Now"
+msgstr "الآن"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "Only an e-invoicing activation administrator records an appointment."
+msgstr "مسؤول تفعيل الفوترة الإلكترونية وحده يسجل التعيين."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "Only an e-invoicing manager can check the connection."
+msgstr "مدير الفوترة الإلكترونية وحده يمكنه فحص الاتصال."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "Only an e-invoicing manager can confirm the original document."
+msgstr "مدير الفوترة الإلكترونية وحده يمكنه تأكيد المستند الأصلي."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "Only an e-invoicing manager can do this."
+msgstr "مدير الفوترة الإلكترونية وحده يمكنه القيام بذلك."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "Only the connection in use can be replaced."
+msgstr "لا يمكن استبدال إلا الاتصال المستخدم."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_settle_wizard_form
+msgid ""
+"Only what the provider stated in writing settles an unknown outcome. A missing answer proves nothing, and a\n"
+"                    document sent twice is a second tax document."
+msgstr ""
+"لا يحسم النتيجة غير المعروفة إلا ما أفاد به مزود الخدمة كتابةً. غياب الرد لا"
+" يثبت شيئًا، والمستند المرسل مرتين هو مستند ضريبي ثانٍ."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid "Open the connection: it says why. Nothing is sent through it."
+msgstr "افتح الاتصال لمعرفة السبب. لا يُرسل شيء من خلاله."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid ""
+"Open the e-invoice: it shows the provider's word. Ask the provider what "
+"happened before anything is corrected or sent again."
+msgstr ""
+"افتح الفاتورة الإلكترونية لترى ما أفاد به مزود الخدمة. اسأله عما حدث قبل أي "
+"تصحيح أو إعادة إرسال."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__foreign_original_confirmed_by
+msgid "Original confirmed by"
+msgstr "أكّد المستند الأصلي"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__foreign_original_id
+msgid "Original e-invoice"
+msgstr "الفاتورة الإلكترونية الأصلية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__origin_id
+msgid "Original, sent through another connection"
+msgstr "الأصل، أُرسل عبر اتصال آخر"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__other_id
+msgid "Other connection"
+msgstr "الاتصال الآخر"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__evidence
+msgid "Outcome settled by written evidence"
+msgstr "حُسمت النتيجة بإثبات مكتوب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_unknown_count
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__unknown_count
+msgid "Outcome unknown"
+msgstr "النتيجة غير معروفة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Prepare a change of provider"
+msgstr "تجهيز تغيير مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__prepared
+msgid "Prepared"
+msgstr "جُهّز"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__activated
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "Put to use"
+msgstr "بدء الاستخدام"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_activated_by
+msgid "Put to use by"
+msgstr "بدأ استخدامه"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_settle_wizard_form
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
+msgid "Record it"
+msgstr "تسجيل"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"Record the company's appointment of this provider: reference, date and "
+"evidence."
+msgstr "سجّل تعيين الشركة لمزود الخدمة هذا: المرجع والتاريخ والإثبات."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__reference
+msgid "Reference of the statement"
+msgstr "مرجع الإفادة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__replaced
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
+msgid "Replaced"
+msgstr "مستبدل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_replaced_by_id
+msgid "Replaced by"
+msgstr "استُبدل بـ"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_ended_at
+msgid "Replaced on"
+msgstr "تاريخ الاستبدال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__retired
+msgid "Replaced, still followed"
+msgstr "مستبدل، وما زال متابَعًا"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"Replaced: nothing new is sent. What was sent through it is still followed, and what the provider\n"
+"                        still receives is still read."
+msgstr ""
+"مستبدل: لا يُرسل عبره شيء جديد. ما أُرسل من خلاله ما زال متابَعًا، وما "
+"يستلمه مزود الخدمة ما زال يُقرأ."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Review again"
+msgstr "إعادة المراجعة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid "Reviewed"
+msgstr "تمت المراجعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route__environment__sandbox
+msgid "Sandbox"
+msgstr "بيئة تجريبية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__quarantined
+msgid "Set aside for a review"
+msgstr "أُوقف للمراجعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_settle_wizard
+msgid "Settle an unknown e-invoice outcome by written evidence"
+msgstr "حسم نتيجة غير معروفة لفاتورة إلكترونية بإثبات مكتوب"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_settle_wizard_form
+msgid "Settle by written evidence"
+msgstr "حسم بإثبات مكتوب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_review_code
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__review_code
+msgid ""
+"Something its documentation does not explain well enough to change a state "
+"of the e-invoice."
+msgstr "أمر لا توضحه وثائقه بما يكفي لتغيير حالة الفاتورة الإلكترونية."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_provider_status
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__provider_status
+msgid "Status at the provider"
+msgstr "الحالة لدى مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid "Status at the provider:"
+msgstr "الحالة لدى مزود الخدمة:"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__pending_count
+msgid "Still to be sent"
+msgstr "لم يُرسل بعد"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"Stop accepting new e-invoices of this company until the change is finished "
+"or cancelled? What is already queued is still sent."
+msgstr ""
+"هل تريد إيقاف قبول فواتير إلكترونية جديدة لهذه الشركة حتى يكتمل التغيير أو "
+"يُلغى؟ ما هو في الانتظار ما زال يُرسل."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid "Stop new e-invoices"
+msgstr "إيقاف الفواتير الإلكترونية الجديدة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"Take back the e-invoices that provably never left? They can be submitted "
+"again with the same number and XML."
+msgstr ""
+"هل تريد سحب الفواتير الإلكترونية التي ثبت أنها لم تخرج؟ يمكن إرسالها مرة "
+"أخرى بالرقم نفسه وملف XML نفسه."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "Take back unsent e-invoices"
+msgstr "سحب الفواتير الإلكترونية غير المرسلة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_submission__state__withdrawn
+msgid "Taken back, never sent"
+msgstr "سُحبت، ولم تُرسل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__migrated
+msgid "Taken over from the earlier version"
+msgstr "نُقل من الإصدار السابق"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "That provider document already belongs to another e-invoice."
+msgstr "مستند مزود الخدمة هذا يخص فاتورة إلكترونية أخرى بالفعل."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"The account is not the one this connection was used with. Create another "
+"connection."
+msgstr "هذا ليس الحساب الذي استُخدم به الاتصال. أنشئ اتصالًا آخر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "The company has no TIN, so the account cannot be tied to it."
+msgstr "لا يوجد رقم تعريف ضريبي (TIN) للشركة، لذلك لا يمكن ربط الحساب بها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "The connection history is append-only."
+msgstr "سجل الاتصال يقبل الإضافة فقط."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "The connection history is written by the e-invoicing engine only."
+msgstr "لا يكتب سجل الاتصال إلا محرك الفوترة الإلكترونية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "The connection in use cannot be archived. Replace it first."
+msgstr "لا يمكن أرشفة الاتصال المستخدم. استبدله أولًا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_route__tenant_key
+msgid "The database this route was activated in. A copy sends nothing."
+msgstr "قاعدة البيانات التي فُعّل فيها هذا المسار. النسخة لا ترسل شيئًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "The e-invoice has no taxpayer number or no invoice number."
+msgstr "لا يوجد رقم مكلف أو رقم فاتورة في الفاتورة الإلكترونية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid ""
+"The original %(number)s was sent through %(provider)s (%(document)s), not "
+"through the provider in use, which cannot look it up. An e-invoicing manager"
+" confirms the reference first."
+msgstr ""
+"أُرسل الأصل %(number)s عبر %(provider)s (%(document)s)، وليس عبر مزود الخدمة"
+" المستخدم الذي لا يستطيع البحث عنه. يؤكد مدير الفوترة الإلكترونية المرجع "
+"أولًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "The original document was exchanged in another environment (%s)."
+msgstr "جرى تبادل المستند الأصلي في بيئة أخرى (%s)."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__foreign_original_id
+msgid ""
+"The original e-invoice went through another connection than the one in use."
+msgstr "مرّت الفاتورة الإلكترونية الأصلية عبر اتصال غير المستخدم الآن."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid "The original e-invoice went through another connection:"
+msgstr "مرّت الفاتورة الإلكترونية الأصلية عبر اتصال آخر:"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "The outcome of the original document at %s is not settled yet."
+msgstr "لم تُحسم بعد نتيجة المستند الأصلي لدى %s."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "The outcome of this submission is not unknown."
+msgstr "نتيجة هذا الإرسال ليست غير معروفة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_auto_activate
+msgid ""
+"The platform linked this workspace to a TEST company: used as soon as the "
+"provider confirmed it."
+msgstr ""
+"ربطت المنصة مساحة العمل هذه بشركة تجريبية: يُستخدم الاتصال فور تأكيد مزود "
+"الخدمة له."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__awaiting_send
+msgid "The provider holds it and did not send it on yet."
+msgstr "المستند لدى مزود الخدمة ولم يرسله بعد."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_settle_wizard__outcome__held
+msgid "The provider holds the document"
+msgstr "المستند موجود لدى مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_settle_wizard__outcome__absent
+msgid "The provider never received the document"
+msgstr "لم يستلم مزود الخدمة المستند"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_review_code
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__review_code
+msgid "The provider reported"
+msgstr "أفاد مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__provider_review
+msgid "The provider reported something that needs a decision"
+msgstr "أفاد مزود الخدمة بأمر يحتاج إلى قرار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_evidence
+msgid "The provider tells what the tax authority answered."
+msgstr "يوضح مزود الخدمة رد الهيئة الضريبية."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__document_id
+msgid "The provider's document ID"
+msgstr "رقم المستند لدى مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_appointment_reference
+msgid ""
+"The reference of this company's appointment of the provider, for example its"
+" EmaraTax request. Needed before real documents may leave."
+msgstr ""
+"مرجع تعيين هذه الشركة لمزود الخدمة، مثل طلبها في EmaraTax. مطلوب قبل خروج أي"
+" مستندات حقيقية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "The route is changed by activating a connection only."
+msgstr "لا يتغير المسار إلا بتفعيل اتصال."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"The route of a company is part of its e-invoicing record and is never "
+"deleted."
+msgstr "مسار الشركة جزء من سجل فوترتها الإلكترونية ولا يُحذف أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"The service provider of %s is being changed, so no new e-invoice is accepted"
+" at the moment. Submit it when the change is done."
+msgstr ""
+"يجري تغيير مزود خدمة %s، لذلك لا تُقبل فاتورة إلكترونية جديدة الآن. أرسلها "
+"بعد اكتمال التغيير."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/transport.py:0
+msgid "The service provider of %s is being changed."
+msgstr "يجري تغيير مزود خدمة %s."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid "The service provider reported"
+msgstr "أفاد مزود الخدمة بـ"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__attachment_ids
+msgid "The statement"
+msgstr "الإفادة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid ""
+"They are not sent by themselves. An activation administrator takes them back"
+" on the old connection; then submit them again."
+msgstr ""
+"لا تُرسل من تلقاء نفسها. يسحبها مسؤول التفعيل من الاتصال القديم، ثم أعد "
+"إرسالها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"This company already exchanged e-invoices in the other environment. Use a "
+"separate workspace for sandbox tests."
+msgstr ""
+"سبق أن تبادلت هذه الشركة فواتير إلكترونية في البيئة الأخرى. استخدم مساحة عمل"
+" منفصلة للاختبارات."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "This connection cannot be approved in its present status."
+msgstr "لا يمكن اعتماد هذا الاتصال في حالته الحالية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid "This connection cannot be put to use now (%s)."
+msgstr "لا يمكن بدء استخدام هذا الاتصال الآن (%s)."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"This connection is not in use yet: nothing is sent or received through it."
+msgstr "هذا الاتصال غير مستخدم بعد: لا يُرسل ولا يُستلم شيء من خلاله."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"This connection is or was in use, so its company, provider, environment and "
+"appointment do not change. Create another connection and switch to it."
+msgstr ""
+"هذا الاتصال مستخدم أو سبق استخدامه، لذلك لا تتغير شركته ومزود خدمته وبيئته "
+"وتعيينه. أنشئ اتصالًا آخر وانتقل إليه."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"This connection still has e-invoices whose outcome is not settled. Settle "
+"them first."
+msgstr ""
+"ما زالت لدى هذا الاتصال فواتير إلكترونية لم تُحسم نتيجتها. احسمها أولًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/secret.py:0
+msgid ""
+"This connection was already used with its account, so the account cannot "
+"change (a new password for the same account can be set at any time). Create "
+"another connection for another account."
+msgstr ""
+"سبق استخدام هذا الاتصال بحسابه، لذلك لا يمكن تغيير الحساب (يمكن تعيين كلمة "
+"مرور جديدة للحساب نفسه في أي وقت). أنشئ اتصالًا آخر لحساب آخر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"This database was renamed or copied, so it sends nothing until an "
+"e-invoicing activation administrator confirms it on the service provider."
+msgstr ""
+"أُعيدت تسمية قاعدة البيانات هذه أو نُسخت، لذلك لا ترسل شيئًا حتى يؤكدها "
+"مسؤول تفعيل الفوترة الإلكترونية في شاشة مزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid ""
+"This database was renamed or copied. Confirm only if it is the company's "
+"real workspace, not a copy."
+msgstr ""
+"أُعيدت تسمية قاعدة البيانات هذه أو نُسخت. أكّد فقط إذا كانت مساحة العمل "
+"الحقيقية للشركة وليست نسخة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "This document refers to no original of another provider."
+msgstr "لا يشير هذا المستند إلى أصل لدى مزود خدمة آخر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid ""
+"This e-invoice is being worked on at this moment. Try again in a minute."
+msgstr ""
+"يجري العمل على هذه الفاتورة الإلكترونية الآن. حاول مرة أخرى بعد دقيقة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"This module serves the e-invoicing connection %s, whose documents must stay "
+"traceable, so it cannot be uninstalled."
+msgstr ""
+"يخدم هذا التطبيق اتصال الفوترة الإلكترونية %s، ويجب أن تبقى مستنداته قابلة "
+"للتتبع، لذلك لا يمكن إلغاء تثبيته."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_connection
+msgid ""
+"This service provider's interface gives no answer of the tax authority, so none can be shown here. Ask the\n"
+"                    provider for the evidence."
+msgstr ""
+"لا توفر واجهة مزود الخدمة هذا رد الهيئة الضريبية، لذلك لا يمكن عرضه هنا. "
+"اطلب الإثبات من مزود الخدمة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_pending_count
+msgid "To be sent"
+msgstr "للإرسال"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/wizard/switch_wizard.py:0
+msgid "Type the TIN of this company to confirm the change."
+msgstr "اكتب رقم التعريف الضريبي (TIN) لهذه الشركة لتأكيد التغيير."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_route_event
+msgid "UAE e-invoicing connection history (append-only)"
+msgstr "سجل اتصالات الفوترة الإلكترونية الإماراتية (إضافة فقط)"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_route
+msgid "UAE e-invoicing route"
+msgstr "مسار الفوترة الإلكترونية الإماراتية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__withdrawn
+msgid "Unsent e-invoices taken back"
+msgstr "سُحبت الفواتير الإلكترونية غير المرسلة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/transport.py:0
+msgid "What a submission was sent as, and where, never changes."
+msgstr "ما أُرسل به المستند ووجهته لا يتغيران أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_blockers
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+msgid "What is still missing"
+msgstr "ما زال ناقصًا"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__outcome
+msgid "What the provider stated in writing"
+msgstr "ما أفاد به مزود الخدمة كتابةً"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_bound_account
+msgid ""
+"Whose account this connection speaks for. It never changes: another account "
+"is another connection."
+msgstr ""
+"الحساب الذي يمثله هذا الاتصال. لا يتغير أبدًا: الحساب الآخر اتصال آخر."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_review_reason
+msgid "Why it needs a review"
+msgstr "سبب الحاجة إلى المراجعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_generation
+msgid ""
+"Grows with every activation of a company. A document queued for an earlier "
+"one is never sent by a later one."
+msgstr "يزيد مع كل تفعيل للشركة. المستند المنتظر لتفعيل سابق لا يرسله تفعيل لاحق أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__distinct_reason
+msgid ""
+"A manager's decision: the same number, or UUID, and yet another document."
+msgstr "قرار المدير: الرقم نفسه أو المعرّف UUID نفسه، ومع ذلك مستند آخر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"Another connection of this company was put to use since. Settle what is open"
+" here with the provider's written statement, then archive it."
+msgstr ""
+"بدأ استخدام اتصال آخر لهذه الشركة منذ ذلك الحين. احسم المفتوح هنا بإفادة "
+"مكتوبة من مزود الخدمة، ثم أرشِفه."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
+msgid ""
+"Another received e-invoice has the same number or the same UUID and other content. Ask the supplier which one\n"
+"                    is right before you decide."
+msgstr ""
+"توجد فاتورة إلكترونية مستلمة أخرى بالرقم نفسه أو بالمعرّف UUID نفسه ومحتوى "
+"مختلف. اسأل المورّد أيهما الصحيح قبل أن تقرر."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__appointed
+msgid "Appointment recorded"
+msgstr "سُجّل التعيين"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+msgid "Choose a decision and give its reason."
+msgstr "اختر القرار واذكر سببه."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route_event__action__credential
+msgid "Credential changed"
+msgstr "تغيّرت بيانات الدخول"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_form
+msgid "Decide"
+msgstr "اتخاذ قرار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model,name:ncollection_uae_einvoicing.model_ncollection_einvoice_inbound_decision
+msgid "Decide about a received e-invoice with a conflicting identity"
+msgstr "اتخاذ قرار بشأن فاتورة إلكترونية مستلمة بهوية متعارضة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_decision_form
+msgid "Decide about this document"
+msgstr "اتخاذ قرار بشأن هذا المستند"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__decision
+msgid "Decision"
+msgstr "القرار"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound_decision__decision__different
+msgid "It is another document: check it and prepare its draft bill"
+msgstr "مستند آخر: افحصه وجهّز مسودة فاتورته"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_inbound_decision__decision__reject
+msgid "It is not valid: keep it on record only"
+msgstr "غير صالح: احفظه في السجل فقط"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_alert__kind__inbound_none
+msgid "No service provider delivers received e-invoices"
+msgstr "لا يوجد مزود خدمة يسلّم الفواتير الإلكترونية المستلمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_settle_wizard__outcome__refused
+msgid "The document was refused or never delivered"
+msgstr "رُفض المستند أو لم يُسلَّم أبدًا"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_switch_wizard_form
+msgid ""
+"The new service provider is not known to deliver received e-invoices here. After the change only what the\n"
+"                    old connection still receives is read; read the others in the new provider's portal."
+msgstr ""
+"لا يوجد ما يثبت أن مزود الخدمة الجديد يسلّم الفواتير الإلكترونية المستلمة "
+"هنا. بعد التغيير لا يُقرأ إلا ما يستلمه الاتصال القديم، واقرأ غيره في بوابة "
+"مزود الخدمة الجديد."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid ""
+"The provider reports nothing further about this e-invoice, so looking at it "
+"is not enough. An activation administrator records the provider's written "
+"statement: it was delivered, or it was refused."
+msgstr ""
+"لن يفيد مزود الخدمة بشيء آخر عن هذه الفاتورة الإلكترونية، لذلك لا يكفي "
+"الاطلاع عليها. يسجل مسؤول التفعيل الإفادة المكتوبة من مزود الخدمة: سُلّمت أو"
+" رُفضت."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_provider_ended
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__provider_ended
+msgid ""
+"The provider reports nothing further, and its last word needs a decision by "
+"written evidence."
+msgstr ""
+"لن يفيد مزود الخدمة بشيء آخر، وآخر إفادة له تحتاج إلى قرار بإثبات مكتوب."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid "The provider took this e-invoice: it was delivered, or it was refused."
+msgstr "استلم مزود الخدمة هذه الفاتورة الإلكترونية: إما سُلّمت أو رُفضت."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settle.py:0
+msgid ""
+"The provider's own answers settle this e-invoice: nothing is left to record."
+msgstr ""
+"ردود مزود الخدمة نفسه تحسم هذه الفاتورة الإلكترونية: لا يوجد ما يُسجل."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+msgid ""
+"The service provider in use is not known to deliver received e-invoices "
+"here. Read them in its own portal, or choose another provider."
+msgstr ""
+"لا يوجد ما يثبت أن مزود الخدمة المستخدم يسلّم الفواتير الإلكترونية المستلمة "
+"هنا. اقرأها في بوابته، أو اختر مزود خدمة آخر."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/secret.py:0
+msgid ""
+"This connection was already used with its account: without it nobody could "
+"ask what became of its e-invoices. The account cannot be deleted."
+msgstr ""
+"سبق استخدام هذا الاتصال بحسابه: بدونه لا يمكن لأحد معرفة مصير فواتيره "
+"الإلكترونية. لا يمكن حذف الحساب."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/connection.py:0
+msgid ""
+"This connection was approved, or has evidence of an appointment, so it is "
+"archived and never deleted."
+msgstr "هذا الاتصال اعتُمد أو لديه إثبات تعيين، لذلك يُؤرشف ولا يُحذف أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/inbound.py:0
+msgid "This document is not waiting for such a decision."
+msgstr "هذا المستند لا ينتظر مثل هذا القرار."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/transport.py:0
+msgid ""
+"This e-invoice was queued for a connection that is not in use any more, so "
+"it cannot be sent. An activation administrator takes it back on that "
+"connection; then submit it again."
+msgstr ""
+"كانت هذه الفاتورة الإلكترونية تنتظر عبر اتصال لم يعد مستخدمًا، لذلك لا يمكن "
+"إرسالها. يسحبها مسؤول التفعيل من ذلك الاتصال، ثم أعد إرسالها."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound_decision__reason
+msgid "What the supplier said"
+msgstr "ما أفاد به المورّد"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_checked_account
+msgid "Whose account the last check that worked saw."
+msgstr "الحساب الذي رآه آخر فحص ناجح."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__distinct_reason
+msgid "Why it is another document"
+msgstr "سبب كونه مستندًا آخر"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__absence_checked_at
+msgid "Absence Checked At"
+msgstr "وقت آخر تحقق من عدم الوجود"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__absence_checks
+msgid "Absence Checks"
+msgstr "مرات التحقق من عدم الوجود"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__account_key
+msgid "Account Key"
+msgstr "معرّف الحساب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__ends_reception
+msgid "Ends Reception"
+msgstr "ينهي استلام الفواتير"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__fiscal_key
+msgid "Fiscal Key"
+msgstr "المعرّف الضريبي للمستند"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__fta_evidence
+msgid "Fta Evidence"
+msgstr "إثبات الهيئة الاتحادية للضرائب"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__is_taken
+msgid "Is Taken"
+msgstr "استلمه مزود الخدمة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_appointment_locked
+msgid "Nc Appointment Locked"
+msgstr "التعيين مقفل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_auto_activate
+msgid "Nc Auto Activate"
+msgstr "التفعيل بعد التجهيز"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_bound_adapter
+msgid "Nc Bound Adapter"
+msgstr "المحوّل المرتبط"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_can_operate
+msgid "Nc Can Operate"
+msgstr "يمكنه إدارة الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_checked_account
+msgid "Nc Checked Account"
+msgstr "الحساب الذي تم التحقق منه"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_foreign_database
+msgid "Nc Foreign Database"
+msgstr "قاعدة بيانات أخرى"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_route_event_ids
+msgid "Nc Route Event"
+msgstr "سجل الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_unsent_count
+msgid "Nc Unsent Count"
+msgstr "عدد ما لم يُرسل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__transport_provider_ended
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__provider_ended
+msgid "Provider Ended"
+msgstr "أنهى مزود الخدمة المتابعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__route_generation
+msgid "Route Generation"
+msgstr "رقم التفعيل"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__superseded
+msgid "Superseded"
+msgstr "حلّ محله مستند آخر"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__tenant_key
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__tenant_key
+msgid "Tenant Key"
+msgstr "معرّف قاعدة البيانات"

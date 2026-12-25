@@ -39,12 +39,13 @@ import psycopg2
 from markupsafe import Markup
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.queue_job.exception import RetryableJobError
 
 from ..lib import adapter_contract as contract
 from ..lib import backoff, inbound_parse, spec, validator
+from ..lib.routing_policy import LISTENING_DOMAIN
 from .guards import without_unsafe_defaults
 from .transport import PRIORITY_INBOUND
 
@@ -75,13 +76,14 @@ TRANSITIONS = {
     'validating': {'validating', 'validation_failed', 'rejected', 'duplicate', 'matching', 'review'},
     'matching': {'unmatched', 'ready', 'review'},
     'unmatched': {'matching'},
-    'review': {'validating'},
+    'review': {'validating', 'rejected'},
     'ready': {'bill_created', 'review'},
     'validation_failed': set(),
     'rejected': set(),
     'duplicate': set(),
     'bill_created': set(),
 }
+IDENTITY_CONFLICTS = ('NCOLLECTION:inbound_conflict', 'NCOLLECTION:inbound_uuid_reused')
 # the three "on its way" states too: a processing job that crashed leaves the document there
 REPROCESSABLE = ('unmatched', 'review', 'validating', 'received', 'matching', 'ready')
 
@@ -143,6 +145,8 @@ class EInvoiceInbound(models.Model):
     next_attempt_at = fields.Datetime(readonly=True)
     domain_key = fields.Char(readonly=True, index=True)
     duplicate_of_id = fields.Many2one('ncollection.einvoice.inbound', readonly=True, ondelete='restrict')
+    distinct_reason = fields.Char(string='Why it is another document', readonly=True,
+                                  help="A manager's decision: the same number, or UUID, and yet another document.")
     partner_id = fields.Many2one('res.partner', string='Counterparty', readonly=True,
                                  help="The supplier (a received invoice) or the customer (a self-billed document).")
     match_basis = fields.Char(string='Matched by', readonly=True)
@@ -362,6 +366,19 @@ class EInvoiceInbound(models.Model):
         key = self._nc_domain_key(facts)
         original = self.search([('domain_key', '=', key), ('state', '!=', 'duplicate'), ('id', '!=', self.id)],
                                limit=1)
+        if original and not self._nc_same_document(original):
+            # two providers, or one of them twice, deliver different content under one number: nobody can say here
+            # which is right, so nothing is booked and nothing is called a duplicate
+            self._nc_move('review', 'conflicting_document', 'NCOLLECTION:inbound_conflict',
+                          'the number is known from %s with other content' % original.asp_document_id)
+            return 'review'
+        if not original and facts['uuid'] and not self.distinct_reason and self.search_count(
+                [('company_id', '=', self.company_id.id), ('document_uuid', '=', facts['uuid']),
+                 ('id', '!=', self.id), ('domain_key', '!=', False), ('domain_key', '!=', key),
+                 ('state', '!=', 'duplicate')], limit=1):
+            self._nc_move('review', 'uuid_reused', 'NCOLLECTION:inbound_uuid_reused',
+                          'another received document has the same UUID and another number')
+            return 'review'
         if original:
             # state first: the partial unique index covers only rows that are not 'duplicate', so the identity may be
             # written only once this row has left that set (a write that is flushed at once, as under auditlog, would
@@ -377,6 +394,12 @@ class EInvoiceInbound(models.Model):
             # another worker claimed the identity at the same moment: this one is the duplicate
             self.invalidate_recordset()
             original = self.search([('domain_key', '=', key), ('state', '!=', 'duplicate')], limit=1)
+            if not original:  # committed after this transaction's snapshot: the next run compares them
+                raise RetryableJobError('a concurrent delivery claimed the document', seconds=60) from None
+            if not self._nc_same_document(original):
+                self._nc_move('review', 'conflicting_document', 'NCOLLECTION:inbound_conflict',
+                              'the number is known from %s with other content' % original.asp_document_id)
+                return 'review'
             self._nc_move('duplicate', 'duplicate_document', 'NCOLLECTION:inbound_duplicate', 'concurrent delivery')
             self.write({'domain_key': key, 'duplicate_of_id': original.id})
             return 'duplicate'
@@ -425,11 +448,30 @@ class EInvoiceInbound(models.Model):
         return bool(self.env['res.partner'].sudo().search_count(
             [('company_id', 'in', (False, self.company_id.id)), ('nc_trn', '=', trn), ('nc_tin', '=', tin)], limit=1))
 
+    def _nc_same_document(self, other):
+        """The same bytes, or the same facts written differently by another provider."""
+        if self.xml_sha256 == other.xml_sha256:
+            return True
+        return all(self[name] == other[name] for name in (
+            'document_uuid', 'document_kind', 'type_code', 'issue_date', 'due_date', 'currency_code',
+            'billing_reference', 'line_total', 'tax_exclusive', 'tax_total', 'tax_inclusive', 'payable',
+            'seller_trn', 'buyer_trn', 'self_billed')) and self._nc_line_facts() == other._nc_line_facts()
+
+    def _nc_line_facts(self):
+        try:
+            facts = inbound_parse.parse(self.sudo().xml_attachment_id.raw or b'')
+        except inbound_parse.InboundError:
+            return None
+        return [(line['quantity'], line['net_amount'], line['tax_category'], line['tax_percent'])
+                for line in facts['lines']]
+
     def _nc_domain_key(self, facts):
         # the COUNTERPARTY's identity: the supplier, or the customer that self-billed this company
         seller = facts['buyer' if facts['type_code'] in inbound_parse.SELF_BILLED_TYPES else 'seller']
         identity = seller.get('trn') or seller.get('endpoint_id') or seller.get('legal_id')
         raw = '%s|%s|%s|%s' % (self.company_id.id, identity, facts['kind'], facts['number'])
+        if self.distinct_reason:  # a manager decided that it is another document under the same number
+            raw += '|distinct|%s' % self.xml_sha256
         return hashlib.sha256(raw.encode('utf-8')).hexdigest()
 
     # ------------------------------------------------------------------ supplier matching
@@ -567,6 +609,32 @@ class EInvoiceInbound(models.Model):
             engine._nc_enqueue_process()
         return True
 
+    def action_decide_open(self):
+        self.ensure_one()
+        return {'type': 'ir.actions.act_window', 'name': self.env._("Decide about this document"),
+                'res_model': 'ncollection.einvoice.inbound.decision', 'view_mode': 'form', 'target': 'new',
+                'context': {'default_inbound_id': self.id}}
+
+    def _nc_decide(self, decision, reason):
+        """Two received documents claim one identity and say different things; a manager who asked decides.
+        The decision itself books nothing; an accepted document goes through every other check again."""
+        self.ensure_one()
+        if not self.env.user.has_group('ncollection_uae_einvoicing.group_einvoice_manager'):
+            raise AccessError(self.env._("Only an e-invoicing manager can do this."))
+        self.check_access('read')
+        record, reason = self.sudo(), (reason or '').strip()[:300]
+        if decision not in ('different', 'reject') or not reason:
+            raise UserError(self.env._("Choose a decision and give its reason."))
+        if not record._nc_lock() or record.state != 'review' or record.reason_code not in IDENTITY_CONFLICTS:
+            raise UserError(self.env._("This document is not waiting for such a decision."))
+        if decision == 'reject':
+            record._nc_move('rejected', 'rejected_by_manager', record.reason_code, reason)
+            return True
+        record.write({'distinct_reason': reason, 'next_attempt_at': fields.Datetime.now()})
+        record._nc_move('validating', 'accepted_as_different', record.reason_code, reason)
+        record._nc_enqueue_process()
+        return True
+
     def action_open_bill(self):
         self.ensure_one()
         return {'type': 'ir.actions.act_window', 'res_model': 'account.move', 'res_id': self.bill_id.id,
@@ -702,8 +770,9 @@ class EInvoiceInbound(models.Model):
     def _nc_cron_enqueue(self):
         """Cron: enqueue inbound polls and due re-validations. Enqueues only; the provider is called by the jobs."""
         now = fields.Datetime.now()
-        for provider in self.env['ncollection.einvoice.provider'].sudo().search([('adapter', '!=', False)]):
-            if not provider._nc_ready():
+        for provider in self.env['ncollection.einvoice.provider'].sudo().search(
+                [('adapter', '!=', False)] + LISTENING_DOMAIN):
+            if not provider._nc_ready() or 'inbound' not in provider._nc_capabilities():
                 continue
             if not provider.nc_inbound_next_at or provider.nc_inbound_next_at <= now:
                 self._nc_enqueue_poll(provider)

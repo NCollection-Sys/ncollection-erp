@@ -152,7 +152,8 @@ class EInvoiceHoliday(models.Model):
 
 
 class EInvoiceProvider(models.Model):
-    """The ASP, as the engine knows it: a name, the adapter that talks to it, and what the ASP reported back.
+    """One connection of a company to an ASP: a name, the adapter that talks to it, and what the ASP reported back.
+    A company may have several; which one sends is decided in models/connection.py.
 
     The core defines NO adapter and NO transport: ``adapter`` is a selection extended by a provider module
     (``ncollection_uae_einvoicing_<asp>``). Participant registration is the ASP's act, so ``asp_participant_id`` is a
@@ -175,10 +176,6 @@ class EInvoiceProvider(models.Model):
         copy=False,
     )
 
-    _company_unique = models.Constraint(
-        'unique(company_id)', 'A company has one ASP: it sends and receives through the same provider.'
-    )
-
     @api.model_create_multi
     def create(self, vals_list):
         creator = self
@@ -198,18 +195,17 @@ class EInvoiceProvider(models.Model):
         if not self.env.su and engine:
             if not self.env.user.has_group(SERVICE_GROUP):
                 raise UserError(self.env._("Participant and credential state are written by the provider adapter."))
-        before = {provider: (provider.adapter, provider._nc_environment(), provider.company_id) for provider in self}
+        before = {provider: (provider._nc_environment(), provider.company_id) for provider in self}
         confirmed = {provider: provider._nc_live_identity() for provider in self.sudo() if provider.nc_live_key}
         result = super().write(vals)
         stays_in_reach(self, vals)
         for provider, identity in confirmed.items():
             if provider._nc_live_identity() != identity:  # ended for good: switching back is a new confirmation
                 provider.write({'nc_live_key': False, 'nc_live_confirmed_at': False, 'nc_live_confirmed_by': False})
-        for provider, (adapter, environment, company) in before.items():
+        for provider, (environment, company) in before.items():
             if provider.company_id != company:
                 provider._nc_check_company_change()
             if provider._nc_environment() != environment:
-                provider._nc_check_environment_change(same_provider=provider.adapter == adapter)
                 # a position in one provider's list means nothing in another's: what came before it would be skipped
                 provider.sudo().write({'nc_inbound_cursor': False, 'nc_inbound_polled_at': False,
                                        'nc_inbound_next_at': False, 'nc_inbound_failures': 0,
@@ -238,30 +234,6 @@ class EInvoiceProvider(models.Model):
         """An environment named '<adapter>:sandbox' issues nothing."""
         self.ensure_one()
         return self._nc_environment().endswith(':sandbox')
-
-    def _nc_check_environment_change(self, same_provider):
-        """A document sent to one environment is unknown in every other: switching while one is outstanding could send
-        it twice, and a document accepted by a sandbox was never issued. So the environment is fixed by the first
-        submission (test in a separate workspace), and the ASP changes only when nothing is outstanding."""
-        submissions = self.env['ncollection.einvoice.submission'].sudo().search([('provider_id', '=', self.id)])
-        if not same_provider:
-            # coming back to an ASP used before (also by way of "no provider") must be to the environment used then
-            now = self._nc_environment()
-            submissions = submissions.filtered(
-                lambda sub: sub.state in ('queued', 'in_flight', 'retry_wait', 'attention')
-                or (self.adapter and sub.environment and sub.environment != now
-                    and sub.environment.split(':')[0] == self.adapter))
-        # a test document received from a sandbox must never sit among, or shadow as a "duplicate", the real ones
-        now = self._nc_environment()
-        if any(came_from != now and came_from.split(':')[0] == self.adapter
-               for came_from in self._nc_inbound_environments()):
-            raise UserError(self.env._(
-                "E-invoices were already received through this provider, so its environment cannot change. Use a "
-                "separate workspace for sandbox tests."))
-        if submissions:
-            raise UserError(self.env._(
-                "E-invoices were already submitted through this provider, so its environment cannot change. Use a "
-                "separate workspace for sandbox tests, and finish outstanding submissions before changing the ASP."))
 
 
 class EInvoiceTaxMap(models.Model):

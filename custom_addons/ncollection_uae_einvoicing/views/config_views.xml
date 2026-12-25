@@ -116,12 +116,22 @@
         <field name="name">ncollection.einvoice.provider.list</field>
         <field name="model">ncollection.einvoice.provider</field>
         <field name="arch" type="xml">
-            <list string="Service providers (ASP)">
+            <list string="Service providers (ASP)" decoration-muted="nc_link_state in ('retired', 'archived')"
+                  decoration-danger="nc_link_state == 'quarantined'">
                 <field name="name"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="adapter"/>
-                <field name="state"/>
-                <field name="asp_participant_id"/>
+                <field name="nc_link_state" widget="badge" decoration-success="nc_link_state == 'active'"
+                       decoration-warning="nc_link_state == 'draining'" decoration-danger="nc_link_state == 'quarantined'"
+                       decoration-info="nc_link_state in ('staged', 'approved')"/>
+                <field name="nc_mode"/>
+                <field name="nc_pending_count"/>
+                <field name="nc_unknown_count"/>
+                <field name="nc_last_answer_at"/>
+                <field name="nc_activated_at" optional="show"/>
+                <field name="nc_ended_at" optional="hide"/>
+                <field name="state" optional="hide"/>
+                <field name="asp_participant_id" optional="hide"/>
             </list>
         </field>
     </record>
@@ -157,6 +167,36 @@
         <field name="model">ncollection.einvoice.provider</field>
         <field name="arch" type="xml">
             <form string="Service provider (ASP)">
+                <header>
+                    <button name="action_nc_check" type="object" string="Check connection" class="btn-secondary"
+                            groups="ncollection_uae_einvoicing.group_einvoice_manager"
+                            invisible="not adapter or nc_link_state in ('archived', 'quarantined')"/>
+                    <button name="action_nc_approve" type="object" string="Approve" class="btn-primary"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator"
+                            invisible="nc_link_state not in ('staged', 'retired', 'archived')"/>
+                    <button name="action_nc_switch_open" type="object" string="Put to use" class="btn-primary"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator"
+                            invisible="nc_link_state != 'approved'"/>
+                    <button name="action_nc_drain" type="object" string="Prepare a change of provider"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="nc_link_state != 'active'"
+                            confirm="Stop accepting new e-invoices of this company until the change is finished or cancelled? What is already queued is still sent."/>
+                    <button name="action_nc_resume" type="object" string="Cancel the change"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="nc_link_state != 'draining'"/>
+                    <button name="action_nc_withdraw_unsent" type="object" string="Take back unsent e-invoices"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator"
+                            invisible="nc_link_state in ('staged', 'approved') or not nc_unsent_count"
+                            confirm="Take back the e-invoices that provably never left? They can be submitted again with the same number and XML."/>
+                    <button name="action_nc_review_again" type="object" string="Review again"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="nc_link_state != 'quarantined'"/>
+                    <button name="action_nc_confirm_database" type="object" string="Confirm this database"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator" invisible="not nc_foreign_database"
+                            confirm="This database was renamed or copied. Confirm only if it is the company's real workspace, not a copy."/>
+                    <button name="action_nc_archive_connection" type="object" string="Archive"
+                            groups="ncollection_uae_einvoicing.group_einvoice_operator"
+                            invisible="nc_link_state not in ('staged', 'approved', 'retired', 'quarantined')"
+                            confirm="End the regular checks of this connection? Its documents and history are kept."/>
+                    <field name="nc_link_state" widget="statusbar" statusbar_visible="staged,approved,active,retired,archived"/>
+                </header>
                 <sheet>
                     <div class="alert alert-info" role="status" invisible="adapter">
                         No provider adapter is installed: nothing can be submitted from this workspace yet.
@@ -177,10 +217,37 @@
                     <div class="alert alert-success o_nc_mode" role="status" invisible="nc_mode != 'production'">
                         <strong>Production Mode.</strong> Real tax documents.
                     </div>
+                    <div class="alert alert-info" role="status" invisible="nc_link_state not in ('staged', 'approved')">
+                        This connection is not in use yet: nothing is sent or received through it.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="nc_link_state != 'draining'">
+                        A change of provider is under way: new e-invoices of this company are not accepted, queued ones are
+                        still sent.
+                    </div>
+                    <div class="alert alert-secondary" role="status" invisible="nc_link_state != 'retired'">
+                        Replaced: nothing new is sent. What was sent through it is still followed, and what the provider
+                        still receives is still read.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="nc_link_state != 'quarantined'">
+                        <strong>Set aside for a review.</strong> It cannot be proven which provider this connection's
+                        documents went through, so nothing is sent through it.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not nc_foreign_database">
+                        <strong>This database was renamed or copied.</strong> Nothing is sent until an activation administrator
+                        confirms it.
+                    </div>
+                    <field name="nc_foreign_database" invisible="1"/>
+                    <field name="nc_generation" invisible="1"/>
+                    <field name="nc_can_operate" invisible="1"/>
+                    <field name="nc_appointment_locked" invisible="1"/>
+                    <field name="nc_unsent_count" invisible="1"/>
+                    <group string="What is still missing" invisible="not nc_blockers">
+                        <field name="nc_blockers" nolabel="1" colspan="2"/>
+                    </group>
                     <group>
                         <field name="name"/>
-                        <field name="company_id"/>
-                        <field name="adapter"/>
+                        <field name="company_id" readonly="nc_generation or nc_link_state not in ('staged', 'approved')"/>
+                        <field name="adapter" readonly="nc_generation or nc_link_state not in ('staged', 'approved')"/>
                         <field name="nc_mode" invisible="not adapter"/>
                         <field name="state" readonly="1"/>
                         <field name="asp_participant_id" readonly="1"/>
@@ -197,6 +264,35 @@
                             <field name="nc_open_alerts" class="oe_inline"/>
                             <button name="action_nc_monitoring" type="object" string="Open the monitoring" class="btn-link"/>
                         </div>
+                    </group>
+                    <group string="Connection" name="connection" invisible="not adapter">
+                        <group string="Its work">
+                            <field name="nc_pending_count"/>
+                            <field name="nc_unknown_count"/>
+                            <field name="nc_followed_count"/>
+                            <field name="nc_check"/>
+                            <field name="nc_checked_at" invisible="not nc_checked_at"/>
+                            <field name="nc_check_error" invisible="not nc_check_error" class="text-danger"/>
+                        </group>
+                        <group string="Identity">
+                            <field name="nc_bound_environment" invisible="not nc_generation"/>
+                            <field name="nc_bound_account" invisible="not nc_generation"/>
+                            <field name="nc_generation" invisible="not nc_generation"/>
+                            <field name="nc_approved_at" invisible="not nc_approved_at"/>
+                            <field name="nc_approved_by" invisible="not nc_approved_at"/>
+                            <field name="nc_activated_at" invisible="not nc_activated_at"/>
+                            <field name="nc_activated_by" invisible="not nc_activated_at"/>
+                            <field name="nc_ended_at" invisible="not nc_ended_at"/>
+                            <field name="nc_replaced_by_id" invisible="not nc_replaced_by_id"/>
+                        </group>
+                        <group string="Appointment by the company">
+                            <field name="nc_appointment_reference"
+                                   readonly="not nc_can_operate or nc_appointment_locked"/>
+                            <field name="nc_appointment_date"
+                                   readonly="not nc_can_operate or nc_appointment_locked"/>
+                            <field name="nc_appointment_attachment_ids" widget="many2many_binary"
+                                   readonly="not nc_can_operate or nc_appointment_locked"/>
+                        </group>
                     </group>
                     <group string="Operation" name="operation" invisible="not adapter">
                         <group string="Regular checks">
@@ -245,6 +341,19 @@
                                 class="btn-secondary"
                                 confirm="Re-encrypt every credential with the current key? Values are never shown."/>
                     </div>
+                    <group string="History" groups="ncollection_uae_einvoicing.group_einvoice_manager">
+                        <field name="nc_route_event_ids" nolabel="1" colspan="2" readonly="1">
+                            <list>
+                                <field name="at"/>
+                                <field name="actor_id"/>
+                                <field name="action"/>
+                                <field name="environment"/>
+                                <field name="generation"/>
+                                <field name="other_id"/>
+                                <field name="detail"/>
+                            </list>
+                        </field>
+                    </group>
                 </sheet>
             </form>
         </field>
@@ -254,6 +363,10 @@
         <field name="name">Service providers (ASP)</field>
         <field name="res_model">ncollection.einvoice.provider</field>
         <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No service provider yet</p>
+            <p>A company may prepare several connections; it sends through one at a time.</p>
+        </field>
     </record>
 
     <record id="view_einvoice_holiday_list" model="ir.ui.view">

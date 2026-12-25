@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **47**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **48**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -235,6 +235,12 @@ adding a module fails CI until someone updates this list.
   provider-neutral contract. Run against A-Cube's real sandbox since 2026-12-22; production is NOT approved. One operator account serves
   every tenant: its login and the tenant-to-legal-entity assignment are server files, never tenant data. A-Cube webhooks are unsigned and
   account-wide: a callback is only a trigger, another customer's leaves no trace, and the state is re-read from the API. Docs: `docs/markdown/UAE_EINVOICING.md` §9f.
+- `ncollection_uae_einvoicing_docflow` — the second ASP adapter (DocFlow), written from its public API reference only and NEVER run against a DocFlow
+  server. What that reference does not document is refused, not guessed (received e-invoices, FTA evidence, proof of absence). Production is not released.
+- **Several providers** (engine 19.0.2.0.0): `ncollection.einvoice.provider` is a CONNECTION (company + provider + environment + account), one in use per company
+  (partial unique index), `ncollection.einvoice.route` holds the generation. A document stays with the connection it was queued for, is sent only while that one is
+  in use, and a change is prepare → check → approve → drain → switch; no fallback, no blind resend. A new provider = one module, no engine change.
+  Docs: `docs/markdown/UAE_EINVOICING_PROVIDERS.md`.
 - `ncollection_bank_reconciliation` — **Bank Transactions & Matching** for Community. ADOPTS the OCA engine
   (`account_reconcile_oca` + `bank-statement-import`: CAMT, CSV/XLSX, QIF; no OFX on 19.0, no bank sync) and adds what it
   lacks: one reconciliation at a time (`FOR UPDATE NOWAIT`), no double reconciliation, the server-side `can_reconcile`
@@ -475,6 +481,8 @@ So tenant key === subdomain === database name, always.
 - `TENANT_SETTINGS_COVERAGE.md` — every installed module's native settings vs. what the tenant Settings page offers, why the rest is not offered, role matrix.
 - `UAE_EINVOICING_PRODUCTION_ONBOARDING.md` — a UAE customer on real e-invoicing (EmaraTax, A-Cube, server-side assignment, webhooks, alerts, deploy / rollback): a plan, not executed.
 - `UAE_EINVOICING_COMMERCIAL.md` — what A-Cube and the UAE rules say about cost and terms, with sources, and the open questions; `UAE_EINVOICING_DEMO_GUIDE.md` (+ `_AR`) — the owners' ten sandbox scenarios (`scripts/dev/einvoice_demo_data.py`).
+- `UAE_EINVOICING_PROVIDERS_EVIDENCE.md` — what was measured for that change, and the verdict per provider and environment.
+- `UAE_EINVOICING_PROVIDERS.md` — several service providers: connections, changing the provider, the capability table, DocFlow and its open questions, the upgrade, how it is proven.
 - `UAE_EINVOICING.md` — the UAE e-invoicing engine: scope, identity model, rounding analysis, validator, retention and offboarding, provisioning gate.
 - `DEPLOYMENT_DOMAIN_CONTRACT.md` — the production domain (`balancecloud.ae` + `*.balancecloud.ae`): the one `DOMAIN` setting, the wildcard route, DNS / TLS / forwarded headers / trusted proxy, what is proven where.
 - `RELEASE_SYNC_WORKFLOW.md` — local / GitHub / BOTH production platforms (Balance Cloud, Atlas Core) stay on one release: lifecycle, intentional differences, release record, and the read-only `scripts/dev/release_sync_check.sh` (PASS/WARN/FAIL per platform, `--json`).

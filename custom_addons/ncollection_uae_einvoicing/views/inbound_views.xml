@@ -28,6 +28,9 @@
                 <header>
                     <button name="action_reprocess" type="object" string="Process again" class="btn-primary"
                             invisible="state not in ('unmatched', 'review', 'validating', 'received', 'matching', 'ready')"/>
+                    <button name="action_decide_open" type="object" string="Decide"
+                            groups="ncollection_uae_einvoicing.group_einvoice_manager"
+                            invisible="state != 'review' or reason_code not in ('NCOLLECTION:inbound_conflict', 'NCOLLECTION:inbound_uuid_reused')"/>
                     <button name="action_open_bill" type="object" string="Open draft bill"
                             invisible="not bill_id"/>
                     <field name="state" widget="statusbar" statusbar_visible="received,validating,matching,ready,bill_created"/>
@@ -84,6 +87,7 @@
                             <field name="xml_sha256"/>
                             <field name="bill_id"/>
                             <field name="reason_code" invisible="not reason_code"/>
+                            <field name="distinct_reason" invisible="not distinct_reason"/>
                         </group>
                     </group>
                     <field name="history_ids" readonly="1">
@@ -97,6 +101,28 @@
                         </list>
                     </field>
                 </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_einvoice_inbound_decision_form" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.inbound.decision.form</field>
+        <field name="model">ncollection.einvoice.inbound.decision</field>
+        <field name="arch" type="xml">
+            <form string="Decide about this document">
+                <div class="alert alert-warning" role="alert">
+                    Another received e-invoice has the same number or the same UUID and other content. Ask the supplier which one
+                    is right before you decide.
+                </div>
+                <group>
+                    <field name="inbound_id"/>
+                    <field name="decision" widget="radio" required="1"/>
+                    <field name="reason" required="1"/>
+                </group>
+                <footer>
+                    <button name="action_decide" type="object" string="Record it" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
             </form>
         </field>
     </record>

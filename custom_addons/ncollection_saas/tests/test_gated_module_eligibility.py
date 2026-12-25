@@ -390,6 +390,7 @@ class TestTheRealGateTable(TransactionCase):
             tenant._nc_enable_gated_module(adapter, 'TICKET-ADAPTER')
             self.assertIn(adapter, tenant._nc_effective_module_list())
 
-    def test_the_real_registry_gates_the_acube_adapter_behind_the_engine(self):
-        rule = GATED_MODULES['ncollection_uae_einvoicing_acube']
-        self.assertEqual((rule['country'], rule['requires']), ('AE', ('ncollection_uae_einvoicing',)))
+    def test_the_real_registry_gates_the_adapters_behind_the_engine(self):
+        for adapter in ('ncollection_uae_einvoicing_acube', 'ncollection_uae_einvoicing_docflow'):
+            rule = GATED_MODULES[adapter]
+            self.assertEqual((rule['country'], rule['requires']), ('AE', ('ncollection_uae_einvoicing',)))

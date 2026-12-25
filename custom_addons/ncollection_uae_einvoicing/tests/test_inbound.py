@@ -26,7 +26,7 @@ from odoo.addons.queue_job.tests.common import trap_jobs
 from ..lib import adapter_contract as contract
 from ..lib import inbound_parse, validator
 from . import fake_adapter
-from .common import EInvoiceCase
+from .common import EInvoiceCase, use_connection
 
 BUYER_TIN, BUYER_TRN = '1345678901', '134567890123003'
 SELLER_TIN, SELLER_TRN = '1987654321', '198765432102003'
@@ -43,9 +43,7 @@ class InboundCase(EInvoiceCase):
         cls.env['res.currency'].sudo().search([('name', '=', 'AED')]).write({'active': True})
         cls.provider = cls.env['ncollection.einvoice.provider'].sudo().create(
             {'name': 'Fake ASP (tenant)', 'company_id': cls.tenant.id})
-        cls.env.cr.execute('UPDATE ncollection_einvoice_provider SET adapter = %s WHERE id = %s',
-                           (fake_adapter.FakeAdapter.code, cls.provider.id))
-        cls.provider.invalidate_recordset()
+        use_connection(cls.provider, fake_adapter.FakeAdapter)
         cls.supplier = cls.env['res.partner'].create({
             'name': 'EInv Seller Co', 'company_type': 'company', 'company_id': cls.tenant.id,
             'nc_trn': SELLER_TRN, 'country_id': cls.ae.id})
@@ -458,6 +456,35 @@ class TestInboundValidation(InboundCase):
 
 @tagged('post_install', '-at_install')
 class TestInboundMatching(InboundCase):
+
+    def test_two_documents_under_one_number_are_decided_by_a_manager(self):
+        xml = self._xml()
+        first = self._receive(xml)
+        self.assertEqual(first.state, 'bill_created')
+        manager = self._user('inbound_manager', ['ncollection_uae_einvoicing.group_einvoice_manager'],
+                             company=self.tenant).with_context(allowed_company_ids=self.tenant.ids)
+        uuid = first.document_uuid.encode()
+        others = []
+        for number in (2, 3):
+            other = self._receive(xml.replace(uuid, uuid[:-1] + b'%d' % number), 'IN-%d' % number)
+            self.assertEqual((other.state, other.reason_code), ('review', 'NCOLLECTION:inbound_conflict'))
+            others.append(other)
+        self.assertEqual(len(self._bills()), 1)
+        clerk = self._user('inbound_clerk', ['ncollection_uae_einvoicing.group_einvoice_user'], company=self.tenant)
+        with self.assertRaises(AccessError):
+            others[0].with_user(clerk).with_context(allowed_company_ids=self.tenant.ids)._nc_decide('different', 'x')
+        Decision = self.env['ncollection.einvoice.inbound.decision'].with_user(manager.id).with_context(
+            allowed_company_ids=self.tenant.ids)
+        with self.assertRaises(UserError):
+            Decision.create({'inbound_id': others[0].id, 'decision': 'different', 'reason': ' '}).action_decide()
+        with trap_jobs():
+            Decision.create({'inbound_id': others[0].id, 'decision': 'different',
+                             'reason': 'numbering restarted'}).action_decide()
+            others[0].sudo()._nc_process()
+        self.assertEqual((others[0].state, len(self._bills())), ('bill_created', 2))
+        self.assertEqual(set(self._bills().mapped('state')), {'draft'})
+        Decision.create({'inbound_id': others[1].id, 'decision': 'reject', 'reason': 'a mistake'}).action_decide()
+        self.assertEqual((others[1].state, len(self._bills())), ('rejected', 2))
 
     def test_no_supplier_is_unmatched_and_never_created(self):
         self.supplier.write({'nc_trn': False})
