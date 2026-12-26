@@ -117,3 +117,9 @@
         }
     }
 }
+
+// Phones: Odoo repaints the bar in its own purple while the messages or a bottom sheet are open.
+.o_web_client.o-mail-discuss-systray-menu-open .o_main_navbar { background: var(--nc-bar-navy) !important; }
+.bottom-sheet-open:not(.o_home_menu_background) .o_main_navbar {
+    box-shadow: 20px 0 0 var(--nc-bar-navy), -20px 0 0 var(--nc-bar-navy);
+}

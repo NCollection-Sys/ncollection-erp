@@ -15,9 +15,9 @@
     <!-- Odoo's OWN layouts (Light, Boxed, Bold...). The PDF engine draws Arabic only with the FIRST family of a stack, so
          an Arabic document starts with the system's pair. A Latin one does too, unless the company picked a font. -->
     <template id="nc_company_report_font" inherit_id="web.styles_company_report">
-        <xpath expr="//t[@t-esc='font']" position="before"><t t-if="font == 'Lato'">'NC Document', </t></xpath>
+        <xpath expr="//t[@t-esc='font']" position="before"><t t-if="font == 'Lato'" t-translation="off">'NC Document', </t></xpath>
         <xpath expr="//t[@t-foreach='company_ids']" position="inside">
-                [dir="rtl"] .o_company_<t t-esc="company.id"/>_layout, .o_company_<t t-esc="company.id"/>_layout[dir="rtl"] { font-family: 'NC Document', <t t-esc="font"/>, sans-serif; }
+                <t t-translation="off">[dir="rtl"] .o_company_<t t-esc="company.id"/>_layout, .o_company_<t t-esc="company.id"/>_layout[dir="rtl"] { font-family: 'NC Document', <t t-esc="font"/>, sans-serif; }</t>
         </xpath>
     </template>
 
