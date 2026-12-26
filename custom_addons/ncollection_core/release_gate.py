@@ -501,9 +501,13 @@ _PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="robots" content="noindex"/><meta name="theme-color" content="{primary}"/><title>{title}</title>
 <style>
+@font-face {{ font-family: "Noto Kufi Arabic"; font-weight: 100 900; font-display: swap;
+             src: url(/ncollection_branding/static/fonts/noto-kufi-arabic-arabic.woff2) format("woff2");
+             unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }}
 :root {{ --nc-color-primary: {primary}; --nc-color-secondary: {secondary}; }}
 body {{ margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #f5f7fa; color: #1f2933; }}
+       font-family: "Noto Kufi Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+       background: #f5f7fa; color: #1f2933; }}
 main {{ max-width: 34rem; margin: 1rem; padding: 2.5rem 2rem; background: #fff; border-radius: 12px;
        text-align: center;
        border-top: 6px solid var(--nc-color-primary); box-shadow: 0 8px 30px rgba(0, 0, 0, .08); }}

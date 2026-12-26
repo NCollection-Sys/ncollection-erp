@@ -113,3 +113,4 @@ def post_init_hook(env):
         users.write({'tour_enabled': False})
     from .res_company import adopt_nc_layout
     adopt_nc_layout(env)
+    env['res.company']._update_asset_style()      # the Arabic face of Odoo's own report layouts

@@ -87,10 +87,9 @@ $nc-primitive-series-5:    #13CD3C;
     --nc-radius-lg: 16px;
     --nc-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
     --nc-shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
-    // Typography. Family stays a system stack until the reference face (Gilroy)
-    // is licensed — swap this ONE value then, no component edits. Deliberately
-    // NOT applied to <body> here (that would restyle every existing screen).
-    --nc-font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    // Typography: the system's two typefaces (fonts.scss), the same stack as the theme variable
+    // (fonts.variables.scss) that styles <body>.
+    --nc-font-family: "Plus Jakarta Sans", "Noto Kufi Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
     --nc-font-size-xs: 11px;
     --nc-font-size-sm: 13px;
     --nc-font-size-md: 14px;

@@ -55,6 +55,15 @@
         </xpath>
     </template>
 
+    <!-- THE colour of the top bar, printed once: static/src/scss/top_bar.scss mixes every shade from it. -->
+    <template id="theme_bar_color" inherit_id="web.layout" name="NCollection Top Bar Colour">
+        <xpath expr="//head" position="inside">
+            <t t-if="request and request.env and request.env.company">
+                <style type="text/css" id="nc_bar_color">:root { --brand: <t t-out="request.env.company._nc_bar_color()"/>; }</style>
+            </t>
+        </xpath>
+    </template>
+
     <!-- Login background image: only on the login/reset/signup pages, which
          share web.login_layout. Emitted as a separate token so the (potentially
          large) image never rides on every backend page. -->

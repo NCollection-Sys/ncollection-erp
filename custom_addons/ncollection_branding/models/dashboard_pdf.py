@@ -13,9 +13,25 @@ Figures are never re-computed here: this module lays out what the caller already
 """
 
 import re
+from base64 import b64encode
+from functools import lru_cache
 from html import escape
 
 from odoo import api, models
+from odoo.tools import file_open
+
+
+@lru_cache(maxsize=1)
+def _font_faces():
+    """The document typeface, embedded: these pages carry no asset bundle and must not depend on a request."""
+    faces = []
+    for weight, cut in (('normal', 'regular'), ('bold', 'bold')):
+        with file_open('ncollection_branding/static/fonts/nc-document-%s.ttf' % cut, 'rb') as handle:
+            data = b64encode(handle.read()).decode()
+        faces.append('@font-face { font-family: "NC Document"; font-weight: %s; '
+                     'src: url(data:font/ttf;base64,%s) format("truetype"); }' % (weight, data))
+    return '\n'.join(faces)
+
 
 # "4,901AED" -> "4,901 AED": a figure the spreadsheet engine formatted with the currency code glued to the digits.
 _GLUED_CODE = re.compile(r'^(-?[\d.,]*\d)([A-Za-z]{3})$')
@@ -23,7 +39,8 @@ _GLUED_PREFIX = re.compile(r'^([A-Za-z]{3})(-?\d[\d.,]*)$')
 
 _CSS = """
 html, body { margin: 0; padding: 0; }
-body { font-family: "Noto Sans Arabic","Noto Sans","DejaVu Sans",Arial,sans-serif; font-size: 9.5pt; line-height: 1.45;
+body { font-family: "NC Document","DejaVu Sans",Arial,sans-serif;
+       font-size: 9.5pt; line-height: 1.45;
        color: #1f2933; direction: %(dir)s; }
 .nc-head { border-bottom: 2px solid #1d4f7c; padding-bottom: 6px; margin-bottom: 12px; }
 .nc-company { font-size: 8.5pt; letter-spacing: .04em; color: #52606d; text-transform: uppercase; }
@@ -55,7 +72,9 @@ function subst() { var vars = {}; var q = document.location.search.substring(1).
   ['page', 'topage'].forEach(function (c) { var e = document.getElementsByClassName(c);
     for (var j = 0; j < e.length; ++j) e[j].textContent = vars[c]; }); }
 </script><style>
-body { margin: 0; font-family: "Noto Sans Arabic","Noto Sans","DejaVu Sans",Arial,sans-serif; font-size: 8pt; color:
+%(fonts)s
+body { margin: 0; font-family: "NC Document","DejaVu Sans",Arial,sans-serif;
+       font-size: 8pt; color:
 #7b8794; }
 .f { border-top: 1px solid #cbd2d9; padding-top: 4px; display: table; width: 100%%; }
 .f > span { display: table-cell; } .f > span:first-child { max-width: 120mm; overflow: hidden; text-overflow:
@@ -109,7 +128,7 @@ class DashboardPdf(models.AbstractModel):
         ) % (
             'rtl' if rtl else 'ltr',
             escape(self.env.lang or 'en_US'),
-            css,
+            _font_faces() + css,
             escape(company or self.env.company.name or ''),
             escape(title or ''),
             context,
@@ -121,6 +140,7 @@ class DashboardPdf(models.AbstractModel):
         """The PDF of ``html`` on the dashboard paper format, with a footer (company, title, page n / N)."""
         rtl = self.is_rtl()
         footer = _FOOTER % {
+            'fonts': _font_faces(),
             'dir': 'rtl' if rtl else 'ltr',
             'end': 'left' if rtl else 'right',
             'left': escape('%s · %s' % (self.env.company.name or '', title or '')),

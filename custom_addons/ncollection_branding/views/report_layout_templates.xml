@@ -10,7 +10,16 @@
 
          wkhtmltopdf's WebKit has no CSS variables and no flexbox, so the design is plain tables and plain values; the
          company's own brand colour is written into the style block on each render. The fonts are the ones the
-         NCollection financial reports already use (Lato; Tajawal for Arabic), loaded from Odoo's own static fonts. -->
+         NCollection financial reports already use (Plus Jakarta Sans; Noto Kufi Arabic), loaded from this module's static fonts. -->
+
+    <!-- Odoo's OWN layouts (Light, Boxed, Bold...). The PDF engine draws Arabic only with the FIRST family of a stack, so
+         an Arabic document starts with the system's pair. A Latin one does too, unless the company picked a font. -->
+    <template id="nc_company_report_font" inherit_id="web.styles_company_report">
+        <xpath expr="//t[@t-esc='font']" position="before"><t t-if="font == 'Lato'">'NC Document', </t></xpath>
+        <xpath expr="//t[@t-foreach='company_ids']" position="inside">
+                [dir="rtl"] .o_company_<t t-esc="company.id"/>_layout, .o_company_<t t-esc="company.id"/>_layout[dir="rtl"] { font-family: 'NC Document', <t t-esc="font"/>, sans-serif; }
+        </xpath>
+    </template>
 
     <template id="nc_document_css">
         <!-- only a validated 6-digit hex ever reaches the style block (a free-text colour could break out of it) -->
@@ -18,10 +27,10 @@
         <style>
             @font-face { font-family: 'NCLato'; font-weight: normal; src: url('/web/static/fonts/lato/Lato-Reg-webfont.ttf') format('truetype'); }
             @font-face { font-family: 'NCLato'; font-weight: bold; src: url('/web/static/fonts/lato/Lato-Bol-webfont.ttf') format('truetype'); }
-            @font-face { font-family: 'NCTajawal'; font-weight: normal; src: url('/web/static/fonts/google/Tajawal/Tajawal-Regular.ttf') format('truetype'); }
-            @font-face { font-family: 'NCTajawal'; font-weight: bold; src: url('/web/static/fonts/google/Tajawal/Tajawal-Bold.ttf') format('truetype'); }
-            .o_nc_doc { font-family: 'NCLato', 'NCTajawal', 'DejaVu Sans', sans-serif; font-size: 9.2pt; color: #1b2a3a; line-height: 1.42; }
-            .o_nc_doc[dir="rtl"], .o_report_layout_nc[data-oe-lang^="ar"] { font-family: 'NCTajawal', 'NCLato', 'DejaVu Sans', sans-serif; font-size: 9.8pt; }
+            @font-face { font-family: 'NC Document'; font-weight: normal; src: url('/ncollection_branding/static/fonts/nc-document-regular.ttf') format('truetype'); }
+            @font-face { font-family: 'NC Document'; font-weight: bold; src: url('/ncollection_branding/static/fonts/nc-document-bold.ttf') format('truetype'); }
+            .o_nc_doc { font-family: 'NC Document', 'NCLato', 'DejaVu Sans', sans-serif; font-size: 9.2pt; color: #1b2a3a; line-height: 1.42; }
+            .o_nc_doc[dir="rtl"], .o_report_layout_nc[data-oe-lang^="ar"] { font-family: 'NC Document', 'NCLato', 'DejaVu Sans', sans-serif; font-size: 9.8pt; }
             .o_nc_doc .muted { color: #5f7185; }
             /* a clean slate: the header, footer and body tables carry no rules of the stock stylesheets (the right-to-left
                one draws a black grid on every cell); each rule below then opts in to exactly the line it wants */

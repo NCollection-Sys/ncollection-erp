@@ -1,0 +1,18 @@
+// Printed documents: Plus Jakarta Sans and Noto Kufi Arabic in ONE family. wkhtmltopdf reads neither woff2 nor variable
+// fonts, and it draws Arabic only with the first family of a stack (then a system font), so the pair cannot be two
+// families here as it is on screen. Static cuts (400, 700) of the very files the screens use, OFL, WITHOUT their OpenType
+// layout tables: its old shaper misreads them (alef of the word "total" came out as a lam-alef), and with none it joins
+// Arabic from the presentation forms the font holds, correctly. The space is halfway between the two fonts' own.
+@font-face {
+    font-family: "NC Document";
+    font-weight: normal;
+    src: url("/ncollection_branding/static/fonts/nc-document-regular.ttf") format("truetype");
+}
+@font-face {
+    font-family: "NC Document";
+    font-weight: bold;
+    src: url("/ncollection_branding/static/fonts/nc-document-bold.ttf") format("truetype");
+}
+
+// text outside any company layout
+body { font-family: "NC Document", Lato, sans-serif; }

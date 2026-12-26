@@ -35,10 +35,10 @@
         <style>
             @font-face { font-family: 'NCLato'; font-weight: normal; src: url('/web/static/fonts/lato/Lato-Reg-webfont.ttf') format('truetype'); }
             @font-face { font-family: 'NCLato'; font-weight: bold; src: url('/web/static/fonts/lato/Lato-Bol-webfont.ttf') format('truetype'); }
-            @font-face { font-family: 'NCTajawal'; font-weight: normal; src: url('/web/static/fonts/google/Tajawal/Tajawal-Regular.ttf') format('truetype'); }
-            @font-face { font-family: 'NCTajawal'; font-weight: bold; src: url('/web/static/fonts/google/Tajawal/Tajawal-Bold.ttf') format('truetype'); }
-            .nc-print { font-family: 'NCLato', 'NCTajawal', 'DejaVu Sans', sans-serif; font-size: 8.4pt; color: #1b2a3a; line-height: 1.32; }
-            .nc-print.nc-rtl { font-family: 'NCTajawal', 'NCLato', 'DejaVu Sans', sans-serif; font-size: 9pt; }
+            @font-face { font-family: 'NC Document'; font-weight: normal; src: url('/ncollection_branding/static/fonts/nc-document-regular.ttf') format('truetype'); }
+            @font-face { font-family: 'NC Document'; font-weight: bold; src: url('/ncollection_branding/static/fonts/nc-document-bold.ttf') format('truetype'); }
+            .nc-print { font-family: 'NC Document', 'NCLato', 'DejaVu Sans', sans-serif; font-size: 8.4pt; color: #1b2a3a; line-height: 1.32; }
+            .nc-print.nc-rtl { font-family: 'NC Document', 'NCLato', 'DejaVu Sans', sans-serif; font-size: 9pt; }
             /* Odoo's report stylesheet boxes every cell: start from nothing, then draw only the rules we want */
             .nc-print table, .nc-print tr, .nc-print td, .nc-print th { border: 0; background: transparent; margin: 0; }
             /* NOT `collapse`: with collapsed borders wkhtmltopdf's PDF backend draws a hairline outline around every table even at border:0 (found by rendering variants) */

@@ -1,6 +1,6 @@
 {
     'name': 'NCollection Branding',
-    'version': '19.0.1.33.0',
+    'version': '19.0.1.34.0',
     'category': 'Theme/Customization',
     'summary': 'NCollection branding: system branding, tenant colours, document layout and stamps',
     'description': """
@@ -53,12 +53,25 @@ Applies NCollection corporate identity across the Odoo backend:
         'data/vendor_content.xml',
     ],
     'assets': {
+        # The theme's font variables, set before Odoo's own defaults (backend, portal and report bundles alike).
+        'web._assets_primary_variables': [
+            ('before', 'web/static/src/scss/primary_variables.scss',
+             'ncollection_branding/static/src/scss/fonts.variables.scss'),
+        ],
+        'web._assets_backend_helpers': [
+            'ncollection_branding/static/src/scss/top_bar.variables.scss',
+        ],
+        'web.report_assets_common': [
+            'ncollection_branding/static/src/scss/report_fonts.scss',
+        ],
         'web.assets_backend': [
             # tokens.scss FIRST: the design-system token layer (:root semantic
             # tokens + back-compat aliases, UI-T01/#128) that every other sheet
             # consumes via var(--nc-*).
             'ncollection_branding/static/src/scss/tokens.scss',
             'ncollection_branding/static/src/scss/theme_colors.scss',
+            'ncollection_branding/static/src/scss/fonts.scss',
+            'ncollection_branding/static/src/scss/top_bar.scss',
             # #474: backend form layout correction (side chatter vs form sheet).
             'ncollection_branding/static/src/scss/form_layout.scss',
             # Shared scroll contract for client-action roots (Home, hub, reports, dashboards).
@@ -86,6 +99,7 @@ Applies NCollection corporate identity across the Odoo backend:
         'web.assets_frontend': [
             'ncollection_branding/static/src/scss/tokens.scss',
             'ncollection_branding/static/src/scss/theme_colors.scss',
+            'ncollection_branding/static/src/scss/fonts.scss',
             'ncollection_branding/static/src/scss/login.scss',
             'ncollection_branding/static/src/login/login_net.js',
             'ncollection_branding/static/src/login/user_choice.js',

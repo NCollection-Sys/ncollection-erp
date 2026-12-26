@@ -30,6 +30,7 @@ _PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
 
 # Fields that must pass the hex check. nc_login_background is an Image, not a
 # colour, so it is validated by Odoo's binary handling, not here.
+NC_DEFAULT_PRIMARY = "#1F5F8F"
 _COLOR_FIELDS = ("nc_primary_color", "nc_secondary_color", "nc_sidebar_color")
 
 
@@ -74,7 +75,7 @@ class ResCompany(models.Model):
 
     nc_primary_color = fields.Char(
         string="Primary Colour",
-        default="#1F5F8F",
+        default=NC_DEFAULT_PRIMARY,
         help="Primary brand colour — drives the navbar and primary buttons. "
              "6-digit hex, e.g. #1F5F8F. Leave empty for the system default.",
     )
@@ -114,6 +115,16 @@ class ResCompany(models.Model):
                         value=value,
                         field=self._fields[fname].string,
                     ))
+
+    def _nc_bar_color(self):
+        """The one colour the top bar is mixed from: the company's own primary colour when it chose one, else the
+        system's (System Branding). The value every company is created with is not a choice, so a workspace nobody
+        restyled follows System Branding. ONLY ever a validated 6-digit hex: it is written into a ``<style>`` block."""
+        self.ensure_one()
+        own = self.nc_primary_color
+        if own and _HEX_COLOR_RE.fullmatch(own) and own.upper() != NC_DEFAULT_PRIMARY:
+            return own
+        return self.env['ncollection.product.branding'].nc_brand()['primary_color']
 
     def _nc_document_color(self):
         """The brand colour printed documents use: the company's report colour, else its NCollection primary colour,

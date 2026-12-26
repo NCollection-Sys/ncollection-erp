@@ -1,0 +1,119 @@
+// =============================================================================
+// The top bar (backend only): a dark navy derived from ONE colour, --brand, that the page head prints once
+// (views/branding_theme_templates.xml: the company's own colour, else System Branding). Every shade below is a
+// color-mix of it, the way the sign-in page builds its own, so another colour in System Branding restyles the bar.
+// Appearance only: no menu, order or behaviour is touched. Logical properties, so Arabic mirrors itself.
+// The height comes from Odoo's own variable: top_bar.variables.scss.
+// =============================================================================
+:root {
+    --nc-bar-navy: color-mix(in oklab, var(--brand, #1F5F8F) 50%, #0b1828);
+    --nc-bar-deep: color-mix(in oklab, var(--brand, #1F5F8F) 32%, #07111c);
+    --nc-bar-glow: color-mix(in oklab, var(--brand, #1F5F8F) 55%, #8fc0f0);
+    --nc-bar-tint: color-mix(in oklab, var(--brand, #1F5F8F) 8%, #fff);
+    --nc-bar-tint2: color-mix(in oklab, var(--brand, #1F5F8F) 15%, #fff);
+}
+
+.o_main_navbar {
+    --NavBar-entry-color: rgba(255, 255, 255, .76);
+    --NavBar-entry-color--hover: #fff;
+    --NavBar-entry-color--active: #fff;
+    --NavBar-entry-backgroundColor: transparent;
+    --NavBar-entry-backgroundColor--hover: rgba(255, 255, 255, .07);
+    --NavBar-entry-backgroundColor--focus: rgba(255, 255, 255, .07);
+    --NavBar-entry-backgroundColor--active: rgba(255, 255, 255, .05);
+    --NavBar-brand-color: #fff;
+    --o-navbar-badge-bg: var(--nc-bar-glow);
+    --o-navbar-badge-color: var(--nc-bar-deep);
+    --o-navbar-badge-text-shadow: none;
+
+    background: var(--nc-bar-navy) !important;
+    color: #fff;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px rgba(255, 255, 255, .07);
+
+    // ---- the grid (desktop) and the burger (phone) ----
+    .o_navbar_apps_menu .dropdown-toggle, > .o_menu_toggle {
+        align-self: center;
+        justify-content: center;
+        height: 34px;
+        min-width: 34px;
+        margin-block: calc((var(--o-navbar-height) - 34px) / 2);
+        margin-inline: 8px;
+        padding-inline: 8px;
+        line-height: 1;
+        color: #fff;
+        background: rgba(255, 255, 255, .08);
+        border-radius: 8px;
+        &:hover, &:focus-visible { background: rgba(255, 255, 255, .16); }
+    }
+
+    .o_menu_brand {
+        color: #fff;
+        font-weight: 700;
+        font-size: 16px;
+        background: transparent;
+    }
+
+    // ---- the application's own menus ----
+    .o_menu_sections {
+        .o_nav_entry, .dropdown-toggle {
+            font-size: 14px;
+            padding-inline: 14px;
+            border-block-width: 0;
+            &:hover, &:focus-visible { color: #fff; }
+        }
+        .dropdown-toggle.show, .dropdown.show.dropdown-toggle, .o_nav_entry.active {
+            color: #fff;
+            font-weight: 600;
+            background: rgba(255, 255, 255, .05);
+            box-shadow: inset 0 -3px var(--nc-bar-glow);
+        }
+    }
+
+    // ---- the icons at the end of the bar ----
+    .o_menu_systray {
+        --NavBar-entry-color: rgba(255, 255, 255, .8);
+        .badge {
+            --o-discuss-badge-bg: var(--nc-bar-glow);
+            background-color: var(--nc-bar-glow) !important;
+            color: var(--nc-bar-deep) !important;
+        }
+        .dropdown-toggle.show { background: rgba(255, 255, 255, .07); color: #fff; }
+        // buttons an application puts there (the label editor) were drawn in the link colour: unreadable on navy
+        .btn-link { color: rgba(255, 255, 255, .8); &:hover { color: #fff; } }
+    }
+}
+
+// ---- What opens from the bar ------------------------------------------------------------------------------------
+// Odoo draws a dropdown outside the bar, so it is recognised by its own entries: a menu (data-section), the More menu,
+// the user menu (data-menu), the company switcher, messages. On a phone they are bottom sheets and stay Odoo's.
+@include media-breakpoint-up(md) {
+    .o-dropdown--menu:is(.o_switch_company_menu_dropdown, :has(> [data-section], > .dropdown-menu_group, > .o_more_dropdown_section, > [data-menu], > .o-mail-MessagingMenu)) {
+        margin-block: 0;
+        border: 1px solid #dbe3ec;
+        border-top: 0;
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 14px 34px rgba(15, 28, 44, .16);
+    }
+
+    .o-dropdown--menu:has(> [data-section], > .dropdown-menu_group, > .o_more_dropdown_section, > [data-menu]) {
+        padding: 6px;
+        background: #fff;
+        color: #1f2d3d;
+
+        .dropdown-item {
+            padding-block: 9px;
+            padding-inline: 12px !important;   // the menu writes its indent as a physical inline style
+            border-radius: 8px;
+            color: #1f2d3d;
+            &.o_dropdown_menu_group_entry { padding-inline-start: 24px !important; }
+            &:hover, &.focus { background-color: var(--nc-bar-tint); color: var(--nc-bar-deep); }
+            &.active, &.selected, &:active { background-color: var(--nc-bar-tint2); color: var(--nc-bar-deep); }
+        }
+        .dropdown-header {
+            padding-inline: 12px !important;
+            color: #5a6b7e;
+            background: transparent !important;
+        }
+    }
+}

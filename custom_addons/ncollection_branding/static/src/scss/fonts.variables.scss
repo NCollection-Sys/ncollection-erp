@@ -1,0 +1,5 @@
+// The theme's font variables (Odoo reads them for the backend, the portal and the report bundles). Latin and digits:
+// Plus Jakarta Sans; Arabic: Noto Kufi Arabic; anything else (Hebrew, emoji...): Odoo's own list, unchanged.
+$o-system-fonts: ("Plus Jakarta Sans", "Noto Kufi Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji") !default;
+$o-headings-font-family: ("Plus Jakarta Sans", "Noto Kufi Arabic", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, 'Odoo Unicode Support Noto', sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji") !default;
+$o-font-family-monospace: ("NC Arabic Only", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", 'Odoo Unicode Support Noto', monospace) !default;

@@ -31,7 +31,7 @@ colour (validated hex) and logo being edited from the wizard, and the company fo
 
 `ncollection_branding`: `report.layout` "Professional" (default for companies that never chose a layout; a deliberate choice of
 another layout is kept), `external_layout_nc`: logo or name, company details and VAT/TRN, a rule in the company colour (validated hex
-only), footer text and *Page X / Y*. LTR/RTL follows the document language. Fonts are the bundled Lato and Tajawal. The body tables,
+only), footer text and *Page X / Y*. LTR/RTL follows the document language. Fonts: Plus Jakarta Sans and Noto Kufi Arabic in one bundled family (`NC Document`; why one: `report_fonts.scss`). The body tables,
 totals, status colours and signature lines are shared CSS (`nc_document_css`); wkhtmltopdf's WebKit has no CSS variables or flexbox, so
 none are used. The stock RTL stylesheet draws black table borders; the layout resets them first.
 
