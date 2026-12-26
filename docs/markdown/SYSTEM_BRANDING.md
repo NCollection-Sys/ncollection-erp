@@ -184,7 +184,7 @@ error envelope (`"message": "Odoo Server Error"` in a JSON response, not shown a
   `/web/image/res.company/<id>/logo`; on the platform, or without a company logo, the System Branding icon stays.
   This supersedes the earlier "system icon everywhere" rule inside tenants (owner decision).
 * The platform-mode strip (after Enter Company) shows the active company's logo (`user.activeCompany`).
-* Top bar: a dark navy derived from ONE printed variable, `--brand` (the company's own primary colour, or System Branding's when the
+* Top bar: by default a dark navy (the other looks: the last section) derived from ONE printed variable, `--brand` (the company's own primary colour, or System Branding's when the
   company never chose one: `res.company._nc_bar_color`). Every shade is a `color-mix` of it in `top_bar.scss`; nothing else sets it.
 * Typography: "Plus Jakarta Sans", then "Noto Kufi Arabic", through Odoo's own font variables (`fonts.variables.scss`), on the
   workspace, the portal and the sign-in page.
