@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balance Cloud website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0f1c2c;--mute:#55667a;--soft:#f3f6fa;--line:#dfe6ef;--card:#fff;--acc:#2d5f93;--deep:#101f30;--navy:#14253b;--st:#244b71;--st2:#2d537b;--sky:#4a8fd1;--cy:#4a8fd1;--tl:#2d5f93;--bl:#244b71;--am:#f2a541;--co:#e8706a;--mn:#5bbf95;--sh:0 30px 60px -30px rgb(16 31 48/.35);--grad:linear-gradient(135deg,#2d5a88,#244b71);--panel:radial-gradient(90% 70% at 0% 0%,#2d537b 0%,#1b324e 45%,#101f30 80%)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{font-family:"Noto Kufi Arabic","Plus Jakarta Sans",system-ui,sans-serif;line-height:1.85;font-size:15.5px}
+html[lang=ar] .en,html[lang=en] .ar{display:none!important}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.08}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] h4{letter-spacing:0;line-height:1.35}
+h2{font-size:clamp(30px,4vw,52px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.band{padding-block:clamp(56px,8vw,120px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+.center{text-align:center;justify-items:center}
+.center .lead{margin-inline:auto}
+.head{display:grid;gap:14px;margin-bottom:44px}
+.hand{display:inline-flex;align-items:center;gap:9px;justify-self:start;width:max-content;max-width:100%;font:700 12.5px "Plus Jakarta Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--st);background:#eaf2fb;border:1px solid #d3e2f2;border-radius:99px;padding:6px 14px}
+.hand::before{content:"";width:7px;height:7px;border-radius:50%;background:#4a8fd1;box-shadow:0 0 0 4px rgb(74 143 209/.18)}
+html[lang=ar] .hand{font:700 13px "Noto Kufi Arabic",sans-serif;letter-spacing:0}
+.center .hand{justify-self:center}
+.einv .hand{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.16);color:#a9cdf2}
+.hl{position:relative;white-space:nowrap;display:inline-block;background:linear-gradient(120deg,#244b71 0%,#3f7fc4 55%,#2d5a88 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl::after{content:"";position:absolute;inset-inline:2%;bottom:.04em;height:.11em;min-height:4px;border-radius:99px;background:linear-gradient(90deg,#4a8fd1,#b9d4ef);transform:scaleX(0);transform-origin:left;animation:bar .9s .35s cubic-bezier(.6,0,.2,1) forwards}
+html[dir=rtl] .hl::after{transform-origin:right}
+.final .hl{background-image:linear-gradient(120deg,#cfe2f6,#fff 60%,#a9cdf2)}
+@keyframes bar{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:14px;border:1.5px solid transparent;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.g{background:var(--grad);color:#fff;box-shadow:0 14px 30px -12px rgb(36 75 113/.75)}
+.btn.g:hover{background:linear-gradient(135deg,#346699,#2a5580)}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn.o{border-color:currentColor;background:transparent}
+.btn.gl{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:0 8px 20px -12px rgb(16 31 48/.4)}
+.final .btn.gl{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.25);color:#fff;box-shadow:none}
+.btn.s{min-height:42px;padding:0 16px;font-size:14.5px;border-radius:12px}
+html[dir=rtl] .flip{transform:scaleX(-1)}
+.btn i.ti-arrow-right{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:rgb(255 255 255/.18);transition:transform .25s;margin-inline-end:-10px}
+.btn.o i.ti-arrow-right{background:rgb(36 75 113/.1)}
+.btn:hover i.ti-arrow-right{transform:translateX(4px)}
+html[dir=rtl] .btn:hover i.ti-arrow-right{transform:scaleX(-1) translateX(4px)}
+.note{display:inline-flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;color:#8a4a00;background:#fff6e8;border:1px dashed currentColor;border-radius:10px;padding:6px 10px;text-align:start}
+.note i{font-size:16px;margin-top:2px}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag{font-size:13px;padding:4px 11px;border-radius:99px;background:var(--soft);border:0;color:var(--ink);display:inline-flex;gap:5px;align-items:center}
+button.tag:hover{color:var(--acc)}
+.c-fin{--a:#3f7fc4;--b:#9cc4ec}.c-sal{--a:#e8923a;--b:#f7cf8a}.c-web{--a:#2fa3d6;--b:#9fdcf3}.c-ops{--a:#2c9c8f;--b:#9fdccf}.c-hr{--a:#e0645f;--b:#f6b3ac}.c-mkt{--a:#8a68d3;--b:#cdbcf2}.c-srv{--a:#4b5fc9;--b:#b3bdf0}.c-pro{--a:#4f6f8f;--b:#b9cadc}
+.ico{flex:none;width:72px;height:72px;border-radius:22px;display:grid;place-items:center;position:relative;background:linear-gradient(155deg,color-mix(in srgb,var(--b) 30%,#fff) 0%,color-mix(in srgb,var(--b) 70%,#fff) 100%);box-shadow:inset 0 2px 0 rgb(255 255 255/.9),inset 0 -3px 0 color-mix(in srgb,var(--a) 22%,transparent),0 4px 0 color-mix(in srgb,var(--a) 35%,#fff),0 16px 26px -14px color-mix(in srgb,var(--a) 85%,transparent);transition:transform .25s}
+.ico::before{content:"";position:absolute;inset:6px 6px auto;height:40%;border-radius:16px 16px 40% 40%;background:linear-gradient(rgb(255 255 255/.75),rgb(255 255 255/0))}
+.ico img{width:66%;height:66%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 5px 5px color-mix(in srgb,var(--a) 45%,transparent))}
+.ico.sm{width:44px;height:44px;border-radius:14px}.ico.sm::before{border-radius:10px 10px 40% 40%;inset:4px 4px auto}
+header{position:fixed;inset-inline:0;top:0;z-index:30;color:var(--ink);transition:background .25s,box-shadow .25s,color .25s}
+header.solid{background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--ink);box-shadow:0 1px 0 var(--line);backdrop-filter:blur(12px)}
+.bar{display:flex;align-items:center;gap:14px;height:76px;padding-inline:max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;direction:ltr;line-height:1}
+.logo b{font:800 21px "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+.logo small{display:block;font:600 11px "Plus Jakarta Sans",sans-serif;opacity:.7;margin-top:3px}
+.lt img,.hub img.blogo{max-width:44px;max-height:32px;object-fit:contain}.hub img.blogo{max-width:72px;max-height:56px}.inv .dh img.blogo{max-width:60px;max-height:40px;object-fit:contain}
+.lt{flex:none;display:grid;place-items:center;width:52px;height:40px;border-radius:11px;background:#fff;box-shadow:0 0 0 1px #dfe6ef,0 6px 14px -8px rgb(16 31 48/.5)}
+.links{display:flex;gap:2px;margin-inline-start:18px}
+.links a,.links button{background:none;border:0;padding:10px 13px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:4px}
+.links a:hover,.links button:hover,.links button[aria-expanded=true]{background:rgb(127 170 185/.16)}
+.end{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.lang{background:none;border:1.5px solid currentColor;border-radius:11px;min-height:42px;padding:0 13px;font-weight:700;opacity:.9}
+.menu{display:none;background:none;border:0;font-size:28px;min-width:44px;min-height:44px}
+.signin{text-decoration:none;font-weight:600;padding:10px}
+.mega{position:absolute;inset-inline:0;top:76px;background:var(--card);color:var(--ink);box-shadow:0 30px 60px -30px rgb(0 0 0/.45);padding:30px max(5vw,16px) 34px;display:none;border-top:1px solid var(--line);max-height:calc(100dvh - 76px);overflow-y:auto}
+.mega.on{display:block}
+.mgrid{max-width:1240px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px}
+.mgrid h4{font-size:14px;color:var(--mute);margin-bottom:10px;font-weight:700}
+.mgrid button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;padding:5px 6px;border-radius:10px;font-size:14.5px;font-weight:600}
+.mgrid button:hover{background:var(--soft)}
+.mgrid .ico{width:34px;height:34px;border-radius:11px;box-shadow:inset 0 1px 0 #fff,0 2px 0 color-mix(in srgb,var(--a) 30%,#fff)}.mgrid .ico::before{display:none}
+.mnav{display:none;flex-direction:column;padding:6px max(5vw,16px) 16px;background:var(--card);color:var(--ink)}
+.mnav.on{display:flex}
+.mnav a{padding:13px 4px;text-decoration:none;font-weight:600;border-bottom:1px solid var(--line)}
+@media(max-width:1060px){.links,.end .hide{display:none}.menu{display:block}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hero{background:linear-gradient(180deg,#eef3f9 0%,#f7f9fc 60%,#fff 100%);color:var(--ink);position:relative;overflow:hidden;padding-top:150px;padding-bottom:0;isolation:isolate}
+.aur{position:absolute;inset:-20%;z-index:-2;background:radial-gradient(40% 35% at 25% 18%,rgb(74 143 209/.28),transparent 70%),radial-gradient(35% 30% at 80% 25%,rgb(45 83 123/.22),transparent 70%),radial-gradient(45% 35% at 55% 70%,rgb(156 196 236/.35),transparent 70%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,3%,0) rotate(6deg)}}
+.gridbg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgb(36 75 113/.06) 1px,transparent 1px),linear-gradient(90deg,rgb(36 75 113/.06) 1px,transparent 1px);background-size:56px 56px;-webkit-mask:radial-gradient(70% 60% at 50% 30%,#000,transparent);mask:radial-gradient(70% 60% at 50% 30%,#000,transparent)}
+.hero .top{text-align:center;display:grid;justify-items:center;gap:22px;position:relative}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 16px 7px 8px;border-radius:99px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px -10px rgb(16 31 48/.4);font-size:14px;font-weight:600}
+html[dir=rtl] .pill{padding:7px 8px 7px 16px}
+.pill b{background:var(--st);color:#fff;border-radius:99px;padding:2px 10px;font-size:12.5px}
+.hero h1{font-size:clamp(40px,7vw,92px);max-width:16ch}
+html[lang=ar] .hero h1{font-size:clamp(38px,6.4vw,84px);font-weight:900}
+
+.rot{display:inline-grid;vertical-align:bottom;color:#2d6aa6;font-weight:800}
+.rot span{grid-area:1/1;transition:transform .5s,opacity .5s;opacity:0;transform:translateY(60%)}
+.rot span.on{opacity:1;transform:none}
+.rot span.out{opacity:0;transform:translateY(-60%)}
+.hero .lead{color:var(--mute);font-size:clamp(17px,1.6vw,21px);max-width:58ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.trust{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;color:var(--mute);font-size:14.5px;font-weight:600}
+.trust>span{display:inline-flex;align-items:center;gap:8px}
+.trust i{color:#4fae85;font-size:18px}
+.curve{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(60px,9vw,140px);fill:#fff;z-index:0;max-width:none}
+.stage{position:relative;z-index:1;max-width:1180px;margin:70px auto 0;perspective:1800px}
+.screen{background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -20px 80px -20px rgb(36 75 113/.45),0 0 0 1px var(--line);overflow:hidden;transform:rotateX(calc(var(--rx,0deg) + 9deg)) rotateY(var(--ry,0deg));transform-origin:50% 100%;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.app-ui{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:560px}
+.sb{background:var(--panel);color:#c9d6e6;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.sb .logo{color:#fff;margin:0 6px 18px}
+.sb .logo b{font-size:16px}
+.sb button{display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;padding:10px 12px;border-radius:12px;font-weight:600;font-size:14px;text-align:start}
+.sb button i{font-size:20px}
+.sb button.on{background:rgb(255 255 255/.12);color:#fff;box-shadow:inset 3px 0 0 #7fb2e6}
+.sb button:hover:not(.on){background:rgb(255 255 255/.06)}
+.main{padding:22px 24px;display:grid;gap:18px;align-content:start;background:#f7f9fc}
+.mtop{display:flex;align-items:center;gap:14px}
+.srch{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:9px 14px;color:var(--mute);font-size:14px;box-shadow:0 0 0 1px var(--line);white-space:nowrap;overflow:hidden}
+.who{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;white-space:nowrap}
+.av{width:36px;height:36px;border-radius:50%;background:var(--st);display:grid;place-items:center;color:#fff;font-weight:800}
+.greet h3{font-size:24px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.k{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 0 0 1px var(--line),0 10px 24px -18px rgb(4 32 42/.5);display:grid;gap:4px}
+.k .ki{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:19px}
+.k small{color:var(--mute);font-size:12.5px;font-weight:600}
+.k b{font:800 20px "Plus Jakarta Sans",sans-serif;direction:ltr;text-align:start}
+html[dir=rtl] .k b{text-align:end}
+.k em{font-style:normal;font-size:12.5px;font-weight:700;color:#0f9f6e}
+.duo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.pnl{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 0 0 1px var(--line)}
+.pnl h4{font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--mute);font-weight:600}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}
+.area{width:100%;height:150px;display:block}
+.mo{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:4px;direction:ltr}
+.donut{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.dn{width:120px;height:120px;border-radius:50%;background:conic-gradient(#244b71 0 42%,#4a8fd1 0 60%,#e8706a 0 75%,#5bbf95 0 85%,#f2a541 0);display:grid;place-items:center;position:relative}
+.dn::after{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--card)}
+.dn b{position:relative;z-index:1;font:800 14px "Plus Jakarta Sans",sans-serif;text-align:center;line-height:1.2}
+.dl{display:grid;gap:5px;font-size:12.5px}
+.dl div{display:flex;justify-content:space-between;gap:6px}
+.dl i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qa div{background:var(--card);border-radius:14px;padding:12px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.qa i{font-size:20px;color:var(--acc)}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) auto auto;gap:12px;align-items:center;padding:11px 14px;background:var(--card);border-radius:12px;font-size:13.5px;box-shadow:0 0 0 1px var(--line)}
+.row .n{direction:ltr;font-weight:700;text-align:start}
+html[dir=rtl] .row .n{text-align:end}
+.row .amt{direction:ltr;font-weight:700}
+.st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;display:inline-flex;gap:4px;align-items:center}
+.st.ok{background:light-dark(#e3f8ef,#0b3326);color:light-dark(#0a7a52,#5ee0a8)}
+.st.sent{background:light-dark(#e6efff,#0f1d39);color:light-dark(#1d4ed8,#93b4ff)}
+.st.draft{background:var(--soft);color:var(--mute)}
+.st.cy{background:light-dark(#e2f7fa,#0a3540);color:var(--acc)}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;overflow-x:auto}
+.col{background:#edf2f8;border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start}
+.col h4{font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+.deal{background:var(--card);border-radius:11px;padding:10px 12px;font-size:13px;box-shadow:0 4px 10px -8px rgb(0 0 0/.4)}
+.deal b{display:block;font-size:13px}
+.deal span{direction:ltr;display:inline-block;color:var(--acc);font-weight:700}
+.lvl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 60px;gap:12px;align-items:center;font-size:13.5px;padding:8px 0}
+.tr{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.tr i{display:block;height:100%;background:linear-gradient(90deg,#4a8fd1,#244b71);border-radius:99px}
+.lvl.low .tr i{background:var(--co)}
+.lvl b{direction:ltr;text-align:end}
+.alert{display:flex;gap:8px;align-items:center;font-size:13.5px;color:light-dark(#b42318,#ff8a8a);font-weight:600}
+.pos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pg div{background:var(--card);border-radius:12px;padding:10px;box-shadow:0 0 0 1px var(--line);font-size:12.5px;font-weight:700;display:grid;gap:4px;direction:ltr;text-align:left}
+.pg div i{font-size:24px;color:var(--acc)}
+.pg div span{color:var(--mute);font-weight:600}
+.tk{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 0 0 1px var(--line);display:grid;gap:7px;font-size:13px;align-content:start}
+.tk div{display:flex;justify-content:space-between}
+.tk div span:last-child{direction:ltr;font-weight:700}
+.tk .tt{border-top:1px dashed var(--line);padding-top:8px;font-weight:800;font-size:15px}
+.pay{background:var(--st);color:#fff;border-radius:10px;text-align:center;padding:9px;font-weight:800;justify-content:center!important}
+.float{position:absolute;background:#fff;color:#0f1c2c;border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 24px 50px -20px rgb(0 0 0/.55);font-size:13.5px;z-index:3;animation:bob 6s ease-in-out infinite}
+.float .fi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:21px;flex:none}
+.float b{display:block;font-size:14px}
+.float div>span{color:#55667a;font-size:12.5px}
+.f1{top:16%;inset-inline-start:-40px}.f2{top:44%;inset-inline-end:-46px;animation-delay:-2s}.f3{bottom:12%;inset-inline-start:-24px;animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@media(max-width:1260px){.f1,.f3{inset-inline-start:8px}.f2{inset-inline-end:8px}}
+@media(max-width:900px){.app-ui{grid-template-columns:64px minmax(0,1fr)}.sb .logo b,.sb .logo small,.sb button span{display:none}.sb button{justify-content:center;padding:10px}.sb .logo{margin:0 0 14px;justify-content:center}.kp,.qa{grid-template-columns:repeat(2,minmax(0,1fr))!important}.duo,.pos{grid-template-columns:minmax(0,1fr)}.float{display:none}.main{padding:16px}.who span+span{display:none}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto}.row .n{grid-column:1/-1}.app-ui{min-height:0}}
+.sample{text-align:center;color:var(--mute);font-size:13px;padding:14px 16px 0}
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:18px}
+.search{flex:0 1 520px;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:16px;padding-inline:16px;background:var(--card);box-shadow:var(--sh)}
+.search input{border:0;background:none;outline:0;font:inherit;font-size:16px;min-height:54px;width:100%;color:var(--ink)}
+.search:focus-within{border-color:var(--cy)}
+.cats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+.at{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:3px;align-items:center;text-align:start;background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.at::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 120% at 0% 0%,color-mix(in srgb,var(--b) 40%,transparent),transparent 58%);transition:opacity .25s;opacity:.75}
+html[dir=rtl] .at::before{background:radial-gradient(110% 120% at 100% 0%,color-mix(in srgb,var(--b) 40%,transparent),transparent 58%)}
+.at::after{content:"";position:absolute;inset-inline:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--a),var(--b));transform:scaleX(.18);transition:transform .35s}
+.at:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--a) 40%,#fff);box-shadow:0 26px 44px -26px color-mix(in srgb,var(--a) 80%,transparent)}
+.at:hover::before{opacity:1}.at:hover::after{transform:scaleX(1)}
+.at:hover .ico{transform:rotate(-6deg) scale(1.06)}
+.at .ico{grid-row:1/3;width:62px;height:62px;border-radius:19px}
+.at b{font-size:15.5px;font-weight:800;line-height:1.35;padding-inline-end:30px}
+.at small{color:var(--mute);font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.at .add{position:absolute;top:12px;inset-inline-end:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--st);font-size:15px;box-shadow:0 0 0 1px var(--line);transition:background .2s,color .2s}
+.at.on{border-color:var(--st);box-shadow:0 0 0 1px var(--st),0 20px 36px -24px rgb(36 75 113/.7)}
+.at.on .add{background:var(--st);color:#fff;box-shadow:none}
+@media(max-width:560px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.at{grid-template-columns:minmax(0,1fr);padding:14px;row-gap:10px}.at .ico{grid-row:auto;width:52px;height:52px;border-radius:16px}.at small{display:none}}
+.empty{color:var(--mute);text-align:center;grid-column:1/-1;padding:30px}
+.mine{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:40px}
+.mine:empty{display:none}
+.net{background:var(--soft)}
+.netg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,60px);align-items:center}
+.netbox{position:relative;aspect-ratio:8/6}
+.netbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ln{stroke:var(--line);stroke-width:2;fill:none}
+.ln{stroke:#d9e3ee;stroke-width:1.6}
+.ln.on{stroke:#4a8fd1;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:.1 13;animation:flow .7s linear infinite;filter:drop-shadow(0 0 4px rgb(74 143 209/.7))}
+.lnb{fill:none;stroke:transparent;stroke-width:2}.lnb.on{stroke:rgb(74 143 209/.22)}
+@keyframes flow{to{stroke-dashoffset:-13.1}}
+.nd{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;background:none;border:0;padding:0;font-size:12.5px;font-weight:700;width:92px;text-align:center;line-height:1.35}
+.nd .ico{transition:transform .25s,box-shadow .25s}
+.nd.on .ico{transform:scale(1.16);outline:3px solid var(--st);outline-offset:3px}
+.nd.rel .ico{outline:2px solid #9cc4ec;outline-offset:2px}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:112px;height:112px;border-radius:32px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgb(74 143 209/.12),0 0 0 22px rgb(74 143 209/.06),0 30px 60px -20px rgb(16 31 48/.5)}
+.story{display:grid;gap:16px}
+.story .now{display:flex;gap:14px;align-items:center}
+.story .now b{font-size:22px}
+.story p.say{font-size:19px;line-height:1.8;min-height:5.4em}
+@media(max-width:900px){.netg{grid-template-columns:minmax(0,1fr)}.nd{width:64px}.nd>span:not(.ico){display:none}.nd .ico{width:48px;height:48px;border-radius:15px}.hub{width:76px;height:76px;border-radius:22px}.hub svg{width:44px}}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:34px}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.tour ul{list-style:none;padding:0;margin:18px 0 26px;display:grid;gap:14px}
+.tour li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.tour li i{color:#fff;background:#5bbf95;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:16px;flex:none;margin-top:2px}
+.tshot{border-radius:22px;box-shadow:0 40px 80px -40px rgb(16 31 48/.5),0 0 0 1px var(--line);overflow:hidden;background:#f7f9fc}
+.tshot .tb{display:flex;gap:6px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.tshot .tb i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tshot .main{min-height:380px}
+@media(max-width:900px){.tour{grid-template-columns:minmax(0,1fr)}.tabs{justify-content:flex-start}}
+.ind-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,340px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 24px;scrollbar-width:none}
+.ind-track::-webkit-scrollbar{display:none}
+.ind{scroll-snap-align:start;border-radius:26px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),var(--sh);display:grid;grid-template-rows:170px auto}
+.art{position:relative;background:linear-gradient(150deg,color-mix(in srgb,var(--b) 45%,#fff),color-mix(in srgb,var(--a) 60%,#fff));overflow:hidden;display:grid;place-items:center}
+.art::before,.art::after{content:"";position:absolute;border-radius:50%;background:rgb(255 255 255/.16)}
+.art::before{width:220px;height:220px;inset-inline-end:-70px;top:-90px}
+.art::after{width:140px;height:140px;inset-inline-start:-40px;bottom:-70px;background:rgb(0 0 0/.08)}
+.art img{width:118px;height:118px;position:relative;z-index:1;filter:drop-shadow(0 14px 14px color-mix(in srgb,var(--a) 55%,transparent));transition:transform .4s}
+.ind:hover .art img{transform:translateY(-6px) rotate(-4deg) scale(1.05)}
+.ind .bd{padding:22px;display:grid;gap:12px;align-content:start}
+.ind p{color:var(--mute);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.ind .btn{justify-self:start}
+.arrows{display:flex;gap:8px;justify-content:flex-end}
+.arrows button{width:50px;height:50px;border-radius:16px;border:1px solid var(--line);background:#fff;font-size:22px;display:grid;place-items:center;color:var(--st);box-shadow:0 8px 18px -12px rgb(16 31 48/.4);transition:background .2s,color .2s}
+.arrows button:hover{background:var(--st);color:#fff}
+@media(max-width:640px){.ihead{grid-template-columns:minmax(0,1fr)!important}.arrows{justify-content:flex-start}}
+.einv{background:var(--panel);color:#e8eef6;position:relative;overflow:hidden;isolation:isolate}
+.einv .aur,.final .aur{opacity:.9;background:radial-gradient(40% 35% at 15% 10%,rgb(74 143 209/.35),transparent 70%),radial-gradient(35% 30% at 85% 90%,rgb(45 83 123/.5),transparent 70%)}
+.eg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.einv .lead{color:#b4c4d6}
+.rail{position:relative;display:grid;gap:14px;margin-top:34px;padding-inline-start:30px}
+.rail::before{content:"";position:absolute;inset-inline-start:11px;top:20px;bottom:20px;width:2px;background:linear-gradient(#7fb2e6,#2d537b);opacity:.6}
+.pk{position:absolute;inset-inline-start:5px;width:14px;height:14px;border-radius:50%;background:#7fb2e6;box-shadow:0 0 18px 4px rgb(127 178 230/.8);animation:pkt 4s ease-in-out infinite;top:20px}
+@keyframes pkt{0%{top:20px}90%,100%{top:calc(100% - 34px)}}
+.stp{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:center;padding:14px 16px;border-radius:18px;background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.08)}
+.stp>i{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:rgb(127 178 230/.16);color:#a9cdf2;font-size:26px}
+.stp b{display:block;font-size:16px}
+.stp div>span{color:#a3b4c8;font-size:14px}
+.einv .soon{margin-top:22px;opacity:.85}
+.inv{background:#fff;color:#0f1c2c;border-radius:22px;padding:26px;box-shadow:0 50px 90px -30px rgb(0 0 0/.8),0 0 0 8px rgb(255 255 255/.05);display:grid;gap:13px;transform:rotate(-2deg)}
+html[dir=rtl] .inv{transform:rotate(2deg)}
+.inv .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid #dbe8ed;padding-bottom:14px}
+.inv .dh b{font:800 22px "Plus Jakarta Sans",sans-serif}
+.inv small{color:#4b636e;font-size:13px}
+.ln2{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.ln2>span:last-child{direction:ltr;font-weight:700}
+.tot{border-top:1px solid #dbe8ed;padding-top:12px;font-weight:800;font-size:16px}
+.checks{display:grid;gap:8px;background:#eef4fa;border-radius:14px;padding:14px}
+.checks div{display:flex;gap:9px;align-items:center;font-size:14px;color:#1d4a74;font-weight:600;opacity:.25;transition:opacity .4s}
+.checks div.ok{opacity:1}
+.checks i{font-size:19px;color:#4fae85}
+@media(max-width:900px){.eg{grid-template-columns:minmax(0,1fr)}.inv,html[dir=rtl] .inv{transform:none}}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.bx{border-radius:26px;padding:26px;background:var(--soft);display:grid;gap:10px;align-content:start;position:relative;overflow:hidden;min-height:250px}
+.bx h3{font-size:22px}
+.bx p{color:var(--mute)}
+.bx.w3{grid-column:span 3}.bx.w2{grid-column:span 2}.bx.w4{grid-column:span 4}
+.bx.dk{background:var(--panel);color:#e8eef6}.bx.dk p{color:#b4c4d6}
+.bx.gr{background:linear-gradient(150deg,#dcebf9,#b9d4ef);color:var(--ink)}.bx.gr p{color:#3b5672}
+.bi{width:64px;height:64px;display:grid;place-items:center}.bi img{width:64px;height:64px;filter:drop-shadow(0 10px 10px rgb(16 31 48/.25))}
+.bil{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.bil div{background:var(--card);border-radius:14px;padding:12px;font-size:13px;box-shadow:0 0 0 1px var(--line)}
+.bil b{display:block;font-size:14px}
+.dev{display:flex;align-items:flex-end;gap:12px;margin-top:10px}
+.dev .lap{width:150px;height:96px;border-radius:10px 10px 0 0;border:5px solid #14253b;border-bottom-width:12px;background:linear-gradient(135deg,#4a8fd1,#244b71)}
+.dev .ph{width:46px;height:86px;border-radius:12px;border:4px solid #14253b;background:linear-gradient(135deg,#9cc4ec,#4a8fd1)}
+.dev .tab{width:84px;height:110px;border-radius:12px;border:5px solid #14253b;background:linear-gradient(135deg,#2d537b,#7fb2e6)}
+.vat{font:900 74px/1 "Plus Jakarta Sans",sans-serif;background:linear-gradient(135deg,#a9cdf2,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:start}
+html[dir=rtl] .vat{text-align:end}
+@media(max-width:960px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.bx.w3,.bx.w2,.bx.w4{grid-column:span 2}}
+@media(min-width:600px) and (max-width:960px){.bx.w2{grid-column:span 1}}
+.logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:26px}
+.slot{height:76px;border:1.5px dashed var(--line);border-radius:16px;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:6px}
+.quote{margin-top:12px;border:1.5px dashed var(--line);border-radius:22px;padding:26px;color:var(--mute);display:flex;gap:14px;align-items:center}
+.quote i{font-size:32px;color:var(--acc)}
+.extra{margin-top:20px;text-align:center}
+@media(max-width:760px){.logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cs-on,.sl-on{display:none}body.cs .cs-off,.modal.sales .sl-off{display:none}body.cs .cs-on,.modal.sales .sl-on{display:inline}
+.pricing{background:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:center;margin-bottom:34px}
+.seg{display:inline-flex;background:var(--card);border-radius:14px;padding:5px;box-shadow:0 0 0 1px var(--line)}
+.seg label{position:relative;min-height:42px;padding:0 18px;display:flex;align-items:center;gap:7px;border-radius:10px;cursor:pointer;font-weight:700}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(input:focus-visible){outline:3px solid var(--cy)}
+.seg em{font-style:normal;font-size:12px;color:#fff;background:#4fae85;border-radius:99px;padding:1px 8px}
+.usr{display:flex;align-items:center;gap:14px;flex:0 1 420px;background:var(--card);border-radius:14px;padding:6px 18px;box-shadow:0 0 0 1px var(--line)}
+.usr label{font-weight:700;white-space:nowrap}
+.usr input{flex:1;accent-color:var(--tl);min-height:44px}
+.usr output{font:800 24px "Plus Jakarta Sans",sans-serif;min-width:3ch;text-align:center}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));max-width:calc(var(--n,3)*390px);margin-inline:auto;gap:16px;align-items:stretch}
+.plan{background:var(--card);border-radius:24px;padding:26px;display:grid;gap:14px;align-content:start;border:2px solid transparent;cursor:pointer;box-shadow:0 0 0 1px var(--line);position:relative;transition:transform .2s}
+.plan:hover{transform:translateY(-4px)}
+.plan.on{border-color:var(--st);box-shadow:0 30px 60px -30px rgb(36 75 113/.5)}
+.plan .badge{position:absolute;top:-13px;inset-inline-start:22px;font-size:12px;font-weight:800;background:#4fae85;color:#fff;border-radius:99px;padding:4px 12px}
+.price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.price b{font:800 38px "Plus Jakarta Sans",sans-serif;direction:ltr}
+.price>span{color:var(--mute);font-size:14px}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px}
+.plan li{display:flex;gap:9px;align-items:flex-start}
+.plan li i{color:var(--acc);margin-top:5px}
+.plan .warn{font-size:13px;color:light-dark(#8a4a00,#fbbf24)}
+.sum{background:var(--panel);color:#e8eef6;border-radius:24px;padding:26px;display:grid;gap:11px;align-content:start;position:relative;overflow:hidden}
+.sum::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(rgb(127 178 230/.3),transparent 70%);top:-120px;inset-inline-end:-100px}
+.sum h3{font-size:16px;color:#a3b4c8;position:relative}
+.sl{display:flex;justify-content:space-between;gap:10px;font-size:15px;position:relative}
+.sl>span:last-child{direction:ltr;font-weight:700}
+.sum .big{border-top:1px solid rgb(255 255 255/.14);padding-top:14px;margin-top:4px;align-items:baseline}
+.sum .big>span:last-child{font:800 32px "Plus Jakarta Sans",sans-serif;color:#fff}
+.sum small,.sum p{color:#a3b4c8;position:relative}
+.sum .btn{margin-top:8px;position:relative}
+
+.faqg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 0;font-weight:700;font-size:17px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary i{transition:transform .25s;color:var(--acc);width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+details[open] summary i{transform:rotate(45deg)}
+details p{padding-bottom:20px;color:var(--mute);max-width:66ch}
+@media(max-width:860px){.faqg{grid-template-columns:minmax(0,1fr)}}
+.final{background:var(--panel);color:#eef3f9;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.final .gridbg{background-image:linear-gradient(rgb(255 255 255/.05) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.05) 1px,transparent 1px)}
+.final .wrap{display:grid;gap:22px;justify-items:center}
+.final h2{font-size:clamp(34px,5.4vw,72px);max-width:18ch}
+.final .lead{color:#b4c4d6}
+footer{background:#0f1c2c;color:#a3b4c8}
+.fg{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:34px}
+footer h4{color:#eaf7fa;font-size:15px;margin-bottom:12px}
+footer a,footer .fl2{display:block;text-decoration:none;padding:5px 0;background:none;border:0;text-align:start;color:inherit;font-size:14.5px}
+footer a:hover,footer .fl2:hover{color:#fff}
+footer .logo{color:#fff;margin-bottom:14px}
+.copy{max-width:1240px;margin:40px auto 0;padding-top:22px;border-top:1px solid #23364d;font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+@media(max-width:760px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fg>div:first-child{grid-column:1/-1}}
+.scrim{position:fixed;inset:0;background:rgb(2 16 22/.55);z-index:40;display:none;backdrop-filter:blur(3px)}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(470px,100%);background:var(--card);z-index:45;transform:translateX(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),visibility .3s;overflow-y:auto;padding:26px;display:grid;gap:18px;align-content:start;box-shadow:0 0 80px rgb(0 0 0/.35)}
+html[dir=rtl] .drawer{transform:translateX(-105%)}
+.drawer.on,html[dir=rtl] .drawer.on{transform:none;visibility:visible}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{background:var(--soft);border:0;width:44px;height:44px;border-radius:13px;font-size:20px;display:grid;place-items:center;flex:none}
+.drawer .ico{width:96px;height:96px;border-radius:28px}
+.drawer h3{font-size:30px}
+.feat{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.feat li{display:flex;gap:11px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:13px}
+.feat li i{color:var(--acc);font-size:20px}
+.modal{position:fixed;inset:0;background:rgb(2 16 22/.6);z-index:50;display:none;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+.modal.on{display:grid}
+.dlg{background:var(--card);width:min(700px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;border-radius:26px;padding:clamp(20px,3vw,32px);display:grid;gap:18px;box-shadow:0 40px 100px -30px rgb(0 0 0/.6)}
+.dprog{display:flex;gap:6px}
+.dprog i{flex:1;height:6px;border-radius:99px;background:var(--line);transition:background .3s}
+.dprog i.on{background:var(--st)}
+.step{display:none;gap:14px;border:0;padding:0;margin:0}
+.step.on{display:grid}
+.step legend{font-weight:800;font-size:24px;margin-bottom:4px;padding:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;gap:6px;font-weight:600;font-size:14.5px}
+.f input,.f select{font:inherit;font-size:16px;min-height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);width:100%}
+.f input:focus,.f select:focus{border-color:var(--cy);outline:0}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-height:340px;overflow-y:auto;padding:2px}
+.pick{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;cursor:pointer;min-height:50px}
+.pick:has(input:checked){border-color:var(--cy);background:var(--soft)}
+.pick input{accent-color:var(--tl);width:18px;height:18px;flex:none}
+.pick .ico{width:34px;height:34px;border-radius:11px;box-shadow:inset 0 1px 0 #fff,0 2px 0 color-mix(in srgb,var(--a) 30%,#fff)}.pick .ico::before{display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.chk input{accent-color:var(--tl);width:20px;height:20px;margin-top:5px}
+.err{color:light-dark(#b42318,#ff8a8a);font-size:14px;min-height:22px}
+.nav2{display:flex;justify-content:space-between;gap:10px}
+.build{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.build li{display:flex;gap:10px;align-items:center;opacity:.3}
+.build li.go,.build li.done{opacity:1}
+.build li i{font-size:21px;color:var(--acc)}
+.build li.go i{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ready{display:none;gap:12px;background:var(--soft);border-radius:20px;padding:22px;text-align:center;justify-items:center}
+.ready.on{display:grid}
+.ready>i{font-size:52px;color:#4fae85}
+.ready code{direction:ltr;font:700 17px "Plus Jakarta Sans",sans-serif;background:var(--card);padding:7px 14px;border-radius:11px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.hl::after{transform:none}.checks div{opacity:1}}
+@media(max-width:480px){header .logo b{font-size:16px;white-space:nowrap}header .logo{gap:7px}header .btn.s{padding-inline:12px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#4a8fd1"/><stop offset="1" stop-color="#244b71"/></linearGradient>
+<linearGradient id="gr2" x1="0" x2="1"><stop offset="0" stop-color="#4a8fd1"/><stop offset="1" stop-color="#244b71"/></linearGradient>
+<symbol id="lg" viewBox="0 0 64 48"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 41h34a10 10 0 0 0 1.6-19.9A15 15 0 0 0 22 15.6 12.6 12.6 0 0 0 15 41z" stroke="#1b3a5c" stroke-width="3"/><path d="M17 30 31 18M31 18l14 11M17 30l12 6M45 29l-8 7" stroke="#9fb2c6" stroke-width="1.2"/><path d="M24 39l7-6 4 3 9-9" stroke="#1b3a5c" stroke-width="2"/><path d="M41 27h3v3" stroke="#1b3a5c" stroke-width="2"/></g><g fill="#1b3a5c"><rect x="29" y="36" width="2.4" height="4" rx=".6"/><rect x="33" y="34" width="2.4" height="6" rx=".6"/><rect x="37" y="31" width="2.4" height="9" rx=".6"/></g><g fill="#fff" stroke="#1b3a5c" stroke-width="2"><circle cx="17" cy="30" r="5"/><circle cx="31" cy="18" r="5"/><circle cx="45" cy="29" r="5"/></g><g fill="#1b3a5c"><circle cx="17" cy="28.6" r="1.4"/><path d="M14.6 32.4a2.4 2.4 0 0 1 4.8 0z"/><rect x="29" y="16.4" width="4" height="3.4" rx=".6"/><rect x="43.4" y="27" width="3.2" height="4.2" rx=".5"/></g></symbol>
+</defs></svg>
+
+<header id="hdr">
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="Balance Cloud" data-brand-label><span class="lt"><svg width="40" height="30"><use href="#lg"/></svg></span><span><b data-brand>Balance Cloud</b><small>Cloud ERP</small></span></a>
+    <nav class="links">
+      <button id="appsBtn" aria-expanded="false" aria-controls="mega"><span class="ar">التطبيقات</span><span class="en">Apps</span><i class="ti ti-chevron-down"></i></button>
+      <a href="#tour"><span class="ar">جولة في النظام</span><span class="en">Product tour</span></a>
+      <a href="#industries"><span class="ar">القطاعات</span><span class="en">Industries</span></a>
+      <a href="#einvoicing"><span class="ar">الفوترة الإلكترونية</span><span class="en">E-invoicing</span></a>
+      <a href="#pricing"><span class="cs-off"><span class="ar">الأسعار</span><span class="en">Pricing</span></span><span class="cs-on"><span class="ar">تواصل مع المبيعات</span><span class="en">Contact sales</span></span></a>
+    </nav>
+    <div class="end">
+      <button class="lang" id="lang" aria-label="Language"><span class="ar">EN</span><span class="en">ع</span></button>
+      <a class="signin hide" href="/login"><span class="ar">دخول</span><span class="en">Sign in</span></a>
+      <button class="btn g s" data-start><span class="ar">جرّب مجانًا</span><span class="en">Try it free</span></button>
+      <button class="menu" id="menu" aria-label="Menu" aria-expanded="false"><i class="ti ti-menu-2"></i></button>
+    </div>
+  </div>
+  <div class="mega" id="mega"><div class="mgrid" id="mgrid"></div></div>
+  <nav class="mnav" id="mnav">
+    <a href="#apps"><span class="ar">التطبيقات</span><span class="en">Apps</span></a>
+    <a href="#tour"><span class="ar">جولة في النظام</span><span class="en">Product tour</span></a>
+    <a href="#industries"><span class="ar">القطاعات</span><span class="en">Industries</span></a>
+    <a href="#einvoicing"><span class="ar">الفوترة الإلكترونية</span><span class="en">E-invoicing</span></a>
+    <a href="#pricing"><span class="cs-off"><span class="ar">الأسعار</span><span class="en">Pricing</span></span><span class="cs-on"><span class="ar">تواصل مع المبيعات</span><span class="en">Contact sales</span></span></a>
+    <a href="#faq"><span class="ar">الأسئلة الشائعة</span><span class="en">FAQ</span></a>
+    <a href="/login"><span class="ar">دخول</span><span class="en">Sign in</span></a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero band" id="hero">
+  <div class="aur"></div><div class="gridbg"></div>
+  <div class="wrap">
+    <div class="top">
+      <span class="pill"><b>PINT AE</b><span class="ar">مصمَّم للفوترة الإلكترونية في الإمارات</span><span class="en">Built for UAE e-invoicing</span></span>
+      <h1><span class="ar">شركتك كلها في <span class="hl">سحابة واحدة.</span><span class="en">Your whole company in <span class="hl">one cloud.</span></h1>
+      <p class="lead"><span class="ar">أدِر <span class="rot" id="rotAr"><span class="on">محاسبتك</span><span>مخازنك</span><span>رواتب فريقك</span><span>مبيعاتك</span><span>فواتيرك الإلكترونية</span></span> من نظام واحد بالعربية والإنجليزية، بدلًا من البرامج المتفرقة والجداول.</span><span class="en">Run <span class="rot" id="rotEn"><span class="on">your accounts</span><span>your stock</span><span>your payroll</span><span>your sales</span><span>your e-invoices</span></span> from one system in Arabic and English, instead of scattered tools and spreadsheets.</span></p>
+      <div class="cta">
+        <button class="btn g" data-start><span class="ar">ابدأ تجربتك المجانية</span><span class="en">Start your free trial</span><i class="ti ti-arrow-right flip"></i></button>
+        <a class="btn gl" href="#tour"><i class="ti ti-player-play"></i><span class="ar">شاهد النظام</span><span class="en">See the system</span></a>
+      </div>
+      <div class="trust"><span><i class="ti ti-check"></i><span class="ar">فواتير جاهزة للضريبة والرقم الضريبي</span><span class="en">VAT and TRN-ready invoicing</span></span><span><i class="ti ti-check"></i><span class="ar">صلاحيات لكل فريق</span><span class="en">Role-based access for every team</span></span><span><i class="ti ti-check"></i><span class="ar">بالعربية والإنجليزية بالكامل</span><span class="en">Fully Arabic and English</span></span></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="float f1"><span class="fi" style="background:linear-gradient(135deg,#4fae85,#8fd3b4)"><i class="ti ti-circle-check"></i></span><div><b><span class="ar">فاتورة إلكترونية معتمدة</span><span class="en">E-invoice validated</span></b><span>INV/2026/0148 · PINT AE</span></div></div>
+      <div class="float f2"><span class="fi" style="background:linear-gradient(135deg,#f2a541,#e8706a)"><i class="ti ti-shopping-cart"></i></span><div><b><span class="ar">طلب جديد من المتجر</span><span class="en">New online order</span></b><span dir="ltr">AED 1,240</span></div></div>
+      <div class="float f3"><span class="fi" style="background:linear-gradient(135deg,#4a8fd1,#244b71)"><i class="ti ti-wallet"></i></span><div><b><span class="ar">صُرفت رواتب 48 موظفًا</span><span class="en">Payroll paid for 48 staff</span></b><span><span class="ar">وسُجّل قيدها في المحاسبة</span><span class="en">and posted to the books</span></span></div></div>
+      <div class="screen" id="screen">
+        <div class="app-ui">
+          <nav class="sb" id="sb" aria-label="Modules"></nav>
+          <div class="main" id="hmain"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="curve" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140V80Q720-20 1440 80V140z"/></svg>
+</section>
+<p class="sample"><span class="ar">جميع الأرقام والأسماء في الشاشات بيانات تجريبية للعرض.</span><span class="en">All figures and names on the screens are sample data.</span></p>
+
+<section class="band" id="apps">
+  <div class="wrap">
+    <div class="head center">
+      <span class="hand"><span class="ar">من أول تطبيق إلى آخر تطبيق</span><span class="en">From the first app to the last</span></span>
+      <h2><span class="ar">تطبيق لكل <span class="hl ul">احتياج</span> في شركتك</span><span class="en">An app for <span class="hl ul">every need</span> in your company</span></h2>
+      <p class="lead"><span class="ar">فعّل ما تحتاجه اليوم وأضف الباقي بضغطة واحدة. تعمل جميع التطبيقات على البيانات نفسها. اضغط على أي تطبيق لتعرف المزيد عنه.</span><span class="en">Turn on what you need today and add the rest in a click. Every app runs on the same data. Tap any app to learn more.</span></p>
+    </div>
+    <div class="tools"><label class="search"><i class="ti ti-search"></i><input id="q" type="search" data-ph-ar="ابحث: الرواتب، المخازن، نقاط البيع…" data-ph-en="Search: payroll, inventory, point of sale…" placeholder="ابحث: الرواتب، المخازن، نقاط البيع…" aria-label="Search apps"></label></div>
+    <div class="cats" id="cats"></div>
+    <div class="agrid" id="grid"></div>
+    <div class="mine" id="mine"></div>
+    
+  </div>
+</section>
+
+<section class="band net" id="connected">
+  <div class="wrap netg">
+    <div class="story">
+      <span class="hand"><span class="ar">القيمة الحقيقية</span><span class="en">The real magic</span></span>
+      <h2><span class="ar">كل شيء مترابط.</span><span class="en">Everything is connected.</span></h2>
+      <p class="lead"><span class="ar">اختر أي تطبيق وشاهد ما يحدث تلقائيًا في بقية النظام.</span><span class="en">Pick any app and see what happens on its own across the system.</span></p>
+      <div class="now" id="now"></div>
+      <p class="say" id="say"></p>
+    </div>
+    <div class="netbox" id="netbox"><svg viewBox="0 0 800 600" preserveAspectRatio="none" id="netsvg"></svg><div class="hub"><svg width="64" height="48"><use href="#lg"/></svg></div></div>
+  </div>
+</section>
+
+<section class="band" id="tour">
+  <div class="wrap">
+    <div class="head center">
+      <h2><span class="ar">جولة سريعة داخل النظام</span><span class="en">A quick tour inside</span></h2>
+      <p class="lead"><span class="ar">شاشات واضحة تتعلمها في يوم واحد، ويعمل عليها فريقك من الأسبوع الأول.</span><span class="en">Clear screens you learn in a day, and your team works on them from the first week.</span></p>
+    </div>
+    <div class="tabs scroll" id="tabs" role="tablist"></div>
+    <div class="tour">
+      <div id="tourText"></div>
+      <div class="tshot"><div class="tb"><i></i><i></i><i></i></div><div class="main" id="tmain"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="industries" style="background:var(--soft)">
+  <div class="wrap">
+    <div class="head ihead" style="grid-template-columns:minmax(0,1fr) auto;align-items:end">
+      <div style="display:grid;gap:12px"><h2><span class="ar">جاهز لقطاعك من اليوم الأول</span><span class="en">Ready for your industry from day one</span></h2>
+      <p class="lead"><span class="ar">اختر قطاعك لنجهّز لك التطبيقات المناسبة، ويمكنك تعديلها في أي وقت.</span><span class="en">Pick your industry and we prepare the right apps. Change them whenever you like.</span></p></div>
+      <div class="arrows"><button id="iprev" aria-label="Previous"><i class="ti ti-chevron-left flip"></i></button><button id="inext" aria-label="Next"><i class="ti ti-chevron-right flip"></i></button></div>
+    </div>
+    <div class="ind-track" id="inds"></div>
+  </div>
+</section>
+
+<section class="einv band" id="einvoicing">
+  <div class="aur"></div>
+  <div class="wrap eg">
+    <div>
+      <span class="hand"><span class="ar">دون عناء</span><span class="en">Without a second thought</span></span>
+      <h2 style="margin-top:8px"><span class="ar">الفوترة الإلكترونية في الإمارات، من داخل نظامك</span><span class="en">UAE e-invoicing, from inside your system</span></h2>
+      <p class="lead" style="margin-top:16px"><span class="ar">تصدر فاتورتك كالمعتاد، فيحوّلها النظام إلى صيغة PINT AE ويتحقق منها ويرسلها عبر مزوّد خدمة معتمد، وتتابع حالتها لحظة بلحظة.</span><span class="en">Issue your invoice as usual. The system turns it into PINT AE, checks it, sends it through an accredited service provider, and shows its status live.</span></p>
+      <div class="rail">
+        <span class="pk"></span>
+        <div class="stp"><i class="ti ti-file-invoice"></i><div><b><span class="ar">تصدر الفاتورة</span><span class="en">You issue the invoice</span></b><span><span class="ar">من المبيعات أو نقاط البيع أو الاشتراكات</span><span class="en">from Sales, POS or Subscriptions</span></span></div></div>
+        <div class="stp"><i class="ti ti-file-check"></i><div><b><span class="ar">تُراجَع تلقائيًا</span><span class="en">It's checked automatically</span></b><span><span class="ar">الرقم الضريبي والضريبة والحقول المطلوبة</span><span class="en">tax number, VAT and required fields</span></span></div></div>
+        <div class="stp"><i class="ti ti-arrows-exchange"></i><div><b><span class="ar">تُرسَل عبر مزوّد معتمد</span><span class="en">It goes through an accredited provider</span></b><span><span class="ar">بصيغة PINT AE</span><span class="en">in PINT AE format</span></span></div></div>
+        <div class="stp"><i class="ti ti-circle-check"></i><div><b><span class="ar">تصل إلى العميل ويُبلَّغ عنها</span><span class="en">It reaches the buyer and is reported</span></b><span><span class="ar">وتظهر الحالة على الفاتورة لديك</span><span class="en">and the status shows on your invoice</span></span></div></div>
+      </div>
+      <p class="soon"><i class="ti ti-clock"></i> <span class="ar">الربط مع مزوّد الخدمة المعتمد في مرحلة الاختبار، وسيُعلن موعد التشغيل قريبًا.</span><span class="en">The link with the accredited provider is in testing; the go-live date will be announced soon.</span></p>
+    </div>
+    <div class="inv" aria-label="Sample e-invoice">
+      <div class="dh"><div><b>Tax Invoice</b><br><small>فاتورة ضريبية · INV/2026/0148</small></div><svg width="52" height="39"><use href="#lg"/></svg></div>
+      <div class="ln2"><span><span class="ar">العميل</span><span class="en">Buyer</span></span><span>Al Noor Trading LLC</span></div>
+      <div class="ln2"><span><span class="ar">الرقم الضريبي</span><span class="en">TRN</span></span><span>100•••••••0003</span></div>
+      <div class="ln2"><span><span class="ar">المبلغ قبل الضريبة</span><span class="en">Subtotal</span></span><span>AED 12,000.00</span></div>
+      <div class="ln2"><span><span class="ar">ضريبة القيمة المضافة 5%</span><span class="en">VAT 5%</span></span><span>AED 600.00</span></div>
+      <div class="ln2 tot"><span><span class="ar">الإجمالي</span><span class="en">Total</span></span><span>AED 12,600.00</span></div>
+      <div class="checks" id="checks">
+        <div><i class="ti ti-circle-check-filled"></i><span class="ar">الرقم الضريبي صحيح</span><span class="en">Tax number valid</span></div>
+        <div><i class="ti ti-circle-check-filled"></i><span class="ar">مطابقة لصيغة PINT AE</span><span class="en">Matches PINT AE</span></div>
+        <div><i class="ti ti-circle-check-filled"></i><span class="ar">أُرسلت عبر المزوّد المعتمد</span><span class="en">Sent via the accredited provider</span></div>
+        <div><i class="ti ti-circle-check-filled"></i><span class="ar">وصلت إلى العميل</span><span class="en">Delivered to the buyer</span></div>
+      </div>
+      <small><span class="ar">فاتورة تجريبية للعرض</span><span class="en">Sample invoice for the demo</span></small>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head center"><h2><span class="ar">مصمَّم لطريقة عملك في الخليج</span><span class="en">Made for how you work in the Gulf</span></h2></div>
+    <div class="bento">
+      <div class="bx w3"><span class="bi"><img src="i/b-lang.webp" alt="" width="256" height="256" loading="lazy"></span><h3><span class="ar">بالعربية والإنجليزية بالكامل</span><span class="en">Fully Arabic and English</span></h3><p><span class="ar">يختار كل مستخدم لغته، وتصدر الفاتورة باللغتين.</span><span class="en">Each user picks a language, and invoices print in both.</span></p>
+        <div class="bil"><div><b>فاتورة ضريبية</b>العميل · الإجمالي</div><div dir="ltr"><b>Tax Invoice</b>Customer · Total</div></div></div>
+      <div class="bx w3 dk"><span class="bi"><img src="i/b-tax.webp" alt="" width="256" height="256" loading="lazy"></span><h3><span class="ar">جاهز لضرائب الإمارات</span><span class="en">Ready for UAE tax</span></h3><p><span class="ar">الرقم الضريبي على كل فاتورة، وتقارير الإقرار، والفوترة الإلكترونية.</span><span class="en">Your TRN on every invoice, return reports and e-invoicing.</span></p><div class="vat">5% VAT</div></div>
+      <div class="bx w2 gr"><span class="bi"><img src="i/b-dev.webp" alt="" width="256" height="256" loading="lazy"></span><h3><span class="ar">من أي جهاز</span><span class="en">On any device</span></h3><p><span class="ar">من المتصفح، دون تثبيت.</span><span class="en">In the browser, nothing to install.</span></p><div class="dev"><span class="lap"></span><span class="tab"></span><span class="ph"></span></div></div>
+      <div class="bx w2"><span class="bi"><img src="i/b-lock.webp" alt="" width="256" height="256" loading="lazy"></span><h3><span class="ar">صلاحيات دقيقة</span><span class="en">Precise permissions</span></h3><p><span class="ar">يرى كل مستخدم ما يخصه فقط، مع سجل لكل تعديل.</span><span class="en">Each user sees only what's theirs, with a log of every change.</span></p></div>
+      <div class="bx w2"><span class="bi"><img src="i/b-import.webp" alt="" width="256" height="256" loading="lazy"></span><h3><span class="ar">ننقل بياناتك</span><span class="en">We move your data</span></h3><p><span class="ar">العملاء والأصناف والأرصدة الافتتاحية من Excel أو من نظامك القديم.</span><span class="en">Customers, products and opening balances from Excel or your old system.</span></p></div>
+      <div class="bx w4 dk"><span class="bi"><img src="i/b-help.webp" alt="" width="256" height="256" loading="lazy"></span><h3><span class="ar">فريق يشغّل النظام معك</span><span class="en">A team that sets it up with you</span></h3><p><span class="ar">تجهيز وتدريب لفريقك ودعم بلغتك، من اليوم الأول حتى يسير العمل بسلاسة.</span><span class="en">Setup, training for your team and support in your language, from day one until it runs itself.</span></p></div>
+      <div class="bx w2"><span class="bi"><img src="i/b-plug.webp" alt="" width="256" height="256" loading="lazy"></span><h3><span class="ar">تطبيقات مترابطة</span><span class="en">Connected apps</span></h3><p><span class="ar">لا حاجة إلى إدخال البيانات مرتين.</span><span class="en">Nothing typed twice, ever.</span></p></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="pricing band" id="pricing">
+  <div class="wrap">
+    <div class="head center">
+      <h2><span class="cs-off"><span class="ar">سعر واضح، <span class="hl ul">للشركة كلها</span></span><span class="en">Clear pricing, <span class="hl ul">for the whole company</span></span></span><span class="cs-on"><span class="ar">عرض سعر <span class="hl ul">يناسب شركتك</span></span><span class="en">A quote <span class="hl ul">that fits your company</span></span></span></h2>
+    </div>
+    <div class="ctl" id="pctl">
+      <div class="seg" role="radiogroup" aria-label="Billing">
+        <label><input type="radio" name="bill" id="bill-m" value="m"><span class="ar">شهري</span><span class="en">Monthly</span></label>
+        <label><input type="radio" name="bill" id="bill-y" value="y" checked><span class="ar">سنوي</span><span class="en">Yearly</span><em id="ydisc"></em></label>
+      </div>
+    </div>
+    <div class="plans" id="plans"><div class="sum" id="sum" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faqg">
+    <div class="head" style="align-content:start">
+      <h2><span class="ar">أسئلة متكررة</span><span class="en">Questions people ask</span></h2>
+      <p class="lead"><span class="ar">لم تجد سؤالك هنا؟ فريقنا يجيبك.</span><span class="en">Don't see yours? Our team will answer.</span></p>
+    </div>
+    <div id="faqs"></div>
+  </div>
+</section>
+
+<section class="final band">
+  <div class="aur"></div><div class="gridbg"></div>
+  <div class="wrap">
+    <h2><span class="ar">هل أنت مستعد لجمع شركتك في <span class="hl">مكان واحد؟</span><span class="en">Ready to bring your company <span class="hl">together?</span></h2>
+    <p class="lead"><span class="ar">جرّب جميع التطبيقات مجانًا، ثم اختر خطتك.</span><span class="en">Try every app free, then pick your plan.</span></p>
+    <div class="cta"><button class="btn g" data-start><span class="ar">ابدأ تجربتك المجانية</span><span class="en">Start your free trial</span><i class="ti ti-arrow-right flip"></i></button><a class="btn gl" href="#pricing"><span class="cs-off"><span class="ar">احسب سعرك</span><span class="en">Work out your price</span></span><span class="cs-on"><span class="ar">تواصل مع المبيعات</span><span class="en">Contact sales</span></span></a></div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap fg">
+    <div>
+      <a class="logo" href="#top"><span class="lt"><svg width="40" height="30"><use href="#lg"/></svg></span><span><b data-brand>Balance Cloud</b><small>Cloud ERP</small></span></a>
+      <p><span class="ar">نظام ERP سحابي متكامل للشركات في الإمارات والخليج.</span><span class="en">A complete cloud ERP for companies in the UAE and the Gulf.</span></p>
+      
+    </div>
+    <div><h4><span class="ar">التطبيقات</span><span class="en">Apps</span></h4><div id="fapps"></div></div>
+    <div><h4><span class="ar">المنصة</span><span class="en">Platform</span></h4>
+      <a href="#tour"><span class="ar">جولة في النظام</span><span class="en">Product tour</span></a>
+      <a href="#industries"><span class="ar">القطاعات</span><span class="en">Industries</span></a>
+      <a href="#einvoicing"><span class="ar">الفوترة الإلكترونية</span><span class="en">E-invoicing</span></a>
+      <a href="#pricing"><span class="cs-off"><span class="ar">الأسعار</span><span class="en">Pricing</span></span><span class="cs-on"><span class="ar">تواصل مع المبيعات</span><span class="en">Contact sales</span></span></a>
+      <a href="#faq"><span class="ar">الأسئلة الشائعة</span><span class="en">FAQ</span></a>
+    </div>
+    <div><h4><span class="ar">الشركة</span><span class="en">Company</span></h4>
+      <a href="#top"><span class="ar">من نحن</span><span class="en">About</span></a>
+      <a href="#top"><span class="ar">تواصل معنا</span><span class="en">Contact</span></a>
+      <a href="#top"><span class="ar">الشروط والأحكام</span><span class="en">Terms</span></a>
+      <a href="#top"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy</span></a>
+    </div>
+  </div>
+  <div class="copy"><span>© 2026 <span data-brand>Balance Cloud</span></span><button class="lang" id="lang2"><span class="ar">English</span><span class="en">عربي</span></button></div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="App details" aria-hidden="true"></aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="sutitle">
+  <form class="dlg" id="suform" novalidate>
+    <div class="dtop">
+      <span class="logo"><span class="lt"><svg width="40" height="30"><use href="#lg"/></svg></span><b id="sutitle" style="font-size:17px"><span class="sl-off"><span class="ar">ابدأ تجربتك المجانية</span><span class="en">Start your free trial</span></span><span class="sl-on"><span class="ar">تواصل مع المبيعات</span><span class="en">Contact sales</span></span></b></span>
+      <button type="button" class="x" id="sux" aria-label="Close"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="dprog" id="dprog"><i class="on"></i><i></i><i></i><i></i></div>
+    <fieldset class="step on" data-s="1">
+      <legend><span class="ar">عن شركتك</span><span class="en">About your company</span></legend>
+      <label class="f"><span class="ar">اسم الشركة</span><span class="en">Company name</span><input id="su-co" autocomplete="organization" data-ph-ar="مثال: Al Noor Trading" data-ph-en="For example: Al Noor Trading" placeholder="مثال: Al Noor Trading"></label>
+      <div class="two">
+        <label class="f"><span class="ar">الدولة</span><span class="en">Country</span>
+          <select id="su-country">
+            <option value="ae" data-ar="الإمارات" data-en="United Arab Emirates">الإمارات</option>
+            <option value="sa" data-ar="السعودية" data-en="Saudi Arabia">السعودية</option>
+            <option value="om" data-ar="عُمان" data-en="Oman">عُمان</option>
+            <option value="qa" data-ar="قطر" data-en="Qatar">قطر</option>
+            <option value="kw" data-ar="الكويت" data-en="Kuwait">الكويت</option>
+            <option value="bh" data-ar="البحرين" data-en="Bahrain">البحرين</option>
+            <option value="eg" data-ar="مصر" data-en="Egypt">مصر</option>
+          </select></label>
+        <label class="f"><span class="ar">عدد الموظفين</span><span class="en">Employees</span>
+          <select id="su-size">
+            <option value="1" data-ar="من 1 إلى 10" data-en="1 to 10">من 1 إلى 10</option>
+            <option value="2" data-ar="من 11 إلى 50" data-en="11 to 50">من 11 إلى 50</option>
+            <option value="3" data-ar="من 51 إلى 200" data-en="51 to 200">من 51 إلى 200</option>
+            <option value="4" data-ar="أكثر من 200" data-en="More than 200">أكثر من 200</option>
+          </select></label>
+      </div>
+      <label class="f"><span class="ar">القطاع</span><span class="en">Industry</span><select id="su-ind"></select></label>
+    </fieldset>
+    <fieldset class="step" data-s="2">
+      <legend><span class="ar">اختر تطبيقاتك</span><span class="en">Pick your apps</span></legend>
+      <p style="color:var(--mute)"><span class="ar">اخترنا لك ما يناسب قطاعك. غيّر ما تشاء، ويمكنك الإضافة لاحقًا.</span><span class="en">We picked what suits your industry. Change it as you like; you can add more later.</span></p>
+      <div class="picks" id="picks"></div>
+    </fieldset>
+    <fieldset class="step" data-s="3">
+      <legend><span class="sl-off"><span class="ar">حسابك</span><span class="en">Your account</span></span><span class="sl-on"><span class="ar">بيانات التواصل</span><span class="en">Your contact details</span></span></legend>
+      <label class="f"><span class="ar">الاسم الكامل</span><span class="en">Full name</span><input id="su-name" autocomplete="name"></label>
+      <div class="two">
+        <label class="f"><span class="ar">البريد الإلكتروني للعمل</span><span class="en">Work email</span><input id="su-email" type="email" autocomplete="email" dir="ltr"></label>
+        <label class="f"><span class="ar">رقم الهاتف المحمول</span><span class="en">Mobile</span><input id="su-phone" type="tel" autocomplete="tel" dir="ltr" placeholder="+971 5x xxx xxxx"></label>
+      </div>
+      <input id="su-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;inset-inline-start:-9999px;width:1px;height:1px;opacity:0">
+      <label class="chk"><input type="checkbox" id="su-terms"><span><span class="ar">أوافق على أن يستخدم فريقكم هذه البيانات للتواصل معي بخصوص طلبي</span><span class="en">I agree that your team may use these details to contact me about my request</span></span></label>
+      <p style="color:var(--mute);font-size:14px"><span class="sl-off"><span class="ar">سيتواصل معك فريقنا ويجهّز لك حسابك التجريبي.</span><span class="en">Our team will contact you and set up your trial account.</span></span><span class="sl-on"><span class="ar">سيتواصل معك فريق المبيعات ويرسل إليك عرض السعر.</span><span class="en">Our sales team will contact you and send you a quote.</span></span></p>
+    </fieldset>
+    <div class="step" data-s="4">
+      <div class="ready on" id="ready">
+        <i class="ti ti-circle-check-filled"></i>
+        <b style="font-size:20px"><span class="ar">تم استلام طلبك</span><span class="en">We received your request</span></b>
+        <p><span class="ar">سيتواصل معك فريقنا عبر البريد الإلكتروني أو رقم الهاتف الذي أدخلته.</span><span class="en">Our team will contact you on the email or mobile you gave.</span></p>
+        <button type="button" class="btn g" id="godash"><span class="ar">حسنًا</span><span class="en">Done</span></button>
+      </div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="nav2" id="nav2">
+      <button type="button" class="btn o" id="back"><span class="ar">رجوع</span><span class="en">Back</span></button>
+      <button type="submit" class="btn g" id="next"><span class="ar">التالي</span><span class="en">Next</span><i class="ti ti-arrow-right flip"></i></button>
+    </div>
+  </form>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T=(a,e)=>`<span class="ar">${a}</span><span class="en">${e}</span>`;
+const L=()=>document.documentElement.lang;
+const ap=n=>n===1?'تطبيق واحد':n===2?'تطبيقان':n<=10?n+' تطبيقات':n+' تطبيقًا';
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CATS=[['fin','ti-calculator','المالية','Finance'],['sal','ti-chart-arrows-vertical','المبيعات','Sales'],['web','ti-world-www','المواقع والمتاجر','Websites'],['ops','ti-packages','سلسلة الإمداد','Supply chain'],['hr','ti-users','الموارد البشرية','HR'],['mkt','ti-speakerphone','التسويق','Marketing'],['srv','ti-briefcase','الخدمات','Services'],['pro','ti-bolt','الإنتاجية','Productivity']];
+const A=(id,c,i,na,ne,da,de,...f)=>({id,c,i,na,ne,da,de,f});
+const APPS=[
+A('accounting','fin','ti-calculator','المحاسبة','Accounting','قيود ودفتر أستاذ وتقارير مالية لحظية دون ضغط نهاية الشهر.','Ledgers, journals and live financial reports without the month-end rush.','شجرة حسابات جاهزة وقابلة للتعديل','A ready chart of accounts you can adapt','تسوية بنكية بمطابقة ذكية','Bank reconciliation with smart matching','ميزانية وأرباح وخسائر وتدفقات نقدية','Balance sheet, P&L and cash flow'),
+A('invoicing','fin','ti-file-invoice','الفواتير','Invoicing','فواتير ضريبية احترافية تُرسَل في دقيقة وتتابعها حتى التحصيل.','Professional tax invoices sent in a minute and followed until paid.','قوالب فواتير بالعربية والإنجليزية','Arabic and English invoice templates','تذكيرات تحصيل تلقائية','Automatic payment reminders','روابط دفع عبر الإنترنت','Online payment links'),
+A('einvoice','fin','ti-receipt-tax','الفوترة الإلكترونية','UAE e-invoicing','فواتير بصيغة PINT AE تُرسَل عبر مزوّد خدمة معتمد.','PINT AE invoices sent through an accredited service provider.','مراجعة تلقائية للحقول قبل الإرسال','Automatic field checks before sending','حالة كل فاتورة لحظة بلحظة','Live status for every invoice','أرشيف إلكتروني للفواتير','Electronic invoice archive'),
+A('expenses','fin','ti-receipt','المصروفات','Expenses','صوّر الإيصال، ويتولى النظام الباقي من الاعتماد حتى السداد.','Snap the receipt; the system takes it from approval to repayment.','قراءة الإيصالات من الصور','Reads receipts from photos','مسار اعتماد حسب القسم','Approval flows by department','ترحيل مباشر إلى المحاسبة','Posts straight to accounting'),
+A('assets','fin','ti-building','الأصول الثابتة','Fixed assets','سجل أصول كامل بإهلاك محسوب تلقائيًا.','A full asset register with automatic depreciation.','طرق إهلاك متعددة','Several depreciation methods','قيود إهلاك شهرية تلقائية','Monthly depreciation entries','بيع الأصول واستبعادها','Asset sale and disposal'),
+A('reports','fin','ti-chart-pie','الموازنات والتقارير','Budgets & reports','الموازنة مقابل الفعلي ولوحات مؤشرات تفهمها الإدارة من النظرة الأولى.','Budget against actual, and dashboards management reads at a glance.','لوحات مؤشرات قابلة للتخصيص','Customisable dashboards','مقارنة الموازنة بالفعلي','Budget against actual','تصدير إلى Excel وPDF','Export to Excel and PDF'),
+A('docs','fin','ti-folders','المستندات','Documents','كل ملفات الشركة في مكان واحد ومربوطة بالسجلات.','All company files in one place, linked to records.','مجلدات حسب القسم والصلاحية','Folders by team and permission','رفع فواتير الموردين وتحويلها إلى قيود','Upload supplier bills and turn them into entries','بحث سريع في المستندات','Fast document search'),
+A('sign','fin','ti-signature','التوقيع الإلكتروني','E-signature','أرسل العقود والعروض للتوقيع وتابعها حتى تكتمل.','Send contracts and quotes for signature and track them to the end.','قوالب عقود جاهزة','Ready contract templates','توقيع من الهاتف','Sign from a phone','سجل كامل لكل توقيع','A full trail for every signature'),
+A('crm','sal','ti-target-arrow','إدارة العملاء CRM','CRM','مسار فرص واضح يعرف منه فريقك أين يركّز اليوم.','A clear pipeline so your team knows where to focus today.','مسار مبيعات بالسحب والإفلات','Drag-and-drop pipeline','تسجيل المكالمات والاجتماعات','Log calls and meetings','توقعات الإيرادات','Revenue forecasts'),
+A('sales','sal','ti-file-dollar','المبيعات وعروض الأسعار','Sales & quotes','عروض أسعار أنيقة تتحول إلى أوامر بيع وفواتير بضغطة واحدة.','Polished quotes that turn into orders and invoices in one click.','قوائم أسعار وخصومات','Price lists and discounts','موافقة العميل عبر الإنترنت','Online customer approval','ربط مباشر بالمخزون','Linked straight to stock'),
+A('pos','sal','ti-cash-register','نقاط البيع','Point of sale','نقطة بيع سريعة على أي جهاز، متزامنة مع المخزون والحسابات.','A fast checkout on any device, in sync with stock and accounts.','تعمل على الحاسوب المحمول والجهاز اللوحي','Runs on laptop or tablet','الدفع نقدًا وبالبطاقات','Cash and card payments','تقارير ورديات الكاشير','Cashier shift reports'),
+A('posrest','sal','ti-tools-kitchen-2','نقاط بيع المطاعم','Restaurant POS','الطاولات والطلبات وشاشة المطبخ في نظام واحد.','Tables, orders and a kitchen screen in one system.','خريطة الطاولات','Floor and table plan','شاشة طلبات للمطبخ','Kitchen order screen','تقسيم الفاتورة','Split the bill'),
+A('subs','sal','ti-repeat','الاشتراكات','Subscriptions','فوترة متكررة تلقائية وإيراد شهري واضح.','Automatic recurring billing and clear monthly revenue.','خطط شهرية وسنوية','Monthly and yearly plans','تجديد تلقائي','Automatic renewals','مؤشرات الإيراد المتكرر','Recurring revenue metrics'),
+A('rental','sal','ti-key','التأجير','Rental','أجّر المعدات والأصناف وتابع التسليم والاستلام.','Rent out equipment and track pickups and returns.','تقويم الحجوزات','Booking calendar','تسعير بالساعة واليوم','Hourly and daily pricing','تأمينات وغرامات تأخير','Deposits and late fees'),
+A('loyalty','sal','ti-gift','الولاء وبطاقات الهدايا','Loyalty & gift cards','نقاط ومكافآت تشجّع العميل على العودة مرة بعد مرة.','Points and rewards that bring customers back.','برامج نقاط','Points programmes','قسائم وعروض','Coupons and promotions','بطاقات هدايا','Gift cards'),
+A('website','web','ti-world-www','منشئ المواقع','Website builder','موقع شركتك بالسحب والإفلات، بالعربية والإنجليزية.','Your company website by drag and drop, in Arabic and English.','قوالب متجاوبة جاهزة','Ready responsive themes','أدوات محركات البحث','Search engine tools','نماذج تتحول إلى فرص في CRM','Forms that become CRM leads'),
+A('shop','web','ti-shopping-cart','المتجر الإلكتروني','Online store','متجر مرتبط بالمخزون والفواتير والشحن من اليوم الأول.','A store tied to stock, invoices and shipping from day one.','سلة ودفع عبر الإنترنت','Cart and online checkout','مخزون محدَّث لحظيًا','Live stock levels','متابعة الطلب للعميل','Order tracking for customers'),
+A('blog','web','ti-news','المدونة','Blog','محتوى يجذب الزوار ويبني ثقة العملاء.','Content that brings visitors and builds trust.','محرر سهل','Easy editor','جدولة النشر','Scheduled publishing','مشاركة على وسائل التواصل','Share to social networks'),
+A('livechat','web','ti-message-circle','المحادثة المباشرة','Live chat','تحدّث مع زوار موقعك في لحظة اهتمامهم.','Talk to site visitors the moment they are interested.','ردود جاهزة','Saved replies','تحويل المحادثة إلى فرصة','Turn chats into leads','تقييم المحادثات','Chat ratings'),
+A('elearn','web','ti-school','التعليم الإلكتروني','eLearning','دورات تدريبية لفريقك أو لعملائك.','Training courses for your team or your customers.','دروس فيديو واختبارات','Video lessons and quizzes','شهادات إتمام','Completion certificates','بيع الدورات عبر الإنترنت','Sell courses online'),
+A('inventory','ops','ti-packages','المخازن','Inventory','مخزون دقيق في كل مستودع، وكل حركة مسجَّلة.','Accurate stock in every warehouse, with every move recorded.','مستودعات ومواقع متعددة','Multiple warehouses and locations','إعادة طلب تلقائية','Automatic reordering','تتبّع بالرقم التسلسلي والدفعات','Serial and batch tracking'),
+A('purchase','ops','ti-shopping-bag','المشتريات','Purchasing','من طلب الشراء حتى فاتورة المورد دون جداول جانبية.','From purchase request to supplier bill without side spreadsheets.','مقارنة عروض الموردين','Compare supplier quotes','اعتماد أوامر الشراء','Purchase order approvals','مطابقة الاستلام بالفاتورة','Match receipts to bills'),
+A('mrp','ops','ti-building-factory-2','التصنيع','Manufacturing','قوائم مواد وأوامر تصنيع وتكلفة فعلية لكل منتج.','Bills of materials, work orders and the real cost of every product.','قوائم مواد متعددة المستويات','Multi-level bills of materials','أوامر عمل لكل محطة','Work orders per work centre','حساب تكلفة الإنتاج','Production costing'),
+A('quality','ops','ti-shield-check','الجودة','Quality','نقاط فحص وتنبيهات توقف المشكلة قبل أن تصل إلى العميل.','Checkpoints and alerts that stop problems before customers see them.','خطط فحص','Inspection plans','تنبيهات عدم المطابقة','Non-conformity alerts','تقارير الجودة','Quality reports'),
+A('maint','ops','ti-tool','الصيانة','Maintenance','صيانة وقائية للمعدات بدلًا من الأعطال المفاجئة.','Preventive maintenance instead of surprise breakdowns.','جداول صيانة دورية','Scheduled maintenance','طلبات إصلاح','Repair requests','تكلفة صيانة كل معدة','Maintenance cost per machine'),
+A('delivery','ops','ti-truck-delivery','الشحن والتوصيل','Shipping & delivery','جهّز الشحنات وتابع التوصيل حتى باب العميل.','Prepare shipments and follow delivery to the customer\'s door.','تجميع وتغليف','Picking and packing','الربط مع شركات الشحن','Courier connections','إثبات التسليم','Proof of delivery'),
+A('barcode','ops','ti-barcode','الباركود','Barcode','عمل أسرع في المستودع بقارئ أو بكاميرا الهاتف.','Faster warehouse work with a scanner or a phone camera.','استلام وصرف بالمسح','Scan to receive and issue','جرد بالباركود','Barcode stock counts','طباعة الملصقات','Label printing'),
+A('employees','hr','ti-id-badge-2','الموظفون','Employees','ملف كامل لكل موظف من العقد إلى المستندات.','A full file for every employee, from contract to documents.','هيكل تنظيمي','Org chart','تنبيهات انتهاء الإقامات والعقود','Visa and contract expiry alerts','خدمة ذاتية للموظف','Employee self-service'),
+A('payroll','hr','ti-wallet','الرواتب','Payroll','رواتب دقيقة كل شهر بالبدلات والاستقطاعات ونهاية الخدمة.','Accurate monthly payroll with allowances, deductions and gratuity.','هياكل رواتب مرنة','Flexible salary structures','حساب مكافأة نهاية الخدمة','End-of-service gratuity','ملف تحويل الرواتب WPS','WPS salary file'),
+A('attendance','hr','ti-fingerprint','الحضور والانصراف','Attendance','تسجيل الحضور من الجهاز أو الهاتف مع ربطه بالرواتب.','Check in from a device or a phone, linked to payroll.','ربط أجهزة البصمة','Connect fingerprint devices','حضور بالموقع الجغرافي','Location-based check-in','تقارير التأخير والإضافي','Lateness and overtime reports'),
+A('timeoff','hr','ti-beach','الإجازات','Time off','طلب إجازة واعتماد ورصيد واضح لكل موظف.','Leave requests, approvals and a clear balance for everyone.','أنواع إجازات مخصصة','Custom leave types','اعتماد من المدير','Manager approval','تقويم إجازات الفريق','Team leave calendar'),
+A('recruit','hr','ti-user-search','التوظيف','Recruitment','من إعلان الوظيفة حتى عرض العمل في مسار واحد.','From job post to offer letter in one pipeline.','نشر الوظائف','Job posting','مسار المرشحين','Candidate pipeline','جدولة المقابلات','Interview scheduling'),
+A('appraisal','hr','ti-star','تقييم الأداء','Appraisals','تقييمات دورية وأهداف واضحة لكل موظف.','Regular reviews and clear goals for every employee.','نماذج تقييم','Review templates','أهداف ومؤشرات','Goals and KPIs','تقييم 360 درجة','360° feedback'),
+A('fleet','hr','ti-car','أسطول المركبات','Fleet','مركبات الشركة وعقودها ووقودها وصيانتها.','Company vehicles, contracts, fuel and servicing.','سجل لكل مركبة','A record per vehicle','تنبيهات التجديد والصيانة','Renewal and service alerts','تكلفة تشغيل كل مركبة','Running cost per vehicle'),
+A('email','mkt','ti-mail-opened','التسويق بالبريد الإلكتروني','Email marketing','حملات بريد إلكتروني بتصاميم جاهزة وتقارير للفتح والنقر.','Email campaigns with ready designs and open and click reports.','محرر حملات بالسحب','Drag-and-drop editor','قوائم وشرائح عملاء','Lists and segments','اختبار A/B','A/B testing'),
+A('sms','mkt','ti-device-mobile-message','الرسائل النصية','SMS marketing','رسائل قصيرة تصل إلى العميل في وقتها.','Text messages that reach customers on time.','رسائل جماعية','Bulk messages','قوالب جاهزة','Templates','تقارير التسليم','Delivery reports'),
+A('social','mkt','ti-share','التسويق عبر وسائل التواصل','Social marketing','انشر وتابع حساباتك من مكان واحد.','Post to and follow your accounts from one place.','جدولة المنشورات','Schedule posts','تقويم المحتوى','Content calendar','متابعة التفاعل','Engagement tracking'),
+A('events','mkt','ti-ticket','الفعاليات','Events','نظّم فعالياتك وبِع التذاكر وسجّل الحضور.','Run events, sell tickets and check people in.','تسجيل عبر الإنترنت','Online registration','تذاكر برمز QR','QR tickets','تقارير الحضور','Attendance reports'),
+A('surveys','mkt','ti-checklist','الاستبيانات','Surveys','اسأل عملاءك وفريقك وحلّل الإجابات فورًا.','Ask customers and staff, and read the answers instantly.','أنواع أسئلة متعددة','Many question types','رابط أو رمز QR','Share by link or QR','نتائج برسوم بيانية','Charted results'),
+A('automation','mkt','ti-route','أتمتة التسويق','Marketing automation','رحلات تلقائية للعميل حسب سلوكه.','Automatic customer journeys based on behaviour.','سيناريوهات بخطوات متعددة','Multi-step workflows','تقييم العملاء المحتملين','Lead scoring','رسائل حسب الحدث','Event-triggered messages'),
+A('project','srv','ti-layout-kanban','المشاريع','Projects','مهام ومراحل ومواعيد تسليم واضحة لكل فريق.','Tasks, stages and clear deadlines for every team.','لوحات كانبان ومخطط زمني','Kanban and timeline views','ميزانية وربحية المشروع','Project budget and profit','بوابة للعميل','Customer portal'),
+A('construction','srv','ti-crane','المقاولات','Contracting','مقايسات ومستخلصات ومقاولو باطن وتكاليف كل موقع في مكان واحد.','Bills of quantities, progress claims, subcontractors and the cost of every site in one place.','مقايسة الأعمال وتسعيرها','Bills of quantities and pricing','مستخلصات العميل ومقاولي الباطن','Client and subcontractor progress claims','تكلفة وربحية كل موقع','Cost and profit per site'),
+A('timesheet','srv','ti-clock-hour-4','سجلات الوقت','Timesheets','سجّل ساعات العمل واربطها بالمشاريع والفواتير.','Log hours and link them to projects and invoices.','مؤقّت بضغطة واحدة','One-click timer','اعتماد الساعات','Timesheet approval','فوترة الساعات','Bill the hours'),
+A('field','srv','ti-map-pin','الخدمة الميدانية','Field service','وجّه الفنيين وأغلق المهمة من موقع العميل.','Dispatch technicians and close jobs at the customer\'s site.','جدولة الفنيين','Technician scheduling','تقرير وتوقيع في الموقع','On-site report and signature','فاتورة فورية','Instant invoice'),
+A('helpdesk','srv','ti-lifebuoy','الدعم الفني','Helpdesk','تذاكر دعم منظمة بمستوى خدمة واضح.','Organised support tickets with clear service levels.','تذاكر من البريد الإلكتروني والموقع','Tickets from email and website','أهداف مستوى الخدمة','Service level targets','تقييم رضا العملاء','Customer satisfaction ratings'),
+A('planning','srv','ti-calendar-time','جدولة الورديات','Shift planning','وزّع الورديات والموارد دون تعارض.','Plan shifts and resources without clashes.','ورديات بالسحب والإفلات','Drag-and-drop shifts','تنبيه التعارضات','Clash warnings','إرسال الجدول إلى الفريق','Send schedules to staff'),
+A('booking','srv','ti-calendar-event','المواعيد','Appointments','حجز مواعيد عبر الإنترنت يملأ تقويمك تلقائيًا.','Online booking that fills your calendar for you.','صفحة حجز للعملاء','Customer booking page','تذكير قبل الموعد','Reminders before visits','دفع مقدَّم','Upfront payment'),
+A('discuss','pro','ti-messages','المحادثات','Discuss','محادثات الفريق داخل النظام ومرتبطة بكل سجل.','Team chat inside the system, attached to every record.','قنوات ورسائل مباشرة','Channels and direct messages','الإشارة إلى الزملاء بـ @','@mentions','مكالمات فيديو','Video calls'),
+A('approvals','pro','ti-circle-check','الموافقات','Approvals','كل طلب داخلي باعتماد واضح ومسار محفوظ.','Any internal request with clear sign-off and a saved trail.','نماذج طلبات مخصصة','Custom request forms','اعتماد متعدد المستويات','Multi-level approval','اعتماد من الهاتف','Approve from your phone'),
+A('knowledge','pro','ti-book','قاعدة المعرفة','Knowledge','سياسات الشركة وإجراءاتها في مرجع واحد.','Company policies and procedures in one reference.','صفحات ومقالات','Pages and articles','صلاحيات قراءة وتعديل','Read and edit permissions','بحث فوري','Instant search')];
+const byId=Object.fromEntries(APPS.map(a=>[a.id,a]));
+const START=['accounting','invoicing','einvoice','expenses','docs','crm','sales','inventory','purchase','discuss'];
+const tile=(a,cls='')=>`<span class="ico c-${a.c} ${cls}"><img src="i/${a.id}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span>`;
+const INDS=[
+['retail','ti-building-store','التجزئة','Retail','فروع ومخزون ونقاط بيع ومتجر إلكتروني على البيانات نفسها.','Branches, stock, checkout and an online store on the same data.',['pos','inventory','shop','loyalty','accounting','einvoice'],'sal'],
+['food','ti-tools-kitchen-2','المطاعم والمقاهي','Restaurants and cafés','طلبات الطاولات والمطبخ والتكلفة الفعلية لكل طبق.','Table orders, the kitchen and the real cost of every dish.',['posrest','inventory','purchase','planning','accounting','einvoice'],'mkt'],
+['trade','ti-truck','التجارة والتوزيع','Trading and distribution','عروض أسعار وشحن وتحصيل دون أن يضيع أي طلب.','Quotes, shipping and collections without losing an order.',['sales','crm','inventory','purchase','delivery','invoicing'],'fin'],
+['build','ti-crane','المقاولات','Contracting','مشاريع ومستخلصات وتكاليف موقع واضحة.','Projects, progress billing and clear site costs.',['construction','project','purchase','inventory','timesheet','accounting','fleet'],'hr'],
+['mfg','ti-building-factory-2','التصنيع','Manufacturing','من المادة الخام حتى المنتج النهائي بتكلفة دقيقة.','From raw material to finished goods at an exact cost.',['mrp','inventory','quality','maint','purchase','accounting'],'ops'],
+['svc','ti-briefcase','الخدمات والاستشارات','Services and consulting','ساعات ومشاريع وفواتير للعميل من مكان واحد.','Hours, projects and client billing from one place.',['project','timesheet','crm','sales','subs','invoicing'],'srv'],
+['estate','ti-building-skyscraper','العقارات','Real estate','عقود إيجار وتحصيل وصيانة الوحدات.','Leases, rent collection and unit maintenance.',['rental','subs','maint','sign','accounting','helpdesk'],'web'],
+['clinic','ti-stethoscope','العيادات والمراكز الطبية','Clinics and medical centres','مواعيد المرضى والفواتير والمخزون الطبي.','Patient bookings, billing and medical stock.',['booking','invoicing','inventory','planning','helpdesk','accounting'],'pro'],
+['logi','ti-route','الخدمات اللوجستية','Logistics','الأسطول والشحنات وفرق الميدان تحت سيطرتك.','Fleet, shipments and field teams under control.',['fleet','delivery','field','inventory','planning','accounting'],'fin']];
+const FAQ=[
+['هل يمكنني البدء بتطبيق واحد وإضافة غيره لاحقًا؟','Can I start with one app and add more later?','بالتأكيد. فعّل ما تحتاجه الآن وأضف أي تطبيق آخر بضغطة واحدة، وتبقى بياناتك مترابطة.','Yes. Turn on what you need now and add any other app in a click; your data stays connected.'],
+['هل النظام متاح بالعربية بالكامل؟','Is the system fully in Arabic?','نعم، الشاشات والفواتير والتقارير بالعربية والإنجليزية، ويختار كل مستخدم لغته.','Yes. Screens, invoices and reports are in Arabic and English, and each user picks their language.'],
+['هل يدعم النظام ضريبة القيمة المضافة والفوترة الإلكترونية في الإمارات؟','Does it support UAE VAT and e-invoicing?','يدعم ضريبة 5% والرقم الضريبي وتقارير الإقرار، والفوترة الإلكترونية بصيغة PINT AE عبر مزوّد خدمة معتمد.','It handles 5% VAT, your TRN and return reports, plus PINT AE e-invoicing through an accredited service provider.'],
+['هل يمكنكم نقل بياناتي من Excel أو من نظام آخر؟','Can you move my data from Excel or another system?','نعم، ننقل العملاء والموردين والأصناف والأرصدة الافتتاحية، ونراجعها معك قبل التشغيل.','Yes. We move customers, suppliers, products and opening balances, and check them with you before go-live.'],
+['أين تُحفظ بياناتي؟','Where is my data kept?','على خوادم سحابية مؤمَّنة، ولكل شركة قاعدة بيانات منفصلة.','On secured cloud servers, with a separate database for every company.'],
+['هل يتوفر تدريب ودعم؟','Is there training and support?','نعم، ندرّب فريقك أثناء التجهيز، والدعم متاح بالعربية والإنجليزية.','Yes. We train your team during setup, and support is available in Arabic and English.'],
+['هل يمكنني إلغاء خطتي أو تغييرها؟','Can I cancel or change my plan?','يمكنك زيادة المستخدمين والتطبيقات أو تقليلها وتغيير خطتك من إعدادات حسابك.','You can add or remove users and apps and change your plan from your account settings.'],
+['هل يعمل النظام على الهاتف؟','Does it work on a phone?','نعم، من المتصفح على الهاتف والجهاز اللوحي والحاسوب المحمول دون أي تثبيت.','Yes, in the browser on phones, tablets and laptops, with nothing to install.']];
+function setLang(l){const h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';
+  $$('[data-ph-ar]').forEach(e=>e.placeholder=l==='ar'?e.dataset.phAr:e.dataset.phEn);
+  $$('option[data-en]').forEach(o=>o.textContent=o.dataset[l]);store.set('bc-lang',l);}
+$('#lang').onclick=$('#lang2').onclick=()=>setLang(L()==='ar'?'en':'ar');
+$$('.napps').forEach(e=>e.textContent=APPS.length);
+const hdr=$('#hdr'),mega=$('#mega'),ab=$('#appsBtn');
+const solid=()=>hdr.classList.toggle('solid',scrollY>40||mega.classList.contains('on')||$('#mnav').classList.contains('on'));
+addEventListener('scroll',solid,{passive:true});
+if(!reduce){let ri=0;setInterval(()=>{for(const id of ['#rotAr','#rotEn']){const s=$$(id+' span');s.forEach(x=>x.classList.remove('out'));s[ri%s.length].classList.replace('on','out');s[(ri+1)%s.length].classList.add('on')}ri++},2400)}
+let cat='all';const sel=new Set(store.get('bc-sel',[]).filter(id=>byId[id]));
+const card=a=>`<button class="at c-${a.c}${sel.has(a.id)?' on':''}" data-app="${a.id}">${tile(a)}<b>${T(a.na,a.ne)}</b><small>${T(a.da,a.de)}</small><span class="add" aria-hidden="true"><i class="ti ti-${sel.has(a.id)?'check':'plus'}"></i></span></button>`;
+function drawCats(){$('#cats').innerHTML=[['all','ti-layout-grid','كل التطبيقات','All apps'],...CATS].map(([k,i,a,e])=>`<button class="chip${k===cat?' on':''}" data-cat="${k}"><i class="ti ${i}"></i>${T(a,e)}</button>`).join('')}
+function drawApps(){const s=$('#q').value.trim().toLowerCase();
+  const list=APPS.filter(a=>(cat==='all'||a.c===cat)&&(!s||(a.na+' '+a.ne+' '+a.da+' '+a.de).toLowerCase().includes(s)));
+  $('#grid').innerHTML=list.map(card).join('')||`<p class="empty">${T('لا يوجد تطبيق بهذا الاسم. جرّب كلمة أخرى.','No app matches that. Try another word.')}</p>`;drawMine();}
+function drawMine(){const n=sel.size;
+  $('#mine').innerHTML=n?`<b>${T('في خطتك: '+ap(n),'In your plan: '+n+(n===1?' app':' apps'))}</b>${[...sel].map(id=>`<button class="tag" data-app="${id}">${T(byId[id].na,byId[id].ne)}</button>`).join('')}<a class="btn g s" href="#pricing"><span class="cs-off">${T('احسب السعر','See the price')}</span><span class="cs-on">${T('تواصل مع المبيعات','Contact sales')}</span></a><button class="btn o s" id="clr">${T('مسح','Clear')}</button>`:'';}
+drawCats();drawApps();$('#q').addEventListener('input',drawApps);
+$('#mgrid').innerHTML=CATS.map(([k,i,a,e])=>`<div><h4>${T(a,e)}</h4>${APPS.filter(x=>x.c===k).map(x=>`<button data-app="${x.id}">${tile(x)}${T(x.na,x.ne)}</button>`).join('')}</div>`).join('');
+$('#fapps').innerHTML=CATS.map(([k,i,a,e])=>`<button class="fl2" data-cat-go="${k}">${T(a,e)}</button>`).join('');
+function megaOn(on){mega.classList.toggle('on',on);ab.setAttribute('aria-expanded',on);solid()}
+ab.onclick=e=>{e.stopPropagation();megaOn(!mega.classList.contains('on'))};
+$('#menu').onclick=()=>{const m=$('#mnav'),on=!m.classList.contains('on');m.classList.toggle('on',on);$('#menu').setAttribute('aria-expanded',on);solid()};
+$$('#mnav a').forEach(a=>a.addEventListener('click',()=>{$('#mnav').classList.remove('on');solid()}));
+const dr=$('#drawer'),scrim=$('#scrim');
+function openApp(id){const a=byId[id];if(!a)return;const c=CATS.find(x=>x[0]===a.c);
+  const rel=APPS.filter(x=>x.c===a.c&&x.id!==a.id).slice(0,5);const f=[];
+  for(let k=0;k<a.f.length;k+=2)f.push(`<li><i class="ti ti-circle-check-filled"></i><span>${T(a.f[k],a.f[k+1])}</span></li>`);
+  dr.innerHTML=`<div class="dtop"><span class="tag"><i class="ti ${c[1]}"></i>${T(c[2],c[3])}</span><button class="x" id="dx" aria-label="Close"><i class="ti ti-x"></i></button></div>
+  ${tile(a)}<h3>${T(a.na,a.ne)}</h3><p class="lead" style="font-size:17px">${T(a.da,a.de)}</p><ul class="feat">${f.join('')}</ul>
+  <div><b style="display:block;margin-bottom:8px">${T('يعمل مع','Works with')}</b><div class="tags">${rel.map(x=>`<button class="tag" data-app="${x.id}">${T(x.na,x.ne)}</button>`).join('')}</div></div>
+  <button class="btn ${sel.has(id)?'o':'g'}" id="addBtn" data-id="${id}">${sel.has(id)?T('إزالة من خطتي','Remove from my plan'):T('إضافة إلى خطتي','Add to my plan')}</button>
+  <button class="btn p" data-start>${T('جرّبه مجانًا','Try it free')}</button>`;
+  dr.classList.add('on');dr.setAttribute('aria-hidden','false');scrim.classList.add('on');megaOn(false);$('#dx').focus();}
+function closeDr(){dr.classList.remove('on');dr.setAttribute('aria-hidden','true');scrim.classList.remove('on')}
+scrim.onclick=closeDr;
+function toggleSel(id){sel.has(id)?sel.delete(id):sel.add(id);store.set('bc-sel',[...sel]);drawApps();calc();}
+const MOD=[['dash','ti-layout-dashboard','لوحة التحكم','Dashboard'],['inv','ti-file-invoice','الفواتير','Invoices'],['crm','ti-target-arrow','المبيعات','Sales'],['stock','ti-packages','المخازن','Inventory'],['pay','ti-wallet','الرواتب','Payroll'],['pos','ti-cash-register','نقاط البيع','Point of sale'],['acc','ti-calculator','المحاسبة','Accounting']];
+const INV=[['INV/2026/0148','Al Noor Trading','12,600','ok'],['INV/2026/0147','Desert Rose Café','3,150','sent'],['INV/2026/0146','Gulf Steel Works','48,900','ok'],['INV/2026/0145','Bluewave Clinics','7,480','draft'],['INV/2026/0144','Palm Logistics','22,050','ok']];
+const ST={ok:['معتمدة','Validated','ti-circle-check'],sent:['عند المزوّد','With provider','ti-arrows-exchange'],draft:['مسودة','Draft','ti-pencil']};
+const KAN=[['جديدة','New',[['Marina Interiors','18,000'],['Falcon Labs','6,500']]],['مؤهلة','Qualified',[['Oasis Foods','42,000']]],['عرض سعر','Proposal',[['Gulf Steel Works','120,000'],['Palm Logistics','35,000']]],['مكسوبة','Won',[['Al Noor Trading','64,000']]]];
+const STK=[['زيت زيتون 1 لتر','Olive oil 1 L',820,1000],['أرز بسمتي 5 كجم','Basmati rice 5 kg',140,1000],['تمر مجدول 1 كجم','Medjool dates 1 kg',560,800],['قهوة عربية 500 جم','Arabic coffee 500 g',90,600],['زعفران 10 جم','Saffron 10 g',310,400]];
+const PAY=[['سارة','Sara','Accountant','14,500'],['عمر','Omar','Sales manager','18,200'],['ليلى','Layla','HR officer','11,800'],['يوسف','Youssef','Storekeeper','7,400']];
+const POSI=[['ti-coffee','Latte','18'],['ti-cup','Karak','8'],['ti-cookie','Cookie','12'],['ti-bread','Croissant','14'],['ti-ice-cream','Gelato','22'],['ti-bottle','Water','4']];
+const hr0=new Date().getHours();const hi=hr0<12?['صباح الخير','Good morning']:hr0<18?['مساء الخير','Good afternoon']:['مساء النور','Good evening'];
+const rows=list=>`<div class="rows">${list.map(([n,c,a,s])=>`<div class="row"><span class="n">${n}</span><span>${c}</span><span class="amt">AED ${a}</span><span class="st ${s}"><i class="ti ${ST[s][2]}"></i>${T(ST[s][0],ST[s][1])}</span></div>`).join('')}</div>`;
+const kpi=(ic,bg,a,e,v,ch)=>`<div class="k"><span class="ki" style="background:${bg}"><i class="ti ${ic}"></i></span><small>${T(a,e)}</small><b>${v}</b>${ch?`<em>▲ ${ch}</em>`:''}</div>`;
+const top=(a,e)=>`<div class="mtop"><div class="srch"><i class="ti ti-search"></i>${T('ابحث في القوائم والسجلات…','Search menus and records…')}</div><div class="who"><span class="av">B</span><span>${T('مدير النظام','Admin')}</span></div></div><div class="greet"><h3>${T(a,e)}</h3></div>`;
+const area=()=>{const inn=[30,42,38,55,62,70,84],out=[20,24,30,28,34,36,40];const p=v=>v.map((y,i)=>`${i*100},${150-y*1.5}`).join(' L');
+  return `<svg class="area" viewBox="0 0 600 150" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8fd1" stop-opacity=".35"/><stop offset="1" stop-color="#4a8fd1" stop-opacity="0"/></linearGradient></defs><path d="M${p(inn)} L600,150 L0,150z" fill="url(#ga)"/><path d="M${p(inn)}" fill="none" stroke="#2d5f93" stroke-width="3"/><path d="M${p(out)}" fill="none" stroke="#f06a5a" stroke-width="3"/></svg><div class="mo">${['Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(m=>`<span>${m}</span>`).join('')}</div>`};
+const V={
+dash:()=>`${top(hi[0]+'، هذا وضع شركتك اليوم',hi[1]+', here is your company today')}
+<div class="kp">${kpi('ti-trending-up','linear-gradient(135deg,#4fae85,#8fd3b4)','إيرادات ديسمبر','December revenue','482,300','12%')}${kpi('ti-file-invoice','linear-gradient(135deg,#4a8fd1,#244b71)','فواتير الشهر','Invoices this month','128','8%')}${kpi('ti-receipt','linear-gradient(135deg,#e8706a,#f2a0a0)','مستحقات العملاء','Owed by customers','96,450','')}${kpi('ti-receipt-tax','linear-gradient(135deg,#f2a541,#f7c873)','ضريبة مستحقة','VAT payable','21,780','')}</div>
+<div class="duo"><div class="pnl"><h4>${T('التدفق النقدي','Cash flow')}<span class="lg"><span><i style="background:#2d5f93"></i>${T('داخل','In')}</span><span><i style="background:#f06a5a"></i>${T('خارج','Out')}</span></span></h4>${area()}</div>
+<div class="pnl"><h4>${T('أكبر المصروفات','Top expenses')}</h4><div class="donut"><div class="dn"><b>AED<br>98,750</b></div><div class="dl">${[['#244b71','المخزون','Inventory','42%'],['#4a8fd1','التشغيل','Operations','18%'],['#e8706a','الرواتب','Payroll','15%'],['#5bbf95','التسويق','Marketing','10%'],['#f2a541','أخرى','Other','15%']].map(([c,a,e,v])=>`<div><span><i style="background:${c}"></i>${T(a,e)}</span><b>${v}</b></div>`).join('')}</div></div></div></div>
+<div class="qa">${[['ti-file-plus','فاتورة جديدة','New invoice'],['ti-cash','تسجيل دفعة','Record payment'],['ti-building-bank','تسوية بنكية','Bank match'],['ti-report-analytics','التقارير','Reports']].map(([i,a,e])=>`<div><i class="ti ${i}"></i>${T(a,e)}</div>`).join('')}</div>`,
+inv:()=>`${top('الفواتير','Invoices')}<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="st cy"><i class="ti ti-receipt-tax"></i>PINT AE</span><span class="st ok">${T('3 معتمدة','3 validated')}</span><span class="st sent">${T('1 عند المزوّد','1 with provider')}</span></div>${rows(INV)}`,
+crm:()=>`${top('مسار المبيعات','Sales pipeline')}<div class="kan">${KAN.map(([a,e,ds])=>`<div class="col"><h4>${T(a,e)}<span>${ds.length}</span></h4>${ds.map(([n,v])=>`<div class="deal"><b>${n}</b><span>AED ${v}</span></div>`).join('')}</div>`).join('')}</div>`,
+stock:()=>`${top('المخزون: المستودع الرئيسي','Stock: main warehouse')}<div class="pnl">${STK.map(([a,e,q,m])=>{const p=Math.round(q/m*100);return `<div class="lvl${p<25?' low':''}"><span>${T(a,e)}</span><span class="tr"><i style="width:${p}%"></i></span><b>${q}</b></div>`}).join('')}</div><p class="alert"><i class="ti ti-alert-triangle"></i>${T('صنفان تحت حد إعادة الطلب، وأمر الشراء جاهز للاعتماد','Two items are below reorder level; a purchase order is ready to approve')}</p>`,
+pay:()=>`${top('رواتب ديسمبر','December payroll')}<div class="kp" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi('ti-users','linear-gradient(135deg,#e8706a,#f2a0a0)','الموظفون','Employees','48','')}${kpi('ti-wallet','linear-gradient(135deg,#4a8fd1,#244b71)','صافي الرواتب','Net pay','412,600','')}${kpi('ti-file-check','linear-gradient(135deg,#4fae85,#8fd3b4)','ملف WPS','WPS file','✓','')}</div><div class="rows">${PAY.map(([a,e,r,v])=>`<div class="row"><span>${T(a,e)}</span><span dir="ltr">${r}</span><span class="amt">AED ${v}</span><span class="st ok"><i class="ti ti-check"></i>${T('صُرف','Paid')}</span></div>`).join('')}</div>`,
+pos:()=>`${top('نقطة البيع: الفرع الرئيسي','Till: main branch')}<div class="pos"><div class="pg">${POSI.map(([i,n,p])=>`<div><i class="ti ${i}"></i>${n}<span>AED ${p}</span></div>`).join('')}</div><div class="tk"><div><span>2 × Latte</span><span>36.00</span></div><div><span>1 × Croissant</span><span>14.00</span></div><div><span>${T('ضريبة 5%','VAT 5%')}</span><span>2.50</span></div><div class="tt"><span>${T('الإجمالي','Total')}</span><span>AED 52.50</span></div><div class="pay">${T('ادفع','Pay')}</div></div></div>`,
+acc:()=>`${top('التسوية البنكية','Bank reconciliation')}<div class="rows">${[['24 Dec','Al Noor Trading','12,600','INV/2026/0148'],['23 Dec','Gulf Steel Works','48,900','INV/2026/0146'],['22 Dec','DEWA','−3,420',''],['21 Dec','Palm Logistics','22,050','INV/2026/0144']].map(([d,n,a,m])=>`<div class="row"><span class="n">${d}</span><span>${n}</span><span class="amt">AED ${a}</span>${m?`<span class="st ok"><i class="ti ti-link"></i>${m}</span>`:`<span class="st sent"><i class="ti ti-sparkles"></i>${T('اقتراح: كهرباء','Suggested: utilities')}</span>`}</div>`).join('')}</div><div class="kp" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi('ti-building-bank','linear-gradient(135deg,#4a8fd1,#244b71)','رصيد البنك','Bank balance','1,284,100','')}${kpi('ti-link','linear-gradient(135deg,#4fae85,#8fd3b4)','تمت المطابقة','Matched','96%','')}${kpi('ti-scale','linear-gradient(135deg,#f2a541,#f7c873)','صافي الربح','Net profit','138,900','9%')}</div>`};
+let hv='dash',htimer=null;
+$('#sb').innerHTML=`<span class="logo"><span class="lt"><svg width="40" height="30"><use href="#lg"/></svg></span><span><b data-brand>Balance Cloud</b><small>ERP</small></span></span>`+MOD.slice(0,6).map(([k,i,a,e])=>`<button data-v="${k}" aria-label="${e}"><i class="ti ${i}"></i><span>${T(a,e)}</span></button>`).join('');
+function hshow(v){hv=v;$('#hmain').innerHTML=V[v]();$$('#sb button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+hshow('dash');
+const HV=MOD.slice(0,6).map(m=>m[0]);
+if(!reduce)htimer=setInterval(()=>hshow(HV[(HV.indexOf(hv)+1)%HV.length]),6000);
+$('#sb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){clearInterval(htimer);hshow(b.dataset.v)}});
+const stage=$('#stage'),scr=$('#screen');
+if(!reduce&&matchMedia('(pointer:fine)').matches){stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;scr.style.setProperty('--ry',(x*6)+'deg');scr.style.setProperty('--rx',(-y*5-9)+'deg')});stage.addEventListener('pointerleave',()=>{scr.style.setProperty('--ry','0deg');scr.style.setProperty('--rx','0deg')})}
+const TOUR=[['acc','المحاسبة','Accounting','دفاترك منضبطة تلقائيًا','Books that keep themselves straight',[['مطابقة البنك مع الفواتير بضغطة واحدة','Bank lines match invoices in a click'],['الأرباح والميزانية لحظة بلحظة','Profit and balance sheet in real time'],['ضريبة 5% محسوبة على كل حركة','5% VAT worked out on every entry']]],
+['crm','المبيعات وCRM','Sales & CRM','من أول مكالمة حتى الفاتورة','From first call to invoice',[['كل فرصة أمامك في مسار واضح','Every deal in a clear pipeline'],['يتحول عرض السعر إلى أمر بيع وفاتورة','Quotes become orders and invoices'],['توقّع إيراداتك للشهر القادم','See next month\'s revenue coming']]],
+['stock','المخازن','Inventory','مخزون دقيق في كل فرع','Accurate stock in every branch',[['كل حركة دخول وخروج مسجَّلة','Every move in and out recorded'],['تنبيه قبل نفاد الصنف','Warned before an item runs out'],['طلب شراء جاهز بضغطة واحدة','A purchase order ready in a click']]],
+['pay','الرواتب','Payroll','رواتب الشهر في دقائق','A month\'s payroll in minutes',[['الحضور والإجازات ضمن الحساب','Attendance and leave feed the numbers'],['ملف WPS جاهز للتحويل','A WPS file ready to send'],['يُسجَّل قيد الرواتب في المحاسبة','The payroll entry lands in the books']]],
+['pos','نقاط البيع','Point of sale','نقطة بيع سريعة ومرتبطة بكل شيء','A fast till connected to everything',[['البيع من الحاسوب المحمول أو الجهاز اللوحي','Sell from a laptop or tablet'],['ينقص المخزون مع كل عملية بيع','Stock drops with every sale'],['إغلاق وردية الكاشير بضغطة واحدة','Close a cashier shift in a click']]]];
+$('#tabs').innerHTML=TOUR.map(([k,a,e],i)=>`<button class="chip${i?'':' on'}" role="tab" data-tour="${i}"><i class="ti ${MOD.find(m=>m[0]===k)[1]}"></i>${T(a,e)}</button>`).join('');
+function tshow(i){const [k,a,e,ha,he,pts]=TOUR[i];$$('#tabs .chip').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
+  $('#tourText').innerHTML=`<span class="hand">${T(a,e)}</span><h2 style="font-size:clamp(28px,3vw,40px);margin-top:6px">${T(ha,he)}</h2><ul>${pts.map(([x,y])=>`<li><i class="ti ti-check"></i>${T(x,y)}</li>`).join('')}</ul><button class="btn g" data-start>${T('جرّبها بنفسك','Try it yourself')}<i class="ti ti-arrow-right flip"></i></button>`;
+  $('#tmain').innerHTML=V[k]();}
+tshow(0);
+const NODES=['accounting','invoicing','einvoice','sales','crm','shop','pos','inventory','purchase','payroll','attendance','project'];
+const LINKS={
+accounting:[['invoicing','purchase','payroll','pos','inventory'],'تصل كل حركة في أي تطبيق إلى هنا تلقائيًا: المبيعات والمشتريات والرواتب والمخزون، دون قيد يدوي.','Every move in every app lands here on its own: sales, purchases, payroll and stock, with no manual entry.'],
+invoicing:[['einvoice','accounting','sales'],'تُراجَع الفاتورة وتُرسَل إلكترونيًا، ويُطابَق التحصيل مع البنك ويُغلق المستحق.','The invoice is checked and sent electronically, and the payment matches the bank and clears the balance.'],
+einvoice:[['invoicing','accounting','pos'],'تتحول أي فاتورة من المبيعات أو نقاط البيع إلى صيغة PINT AE وتُرسَل عبر المزوّد المعتمد.','Any invoice from sales or the till becomes PINT AE and goes through the accredited provider.'],
+sales:[['inventory','invoicing','accounting','crm'],'عند الموافقة على عرض السعر: يُحجز المخزون، وتصدر الفاتورة، ويُسجَّل القيد في المحاسبة.','When a quote is approved: stock is reserved, the invoice is issued and the entry is posted.'],
+crm:[['sales','project'],'تتحول الفرصة التي تكسبها إلى عرض سعر ثم أمر بيع، دون إعادة إدخال أي بيانات.','A won deal becomes a quote and then a sales order, with nothing typed again.'],
+shop:[['sales','inventory','invoicing'],'ينشئ طلب المتجر أمر بيع وشحنة وفاتورة تلقائيًا.','An online order creates a sales order, a shipment and an invoice on its own.'],
+pos:[['inventory','accounting','einvoice'],'كل عملية بيع في نقطة البيع تخصم من المخزون وتُقيَّد في الحسابات في اللحظة نفسها.','Every sale at the till lowers stock and posts to the books at that moment.'],
+inventory:[['purchase','sales','accounting','pos'],'قيمة المخزون في الميزانية محدَّثة دائمًا، وعند اقتراب نفاد أي صنف يصدر طلب شراء.','Stock value on the balance sheet is always current, and a low item triggers a purchase request.'],
+purchase:[['inventory','accounting'],'استلام بضاعة المورد يزيد المخزون، وتصل فاتورته إلى المحاسبة جاهزة.','Receiving supplier goods raises stock, and the bill arrives in accounting ready.'],
+payroll:[['attendance','accounting'],'يدخل الحضور والإجازات في حساب الراتب، ويُسجَّل قيد الرواتب في المحاسبة.','Attendance and leave feed the payslip, and the payroll entry lands in the books.'],
+attendance:[['payroll'],'تحسب البصمة اليومية التأخير والوقت الإضافي وترسلهما إلى الرواتب في نهاية الشهر.','Daily check-ins work out lateness and overtime and send them to payroll at month end.'],
+project:[['invoicing','crm'],'تتحول ساعات المشروع إلى فاتورة للعميل، وتبقى ربحية المشروع أمامك.','Project hours turn into a client invoice, with the project\'s profit in view.']};
+const NP=NODES.map((id,i)=>{const t=-Math.PI/2+i*2*Math.PI/NODES.length;return [400+330*Math.cos(t),300+245*Math.sin(t)]});
+const cpath=i=>{const [x,y]=NP[i],mx=(400+x)/2,my=(300+y)/2,dx=x-400,dy=y-300,k=.22;return `M400 300Q${(mx-dy*k).toFixed(1)} ${(my+dx*k).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`};
+$('#netsvg').innerHTML=NODES.map((id,i)=>`<path class="lnb" data-b="${id}" d="${cpath(i)}"/><path class="ln" data-l="${id}" d="${cpath(i)}"/>`).join('');
+$('#netbox').insertAdjacentHTML('beforeend',NODES.map((id,i)=>{const a=byId[id];return `<button class="nd" data-node="${id}" style="left:${(NP[i][0]/8).toFixed(2)}%;top:${(NP[i][1]/6).toFixed(2)}%">${tile(a)}<span>${T(a.na,a.ne)}</span></button>`}).join(''));
+let nv='sales',ntimer=null;
+function nshow(id){nv=id;const [rel,sa,se]=LINKS[id],a=byId[id];
+  $$('.nd').forEach(n=>{n.classList.toggle('on',n.dataset.node===id);n.classList.toggle('rel',rel.includes(n.dataset.node))});
+  $$('.ln').forEach(l=>l.classList.toggle('on',l.dataset.l===id||rel.includes(l.dataset.l)));$$('.lnb').forEach(l=>l.classList.toggle('on',l.dataset.b===id||rel.includes(l.dataset.b)));
+  $('#now').innerHTML=`${tile(a,'sm')}<b>${T(a.na,a.ne)}</b>`;$('#say').innerHTML=T(sa,se);}
+nshow('sales');
+if(!reduce)ntimer=setInterval(()=>nshow(NODES[(NODES.indexOf(nv)+1)%NODES.length]),4200);
+$('#inds').innerHTML=INDS.map(([k,i,a,e,da,de,apps,c])=>`<article class="ind"><div class="art c-${c}"><img src="i/i-${k}.webp" alt="" width="256" height="256" loading="lazy"></div><div class="bd"><h3>${T(a,e)}</h3><p>${T(da,de)}</p><div class="tags">${apps.map(id=>`<button class="tag" data-app="${id}">${T(byId[id].na,byId[id].ne)}</button>`).join('')}</div><button class="btn o s" data-start="${k}">${T('ابدأ بهذا التجهيز','Start with this setup')}<i class="ti ti-arrow-right flip"></i></button></div></article>`).join('');
+const trk=$('#inds');const slide=d=>{const w=trk.querySelector('.ind').offsetWidth+18;trk.scrollBy({left:d*w*(document.documentElement.dir==='rtl'?-1:1),behavior:reduce?'auto':'smooth'})};
+$('#inext').onclick=()=>slide(1);$('#iprev').onclick=()=>slide(-1);
+$('#su-ind').innerHTML=INDS.map(([k,i,a,e])=>`<option value="${k}" data-ar="${a}" data-en="${e}">${a}</option>`).join('')+`<option value="other" data-ar="قطاع آخر" data-en="Another industry">قطاع آخر</option>`;
+const chk=$$('#checks div');
+const runChecks=()=>{chk.forEach(c=>c.classList.remove('ok'));let ci=0;const t=()=>{if(ci<chk.length){chk[ci++].classList.add('ok');setTimeout(t,700)}};t()};
+if(reduce||!('IntersectionObserver' in window))chk.forEach(c=>c.classList.add('ok'));else{const eio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)runChecks()}),{threshold:.5});eio.observe($('#checks'))}
+$('#faqs').innerHTML=FAQ.map(([qa,qe,aa,ae])=>`<details><summary>${T(qa,qe)}<i class="ti ti-plus"></i></summary><p>${T(aa,ae)}</p></details>`).join('');
+/* Plans come from the ERP through /site-brand.json: pricing.plans = [{code,name,monthly,yearly,max_users,max_companies}] */
+let PLANS=[],CUR='AED',plan=null,SALES=false;const VAT=.05,PAR={starter:'البداية',growth:'النمو',enterprise:'المؤسسات'};
+const aed=n=>CUR+' '+(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const off=p=>p.yearly>0&&p.yearly<p.monthly*12?1-p.yearly/(p.monthly*12):0;
+const pname=p=>T(PAR[p.name.toLowerCase()]||esc(p.name),esc(p.name));
+function calc(){const y=$('#bill-y').checked;
+  $('#pctl').style.display=PLANS.length?'':'none';
+  $$('#plans .plan').forEach(e=>e.remove());
+  if(SALES){$('#plans').style.setProperty('--n',1);$('#sum').innerHTML=`<h3>${T('فريق المبيعات في خدمتك','Talk to our sales team')}</h3><p>${T('أخبرنا بما تحتاجه شركتك، ونرسل إليك عرض سعر مناسبًا لها.','Tell us what your company needs and we will send you a quote that fits.')}</p><button class="btn g" data-start data-sales>${T('تواصل مع المبيعات','Contact sales')}</button>`;return}
+  if(!PLANS.length){$('#plans').style.setProperty('--n',1);$('#sum').innerHTML=`<h3>${T('الأسعار','Pricing')}</h3><p>${T('الأسعار غير متاحة حاليًا، يُرجى المحاولة بعد قليل.','Prices are not available right now; please try again shortly.')}</p>`;return}
+  if(!PLANS.some(p=>p.code===plan))plan=PLANS[PLANS.length-1].code;
+  const best=Math.max(...PLANS.map(off));$('#ydisc').textContent='−'+Math.round(best*100)+'%';$('#ydisc').style.display=best>0?'':'none';
+  $('#plans').style.setProperty('--n',PLANS.length+1);
+  const li=(a,e)=>`<li><i class="ti ti-check"></i><span>${T(a,e)}</span></li>`;
+  $('#sum').insertAdjacentHTML('beforebegin',PLANS.map(p=>`<div class="plan${p.code===plan?' on':''}" data-plan="${esc(p.code)}" role="button" tabindex="0"><h3>${pname(p)}</h3><div class="price"><b>${aed(y&&p.yearly>0?p.yearly/12:p.monthly)}</b><span>${T('للشركة شهريًا','per company / month')}</span></div><ul>${li('سعر ثابت لا يرتبط بعدد المستخدمين','A flat price, not per user')}${p.max_users?li('المستخدمون: حتى '+p.max_users,'Up to '+p.max_users+' users'):''}${p.max_companies?li(p.max_companies>1?'حتى '+p.max_companies+' شركات في الحساب نفسه':'شركة واحدة',p.max_companies>1?'Up to '+p.max_companies+' companies in one account':'One company'):''}</ul></div>`).join(''));
+  const p=PLANS.find(p=>p.code===plan),yr=y&&p.yearly>0,sub=yr?p.yearly:p.monthly,row=(a,e,v)=>`<div class="sl"><span>${T(a,e)}</span><span>${v}</span></div>`;
+  $('#sum').innerHTML=`<h3>${T('ملخص تقديري','Estimate')}</h3>${row('الخطة','Plan',pname(p))}${yr&&off(p)?row('12 شهرًا','12 months',aed(p.monthly*12))+row('خصم الدفع السنوي','Yearly discount','− '+aed(p.monthly*12-p.yearly)):row(yr?'الاشتراك السنوي':'الاشتراك الشهري',yr?'Yearly subscription':'Monthly subscription',aed(sub))}${row('ضريبة القيمة المضافة 5%','VAT 5%',aed(sub*VAT))}<div class="sl big"><span>${yr?T('سنويًا','Per year'):T('شهريًا','Per month')}</span><span>${aed(sub*(1+VAT))}</span></div><button class="btn g" data-start>${T('ابدأ مجانًا بهذه الخطة','Start free on this plan')}</button>`;}
+$$('[name=bill]').forEach(r=>r.addEventListener('change',calc));
+const pick=e=>{const c=e.target.closest('.plan');if(!c||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();plan=c.dataset.plan;calc();if(e.type==='keydown')$('#plans .plan.on').focus()};
+$('#plans').addEventListener('click',pick);$('#plans').addEventListener('keydown',pick);
+window.BC_PRICING={set(p){if(p.contact_sales===true){SALES=true;PLANS=[];plan=null;document.body.classList.add('cs');calc();return}const ok=x=>x&&typeof x.code==='string'&&typeof x.name==='string'&&typeof x.monthly==='number'&&x.monthly>0;
+  if(typeof p.currency==='string'&&/^[A-Z]{3}$/.test(p.currency))CUR=p.currency;if(Array.isArray(p.plans))PLANS=p.plans.filter(ok).slice(0,4);calc()}};
+calc();
+const modal=$('#modal'),form=$('#suform');let stp=1,building=false;
+$('#picks').innerHTML=APPS.map(a=>`<label class="pick"><input type="checkbox" id="su-a-${a.id}" value="${a.id}">${tile(a)}${T(a.na,a.ne)}</label>`).join('');
+const msg={s1:['اكتب اسم شركتك للمتابعة.','Enter your company name to continue.'],s2:['اختر تطبيقًا واحدًا على الأقل.','Pick at least one app.'],name:['اكتب اسمك.','Enter your name.'],email:['اكتب بريدًا إلكترونيًا صحيحًا.','Enter a valid email.'],terms:['وافق على التواصل للمتابعة.','Agree to be contacted to continue.'],send:['لم يُرسَل الطلب. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.','Your request was not sent. Check your connection and try again.'],many:['وصلتنا منك عدة طلبات متتالية. انتظر دقيقة ثم حاول مرة أخرى.','Several requests came in a row. Wait a minute and try again.']};
+const err=k=>{$('#err').innerHTML=k?T(...msg[k]):''};
+function preset(ind){const i=INDS.find(x=>x[0]===ind);const ids=new Set([...(i?i[6]:[]),...sel]);if(!ids.size)START.forEach(id=>ids.add(id));$$('#picks input').forEach(c=>c.checked=ids.has(c.value));}
+function goStep(n){stp=n;$$('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));$$('#dprog i').forEach((d,k)=>d.classList.toggle('on',k<n));$('#back').style.visibility=n>1&&n<4?'visible':'hidden';$('#nav2').style.display=n===4?'none':'flex';err('');}
+function resetSignup(){stp=1;}
+function openSignup(ind,sales){sales=!!sales;if(modal.classList.contains('sales')!==sales){modal.classList.toggle('sales',sales);if(!building)stp=1}
+  if(ind){$('#su-ind').value=ind;preset(ind)}else if(!$$('#picks input:checked').length)preset($('#su-ind').value);
+  closeDr();megaOn(false);if(stp===4&&!building)resetSignup();modal.classList.add('on');goStep(stp);setTimeout(()=>$('#su-co').focus(),50);}
+function closeSignup(){modal.classList.remove('on')}
+$('#sux').onclick=closeSignup;modal.addEventListener('click',e=>{if(e.target===modal)closeSignup()});
+$('#su-ind').addEventListener('change',e=>preset(e.target.value));
+$('#back').onclick=()=>goStep(modal.classList.contains('sales')?1:Math.max(1,stp-1));
+form.addEventListener('submit',e=>{e.preventDefault();
+  if(stp===1){if(!$('#su-co').value.trim())return err('s1');return goStep(modal.classList.contains('sales')?3:2)}
+  if(stp===2){if(!$$('#picks input:checked').length)return err('s2');return goStep(3)}
+  if(stp===3){if(!$('#su-name').value.trim())return err('name');if(!/^\S+@\S+\.\S+$/.test($('#su-email').value.trim()))return err('email');if(!$('#su-terms').checked)return err('terms');send();}});
+async function send(){if(building)return;building=true;const b=$('#next');b.disabled=true;err('');
+  const v=i=>$(i).value.trim(),en=i=>{const o=$(i).selectedOptions[0];return o?o.dataset.en:''};
+  try{const r=await fetch('/site-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({company:v('#su-co'),country:en('#su-country'),employees:en('#su-size'),industry:en('#su-ind'),apps:modal.classList.contains('sales')?[...sel].map(i=>byId[i].ne):$$('#picks input:checked').map(c=>byId[c.value].ne),name:v('#su-name'),email:v('#su-email'),phone:v('#su-phone'),plan:modal.classList.contains('sales')?'Contact sales':plan||'',lang:document.documentElement.lang,website:$('#su-web').value})});
+    building=false;b.disabled=false;if(r.status===429)return err('many');if(!r.ok)return err('send');goStep(4);$('#godash').focus()}
+  catch(e){building=false;b.disabled=false;err('send')}}
+$('#godash').onclick=()=>{closeSignup();resetSignup();form.reset();goStep(1);preset($('#su-ind').value)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-app],[data-cat],[data-start],[data-cat-go],[data-tour],[data-node],#addBtn,#dx,#clr');
+  if(!t){if(!e.target.closest('#mega'))megaOn(false);return}
+  if(t.id==='dx')return closeDr();
+  if(t.id==='clr'){sel.clear();store.set('bc-sel',[]);drawApps();calc();return}
+  if(t.id==='addBtn'){toggleSel(t.dataset.id);return openApp(t.dataset.id)}
+  if(t.hasAttribute('data-start'))return openSignup(t.dataset.start,t.hasAttribute('data-sales'));
+  if(t.dataset.tour)return tshow(+t.dataset.tour);
+  if(t.dataset.node){clearInterval(ntimer);return nshow(t.dataset.node)}
+  if(t.dataset.catGo){cat=t.dataset.catGo;drawCats();drawApps();return $('#apps').scrollIntoView()}
+  if(t.dataset.cat){cat=t.dataset.cat;drawCats();return drawApps()}
+  if(t.dataset.app)return openApp(t.dataset.app);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDr();megaOn(false);if(!building)closeSignup()}});
+setLang(store.get('bc-lang','ar'));solid();
+}
+</script>
+<script>
+/* Brand layer: the same site serves several companies (Balance Cloud, Atlas Core).
+   It reads /site-brand.json from the same domain, for example
+   {"name":"Atlas Core","logo":"/web/image/res.company/1/logo","domain":"atlas-core.io"}
+   name = company name shown everywhere, logo = image URL on the same domain, domain = used in the trial screen.
+   If the file is missing or broken, the page keeps the Balance Cloud name and drawn logo. */
+fetch('/site-brand.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(b=>{
+  if(!b||typeof b!=='object')return;
+  const name=typeof b.name==='string'&&b.name.trim()?b.name.trim().slice(0,60):null;
+  if(name){document.querySelectorAll('[data-brand]').forEach(e=>e.textContent=name);
+    document.querySelectorAll('[data-brand-label]').forEach(e=>e.setAttribute('aria-label',name));
+    document.title=name;}
+  if(typeof b.domain==='string'&&/^[a-z0-9.-]+$/i.test(b.domain))window.BRAND_DOMAIN=b.domain;
+  if(typeof b.logo==='string'&&/^(\/(?!\/)|https:\/\/)/.test(b.logo)){
+    document.querySelectorAll('svg use[href="#lg"]').forEach(u=>{const sv=u.closest('svg');
+      const im=new Image();im.className='blogo';im.alt=name||'';im.src=b.logo;
+      im.onerror=()=>im.replaceWith(sv);sv.replaceWith(im);});}
+  if(b.pricing&&typeof b.pricing==='object'&&window.BC_PRICING)window.BC_PRICING.set(b.pricing);
+}).catch(()=>{});
+</script>
+</body>
+</html>
