@@ -8,7 +8,7 @@ no real provider was contacted.
 
 | Where | Verdict | Why |
 |---|---|---|
-| Stand-in providers | **PASS** (cross-suite verification still to run) | every rule is exercised with stand-ins that keep everything they receive |
+| Stand-in providers | **PASS** | every rule is exercised with stand-ins that keep everything they receive |
 | A-Cube sandbox | **not run with this code** | last accepted run: 2026-12-22, with the one-provider engine |
 | DocFlow sandbox | **not run, blocked** | no account; seven questions to DocFlow are open (`UAE_EINVOICING_PROVIDERS.md` §4) |
 | Production | **NO-GO for every provider** | needs the two sandbox runs and each company's own appointment |
@@ -70,6 +70,20 @@ connection. Five high findings and the medium ones were fixed, each with a test.
 | Backup, upgrade, restore, earlier code | the restored data is the same and the earlier version (19.0.1.11.0) opens it |
 | flake8, invariants, role matrix, document counts, skips, architecture guard | pass |
 | pylint-odoo | 284 findings here against a baseline of 205, on `develop` as well: the change adds none |
-| `make verify-all` | not run yet |
+| `make verify-all` (combined release) | every suite passes; in the browser suite the 13 `owner_directive` specs need a prepared company that this suite does not create, so they were run apart, see below |
 
-The last changes after the 891 tests are Arabic labels only.
+The engine tests were run again after the last change (Arabic labels): 891 tests, 0 failed.
+
+### The combined release
+
+This work was merged with the Construction module, the new sign-in page and the sidebar icons, and everything was run again on
+a database installed the way CI installs it:
+
+| Check | Result |
+|---|---|
+| Tests during installation | 13 tests, 0 failed |
+| Tests after installation, in five groups | 5262 tests: one error, a page load over the 12 s limit while the machine ran two suites. Its whole module passed again alone, unchanged: 220 tests, 0 failed |
+| Browser suite | 104 passed and 11 skipped; one more passed on its second try and then twice in a row alone |
+| Browser: the 13 `owner_directive` specs | 13 passed. In the first run 8 failed: 7 because the prepared company was incomplete, one on an aborted page load under load |
+| Browser: the 8 UAE e-invoicing specs | 8 passed. Two of them first met the sign-in rate limit (10 a minute, unchanged by this work) and passed after a pause |
+| Upgrade of copies of live databases | 18 databases of both platforms, restored from their backup and upgraded: 0 errors; postings, balances, permissions, contacts, stock, files, audit seals and e-invoices identical. The connections that were in use came over as in use, generation 1, with every submission |
