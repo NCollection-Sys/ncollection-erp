@@ -234,6 +234,7 @@ def render(conf, platform, item, with_tls):
         '    include %(snippets)s/security-headers.conf;\n    include %(snippets)s/gzip.conf;\n'
         '    add_header Strict-Transport-Security "max-age=31536000" always;\n'
         '    location /web/database { return 403; }\n'
+        '    location ^~ /queue_job/ { return 403; }\n'
         '    location = /web/login {\n%(login)s%(proxy)s        proxy_pass http://%(upstream)s;\n    }\n'
         '    location /websocket {\n%(proxy)s        proxy_pass http://%(bus)s;\n    }\n'
         '    location / {\n%(proxy)s        proxy_pass http://%(upstream)s;\n    }\n'
