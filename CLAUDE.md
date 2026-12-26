@@ -488,6 +488,7 @@ So tenant key === subdomain === database name, always.
 - `UAE_EINVOICING_PRODUCTION_ONBOARDING.md` — a UAE customer on real e-invoicing (EmaraTax, A-Cube, server-side assignment, webhooks, alerts, deploy / rollback): a plan, not executed.
 - `UAE_EINVOICING_COMMERCIAL.md` — what A-Cube and the UAE rules say about cost and terms, with sources, and the open questions; `UAE_EINVOICING_DEMO_GUIDE.md` (+ `_AR`) — the owners' ten sandbox scenarios (`scripts/dev/einvoice_demo_data.py`).
 - `UAE_EINVOICING_PROVIDERS_EVIDENCE.md` — what was measured for that change, and the verdict per provider and environment.
+- `UAE_EINVOICING_PROVIDERS_GUIDE_AR.md` — the Arabic how-to: add a provider, connect it to a company, change it (screens, fields, credentials).
 - `UAE_EINVOICING_PROVIDERS.md` — several service providers: connections, changing the provider, the capability table, DocFlow and its open questions, the upgrade, how it is proven.
 - `UAE_EINVOICING.md` — the UAE e-invoicing engine: scope, identity model, rounding analysis, validator, retention and offboarding, provisioning gate.
 - `DEPLOYMENT_DOMAIN_CONTRACT.md` — the production domain (`balancecloud.ae` + `*.balancecloud.ae`): the one `DOMAIN` setting, the wildcard route, DNS / TLS / forwarded headers / trusted proxy, what is proven where.

@@ -4,6 +4,8 @@ One company sends through ONE accredited service provider (ASP) at a time, and m
 one database or in different ones, may use different providers at the same time. This page says how the engine keeps
 documents, credentials and history apart, how a change of provider runs, and what each provider is proven to support.
 
+Arabic step-by-step guide for operators: `UAE_EINVOICING_PROVIDERS_GUIDE_AR.md`.
+
 Code: `ncollection_uae_einvoicing` (`lib/routing_policy.py`, `models/connection.py`, `models/settle.py`,
 `models/transport.py`), one optional module per provider.
 
