@@ -1,0 +1,160 @@
+// Company > Appearance. The preview holds the real bar's own classes and tokens (top_bar.scss); only its frame, its page
+// and the small pictures of the three looks are drawn here.
+.nc-ap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    // narrow screens: the preview comes first and stays in sight while the choices scroll under it
+    @include media-breakpoint-down(xl) { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+
+    h3 { font-size: 16px; font-weight: 700; margin: 0; }
+    section + section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--nc-surface-border); }
+    small { color: var(--nc-text-muted); }
+    fieldset:disabled { opacity: .7; }
+}
+.nc-ap-controls { min-width: 0; margin: 0; padding: 0; border: 0; }
+.nc-ap-label { flex: 1 1 0; font-weight: 500; small { display: block; font-weight: 400; } }
+
+// ---- the three looks ----
+.nc-ap-styles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+    @include media-breakpoint-down(sm) { grid-template-columns: minmax(0, 1fr); }
+}
+.nc-ap-style {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 10px;
+    text-align: start;
+    color: inherit;
+    background: var(--nc-surface-raised);
+    border: 1px solid var(--nc-surface-border);
+    border-radius: 12px;
+    strong { margin-top: 6px; }
+    &:hover { border-color: var(--nc-color-neutral); }
+    &.nc-ap-on { border-color: var(--nc-accent-ink); box-shadow: 0 0 0 1px var(--nc-accent-ink); }
+    &:focus-visible { outline: 0; box-shadow: var(--nc-focus-ring); }
+}
+.nc-ap-mini {
+    position: relative; display: block; overflow: hidden;
+    height: 78px;
+    background: var(--nc-page);
+    border: 1px solid var(--nc-surface-border);
+    border-radius: 8px;
+    padding: calc(var(--nc-bar-gap) * .6);
+}
+.nc-ap-mini-bar {
+    display: flex; align-items: center; gap: 6px;
+    height: calc(var(--nc-bar-h) * .5);
+    padding-inline: 8px;
+    background: var(--nc-bar-paint);
+    border-radius: calc(var(--nc-bar-radius) * .6);
+    box-shadow: var(--nc-bar-shadow);
+    b, i { display: block; height: 4px; border-radius: 2px; }
+    b { width: 20px; background: var(--nc-bar-strong); }
+    i { width: 14px; background: var(--nc-bar-item); }
+    .nc-ap-mini-app { width: 8px; height: 8px; background: var(--nc-bar-strong); }
+    .nc-ap-mini-open {
+        display: flex; align-items: center; justify-content: center;
+        align-self: stretch;
+        width: 26px; height: auto;
+        margin-block: calc(var(--nc-item-inset) * .5);
+        background: var(--nc-open-bg);
+        border-radius: var(--nc-item-radius);
+        box-shadow: var(--nc-open-line);
+        &::after { content: ""; width: 14px; height: 4px; border-radius: 2px; background: var(--nc-open-ink); }
+    }
+}
+.nc-ap-mini-menu {
+    position: absolute; inset-inline-start: 46px;
+    display: flex; flex-direction: column; gap: 4px;
+    width: 52px; padding: 6px;
+    margin-top: calc(var(--nc-menu-gap) * .5);
+    background: var(--nc-menu-bg);
+    border: 1px solid #dbe3ec;
+    border-top-width: var(--nc-menu-line);
+    border-radius: var(--nc-menu-corners);
+    box-shadow: 0 4px 10px rgba(15, 28, 44, .12);
+    i { height: 3px; border-radius: 2px; background: #c3cdd8; }
+}
+
+// ---- options, colours ----
+.nc-ap-options {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin-top: 18px;
+    @include media-breakpoint-down(sm) { grid-template-columns: minmax(0, 1fr); }
+}
+.nc-ap-seg {
+    display: flex; margin-top: 6px; padding: 3px;
+    background: #eef2f6; border-radius: 10px;
+    button {
+        flex: 1 1 0; min-width: 0; min-height: 32px; padding: 4px 6px;
+        color: #4a5b6e; background: transparent; border: 0; border-radius: 8px; font-size: 13px;
+        &.nc-ap-on { color: var(--nc-text); font-weight: 600; background: #fff; box-shadow: var(--nc-shadow-sm); }
+        &:focus-visible { outline: 0; box-shadow: var(--nc-focus-ring); }
+    }
+}
+.nc-ap-colour {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 14px;
+}
+.nc-ap-pick {
+    display: flex; align-items: center; gap: 8px;
+    input[type="color"] {
+        flex: 0 0 36px; width: 36px; height: 36px; padding: 3px;
+        background: #fff; border: 1px solid var(--nc-surface-border); border-radius: 9px; cursor: pointer;
+        &.nc-ap-unset { opacity: .45; border-style: dashed; }
+    }
+    input[type="text"] { width: 170px; @include media-breakpoint-down(sm) { width: 130px; } }
+    .nc-ap-clear { padding: 4px 8px; }
+}
+.nc-ap-colour[data-colour="nc_primary_color"] .nc-ap-pick { margin-inline-end: 38px; }   // lined up with the rows that have a Clear
+.nc-ap-swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.nc-ap-swatch {
+    width: 30px; height: 30px; padding: 0;
+    border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--nc-surface-border);
+    &.nc-ap-on { box-shadow: 0 0 0 2px var(--nc-text); }
+    &:focus-visible { outline: 0; box-shadow: var(--nc-focus-ring); }
+}
+.nc-ap-switch { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 0; .form-check-input { float: none; margin: 0; } }
+
+// ---- the preview ----
+.nc-ap-side-preview { position: sticky; top: 12px; min-width: 0;
+    @include media-breakpoint-down(xl) { order: -1; top: 0; z-index: 3; padding-block: 8px; background: var(--nc-surface-raised); }
+    @include media-breakpoint-down(sm) {
+        h3, > p, .nc-bar-menu .dropdown-item:last-child, .o_nav_entry:not(.nc-ap-open):nth-child(n + 3) { display: none; }
+        .nc-ap-page { min-height: 180px; }
+        .nc-ap-card { width: 120px; margin-inline-end: 8px; }
+        .nc-bar-menu { width: 140px; }
+    }
+}
+.nc-ap-preview {
+    margin-top: 12px; overflow: hidden;
+    background: var(--nc-page);
+    border: 1px solid var(--nc-surface-border);
+    border-radius: 12px;
+    user-select: none;
+    .o_main_navbar { min-width: 0; .o_menu_sections { min-width: 0; } }
+    .dropdown-toggle::after { display: none; }                      // Odoo's own menus have no arrow either
+    .nc-ap-open { position: relative; z-index: 2; }
+    .nc-bar-menu {
+        position: absolute; top: 100%; inset-inline-start: 0; width: 170px;
+        .dropdown-item { display: block; }
+    }
+    .o_menu_systray .o_nav_entry { padding-inline: 12px; }
+}
+.nc-ap-page { display: flex; gap: 16px; min-height: 230px; }
+.nc-ap-page-side {
+    flex: 0 0 52px; padding: 10px 6px;
+    background: #fff; border-inline-end: 1px solid var(--nc-surface-border);
+    .nc-sb-item { justify-content: center; }
+}
+[data-nc-surfaces="accent"] .nc-ap-page-side { background: color-mix(in oklab, var(--brand) 5%, #fff); }
+.nc-ap-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    align-self: flex-end; margin: 0 0 18px; margin-inline-start: auto; margin-inline-end: 16px;
+    width: 190px; padding: 14px;
+    color: var(--nc-text);
+    background: #fff; border: 1px solid var(--nc-surface-border); border-radius: 12px; box-shadow: var(--nc-shadow-card);
+}

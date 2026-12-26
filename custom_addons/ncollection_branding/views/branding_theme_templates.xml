@@ -64,6 +64,14 @@
         </xpath>
     </template>
 
+    <!-- THE LOOK of the web client (Company > Appearance): attributes of <html>, read by top_bar.scss and
+         system_colors.scss. The web client only: the sign-in page and the public pages never carry them. -->
+    <template id="webclient_look" inherit_id="web.webclient_bootstrap" name="NCollection Web Client Look">
+        <xpath expr="//t[@t-set='head_web']" position="before">
+            <t t-set="html_data" t-value="request.env.company._nc_look_attributes()"/>
+        </xpath>
+    </template>
+
     <!-- Login background image: only on the login/reset/signup pages, which
          share web.login_layout. Emitted as a separate token so the (potentially
          large) image never rides on every backend page. -->

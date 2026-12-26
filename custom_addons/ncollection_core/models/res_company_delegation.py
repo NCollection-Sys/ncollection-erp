@@ -35,6 +35,8 @@ class ResCompany(models.Model):
             'vat', 'company_registry', 'logo',
             # the tenant's own look (Workspace Administration > Appearance); System Branding is never here
             'nc_primary_color', 'nc_secondary_color', 'nc_sidebar_color', 'nc_login_background', 'nc_stamp',
+            'nc_bar_style', 'nc_bar_background', 'nc_bar_height', 'nc_bar_shape', 'nc_bar_marker', 'nc_bar_menu',
+            'nc_page_color', 'nc_accent_surfaces',
             # Odoo's own Configure Document Layout (web's base.document.layout writes these through related
             # fields): the layout CHOSEN among the installed report.layout records, never a view of one's own;
             # header / footer / details are sanitized HTML (the Owner holds no sanitize-override group)

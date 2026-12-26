@@ -1,35 +1,214 @@
 // =============================================================================
-// The top bar (backend only): a dark navy derived from ONE colour, --brand, that the page head prints once
-// (views/branding_theme_templates.xml: the company's own colour, else System Branding). Every shade below is a
-// color-mix of it, the way the sign-in page builds its own, so another colour in System Branding restyles the bar.
+// The top bar (backend only), in the three looks a company can choose in Company > Appearance:
+//   navy  - a dark bar (the default),   white - a clean white bar,   card - a floating card with a gradient.
+// The look is an attribute, data-navbar-style, on <html> and on every preview (static/src/appearance): each look only
+// assigns the TOKENS below, and the rules further down read nothing but tokens. So the preview is drawn by the very
+// rules that draw the bar, and a nested preview never inherits half of the page's own look.
+// Every shade is mixed from --brand (views/branding_theme_templates.xml: the company's own colour, else System
+// Branding), or from --nc-bar-own when the company gave the bar a colour of its own.
 // Appearance only: no menu, order or behaviour is touched. Logical properties, so Arabic mirrors itself.
-// The height comes from Odoo's own variable: top_bar.variables.scss.
 // =============================================================================
-:root {
+
+// ---- Tokens every look starts from: the navy bar ----------------------------------------------------------------
+:root, [data-navbar-style] {
     --nc-bar-navy: color-mix(in oklab, var(--brand, #1F5F8F) 50%, #0b1828);
     --nc-bar-deep: color-mix(in oklab, var(--brand, #1F5F8F) 32%, #07111c);
-    --nc-bar-glow: color-mix(in oklab, var(--brand, #1F5F8F) 55%, #8fc0f0);
     --nc-bar-tint: color-mix(in oklab, var(--brand, #1F5F8F) 8%, #fff);
     --nc-bar-tint2: color-mix(in oklab, var(--brand, #1F5F8F) 15%, #fff);
+    --nc-accent-ink: var(--brand, #1F5F8F);              // the accent as TEXT on white or on its own tint
+
+    --nc-bar-h: 50px;
+    --nc-bar-gap: 0px;                                   // the air around a floating bar
+    --nc-bar-radius: 0px;
+    --nc-bar-base: var(--nc-bar-own, var(--nc-bar-navy)); // the colour the text has to be read on
+    --nc-bar-paint: var(--nc-bar-base);
+    --nc-bar-ink: #fff;
+    --nc-bar-glow: color-mix(in oklab, var(--brand, #1F5F8F) 55%, #8fc0f0);
+    --nc-bar-shadow: inset 0 -1px color-mix(in srgb, var(--nc-bar-ink) 7%, transparent);
+    --nc-bar-strong: var(--nc-bar-ink);                  // the application's name, its icon, an open item
+    --nc-bar-item: color-mix(in srgb, var(--nc-bar-ink) 76%, transparent);
+    --nc-bar-sys: color-mix(in srgb, var(--nc-bar-ink) 80%, transparent);
+    --nc-bar-hover: color-mix(in srgb, var(--nc-bar-ink) 7%, transparent);
+    --nc-bar-hover-ink: var(--nc-bar-ink);
+    --nc-bar-apps: color-mix(in srgb, var(--nc-bar-ink) 8%, transparent);
+    --nc-bar-apps-hover: color-mix(in srgb, var(--nc-bar-ink) 16%, transparent);
+    --nc-bar-badge: var(--nc-bar-glow);
+    --nc-bar-badge-ink: var(--nc-bar-deep);
+
+    // the open item: a line under it, or a filled pill
+    --nc-open-bg: color-mix(in srgb, var(--nc-bar-ink) 5%, transparent);
+    --nc-open-ink: var(--nc-bar-ink);
+    --nc-open-line: inset 0 -3px var(--nc-bar-glow);
+    --nc-pill-bg: var(--nc-bar-ink);
+    --nc-pill-ink: var(--nc-bar-deep);
+
+    // an item's shape: how far it stays from the bar's edges, and its corners
+    --nc-item-inset: 0px;
+    --nc-item-side: 0px;
+    --nc-item-radius: 0px;
+
+    // what opens from the bar
+    --nc-menu-bg: #fff;
+    --nc-menu-gap: 0px;
+    --nc-menu-line: 0px;
+    --nc-menu-radius: 12px;
+    --nc-menu-corners: 0 0 12px 12px;
+
+    --nc-page: #{$o-gray-100};
+}
+
+// White or near-black, whichever is read best on --nc-bar-base: the WCAG luminance of the colour decides (0.19 is where
+// both reach about 4.3:1). A browser that cannot compute it keeps white, as before.
+@supports (color: color(from red srgb-linear r g b)) {
+    :root, [data-navbar-style] {
+        --nc-bar-ink: color(from var(--nc-bar-base) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
+        --nc-bar-anti: color(from var(--nc-bar-base) srgb-linear clamp(0.003, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.005, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.010, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1));
+        --nc-accent-ink: oklab(from var(--brand, #1F5F8F) min(l, 0.5) a b);
+        // the usual mixes, kept dark enough for a very light accent and light enough for a very dark one
+        --nc-bar-navy: color-mix(in oklab, var(--nc-accent-ink) 50%, #0b1828);
+        --nc-bar-glow: oklab(from color-mix(in oklab, var(--brand, #1F5F8F) 55%, #8fc0f0) max(l, 0.61) a b);
+        --nc-pill-ink: color-mix(in oklab, var(--nc-accent-ink) 32%, var(--nc-bar-anti));
+    }
+}
+
+// a bar colour of the company's own can be of any brightness: its items keep nearly the full contrast
+[data-navbar-style][data-nc-bar-own] {
+    --nc-bar-item: color-mix(in srgb, var(--nc-bar-ink) 92%, transparent);
+    --nc-bar-sys: color-mix(in srgb, var(--nc-bar-ink) 92%, transparent);
+    --nc-bar-glow: var(--nc-bar-ink);
+    --nc-bar-badge-ink: var(--nc-pill-ink);
+}
+
+// ---- Look 2: clean white -----------------------------------------------------------------------------------------
+[data-navbar-style="white"] {
+    --nc-bar-h: 56px;
+    --nc-bar-base: var(--nc-bar-own, #fff);
+    --nc-bar-shadow: inset 0 3px var(--brand, #1F5F8F), inset 0 -1px #dbe3ec, 0 4px 14px rgba(15, 28, 44, .06);
+    --nc-open-line: none;
+    --nc-item-inset: calc((var(--nc-bar-h) - 36px) / 2);
+    --nc-item-side: 2px;
+    --nc-item-radius: 8px;
+    --nc-menu-bg: color-mix(in oklab, var(--brand, #1F5F8F) 4%, #fff);
+    --nc-menu-gap: 10px;
+    --nc-menu-line: 1px;
+    --nc-menu-corners: 12px;
+}
+[data-navbar-style="white"]:not([data-nc-bar-own]) {
+    --nc-bar-strong: var(--nc-accent-ink);
+    --nc-bar-item: #4a5b6e;
+    --nc-bar-sys: #4a5b6e;
+    --nc-bar-hover: #f1f4f8;
+    --nc-bar-hover-ink: #1f2d3d;
+    --nc-bar-apps: var(--nc-bar-tint);
+    --nc-bar-apps-hover: var(--nc-bar-tint2);
+    --nc-bar-glow: var(--nc-accent-ink);
+    --nc-bar-badge: var(--nc-accent-ink);
+    --nc-bar-badge-ink: #fff;
+    --nc-open-bg: var(--nc-bar-tint2);
+    --nc-open-ink: var(--nc-accent-ink);
+    --nc-pill-bg: var(--nc-bar-tint2);
+    --nc-pill-ink: var(--nc-accent-ink);
+}
+// Odoo paints the icons' box in the bar's own background, over the line at the top
+[data-navbar-style="white"] .o_main_navbar .o_menu_systray {
+    background-color: transparent !important;
+    .dropdown-toggle.show { clip-path: inset(6px 0 5px round 8px); }   // keeps the accent line above it whole
+}
+[data-navbar-style="card"] .o_main_navbar .o_menu_systray .dropdown-toggle.show { border-radius: 10px; }
+[data-navbar-style="white"][data-nc-bar-own] {
+    --nc-open-bg: var(--nc-pill-bg);
+    --nc-open-ink: var(--nc-pill-ink);
+}
+
+// ---- Look 3: floating card ---------------------------------------------------------------------------------------
+[data-navbar-style="card"] {
+    --nc-bar-h: 52px;
+    --nc-bar-gap: 10px;
+    --nc-bar-radius: 14px;
+    --nc-bar-base: var(--nc-bar-own, var(--brand, #1F5F8F));
+    --nc-bar-angle: 90deg #{"/* rtl:270deg */"};          // a value of its own: the RTL build replaces a whole value
+    // from the dark accent at the start of the line to the accent at its end; a light accent starts lighter instead
+    --nc-bar-paint: linear-gradient(var(--nc-bar-angle), color-mix(in oklab, var(--nc-bar-base) 32%, var(--nc-bar-anti, #07111c)), var(--nc-bar-base));
+    --nc-bar-shadow: 0 8px 22px rgba(15, 28, 44, .20);
+    --nc-bar-item: color-mix(in srgb, var(--nc-bar-ink) 90%, transparent);
+    --nc-bar-sys: color-mix(in srgb, var(--nc-bar-ink) 92%, transparent);
+    --nc-bar-hover: color-mix(in srgb, var(--nc-bar-ink) 14%, transparent);
+    --nc-bar-apps: color-mix(in srgb, var(--nc-bar-ink) 14%, transparent);
+    --nc-bar-apps-hover: color-mix(in srgb, var(--nc-bar-ink) 24%, transparent);
+    --nc-bar-glow: var(--nc-bar-ink);
+    --nc-bar-badge-ink: var(--nc-pill-ink);
+    --nc-open-bg: var(--nc-pill-bg);
+    --nc-open-ink: var(--nc-pill-ink);
+    --nc-open-line: none;
+    --nc-item-inset: calc((var(--nc-bar-h) - 36px) / 2);
+    --nc-item-side: 2px;
+    --nc-item-radius: 999px;
+    --nc-menu-gap: 6px;
+    --nc-menu-line: 1px;
+    --nc-menu-radius: 14px;
+    --nc-menu-corners: 14px;
+    --nc-page: var(--nc-bar-tint);
+}
+
+// ---- The company's options, on top of the look -------------------------------------------------------------------
+[data-navbar-style][data-nc-bar-height="compact"] { --nc-bar-h: 44px; }
+[data-navbar-style][data-nc-bar-height="tall"] { --nc-bar-h: 62px; }
+
+[data-navbar-style][data-nc-bar-shape="square"] { --nc-item-inset: 0px; --nc-item-side: 0px; --nc-item-radius: 0px; }
+[data-navbar-style][data-nc-bar-shape="rounded"], [data-navbar-style][data-nc-bar-shape="pill"] {
+    --nc-item-inset: calc((var(--nc-bar-h) - 36px) / 2);
+    --nc-item-side: 2px;
+    --nc-item-radius: 8px;
+}
+[data-navbar-style][data-nc-bar-shape="pill"] { --nc-item-radius: 999px; }
+
+[data-navbar-style][data-nc-bar-marker="pill"] {
+    --nc-open-bg: var(--nc-pill-bg);
+    --nc-open-ink: var(--nc-pill-ink);
+    --nc-open-line: none;
+}
+[data-navbar-style][data-nc-bar-marker="underline"] {
+    --nc-open-bg: transparent;
+    --nc-open-ink: var(--nc-bar-strong);
+    --nc-open-line: inset 0 -3px var(--nc-bar-glow);
+}
+
+[data-navbar-style][data-nc-bar-menu="joined"] {
+    --nc-menu-gap: 0px;
+    --nc-menu-line: 0px;
+    --nc-menu-corners: 0 0 var(--nc-menu-radius) var(--nc-menu-radius);
+}
+[data-navbar-style][data-nc-bar-menu="floating"] {
+    --nc-menu-gap: 8px;
+    --nc-menu-line: 1px;
+    --nc-menu-corners: var(--nc-menu-radius);
+}
+
+// ---- The bar -----------------------------------------------------------------------------------------------------
+.o_navbar {
+    padding: var(--nc-bar-gap);
+    background: var(--nc-page);
 }
 
 .o_main_navbar {
-    --NavBar-entry-color: rgba(255, 255, 255, .76);
-    --NavBar-entry-color--hover: #fff;
-    --NavBar-entry-color--active: #fff;
+    --o-navbar-height: var(--nc-bar-h);
+    --NavBar-entry-color: var(--nc-bar-item);
+    --NavBar-entry-color--hover: var(--nc-bar-hover-ink);
+    --NavBar-entry-color--active: var(--nc-open-ink);
     --NavBar-entry-backgroundColor: transparent;
-    --NavBar-entry-backgroundColor--hover: rgba(255, 255, 255, .07);
-    --NavBar-entry-backgroundColor--focus: rgba(255, 255, 255, .07);
-    --NavBar-entry-backgroundColor--active: rgba(255, 255, 255, .05);
-    --NavBar-brand-color: #fff;
-    --o-navbar-badge-bg: var(--nc-bar-glow);
-    --o-navbar-badge-color: var(--nc-bar-deep);
+    --NavBar-entry-backgroundColor--hover: transparent;
+    --NavBar-entry-backgroundColor--focus: transparent;
+    --NavBar-entry-backgroundColor--active: transparent;
+    --NavBar-brand-color: var(--nc-bar-strong);
+    --o-navbar-badge-bg: var(--nc-bar-badge);
+    --o-navbar-badge-color: var(--nc-bar-badge-ink);
     --o-navbar-badge-text-shadow: none;
 
-    background: var(--nc-bar-navy) !important;
-    color: #fff;
+    background: var(--nc-bar-paint) !important;
+    color: var(--nc-bar-ink);
     border-bottom: 0;
-    box-shadow: inset 0 -1px rgba(255, 255, 255, .07);
+    border-radius: var(--nc-bar-radius);
+    box-shadow: var(--nc-bar-shadow);
 
     // ---- the grid (desktop) and the burger (phone) ----
     .o_navbar_apps_menu .dropdown-toggle, > .o_menu_toggle {
@@ -41,85 +220,133 @@
         margin-inline: 8px;
         padding-inline: 8px;
         line-height: 1;
-        color: #fff;
-        background: rgba(255, 255, 255, .08);
+        color: var(--nc-bar-strong);
+        background: var(--nc-bar-apps);
         border-radius: 8px;
-        &:hover, &:focus-visible { background: rgba(255, 255, 255, .16); }
+        &:hover, &:focus-visible { background: var(--nc-bar-apps-hover); }
     }
 
     .o_menu_brand {
-        color: #fff;
+        color: var(--nc-bar-strong);
         font-weight: 700;
         font-size: 16px;
         background: transparent;
     }
 
     // ---- the application's own menus ----
+    // The clickable item keeps the bar's full height (a menu opens from the bar's edge); its visible shape is a layer
+    // behind the words, so square, rounded and pill differ by that layer only.
     .o_menu_sections {
         .o_nav_entry, .dropdown-toggle {
+            isolation: isolate;
             font-size: 14px;
             padding-inline: 14px;
             border-block-width: 0;
-            &:hover, &:focus-visible { color: #fff; }
+            &::before {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                inset-block: var(--nc-item-inset);
+                inset-inline: var(--nc-item-side);
+                margin: 0;
+                border: 0;
+                border-radius: var(--nc-item-radius);
+            }
+            &:hover, &:focus-visible {
+                color: var(--nc-bar-hover-ink);
+                &::before { background: var(--nc-bar-hover); }
+            }
         }
         .dropdown-toggle.show, .dropdown.show.dropdown-toggle, .o_nav_entry.active {
-            color: #fff;
+            color: var(--nc-open-ink);
             font-weight: 600;
-            background: rgba(255, 255, 255, .05);
-            box-shadow: inset 0 -3px var(--nc-bar-glow);
+            background: transparent;
+            box-shadow: var(--nc-open-line);
+            &::before { background: var(--nc-open-bg); }
         }
     }
 
     // ---- the icons at the end of the bar ----
     .o_menu_systray {
-        --NavBar-entry-color: rgba(255, 255, 255, .8);
+        --NavBar-entry-color: var(--nc-bar-sys);
         .badge {
-            --o-discuss-badge-bg: var(--nc-bar-glow);
-            background-color: var(--nc-bar-glow) !important;
-            color: var(--nc-bar-deep) !important;
+            --o-discuss-badge-bg: var(--nc-bar-badge);
+            background-color: var(--nc-bar-badge) !important;
+            color: var(--nc-bar-badge-ink) !important;
         }
-        .dropdown-toggle.show { background: rgba(255, 255, 255, .07); color: #fff; }
-        // buttons an application puts there (the label editor) were drawn in the link colour: unreadable on navy
-        .btn-link { color: rgba(255, 255, 255, .8); &:hover { color: #fff; } }
+        .dropdown-toggle.show { background: var(--nc-bar-hover); color: var(--nc-bar-hover-ink); }
+        // buttons an application puts there (the label editor) were drawn in the link colour: unreadable on the bar
+        .btn-link { color: var(--nc-bar-sys); &:hover { color: var(--nc-bar-hover-ink); } }
     }
 }
 
 // ---- What opens from the bar ------------------------------------------------------------------------------------
+@mixin nc-bar-menu-frame {
+    margin-block: var(--nc-menu-gap) 0;
+    border: 1px solid #dbe3ec;
+    border-top-width: var(--nc-menu-line);
+    border-radius: var(--nc-menu-corners);
+    box-shadow: 0 14px 34px rgba(15, 28, 44, .16);
+}
+@mixin nc-bar-menu-list {
+    padding: 6px;
+    background: var(--nc-menu-bg);
+    color: #1f2d3d;
+
+    .dropdown-item {
+        padding-block: 9px;
+        padding-inline: 12px !important;   // the menu writes its indent as a physical inline style
+        border-radius: 8px;
+        color: #1f2d3d;
+        &.o_dropdown_menu_group_entry { padding-inline-start: 24px !important; }
+        &:hover, &.focus { background-color: var(--nc-bar-tint); color: var(--nc-bar-deep); }
+        &.active, &.selected, &:active { background-color: var(--nc-bar-tint2); color: var(--nc-bar-deep); }
+    }
+    .dropdown-header {
+        padding-inline: 12px !important;
+        color: #5a6b7e;
+        background: transparent !important;
+    }
+}
+
+// the Appearance page draws an open menu inside its preview
+.nc-bar-menu { @include nc-bar-menu-frame; @include nc-bar-menu-list; }
+
 // Odoo draws a dropdown outside the bar, so it is recognised by its own entries: a menu (data-section), the More menu,
 // the user menu (data-menu), the company switcher, messages. On a phone they are bottom sheets and stay Odoo's.
 @include media-breakpoint-up(md) {
     .o-dropdown--menu:is(.o_switch_company_menu_dropdown, :has(> [data-section], > .dropdown-menu_group, > .o_more_dropdown_section, > [data-menu], > .o-mail-MessagingMenu)) {
-        margin-block: 0;
-        border: 1px solid #dbe3ec;
-        border-top: 0;
-        border-radius: 0 0 12px 12px;
-        box-shadow: 0 14px 34px rgba(15, 28, 44, .16);
+        @include nc-bar-menu-frame;
     }
-
     .o-dropdown--menu:has(> [data-section], > .dropdown-menu_group, > .o_more_dropdown_section, > [data-menu]) {
-        padding: 6px;
-        background: #fff;
-        color: #1f2d3d;
-
-        .dropdown-item {
-            padding-block: 9px;
-            padding-inline: 12px !important;   // the menu writes its indent as a physical inline style
-            border-radius: 8px;
-            color: #1f2d3d;
-            &.o_dropdown_menu_group_entry { padding-inline-start: 24px !important; }
-            &:hover, &.focus { background-color: var(--nc-bar-tint); color: var(--nc-bar-deep); }
-            &.active, &.selected, &:active { background-color: var(--nc-bar-tint2); color: var(--nc-bar-deep); }
-        }
-        .dropdown-header {
-            padding-inline: 12px !important;
-            color: #5a6b7e;
-            background: transparent !important;
-        }
+        @include nc-bar-menu-list;
     }
 }
 
-// Phones: Odoo repaints the bar in its own purple while the messages or a bottom sheet are open.
-.o_web_client.o-mail-discuss-systray-menu-open .o_main_navbar { background: var(--nc-bar-navy) !important; }
-.bottom-sheet-open:not(.o_home_menu_background) .o_main_navbar {
-    box-shadow: 20px 0 0 var(--nc-bar-navy), -20px 0 0 var(--nc-bar-navy);
+// ---- The page behind it ------------------------------------------------------------------------------------------
+// A colour of the company's own is painted as it is when it is light, and as a light tint of it when it is not: the
+// pages' dark text stays readable. (oklab, not oklch: so pale a colour has no hue of its own there and would turn pink.)
+[data-navbar-style][data-nc-page] { --nc-page: var(--nc-page-tint, var(--nc-page-own, var(--nc-bar-tint))); }
+@supports (color: oklab(from red l a b)) {
+    [data-navbar-style] { --nc-page-tint: oklab(from var(--nc-page-own) max(l, 0.94) calc(a * clamp(0.25, (l - 0.9) * 9999, 1)) calc(b * clamp(0.25, (l - 0.9) * 9999, 1))); }
 }
+[data-nc-page] .o_web_client {
+    background-color: var(--nc-page);
+    .o_content, .nc-sb { --nc-surface-bg: var(--nc-page); }
+}
+
+// Phones
+@include media-breakpoint-down(md) {
+    [data-navbar-style="card"] { --nc-bar-gap: 6px; }
+    // the messages open under the bar, whatever its height
+    .o-mail-systrayFullscreenDropdownMenu {
+        top: calc(var(--nc-bar-h) + 2 * var(--nc-bar-gap)) !important;
+        height: calc(100% - var(--nc-bar-h) - 2 * var(--nc-bar-gap)) !important;
+    }
+}
+// Odoo repaints the bar in its own purple while the messages or a bottom sheet are open.
+.o_web_client.o-mail-discuss-systray-menu-open .o_main_navbar { background: var(--nc-bar-paint) !important; }
+.bottom-sheet-open:not(.o_home_menu_background) .o_main_navbar {
+    box-shadow: 20px 0 0 var(--nc-bar-base), -20px 0 0 var(--nc-bar-base);
+}
+[data-navbar-style="card"] .bottom-sheet-open:not(.o_home_menu_background) .o_main_navbar { box-shadow: var(--nc-bar-shadow); }

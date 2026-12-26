@@ -192,3 +192,28 @@ error envelope (`"message": "Odoo Server Error"` in a JSON response, not shown a
   navbar / body resize and window resize), so the bar never covers the Home button or the navigation, with or
   without the platform strip, expanded or collapsed, LTR and RTL, at any width or zoom. Verified in the browser at
   1440 / 1024 / 800 px, EN and AR.
+
+## Company > Appearance: the workspace's look (2026-12-26)
+
+One page decides the look of the whole workspace, per company: **Company > Appearance**, with a live preview. Nothing changes for a
+company until somebody saves that page: the default is the dark navy bar and the colours it already had.
+
+| Setting | Field on `res.company` | Empty means |
+|---|---|---|
+| Look of the top bar: dark navy, clean white, floating card | `nc_bar_style` | (required, `navy`) |
+| Accent colour | `nc_primary_color` | the system's own colour |
+| Top bar colour | `nc_bar_background` | from the accent |
+| Buttons and links | `nc_secondary_color` | from the accent |
+| Page background (painted as a light tint) | `nc_page_color` | as the look has it |
+| Sidebar and cards follow the accent | `nc_accent_surfaces` | off |
+| Height, item shape, open item, menus | `nc_bar_height`, `nc_bar_shape`, `nc_bar_marker`, `nc_bar_menu` | as the look has it |
+
+* `res.company._nc_look_attributes()` turns them into attributes of `<html>` (`data-navbar-style`, `data-nc-*`) and the colour
+  variables, on the web client only (`webclient_look`): the sign-in page, the portal, the public website and every PDF never get them.
+* `top_bar.scss` holds the looks: each one only sets `--nc-bar-*` tokens, and ONE set of rules draws the bar. The preview uses the
+  same rules, so it cannot differ from the real bar. `static/src/appearance/look.js` is the browser's twin of the Python method.
+* Text on the bar, on a badge and on a button is white or dark by the luminance of what is behind it (measured from 4.1:1 up, over
+  30 combinations of look and colour, white and black accents included).
+* Who may change it: the Appearance section of the settings policy, as before, enforced on write.
+* Upgrade: a company with NO buttons colour used to show the system's; `19.0.1.35.0` writes that colour down, because empty now means
+  "from the accent".

@@ -24,37 +24,37 @@
                     <div class="oe_title">
                         <h1>Workspace Appearance</h1>
                     </div>
+                    <!-- The look of the bar and the colours, with their live preview: one widget over plain fields, so Save,
+                         Discard and the delegation (res_company_delegation.py) treat them like any other field. -->
+                    <field name="nc_bar_style" invisible="1"/>
+                    <field name="nc_bar_background" invisible="1"/>
+                    <field name="nc_bar_height" invisible="1"/>
+                    <field name="nc_bar_shape" invisible="1"/>
+                    <field name="nc_bar_marker" invisible="1"/>
+                    <field name="nc_bar_menu" invisible="1"/>
+                    <field name="nc_primary_color" invisible="1"/>
+                    <field name="nc_secondary_color" invisible="1"/>
+                    <field name="nc_page_color" invisible="1"/>
+                    <field name="nc_accent_surfaces" invisible="1"/>
+                    <field name="nc_system_accent" invisible="1"/>
+                    <widget name="nc_appearance"/>
                     <group>
-                        <group string="Brand Colours">
-                            <field name="nc_primary_color" placeholder="#1F5F8F"/>
-                            <field name="nc_secondary_color" placeholder="#2D7AB7"/>
-                            <field name="nc_sidebar_color" placeholder="#12233A"/>
-                        </group>
                         <group string="Login Screen">
                             <field name="nc_login_background" widget="image"
                                    class="oe_avatar" options="{'size': [0, 180]}"/>
                         </group>
-                    </group>
-                    <group>
                         <group string="Company Stamp">
                             <!-- One stamp per company, stored as uploaded (a transparent PNG stays transparent).
                                  The shared print layout puts it at the end of this company's documents. -->
                             <field name="nc_stamp" widget="image" class="oe_avatar"
                                    options="{'size': [0, 180], 'accepted_file_extensions': 'image/png'}"/>
-                        </group>
-                        <group>
-                            <p class="text-muted">
+                            <p class="text-muted" colspan="2">
                                 The default stamp: a PNG image, up to 2 MB and 4000 pixels on a side. It is printed at the
                                 bottom of the last page of a company document that has no Document Stamp of its own. To
                                 choose which documents carry which stamp, and exactly where, use Document Stamps.
                             </p>
                         </group>
                     </group>
-                    <p class="text-muted">
-                        Colours use 6-digit hex (for example #1F5F8F). Changes apply
-                        on the next page reload. Leave a colour empty to use the
-                        system default.
-                    </p>
                 </sheet>
             </form>
         </field>

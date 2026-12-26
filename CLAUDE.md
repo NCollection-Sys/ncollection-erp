@@ -68,7 +68,7 @@ adding a module fails CI until someone updates this list.
 - `ncollection_core` — the security spine: 8 role groups + implications, license
   enforcement, menu visibility (Ring 1), workspace config, the financial gate, the
   aggregation engine, KPIs, the customer dashboard (Anomaly Alerts were removed in 19.0.1.29.0). Also the **Workspace Administration Center**
-  (Overview, Users, Roles & Permissions, Teams, Security, Company, Appearance, Document Stamps, System): `ncollection.role` =
+  (Overview, Users, Roles & Permissions, Teams, Security, Company, Appearance (three top-bar looks + the system's colours per company, live preview: `SYSTEM_BRANDING.md`), Document Stamps, System): `ncollection.role` =
   a named view of REAL `res.groups` (standard templates + custom roles that can never carry administration),
   `res.users.nc_role_ids` derived from the groups, password reset with forced change (`nc_must_change_password` +
   `/ncollection/password/change`), `ncollection.admin.service` for the platform, and the inline View endpoint

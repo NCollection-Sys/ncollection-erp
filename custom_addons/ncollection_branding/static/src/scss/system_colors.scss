@@ -1,0 +1,64 @@
+// =============================================================================
+// The company's colours outside the bar (backend only), from the same page as the bar: Company > Appearance.
+// Loaded after theme_colors.scss. Nothing here changes a company that has not asked for it: the button text is white
+// for every colour white is read on, and each block below waits for its own attribute on <html> (or on a preview).
+// =============================================================================
+
+// ---- Buttons: their words are white, or near-black on a light colour ----
+@supports (color: color(from red srgb-linear r g b)) {
+    :root, [data-navbar-style] {
+        --nc-btn-ink: color(from var(--nc-color-secondary, #2D7AB7) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
+        --nc-btn-hover-ink: color(from var(--nc-color-primary, #1F5F8F) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
+    }
+}
+.btn-primary {
+    color: var(--nc-btn-ink, #fff);
+    &:hover { color: var(--nc-btn-hover-ink, #fff); }
+}
+
+// ---- "Buttons and links" left empty: they follow the accent ----
+[data-nc-buttons="accent"] {
+    --nc-btn-hover-ink: var(--nc-btn-ink, #fff);
+    .btn-primary:hover {
+        background-color: color-mix(in oklab, var(--nc-color-secondary) 88%, var(--nc-btn-ink, #fff));
+        border-color: transparent;
+    }
+}
+[data-nc-buttons="accent"] .btn-outline-primary {
+    --btn-color: var(--nc-accent-ink);
+    --btn-border-color: var(--nc-accent-ink);
+    --btn-hover-color: var(--nc-btn-ink, #fff);
+    --btn-hover-bg: var(--nc-color-secondary);
+    --btn-hover-border-color: var(--nc-color-secondary);
+    --btn-active-color: var(--nc-btn-ink, #fff);
+    --btn-active-bg: var(--nc-color-secondary);
+    --btn-active-border-color: var(--nc-color-secondary);
+}
+:where([data-nc-buttons="accent"]) a { color: var(--nc-accent-ink); }
+
+// ---- The sidebar, the cards and the small marks follow the accent ----
+[data-nc-surfaces="accent"] {
+    .nc-sb {
+        background: color-mix(in oklab, var(--brand) 5%, #fff);
+        border-inline-end-color: color-mix(in oklab, var(--brand) 20%, #fff);
+    }
+    .nc-sb-item {
+        &:hover { background-color: var(--nc-bar-tint); color: var(--nc-accent-ink); }
+        &.active { background-color: var(--nc-bar-tint2); color: var(--nc-accent-ink); }
+        &:focus-visible { outline-color: var(--nc-accent-ink); }
+    }
+    .nc-sb-toggle:hover { color: var(--nc-accent-ink); border-color: var(--nc-accent-ink); background-color: var(--nc-bar-tint); }
+    .o_setting_container .settings_tab .tab:hover:not(.selected) { background-color: var(--nc-bar-tint); color: var(--nc-accent-ink); }
+
+    .o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost), .o_form_view .o_form_sheet, .nc-ap-card {
+        border-color: color-mix(in oklab, var(--brand) 22%, #fff);
+    }
+    .btn-secondary.active, .btn-check:checked + .btn-secondary, .btn-outline-secondary.active {
+        color: var(--nc-accent-ink);
+        background-color: var(--nc-bar-tint2);
+        border-color: var(--nc-accent-ink);
+    }
+    .nav-tabs .nav-link.active { color: var(--nc-accent-ink); }
+    .form-check-input:checked { background-color: var(--nc-accent-ink); border-color: var(--nc-accent-ink); }
+    .text-primary { color: var(--nc-accent-ink) !important; }
+}

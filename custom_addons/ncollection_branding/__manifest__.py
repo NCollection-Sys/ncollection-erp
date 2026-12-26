@@ -1,6 +1,6 @@
 {
     'name': 'NCollection Branding',
-    'version': '19.0.1.34.0',
+    'version': '19.0.1.35.0',
     'category': 'Theme/Customization',
     'summary': 'NCollection branding: system branding, tenant colours, document layout and stamps',
     'description': """
@@ -72,6 +72,7 @@ Applies NCollection corporate identity across the Odoo backend:
             'ncollection_branding/static/src/scss/theme_colors.scss',
             'ncollection_branding/static/src/scss/fonts.scss',
             'ncollection_branding/static/src/scss/top_bar.scss',
+            'ncollection_branding/static/src/scss/system_colors.scss',
             # #474: backend form layout correction (side chatter vs form sheet).
             'ncollection_branding/static/src/scss/form_layout.scss',
             # Shared scroll contract for client-action roots (Home, hub, reports, dashboards).
@@ -88,6 +89,11 @@ Applies NCollection corporate identity across the Odoo backend:
             'ncollection_branding/static/src/js/no_enterprise_upsell.js',
             'ncollection_branding/static/src/js/mail_unread_store_patch.js',
             'ncollection_branding/static/src/xml/error_dialogs_patch.xml',
+            # Company > Appearance: the look of the bar and the system's colours, with their live preview.
+            'ncollection_branding/static/src/appearance/appearance.scss',
+            'ncollection_branding/static/src/appearance/look.js',
+            'ncollection_branding/static/src/appearance/appearance.js',
+            'ncollection_branding/static/src/appearance/appearance.xml',
             'ncollection_branding/static/src/stamp_designer/stamp_designer.scss',
             'ncollection_branding/static/src/stamp_designer/stamp_designer.js',
             'ncollection_branding/static/src/stamp_designer/stamp_designer.xml',

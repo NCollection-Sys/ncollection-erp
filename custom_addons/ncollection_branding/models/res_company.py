@@ -31,7 +31,17 @@ _PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
 # Fields that must pass the hex check. nc_login_background is an Image, not a
 # colour, so it is validated by Odoo's binary handling, not here.
 NC_DEFAULT_PRIMARY = "#1F5F8F"
-_COLOR_FIELDS = ("nc_primary_color", "nc_secondary_color", "nc_sidebar_color")
+_COLOR_FIELDS = ("nc_primary_color", "nc_secondary_color", "nc_sidebar_color", "nc_bar_background",
+                 "nc_page_color")
+
+# The choices of Company > Appearance that are an attribute of <html>: {attribute: field}. The stylesheets
+# (static/src/scss/top_bar.scss, system_colors.scss) and the preview (static/src/appearance) read the same names.
+NC_LOOK_OPTIONS = {
+    'data-nc-bar-height': 'nc_bar_height',
+    'data-nc-bar-shape': 'nc_bar_shape',
+    'data-nc-bar-marker': 'nc_bar_marker',
+    'data-nc-bar-menu': 'nc_bar_menu',
+}
 
 
 class ResCompany(models.Model):
@@ -74,21 +84,47 @@ class ResCompany(models.Model):
         return cleared
 
     nc_primary_color = fields.Char(
-        string="Primary Colour",
+        string="Accent colour",
         default=NC_DEFAULT_PRIMARY,
-        help="Primary brand colour — drives the navbar and primary buttons. "
+        help="The company's own colour: the top bar is made from it. "
              "6-digit hex, e.g. #1F5F8F. Leave empty for the system default.",
     )
     nc_secondary_color = fields.Char(
-        string="Secondary Colour",
+        string="Buttons and links colour",
         default="#2D7AB7",
-        help="Secondary/accent colour — links and highlights. 6-digit hex.",
+        help="Buttons, links and highlights. 6-digit hex. Leave empty to follow the accent colour.",
     )
     nc_sidebar_color = fields.Char(
         string="Sidebar Colour",
         default="#12233A",
         help="Sidebar/side-navigation background colour. 6-digit hex.",
     )
+    # The look of the top bar. An empty option means "as the chosen look has it", so a look can be refined later
+    # without rewriting any company.
+    nc_bar_style = fields.Selection(
+        [('navy', 'Dark navy'), ('white', 'Clean white'), ('card', 'Floating card')],
+        string="Top bar look", default='navy', required=True)
+    nc_bar_background = fields.Char(
+        string="Top bar colour",
+        help="The colour of the bar itself. 6-digit hex. Leave empty to take it from the accent colour; the text on "
+             "the bar turns white or dark by itself.")
+    nc_bar_height = fields.Selection(
+        [('compact', 'Compact'), ('normal', 'Normal'), ('tall', 'Tall')], string="Bar height")
+    nc_bar_shape = fields.Selection(
+        [('square', 'Square'), ('rounded', 'Rounded'), ('pill', 'Pill')], string="Item shape")
+    nc_bar_marker = fields.Selection([('underline', 'Underline'), ('pill', 'Filled')], string="Open item")
+    nc_bar_menu = fields.Selection([('joined', 'Joined to the bar'), ('floating', 'Floating')], string="Menus")
+    nc_page_color = fields.Char(
+        string="Page background",
+        help="A light tint of this colour is painted behind the pages. 6-digit hex. Leave empty for the usual one.")
+    nc_accent_surfaces = fields.Boolean(
+        string="Sidebar and cards follow the accent colour",
+        help="The sidebar, the borders of the cards, the ticked boxes and the open tabs use the accent colour.")
+    nc_system_accent = fields.Char(string="System accent colour", compute='_compute_nc_system_accent')
+
+    def _compute_nc_system_accent(self):
+        self.nc_system_accent = self.env['ncollection.product.branding'].nc_brand()['primary_color']
+
     nc_login_background = fields.Image(
         string="Login Background",
         max_width=1920,
@@ -125,6 +161,36 @@ class ResCompany(models.Model):
         if own and _HEX_COLOR_RE.fullmatch(own) and own.upper() != NC_DEFAULT_PRIMARY:
             return own
         return self.env['ncollection.product.branding'].nc_brand()['primary_color']
+
+    def _nc_look_attributes(self):
+        """The company's look as attributes of the web client's ``<html>``: the choices as ``data-*``, its colours as
+        custom properties. Selections and validated hex only, so nothing here can break out of an attribute or a
+        declaration. static/src/appearance/look.js builds the same set for the preview; keep the two in step."""
+        self.ensure_one()
+
+        def colour(name):
+            return self[name] if self[name] and _HEX_COLOR_RE.fullmatch(self[name]) else False
+
+        attributes = {'data-navbar-style': self.nc_bar_style or 'navy'}
+        for attribute, name in NC_LOOK_OPTIONS.items():
+            if self[name]:
+                attributes[attribute] = self[name]
+        style = []
+        if colour('nc_bar_background'):
+            attributes['data-nc-bar-own'] = '1'
+            style.append('--nc-bar-own: %s;' % colour('nc_bar_background'))
+        if not colour('nc_secondary_color'):
+            attributes['data-nc-buttons'] = 'accent'
+            style.append('--nc-color-secondary: %s;' % self._nc_bar_color())
+        if colour('nc_page_color'):
+            style.append('--nc-page-own: %s;' % colour('nc_page_color'))
+        if colour('nc_page_color') or self.nc_bar_style == 'card':
+            attributes['data-nc-page'] = '1'
+        if self.nc_accent_surfaces:
+            attributes['data-nc-surfaces'] = 'accent'
+        if style:
+            attributes['style'] = ' '.join(style)
+        return attributes
 
     def _nc_document_color(self):
         """The brand colour printed documents use: the company's report colour, else its NCollection primary colour,

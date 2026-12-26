@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="ncollection_branding.Appearance">
+        <div class="nc-ap w-100">
+            <fieldset class="nc-ap-controls" t-att-disabled="props.readonly">
+                <section>
+                    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                        <h3>Top bar</h3>
+                        <button type="button" class="btn btn-secondary nc-ap-reset" t-on-click="reset"><i class="fa fa-undo me-1" aria-hidden="true"/>Reset to default</button>
+                    </div>
+                    <div class="nc-ap-styles" role="radiogroup" aria-label="Top bar look" t-ref="picker">
+                        <button t-foreach="styles" t-as="look" t-key="look.value" type="button" class="nc-ap-style"
+                                role="radio" t-att-aria-checked="look.value === style ? 'true' : 'false'"
+                                t-att-class="{ 'nc-ap-on': look.value === style }"
+                                t-on-click="() => this.chooseStyle(look.value)">
+                            <span class="nc-ap-mini" t-att-data-look="look.value" aria-hidden="true">
+                                <span class="nc-ap-mini-bar">
+                                    <i class="nc-ap-mini-app"/><b/><i class="nc-ap-mini-open"/><i/><i/>
+                                </span>
+                                <span class="nc-ap-mini-menu"><i/><i/><i/></span>
+                            </span>
+                            <strong t-out="look.label"/>
+                            <small t-out="look.hint"/>
+                        </button>
+                    </div>
+                    <div class="nc-ap-options">
+                        <div t-foreach="options" t-as="option" t-key="option.name" class="nc-ap-option">
+                            <span class="nc-ap-label" t-out="option.label"/>
+                            <div class="nc-ap-seg" role="radiogroup" t-att-aria-label="option.label" t-att-data-option="option.name">
+                                <button t-foreach="option.choices" t-as="choice" t-key="choice.value" type="button" role="radio"
+                                        t-att-data-value="choice.value"
+                                        t-att-aria-checked="choice.value === option.current ? 'true' : 'false'"
+                                        t-att-class="{ 'nc-ap-on': choice.value === option.current }"
+                                        t-on-click="() => this.chooseOption(option.name, choice.value)" t-out="choice.text"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h3>System colours</h3>
+                    <div class="nc-ap-colour" data-colour="nc_primary_color">
+                        <span class="nc-ap-label">Accent colour</span>
+                        <span class="nc-ap-pick">
+                            <input type="color" aria-label="Accent colour" t-att-value="accent.toLowerCase()"
+                                   t-on-input="(ev) => this.setAccent(ev.target.value.toUpperCase())"/>
+                            <input type="text" class="o_input" dir="ltr" maxlength="7" aria-label="Accent colour"
+                                   t-att-value="accent" t-on-change="(ev) => this.onTyped('nc_primary_color', ev)"/>
+                        </span>
+                    </div>
+                    <div class="nc-ap-swatches" role="group" aria-label="Ready colours">
+                        <button type="button" class="nc-ap-swatch nc-ap-system" t-att-class="{ 'nc-ap-on': usesSystemAccent }"
+                                title="System colour" aria-label="System colour"
+                                t-attf-style="background-color: {{ data.nc_system_accent }}" t-on-click="() => this.setAccent('#1F5F8F')"/>
+                        <button t-foreach="swatches" t-as="colour" t-key="colour" type="button" class="nc-ap-swatch"
+                                t-att-class="{ 'nc-ap-on': accent.toUpperCase() === colour }"
+                                t-att-title="colour" t-att-aria-label="colour"
+                                t-attf-style="background-color: {{ colour }}" t-on-click="() => this.setAccent(colour)"/>
+                    </div>
+                    <div t-foreach="colours" t-as="colour" t-key="colour.name" class="nc-ap-colour" t-att-data-colour="colour.name">
+                        <span class="nc-ap-label"><t t-out="colour.label"/><small t-if="colour.note" t-out="colour.note"/></span>
+                        <span class="nc-ap-pick">
+                            <input type="color" t-att-aria-label="colour.label" t-att-value="(data[colour.name] || accent).toLowerCase()"
+                                   t-att-class="{ 'nc-ap-unset': !data[colour.name] }"
+                                   t-on-input="(ev) => this.setColour(colour.name, ev.target.value.toUpperCase())"/>
+                            <input type="text" class="o_input" dir="auto" maxlength="7" t-att-aria-label="colour.label"
+                                   t-att-value="data[colour.name] || ''" t-att-placeholder="colour.empty"
+                                   t-on-change="(ev) => this.onTyped(colour.name, ev)"/>
+                            <button type="button" class="btn btn-link nc-ap-clear" t-att-class="{ invisible: !data[colour.name] }"
+                                    title="Clear" aria-label="Clear" t-on-click="() => this.setColour(colour.name, false)"><i class="fa fa-times"/></button>
+                        </span>
+                    </div>
+                    <label class="nc-ap-switch form-check form-switch">
+                        <input type="checkbox" class="form-check-input" t-att-checked="data.nc_accent_surfaces"
+                               t-on-change="(ev) => this.update({ nc_accent_surfaces: ev.target.checked })"/>
+                        <span>Sidebar and cards follow the accent colour</span>
+                    </label>
+                </section>
+            </fieldset>
+
+            <aside class="nc-ap-side-preview">
+                <h3>Preview</h3>
+                <div class="nc-ap-preview" t-ref="preview" inert="1" aria-hidden="true">
+                    <div class="o_navbar">
+                        <div class="o_main_navbar">
+                            <div class="o_navbar_apps_menu"><span class="dropdown-toggle"><i class="oi oi-apps"/></span></div>
+                            <span class="o_menu_brand">Sales</span>
+                            <div class="o_menu_sections d-flex flex-grow-1">
+                                <div class="nc-ap-open">
+                                    <span class="dropdown-toggle show">Orders</span>
+                                    <div class="nc-bar-menu">
+                                        <span class="dropdown-item">Quotations</span>
+                                        <span class="dropdown-item focus">Sales Orders</span>
+                                        <span class="dropdown-item">Customers</span>
+                                    </div>
+                                </div>
+                                <span class="o_nav_entry">Products</span>
+                                <span class="o_nav_entry">Reporting</span>
+                            </div>
+                            <div class="o_menu_systray d-flex">
+                                <span class="o_nav_entry"><i class="fa fa-comments"/><span class="badge rounded-pill">3</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nc-ap-page">
+                        <div class="nc-ap-page-side">
+                            <span class="nc-sb-item active"><i class="fa fa-line-chart"/></span>
+                            <span class="nc-sb-item"><i class="fa fa-cube"/></span>
+                            <span class="nc-sb-item"><i class="fa fa-users"/></span>
+                        </div>
+                        <div class="nc-ap-card">
+                            <strong>Sales Order</strong>
+                            <a>Customer name</a>
+                            <span class="btn btn-primary">Confirm</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Nothing changes for anyone until you press Save. Other users see the new look when they next load a page.</p>
+            </aside>
+        </div>
+    </t>
+
+</templates>

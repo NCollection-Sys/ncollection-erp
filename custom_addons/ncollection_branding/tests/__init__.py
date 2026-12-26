@@ -27,3 +27,4 @@ from . import test_system_identity_context
 from . import test_system_app_icon
 from . import test_login_content
 from . import test_top_bar_and_fonts
+from . import test_company_look

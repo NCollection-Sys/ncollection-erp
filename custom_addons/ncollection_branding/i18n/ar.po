@@ -1249,6 +1249,8 @@ msgid "System branding"
 msgstr "هوية النظام"
 
 #. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.view_product_branding_form
 msgid "System colours"
 msgstr "ألوان النظام"
@@ -1506,6 +1508,8 @@ msgid "Company details"
 msgstr "بيانات الشركة"
 
 #. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_primary_color
 msgid "Accent colour"
 msgstr "لون التمييز"
@@ -1744,6 +1748,8 @@ msgid "Print Templates"
 msgstr "قوالب الطباعة"
 
 #. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_form
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.view_document_type_print_settings_list
 msgid "Preview"
@@ -2298,6 +2304,8 @@ msgid "Choose a user"
 msgstr "اختر مستخدمًا"
 
 #. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__crm
 msgid "Customers"
 msgstr "العملاء"
@@ -2358,6 +2366,8 @@ msgid "Remove from this list"
 msgstr "إزالة من القائمة"
 
 #. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__ncollection_login_point__icon__sales
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
 msgid "Sales"
@@ -2417,3 +2427,334 @@ msgstr "أو"
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.login_layout_split
 msgid "VAT &amp; TRN-ready invoicing"
 msgstr "فوترة جاهزة لضريبة القيمة المضافة والرقم الضريبي"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+msgid "A dark bar, the usual one"
+msgstr "شريط داكن، وهو المعتاد"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_page_color
+msgid ""
+"A light tint of this colour is painted behind the pages. 6-digit hex. Leave "
+"empty for the usual one."
+msgstr ""
+"تظهر درجة فاتحة من هذا اللون خلف الصفحات. كود من 6 خانات. اتركه فارغًا "
+"للخلفية المعتادة."
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+msgid "A rounded bar with a gradient of your colour"
+msgstr "شريط بحواف دائرية وتدرّج من لونك"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+msgid "A white bar with a line of your colour"
+msgstr "شريط أبيض بخط من لونك"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+msgid "As the chosen look has it"
+msgstr "حسب الشكل المختار"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_bar_height
+msgid "Bar height"
+msgstr "ارتفاع الشريط"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+msgid "Buttons and links"
+msgstr "الأزرار والروابط"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_secondary_color
+msgid "Buttons and links colour"
+msgstr "لون الأزرار والروابط"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_secondary_color
+msgid ""
+"Buttons, links and highlights. 6-digit hex. Leave empty to follow the accent"
+" colour."
+msgstr ""
+"الأزرار والروابط والتمييز. كود من 6 خانات. اتركه فارغًا ليتبع لون التمييز."
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_style__white
+msgid "Clean white"
+msgstr "أبيض نظيف"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Clear"
+msgstr "مسح"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_height__compact
+msgid "Compact"
+msgstr "مضغوط"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Customer name"
+msgstr "اسم العميل"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_style__navy
+msgid "Dark navy"
+msgstr "كحلي داكن"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_marker__pill
+msgid "Filled"
+msgstr "خلفية ملوّنة"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_menu__floating
+msgid "Floating"
+msgstr "عائمة"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_style__card
+msgid "Floating card"
+msgstr "بطاقة عائمة"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+msgid "From the accent colour"
+msgstr "من لون التمييز"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_bar_shape
+msgid "Item shape"
+msgstr "شكل العناصر"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_menu__joined
+msgid "Joined to the bar"
+msgstr "ملتصقة بالشريط"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_bar_menu
+msgid "Menus"
+msgstr "القوائم"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_height__normal
+msgid "Normal"
+msgstr "عادي"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid ""
+"Nothing changes for anyone until you press Save. Other users see the new "
+"look when they next load a page."
+msgstr ""
+"لا يتغير شيء لأي مستخدم حتى تضغط حفظ. يظهر الشكل الجديد لباقي المستخدمين عند"
+" تحميل الصفحة التالية."
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_bar_marker
+msgid "Open item"
+msgstr "العنصر المفتوح"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Orders"
+msgstr "الطلبات"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_page_color
+msgid "Page background"
+msgstr "خلفية الصفحة"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+msgid "Painted as a light tint, so the text stays easy to read."
+msgstr "تظهر بدرجة فاتحة لتبقى الكتابة سهلة القراءة."
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_shape__pill
+msgid "Pill"
+msgstr "كبسولة"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Products"
+msgstr "المنتجات"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Quotations"
+msgstr "عروض الأسعار"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Ready colours"
+msgstr "ألوان جاهزة"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Reporting"
+msgstr "التقارير"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Reset to default"
+msgstr "استعادة الافتراضي"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_shape__rounded
+msgid "Rounded"
+msgstr "حواف دائرية"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Sales Order"
+msgstr "أمر بيع"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Sales Orders"
+msgstr "أوامر البيع"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_accent_surfaces
+msgid "Sidebar and cards follow the accent colour"
+msgstr "القائمة الجانبية والبطاقات تتبع لون التمييز"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_shape__square
+msgid "Square"
+msgstr "مربّع"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_system_accent
+msgid "System accent colour"
+msgstr "لون التمييز في النظام"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "System colour"
+msgstr "لون النظام"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_height__tall
+msgid "Tall"
+msgstr "عالٍ"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_bar_background
+msgid ""
+"The colour of the bar itself. 6-digit hex. Leave empty to take it from the "
+"accent colour; the text on the bar turns white or dark by itself."
+msgstr ""
+"لون الشريط نفسه. كود من 6 خانات. اتركه فارغًا ليؤخذ من لون التمييز؛ "
+"والكتابة على الشريط تتحول إلى الأبيض أو الداكن تلقائيًا."
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_primary_color
+msgid ""
+"The company's own colour: the top bar is made from it. 6-digit hex, e.g. "
+"#1F5F8F. Leave empty for the system default."
+msgstr ""
+"لون الشركة: منه يتكوّن الشريط العلوي. كود من 6 خانات مثل ‎#1F5F8F. اتركه "
+"فارغًا لاستخدام لون النظام."
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_accent_surfaces
+msgid ""
+"The sidebar, the borders of the cards, the ticked boxes and the open tabs "
+"use the accent colour."
+msgstr ""
+"القائمة الجانبية وحدود البطاقات والمربعات المحددة والتبويبات المفتوحة تستخدم"
+" لون التمييز."
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Top bar"
+msgstr "الشريط العلوي"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_bar_background
+msgid "Top bar colour"
+msgstr "لون الشريط العلوي"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_bar_style
+msgid "Top bar look"
+msgstr "شكل الشريط العلوي"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.js:0
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_marker__underline
+msgid "Underline"
+msgstr "خط سفلي"
