@@ -1511,6 +1511,7 @@ msgstr "بيانات الشركة"
 #. odoo-javascript
 #: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_primary_color
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_primary_color
 msgid "Accent colour"
 msgstr "لون التمييز"
 
