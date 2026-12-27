@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
 from ..models.country_resolver import normalize, resolve_country
-from ..models.res_partner import normalize_whatsapp, whatsapp_url
+from ..models.res_partner import clean_import_phone, normalize_whatsapp, whatsapp_url
 
 OPTIONS = {'has_headers': True, 'quoting': '"', 'separator': ',', 'encoding': 'utf-8'}
 
@@ -93,6 +93,38 @@ class TestCountryAndWhatsApp(TransactionCase):
             with self.assertRaises(ValueError, msg=bad):
                 normalize_whatsapp(bad)
 
+    def test_brackets_and_invisible_marks_are_ignored(self):
+        for written in ('(+1) 305 5550123', '(+1) 305 555 0123\u200f', '\u202a+1 (305) 555-0123\u202c',
+                        '[+1] 305 5550123',
+                        '(001) 305 5550123', '+1\u00a0305\u2011555\u20110123', '\uff08+1\uff09305 5550123',
+                        '(+\u0661) \u0663\u0660\u0665 5550123'):
+            self.assertEqual(normalize_whatsapp(written), '+13055550123', ascii(written))
+            self.assertEqual(clean_import_phone(written), '+13055550123', ascii(written))
+        self.assertEqual(normalize_whatsapp('+44 (0)20 7946 0000'), '+442079460000')
+        self.assertEqual(normalize_whatsapp('+39 (0)6 1234567'), '+39061234567')
+        self.assertEqual(normalize_whatsapp('(0)50 123 4567'), '0501234567')
+
+    def test_a_phone_cell_that_is_not_one_number_is_kept(self):
+        for written in ('04 111 1111 / 04 222 2222', '+971 4 111 1111 ext 12', 'reception'):
+            self.assertEqual(clean_import_phone(written), written)
+
+    def test_import_of_a_sheet_with_brackets(self):
+        csv = ('Name,Phone,WhatsApp\nR06 B1,(+1) 305 5550123,(+1) 305 555 0123\u200f\n'
+               'R06 B2,04 111 1111 / 04 222 2222,\n')
+        for lang in ('ar_001', 'en_US'):
+            self.env['res.partner'].search([('name', '=like', 'R06 B%')]).unlink()
+            result = self._import(csv, lang)
+            self.assertFalse(result.get('messages'), result.get('messages'))
+            got = {p.name: (p.phone, p.nc_whatsapp, p.nc_whatsapp_url)
+                   for p in self.env['res.partner'].search([('name', '=like', 'R06 B%')])}
+            self.assertEqual(got, {
+                'R06 B1': ('+13055550123', '+13055550123', 'https://wa.me/13055550123'),
+                'R06 B2': ('04 111 1111 / 04 222 2222', False, False)})
+
+    def test_typing_a_phone_in_the_form_is_left_as_typed(self):
+        partner = self.env['res.partner'].create({'name': 'R06 FORM', 'phone': '(04) 111 1111'})
+        self.assertEqual(partner.phone, '(04) 111 1111')
+
     def test_link_only_for_an_international_number(self):
         self.assertEqual(whatsapp_url('+971501234567'), 'https://wa.me/971501234567')
         self.assertFalse(whatsapp_url('0501234567'))            # no country code: never guessed into one
@@ -113,7 +145,7 @@ class TestCountryAndWhatsApp(TransactionCase):
         self.assertFalse(result.get('messages'), result.get('messages'))
         got = {p.name: (p.phone or '', p.nc_whatsapp or '')
                for p in self.env['res.partner'].search([('name', '=like', 'R06 W%')])}
-        self.assertEqual(got, {'R06 W1': ('+20 2 1111 1111', '01012345678'), 'R06 W2': ('', '+971501234567'),
+        self.assertEqual(got, {'R06 W1': ('+20211111111', '01012345678'), 'R06 W2': ('', '+971501234567'),
                                'R06 W3': ('0500', '')})
 
     def test_import_refuses_an_invalid_whatsapp_row(self):

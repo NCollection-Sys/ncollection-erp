@@ -154,3 +154,18 @@ class TestMarketing(TransactionCase):
     def test_only_email_marketing_users_reach_the_dashboard(self):
         with self.assertRaises(AccessError):
             self.env['ncollection.marketing.dashboard'].with_user(self.outsider).nc_dashboard_data({})
+
+
+@tagged('post_install', '-at_install')
+class TestMailingContactNumberImport(TransactionCase):
+
+    def test_import_ignores_brackets_and_invisible_marks(self):
+        csv = ('Name,Email,WhatsApp\nWA 1,wa1@example.com,(+1) 305 5550123\n'
+               'WA 2,wa2@example.com,(+1) 305 555 0124\u200f\nWA 3,wa3@example.com,\n')
+        result = self.env['base_import.import'].create({
+            'res_model': 'mailing.contact', 'file': csv.encode(), 'file_name': 'c.csv', 'file_type': 'text/csv',
+        }).execute_import(['name', 'email', 'nc_whatsapp'], ['Name', 'Email', 'WhatsApp'],
+                          {'has_headers': True, 'quoting': '"', 'separator': ',', 'encoding': 'utf-8'})
+        self.assertFalse(result.get('messages'), result.get('messages'))
+        contacts = self.env['mailing.contact'].search([('email', '=like', 'wa_@example.com')], order='email')
+        self.assertEqual(contacts.mapped('nc_whatsapp'), ['+13055550123', '+13055550124', False])

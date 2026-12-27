@@ -7,6 +7,7 @@ no other scheme can reach the page. A value that would be a spreadsheet formula,
 another scheme (``javascript:``, ``data:``...) is refused.
 """
 import re
+import unicodedata
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -58,8 +59,26 @@ def social_url(field, value):
     return SOCIAL[field][1] + value
 
 
-WA_STRIP = re.compile(r'[\s().\-/]+')
+WA_STRIP = re.compile(r'[\s()\[\]{}.\-/]+')
 WA_VALID = re.compile(r'^\+?[0-9]{5,17}$')
+# "+44 (0)20 ...": the bracketed 0 is dialled only inside the country (Italy, +39, is the one that keeps it)
+TRUNK_ZERO = re.compile(r'^((?:\+|00)(?!39)[0-9]{1,3})\(0\)')
+
+
+def plain_number_text(value):
+    """The text of a number cell without what a copy from a web page or a chat leaves in it: invisible marks (text
+    direction, zero width), full-width characters, typographic dashes, Arabic digits."""
+    out = []
+    for char in unicodedata.normalize('NFKC', str(value)):
+        category = unicodedata.category(char)
+        if category == 'Cf':
+            continue
+        if category == 'Nd':
+            char = str(unicodedata.decimal(char))
+        elif category == 'Pd' or char == '\u2212':
+            char = '-'
+        out.append(char)
+    return ''.join(out).strip()
 
 
 def normalize_whatsapp(value):
@@ -69,17 +88,32 @@ def normalize_whatsapp(value):
     float ("971501234567.0") loses only its ".0". Empty -> False."""
     if value is None or value is False:
         return False
-    text = str(value).strip()
+    text = plain_number_text(value)
     if not text:
         return False
     if re.fullmatch(r'[0-9]+\.0+', text):
         text = text.split('.')[0]
+    text = TRUNK_ZERO.sub(r'\1', re.sub(r'\s+', '', text))
     text = WA_STRIP.sub('', text)
     if text.startswith('00'):
         text = '+' + text[2:]
     if not WA_VALID.fullmatch(text):
         raise ValueError('whatsapp')
     return text
+
+
+def clean_import_phone(value):
+    """A Phone cell of an imported sheet, as + and digits. Phone is free text in Odoo, so a cell that is not one
+    plain number (two numbers, an extension, a word) is never refused or guessed: it is kept as written."""
+    if not value:
+        return value
+    text = plain_number_text(value)
+    if '/' in text:                                    # "04 111 1111 / 04 222 2222" must not become one number
+        return text
+    try:
+        return normalize_whatsapp(text)
+    except ValueError:
+        return text
 
 
 def whatsapp_url(value):
@@ -157,6 +191,14 @@ class ResPartner(models.Model):
 
     def write(self, vals):
         return super().write(self._nc_normalize_social_vals(dict(vals)))
+
+    def _load_records(self, data_list, update=False):
+        # the one step every imported row passes, before the same-e-mail matching decides create or update
+        if self.env.context.get('import_file'):
+            for data in data_list:
+                if data['values'].get('phone'):
+                    data['values']['phone'] = clean_import_phone(data['values']['phone'])
+        return super()._load_records(data_list, update)
 
     @api.model
     def get_import_templates(self):
