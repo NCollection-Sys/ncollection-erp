@@ -10,7 +10,7 @@
     <menuitem id="menu_payroll_employees" name="Employees" parent="payroll.payroll_menu_root" sequence="5"
               action="action_payroll_employees" groups="payroll.group_payroll_user"/>
     <menuitem id="menu_payroll_time_off" name="Time Off" parent="payroll.payroll_menu_root" sequence="10"
-              action="hr_holidays.hr_leave_action_action_approve_department" groups="payroll.group_payroll_user"/>
+              groups="payroll.group_payroll_user"/>
     <menuitem id="menu_payroll_payslips" name="Payslips" parent="payroll.payroll_menu_root" sequence="20"
               groups="payroll.group_payroll_user"/>
     <record id="payroll.hr_payslip_menu" model="ir.ui.menu">
@@ -30,8 +30,37 @@
     <record id="menu_payroll_register" model="ir.ui.menu">
         <field name="parent_id" ref="menu_payroll_reporting"/><field name="sequence">1</field>
     </record>
+    <menuitem id="menu_payroll_cost" name="Cost and Headcount" parent="menu_payroll_reporting" sequence="0"
+              action="action_payroll_cost" groups="payroll.group_payroll_user"/>
+    <menuitem id="menu_payroll_worked_days" name="Working Days" parent="menu_payroll_reporting" sequence="2"
+              action="action_payroll_worked_days" groups="payroll.group_payroll_user"/>
+    <menuitem id="menu_payroll_audit" name="Audit Trail" parent="menu_payroll_reporting" sequence="9"
+              action="action_payroll_audit" groups="payroll.group_payroll_manager"/>
+    <menuitem id="menu_payroll_work_entries" name="Work Times" parent="menu_payroll_time_off" sequence="2"
+              action="hr_work_entry.hr_work_entry_action" groups="payroll.group_payroll_user"/>
+    <menuitem id="menu_payroll_leaves" name="Time Off" parent="menu_payroll_time_off" sequence="1"
+              action="hr_holidays.hr_leave_action_action_approve_department" groups="payroll.group_payroll_user"/>
+    <!-- Configuration, in the order a payroll is set up: people, time, pay -->
+    <menuitem id="menu_payroll_templates" name="Contract Templates" parent="payroll.payroll_menu_configuration"
+              sequence="5" action="hr.action_hr_contract_templates" groups="payroll.group_payroll_manager"/>
+    <menuitem id="menu_payroll_time_types" name="Time Types" parent="payroll.payroll_menu_configuration" sequence="6"
+              action="hr_work_entry.hr_work_entry_type_action" groups="payroll.group_payroll_manager"/>
+    <menuitem id="menu_payroll_schedules" name="Working Schedules" parent="payroll.payroll_menu_configuration"
+              sequence="7" action="resource.action_resource_calendar_form" groups="payroll.group_payroll_manager"/>
+    <menuitem id="menu_payroll_holidays" name="Company Holidays" parent="payroll.payroll_menu_configuration"
+              sequence="8" action="hr_holidays.open_view_public_holiday" groups="payroll.group_payroll_manager"/>
+    <menuitem id="menu_payroll_overtime_rules" name="Overtime Rules" parent="payroll.payroll_menu_configuration"
+              sequence="9" action="hr_attendance.hr_attendance_overtime_ruleset_action"
+              groups="payroll.group_payroll_manager"/>
     <menuitem id="menu_payroll_balance" name="End of Service and Leave" parent="menu_payroll_reporting" sequence="5"
               action="action_payroll_balance_wizard" groups="payroll.group_payroll_manager"/>
+    <record id="action_insurance_scheme_country" model="ir.actions.server">
+        <field name="name">Social Insurance Schemes</field>
+        <field name="model_id" ref="model_ncollection_payroll_parameter"/>
+        <field name="state">code</field>
+        <field name="code">action = model._nc_open('ncollection_payroll.action_insurance_scheme')</field>
+        <field name="group_ids" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+    </record>
     <menuitem id="menu_insurance_scheme" name="Social Insurance Schemes" parent="payroll.payroll_menu_configuration"
-              sequence="51" action="action_insurance_scheme" groups="payroll.group_payroll_manager"/>
+              sequence="51" action="action_insurance_scheme_country" groups="payroll.group_payroll_manager"/>
 </odoo>

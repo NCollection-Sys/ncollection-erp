@@ -17,7 +17,7 @@ part-month joiners. See docs/markdown/PAYROLL.md.
 from odoo import models
 
 
-def _egypt_functions(slip, p, cat, employee_share, employer_share):
+def _egypt_functions(slip, p, cat, employee_share, employer_share, results):
     """The Egypt helpers as closures: a salary rule sees only functions returning floats, no attribute leading to the
     payslip, its env or sudo (safe_eval blocks only dunder names)."""
     rnd = slip.company_id.currency_id.round
@@ -25,6 +25,11 @@ def _egypt_functions(slip, p, cat, employee_share, employer_share):
     def pay():
         """Pay of the month: without the end-of-service benefit and the leave paid out."""
         return cat.BASIC + cat.ALW - cat.EOS_PAY - cat.LEAVE_CASH
+
+    def not_paid():
+        """Unpaid days and sick days without pay (a negative amount): not earned, so not taxed."""
+        rows = [results.dict[code].dict for code in ('UNPAID', 'SICK', 'LATE_LEAVE') if code in results.dict]
+        return sum(row['amount'] * row['quantity'] * row['rate'] / 100.0 for row in rows)
 
     def employee_insurance():
         return employee_share(pay(), 'EG_SI')
@@ -52,7 +57,7 @@ def _egypt_functions(slip, p, cat, employee_share, employer_share):
         return tax
 
     def monthly_tax():
-        annual = 12 * (pay() - employee_insurance()) - p('EG_TAX_EXEMPT', 'EG')
+        annual = 12 * (pay() + not_paid() - employee_insurance()) - p('EG_TAX_EXEMPT', 'EG')
         regular = annual_tax(max(annual, 0.0))
         tax = regular / 12
         if cat.LEAVE_CASH:      # paid once: taxed on top of the year, never multiplied by twelve
@@ -66,13 +71,16 @@ def _egypt_functions(slip, p, cat, employee_share, employer_share):
 class HrPayslip(models.Model):
     _inherit = 'hr.payslip'
 
+    def _nc_tax_has_own_rule(self, country):
+        return country == 'EG' or super()._nc_tax_has_own_rule(country)
+
     def _get_baselocaldict(self, contracts):
         localdict = super()._get_baselocaldict(contracts)
         params = localdict['payroll'].dict.get('param') if hasattr(localdict['payroll'], 'dict') else None
         if params is not None:
             functions = localdict['payroll'].dict
             functions.update(_egypt_functions(self, params, localdict['categories'], functions['insurance_employee'],
-                                              functions['insurance_employer']))
+                                              functions['insurance_employer'], localdict['result_rules']))
         return localdict
 
 

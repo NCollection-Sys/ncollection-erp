@@ -123,7 +123,8 @@ class TestPayrollBenefits(PayrollCase):
             start = date(2026 + index // 12, index % 12 + 1, day)
             end = date(2026 + (index + 1) // 12, (index + 1) % 12 + 1, 1)
             slip = self._slip(self.employee_b, (start, date.fromordinal(end.toordinal() - 1)))
-            self.assertEqual(self._line(slip, 'NET') - self._line(slip, 'EOS'), 6000.0, 'a provision is never in net')
+            self.assertAlmostEqual(self._line(slip, 'NET') - self._line(slip, 'EOS'),
+                                   6000.0 if index < 13 else 3000.0, 2, 'never in net; the last month is half')
             total += self._line(slip, 'EOS_PROVISION')
             if index == 0:
                 self.assertAlmostEqual(self._line(slip, 'EOS_PROVISION'), 31 / 365 * 15 * 200, 2)

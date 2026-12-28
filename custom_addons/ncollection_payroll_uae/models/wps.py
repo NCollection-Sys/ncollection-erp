@@ -177,8 +177,7 @@ class HrPayslip(models.Model):
         warnings = super()._nc_employee_warnings(employees)
         if self.env.company.country_id.code == 'AE':
             missing = employees.filtered(lambda e: not digits(e.nc_mohre_person_id, 14))
-            warnings.append(self._nc_warning('wps_person', 'warning', self.env._(
-                'Employees without a MOHRE person number (WPS)'), missing))
+            warnings.append(self._nc_warning('wps_person', missing))
         return warnings
 
     @api.model
@@ -187,8 +186,7 @@ class HrPayslip(models.Model):
         company = self.env.company
         if company.country_id.code == 'AE' and not (
                 digits(company.nc_wps_employer_id, 13) and company.nc_wps_bank_id.bank_id.nc_routing_code):
-            warnings.append(self._nc_warning('wps_company', 'warning', self.env._(
-                'The company data for the WPS file is not complete'), company, action=self._nc_settings_action()))
+            warnings.append(self._nc_warning('wps_company', company, action=self._nc_settings_action()))
         return warnings
 
 

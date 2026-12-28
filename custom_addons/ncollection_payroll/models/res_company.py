@@ -27,9 +27,21 @@ class ResCompany(models.Model):
                                          help="Divisor for the daily wage (unpaid leave, hourly rate).")
     nc_payroll_day_hours = fields.Float(string='Hours in a working day', default=8.0)
 
+    nc_part_month = fields.Selection(
+        [('calendar', 'By the calendar days of the month'), ('working', 'By the working days of the month'),
+         ('thirty', 'One thirtieth for each day worked'), ('full', 'Always pay the whole month')],
+        string='Part of a month', default='calendar', required=True,
+        help="How a month is paid when a contract starts or ends inside it, or the salary changes inside it.")
+    nc_late_leave = fields.Boolean(
+        string='Settle late leave on the next payslip',
+        help="Unpaid or sick leave validated (or refused) after its month was confirmed is taken from, or given back "
+             "on, the next payslip.")
+    nc_late_leave_user_id = fields.Many2one('res.users', string='Person to tell about late leave')
+
     # ------------------------------------------------------------------ calendar and notices
     nc_payroll_closing_day = fields.Integer(string='Payroll closing day',
-                                            help="Day of the month the payroll is closed; 31 = the last day. 0 = none.")
+                                            help="Day of the month the payroll is closed; 31 = the last day. "
+                                                 "0 = none.")
     nc_payroll_first_month = fields.Date(string='First payroll month',
                                          help="Payslips of earlier months are reported on the dashboard.")
     nc_contract_notice_days = fields.Integer(string='Contract expiry notice (days)', default=60)

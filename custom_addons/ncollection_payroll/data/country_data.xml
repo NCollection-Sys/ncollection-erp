@@ -1,0 +1,1497 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Figures of the Arab countries, as data: every value is shipped UNVERIFIED with the text it comes from, and an
+         unverified value in use blocks the approval of a batch. The Emirates and Egypt have their own module. -->
+    <data noupdate="1">
+        <record id="scheme_sa_gosi" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Saudi Arabia: GOSI, citizens registered before 3 July 2024</field><field name="country_code">SA</field><field name="code">SA_GOSI</field>
+            <field name="applies_to">nationals</field><field name="wage_basis">basic_housing</field><field name="sequence">10</field>
+            <field name="note">For a citizen first registered from 3 July 2024 choose the other GOSI scheme on the contract.</field>
+        </record>
+        <record id="p_sa_gosi_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSI_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.0975</field>
+            <field name="date_from">2024-01-01</field><field name="source">GOSI: annuities, unemployment (SANED) and occupational hazards, on basic salary and housing up to SAR 45,000 (PwC tax summaries, payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosi_er" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSI_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1175</field>
+            <field name="date_from">2024-01-01</field><field name="source">GOSI: annuities, unemployment (SANED) and occupational hazards, on basic salary and housing up to SAR 45,000 (PwC tax summaries, payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosi_max" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSI_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">45000</field>
+            <field name="date_from">2024-01-01</field><field name="source">GOSI: annuities, unemployment (SANED) and occupational hazards, on basic salary and housing up to SAR 45,000 (PwC tax summaries, payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_sa_gosin" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Saudi Arabia: GOSI, citizens first registered from 3 July 2024</field><field name="country_code">SA</field><field name="code">SA_GOSIN</field>
+            <field name="applies_to">manual</field><field name="wage_basis">basic_housing</field><field name="sequence">11</field>
+            <field name="note">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides).</field>
+        </record>
+        <record id="p_sa_gosin_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.0975</field>
+            <field name="date_from">2024-07-03</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_er" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1175</field>
+            <field name="date_from">2024-07-03</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_max" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">45000</field>
+            <field name="date_from">2024-07-03</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_ee_20250701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.1025</field>
+            <field name="date_from">2025-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_er_20250701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1225</field>
+            <field name="date_from">2025-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_ee_20260701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.1075</field>
+            <field name="date_from">2026-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_er_20260701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1275</field>
+            <field name="date_from">2026-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_ee_20270701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.1125</field>
+            <field name="date_from">2027-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_er_20270701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1325</field>
+            <field name="date_from">2027-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_ee_20280701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.1175</field>
+            <field name="date_from">2028-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosin_er_20280701" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIN_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1375</field>
+            <field name="date_from">2028-07-01</field><field name="source">GOSI, new Social Insurance Law (Royal Decree M/273): the annuities share grows by half a point each July until 2028 (payroll guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_sa_gosif" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Saudi Arabia: GOSI, foreign employees</field><field name="country_code">SA</field><field name="code">SA_GOSIF</field>
+            <field name="applies_to">foreigners</field><field name="wage_basis">basic_housing</field><field name="sequence">12</field>
+            <field name="note">GOSI: occupational hazards, paid by the employer (PwC tax summaries).</field>
+        </record>
+        <record id="p_sa_gosif_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIF_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">GOSI: occupational hazards, paid by the employer (PwC tax summaries). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosif_er" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIF_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.02</field>
+            <field name="date_from">2024-01-01</field><field name="source">GOSI: occupational hazards, paid by the employer (PwC tax summaries). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_gosif_max" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_GOSIF_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">45000</field>
+            <field name="date_from">2024-01-01</field><field name="source">GOSI: occupational hazards, paid by the employer (PwC tax summaries). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_TIERS</field>
+            <field name="name">End of service: number of steps</field><field name="value">2</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_t1_years" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_T1_YEARS</field>
+            <field name="name">End of service: years of the step</field><field name="value">5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_T1_DAYS</field>
+            <field name="name">End of service: days of pay for each year of the step</field><field name="value">15</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_T2_DAYS</field>
+            <field name="name">End of service: days of pay for each year of the step</field><field name="value">30</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_full_wage" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_FULL_WAGE</field>
+            <field name="name">End of service: 1 = with the allowances</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_resign_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_RESIGN_TIERS</field>
+            <field name="name">End of service when resigning: number of steps</field><field name="value">3</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_r1_years" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_R1_YEARS</field>
+            <field name="name">End of service when resigning: from this many years</field><field name="value">2</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_r1_share" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_R1_SHARE</field>
+            <field name="name">End of service when resigning: share paid</field><field name="value">0.333333</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_r2_years" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_R2_YEARS</field>
+            <field name="name">End of service when resigning: from this many years</field><field name="value">5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_r2_share" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_R2_SHARE</field>
+            <field name="name">End of service when resigning: share paid</field><field name="value">0.666667</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_r3_years" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_R3_YEARS</field>
+            <field name="name">End of service when resigning: from this many years</field><field name="value">10</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_eos_r3_share" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_EOS_R3_SHARE</field>
+            <field name="name">End of service when resigning: share paid</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Articles 84 and 85 (Ministry of Human Resources, hrsd.gov.sa). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_OT_DAY</field>
+            <field name="name">Overtime: rate by day</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 107: the hour and half of the basic hour. No separate night rate found. The hour is computed here on the basic salary. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_OT_NIGHT</field>
+            <field name="name">Overtime: rate at night</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 107: the hour and half of the basic hour. No separate night rate found. The hour is computed here on the basic salary. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_OT_REST</field>
+            <field name="name">Overtime: rate on a rest day or holiday</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 107: the hour and half of the basic hour. No separate night rate found. The hour is computed here on the basic salary. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: the night begins at</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 107: the hour and half of the basic hour. No separate night rate found. The hour is computed here on the basic salary. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_OT_NIGHT_TO</field>
+            <field name="name">Overtime: the night ends at</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 107: the hour and half of the basic hour. No separate night rate found. The hour is computed here on the basic salary. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_SICK_TIERS</field>
+            <field name="name">Sick leave: number of steps</field><field name="value">3</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 117. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">30</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 117. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 117. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_sick_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_SICK_T2_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">60</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 117. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_sick_t2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_SICK_T2_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.75</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 117. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_sick_t3_days" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_SICK_T3_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">30</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 117. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_sa_sick_t3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">SA</field><field name="code">SA_SICK_T3_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Saudi Labour Law, Article 117. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_kw_pifss" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Kuwait: PIFSS, citizens</field><field name="country_code">KW</field><field name="code">KW_PIFSS</field>
+            <field name="applies_to">nationals</field><field name="wage_basis">contract</field><field name="sequence">10</field>
+            <field name="note">Public Institution for Social Security: 8 % and 11.5 % up to KWD 2,750, and 2.5 % more from the employee up to KWD 1,500 (PwC tax summaries; other guides describe the last band differently).</field>
+        </record>
+        <record id="p_kw_pifss_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_PIFSS_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.08</field>
+            <field name="date_from">2024-01-01</field><field name="source">Public Institution for Social Security: 8 % and 11.5 % up to KWD 2,750, and 2.5 % more from the employee up to KWD 1,500 (PwC tax summaries; other guides describe the last band differently). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_pifss_er" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_PIFSS_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.115</field>
+            <field name="date_from">2024-01-01</field><field name="source">Public Institution for Social Security: 8 % and 11.5 % up to KWD 2,750, and 2.5 % more from the employee up to KWD 1,500 (PwC tax summaries; other guides describe the last band differently). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_pifss_max" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_PIFSS_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">2750</field>
+            <field name="date_from">2024-01-01</field><field name="source">Public Institution for Social Security: 8 % and 11.5 % up to KWD 2,750, and 2.5 % more from the employee up to KWD 1,500 (PwC tax summaries; other guides describe the last band differently). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_pifss_ee2" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_PIFSS_EE2</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.025</field>
+            <field name="date_from">2024-01-01</field><field name="source">Public Institution for Social Security: 8 % and 11.5 % up to KWD 2,750, and 2.5 % more from the employee up to KWD 1,500 (PwC tax summaries; other guides describe the last band differently). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_pifss_max2" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_PIFSS_MAX2</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">1500</field>
+            <field name="date_from">2024-01-01</field><field name="source">Public Institution for Social Security: 8 % and 11.5 % up to KWD 2,750, and 2.5 % more from the employee up to KWD 1,500 (PwC tax summaries; other guides describe the last band differently). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_TIERS</field>
+            <field name="name">End of service: number of steps</field><field name="value">2</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_t1_years" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_T1_YEARS</field>
+            <field name="name">End of service: years of the step</field><field name="value">5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_T1_DAYS</field>
+            <field name="name">End of service: days of pay for each year of the step</field><field name="value">15</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_T2_DAYS</field>
+            <field name="name">End of service: days of pay for each year of the step</field><field name="value">30</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_cap_months" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_CAP_MONTHS</field>
+            <field name="name">End of service: most, in months of pay</field><field name="value">18</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_resign_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_RESIGN_TIERS</field>
+            <field name="name">End of service when resigning: number of steps</field><field name="value">3</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_r1_years" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_R1_YEARS</field>
+            <field name="name">End of service when resigning: from this many years</field><field name="value">3</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_r1_share" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_R1_SHARE</field>
+            <field name="name">End of service when resigning: share paid</field><field name="value">0.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_r2_years" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_R2_YEARS</field>
+            <field name="name">End of service when resigning: from this many years</field><field name="value">5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_r2_share" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_R2_SHARE</field>
+            <field name="name">End of service when resigning: share paid</field><field name="value">0.666667</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_r3_years" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_R3_YEARS</field>
+            <field name="name">End of service when resigning: from this many years</field><field name="value">10</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_eos_r3_share" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_EOS_R3_SHARE</field>
+            <field name="name">End of service when resigning: share paid</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 51 and 53 (legal guides). To confirm: whether the wage includes the allowances, and a 26-day month instead of 30. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_OT_DAY</field>
+            <field name="name">Overtime: rate by day</field><field name="value">1.25</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 66 to 68 (summary). Rest day: half more and another day of rest; a public holiday is paid double. No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_OT_NIGHT</field>
+            <field name="name">Overtime: rate at night</field><field name="value">1.25</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 66 to 68 (summary). Rest day: half more and another day of rest; a public holiday is paid double. No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_OT_REST</field>
+            <field name="name">Overtime: rate on a rest day or holiday</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 66 to 68 (summary). Rest day: half more and another day of rest; a public holiday is paid double. No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: the night begins at</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 66 to 68 (summary). Rest day: half more and another day of rest; a public holiday is paid double. No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_OT_NIGHT_TO</field>
+            <field name="name">Overtime: the night ends at</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Articles 66 to 68 (summary). Rest day: half more and another day of rest; a public holiday is paid double. No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_TIERS</field>
+            <field name="name">Sick leave: number of steps</field><field name="value">5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">15</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T2_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">10</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T2_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.75</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t3_days" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T3_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">10</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T3_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t4_days" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T4_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">10</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T4_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.25</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t5_days" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T5_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">30</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_kw_sick_t5_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">KW</field><field name="code">KW_SICK_T5_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Kuwait Labour Law 6 of 2010, Article 69 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_qa_grsia" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Qatar: GRSIA, citizens</field><field name="country_code">QA</field><field name="code">QA_GRSIA</field>
+            <field name="applies_to">nationals</field><field name="wage_basis">basic_housing</field><field name="sequence">10</field>
+            <field name="note">Social Insurance Law 1 of 2022: 7 % and 14 % up to QAR 100,000. The wage is basic salary, social allowance and housing up to QAR 6,000: register the insured wage on the contract when the housing is higher.</field>
+        </record>
+        <record id="p_qa_grsia_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_GRSIA_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.07</field>
+            <field name="date_from">2023-03-01</field><field name="source">Social Insurance Law 1 of 2022: 7 % and 14 % up to QAR 100,000. The wage is basic salary, social allowance and housing up to QAR 6,000: register the insured wage on the contract when the housing is higher. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_grsia_er" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_GRSIA_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.14</field>
+            <field name="date_from">2023-03-01</field><field name="source">Social Insurance Law 1 of 2022: 7 % and 14 % up to QAR 100,000. The wage is basic salary, social allowance and housing up to QAR 6,000: register the insured wage on the contract when the housing is higher. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_grsia_max" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_GRSIA_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">100000</field>
+            <field name="date_from">2023-03-01</field><field name="source">Social Insurance Law 1 of 2022: 7 % and 14 % up to QAR 100,000. The wage is basic salary, social allowance and housing up to QAR 6,000: register the insured wage on the contract when the housing is higher. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_eos_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_EOS_TIERS</field>
+            <field name="name">End of service: number of steps</field><field name="value">1</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 54: at least three weeks of basic salary a year. To confirm: citizens have a pension instead. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_eos_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_EOS_T1_DAYS</field>
+            <field name="name">End of service: days of pay for each year of the step</field><field name="value">21</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 54: at least three weeks of basic salary a year. To confirm: citizens have a pension instead. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_eos_min_years" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_EOS_MIN_YEARS</field>
+            <field name="name">End of service: least years of service</field><field name="value">1</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 54: at least three weeks of basic salary a year. To confirm: citizens have a pension instead. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_eos_foreign_only" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_EOS_FOREIGN_ONLY</field>
+            <field name="name">End of service: 1 = not for citizens</field><field name="value">1</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 54: at least three weeks of basic salary a year. To confirm: citizens have a pension instead. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_OT_DAY</field>
+            <field name="name">Overtime: rate by day</field><field name="value">1.25</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Articles 74 and 75 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_OT_NIGHT</field>
+            <field name="name">Overtime: rate at night</field><field name="value">1.5</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Articles 74 and 75 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_OT_REST</field>
+            <field name="name">Overtime: rate on a rest day or holiday</field><field name="value">2.5</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Articles 74 and 75 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: the night begins at</field><field name="value">21</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Articles 74 and 75 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_OT_NIGHT_TO</field>
+            <field name="name">Overtime: the night ends at</field><field name="value">6</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Articles 74 and 75 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_SICK_TIERS</field>
+            <field name="name">Sick leave: number of steps</field><field name="value">2</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 82. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">14</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 82. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">1</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 82. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_sick_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_SICK_T2_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">28</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 82. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_qa_sick_t2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">QA</field><field name="code">QA_SICK_T2_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.5</field>
+            <field name="date_from">2023-01-01</field><field name="source">Qatar Labour Law 14 of 2004, Article 82. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_bh_sio" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Bahrain: SIO, citizens</field><field name="country_code">BH</field><field name="code">BH_SIO</field>
+            <field name="applies_to">nationals</field><field name="wage_basis">contract</field><field name="sequence">10</field>
+            <field name="note">Social Insurance Organization: employee 7 % and 1 % unemployment; the employer share grows by one point a year to 20 % in 2028, up to BHD 4,000 (Mercans, ISSA). Resolution 41 of 2026 changes the wage basis from 1 January 2027.</field>
+        </record>
+        <record id="p_bh_sio_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIO_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.08</field>
+            <field name="date_from">2025-01-01</field><field name="source">Social Insurance Organization: employee 7 % and 1 % unemployment; the employer share grows by one point a year to 20 % in 2028, up to BHD 4,000 (Mercans, ISSA). Resolution 41 of 2026 changes the wage basis from 1 January 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sio_er" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIO_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.17</field>
+            <field name="date_from">2025-01-01</field><field name="source">Social Insurance Organization: employee 7 % and 1 % unemployment; the employer share grows by one point a year to 20 % in 2028, up to BHD 4,000 (Mercans, ISSA). Resolution 41 of 2026 changes the wage basis from 1 January 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sio_max" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIO_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">4000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Social Insurance Organization: employee 7 % and 1 % unemployment; the employer share grows by one point a year to 20 % in 2028, up to BHD 4,000 (Mercans, ISSA). Resolution 41 of 2026 changes the wage basis from 1 January 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sio_er_20260101" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIO_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.18</field>
+            <field name="date_from">2026-01-01</field><field name="source">Social Insurance Organization: employee 7 % and 1 % unemployment; the employer share grows by one point a year to 20 % in 2028, up to BHD 4,000 (Mercans, ISSA). Resolution 41 of 2026 changes the wage basis from 1 January 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sio_er_20270101" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIO_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.19</field>
+            <field name="date_from">2027-01-01</field><field name="source">Social Insurance Organization: employee 7 % and 1 % unemployment; the employer share grows by one point a year to 20 % in 2028, up to BHD 4,000 (Mercans, ISSA). Resolution 41 of 2026 changes the wage basis from 1 January 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sio_er_20280101" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIO_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.2</field>
+            <field name="date_from">2028-01-01</field><field name="source">Social Insurance Organization: employee 7 % and 1 % unemployment; the employer share grows by one point a year to 20 % in 2028, up to BHD 4,000 (Mercans, ISSA). Resolution 41 of 2026 changes the wage basis from 1 January 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_bh_siof" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Bahrain: SIO, foreign employees</field><field name="country_code">BH</field><field name="code">BH_SIOF</field>
+            <field name="applies_to">foreigners</field><field name="wage_basis">contract</field><field name="sequence">11</field>
+            <field name="note">The monthly contribution replaces the end-of-service benefit from March 2024. For service before that date, choose "Company benefit" on the contract or settle it apart.</field>
+        </record>
+        <record id="p_bh_siof_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIOF_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.01</field>
+            <field name="date_from">2024-03-01</field><field name="source">Social Insurance Organization: 1 % unemployment and 3 % work injury, and the monthly end-of-service contribution of the employer: 4.2 % in the first three years, then 8.4 % (from 1 March 2024). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_siof_er" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIOF_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.03</field>
+            <field name="date_from">2024-03-01</field><field name="source">Social Insurance Organization: 1 % unemployment and 3 % work injury, and the monthly end-of-service contribution of the employer: 4.2 % in the first three years, then 8.4 % (from 1 March 2024). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_siof_max" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIOF_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">4000</field>
+            <field name="date_from">2024-03-01</field><field name="source">Social Insurance Organization: 1 % unemployment and 3 % work injury, and the monthly end-of-service contribution of the employer: 4.2 % in the first three years, then 8.4 % (from 1 March 2024). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_siof_er2" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIOF_ER2</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.042</field>
+            <field name="date_from">2024-03-01</field><field name="source">Social Insurance Organization: 1 % unemployment and 3 % work injury, and the monthly end-of-service contribution of the employer: 4.2 % in the first three years, then 8.4 % (from 1 March 2024). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_siof_to_years2" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIOF_TO_YEARS2</field>
+            <field name="name">Social insurance: until this many years of service</field><field name="value">3</field>
+            <field name="date_from">2024-03-01</field><field name="source">Social Insurance Organization: 1 % unemployment and 3 % work injury, and the monthly end-of-service contribution of the employer: 4.2 % in the first three years, then 8.4 % (from 1 March 2024). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_siof_er3" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIOF_ER3</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.084</field>
+            <field name="date_from">2024-03-01</field><field name="source">Social Insurance Organization: 1 % unemployment and 3 % work injury, and the monthly end-of-service contribution of the employer: 4.2 % in the first three years, then 8.4 % (from 1 March 2024). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_siof_from_years3" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SIOF_FROM_YEARS3</field>
+            <field name="name">Social insurance: from this many years of service</field><field name="value">3</field>
+            <field name="date_from">2024-03-01</field><field name="source">Social Insurance Organization: 1 % unemployment and 3 % work injury, and the monthly end-of-service contribution of the employer: 4.2 % in the first three years, then 8.4 % (from 1 March 2024). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_OT_DAY</field>
+            <field name="name">Overtime: rate by day</field><field name="value">1.25</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_OT_NIGHT</field>
+            <field name="name">Overtime: rate at night</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_OT_REST</field>
+            <field name="name">Overtime: rate on a rest day or holiday</field><field name="value">2.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: the night begins at</field><field name="value">19</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_OT_NIGHT_TO</field>
+            <field name="name">Overtime: the night ends at</field><field name="value">7</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SICK_TIERS</field>
+            <field name="name">Sick leave: number of steps</field><field name="value">3</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012, Article 65 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">15</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012, Article 65 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012, Article 65 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sick_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SICK_T2_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">20</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012, Article 65 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sick_t2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SICK_T2_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012, Article 65 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sick_t3_days" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SICK_T3_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">20</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012, Article 65 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_bh_sick_t3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">BH</field><field name="code">BH_SICK_T3_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Bahrain Labour Law 36 of 2012, Article 65 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_om_spf" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Oman: Social Protection Fund, citizens</field><field name="country_code">OM</field><field name="code">OM_SPF</field>
+            <field name="applies_to">nationals</field><field name="wage_basis">contract</field><field name="sequence">10</field>
+            <field name="note">Social Protection Law 52 of 2023: all branches together. The limit of OMR 3,000 is that of the pension and work injury branches.</field>
+        </record>
+        <record id="p_om_spf_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SPF_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.08</field>
+            <field name="date_from">2026-07-01</field><field name="source">Social Protection Law 52 of 2023: all branches together. The limit of OMR 3,000 is that of the pension and work injury branches. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_spf_er" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SPF_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.145</field>
+            <field name="date_from">2026-07-01</field><field name="source">Social Protection Law 52 of 2023: all branches together. The limit of OMR 3,000 is that of the pension and work injury branches. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_spf_max" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SPF_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">3000</field>
+            <field name="date_from">2026-07-01</field><field name="source">Social Protection Law 52 of 2023: all branches together. The limit of OMR 3,000 is that of the pension and work injury branches. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_om_spff" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Oman: Social Protection Fund, foreign employees</field><field name="country_code">OM</field><field name="code">OM_SPFF</field>
+            <field name="applies_to">foreigners</field><field name="wage_basis">contract</field><field name="sequence">11</field>
+            <field name="note">Social Protection Law 52 of 2023: maternity 1 % and sick leave 1 %, paid by the employer.</field>
+        </record>
+        <record id="p_om_spff_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SPFF_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0</field>
+            <field name="date_from">2026-07-01</field><field name="source">Social Protection Law 52 of 2023: maternity 1 % and sick leave 1 %, paid by the employer. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_spff_er" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SPFF_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.02</field>
+            <field name="date_from">2026-07-01</field><field name="source">Social Protection Law 52 of 2023: maternity 1 % and sick leave 1 %, paid by the employer. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_spff_max" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SPFF_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">3000</field>
+            <field name="date_from">2026-07-01</field><field name="source">Social Protection Law 52 of 2023: maternity 1 % and sick leave 1 %, paid by the employer. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_eos_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_EOS_TIERS</field>
+            <field name="name">End of service: number of steps</field><field name="value">1</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023, Article 61: one month of basic salary a year. To confirm: citizens have a pension instead; the savings system from July 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_eos_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_EOS_T1_DAYS</field>
+            <field name="name">End of service: days of pay for each year of the step</field><field name="value">30</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023, Article 61: one month of basic salary a year. To confirm: citizens have a pension instead; the savings system from July 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_eos_foreign_only" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_EOS_FOREIGN_ONLY</field>
+            <field name="name">End of service: 1 = not for citizens</field><field name="value">1</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023, Article 61: one month of basic salary a year. To confirm: citizens have a pension instead; the savings system from July 2027. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_OT_DAY</field>
+            <field name="name">Overtime: rate by day</field><field name="value">1.25</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_OT_NIGHT</field>
+            <field name="name">Overtime: rate at night</field><field name="value">1.5</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_OT_REST</field>
+            <field name="name">Overtime: rate on a rest day or holiday</field><field name="value">2</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: the night begins at</field><field name="value">21</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_OT_NIGHT_TO</field>
+            <field name="name">Overtime: the night ends at</field><field name="value">5</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_TIERS</field>
+            <field name="name">Sick leave: number of steps</field><field name="value">4</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">21</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">1</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T2_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">14</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T2_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.75</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t3_days" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T3_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">35</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T3_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.5</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t4_days" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T4_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">112</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_om_sick_t4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">OM</field><field name="code">OM_SICK_T4_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">0.35</field>
+            <field name="date_from">2023-07-26</field><field name="source">Oman Labour Law 53 of 2023 (summary). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_jo_ssc" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Jordan: Social Security Corporation</field><field name="country_code">JO</field><field name="code">JO_SSC</field>
+            <field name="applies_to">all</field><field name="wage_basis">contract</field><field name="sequence">10</field>
+            <field name="note">Social Security Corporation: 7.5 % and 14.25 %; highest wage of 2026 JOD 3,733 (Petra news agency, May 2026).</field>
+        </record>
+        <record id="p_jo_ssc_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_SSC_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.075</field>
+            <field name="date_from">2026-01-01</field><field name="source">Social Security Corporation: 7.5 % and 14.25 %; highest wage of 2026 JOD 3,733 (Petra news agency, May 2026). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_ssc_er" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_SSC_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1425</field>
+            <field name="date_from">2026-01-01</field><field name="source">Social Security Corporation: 7.5 % and 14.25 %; highest wage of 2026 JOD 3,733 (Petra news agency, May 2026). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_ssc_max" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_SSC_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">3733</field>
+            <field name="date_from">2026-01-01</field><field name="source">Social Security Corporation: 7.5 % and 14.25 %; highest wage of 2026 JOD 3,733 (Petra news agency, May 2026). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_bands" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_BANDS</field>
+            <field name="name">Income tax: number of bands</field><field name="value">6</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b1_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B1_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">5000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B1_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.05</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b2_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B2_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">10000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B2_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.1</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b3_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B3_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">15000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B3_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.15</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b4_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B4_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">20000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B4_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.2</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b5_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B5_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">1000000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b5_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B5_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.25</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_b6_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_B6_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.3</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_exempt" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_EXEMPT</field>
+            <field name="name">Income tax: amount not taxed (per year)</field><field name="value">9000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_married" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_MARRIED</field>
+            <field name="name">Income tax: more when married (per year)</field><field name="value">9000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_ins" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_INS</field>
+            <field name="name">Income tax: 1 = after the employee's insurance</field><field name="value">0</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_extra_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_EXTRA_RATE</field>
+            <field name="name">Income tax: second levy, rate</field><field name="value">0.01</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_tax_extra_from" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_TAX_EXTRA_FROM</field>
+            <field name="name">Income tax: second levy, above (per year)</field><field name="value">200000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income Tax Law 34 of 2014 as amended (Deloitte, January 2026): JOD 9,000 for a person, 18,000 for a family; national contribution of 1 % above JOD 200,000. To confirm: the insurance share is not taken off here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_OT_DAY</field>
+            <field name="name">Overtime: rate by day</field><field name="value">1.25</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 59 (guides). No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_OT_NIGHT</field>
+            <field name="name">Overtime: rate at night</field><field name="value">1.25</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 59 (guides). No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_OT_REST</field>
+            <field name="name">Overtime: rate on a rest day or holiday</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 59 (guides). No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: the night begins at</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 59 (guides). No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_OT_NIGHT_TO</field>
+            <field name="name">Overtime: the night ends at</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 59 (guides). No separate night rate found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_SICK_TIERS</field>
+            <field name="name">Sick leave: number of steps</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 65: 14 days, and 14 more in hospital (guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of the step</field><field name="value">14</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 65: 14 days, and 14 more in hospital (guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_jo_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">JO</field><field name="code">JO_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of the pay in the step</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Jordan Labour Law 8 of 1996, Article 65: 14 days, and 14 more in hospital (guides). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_iq_ss" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Iraq: social security</field><field name="country_code">IQ</field><field name="code">IQ_SS</field>
+            <field name="applies_to">all</field><field name="wage_basis">contract</field><field name="sequence">10</field>
+            <field name="note">Retirement and Social Security Law 18 of 2023: 5 % and 12 % (25 % for oil companies); limits of 2023, later ones not found.</field>
+        </record>
+        <record id="p_iq_ss_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_SS_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.05</field>
+            <field name="date_from">2024-01-01</field><field name="source">Retirement and Social Security Law 18 of 2023: 5 % and 12 % (25 % for oil companies); limits of 2023, later ones not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_ss_er" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_SS_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.12</field>
+            <field name="date_from">2024-01-01</field><field name="source">Retirement and Social Security Law 18 of 2023: 5 % and 12 % (25 % for oil companies); limits of 2023, later ones not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_ss_min" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_SS_MIN</field>
+            <field name="name">Social insurance: lowest insured wage</field><field name="value">350000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Retirement and Social Security Law 18 of 2023: 5 % and 12 % (25 % for oil companies); limits of 2023, later ones not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_ss_max" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_SS_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">1750000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Retirement and Social Security Law 18 of 2023: 5 % and 12 % (25 % for oil companies); limits of 2023, later ones not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_bands" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_BANDS</field>
+            <field name="name">Income tax: number of bands</field><field name="value">4</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_b1_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_B1_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">250000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_b1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_B1_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.03</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_b2_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_B2_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">500000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_b2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_B2_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.05</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_b3_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_B3_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">1000000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_b3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_B3_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_b4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_B4_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.15</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_ins" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_INS</field>
+            <field name="name">Income tax: 1 = after the employee's insurance</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_exempt" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_EXEMPT</field>
+            <field name="name">Income tax: amount not taxed (per year)</field><field name="value">2500000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_married" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_MARRIED</field>
+            <field name="name">Income tax: more when married (per year)</field><field name="value">2000000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_iq_tax_child" model="ncollection.payroll.parameter">
+            <field name="country_code">IQ</field><field name="code">IQ_TAX_CHILD</field>
+            <field name="name">Income tax: more for each child (per year)</field><field name="value">200000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 113 of 1982 as amended (tax guides): IQD 2,500,000 for a person, 4,500,000 when married, 200,000 for each child. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_lb_nssf" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Lebanon: NSSF</field><field name="country_code">LB</field><field name="code">LB_NSSF</field>
+            <field name="applies_to">all</field><field name="wage_basis">contract</field><field name="sequence">10</field>
+            <field name="note">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found.</field>
+        </record>
+        <record id="p_lb_nssf_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">LB</field><field name="code">LB_NSSF_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.03</field>
+            <field name="date_from">2026-01-01</field><field name="source">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_lb_nssf_er" model="ncollection.payroll.parameter">
+            <field name="country_code">LB</field><field name="code">LB_NSSF_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.08</field>
+            <field name="date_from">2026-01-01</field><field name="source">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_lb_nssf_max" model="ncollection.payroll.parameter">
+            <field name="country_code">LB</field><field name="code">LB_NSSF_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">120000000</field>
+            <field name="date_from">2026-01-01</field><field name="source">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_lb_nssf_er2" model="ncollection.payroll.parameter">
+            <field name="country_code">LB</field><field name="code">LB_NSSF_ER2</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.06</field>
+            <field name="date_from">2026-01-01</field><field name="source">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_lb_nssf_max2" model="ncollection.payroll.parameter">
+            <field name="country_code">LB</field><field name="code">LB_NSSF_MAX2</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">18000000</field>
+            <field name="date_from">2026-01-01</field><field name="source">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_lb_nssf_max2_20260501" model="ncollection.payroll.parameter">
+            <field name="country_code">LB</field><field name="code">LB_NSSF_MAX2</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">28000000</field>
+            <field name="date_from">2026-05-01</field><field name="source">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_lb_nssf_er3" model="ncollection.payroll.parameter">
+            <field name="country_code">LB</field><field name="code">LB_NSSF_ER3</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.085</field>
+            <field name="date_from">2026-01-01</field><field name="source">National Social Security Fund: sickness and maternity 3 % and 8 % up to LBP 120,000,000; family benefits 6 % up to LBP 28,000,000 (Decree 2923 of April 2026, 18,000,000 before); end of service 8.5 % without a limit. No income tax is calculated: the limits of the bands were not found. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_ly_ssf" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Libya: Social Security Fund</field><field name="country_code">LY</field><field name="code">LY_SSF</field>
+            <field name="applies_to">all</field><field name="wage_basis">contract</field><field name="sequence">10</field>
+            <field name="note">Social Security Fund: 5.125 % and 14.35 % (15.375 % for a foreign branch), and the solidarity fund, 1 % of the employee (PwC tax summaries).</field>
+        </record>
+        <record id="p_ly_ssf_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_SSF_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.05125</field>
+            <field name="date_from">2024-01-01</field><field name="source">Social Security Fund: 5.125 % and 14.35 % (15.375 % for a foreign branch), and the solidarity fund, 1 % of the employee (PwC tax summaries). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_ssf_er" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_SSF_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1435</field>
+            <field name="date_from">2024-01-01</field><field name="source">Social Security Fund: 5.125 % and 14.35 % (15.375 % for a foreign branch), and the solidarity fund, 1 % of the employee (PwC tax summaries). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_ssf_ee2" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_SSF_EE2</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.01</field>
+            <field name="date_from">2024-01-01</field><field name="source">Social Security Fund: 5.125 % and 14.35 % (15.375 % for a foreign branch), and the solidarity fund, 1 % of the employee (PwC tax summaries). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_bands" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_BANDS</field>
+            <field name="name">Income tax: number of bands</field><field name="value">2</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_b1_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_B1_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">12000</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_b1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_B1_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.05</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_b2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_B2_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_ins" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_INS</field>
+            <field name="name">Income tax: 1 = after the employee's insurance</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_exempt" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_EXEMPT</field>
+            <field name="name">Income tax: amount not taxed (per year)</field><field name="value">1800</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_married" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_MARRIED</field>
+            <field name="name">Income tax: more when married (per year)</field><field name="value">600</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ly_tax_child" model="ncollection.payroll.parameter">
+            <field name="country_code">LY</field><field name="code">LY_TAX_CHILD</field>
+            <field name="name">Income tax: more for each child (per year)</field><field name="value">300</field>
+            <field name="date_from">2024-01-01</field><field name="source">Income Tax Law 7 of 2010 (PwC tax summaries): LYD 1,800 for a person, 2,400 when married, 300 for each child. The Jihad tax is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_ma_cnss" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Morocco: CNSS and AMO</field><field name="country_code">MA</field><field name="code">MA_CNSS</field>
+            <field name="applies_to">all</field><field name="wage_basis">paid</field><field name="sequence">10</field>
+            <field name="note">CNSS: 4.48 % and 8.98 % up to MAD 6,000; family allowances and training 8 % and health insurance (AMO) 2.26 % and 4.11 % without a limit.</field>
+        </record>
+        <record id="p_ma_cnss_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_CNSS_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.0448</field>
+            <field name="date_from">2026-01-01</field><field name="source">CNSS: 4.48 % and 8.98 % up to MAD 6,000; family allowances and training 8 % and health insurance (AMO) 2.26 % and 4.11 % without a limit. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_cnss_er" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_CNSS_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.0898</field>
+            <field name="date_from">2026-01-01</field><field name="source">CNSS: 4.48 % and 8.98 % up to MAD 6,000; family allowances and training 8 % and health insurance (AMO) 2.26 % and 4.11 % without a limit. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_cnss_max" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_CNSS_MAX</field>
+            <field name="name">Social insurance: highest insured wage</field><field name="value">6000</field>
+            <field name="date_from">2026-01-01</field><field name="source">CNSS: 4.48 % and 8.98 % up to MAD 6,000; family allowances and training 8 % and health insurance (AMO) 2.26 % and 4.11 % without a limit. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_cnss_er2" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_CNSS_ER2</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.08</field>
+            <field name="date_from">2026-01-01</field><field name="source">CNSS: 4.48 % and 8.98 % up to MAD 6,000; family allowances and training 8 % and health insurance (AMO) 2.26 % and 4.11 % without a limit. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_cnss_ee3" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_CNSS_EE3</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.0226</field>
+            <field name="date_from">2026-01-01</field><field name="source">CNSS: 4.48 % and 8.98 % up to MAD 6,000; family allowances and training 8 % and health insurance (AMO) 2.26 % and 4.11 % without a limit. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_cnss_er3" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_CNSS_ER3</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.0411</field>
+            <field name="date_from">2026-01-01</field><field name="source">CNSS: 4.48 % and 8.98 % up to MAD 6,000; family allowances and training 8 % and health insurance (AMO) 2.26 % and 4.11 % without a limit. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_bands" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_BANDS</field>
+            <field name="name">Income tax: number of bands</field><field name="value">6</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b1_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B1_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">40000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B1_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b2_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B2_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">60000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B2_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.1</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b3_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B3_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">80000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B3_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.2</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b4_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B4_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">100000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B4_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.3</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b5_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B5_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">180000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b5_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B5_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.34</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_b6_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_B6_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.37</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_ins" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_INS</field>
+            <field name="name">Income tax: 1 = after the employee's insurance</field><field name="value">1</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_expenses" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_EXPENSES</field>
+            <field name="name">Income tax: professional expenses, share of the pay</field><field name="value">0.25</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_expenses_cap" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_EXPENSES_CAP</field>
+            <field name="name">Income tax: professional expenses, most per year</field><field name="value">35000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_expenses_low" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_EXPENSES_LOW</field>
+            <field name="name">Income tax: professional expenses, share for a low pay</field><field name="value">0.35</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_expenses_low_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_EXPENSES_LOW_UPTO</field>
+            <field name="name">Income tax: low pay up to (per year)</field><field name="value">78000</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_credit" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_CREDIT</field>
+            <field name="name">Income tax: taken off the tax for each dependant (per year)</field><field name="value">600</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_tax_credit_max" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_TAX_CREDIT_MAX</field>
+            <field name="name">Income tax: most dependants counted</field><field name="value">6</field>
+            <field name="date_from">2026-01-01</field><field name="source">Income tax (IR) scale since the Finance Law 2025: professional expenses 35 % up to MAD 78,000 a year, else 25 %, at most 35,000; MAD 600 a year for each dependant, at most six. Seniority pay is not calculated. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_OT_DAY</field>
+            <field name="name">Overtime: rate by day</field><field name="value">1.25</field>
+            <field name="date_from">2024-01-01</field><field name="source">Labour Code (Law 65-99), Article 201: 25 % by day, 50 % at night; on a rest day 50 % by day and 100 % at night (the night rate of a rest day is not applied). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_OT_NIGHT</field>
+            <field name="name">Overtime: rate at night</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Labour Code (Law 65-99), Article 201: 25 % by day, 50 % at night; on a rest day 50 % by day and 100 % at night (the night rate of a rest day is not applied). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_OT_REST</field>
+            <field name="name">Overtime: rate on a rest day or holiday</field><field name="value">1.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">Labour Code (Law 65-99), Article 201: 25 % by day, 50 % at night; on a rest day 50 % by day and 100 % at night (the night rate of a rest day is not applied). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: the night begins at</field><field name="value">21</field>
+            <field name="date_from">2024-01-01</field><field name="source">Labour Code (Law 65-99), Article 201: 25 % by day, 50 % at night; on a rest day 50 % by day and 100 % at night (the night rate of a rest day is not applied). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_ma_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">MA</field><field name="code">MA_OT_NIGHT_TO</field>
+            <field name="name">Overtime: the night ends at</field><field name="value">6</field>
+            <field name="date_from">2024-01-01</field><field name="source">Labour Code (Law 65-99), Article 201: 25 % by day, 50 % at night; on a rest day 50 % by day and 100 % at night (the night rate of a rest day is not applied). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_tn_cnss" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Tunisia: CNSS</field><field name="country_code">TN</field><field name="code">TN_CNSS</field>
+            <field name="applies_to">all</field><field name="wage_basis">paid</field><field name="sequence">10</field>
+            <field name="note">CNSS: 9.68 % and 17.07 % since 2025, with the job-loss fund; work accidents depend on the activity and are not included.</field>
+        </record>
+        <record id="p_tn_cnss_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_CNSS_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.0968</field>
+            <field name="date_from">2025-01-01</field><field name="source">CNSS: 9.68 % and 17.07 % since 2025, with the job-loss fund; work accidents depend on the activity and are not included. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_cnss_er" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_CNSS_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1707</field>
+            <field name="date_from">2025-01-01</field><field name="source">CNSS: 9.68 % and 17.07 % since 2025, with the job-loss fund; work accidents depend on the activity and are not included. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_bands" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_BANDS</field>
+            <field name="name">Income tax: number of bands</field><field name="value">8</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b1_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B1_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">5000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B1_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b2_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B2_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">10000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B2_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.15</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b3_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B3_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">20000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B3_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.25</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b4_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B4_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">30000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B4_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.3</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b5_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B5_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">40000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b5_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B5_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.33</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b6_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B6_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">50000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b6_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B6_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.36</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b7_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B7_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">70000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b7_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B7_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.38</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_b8_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_B8_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.4</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_ins" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_INS</field>
+            <field name="name">Income tax: 1 = after the employee's insurance</field><field name="value">1</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_expenses" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_EXPENSES</field>
+            <field name="name">Income tax: professional expenses, share of the pay</field><field name="value">0.1</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_expenses_cap" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_EXPENSES_CAP</field>
+            <field name="name">Income tax: professional expenses, most per year</field><field name="value">2000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_expenses_net" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_EXPENSES_NET</field>
+            <field name="name">Income tax: 1 = professional expenses after the insurance</field><field name="value">1</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_married" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_MARRIED</field>
+            <field name="name">Income tax: more when married (per year)</field><field name="value">300</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_child" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_CHILD</field>
+            <field name="name">Income tax: more for each child (per year)</field><field name="value">100</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_child_max" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_CHILD_MAX</field>
+            <field name="name">Income tax: most children counted</field><field name="value">4</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_extra_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_EXTRA_RATE</field>
+            <field name="name">Income tax: second levy, rate</field><field name="value">0.005</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_extra_from" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_EXTRA_FROM</field>
+            <field name="name">Income tax: second levy, above (per year)</field><field name="value">5000</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_extra_all" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_EXTRA_ALL</field>
+            <field name="name">Income tax: second levy, 1 = on the whole income</field><field name="value">1</field>
+            <field name="date_from">2025-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_tn_tax_extra_rate_20270101" model="ncollection.payroll.parameter">
+            <field name="country_code">TN</field><field name="code">TN_TAX_EXTRA_RATE</field>
+            <field name="name">Income tax: second levy, rate</field><field name="value">0.01</field>
+            <field name="date_from">2027-01-01</field><field name="source">Income tax (IRPP) scale of the Finance Law 2025; professional expenses 10 %, at most TND 2,000; head of family TND 300, TND 100 for each of four children; solidarity contribution (CSS) 0.5 % until 2026, then 1 %. Head of family is taken as married here. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="scheme_dz_cnas" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Algeria: CNAS</field><field name="country_code">DZ</field><field name="code">DZ_CNAS</field>
+            <field name="applies_to">all</field><field name="wage_basis">paid</field><field name="sequence">10</field>
+            <field name="note">CNAS: 9 % and 26 % (some guides say 25.5 %).</field>
+        </record>
+        <record id="p_dz_cnas_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_CNAS_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.09</field>
+            <field name="date_from">2024-01-01</field><field name="source">CNAS: 9 % and 26 % (some guides say 25.5 %). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_cnas_er" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_CNAS_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.26</field>
+            <field name="date_from">2024-01-01</field><field name="source">CNAS: 9 % and 26 % (some guides say 25.5 %). Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_bands" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_BANDS</field>
+            <field name="name">Income tax: number of bands</field><field name="value">6</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b1_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B1_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">240000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B1_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b2_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B2_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">480000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B2_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.23</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b3_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B3_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">960000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B3_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.27</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b4_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B4_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">1920000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b4_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B4_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.3</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b5_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B5_UPTO</field>
+            <field name="name">Income tax: band up to (per year)</field><field name="value">3840000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b5_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B5_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.33</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_b6_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_B6_RATE</field>
+            <field name="name">Income tax: rate of the band</field><field name="value">0.35</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_ins" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_INS</field>
+            <field name="name">Income tax: 1 = after the employee's insurance</field><field name="value">1</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_free_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_FREE_UPTO</field>
+            <field name="name">Income tax: no tax up to this taxable income (per year)</field><field name="value">360000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_rebate" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_REBATE</field>
+            <field name="name">Income tax: part of the tax given back</field><field name="value">0.4</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_rebate_min" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_REBATE_MIN</field>
+            <field name="name">Income tax: least given back (per year)</field><field name="value">12000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_rebate_max" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_REBATE_MAX</field>
+            <field name="name">Income tax: most given back (per year)</field><field name="value">18000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_low_upto" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_LOW_UPTO</field>
+            <field name="name">Income tax: smoothing up to (per year)</field><field name="value">420000</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_low_factor" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_LOW_FACTOR</field>
+            <field name="name">Income tax: smoothing factor</field><field name="value">2.686275</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+        <record id="p_dz_tax_low_minus" model="ncollection.payroll.parameter">
+            <field name="country_code">DZ</field><field name="code">DZ_TAX_LOW_MINUS</field>
+            <field name="name">Income tax: smoothing amount taken off (per year)</field><field name="value">41887.5</field>
+            <field name="date_from">2024-01-01</field><field name="source">IRG on salaries since the Finance Law 2022: 40 % given back, DZD 1,000 to 1,500 a month; no tax up to DZD 30,000 a month; from 30,000 to 35,000 the tax is multiplied by 137/51, less 27,925/8. Secondary source, not checked against the official text: confirm before marking verified.</field>
+        </record>
+    </data>
+</odoo>

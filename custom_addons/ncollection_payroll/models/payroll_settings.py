@@ -30,12 +30,26 @@ class PayrollSettings(models.TransientModel):
     nc_night_to = fields.Float(string='Night ends at')
 
     nc_payroll_closing_day = fields.Integer(string='Payroll closing day',
-                                            help="Day of the month the payroll is closed; 31 = the last day. 0 = none.")
+                                            help="Day of the month the payroll is closed; 31 = the last day. "
+                                                 "0 = none.")
     nc_payroll_first_month = fields.Date(string='First payroll month',
                                          help="Payslips of earlier months are reported on the dashboard.")
     nc_contract_notice_days = fields.Integer(string='Contract expiry notice (days)')
     nc_papers_notice_days = fields.Integer(string='Work permit and visa expiry notice (days)')
     nc_payslip_leave_balance = fields.Boolean(string='Print the leave balance on the payslip')
+    nc_payslip_send = fields.Selection(
+        [('never', 'Only when someone asks'), ('confirmed', 'When confirmed'), ('paid', 'When paid')],
+        string='Send payslips to employees', required=True, default='never')
+    nc_payslip_send_to = fields.Selection([('work', 'Work e-mail'), ('private', 'Private e-mail')],
+                                          string='Send to', required=True, default='work')
+    nc_merged_entry = fields.Boolean('One entry per batch, without names')
+    nc_part_month = fields.Selection(
+        [('calendar', 'By the calendar days of the month'), ('working', 'By the working days of the month'),
+         ('thirty', 'One thirtieth for each day worked'), ('full', 'Always pay the whole month')],
+        string='Part of a month', required=True, default='calendar')
+    nc_late_leave = fields.Boolean(string='Settle late leave on the next payslip')
+    nc_late_leave_user_id = fields.Many2one('res.users', string='Person to tell about late leave',
+                                            domain="[('company_ids', 'in', company_id), ('share', '=', False)]")
     nc_annual_leave_type_id = fields.Many2one(
         'hr.leave.type', string='Annual leave type',
         domain="[('requires_allocation', '=', True), "
@@ -119,7 +133,8 @@ class PayrollSettings(models.TransientModel):
                 'nc_overtime_rate', 'nc_overtime_night_rate', 'nc_overtime_rest_rate', 'nc_night_from', 'nc_night_to',
                 'nc_payroll_closing_day', 'nc_payroll_first_month', 'nc_contract_notice_days', 'nc_papers_notice_days',
                 'nc_payslip_leave_balance', 'nc_annual_leave_type_id', 'nc_annual_leave_days', 'nc_leave_pay_basis',
-                'nc_leave_month_days', 'nc_provision_eos', 'nc_provision_leave']
+                'nc_leave_month_days', 'nc_provision_eos', 'nc_provision_leave', 'nc_part_month', 'nc_late_leave',
+                'nc_late_leave_user_id', 'nc_payslip_send', 'nc_payslip_send_to', 'nc_merged_entry']
 
     @api.model
     def default_get(self, fields_list):
@@ -131,7 +146,8 @@ class PayrollSettings(models.TransientModel):
                 values[name] = value.id if isinstance(value, models.BaseModel) else value
         for kind, (provision, _payout) in self._nc_provision_rules().items():
             rule = provision.sudo().with_company(company)
-            values.update({kind + '_expense_id': rule.account_debit.id, kind + '_liability_id': rule.account_credit.id})
+            values.update({kind + '_expense_id': rule.account_debit.id,
+                           kind + '_liability_id': rule.account_credit.id})
         employer = self._nc_insurance_rules()[1].sudo().with_company(company)
         values.update(insurance_expense_id=employer.account_debit[:1].id,
                       insurance_liability_id=employer.account_credit[:1].id)

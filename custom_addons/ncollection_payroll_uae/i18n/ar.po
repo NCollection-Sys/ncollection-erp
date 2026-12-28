@@ -94,7 +94,7 @@ msgid "Employee"
 msgstr "الموظف"
 
 #. module: ncollection_payroll_uae
-#. odoo-python
+#: model:ncollection.payroll.warning,name:ncollection_payroll_uae.warning_wps_person
 #: code:addons/ncollection_payroll_uae/models/wps.py:0
 msgid "Employees without a MOHRE person number (WPS)"
 msgstr "موظفون بدون رقم شخصي لوزارة الموارد البشرية (حماية الأجور)"
@@ -348,13 +348,18 @@ msgid "The MOHRE person number is a number of up to 14 digits."
 msgstr "الرقم الشخصي أرقام فقط بحد أقصى 14 رقمًا."
 
 #. module: ncollection_payroll_uae
+#: model:ncollection.payroll.warning,description:ncollection_payroll_uae.warning_wps_person
+msgid "The bank refuses a salary file without it."
+msgstr "يرفض البنك ملف الرواتب بدونه."
+
+#. module: ncollection_payroll_uae
 #: model:ir.model.fields,help:ncollection_payroll_uae.field_ncollection_payroll_settings__nc_wps_bank_id
 #: model:ir.model.fields,help:ncollection_payroll_uae.field_res_company__nc_wps_bank_id
 msgid "The company account the salaries are paid from; its bank needs a UAE routing code."
 msgstr "حساب الشركة الذي تُدفع منه الرواتب، ويجب أن يكون لبنكه رمز توجيه إماراتي."
 
 #. module: ncollection_payroll_uae
-#. odoo-python
+#: model:ncollection.payroll.warning,name:ncollection_payroll_uae.warning_wps_company
 #: code:addons/ncollection_payroll_uae/models/wps.py:0
 msgid "The company data for the WPS file is not complete"
 msgstr "بيانات الشركة لملف حماية الأجور غير مكتملة"
@@ -370,6 +375,11 @@ msgstr "الشركة ليس لها رقم منشأة (إعدادات الروا�
 #: code:addons/ncollection_payroll_uae/models/wps.py:0
 msgid "The company has no salaries bank account with a UAE routing code (Payroll Settings)."
 msgstr "الشركة ليس لها حساب رواتب برمز توجيه إماراتي (إعدادات الرواتب)."
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.warning,description:ncollection_payroll_uae.warning_wps_company
+msgid "The establishment number and the bank are in Payroll Settings."
+msgstr "رقم المنشأة والبنك في إعدادات الرواتب."
 
 #. module: ncollection_payroll_uae
 #. odoo-python

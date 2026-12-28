@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="warning_wps_person" model="ncollection.payroll.warning">
+            <field name="key">wps_person</field><field name="level">warning</field><field name="sequence">70</field>
+            <field name="name">Employees without a MOHRE person number (WPS)</field>
+            <field name="description">The bank refuses a salary file without it.</field>
+        </record>
+        <record id="warning_wps_company" model="ncollection.payroll.warning">
+            <field name="key">wps_company</field><field name="level">warning</field><field name="sequence">72</field>
+            <field name="name">The company data for the WPS file is not complete</field>
+            <field name="description">The establishment number and the bank are in Payroll Settings.</field>
+        </record>
+    </data>
+</odoo>

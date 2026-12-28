@@ -17,6 +17,10 @@
     <!-- Children of Allowance (so gross and net include them), told apart from pay by insurance and tax. -->
     <record id="cat_eos" model="hr.salary.rule.category"><field name="name">End of service</field><field name="code">EOS_PAY</field><field name="parent_id" ref="cat_alw"/></record>
     <record id="cat_leave_pay" model="hr.salary.rule.category"><field name="name">Leave paid out</field><field name="code">LEAVE_CASH</field><field name="parent_id" ref="cat_alw"/></record>
+    <record id="time_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public holiday</field><field name="code">NCPUBHOL</field><field name="display_code">PH</field>
+        <field name="color">10</field><field name="is_leave" eval="True"/>
+    </record>
     <record id="cat_comp" model="hr.salary.rule.category"><field name="name">Company contribution</field><field name="code">COMP</field></record>
 
     <data noupdate="1">
@@ -46,6 +50,13 @@
             <field name="amount_select">code</field>
             <field name="amount_python_compute">result = contract.nc_other_allowance</field>
         </record>
+        <record id="rule_prorata" model="hr.salary.rule">
+            <field name="name">Part of the month</field><field name="code">PRORATA</field><field name="sequence">13</field>
+            <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.part_month() != 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.part_month()</field>
+        </record>
         <record id="rule_overtime" model="hr.salary.rule">
             <field name="name">Overtime</field><field name="code">OVERTIME</field><field name="sequence">20</field>
             <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
@@ -72,6 +83,21 @@ result = contract.wage / payroll.month_days / payroll.day_hours</field>
             <field name="amount_python_compute">result_qty = inputs.OVERTIME_REST_HOURS.amount
 result_rate = payroll.overtime_rest_rate * 100
 result = contract.wage / payroll.month_days / payroll.day_hours</field>
+        </record>
+        <record id="rule_extra" model="hr.salary.rule">
+            <field name="name">Extra hours</field><field name="code">EXTRA</field><field name="sequence">23</field>
+            <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.EXTRA_HOURS) and inputs.EXTRA_HOURS.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result_qty = inputs.EXTRA_HOURS.amount
+result = contract.wage / payroll.month_days / payroll.day_hours</field>
+        </record>
+        <record id="rule_premium" model="hr.salary.rule">
+            <field name="name">Premiums</field><field name="code">PREMIUM</field><field name="sequence">24</field>
+            <field name="category_id" ref="cat_alw"/><field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.PREMIUM) and inputs.PREMIUM.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = inputs.PREMIUM.amount</field>
         </record>
         <record id="rule_bonus" model="hr.salary.rule">
             <field name="name">Bonuses</field><field name="code">BONUS</field><field name="sequence">30</field>
@@ -114,6 +140,13 @@ result = -(contract.wage / payroll.month_days)</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">result_qty = payroll.sick_unpaid_days
 result = -((contract.wage + contract.nc_housing_allowance + contract.nc_transport_allowance + contract.nc_other_allowance) / payroll.month_days)</field>
+        </record>
+        <record id="rule_late_leave" model="hr.salary.rule">
+            <field name="name">Leave of earlier months</field><field name="code">LATE_LEAVE</field><field name="sequence">112</field>
+            <field name="category_id" ref="cat_ded"/><field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.LATE_LEAVE) and inputs.LATE_LEAVE.amount != 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -inputs.LATE_LEAVE.amount</field>
         </record>
         <record id="rule_loan" model="hr.salary.rule">
             <field name="name">Loan installment</field><field name="code">LOAN</field><field name="sequence">120</field>
@@ -175,6 +208,14 @@ result = -((contract.wage + contract.nc_housing_allowance + contract.nc_transpor
             <field name="amount_python_compute">result = payroll.insurance_employer(categories.BASIC + categories.ALW - categories.EOS_PAY - categories.LEAVE_CASH)</field>
         </record>
 
+        <record id="rule_income_tax" model="hr.salary.rule">
+            <field name="name">Income tax</field><field name="code">INCOME_TAX</field><field name="sequence">135</field>
+            <field name="category_id" ref="cat_ded"/><field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.income_tax() > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -payroll.income_tax()</field>
+        </record>
+
         <record id="structure_base" model="hr.payroll.structure">
             <field name="name">NCollection base structure</field>
             <field name="code">NC_BASE</field>
@@ -183,15 +224,17 @@ result = -((contract.wage + contract.nc_housing_allowance + contract.nc_transpor
                 ref('rule_other_alw'), ref('rule_overtime'), ref('rule_gross'), ref('rule_unpaid'), ref('rule_loan'),
                 ref('rule_advance'), ref('rule_overtime_night'), ref('rule_overtime_rest'), ref('rule_bonus'),
                 ref('rule_sick'), ref('rule_deduction'), ref('rule_net'), ref('rule_eos'), ref('rule_leave_pay'),
-                ref('rule_eos_provision'), ref('rule_leave_provision')])]"/>
+                ref('rule_eos_provision'), ref('rule_leave_provision'), ref('rule_prorata'), ref('rule_extra'),
+                ref('rule_premium'), ref('rule_late_leave')])]"/>
         </record>
         <!-- Any country: insurance and end of service come from its scheme and parameters. -->
         <record id="structure_country" model="hr.payroll.structure">
-            <field name="name">Monthly with social insurance</field>
+            <field name="name">Monthly with social insurance and tax</field>
             <field name="code">NC_INS</field>
             <field name="company_id" ref="base.main_company"/>
             <field name="parent_id" ref="structure_base"/>
-            <field name="rule_ids" eval="[(6, 0, [ref('rule_insurance_employee'), ref('rule_insurance_employer')])]"/>
+            <field name="rule_ids" eval="[(6, 0, [ref('rule_insurance_employee'), ref('rule_insurance_employer'),
+                ref('rule_income_tax')])]"/>
         </record>
     </data>
 </odoo>

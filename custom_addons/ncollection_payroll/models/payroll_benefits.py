@@ -6,6 +6,7 @@ End of service of a contract (``nc_eos_scheme``):
   law      the law of the company's country, from its dated parameters (nothing when the country has none):
              <CC>_EOS_TIERS, <CC>_EOS_T<i>_YEARS (length of the tier; the last one is open), <CC>_EOS_T<i>_DAYS
              <CC>_EOS_MIN_YEARS, <CC>_EOS_CAP_MONTHS, <CC>_EOS_FULL_WAGE (1 = basic salary and allowances)
+             <CC>_EOS_FOREIGN_ONLY (1 = citizens have a pension instead)
              <CC>_EOS_RESIGN_TIERS, <CC>_EOS_R<i>_YEARS (from this service on), <CC>_EOS_R<i>_SHARE   all optional
            a localization may compute it itself (``_nc_eos_local``: the UAE)
   none     not entitled
@@ -25,12 +26,25 @@ class HrPayslip(models.Model):
     _inherit = 'hr.payslip'
 
     nc_currency_id = fields.Many2one(related='company_id.currency_id')
-    nc_gross_amount = fields.Monetary('Gross salary', compute='_compute_nc_amounts', currency_field='nc_currency_id')
-    nc_net_amount = fields.Monetary('Net salary', compute='_compute_nc_amounts', currency_field='nc_currency_id')
-    nc_company_cost = fields.Monetary('Cost to the company', compute='_compute_nc_amounts',
+    nc_gross_amount = fields.Monetary('Gross salary', compute='_compute_nc_amounts', store=True,
+                                      currency_field='nc_currency_id')
+    nc_net_amount = fields.Monetary('Net salary', compute='_compute_nc_amounts', store=True,
+                                    currency_field='nc_currency_id')
+    nc_company_cost = fields.Monetary('Cost to the company', compute='_compute_nc_amounts', store=True,
                                       currency_field='nc_currency_id',
                                       help="Gross salary, the employer's insurance share and the provisions, without "
                                            "the days not paid and what the provisions already carried.")
+
+    # where the employee worked when the payslip was made: a later move does not rewrite the reports
+    nc_department_id = fields.Many2one('hr.department', string='Department', compute='_compute_nc_place', store=True,
+                                       index=True)
+    nc_job_id = fields.Many2one('hr.job', string='Job position', compute='_compute_nc_place', store=True)
+
+    @api.depends('contract_id', 'employee_id')
+    def _compute_nc_place(self):
+        for slip in self:
+            version = (slip.contract_id or slip.employee_id.version_id).sudo()
+            slip.nc_department_id, slip.nc_job_id = version.department_id, version.job_id
 
     @api.depends('line_ids.total', 'line_ids.code', 'line_ids.category_id')
     def _compute_nc_amounts(self):
@@ -89,6 +103,9 @@ class HrPayslip(models.Model):
         prefix = country + '_EOS_'
         count = int(optional(prefix + 'TIERS', country))
         if not count or (not accrual and years < optional(prefix + 'MIN_YEARS', country)):
+            return 0.0
+        citizen = version.employee_id.country_id == version.company_id.country_id
+        if citizen and optional(prefix + 'FOREIGN_ONLY', country):
             return 0.0
         wage = version.wage
         if optional(prefix + 'FULL_WAGE', country):
@@ -201,7 +218,9 @@ class HrPayslip(models.Model):
             scheme = Scheme._nc_for(version)
             if code and not scheme and not version.nc_insurance_exempt:
                 scheme = Scheme.sudo().search([('code', '=', code)], limit=1)
-            return rnd(scheme._nc_shares(version, param, optional, paid)[share]) if scheme else 0.0
+            return rnd(scheme._nc_shares(
+                version, param, optional, paid,
+                slip._nc_service_years(version, slip.date_to))[share]) if scheme else 0.0
 
         return {'eos_benefit': eos_benefit, 'eos_provision': eos_provision, 'leave_provision': leave_provision,
                 'leave_pay': leave_pay,

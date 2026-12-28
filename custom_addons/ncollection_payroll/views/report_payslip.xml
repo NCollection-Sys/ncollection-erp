@@ -1,12 +1,227 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="report_payslip_leave" inherit_id="payroll.report_payslip">
-        <xpath expr="//p[hasclass('text-right')]" position="before">
-            <t t-set="nc_leave" t-value="o._nc_leave_balance_to_print()"/>
-            <p t-if="nc_leave" class="nc-payslip-leave">
-                <strong>Days left:</strong> <span t-esc="nc_leave['name']"/>
-                <span t-esc="nc_leave['days']" t-options='{"widget": "float", "precision": 2}'/>
-            </p>
-        </xpath>
+    <!-- THE PAYSLIP AND THE PAYROLL JOURNAL, printed like every other document of the system: the same letterhead, colours,
+         tables and font (Configure Document Layout), and their own rows in Print Settings (title, logo, colours, font,
+         paper, stamp). The o_nc_* classes are drawn by the Professional layout (ncollection_branding); under another
+         layout the data tables take Odoo's own report classes, so that layout draws them as it draws invoice lines.
+         OCA's report action, bank links and print menus stay; only the document is ours. -->
+    <record id="payroll.action_report_payslip" model="ir.actions.report">
+        <field name="report_name">ncollection_payroll.report_payslip</field>
+        <field name="report_file">ncollection_payroll.report_payslip</field>
+        <field name="print_report_name">object._nc_print_filename()</field>
+    </record>
+
+    <template id="report_payslip_style">
+        <style>
+            .nc-slip th { text-align: left; }
+            .nc-slip .nc-num { direction: ltr; text-align: right; white-space: nowrap; }
+            .nc-slip.nc-rtl th { text-align: right; }
+            .nc-slip.nc-rtl .nc-num { text-align: left; }
+            .nc-slip table { width: 100%; }
+            .nc-slip .nc-sum td { font-weight: bold; }
+            .nc-slip table.nc-info { margin: 0 0 5mm 0; border: 0 none !important; }
+            .nc-slip table.nc-info td { width: 25%; padding: 0 2mm 2.5mm 0 !important; vertical-align: top; border: 0 none !important; background: transparent; }
+            .nc-slip.nc-rtl table.nc-info td { padding: 0 0 2.5mm 2mm !important; }
+            .nc-slip .nc-figure { font-size: 17pt; font-weight: bold; line-height: 1.2; white-space: nowrap; }
+            .nc-slip .nc-close { page-break-inside: avoid; }
+            .nc-journal table.o_nc_table td { font-size: 8pt; padding: 1.3mm 1.6mm; }
+            .nc-journal table.o_nc_table th { padding: 1.6mm; }
+            /* the choices of Payslip Layout, over the tables of the document design */
+            .nc-slip.nc-slip-boxed table.o_nc_table th, .nc-slip.nc-slip-boxed table.o_nc_table td { border: 0.2mm solid #cfd8e1 !important; }
+            .nc-slip.nc-slip-striped table.o_nc_table tbody tr:nth-child(even) td { background: #f4f7fa; }
+            .nc-slip.nc-slip-bold table.o_nc_table thead th { background: #1b2a3a; color: #ffffff; }
+            .nc-slip.nc-slip-compact table.o_nc_table th, .nc-slip.nc-slip-compact table.o_nc_table td { padding: 0.8mm 2mm; }
+        </style>
+        <style t-if="nc_stock">
+            .nc-slip .o_nc_label { color: #5c6670; font-size: 8.4pt; font-weight: bold; margin-bottom: 0.6mm; }
+            .nc-slip table.o_nc_table { margin: 0 0 5mm 0; }
+            .nc-slip table.o_nc_table th, .nc-slip table.o_nc_table td { padding: 1.8mm 2.4mm; }
+            .nc-slip table.o_nc_amount { margin: 0 0 5mm 0; }
+            .nc-slip table.o_nc_amount, .nc-slip table.o_nc_signatures { border: 0 none !important; background: transparent; }
+            .nc-slip table.o_nc_amount td { border: 0.25mm solid #ced4da !important; padding: 2.6mm 3.2mm; background: #f8f9fa; }
+            .nc-slip .o_nc_note { color: #495057; }
+            .nc-slip table.o_nc_signatures { margin-top: 14mm; }
+            .nc-slip table.o_nc_signatures td { width: 45%; border: 0 none !important; border-top: 0.3mm solid #8a99a8 !important; padding-top: 1.2mm; color: #5c6670; }
+            .nc-slip table.o_nc_signatures td.o_nc_gap { width: 10%; border-top: 0 none !important; }
+        </style>
     </template>
+
+    <template id="report_payslip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="ncollection_payroll.report_payslip_document" t-lang="o._nc_print_lang()"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- one table of the payslip: pay, deductions, the employer's contributions -->
+    <template id="report_payslip_section">
+        <table t-att-class="nc_data_class">
+            <thead>
+                <tr><th t-out="section['title']"/>
+                    <th class="nc-num" style="width: 24%">Amount</th>
+                    <th t-if="layout['nc_slip_ytd']" class="nc-num" style="width: 24%">Year to date</th></tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="section['lines']" t-as="row">
+                    <td><span t-out="row['name']"/></td>
+                    <td class="nc-num"><span t-out="row['total']" t-options="money"/></td>
+                    <td t-if="layout['nc_slip_ytd']" class="nc-num"><span t-out="row['year']" t-options="money"/></td>
+                </tr>
+                <tr class="nc-sum">
+                    <td>Total</td>
+                    <td class="nc-num"><span t-out="section['total']" t-options="money"/></td>
+                    <td t-if="layout['nc_slip_ytd']" class="nc-num"><span t-out="section['year']" t-options="money"/></td>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="report_payslip_document">
+        <t t-set="o" t-value="o.with_context(lang=o._nc_print_lang())"/>
+        <t t-set="layout" t-value="o._nc_layout()"/>
+        <t t-set="currency" t-value="o.company_id.currency_id"/>
+        <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': currency}"/>
+        <t t-set="nc_stock" t-value="not o._nc_professional_layout()"/>
+        <t t-set="nc_data_class" t-value="'o_nc_table table o_main_table' if nc_stock else 'o_nc_table'"/>
+        <t t-set="nc_plain_class" t-value="' o_ignore_layout_styling' if nc_stock else ''"/>
+        <t t-set="nc_sections" t-value="o._nc_print_sections()"/>
+        <t t-set="nc_details" t-value="o._nc_print_details()"/>
+        <t t-set="nc_words" t-value="o._nc_net_in_words()"/>
+        <t t-call="web.external_layout">
+            <t t-set="layout_document_title"><span>Payslip</span> <span t-field="o.date_from" t-options="{'format': 'MMMM yyyy'}"/></t>
+            <div t-attf-class="page nc-slip nc-slip-{{layout['nc_slip_style']}} {{'nc-rtl' if o._nc_print_rtl() else ''}}">
+                <t t-call="ncollection_payroll.report_payslip_style"/>
+                <table t-attf-class="nc-info#{nc_plain_class}">
+                    <tr t-foreach="range(0, len(nc_details), 4)" t-as="first">
+                        <td t-foreach="nc_details[first:first + 4]" t-as="pair">
+                            <div class="o_nc_label" t-out="pair[0]"/><div><span t-att-dir="pair[2]" t-out="pair[1]"/></div>
+                        </td>
+                        <td t-foreach="range(4 - len(nc_details[first:first + 4]))" t-as="empty"/>
+                    </tr>
+                </table>
+                <t t-foreach="[s for s in nc_sections if s['kind'] != 'company']" t-as="section">
+                    <t t-call="ncollection_payroll.report_payslip_section"/>
+                </t>
+                <table t-attf-class="#{'o_nc_amount' if nc_stock else 'o_nc_table o_nc_amount'}#{nc_plain_class}">
+                    <tbody><tr>
+                        <td style="width: 38%;"><div class="o_nc_label">Net salary</div>
+                            <div class="nc-figure"><span dir="ltr" t-out="o.nc_net_amount" t-options="money"/></div></td>
+                        <td t-if="nc_words"><div class="o_nc_label">Amount in words</div><div t-out="nc_words"/></td>
+                    </tr></tbody>
+                </table>
+                <t t-foreach="[s for s in nc_sections if s['kind'] == 'company']" t-as="section">
+                    <t t-call="ncollection_payroll.report_payslip_section"/>
+                </t>
+                <table t-if="layout['nc_slip_days'] and o.worked_days_line_ids" t-att-class="nc_data_class">
+                    <thead><tr><th>Days and hours</th><th class="nc-num" style="width: 24%">Days</th>
+                        <th class="nc-num" style="width: 24%">Hours</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="o.worked_days_line_ids" t-as="day">
+                            <td><span t-out="day.nc_type_id.sudo().name or day.name"/></td>
+                            <td class="nc-num"><span t-out="day.number_of_days" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                            <td class="nc-num"><span t-out="day.number_of_hours" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="nc-close">
+                    <t t-set="nc_leave" t-value="layout['nc_payslip_leave_balance'] and o._nc_leave_balance_to_print()"/>
+                    <p t-if="nc_leave" class="nc-payslip-leave o_nc_note">
+                        <strong>Days left:</strong> <span t-out="nc_leave['name']"/>
+                        <span t-out="nc_leave['days']" t-options="{'widget': 'float', 'precision': 2}"/>
+                    </p>
+                    <p t-if="layout['nc_slip_note']" class="o_nc_note" style="white-space: pre-line" t-out="layout['nc_slip_note']"/>
+                    <table t-if="layout['nc_slip_signature']" t-attf-class="o_nc_signatures#{nc_plain_class}">
+                        <tr><td>Employer's signature</td><td class="o_nc_gap"/><td>Employee's signature</td></tr>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Payroll journal of a batch: employees by salary rule -->
+    <record id="paperformat_landscape" model="report.paperformat">
+        <field name="name">Payroll journal (A4 landscape)</field>
+        <field name="format">A4</field><field name="orientation">Landscape</field>
+        <field name="margin_top">34</field><field name="margin_bottom">18</field>
+        <field name="margin_left">10</field><field name="margin_right">10</field>
+        <field name="header_spacing">29</field><field name="dpi">90</field>
+    </record>
+    <record id="action_report_payroll_journal" model="ir.actions.report">
+        <field name="name">Payroll Journal</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ncollection_payroll.report_payroll_journal</field>
+        <field name="report_file">ncollection_payroll.report_payroll_journal</field>
+        <field name="print_report_name">'Payroll Journal - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_landscape"/>
+        <field name="binding_model_id" ref="payroll.model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+    </record>
+    <template id="report_payroll_journal">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="table" t-value="o._nc_journal_table()"/>
+                <t t-set="number" t-value="{'widget': 'float', 'precision': o.company_id.currency_id.decimal_places}"/>
+                <t t-set="nc_stock" t-value="not o._nc_professional_layout()"/>
+                <t t-call="web.external_layout">
+                    <t t-set="layout_document_title"><span>Payroll Journal</span></t>
+                    <div t-attf-class="page nc-slip nc-journal {{'nc-rtl' if o._nc_print_rtl() else ''}}">
+                        <t t-call="ncollection_payroll.report_payslip_style"/>
+                        <p class="muted"><span t-field="o.name"/> · <span t-field="o.date_start"/> - <span t-field="o.date_end"/>
+                            · <span t-out="o.company_id.currency_id.name"/></p>
+                        <table t-att-class="'o_nc_table table o_main_table' if nc_stock else 'o_nc_table'">
+                            <thead><tr><th>Employee</th><th t-if="table['departments']">Department</th>
+                                <th t-foreach="table['columns']" t-as="column" class="nc-num" t-out="column[1]"/></tr></thead>
+                            <tbody>
+                                <tr t-foreach="table['rows']" t-as="row">
+                                    <td t-out="row['slip'].employee_id.name"/>
+                                    <td t-if="table['departments']" t-out="row['slip'].nc_department_id.sudo().name or ''"/>
+                                    <td t-foreach="row['figures']" t-as="figure" class="nc-num">
+                                        <span t-if="figure" t-out="figure" t-options="number"/></td>
+                                </tr>
+                                <tr class="nc-sum"><td>Total</td><td t-if="table['departments']"/>
+                                    <td t-foreach="table['totals']" t-as="figure" class="nc-num">
+                                        <span t-out="figure" t-options="number"/></td></tr>
+                            </tbody>
+                        </table>
+                        <table t-attf-class="o_nc_signatures#{' o_ignore_layout_styling' if nc_stock else ''}">
+                            <tr><td><span>Prepared by</span>: <span t-out="o.nc_submitted_by.name or ''"/></td><td class="o_nc_gap"/>
+                                <td><span>Approved by</span>: <span t-out="o.nc_approved_by.name or ''"/></td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Print Settings and stamps: one row per document. A salary document is stamped only when someone turns it on. -->
+    <record id="doc_type_payslip" model="ncollection.document.type">
+        <field name="name">Payslip</field>
+        <field name="code">payslip</field>
+        <field name="sequence">200</field>
+        <field name="nc_show_stamp" eval="False"/>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('payroll.group_payroll_manager')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('payroll.action_report_payslip')])]"/>
+    </record>
+    <record id="doc_type_payroll_journal" model="ncollection.document.type">
+        <field name="name">Payroll Journal</field>
+        <field name="code">payroll_journal</field>
+        <field name="sequence">201</field>
+        <field name="nc_show_stamp" eval="False"/>
+        <field name="manager_group_ids" eval="[(6, 0, [ref('payroll.group_payroll_manager')])]"/>
+        <field name="report_ids" eval="[(6, 0, [ref('ncollection_payroll.action_report_payroll_journal')])]"/>
+    </record>
+    <record id="action_payroll_print_settings" model="ir.actions.act_window">
+        <field name="name">Print Settings</field>
+        <field name="res_model">ncollection.document.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('ncollection_branding.view_document_type_print_settings_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('ncollection_branding.view_document_type_print_settings_form')})]"/>
+        <field name="domain">[('code', 'in', ['payslip', 'payroll_journal'])]</field>
+    </record>
+    <menuitem id="menu_payroll_print_settings" name="Print Settings" parent="payroll.payroll_menu_configuration" sequence="3"
+              action="action_payroll_print_settings" groups="payroll.group_payroll_manager"/>
 </odoo>

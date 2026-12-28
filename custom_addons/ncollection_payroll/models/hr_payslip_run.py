@@ -5,6 +5,8 @@ Approval is refused while any payslip of the batch used an unverified payroll pa
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .hr_payslip import NC_INTERNAL
+
 
 class HrPayslipRun(models.Model):
     _inherit = 'hr.payslip.run'
@@ -47,6 +49,9 @@ class HrPayslipRun(models.Model):
             run.nc_total_net = sum(lines.filtered(lambda ln: ln.code == 'NET').mapped('total'))
             run.nc_total_gross = sum(lines.filtered(lambda ln: ln.code == 'GROSS').mapped('total'))
 
+    def action_nc_work_entries(self):
+        return self.slip_ids.filtered(lambda s: s.state != 'cancel').action_nc_work_entries()
+
     def action_nc_submit(self):
         for run in self:
             if not run.slip_ids:
@@ -80,8 +85,13 @@ class HrPayslipRun(models.Model):
             if run.nc_approval_state != 'approved':
                 raise UserError(self.env._("Approve the batch first."))
             # one by one: OCA action_payslip_done is not multi-record safe
-            for slip in run.slip_ids.filtered(lambda s: s.state in ('draft', 'verify')):
-                slip.with_context(without_compute_sheet=True).action_payslip_done()   # the approved figures
+            slips = run.slip_ids.filtered(lambda s: s.state in ('draft', 'verify'))
+            merged = run.company_id.nc_merged_entry
+            context = {'nc_payroll_merge': NC_INTERNAL} if merged else {}
+            for slip in slips:
+                slip.with_context(without_compute_sheet=True, **context).action_payslip_done()   # the approved figures
+            if merged:
+                slips._nc_merge_entries(run.name)
         return self.close_payslip_run()
 
     def unlink(self):

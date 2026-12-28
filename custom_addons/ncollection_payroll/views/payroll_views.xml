@@ -69,12 +69,26 @@
         <field name="model">ncollection.payroll.parameter</field>
         <field name="arch" type="xml">
             <list string="Payroll parameters" decoration-warning="not verified">
-                <field name="country_code"/><field name="code"/><field name="name"/><field name="value"/>
-                <field name="date_from"/><field name="verified"/><field name="verified_by" optional="show"/>
+                <field name="country_code" string="Country" width="60px"/><field name="name"/>
+                <field name="code" optional="hide"/><field name="value" width="130px"/>
+                <field name="date_from" width="120px"/><field name="verified" width="70px"/>
+                <field name="verified_by" optional="hide"/>
                 <field name="source" optional="hide"/>
                 <button name="action_verify" type="object" string="Mark verified" invisible="verified"
                         groups="payroll.group_payroll_manager"/>
             </list>
+        </field>
+    </record>
+    <record id="view_payroll_parameter_search" model="ir.ui.view">
+        <field name="name">ncollection.payroll.parameter.search</field>
+        <field name="model">ncollection.payroll.parameter</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="country_code"/><field name="code"/><field name="name"/>
+                <filter name="unverified" string="Not verified" domain="[('verified', '=', False)]"/>
+                <group><filter name="by_country" string="Country" context="{'group_by': 'country_code'}"/>
+                    <filter name="by_code" string="Code" context="{'group_by': 'code'}"/></group>
+            </search>
         </field>
     </record>
     <record id="action_payroll_parameter" model="ir.actions.act_window">
@@ -82,8 +96,15 @@
         <field name="res_model">ncollection.payroll.parameter</field>
         <field name="view_mode">list,form</field>
     </record>
+    <record id="action_payroll_parameter_country" model="ir.actions.server">
+        <field name="name">Payroll Parameters</field>
+        <field name="model_id" ref="model_ncollection_payroll_parameter"/>
+        <field name="state">code</field>
+        <field name="code">action = model._nc_open('ncollection_payroll.action_payroll_parameter')</field>
+        <field name="group_ids" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+    </record>
     <menuitem id="menu_payroll_parameter" name="Payroll Parameters" parent="payroll.payroll_menu_configuration"
-              action="action_payroll_parameter" sequence="50" groups="payroll.group_payroll_user"/>
+              action="action_payroll_parameter_country" sequence="50" groups="payroll.group_payroll_user"/>
 
     <!-- Payroll register: the computed lines, pivot by employee x rule (exportable) -->
     <record id="action_payroll_register" model="ir.actions.act_window">
@@ -149,6 +170,7 @@
                 <field name="nc_insurance_exempt"/>
                 <field name="nc_insurance_scheme_id" invisible="nc_insurance_exempt" options="{'no_create': True}"/>
                 <field name="nc_insurance_wage" invisible="nc_insurance_exempt"/>
+                <field name="nc_tax_exempt"/><field name="nc_tax_allowance" invisible="nc_tax_exempt"/>
                 <field name="nc_eos_scheme"/><field name="nc_eos_days" invisible="nc_eos_scheme != 'company'"/>
             </xpath>
         </field>

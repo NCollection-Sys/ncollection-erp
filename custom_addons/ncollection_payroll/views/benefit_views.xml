@@ -24,12 +24,17 @@
                     </group>
                     <p class="text-muted">
                         The shares and the limits of the insured wage are Payroll Parameters whose codes begin with the
-                        code of the scheme: _EE (employee), _ER (employer), _MIN, _MAX.
+                        code of the scheme: _EE (employee), _ER (employer), _MIN, _MAX. A second branch adds 2: _EE2, _ER2, _MAX2.
                     </p>
                     <field name="note" placeholder="Notes"/>
                 </sheet>
             </form>
         </field>
+    </record>
+    <record id="view_insurance_scheme_search" model="ir.ui.view">
+        <field name="name">ncollection.payroll.insurance.scheme.search</field>
+        <field name="model">ncollection.payroll.insurance.scheme</field>
+        <field name="arch" type="xml"><search><field name="country_code"/><field name="name"/><field name="code"/></search></field>
     </record>
     <record id="action_insurance_scheme" model="ir.actions.act_window">
         <field name="name">Social Insurance Schemes</field>
@@ -55,6 +60,9 @@
                     <field name="nc_insurance_scheme_id" invisible="nc_insurance_exempt" options="{'no_create': True}"
                            placeholder="By the country and the nationality"/>
                     <field name="nc_insurance_wage" invisible="nc_insurance_exempt"/>
+                    <separator string="Income Tax"/>
+                    <field name="nc_tax_exempt"/>
+                    <field name="nc_tax_allowance" invisible="nc_tax_exempt"/>
                     <separator string="End of Service"/>
                     <field name="nc_eos_scheme"/>
                     <field name="nc_eos_days" invisible="nc_eos_scheme != 'company'"/>

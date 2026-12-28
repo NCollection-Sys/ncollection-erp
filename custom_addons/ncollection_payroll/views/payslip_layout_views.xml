@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payslip_layout_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.payslip.layout.form</field>
+        <field name="model">ncollection.payroll.payslip.layout</field>
+        <field name="arch" type="xml">
+            <form string="Payslip Layout">
+                <field name="company_id" invisible="1"/><field name="has_payslip" invisible="1"/>
+                <div class="row">
+                    <div class="col-12 col-lg-4">
+                        <group>
+                            <field name="nc_slip_style"/>
+                            <field name="nc_slip_days" widget="boolean_toggle"/>
+                            <field name="nc_payslip_leave_balance" widget="boolean_toggle"/>
+                            <field name="nc_slip_ytd" widget="boolean_toggle"/>
+                            <field name="nc_ytd_month" invisible="not nc_slip_ytd"/>
+                            <field name="nc_slip_company_cost" widget="boolean_toggle"/>
+                            <field name="nc_slip_bank" widget="boolean_toggle"/>
+                            <field name="nc_slip_signature" widget="boolean_toggle"/>
+                            <field name="nc_slip_note" placeholder="For example: this document is confidential"/>
+                        </group>
+                        <p class="text-muted">The design, colours and font are those of the company's other documents. The title, logo, colours and paper of the payslip are in Print Settings.</p>
+                    </div>
+                    <div class="col-12 col-lg-8">
+                        <field name="preview" widget="iframe_wrapper" class="nc_payslip_preview w-100" invisible="not has_payslip"/>
+                        <p class="text-muted" invisible="has_payslip">The preview appears once a payslip is computed.</p>
+                    </div>
+                </div>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_payslip_layout" model="ir.actions.act_window">
+        <field name="name">Payslip Layout</field>
+        <field name="res_model">ncollection.payroll.payslip.layout</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+    <menuitem id="menu_payslip_layout" name="Payslip Layout" parent="payroll.payroll_menu_configuration" sequence="2"
+              action="action_payslip_layout" groups="payroll.group_payroll_manager"/>
+    <record id="view_payslip_form_send" model="ir.ui.view">
+        <field name="name">hr.payslip.form.nc.send</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_nc_print" type="object" string="Print" invisible="state == 'cancel'"/>
+                <button name="action_nc_send" type="object" string="Send by e-mail" invisible="state != 'done'"
+                        confirm="Send this payslip to the employee?"/>
+            </xpath>
+            <xpath expr="//group[@name='right']" position="inside">
+                <field name="nc_send_state" invisible="not nc_send_state"/>
+                <field name="nc_sent_on" invisible="not nc_sent_on"/>
+                <field name="nc_merged" invisible="not nc_merged"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_payslip_run_form_print" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.nc.print</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_run_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_nc_recompute" type="object" string="Compute again"
+                        invisible="state != 'draft' or nc_approval_state != 'draft' or not slip_ids"/>
+                <button name="action_nc_print_payslips" type="object" string="Print payslips" invisible="not slip_ids"/>
+                <button name="action_nc_print_journal" type="object" string="Payroll journal" invisible="not slip_ids"
+                        groups="payroll.group_payroll_manager"/>
+                <button name="action_nc_send" type="object" string="Send payslips" invisible="state != 'close'"
+                        confirm="Send each employee their payslip by e-mail?"/>
+                <button name="action_nc_cancel_payslips" type="object" string="Cancel payslips" invisible="state != 'close'"
+                        confirm="The salary entries of this batch are reversed. Go on?"
+                        groups="payroll.group_payroll_manager"/>
+            </xpath>
+        </field>
+    </record>
+    <data noupdate="1">
+        <record id="mail_template_payslip" model="mail.template">
+            <field name="name">Payroll: payslip to the employee</field>
+            <field name="model_id" ref="payroll.model_hr_payslip"/>
+            <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+            <field name="subject">Payslip {{ format_date(object.date_from, date_format='MMMM yyyy', lang_code=object._nc_print_lang()) }} - {{ object.company_id.name }}</field>
+            <field name="lang">{{ object._nc_print_lang() }}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Hello <t t-out="object.employee_id.name or ''"/>,</p>
+                    <p>Your payslip for <t t-out="format_date(object.date_from, date_format='MMMM yyyy')"/> is attached.</p>
+                    <p>Contact the payroll department if you have a question about it.</p>
+                    <p t-out="object.company_id.name"/>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <record id="cron_send_payslips" model="ir.cron">
+            <field name="name">Payroll: send payslips by e-mail</field>
+            <field name="model_id" ref="payroll.model_hr_payslip"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_nc_send_payslips()</field>
+            <field name="interval_number">1</field><field name="interval_type">hours</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Payslip: the days of the register, and its calendar -->
+    <record id="view_payslip_form_workdays" model="ir.ui.view">
+        <field name="name">hr.payslip.form.nc.workdays</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nc_work_entries" type="object" class="oe_stat_button" icon="fa-calendar"
+                        invisible="not id or not employee_id">
+                    <div class="o_stat_info"><span class="o_stat_value"><field name="nc_worked_days"/></span>
+                        <span class="o_stat_text">Paid days</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='worked_days_line_ids']" position="replace">
+                <field name="worked_days_line_ids" readonly="1" nolabel="1">
+                    <list create="0" delete="0" edit="0">
+                        <field name="nc_color" column_invisible="1"/><field name="nc_currency_id" column_invisible="1"/>
+                        <field name="nc_display_code" string="" class="text-muted"/>
+                        <field name="name" string="Time type"/>
+                        <field name="number_of_days" string="Days" sum="Total"/>
+                        <field name="number_of_hours" string="Hours" sum="Total"/>
+                        <field name="nc_amount" sum="Total"/>
+                        <field name="code" optional="hide"/>
+                    </list>
+                </field>
+                <p class="text-muted" name="nc_days_help">The days come from the calendar of the employee. Correct them
+                    there, then compute the payslip again.</p>
+                <separator string="Leave of earlier months" invisible="not nc_late_leave_ids"/>
+                <field name="nc_late_leave_ids" readonly="1" nolabel="1" invisible="not nc_late_leave_ids">
+                    <list create="0" delete="0" edit="0">
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="date_from"/><field name="kind"/><field name="days"/><field name="amount"/>
+                        <field name="source_payslip_id" optional="show"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_payslip_run_form_workdays" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.nc.workdays</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_run_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_nc_work_entries" type="object" string="Work times" invisible="not slip_ids"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- Time types: what the payroll does with them -->
+    <record id="view_time_type_form" model="ir.ui.view">
+        <field name="name">hr.work.entry.type.form.nc.payroll</field>
+        <field name="model">hr.work.entry.type</field>
+        <field name="inherit_id" ref="hr_work_entry.hr_work_entry_type_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_extra_hours']" position="after">
+                <field name="nc_premium_hour"/><field name="nc_premium_day"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_time_type_list" model="ir.ui.view">
+        <field name="name">hr.work.entry.type.list.nc.payroll</field>
+        <field name="model">hr.work.entry.type</field>
+        <field name="inherit_id" ref="hr_work_entry.hr_work_entry_type_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="amount_rate" widget="percentage" optional="show"/>
+                <field name="is_extra_hours" optional="show"/>
+                <field name="nc_premium_hour" optional="hide"/><field name="nc_premium_day" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Reporting -->
+    <record id="view_payslip_pivot" model="ir.ui.view">
+        <field name="name">hr.payslip.pivot.nc</field>
+        <field name="model">hr.payslip</field>
+        <field name="arch" type="xml">
+            <pivot string="Cost and headcount" sample="1">
+                <field name="nc_department_id" type="row"/>
+                <field name="date_from" type="col" interval="month"/>
+                <field name="nc_company_cost" type="measure"/><field name="nc_net_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_payslip_graph" model="ir.ui.view">
+        <field name="name">hr.payslip.graph.nc</field>
+        <field name="model">hr.payslip</field>
+        <field name="arch" type="xml">
+            <graph string="Cost and headcount" type="bar" sample="1">
+                <field name="date_from" interval="month"/><field name="nc_department_id"/>
+                <field name="nc_company_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_payslip_report_search" model="ir.ui.view">
+        <field name="name">hr.payslip.report.search.nc</field>
+        <field name="model">hr.payslip</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Cost and headcount">
+                <field name="employee_id"/><field name="nc_department_id"/><field name="nc_job_id"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'done')]"/>
+                <filter name="open" string="In preparation" domain="[('state', 'in', ('draft', 'verify'))]"/>
+                <separator/>
+                <filter name="period" string="Month" date="date_from"/>
+                <group>
+                    <filter name="by_department" string="Department" context="{'group_by': 'nc_department_id'}"/>
+                    <filter name="by_job" string="Job position" context="{'group_by': 'nc_job_id'}"/>
+                    <filter name="by_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="by_month" string="Month" context="{'group_by': 'date_from:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_payroll_cost" model="ir.actions.act_window">
+        <field name="name">Cost and Headcount</field>
+        <field name="res_model">hr.payslip</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_payslip_report_search"/>
+        <field name="context">{'search_default_confirmed': 1}</field>
+        <field name="domain">[('state', '!=', 'cancel')]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No confirmed payslips yet</p></field>
+    </record>
+    <record id="view_worked_days_pivot" model="ir.ui.view">
+        <field name="name">hr.payslip.worked_days.pivot.nc</field>
+        <field name="model">hr.payslip.worked_days</field>
+        <field name="arch" type="xml">
+            <pivot string="Working days" sample="1">
+                <field name="nc_employee_id" type="row"/><field name="nc_type_id" type="col"/>
+                <field name="number_of_days" type="measure"/><field name="number_of_hours" type="measure"/>
+                <field name="nc_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_worked_days_list" model="ir.ui.view">
+        <field name="name">hr.payslip.worked_days.list.nc</field>
+        <field name="model">hr.payslip.worked_days</field>
+        <field name="arch" type="xml">
+            <list string="Working days" create="0" edit="0" delete="0">
+                <field name="nc_currency_id" column_invisible="1"/>
+                <field name="nc_date"/><field name="nc_employee_id"/><field name="nc_department_id" optional="hide"/>
+                <field name="name"/><field name="number_of_days" sum="Total"/><field name="number_of_hours" sum="Total"/>
+                <field name="nc_amount" sum="Total"/><field name="payslip_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_worked_days_search" model="ir.ui.view">
+        <field name="name">hr.payslip.worked_days.search.nc</field>
+        <field name="model">hr.payslip.worked_days</field>
+        <field name="arch" type="xml">
+            <search string="Working days">
+                <field name="nc_employee_id"/><field name="nc_department_id"/><field name="nc_type_id"/>
+                <filter name="confirmed" string="Confirmed" domain="[('nc_state', '=', 'done')]"/>
+                <separator/>
+                <filter name="period" string="Month" date="nc_date"/>
+                <group>
+                    <filter name="by_department" string="Department" context="{'group_by': 'nc_department_id'}"/>
+                    <filter name="by_employee" string="Employee" context="{'group_by': 'nc_employee_id'}"/>
+                    <filter name="by_type" string="Time type" context="{'group_by': 'nc_type_id'}"/>
+                    <filter name="by_month" string="Month" context="{'group_by': 'nc_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_payroll_worked_days" model="ir.actions.act_window">
+        <field name="name">Working Days</field>
+        <field name="res_model">hr.payslip.worked_days</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('nc_state', '!=', 'cancel'), ('nc_type_id', '!=', False)]</field>
+    </record>
+    <record id="view_payroll_audit_list" model="ir.ui.view">
+        <field name="name">mail.message.list.nc.payroll</field>
+        <field name="model">mail.message</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Payroll audit trail" create="0" edit="0" delete="0">
+                <field name="date"/><field name="author_id"/><field name="model" optional="hide"/>
+                <field name="record_name" string="Document"/><field name="nc_changes" string="What happened"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_payroll_audit" model="ir.actions.act_window">
+        <field name="name">Payroll Audit Trail</field>
+        <field name="res_model">mail.message</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_payroll_audit_list"/>
+        <field name="domain">[('model', 'in', ('hr.payslip', 'hr.payslip.run', 'ncollection.payroll.loan', 'ncollection.payroll.adjustment', 'ncollection.payroll.parameter')), ('message_type', '!=', 'user_notification')]</field>
+    </record>
+</odoo>

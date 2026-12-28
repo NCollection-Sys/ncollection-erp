@@ -16,6 +16,13 @@
                             <div class="d-flex align-items-center gap-2"><label for="nc_payroll_month_days" string="Days in a month" class="o_light_label"/><field name="nc_payroll_month_days" class="oe_inline"/></div>
                             <div class="d-flex align-items-center gap-2"><label for="nc_payroll_day_hours" string="Hours in a day" class="o_light_label"/><field name="nc_payroll_day_hours" class="oe_inline"/></div>
                         </setting>
+                        <setting string="Send payslips to employees" help="Each employee receives their own payslip as a PDF.">
+                            <field name="nc_payslip_send"/>
+                            <field name="nc_payslip_send_to" invisible="nc_payslip_send == 'never'"/>
+                        </setting>
+                        <setting string="Part of a month" help="When a contract starts, ends or changes its salary inside a month.">
+                            <field name="nc_part_month"/>
+                        </setting>
                         <setting string="Contract expiry notice" help="Days before the end of a contract.">
                             <field name="nc_contract_notice_days"/>
                         </setting>
@@ -48,6 +55,10 @@
                             <field name="nc_leave_pay_basis"/>
                             <div class="d-flex align-items-center gap-2"><label for="nc_leave_month_days" string="Divided by" class="o_light_label"/><field name="nc_leave_month_days" class="oe_inline"/></div>
                         </setting>
+                        <setting string="Late leave" help="Leave validated after its month was confirmed is settled on the next payslip.">
+                            <field name="nc_late_leave"/>
+                            <field name="nc_late_leave_user_id" options="{'no_create': True}" placeholder="Person to tell"/>
+                        </setting>
                         <setting string="Leave balance on the payslip" help="Print the days left on the payslip.">
                             <field name="nc_payslip_leave_balance"/>
                         </setting>
@@ -57,9 +68,15 @@
                         <setting string="Salary journal" help="The entries of the confirmed payslips are posted here.">
                             <field name="nc_payroll_journal_id" options="{'no_create': True}"/>
                         </setting>
+                        <setting string="One entry per batch, without names" help="The salaries of a batch are booked together, with no employee on the entry, and paid from the batch only.">
+                            <field name="nc_merged_entry"/>
+                        </setting>
                         <setting string="Social insurance" help="The employer's share is an expense; both shares are owed to the authority.">
                             <field name="insurance_expense_id" options="{'no_create': True}" placeholder="Account"/>
                             <field name="insurance_liability_id" options="{'no_create': True}" placeholder="Account"/>
+                        </setting>
+                        <setting string="Income tax" help="Held back from the salary by the parameters of the country, and owed to the tax authority.">
+                            <field name="tax_liability_id" options="{'no_create': True}" placeholder="Account"/>
                         </setting>
                         <setting string="End of service provision" help="Book every month what the employees earned. For employees who already work here, book the amount of the End of Service and Leave report first.">
                             <field name="nc_provision_eos"/>

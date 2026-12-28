@@ -148,14 +148,53 @@ A scheme (*Configuration > Social Insurance Schemes*) + its parameters `<code>_E
 `_SUPPORT_BELOW`. It applies to everybody, to citizens, to foreign employees, or only when chosen on the contract. The contract
 may carry the registered insured wage, another scheme, or *Not insured*. Rules `INS_EE` / `INS_ER`; the structure *Monthly with
 social insurance* (`NC_INS`) carries them for a country without a localization module.
-**To add a country:** its scheme, its parameters with their legal source, a second manager verifies them. Income tax by bands
-is still code (Egypt only).
+**To add a country:** its scheme, its parameters with their legal source, a second manager verifies them. A second
+branch of the same scheme adds 2 to its codes (`_EE2`, `_ER2`, `_MIN2`, `_MAX2`); `_FROM_YEARS` / `_TO_YEARS` limit a branch to
+years of service.
 
 ## 3j. Screens
 
 Menu order: Dashboard, Employees, Time Off, Payslips (payslips, batches, bonuses and deductions, loans), Reporting, Configuration.
-The dashboard opens with this month's days, today and the closing day. Not built: e-mailing payslips, anonymous journal
-entries, leave moved to the next period, a payslip layout chooser, a configurable list of warnings, a register of work days.
+The dashboard opens with this month's days, today and the closing day.
+## 3k. Work times, part months, late leave (phase 3, 2026-12-28)
+
+* **Register:** each payslip reads the work entries of its days (Odoo's own `hr.work.entry`), grouped by time type; a time type may
+  carry a rate or a premium per hour / day (Configuration > Time Types; rules `EXTRA`, `PREMIUM`).
+* **Part of a month** (a contract that starts, ends or changes its salary inside it; rule `PRORATA`), chosen in Payroll Settings: one
+  thirtieth per day, calendar days (default), working days, or the whole month always (what a company that already paid salaries
+  keeps after the upgrade).
+* **Late leave** (off by default; rule `LATE_LEAVE`): unpaid or sick leave validated or refused after its month was confirmed is taken
+  from, or given back on, the next payslip; a person can be told.
+* Reports: Cost and Headcount, Working Days, Audit Trail (who changed what on contracts, payslips and parameters; managers only).
+
+## 3l. Payslip and payroll journal, printed
+
+Both print like every other document: `web.external_layout`, so the company's Configure Document Layout (letterhead, colours, tables,
+the bundled Arabic / Latin font) and a row each in **Print Settings** (Payroll > Configuration, or Settings): title, logo, colours,
+font, margins, language, stamp (off until somebody turns it on). *Payslip Layout* chooses the sections (days, leave balance, year to
+date, employer's contributions, bank account, signatures, a closing text) with a live preview. A payslip prints in the language fixed
+in Print Settings, else that of its employee. The net is written in words when the accounting service is installed.
+**E-mail:** never (default), on confirmation or on payment, to the work or the private address; one PDF per employee, sent by a cron.
+**Merged entry** (off by default): one entry per batch without employee names; it is paid and cancelled per batch.
+
+## 3m. Controls and salary increase
+
+*Configuration > Controls* (`ncollection.payroll.warning`): the checks shown on the dashboard, on the payslip and on the batch. The ones
+that come with the system can be turned off or given another level, not rewritten; a manager adds their own with a filter. A payslip
+changed after it was computed says so. *Employees > Salary Increase*: a percentage or an amount for several employees from a date; each
+gets a new contract version, confirmed payslips do not change.
+
+## 3n. Income tax of any country
+
+Rule `INCOME_TAX` (structure *Monthly with social insurance and tax*) reads `<CC>_TAX_*`: yearly bands, exempt amount, more for a
+spouse and children, professional expenses, a second levy, a part of the tax given back. The contract may exempt an employee or add a
+yearly amount not taxed. Egypt keeps its own rule. **Shipped figures** (`data/country_data.xml`: Saudi Arabia, Kuwait, Qatar, Bahrain,
+Oman, Jordan, Iraq, Lebanon, Libya, Morocco, Tunisia, Algeria) come from secondary sources, each with its source text, and are all
+**unverified**: no batch using one can be approved before a second manager verifies it.
+Known limits: no yearly settlement; a joiner in the middle of a month is taxed as twelve equal months; exempt allowances are not
+modelled; no Lebanon income tax and no Tunisia overtime rates (sources missing or in conflict); no overtime, sick or end-of-service
+figures for Iraq, Lebanon, Libya, Tunisia, Algeria; nothing for Sudan and Yemen; Morocco's seniority pay, Libya's Jihad tax and
+Qatar's housing cap are not there; Bahrain's monthly wage basis from January 2027 must be reviewed.
 
 ## 4. Legal parameters — never hard-coded, never silently trusted
 
@@ -214,8 +253,9 @@ Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
   (`Payroll officers`, set by a manager), their own, or their department's. OCA's rule also opened every employee
   WITHOUT a department to every officer; it is rewritten on every upgrade. OCA made every officer an HR
   **administrator** (all contracts); `ncollection_payroll` removes that implication and gives it to the Payroll
-  Manager directly. Consequence: an officer prepares inputs and loans, a MANAGER computes (contract data), submits,
-  and a SECOND manager approves. Allowances: payroll manager / HR manager only. Residual (Odoo core design): the
+  Manager directly. An officer prepares inputs and loans and computes the payslips of the employees in their
+  scope (the engine reads the contract dates with elevated rights after checking the officer may write the payslip; it
+  refuses a contract of another employee); a MANAGER submits, and a SECOND manager approves. Allowances: payroll manager / HR manager only. Residual (Odoo core design): the
   contract `wage` stays readable by HR officers.
 - **An officer cannot widen that scope** (`models/payroll_scope.py`). An officer is also an HR officer, who edits
   departments, employees, their versions and their users. An edit that would open the payroll of
@@ -251,12 +291,14 @@ confidentiality, company isolation) · `ncollection_payroll_uae` AE1–AE5 · `n
 EG1–EG5. Result on a fresh database: `0 failed, 0 error(s) of 20 tests`.
 Phase 1 adds F1–F18 (`test_payroll_phase1.py`) and WPS W1–W6: `0 failed, 0 error(s) of 64 tests` for the three modules, on a
 copy upgraded from 19.0.1.8.0.
+Phases 2 and 3 add benefits (`test_payroll_benefits.py`), work times W01-W10, documents D01-D12, controls K01-K07 and countries
+N01-N08: `0 failed, 0 error(s)` of 128 tests for the three modules (2026-12-28, two runs of 67 and 61 on upgraded databases).
 
 ## 7. Not built (honest list)
 
-Payslip e-mail is OCA's; no leave-encashment or air-ticket rules; WPS pays one account per employee, in AED;
-end-of-service provisions, GPSSA, a work-entry register and cost reports are later phases; the Arabic payslip
-report layout is OCA's report translated, not redesigned.
+No air-ticket rule; WPS pays one account per employee, in AED, and no real bank has accepted the file yet; bank files of
+other countries (Saudi Mudad, Qatar, Kuwait ...) are the CSV list only; no yearly tax settlement and no tax or insurance
+declarations; the limits of the country figures are in §3n.
 
 ## 8. Arabic level names (owner directive five, §13, 2026-12-13)
 OCA's Arabic for the two levels was "موظف" (= employee) and "المدير". `models/ir_module.py` (the existing

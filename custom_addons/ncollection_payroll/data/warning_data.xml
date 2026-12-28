@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Built-in controls: noupdate, so the level and the on / off a manager chose stay. -->
+    <data noupdate="1">
+        <record id="warning_duplicate" model="ncollection.payroll.warning">
+            <field name="key">duplicate</field><field name="level">danger</field><field name="sequence">2</field>
+            <field name="name">Two payslips for the same days</field>
+            <field name="description">The employee already has a payslip for part of this period.</field>
+        </record>
+        <record id="warning_negative" model="ncollection.payroll.warning">
+            <field name="key">negative</field><field name="level">danger</field><field name="sequence">4</field>
+            <field name="name">Negative net salary</field>
+            <field name="description">The deductions are more than the pay.</field>
+        </record>
+        <record id="warning_contract_period" model="ncollection.payroll.warning">
+            <field name="key">contract_period</field><field name="level">danger</field><field name="sequence">6</field>
+            <field name="name">No contract in the period of the payslip</field>
+            <field name="description">The contract starts after the period or ended before it.</field>
+        </record>
+        <record id="warning_no_contract" model="ncollection.payroll.warning">
+            <field name="key">no_contract</field><field name="level">danger</field><field name="sequence">8</field>
+            <field name="name">Employees without a running contract</field>
+            <field name="description">The contract has no start date, or it has ended.</field>
+        </record>
+        <record id="warning_no_pay" model="ncollection.payroll.warning">
+            <field name="key">no_pay</field><field name="level">danger</field><field name="sequence">10</field>
+            <field name="name">Contracts without a salary or a salary structure</field>
+            <field name="description">Nothing can be calculated for them.</field>
+        </record>
+        <record id="warning_leaving_loan" model="ncollection.payroll.warning">
+            <field name="key">leaving_loan</field><field name="level">danger</field><field name="sequence">12</field>
+            <field name="name">Employees about to leave who still owe a loan</field>
+            <field name="description">What is left of the loan must be settled with the last salary.</field>
+        </record>
+        <record id="warning_journal" model="ncollection.payroll.warning">
+            <field name="key">journal</field><field name="level">danger</field><field name="sequence">14</field>
+            <field name="name">The company has no salary journal</field>
+            <field name="description">Salaries cannot be booked without it.</field>
+        </record>
+        <record id="warning_early" model="ncollection.payroll.warning">
+            <field name="key">early</field><field name="level">danger</field><field name="sequence">16</field>
+            <field name="name">Payslips before the first payroll month</field>
+            <field name="description">The first payroll month is chosen in Payroll Settings.</field>
+        </record>
+        <record id="warning_zero" model="ncollection.payroll.warning">
+            <field name="key">zero</field><field name="level">warning</field><field name="sequence">18</field>
+            <field name="name">Net salary of zero</field>
+            <field name="description">The deductions take the whole pay.</field>
+        </record>
+        <record id="warning_outdated" model="ncollection.payroll.warning">
+            <field name="key">outdated</field><field name="level">warning</field><field name="sequence">20</field>
+            <field name="name">Changed after it was computed</field>
+            <field name="description">The contract, the days, a leave, a loan or a bonus changed: compute the payslip again.</field>
+        </record>
+        <record id="warning_period" model="ncollection.payroll.warning">
+            <field name="key">period</field><field name="level">warning</field><field name="sequence">22</field>
+            <field name="name">Period different from the batch</field>
+            <field name="description">The dates of the payslip are not those of its batch.</field>
+        </record>
+        <record id="warning_conflict" model="ncollection.payroll.warning">
+            <field name="key">conflict</field><field name="level">warning</field><field name="sequence">24</field>
+            <field name="name">Working days that contradict each other</field>
+            <field name="description">Correct them on the calendar of the employee, then compute again.</field>
+        </record>
+        <record id="warning_leave_waiting" model="ncollection.payroll.warning">
+            <field name="key">leave_waiting</field><field name="level">warning</field><field name="sequence">26</field>
+            <field name="name">Time off waiting for approval</field>
+            <field name="description">It is not in the payslip until someone approves it.</field>
+        </record>
+        <record id="warning_archived" model="ncollection.payroll.warning">
+            <field name="key">archived</field><field name="level">warning</field><field name="sequence">28</field>
+            <field name="name">Payslip of an archived employee</field>
+            <field name="description">The employee is no longer active.</field>
+        </record>
+        <record id="warning_not_in_run" model="ncollection.payroll.warning">
+            <field name="key">not_in_run</field><field name="level">warning</field><field name="sequence">30</field>
+            <field name="name">Employees without a payslip this month</field>
+            <field name="description">They have a contract, and the batch of the month exists.</field>
+        </record>
+        <record id="warning_no_bank" model="ncollection.payroll.warning">
+            <field name="key">no_bank</field><field name="level">warning</field><field name="sequence">32</field>
+            <field name="name">Employees without a bank account</field>
+            <field name="description">Their salary cannot be sent to a bank.</field>
+        </record>
+        <record id="warning_untrusted" model="ncollection.payroll.warning">
+            <field name="key">untrusted</field><field name="level">warning</field><field name="sequence">34</field>
+            <field name="name">Bank accounts not trusted for payments yet</field>
+            <field name="description">Check the account number with the employee, then trust the account.</field>
+        </record>
+        <record id="warning_no_email" model="ncollection.payroll.warning">
+            <field name="key">no_email</field><field name="level">warning</field><field name="sequence">36</field>
+            <field name="name">No e-mail address for the payslip</field>
+            <field name="description">The payslip cannot be sent to the employee.</field>
+        </record>
+        <record id="warning_no_nation" model="ncollection.payroll.warning">
+            <field name="key">no_nation</field><field name="level">warning</field><field name="sequence">38</field>
+            <field name="name">Employees without a nationality</field>
+            <field name="description">The social insurance of the country depends on it.</field>
+        </record>
+        <record id="warning_papers" model="ncollection.payroll.warning">
+            <field name="key">papers</field><field name="level">warning</field><field name="sequence">40</field>
+            <field name="name">Work permits or visas expired or about to expire</field>
+            <field name="description">The number of days is chosen in Payroll Settings.</field>
+        </record>
+        <record id="warning_unverified" model="ncollection.payroll.warning">
+            <field name="key">unverified</field><field name="level">warning</field><field name="sequence">42</field>
+            <field name="name">Legal parameters in use that nobody has verified</field>
+            <field name="description">A batch that uses them cannot be approved.</field>
+        </record>
+        <record id="warning_approve" model="ncollection.payroll.warning">
+            <field name="key">approve</field><field name="level">warning</field><field name="sequence">44</field>
+            <field name="name">Batches waiting for approval</field>
+            <field name="description">A payroll manager other than the one who submitted them approves them.</field>
+        </record>
+        <record id="warning_unpaid" model="ncollection.payroll.warning">
+            <field name="key">unpaid</field><field name="level">warning</field><field name="sequence">46</field>
+            <field name="name">Confirmed batches not fully paid</field>
+            <field name="description">Pay them from the batch.</field>
+        </record>
+        <record id="warning_ending" model="ncollection.payroll.warning">
+            <field name="key">ending</field><field name="level">info</field><field name="sequence">48</field>
+            <field name="name">Contracts about to end</field>
+            <field name="description">The number of days is chosen in Payroll Settings.</field>
+        </record>
+        <record id="warning_loans" model="ncollection.payroll.warning">
+            <field name="key">loans</field><field name="level">info</field><field name="sequence">50</field>
+            <field name="name">Loans and advances waiting for approval</field>
+            <field name="description">They are not taken from the salary before that.</field>
+        </record>
+        <record id="warning_schedule" model="ncollection.payroll.warning">
+            <field name="key">schedule</field><field name="level">info</field><field name="sequence">52</field>
+            <field name="name">Choose the closing day of the payroll</field>
+            <field name="description">It is chosen in Payroll Settings.</field>
+        </record>
+        <record id="warning_unbooked" model="ncollection.payroll.warning">
+            <field name="key">unbooked</field><field name="level">info</field><field name="sequence">54</field>
+            <field name="name">Salary rules without an account</field>
+            <field name="description">Their figures are not in the salary entry.</field>
+        </record>
+        <record id="warning_net_account" model="ncollection.payroll.warning">
+            <field name="key">net_account</field><field name="level">info</field><field name="sequence">56</field>
+            <field name="name">Net salary on an account payments cannot settle</field>
+            <field name="description">The net salary needs a Payable account.</field>
+        </record>
+    </data>
+</odoo>

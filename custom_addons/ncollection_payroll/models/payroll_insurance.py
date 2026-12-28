@@ -6,6 +6,8 @@ A scheme with the code ``EG_SI`` reads, for the payslip's period:
   EG_SI_MIN / EG_SI_MAX     limits of the insured wage                                      (optional)
   EG_SI_SUPPORT             part of the employer's share the state pays                     (optional)
   EG_SI_SUPPORT_BELOW       the state pays it only for an insured wage below this           (optional)
+A law with several branches (another rate up to another limit) numbers them: EG_SI_EE2, _ER2, _MIN2, _MAX2, then 3...
+A branch may depend on the years of service: _FROM_YEARS2, _TO_YEARS2 (a rate that grows after three years).
 Adding a country is adding a scheme and its parameters: no code. The insured wage is the amount registered on the
 contract when there is one, otherwise it follows the scheme's basis."""
 from odoo import api, fields, models
@@ -58,19 +60,25 @@ class PayrollInsuranceScheme(models.Model):
         return self.sudo().search([('country_code', '=', (country.code or '').upper()),
                                    ('applies_to', 'in', kinds)], limit=1)
 
-    def _nc_insured_wage(self, version, param, optional, paid=0.0):
+    def _nc_registered_wage(self, version, paid=0.0):
         self.ensure_one()
         version = version.sudo()
         allowances = version.nc_housing_allowance + version.nc_transport_allowance + version.nc_other_allowance
-        wage = version.nc_insurance_wage or {
+        return version.nc_insurance_wage or {
             'paid': paid, 'contract': version.wage + allowances, 'basic': version.wage,
             'basic_housing': version.wage + version.nc_housing_allowance}[self.wage_basis]
-        low, high = optional(self.code + '_MIN', self.country_code), optional(self.code + '_MAX', self.country_code)
-        if low:
-            wage = max(wage, low)
+
+    def _nc_insured_wage(self, version, param, optional, paid=0.0):
+        wage = self._nc_registered_wage(version, paid)
+        return self._nc_limits(wage, optional)
+
+    def _nc_limits(self, wage, optional, branch=''):
+        low = optional('%s_MIN%s' % (self.code, branch), self.country_code)
+        high = optional('%s_MAX%s' % (self.code, branch), self.country_code)
+        wage = max(wage, low) if low else wage
         return min(wage, high) if high else wage
 
-    def _nc_shares(self, version, param, optional, paid=0.0):
+    def _nc_shares(self, version, param, optional, paid=0.0, years=0.0):
         """(employee share, employer share) as unrounded amounts."""
         self.ensure_one()
         wage = self._nc_insured_wage(version, param, optional, paid)
@@ -80,4 +88,15 @@ class PayrollInsuranceScheme(models.Model):
             below = optional(self.code + '_SUPPORT_BELOW', self.country_code)
             if not below or wage < below:
                 employer -= support
-        return wage * param(self.code + '_EE', self.country_code), wage * max(employer, 0.0)
+        employee, employer = wage * param(self.code + '_EE', self.country_code), wage * max(employer, 0.0)
+        registered, number = self._nc_registered_wage(version, paid), 2
+        while True:
+            rates = [optional('%s_%s%d' % (self.code, side, number), self.country_code) for side in ('EE', 'ER')]
+            if not any(rates):
+                return employee, employer
+            first, last = (optional('%s_%s_YEARS%d' % (self.code, edge, number), self.country_code)
+                           for edge in ('FROM', 'TO'))
+            if years >= first and (not last or years < last):
+                part = self._nc_limits(registered, optional, str(number))
+                employee, employer = employee + part * rates[0], employer + part * rates[1]
+            number += 1
