@@ -1,0 +1,217 @@
+module,name,source,application,version,in_full_db,in_demo_db,icon_path,icon_origin,format,size_px,bytes,copy_in_this_folder
+account,Invoicing,odoo,true,19.0.1.4,yes,yes,account/static/description/icon.png,own,PNG,100x100,1949,icons/modules/account.png
+account_add_gln,Add Partner GLN,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+account_asset_management,Assets Management,oca/account-financial-tools,false,19.0.1.0.2,yes,no,account_asset_management/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_asset_management.png
+account_edi_ubl_cii,Import/Export electronic invoices with UBL/CII,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+account_fleet,Accounting/Fleet bridge,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+account_payment,Payment - Account,odoo,false,19.0.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+account_reconcile_oca,Account Reconcile Oca,oca/account-reconcile,false,19.0.1.1.2,yes,yes,account_reconcile_oca/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_reconcile_oca.png
+account_statement_base,Bank Statement Base,oca/account-reconcile,false,19.0.1.0.1,yes,yes,account_statement_base/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_statement_base.png
+account_statement_import_base,Base module for Bank Statement Import,oca/bank-statement-import,false,19.0.1.0.0,yes,yes,account_statement_import_base/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_statement_import_base.png
+account_statement_import_camt,CAMT Format Bank Statements Import,oca/bank-statement-import,false,19.0.1.0.0,yes,yes,account_statement_import_camt/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_statement_import_camt.png
+account_statement_import_file,Import Statement Files,oca/bank-statement-import,false,19.0.1.0.0,yes,yes,account_statement_import_file/static/description/icon.png,own,PNG,140x140,19098,icons/modules/account_statement_import_file.png
+account_statement_import_file_reconcile_oca,Import Statement Files and Go Direct to Reconciliation,oca/bank-statement-import,false,19.0.1.0.0,yes,yes,account_statement_import_file_reconcile_oca/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_statement_import_file_reconcile_oca.png
+account_statement_import_qif,Import QIF Bank Statements,oca/bank-statement-import,false,19.0.1.0.0,yes,yes,account_statement_import_qif/static/description/icon.png,own,PNG,128x128,6146,icons/modules/account_statement_import_qif.png
+account_statement_import_sheet_file,Bank Statement TXT/CSV Import (Base),oca/bank-statement-import,false,19.0.2.0.2,yes,yes,account_statement_import_sheet_file/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_statement_import_sheet_file.png
+account_statement_import_sheet_file_xlsx,Bank Statement XLSX Import,oca/bank-statement-import,false,19.0.2.0.0,yes,yes,account_statement_import_sheet_file_xlsx/static/description/icon.png,own,PNG,128x128,9455,icons/modules/account_statement_import_sheet_file_xlsx.png
+analytic,Analytic Accounting,odoo,false,19.0.1.2,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+api_doc,API Documentation,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+attachment_indexation,Attachments List and Document Indexation,odoo,false,19.0.2.1,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+auditlog,Audit Log,oca/server-tools,true,19.0.1.0.1,yes,no,auditlog/static/description/icon.png,own,PNG,128x128,15472,icons/modules/auditlog.png
+auth_passkey,Passkeys,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+auth_passkey_portal,Passkeys Portal,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+auth_session_timeout,Inactive Sessions Timeout,oca/server-auth,false,19.0.1.0.0,yes,yes,auth_session_timeout/static/description/icon.png,own,PNG,128x128,9455,icons/modules/auth_session_timeout.png
+auth_signup,Signup,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+auth_totp,Two-Factor Authentication (TOTP),odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+auth_totp_mail,2FA Invite mail,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+auth_totp_portal,TOTPortal,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+barcodes,Barcode,odoo,false,19.0.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+barcodes_gs1_nomenclature,Barcode - GS1 Nomenclature,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+base,Base,odoo,false,19.0.1.3,yes,yes,base/static/description/icon.png,own,PNG,100x100,2087,icons/modules/base.png
+base_geolocalize,Partners Geolocation,odoo,false,19.0.2.1,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+base_import,Base import,odoo,false,19.0.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+base_import_module,Base import module,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+base_install_request,Base - Module Install Request,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+base_setup,Initial Setup Tools,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+base_sparse_field,Sparse Fields,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+base_vat,VAT Number Validation,odoo,false,19.0.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+board,Dashboards,odoo,false,19.0.1.0,yes,yes,board/static/description/icon.png,own,PNG,100x100,1299,icons/modules/board.png
+bus,IM Bus,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+calendar,Calendar,odoo,true,19.0.1.1,yes,yes,calendar/static/description/icon.png,own,PNG,100x100,2626,icons/modules/calendar.png
+calendar_sms,Calendar - SMS,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+contacts,Contacts,odoo,true,19.0.1.0,yes,yes,contacts/static/description/icon.png,own,PNG,100x100,1582,icons/modules/contacts.png
+crm,CRM,odoo,true,19.0.1.9,yes,yes,crm/static/description/icon.png,own,PNG,100x100,1819,icons/modules/crm.png
+crm_iap_enrich,Lead Enrichment,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+crm_iap_mine,Lead Generation,odoo,false,19.0.1.2,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+crm_livechat,CRM Livechat,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+crm_sms,SMS in CRM,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+date_range,Date Range,oca/server-ux,false,19.0.1.0.0,yes,yes,date_range/static/description/icon.png,own,PNG,128x128,9455,icons/modules/date_range.png
+date_range_account,Date Range Account,oca/server-ux,false,19.0.1.0.0,yes,no,date_range_account/static/description/icon.png,own,PNG,128x128,9455,icons/modules/date_range_account.png
+digest,KPI Digests,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+fleet,Fleet,odoo,true,19.0.0.1,yes,no,fleet/static/description/icon.png,own,PNG,100x100,4226,icons/modules/fleet.png
+google_address_autocomplete,Google Address Autocomplete,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+google_gmail,Google Gmail,odoo,false,19.0.1.2,yes,yes,google_gmail/static/description/icon.png,own,PNG,100x100,1028,icons/modules/google_gmail.png
+hr,Employees,odoo,true,19.0.1.1,yes,yes,hr/static/description/icon.png,own,PNG,100x100,2099,icons/modules/hr.png
+hr_attendance,Attendances,odoo,true,19.0.2.0,yes,no,hr_attendance/static/description/icon.png,own,PNG,100x100,2270,icons/modules/hr_attendance.png
+hr_calendar,Display Working Hours in Calendar,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_expense,Expenses,odoo,true,19.0.2.1,yes,no,hr_expense/static/description/icon.png,own,PNG,100x100,2503,icons/modules/hr_expense.png
+hr_fleet,Fleet History,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_holidays,Time Off,odoo,true,19.0.1.6,yes,no,hr_holidays/static/description/icon.png,own,PNG,101x100,1969,icons/modules/hr_holidays.png
+hr_holidays_attendance,HR Attendance Holidays,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_holidays_homeworking,Holidays with Remote Work,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_homeworking,Remote Work,odoo,false,19.0.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_homeworking_calendar,Remote Work with calendar,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_livechat,HR - Livechat,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_org_chart,HR Org Chart,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_recruitment,Recruitment,odoo,true,19.0.1.1,yes,no,hr_recruitment/static/description/icon.png,own,PNG,100x100,3098,icons/modules/hr_recruitment.png
+hr_recruitment_skills,Recruitment - Skills Management,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_recruitment_sms,Recruitment - SMS,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+hr_skills,Skills Management,odoo,true,19.0.1.0,yes,yes,hr_skills/static/description/icon.png,own,PNG,100x100,2083,icons/modules/hr_skills.png
+html_builder,HTML Builder,odoo,false,19.0.0.1,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+html_editor,HTML Editor,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+http_routing,Web Routing,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+iap,In-App Purchases,odoo,false,19.0.1.1,yes,yes,iap/static/description/icon.png,own,PNG,100x100,586,icons/modules/iap.png
+iap_crm,IAP / CRM,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+iap_mail,IAP / Mail,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+im_livechat,Live Chat,odoo,true,19.0.1.0,yes,no,im_livechat/static/description/icon.png,own,PNG,100x100,2354,icons/modules/im_livechat.png
+iot_base,IoT Base,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+l10n_ae,United Arab Emirates - Accounting,odoo,false,19.0.1.0,yes,yes,account/static/description/l10n.png,own,PNG,100x100,4625,icons/modules/l10n_ae.png
+l10n_ae_pos,United Arab Emirates - Point of Sale,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+l10n_gcc_invoice,Gulf Cooperation Council - Invoice,odoo,false,19.0.1.0.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+l10n_gcc_invoice_stock_account,Gulf Cooperation Council WMS Accounting,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+l10n_gcc_pos,Gulf Cooperation Council - Point of Sale,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+link_tracker,Link Tracker,odoo,false,19.0.1.1,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+mail,Discuss,odoo,true,19.0.1.19,yes,yes,mail/static/description/icon.png,own,PNG,100x100,1796,icons/modules/mail.png
+mail_bot,OdooBot,odoo,false,19.0.1.2,yes,yes,mail_bot/static/description/icon.png,own,PNG,100x100,3631,icons/modules/mail_bot.png
+mail_bot_hr,OdooBot - HR,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+mass_mailing,Email Marketing,odoo,true,19.0.2.7,yes,no,mass_mailing/static/description/icon.png,own,PNG,100x100,2083,icons/modules/mass_mailing.png
+mass_mailing_crm,Mass mailing on lead / opportunities,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+mass_mailing_sale,Mass mailing on sale orders,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+mass_mailing_themes,Mass Mailing Themes,odoo,false,19.0.1.2,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+microsoft_outlook,Microsoft Outlook,odoo,false,19.0.1.1,yes,yes,microsoft_outlook/static/description/icon.png,own,PNG,100x100,2172,icons/modules/microsoft_outlook.png
+mis_builder,MIS Builder,oca/mis-builder,true,19.0.1.0.1,yes,yes,mis_builder/static/description/icon.png,own,PNG,150x150,4770,icons/modules/mis_builder.png
+mrp,Manufacturing,odoo,true,19.0.2.0,yes,no,mrp/static/description/icon.png,own,PNG,100x100,1234,icons/modules/mrp.png
+mrp_account,Accounting - MRP,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_analytics,NCollection Account Analytics,ncollection,true,19.0.1.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_assets,NCollection Account Assets,ncollection,true,19.0.1.2.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_audit,NCollection Invoice Amount Audit,ncollection,false,19.0.1.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_budget,NCollection Account Budget,ncollection,true,19.0.1.2.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_core,NCollection Account Core,ncollection,false,19.0.1.31.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_dashboard,NCollection Account Dashboard,ncollection,true,19.0.1.8.0,yes,yes,ncollection_account_dashboard/static/description/icon.png,own,PNG,128x128,5467,icons/modules/ncollection_account_dashboard.png
+ncollection_account_invoice_layout,NCollection Invoice Layout & Calculations,ncollection,false,19.0.1.11.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_localization_uae,NCollection UAE Localization,ncollection,true,19.0.1.9.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_account_reports,NCollection Account Reports,ncollection,true,19.0.1.29.0,yes,yes,ncollection_account_reports/static/description/icon.png,own,PNG,128x128,3656,icons/modules/ncollection_account_reports.png
+ncollection_ai,NCollection AI,ncollection,false,19.0.1.7.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_approvals,NCollection Approval Workflows,ncollection,false,19.0.1.0.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_audit,NCollection Audit Trail,ncollection,false,19.0.2.7.2,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_auth,NCollection Auth Hardening,ncollection,false,19.0.1.5.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_bank_reconciliation,NCollection Bank Reconciliation,ncollection,false,19.0.1.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_bank_reconciliation_sale,NCollection Bank Reconciliation - Sales Orders,ncollection,false,19.0.1.0.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_billing,NCollection Billing,ncollection,false,19.0.3.3.1,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_branding,NCollection Branding,ncollection,false,19.0.1.35.0,yes,yes,ncollection_branding/static/description/icon.png,own,PNG,128x128,7535,icons/modules/ncollection_branding.png
+ncollection_cheque_print,NCollection Cheque Print,ncollection,true,19.0.1.0.2,yes,no,ncollection_cheque_print/static/description/icon.png,own,PNG,128x128,3679,icons/modules/ncollection_cheque_print.png
+ncollection_contacts,NCollection Contacts,ncollection,false,19.0.1.7.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_contacts_product,NCollection Contacts: Product,ncollection,false,19.0.1.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_core,NCollection Core,ncollection,false,19.0.1.61.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_dashboard_export,NCollection Dashboard Export,ncollection,false,19.0.1.2.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_data_import,NCollection Tenant Data Import Toolkit,ncollection,false,19.0.1.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_demo_freshorigin,NCollection Demo: Fresh Origin,ncollection,false,19.0.1.0.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_invoice_stock,NCollection Direct Invoice Stock,ncollection,false,19.0.1.5.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_journal_operations,NCollection Bank & Cash Journal Operations,ncollection,false,19.0.1.9.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_mail_workspace,NCollection Mail Workspace,ncollection,false,19.0.1.3.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_mass_mailing,NCollection Email Marketing,ncollection,false,19.0.1.13.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_mass_mailing_product,NCollection Email Marketing: Product,ncollection,false,19.0.1.0.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_mis_templates,NCollection MIS Templates: Balance Sheet & P&L,ncollection,false,19.0.1.2.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_purchase_charges,NCollection Purchase Charges,ncollection,false,19.0.1.0.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_purchase_documents,NCollection Purchase Documents,ncollection,false,19.0.1.8.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_reseller,NCollection White-Label Reseller System,ncollection,false,19.0.1.1.0,yes,no,ncollection_reseller/static/description/icon.png,own,PNG,128x128,6674,icons/modules/ncollection_reseller.png
+ncollection_saas,Management: Platform Administration,ncollection,false,19.0.6.43.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_sale_attachments,NCollection Sale Attachments,ncollection,false,19.0.1.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_sale_charges,NCollection Sale Charges,ncollection,false,19.0.1.0.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_sale_documents,NCollection Sale Documents,ncollection,false,19.0.1.7.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_stock_barcode,NCollection Stock Barcode,ncollection,false,19.0.1.8.0,yes,yes,ncollection_stock_barcode/static/description/icon.png,own,PNG,128x128,2770,icons/modules/ncollection_stock_barcode.png
+ncollection_subscription,Management,ncollection,true,19.0.1.26.0,yes,yes,ncollection_subscription/static/description/icon.png,own,PNG,128x128,3465,icons/modules/ncollection_subscription.png
+onboarding,Onboarding Toolbox,odoo,false,19.0.1.2,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+partner_autocomplete,Partner Autocomplete,odoo,false,19.0.1.1,yes,yes,partner_autocomplete/static/description/icon.png,own,PNG,100x100,788,icons/modules/partner_autocomplete.png
+payment,Payment Engine,odoo,false,19.0.2.0,yes,yes,payment/static/description/icon.png,own,PNG,100x100,606,icons/modules/payment.png
+payment_stripe,Payment Provider: Stripe,odoo,false,19.0.2.0,yes,no,payment_stripe/static/description/icon.png,own,PNG,100x100,942,icons/modules/payment_stripe.png
+payroll,Payroll,oca/payroll,true,19.0.1.0.2,yes,no,payroll/static/description/icon.png,own,PNG,140x140,9024,icons/modules/payroll.png
+phone_validation,Phone Numbers Validation,odoo,false,19.0.2.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+point_of_sale,Point of Sale,odoo,true,19.0.1.0.2,yes,yes,point_of_sale/static/description/icon.png,own,PNG,100x100,1757,icons/modules/point_of_sale.png
+portal,Customer Portal,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+portal_rating,Portal Rating,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+pos_hr,POS - HR,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+pos_mrp,pos_mrp,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+pos_online_payment,Point of Sale online payment,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+pos_sale,POS - Sales,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+privacy_lookup,Privacy,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+product,Products & Pricelists,odoo,false,19.0.1.2,yes,yes,product/static/description/icon.png,own,PNG,100x100,2474,icons/modules/product.png
+project,Project,odoo,true,19.0.1.3,yes,yes,project/static/description/icon.png,own,PNG,100x100,2434,icons/modules/project.png
+project_account,Project - Account,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_hr_expense,Project Expenses,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_hr_skills,Project - Skills,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_mrp,MRP Project,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_mrp_account,MRP Account Project,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_mrp_sale,MRP Project Sale,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_purchase,Project Purchase,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_purchase_stock,Project - Purchase - Stock,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_sale_expense,Project - Sale - Expense,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_sms,Project - SMS,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_stock,Project Stock,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_stock_account,Project Stock Account,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+project_todo,To-Do,odoo,true,19.0.1.0,yes,yes,project_todo/static/description/icon.png,own,PNG,100x100,917,icons/modules/project_todo.png
+purchase,Purchase,odoo,true,19.0.1.2,yes,yes,purchase/static/description/icon.png,own,PNG,100x100,587,icons/modules/purchase.png
+purchase_edi_ubl_bis3,Import/Export electronic orders with UBL,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+purchase_mrp,Purchase and MRP Management,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+purchase_stock,Purchase Stock,odoo,false,19.0.1.2,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+queue_job,Job Queue,oca/queue,false,19.0.2.0.1,yes,yes,queue_job/static/description/icon.png,own,PNG,70x70,1248,icons/modules/queue_job.png
+rating,Customer Rating,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+report_xlsx,Base report xlsx,oca/reporting-engine,false,19.0.1.0.2,yes,yes,report_xlsx/static/description/icon.png,own,PNG,128x128,9455,icons/modules/report_xlsx.png
+report_xlsx_helper,Report xlsx helpers,oca/reporting-engine,false,19.0.1.0.0,yes,no,report_xlsx_helper/static/description/icon.png,own,PNG,128x128,9455,icons/modules/report_xlsx_helper.png
+resource,Resource,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+resource_mail,Resource Mail,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+rpc,RPC endpoints,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale,Sales,odoo,false,19.0.1.2,yes,yes,sale/static/description/icon.png,own,PNG,100x100,861,icons/modules/sale.png
+sale_crm,Opportunity to Quotation,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_edi_ubl,Import electronic orders with UBL,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_expense,Sales Expense,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_management,Sales,odoo,true,19.0.1.0,yes,yes,sale_management/static/description/icon.png,own,PNG,100x100,861,icons/modules/sale_management.png
+sale_mrp,Sales and MRP Management,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_pdf_quote_builder,Sales PDF Quotation Builder,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_project,Sales - Project,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_project_stock,Sale Project - Sale Stock,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_project_stock_account,Sale Project Stock Account,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_purchase,Sale Purchase,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_purchase_project,Sale Purchase Project,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_purchase_stock,MTO Sale <-> Purchase,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_service,Sales - Service,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_sms,Sale - SMS,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sales_team,Sales Teams,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sale_stock,Sales and Warehouse Management,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+sms,SMS gateway,odoo,false,19.0.3.0,yes,yes,sms/static/description/icon.png,own,PNG,100x100,1679,icons/modules/sms.png
+snailmail,Snail Mail,odoo,false,19.0.0.4,yes,yes,snailmail/static/description/icon.png,own,PNG,100x100,1007,icons/modules/snailmail.png
+snailmail_account,Snail Mail - Account,odoo,false,19.0.0.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+social_media,Social Media,odoo,false,19.0.0.1,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+spreadsheet,Spreadsheet,odoo,false,19.0.1.0,yes,yes,spreadsheet/static/description/icon.png,own,PNG,100x100,557,icons/modules/spreadsheet.png
+spreadsheet_account,Spreadsheet Accounting Formulas,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+spreadsheet_dashboard,Spreadsheet dashboard,odoo,false,19.0.1.0,yes,yes,spreadsheet_dashboard/static/description/icon.png,own,PNG,100x100,1327,icons/modules/spreadsheet_dashboard.png
+spreadsheet_dashboard_account,Spreadsheet dashboard for accounting,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+spreadsheet_dashboard_hr_expense,Spreadsheet dashboard for expenses,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+spreadsheet_dashboard_im_livechat,Spreadsheet dashboard for live chat,odoo,false,19.0.1.0,yes,no,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+spreadsheet_dashboard_pos_hr,Spreadsheet dashboard for point of sale,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+spreadsheet_dashboard_sale,Spreadsheet dashboard for sales,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+spreadsheet_dashboard_stock_account,Spreadsheet dashboard for stock,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+stock,Inventory,odoo,true,19.0.1.1,yes,yes,stock/static/description/icon.png,own,PNG,100x100,1393,icons/modules/stock.png
+stock_account,WMS Accounting,odoo,false,19.0.1.1,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+stock_sms,Stock - SMS,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+uom,Units of measure,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+utm,UTM Trackers,odoo,false,19.0.1.1,yes,yes,utm/static/description/icon.png,own,PNG,100x100,1565,icons/modules/utm.png
+web,Web,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+web_hierarchy,Web Hierarchy,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+web_tour,Tours,odoo,false,19.0.1.0,yes,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+web_unsplash,Unsplash Image Library,odoo,false,19.0.1.1,yes,yes,web_unsplash/static/description/icon.png,own,PNG,100x100,336,icons/modules/web_unsplash.png
+account_edi,Import/Export Invoices From XML/PDF,odoo,false,19.0.1.0,no,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+mis_builder_budget,MIS Builder Budget,oca/mis-builder,false,19.0.1.0.0,no,yes,mis_builder_budget/static/description/icon.png,own,PNG,150x150,4770,icons/modules/mis_builder_budget.png
+mis_builder_demo,MIS Builder Demo,oca/mis-builder,false,19.0.1.0.0,no,yes,mis_builder_demo/static/description/icon.png,own,PNG,150x150,4770,icons/modules/mis_builder_demo.png
+ncollection_uae_einvoicing,NCollection UAE E-Invoicing,ncollection,false,19.0.2.0.0,no,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
+ncollection_uae_einvoicing_acube,NCollection UAE E-Invoicing: A-Cube adapter,ncollection,false,19.0.0.7.0,no,yes,base/static/description/icon.png,odoo default (module ships none),PNG,100x100,2087,
