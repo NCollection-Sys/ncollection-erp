@@ -1,10 +1,11 @@
 /** @odoo-module **/
 // Payroll dashboard. Everything shown comes from hr.payslip.nc_payroll_dashboard (scoped on the server); each tile
 // and warning opens exactly the records it counted.
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { deserializeDate } from "@web/core/l10n/dates";
+import { _t } from "@web/core/l10n/translation";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 export class NcPayrollDashboard extends Component {
@@ -15,7 +16,10 @@ export class NcPayrollDashboard extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         this.state = useState({ data: null, busy: false });
+        this.strip = useRef("days");
         onWillStart(() => this.load());
+        // on a phone the month is wider than the screen: start at today
+        onMounted(() => this.strip.el?.querySelector(".today")?.scrollIntoView({ inline: "center", block: "nearest" }));
     }
 
     async load() {
@@ -32,7 +36,7 @@ export class NcPayrollDashboard extends Component {
             // the payroll settings screen: a dialog; the figures are read again once it is closed
             this.action.doAction(
                 { type: "ir.actions.act_window", name: target.name, res_model: target.res_model,
-                    views: [[false, "form"]], target: "new" },
+                    views: [[false, "form"]], target: "new", context: { dialog_size: "extra-large" } },
                 { onClose: () => this.load() }
             );
             return;
@@ -41,6 +45,36 @@ export class NcPayrollDashboard extends Component {
             type: "ir.actions.act_window", name: target.name, res_model: target.res_model, domain: target.domain,
             views: [[false, "list"], [false, "form"]], target: "current",
         });
+    }
+
+    newRun() {
+        this.action.doAction({
+            type: "ir.actions.act_window", res_model: "hr.payslip.run", views: [[false, "form"]], target: "current",
+        });
+    }
+
+    /** The days of this month as a strip: past, today, the closing day. */
+    get days() {
+        const period = this.state.data.period;
+        const first = deserializeDate(period.month);
+        const today = luxon.DateTime.local().day;
+        const closing = period.closing ? deserializeDate(period.closing).day : 0;
+        return Array.from({ length: first.daysInMonth }, (_, i) => ({
+            day: i + 1, past: i + 1 < today, today: i + 1 === today, closing: i + 1 === closing,
+        }));
+    }
+
+    get closingText() {
+        const { closing, days_left } = this.state.data.period;
+        if (!closing) {
+            return "";
+        }
+        if (days_left === 0) {
+            return _t("The payroll closes today.");
+        }
+        return days_left > 0
+            ? _t("%s days left until the closing day.", days_left)
+            : _t("The closing day passed %s days ago.", -days_left);
     }
 
     openRun(id) {

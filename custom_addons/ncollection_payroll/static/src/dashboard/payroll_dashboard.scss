@@ -31,6 +31,17 @@
         color: var(--nc-color-primary, #{$primary});
         background: color-mix(in srgb, var(--nc-color-primary, #{$primary}) 10%, transparent);
     }
+    .nc-pay-period-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-block-end: .9rem;
+        h2 { margin: 0; } }
+    .nc-pay-days {
+        display: flex; list-style: none; margin: 0; padding: 0; font-size: .8rem; font-variant-numeric: tabular-nums;
+        li { flex: 1 1 0; min-inline-size: 1.75rem; display: flex; flex-direction: column; align-items: center; gap: .15rem; white-space: nowrap; }
+        span { display: grid; place-items: center; inline-size: 1.7rem; block-size: 1.7rem; border-radius: 50%; }
+        .past { color: $text-muted; }
+        .today span { color: #fff; background: var(--nc-color-primary, #{$primary}); }
+        .closing:not(.today) span { color: var(--nc-color-primary, #{$primary}); background: color-mix(in srgb, var(--nc-color-primary, #{$primary}) 14%, transparent); }
+        small { color: $text-muted; font-size: .7rem; }
+    }
     .nc-pay-figure { display: flex; flex-direction: column; min-inline-size: 0; }
     .nc-pay-label { color: $text-muted; font-size: .85rem; }
     .nc-pay-cols { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; align-items: start; }
@@ -47,7 +58,7 @@
     .nc-pay-amount { font-variant-numeric: tabular-nums; }
     button:focus-visible { outline: 2px solid var(--nc-color-primary, #{$primary}); outline-offset: 2px; }
 
-    @include media-breakpoint-down(lg) { padding-inline: 1rem; .nc-pay-cols { grid-template-columns: minmax(0, 1fr); }
+    @include media-breakpoint-down(lg) { padding-inline: 1rem; .nc-pay-days { overflow-x: auto; } .nc-pay-cols { grid-template-columns: minmax(0, 1fr); }
         .nc-pay-tiles { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
         .nc-pay-tile { align-items: center; padding-block: .7rem; }
         .nc-pay-tile + .nc-pay-tile::before { inset-inline: 3.9rem .9rem; inset-block: 0 auto; inline-size: auto; block-size: 1px; } }

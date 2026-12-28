@@ -26,6 +26,36 @@
             <field name="date_from">2026-01-01</field>
             <field name="source">Social Insurance and Pensions Law No. 148 of 2019 and the NOSI annual limits for 2026 (secondary source; confirm with NOSI).</field>
         </record>
+        <!-- From 1 January 2027 (NOSI announcement); shipped UNVERIFIED like every value. -->
+        <record id="p_eg_si_min_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_MIN</field>
+            <field name="name">Social insurance: minimum monthly insurable wage</field><field name="value">3200</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019.</field>
+        </record>
+        <record id="p_eg_si_max_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_MAX</field>
+            <field name="name">Social insurance: maximum monthly insurable wage</field><field name="value">19300</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019.</field>
+        </record>
+        <record id="p_eg_si_ee_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.115</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019: old-age share 9 % to 9.5 %; the other branches are taken as unchanged. Confirm the total with NOSI.</field>
+        </record>
+        <record id="p_eg_si_er_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1925</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019: old-age share 12 % to 12.5 %; the other branches are taken as unchanged. Confirm the total with NOSI.</field>
+        </record>
+        <record id="scheme_eg_si" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Egypt social insurance (NOSI)</field>
+            <field name="country_code">EG</field><field name="code">EG_SI</field>
+            <field name="applies_to">all</field><field name="wage_basis">paid</field>
+        </record>
         <record id="p_eg_tax_exempt" model="ncollection.payroll.parameter">
             <field name="country_code">EG</field><field name="code">EG_TAX_EXEMPT</field>
             <field name="name">Salary tax: annual personal exemption</field><field name="value">20000</field>

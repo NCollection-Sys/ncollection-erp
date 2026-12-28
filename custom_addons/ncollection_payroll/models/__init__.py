@@ -9,6 +9,9 @@ from . import adjustment
 from . import hr_leave_type
 from . import hr_payslip
 from . import payroll_time
+from . import payroll_insurance
+from . import payroll_benefits
+from . import payroll_balance
 from . import hr_payslip_run
 from . import payroll_payment
 from . import payroll_dashboard

@@ -14,6 +14,9 @@
     <record id="cat_gross" model="hr.salary.rule.category"><field name="name">Gross</field><field name="code">GROSS</field></record>
     <record id="cat_ded" model="hr.salary.rule.category"><field name="name">Deduction</field><field name="code">DED</field></record>
     <record id="cat_net" model="hr.salary.rule.category"><field name="name">Net</field><field name="code">NET</field></record>
+    <!-- Children of Allowance (so gross and net include them), told apart from pay by insurance and tax. -->
+    <record id="cat_eos" model="hr.salary.rule.category"><field name="name">End of service</field><field name="code">EOS_PAY</field><field name="parent_id" ref="cat_alw"/></record>
+    <record id="cat_leave_pay" model="hr.salary.rule.category"><field name="name">Leave paid out</field><field name="code">LEAVE_CASH</field><field name="parent_id" ref="cat_alw"/></record>
     <record id="cat_comp" model="hr.salary.rule.category"><field name="name">Company contribution</field><field name="code">COMP</field></record>
 
     <data noupdate="1">
@@ -77,6 +80,20 @@ result = contract.wage / payroll.month_days / payroll.day_hours</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">result = inputs.BONUS.amount</field>
         </record>
+        <record id="rule_eos" model="hr.salary.rule">
+            <field name="name">End of service benefit</field><field name="code">EOS</field><field name="sequence">91</field>
+            <field name="category_id" ref="cat_eos"/><field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.eos_benefit() > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.eos_benefit()</field>
+        </record>
+        <record id="rule_leave_pay" model="hr.salary.rule">
+            <field name="name">Annual leave paid out</field><field name="code">LEAVE_PAY</field><field name="sequence">92</field>
+            <field name="category_id" ref="cat_leave_pay"/><field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.leave_pay() > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.leave_pay()</field>
+        </record>
         <record id="rule_gross" model="hr.salary.rule">
             <field name="name">Gross</field><field name="code">GROSS</field><field name="sequence">100</field>
             <field name="category_id" ref="cat_gross"/><field name="amount_select">code</field>
@@ -125,6 +142,39 @@ result = -((contract.wage + contract.nc_housing_allowance + contract.nc_transpor
             <field name="amount_python_compute">result = categories.BASIC + categories.ALW + categories.DED</field>
         </record>
 
+        <!-- Set aside every month: cost of the company, never part of the net salary. -->
+        <record id="rule_eos_provision" model="hr.salary.rule">
+            <field name="name">End of service provision</field><field name="code">EOS_PROVISION</field><field name="sequence">220</field>
+            <field name="category_id" ref="cat_comp"/><field name="appears_on_payslip" eval="False"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.eos_provision() != 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.eos_provision()</field>
+        </record>
+        <record id="rule_leave_provision" model="hr.salary.rule">
+            <field name="name">Annual leave provision</field><field name="code">LEAVE_PROVISION</field><field name="sequence">221</field>
+            <field name="category_id" ref="cat_comp"/><field name="appears_on_payslip" eval="False"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.leave_provision() != 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.leave_provision()</field>
+        </record>
+        <!-- Social insurance of any country: the scheme and its parameters are data (payroll_insurance.py). -->
+        <record id="rule_insurance_employee" model="hr.salary.rule">
+            <field name="name">Social insurance (employee)</field><field name="code">INS_EE</field><field name="sequence">130</field>
+            <field name="category_id" ref="cat_ded"/><field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.insurance_employee(categories.BASIC + categories.ALW - categories.EOS_PAY - categories.LEAVE_CASH) > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -payroll.insurance_employee(categories.BASIC + categories.ALW - categories.EOS_PAY - categories.LEAVE_CASH)</field>
+        </record>
+        <record id="rule_insurance_employer" model="hr.salary.rule">
+            <field name="name">Social insurance (employer)</field><field name="code">INS_ER</field><field name="sequence">210</field>
+            <field name="category_id" ref="cat_comp"/><field name="condition_select">python</field>
+            <field name="condition_python">result = payroll.insurance_employer(categories.BASIC + categories.ALW - categories.EOS_PAY - categories.LEAVE_CASH) > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = payroll.insurance_employer(categories.BASIC + categories.ALW - categories.EOS_PAY - categories.LEAVE_CASH)</field>
+        </record>
+
         <record id="structure_base" model="hr.payroll.structure">
             <field name="name">NCollection base structure</field>
             <field name="code">NC_BASE</field>
@@ -132,7 +182,16 @@ result = -((contract.wage + contract.nc_housing_allowance + contract.nc_transpor
             <field name="rule_ids" eval="[(6, 0, [ref('rule_basic'), ref('rule_housing'), ref('rule_transport'),
                 ref('rule_other_alw'), ref('rule_overtime'), ref('rule_gross'), ref('rule_unpaid'), ref('rule_loan'),
                 ref('rule_advance'), ref('rule_overtime_night'), ref('rule_overtime_rest'), ref('rule_bonus'),
-                ref('rule_sick'), ref('rule_deduction'), ref('rule_net')])]"/>
+                ref('rule_sick'), ref('rule_deduction'), ref('rule_net'), ref('rule_eos'), ref('rule_leave_pay'),
+                ref('rule_eos_provision'), ref('rule_leave_provision')])]"/>
+        </record>
+        <!-- Any country: insurance and end of service come from its scheme and parameters. -->
+        <record id="structure_country" model="hr.payroll.structure">
+            <field name="name">Monthly with social insurance</field>
+            <field name="code">NC_INS</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="parent_id" ref="structure_base"/>
+            <field name="rule_ids" eval="[(6, 0, [ref('rule_insurance_employee'), ref('rule_insurance_employer')])]"/>
         </record>
     </data>
 </odoo>

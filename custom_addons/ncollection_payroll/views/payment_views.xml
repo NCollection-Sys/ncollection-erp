@@ -24,6 +24,48 @@
                        decoration-success="nc_payment_state == 'paid'"
                        decoration-warning="nc_payment_state != 'paid'"/>
             </xpath>
+            <!-- the figures first, then how they were worked out -->
+            <xpath expr="//group[@name='top']" position="before">
+                <div class="d-flex flex-wrap gap-5 mb-3" name="nc_amounts" invisible="not nc_gross_amount">
+                    <field name="nc_currency_id" invisible="1"/>
+                    <div><label for="nc_net_amount" class="text-muted fw-normal d-block"/><field name="nc_net_amount" class="fs-3 fw-bold"/></div>
+                    <div><label for="nc_gross_amount" class="text-muted fw-normal d-block"/><field name="nc_gross_amount" class="fs-3"/></div>
+                    <div><label for="nc_company_cost" class="text-muted fw-normal d-block"/><field name="nc_company_cost" class="fs-3"/></div>
+                </div>
+            </xpath>
+            <xpath expr="//page[@name='input']" position="before">
+                <xpath expr="//page[@name='computation']" position="move"/>
+            </xpath>
+            <xpath expr="//field[@name='hide_child_lines']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='hide_invisible_lines']" position="attributes">
+                <attribute name="string">Only the printed lines</attribute>
+            </xpath>
+            <xpath expr="//field[@name='dynamic_filtered_payslip_lines']/list/field[@name='quantity']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='dynamic_filtered_payslip_lines']/list/field[@name='rate']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='dynamic_filtered_payslip_lines']/list/field[@name='amount']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//button[@name='onchange_employee']" position="attributes">
+                <attribute name="string">Reload the inputs</attribute>
+            </xpath>
+            <xpath expr="//field[@name='compute_date']" position="attributes">
+                <attribute name="string">Computed on</attribute>
+            </xpath>
+            <xpath expr="//field[@name='worked_days_line_ids']/list/field[@name='number_of_days']" position="attributes">
+                <attribute name="string">Days</attribute>
+            </xpath>
+            <xpath expr="//field[@name='worked_days_line_ids']/list/field[@name='number_of_hours']" position="attributes">
+                <attribute name="string">Hours</attribute>
+            </xpath>
+            <xpath expr="//field[@name='input_line_ids']/list/field[@name='amount_qty']" position="attributes">
+                <attribute name="string">Quantity</attribute>
+            </xpath>
             <xpath expr="//page[@name='accounting']//field[@name='paid']" position="replace">
                 <field name="nc_paid_by_hand" invisible="not nc_paid_by_hand"/>
                 <field name="nc_paid_on" invisible="not nc_paid_by_hand"/>
@@ -44,6 +86,12 @@
         <field name="model">hr.payslip</field>
         <field name="inherit_id" ref="payroll.hr_payslip_view_tree"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="nc_currency_id" column_invisible="1"/>
+                <field name="nc_gross_amount" sum="Total" optional="show"/>
+                <field name="nc_net_amount" sum="Total" optional="show"/>
+                <field name="nc_company_cost" sum="Total" optional="hide"/>
+            </xpath>
             <xpath expr="//field[@name='state']" position="after">
                 <field name="nc_payment_state" widget="badge" optional="show" readonly="1"
                        decoration-success="nc_payment_state == 'paid'"

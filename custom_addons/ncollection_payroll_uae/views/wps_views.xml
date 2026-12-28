@@ -18,11 +18,14 @@
         <field name="model">ncollection.payroll.settings</field>
         <field name="inherit_id" ref="ncollection_payroll.view_payroll_settings_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//group[@name='nc_payroll_general']" position="inside">
+            <xpath expr="//div[@name='nc_payroll_accounting']" position="inside">
                 <field name="company_country_code" invisible="1"/>
                 <field name="company_partner_id" invisible="1"/>
-                <field name="nc_wps_employer_id" invisible="company_country_code != 'AE'"/>
-                <field name="nc_wps_bank_id" invisible="company_country_code != 'AE'"/>
+                <setting string="Wages Protection System (UAE)" invisible="company_country_code != 'AE'"
+                         help="Needed for the salary file sent to the bank.">
+                    <field name="nc_wps_employer_id" placeholder="MOHRE establishment number"/>
+                    <field name="nc_wps_bank_id" placeholder="Salaries bank account"/>
+                </setting>
             </xpath>
         </field>
     </record>

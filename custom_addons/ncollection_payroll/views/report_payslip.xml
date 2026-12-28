@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_payslip_leave" inherit_id="payroll.report_payslip">
+        <xpath expr="//p[hasclass('text-right')]" position="before">
+            <t t-set="nc_leave" t-value="o._nc_leave_balance_to_print()"/>
+            <p t-if="nc_leave" class="nc-payslip-leave">
+                <strong>Days left:</strong> <span t-esc="nc_leave['name']"/>
+                <span t-esc="nc_leave['days']" t-options='{"widget": "float", "precision": 2}'/>
+            </p>
+        </xpath>
+    </template>
+</odoo>

@@ -27,6 +27,40 @@ class ResCompany(models.Model):
                                          help="Divisor for the daily wage (unpaid leave, hourly rate).")
     nc_payroll_day_hours = fields.Float(string='Hours in a working day', default=8.0)
 
+    # ------------------------------------------------------------------ calendar and notices
+    nc_payroll_closing_day = fields.Integer(string='Payroll closing day',
+                                            help="Day of the month the payroll is closed; 31 = the last day. 0 = none.")
+    nc_payroll_first_month = fields.Date(string='First payroll month',
+                                         help="Payslips of earlier months are reported on the dashboard.")
+    nc_contract_notice_days = fields.Integer(string='Contract expiry notice (days)', default=60)
+    nc_papers_notice_days = fields.Integer(string='Work permit and visa expiry notice (days)', default=60)
+    # ------------------------------------------------------------------ end of service and leave
+    nc_provision_eos = fields.Boolean(string='Set aside end of service every month')
+    nc_provision_leave = fields.Boolean(string='Set aside annual leave every month')
+    nc_annual_leave_type_id = fields.Many2one(
+        'hr.leave.type', string='Annual leave type',
+        help="The days left of this type are paid on the last payslip. Empty = they are not paid by the payroll.")
+    nc_annual_leave_days = fields.Float(string='Annual leave (days per year)')
+    nc_leave_pay_basis = fields.Selection(
+        [('basic', 'Basic salary'), ('full', 'Basic salary and allowances')], string='A leave day is paid on',
+        default='basic', required=True)
+    nc_leave_month_days = fields.Float(
+        string='Leave days in a month', default=30.0,
+        help="Divisor for the value of one day of leave: 30 when leave is counted in calendar days, the number of "
+             "working days of a month (for example 22 or 26) when it is counted in working days.")
+    nc_payslip_leave_balance = fields.Boolean(string='Print the leave balance on the payslip')
+
+    @api.constrains('nc_payroll_closing_day', 'nc_contract_notice_days', 'nc_papers_notice_days',
+                    'nc_annual_leave_days', 'nc_leave_month_days')
+    def _check_nc_payroll_numbers(self):
+        for company in self:
+            if not 0 <= company.nc_payroll_closing_day <= 31:
+                raise ValidationError(self.env._("The closing day is between 1 and 31, or 0 for none."))
+            if min(company.nc_contract_notice_days, company.nc_papers_notice_days, company.nc_annual_leave_days) < 0:
+                raise ValidationError(self.env._("Notice days and leave days cannot be negative."))
+            if company.nc_leave_month_days <= 0:
+                raise ValidationError(self.env._("The leave days in a month are more than zero."))
+
     @api.constrains('nc_overtime_night_rate', 'nc_overtime_rest_rate', 'nc_night_from', 'nc_night_to')
     def _check_nc_overtime(self):
         for company in self:

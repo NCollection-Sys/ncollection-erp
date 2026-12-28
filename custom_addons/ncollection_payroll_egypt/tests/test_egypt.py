@@ -74,3 +74,39 @@ class TestEgyptPayroll(PayrollCase):
         codes = set(slip.nc_parameter_ids.mapped('code'))
         self.assertTrue({'EG_SI_EE', 'EG_SI_ER', 'EG_TAX_EXEMPT', 'EG_TAX_B1_RATE'} <= codes)
         self.assertTrue(slip.nc_unverified_parameters)
+
+    def test_eg06_insurance_of_2027(self):
+        self.period = (date(2027, 1, 1), date(2027, 1, 31))
+        slip = self._eg_slip(50000.0)
+        self.assertEqual(self._line(slip, 'EG_SI_EE'), -2219.5)      # 19 300 x 11.5 %
+        self.assertEqual(self._line(slip, 'EG_SI_ER'), 3715.25)      # 19 300 x 19.25 %
+        self.assertEqual(self._line(self._eg_slip(3000.0), 'EG_SI_EE'), -368.0)     # 3 200 x 11.5 %
+
+    def test_eg07_registered_wage_and_not_insured(self):
+        slip = self._eg_slip(15000.0)
+        slip.contract_id.nc_insurance_wage = 10000.0
+        slip.compute_sheet()
+        self.assertEqual((self._line(slip, 'EG_SI_EE'), self._line(slip, 'EG_SI_ER')), (-1100.0, 1875.0))
+        slip.contract_id.nc_insurance_exempt = True
+        slip.compute_sheet()
+        self.assertEqual((self._line(slip, 'EG_SI_EE'), self._line(slip, 'EG_SI_ER')), (0.0, 0.0))
+
+    def test_eg08_leave_paid_out_is_taxed_once(self):
+        slip = self._eg_slip(10000.0)
+        before = {code: self._line(slip, code) for code in ('EG_SI_EE', 'EG_TAX')}
+        leave_type = self.env['hr.leave.type'].create({'name': 'Annual (test)', 'company_id': self.company.id,
+                                                       'requires_allocation': True, 'request_unit': 'day'})
+        allocation = self.env['hr.leave.allocation'].create({
+            'name': 'A', 'holiday_status_id': leave_type.id, 'employee_id': slip.employee_id.id, 'number_of_days': 15,
+            'date_from': date(2025, 1, 1)})
+        if allocation.state != 'validate':
+            allocation.action_approve()
+        self.company.nc_annual_leave_type_id = leave_type
+        slip.contract_id.contract_date_end = date(2026, 11, 30)
+        slip.compute_sheet()
+        self.assertEqual(self._line(slip, 'LEAVE_PAY'), 5000.0)
+        self.assertEqual(self._line(slip, 'EG_SI_EE'), before['EG_SI_EE'])
+        annual = 12 * (10000 - 1100) - 20000
+        extra = band_tax(annual + 5000, BANDS) - band_tax(annual, BANDS)
+        self.assertAlmostEqual(self._line(slip, 'EG_TAX'), before['EG_TAX'] - extra, 2)
+        self.assertEqual(self._line(slip, 'EOS'), 0.0, 'no general gratuity in Egypt')

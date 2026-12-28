@@ -21,7 +21,8 @@ from odoo.exceptions import ValidationError
 COMPONENTS = ('housing', 'conveyance', 'medical', 'passage', 'overtime', 'other', 'encashment')
 COMPONENT_OF = {
     'HOUSING': 'housing', 'TRANSPORT': 'conveyance', 'OVERTIME': 'overtime', 'OVERTIME_NIGHT': 'overtime',
-    'OVERTIME_REST': 'overtime', 'OTHER_ALW': 'other', 'BONUS': 'other', 'AE_GRATUITY': 'other'}
+    'OVERTIME_REST': 'overtime', 'OTHER_ALW': 'other', 'BONUS': 'other', 'AE_GRATUITY': 'other',
+    'EOS': 'other', 'LEAVE_PAY': 'encashment'}
 # what absorbs a deduction the fixed pay cannot cover, first to last
 REDUCE = ('other', 'overtime', 'encashment', 'passage', 'medical', 'conveyance', 'housing')
 

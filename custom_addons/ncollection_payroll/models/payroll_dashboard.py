@@ -10,8 +10,6 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
-NOTICE_DAYS = 60
-
 
 class HrPayslip(models.Model):
     _inherit = 'hr.payslip'
@@ -37,16 +35,17 @@ class HrPayslip(models.Model):
         if manager:
             warnings += self._nc_setup_warnings()
         rank = {'danger': 0, 'warning': 1, 'info': 2}
-        return {'manager': manager, 'company': self.env.company.name, 'tiles': self._nc_tiles(employees, manager),
+        return {'manager': manager, 'period': self._nc_period_card(manager), 'company': self.env.company.name,
+                'tiles': self._nc_tiles(employees, manager),
                 'warnings': sorted((w for w in warnings if w['count']), key=lambda w: rank[w['level']]),
                 'months': self._nc_months(), 'runs': self._nc_recent_runs() if manager else []}
 
     # ------------------------------------------------------------------ helpers
     @api.model
-    def _nc_warning(self, key, level, title, records, name=None, action=None):
+    def _nc_warning(self, key, level, title, records, name=None, action=None, hint=''):
         """One line of the warnings list; ``action`` opens exactly these records, as the user."""
         records = records.exists()
-        return {'key': key, 'level': level, 'title': title, 'count': len(records),
+        return {'key': key, 'level': level, 'title': title, 'hint': hint, 'count': len(records),
                 'names': [r.display_name for r in records[:3]],
                 'action': action or {'name': name or title, 'res_model': records._name,
                                      'domain': [('id', 'in', records.ids)]}}
@@ -61,7 +60,9 @@ class HrPayslip(models.Model):
     @api.model
     def _nc_employee_warnings(self, employees):
         today = fields.Date.context_today(self)
-        soon = today + timedelta(days=NOTICE_DAYS)
+        company = self.env.company
+        soon = today + timedelta(days=company.nc_contract_notice_days)
+        papers_soon = today + timedelta(days=company.nc_papers_notice_days)
         no_contract = employees.filtered(lambda e: not e.version_id.contract_date_start or (
             e.version_id.contract_date_end and e.version_id.contract_date_end < today))
         running = employees - no_contract
@@ -71,14 +72,27 @@ class HrPayslip(models.Model):
             e.bank_account_ids.mapped('allow_out_payment')))
         ending = running.filtered(lambda e: e.version_id.contract_date_end and e.version_id.contract_date_end <= soon)
         papers = employees.filtered(lambda e: any(
-            day and day <= soon for day in (e.work_permit_expiration_date, e.visa_expire)))
+            day and day <= papers_soon for day in (e.work_permit_expiration_date, e.visa_expire)))
+        owing = ending.filtered(lambda e: self.env['ncollection.payroll.loan'].sudo().search_count(
+            [('employee_id', '=', e.id), ('state', '=', 'approved')], limit=1))
+        schemes = self.env['ncollection.payroll.insurance.scheme'].sudo().search_count([
+            ('country_code', '=', company.country_id.code), ('applies_to', 'in', ('nationals', 'foreigners'))], limit=1)
+        no_nation = running.filtered(lambda e: schemes and not e.country_id and not e.version_id.nc_insurance_exempt
+                                     and not e.version_id.nc_insurance_scheme_id)
         warn = self._nc_warning
         return [
-            warn('no_contract', 'danger', self.env._('Employees without a running contract'), no_contract),
+            warn('leaving_loan', 'danger', self.env._('Employees about to leave who still owe a loan'), owing,
+                 hint=self.env._('The last payslip takes only the installments due.')),
+            warn('no_contract', 'danger', self.env._('Employees without a running contract'), no_contract,
+                 hint=self.env._('They get no payslip.')),
             warn('no_pay', 'danger', self.env._('Contracts without a salary or a salary structure'), no_pay),
-            warn('no_bank', 'warning', self.env._('Employees without a bank account'), no_bank),
+            warn('no_nation', 'warning', self.env._('Employees without a nationality'), no_nation,
+                 hint=self.env._('The social insurance of this country depends on it.')),
+            warn('no_bank', 'warning', self.env._('Employees without a bank account'), no_bank,
+                 hint=self.env._('Their salary cannot be sent to a bank.')),
             warn('untrusted', 'warning', self.env._('Bank accounts not trusted for payments yet'), untrusted),
-            warn('ending', 'info', self.env._('Contracts that end within %s days', NOTICE_DAYS), ending),
+            warn('ending', 'info', self.env._('Contracts that end within %s days', company.nc_contract_notice_days),
+                 ending),
             warn('papers', 'warning', self.env._('Work permits or visas expired or about to expire'), papers),
         ]
 
@@ -89,7 +103,10 @@ class HrPayslip(models.Model):
         slips = self.search([company, ('state', 'in', ('draft', 'verify'))])
         negative = slips.filtered(lambda s: s._nc_net() < 0)
         loans = self.env['ncollection.payroll.loan'].search([company, ('state', '=', 'submitted')])
+        first = self.env.company.nc_payroll_first_month
+        early = slips.filtered(lambda s: first and s.date_from < first.replace(day=1))
         result = [
+            warn('early', 'danger', self.env._('Payslips before the first payroll month'), early),
             warn('negative', 'danger', self.env._('Payslips with a negative net salary'), negative),
             warn('loans', 'info', self.env._('Loans and advances waiting for approval'), loans),
         ]
@@ -114,10 +131,14 @@ class HrPayslip(models.Model):
             ('company_id', '=', company.id), ('struct_id', '!=', False), ('employee_id', '!=', False)]).struct_id
         rules = structures.get_structure_with_parents().get_all_rules().with_company(company)
         # GROSS is a subtotal: it is never booked
-        unbooked = rules.filtered(lambda r: r.code != 'GROSS' and not r.account_debit and not r.account_credit)
+        silent = {'GROSS'} | self._nc_unused_rule_codes()
+        unbooked = rules.filtered(lambda r: r.code not in silent and not r.account_debit and not r.account_credit)
         net = rules.filtered(lambda r: r.code == 'NET' and r.account_credit
                              and r.account_credit.account_type != 'liability_payable')
         return [
+            warn('schedule', 'info', self.env._('Choose the closing day of the payroll'),
+                 company if not company.nc_payroll_closing_day else company.browse(),
+                 action=self._nc_settings_action(), hint=self.env._('The dashboard then counts the days left.')),
             warn('journal', 'danger', self.env._('The company has no salary journal'),
                  company if not company.nc_payroll_journal_id else company.browse(),
                  action=self._nc_settings_action()),
@@ -127,7 +148,42 @@ class HrPayslip(models.Model):
                 'Net salary on an account payments cannot settle (choose a Payable account)'), net),
         ]
 
+    @api.model
+    def _nc_unused_rule_codes(self):
+        """Rules that never give a figure with the settings of the company: no account is asked for them."""
+        company, unused = self.env.company, set()
+        if not company.nc_provision_eos:
+            unused.add('EOS_PROVISION')
+        if not company.nc_provision_leave:
+            unused.add('LEAVE_PROVISION')
+        if not company.nc_annual_leave_type_id:
+            unused.add('LEAVE_PAY')
+        if not self.env['hr.version'].sudo().search_count([
+                ('company_id', '=', company.id), ('nc_eos_scheme', '=', 'company')], limit=1) \
+                and not self.env['ncollection.payroll.parameter'].sudo().search_count([
+                    ('code', '=', '%s_EOS_TIERS' % (company.country_id.code or '').upper())], limit=1):
+            unused.add('EOS')
+        if not self.env['ncollection.payroll.insurance.scheme'].sudo().search_count([
+                ('country_code', '=', (company.country_id.code or '').upper())], limit=1):
+            unused |= {'INS_EE', 'INS_ER'}
+        return unused
+
     # ------------------------------------------------------------------ figures
+    @api.model
+    def _nc_period_card(self, manager):
+        """This month: its batch, and the days left until the closing day."""
+        today, company = fields.Date.context_today(self), self.env.company
+        first = today.replace(day=1)
+        last = first + relativedelta(months=1, days=-1)
+        closing = last.replace(day=min(company.nc_payroll_closing_day, last.day)) \
+            if company.nc_payroll_closing_day else False
+        run = self.env['hr.payslip.run'].search([
+            ('company_id', '=', company.id), ('date_start', '<=', last), ('date_end', '>=', first)],
+            order='id desc', limit=1) if manager else self.env['hr.payslip.run']
+        return {'month': fields.Date.to_string(first), 'closing': fields.Date.to_string(closing) if closing else False,
+                'days_left': (closing - today).days if closing else 0, 'can_create': manager and not run,
+                'run': {'id': run.id, 'name': run.name, 'closed': run.state == 'close'} if run else False}
+
     @api.model
     def _nc_tiles(self, employees, manager):
         company = ('company_id', '=', self.env.company.id)

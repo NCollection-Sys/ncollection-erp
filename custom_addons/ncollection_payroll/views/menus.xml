@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Order: Dashboard, Employees, Time Off, Payslips, Reporting, Configuration. Existing menus are moved, not
+         renamed: their names and translations stay. -->
+    <record id="action_payroll_employees" model="ir.actions.act_window">
+        <field name="name">Employees</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+    <menuitem id="menu_payroll_employees" name="Employees" parent="payroll.payroll_menu_root" sequence="5"
+              action="action_payroll_employees" groups="payroll.group_payroll_user"/>
+    <menuitem id="menu_payroll_time_off" name="Time Off" parent="payroll.payroll_menu_root" sequence="10"
+              action="hr_holidays.hr_leave_action_action_approve_department" groups="payroll.group_payroll_user"/>
+    <menuitem id="menu_payroll_payslips" name="Payslips" parent="payroll.payroll_menu_root" sequence="20"
+              groups="payroll.group_payroll_user"/>
+    <record id="payroll.hr_payslip_menu" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_payroll_payslips"/><field name="sequence">1</field>
+    </record>
+    <record id="payroll.hr_payslip_run_menu" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_payroll_payslips"/><field name="sequence">2</field>
+    </record>
+    <record id="menu_payroll_adjustment" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_payroll_payslips"/><field name="sequence">3</field>
+    </record>
+    <record id="menu_payroll_loan" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_payroll_payslips"/><field name="sequence">4</field>
+    </record>
+    <menuitem id="menu_payroll_reporting" name="Reporting" parent="payroll.payroll_menu_root" sequence="60"
+              groups="payroll.group_payroll_user"/>
+    <record id="menu_payroll_register" model="ir.ui.menu">
+        <field name="parent_id" ref="menu_payroll_reporting"/><field name="sequence">1</field>
+    </record>
+    <menuitem id="menu_payroll_balance" name="End of Service and Leave" parent="menu_payroll_reporting" sequence="5"
+              action="action_payroll_balance_wizard" groups="payroll.group_payroll_manager"/>
+    <menuitem id="menu_insurance_scheme" name="Social Insurance Schemes" parent="payroll.payroll_menu_configuration"
+              sequence="51" action="action_insurance_scheme" groups="payroll.group_payroll_manager"/>
+</odoo>

@@ -2,8 +2,9 @@
 {
     'name': 'Payroll',
     'summary': 'Community payroll on OCA payroll: loans, advances, bonuses, deductions, overtime, unpaid and sick '
-               'leave, batch approval, salary payment and bank file, dashboard, dated localization parameters',
-    'version': '19.0.1.9.0',
+               'leave, end of service, leave provision, social insurance, batch approval, salary payment and bank '
+               'file, dashboard, dated localization parameters',
+    'version': '19.0.1.10.0',
     'category': 'Payroll',
     'license': 'LGPL-3',
     'author': 'NCollection',
@@ -25,6 +26,9 @@
         'views/payment_views.xml',
         'views/dashboard_views.xml',
         'views/settings_views.xml',
+        'views/benefit_views.xml',
+        'views/report_payslip.xml',
+        'views/menus.xml',
     ],
     'assets': {
         'web.assets_backend': ['ncollection_payroll/static/src/dashboard/*'],

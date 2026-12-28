@@ -145,6 +145,11 @@
             <xpath expr="//field[@name='struct_id']" position="after">
                 <field name="nc_housing_allowance"/><field name="nc_transport_allowance"/>
                 <field name="nc_other_allowance"/>
+                <field name="nc_annual_leave_days"/>
+                <field name="nc_insurance_exempt"/>
+                <field name="nc_insurance_scheme_id" invisible="nc_insurance_exempt" options="{'no_create': True}"/>
+                <field name="nc_insurance_wage" invisible="nc_insurance_exempt"/>
+                <field name="nc_eos_scheme"/><field name="nc_eos_days" invisible="nc_eos_scheme != 'company'"/>
             </xpath>
         </field>
     </record>

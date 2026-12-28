@@ -118,6 +118,45 @@ batches. An officer sees only the employees in their scope and no batch totals.
 A batch with a payslip that has no figures cannot be submitted. The usual cause is a second company: OCA gives structures and
 rules to ONE company, and another company does not see them.
 
+## 3f. End of service (phase 2, 2026-12-28)
+
+On the contract (Employee > Payroll): *By the law of the company's country* (default), *Company benefit* (days of basic
+salary per year of service) or *Not entitled*. It is paid by the payslip that contains the contract end date.
+**A country is data, not code.** `<CC>_EOS_TIERS`, `<CC>_EOS_T<n>_YEARS` (the last tier is open), `<CC>_EOS_T<n>_DAYS`;
+optional: `_EOS_MIN_YEARS`, `_EOS_CAP_MONTHS`, `_EOS_FULL_WAGE` (1 = basic salary and allowances), and shares for a
+resignation `_EOS_RESIGN_TIERS`, `_EOS_R<n>_YEARS`, `_EOS_R<n>_SHARE` (used when the departure reason is Resigned). No
+parameters = no benefit by law. The UAE keeps its own formula and rule (`AE_GRATUITY`). Validated unpaid leave is not service.
+
+## 3g. Annual leave paid out
+
+With an *Annual leave type* in Payroll Settings, the last payslip pays the days left of it (`LEAVE_PAY`): days x wage / *leave
+days in a month* (30 for calendar days, the working days of a month otherwise), on the basic salary or on salary and allowances.
+
+## 3h. Provisions
+
+Off by default. End of service: the growth of the benefit during the month, also before the minimum service; the first month
+of a raise catches up the earlier years; the last month closes the account to what is really due. Leave: one twelfth of the
+yearly days. Both are a cost of the company, never part of the net, and not printed. Payroll Settings sets the accounts: while
+a provision is on, the benefit is paid out of its liability account, so it is not expensed twice.
+**Employees who already work there:** book one opening entry for the amounts of *Reporting > End of Service and Leave* before
+turning it on. That report shows, per employee and date, what is due, what was earned, what the payslips booked, the leave
+and the loans still owed. Its "booked" column reads payslips only, not manual entries. Managers only.
+
+## 3i. Social insurance of any country
+
+A scheme (*Configuration > Social Insurance Schemes*) + its parameters `<code>_EE`, `_ER`, `_MIN`, `_MAX`, `_SUPPORT`,
+`_SUPPORT_BELOW`. It applies to everybody, to citizens, to foreign employees, or only when chosen on the contract. The contract
+may carry the registered insured wage, another scheme, or *Not insured*. Rules `INS_EE` / `INS_ER`; the structure *Monthly with
+social insurance* (`NC_INS`) carries them for a country without a localization module.
+**To add a country:** its scheme, its parameters with their legal source, a second manager verifies them. Income tax by bands
+is still code (Egypt only).
+
+## 3j. Screens
+
+Menu order: Dashboard, Employees, Time Off, Payslips (payslips, batches, bonuses and deductions, loans), Reporting, Configuration.
+The dashboard opens with this month's days, today and the closing day. Not built: e-mailing payslips, anonymous journal
+entries, leave moved to the next period, a payslip layout chooser, a configurable list of warnings, a register of work days.
+
 ## 4. Legal parameters — never hard-coded, never silently trusted
 
 `ncollection.payroll.parameter`: country, code, value, start date, legal source, **verified** (by,
@@ -133,13 +172,20 @@ their actions only: a direct write of those fields is refused at the ORM, and on
 Service < 1 year → 0; 21 days of basic wage per year for the first 5 years, 30 days per year after;
 fractions pro rata (days / 365); capped at 2 years of basic wage; daily wage = basic / 30 (some
 calculators use basic × 12 / 365 — to confirm). Paid on the payslip whose period contains the
-contract end date (structure `NC_AE`). **Not covered:** unpaid absence excluded from service,
-deductions owed by the employee, GPSSA pension for UAE / GCC nationals, DEWS.
+contract end date (structure `NC_AE`). Validated unpaid leave is not service. **Not covered:** deductions owed by the
+employee, pensions of other GCC nationals, DEWS.
+
+**Pension of UAE citizens (GPSSA), no gratuity.** Default scheme `AE_GPSSA` (Decree-Law 57/2023: 11 % / 15 %, of which the state
+pays 2.5 % below 20 000; insured wage 3 000 to 70 000). `AE_GPSSA99` (Law 7/1999: 5 % / 15 %, of which 2.5 % state) is chosen on
+the contract of a citizen insured before 31 October 2023; published sources disagree on its limits. The nationality on the
+employee decides, so the dashboard lists employees without one.
 
 ### Egypt
 
-Insurable wage = BASIC + ALW clamped to [2 700, 16 700] (2026); employee 11 %, employer 18.75 %
-(company contribution, not in net). Annual taxable = 12 × (gross − employee insurance) − 20 000.
+Insurable wage = the wage registered on the contract, or BASIC + ALW, clamped to [2 700, 16 700] (2026); employee 11 %,
+employer 18.75 % (company contribution, not in net). **From 1 January 2027** (NOSI announcement of 22 December 2026): [3 200,
+19 300], employee 11.5 %, employer 19.25 %; the totals add the announced half points to the 2026 totals, to be confirmed.
+Leave paid out is not insured and is taxed once, on top of the year. Egypt has no general end-of-service benefit. Annual taxable = 12 × (gross − employee insurance) − 20 000.
 Bands 0 % to 40 000, 10 % to 55 000, 15 % to 70 000, 20 % to 200 000, 22.5 % to 400 000, 25 % to
 1 200 000, 27.5 % above. Phase-out: above 600 000 / 700 000 / 800 000 / 900 000 / 1 200 000 the
 lowest 2 / 3 / 4 / 5 / 6 bands are taxed at the rate of the highest of them. Monthly tax = annual / 12

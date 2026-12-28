@@ -21,6 +21,12 @@ msgid "%(name)s: the bank account %(account)s is not trusted for payments."
 msgstr "%(name)s: الحساب البنكي %(account)s غير موثوق للدفع."
 
 #. module: ncollection_payroll
+#. odoo-javascript
+#: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.js:0
+msgid "%s days left until the closing day."
+msgstr "باقي %s يوم على يوم الإقفال."
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "%s loans"
@@ -59,6 +65,16 @@ msgid "0 = the same as the normal overtime multiplier."
 msgstr "صفر = نفس معامل العمل الإضافي العادي."
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "0 for night or rest days = the normal multiplier."
+msgstr "القيمة 0 لليل أو أيام الراحة = المعامل العادي."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.report_payslip_leave
+msgid "<strong>Days left:</strong>"
+msgstr "<strong>الأيام المتبقية:</strong>"
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/adjustment.py:0
 msgid "A bonus or deduction used by a payslip is kept: complete it instead."
@@ -69,6 +85,12 @@ msgstr "لا يُحذف سجل استُخدم في قسيمة راتب؛ علّ�
 #: code:addons/ncollection_payroll/models/hr_payslip.py:0
 msgid "A confirmed payslip goes back to draft only by being cancelled (its salary entry is reversed), never directly."
 msgstr "لا تعود قسيمة الراتب المؤكدة إلى المسودة إلا بإلغائها (يُعكس قيد الراتب)، وليس مباشرة أبداً."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_leave_pay_basis
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_leave_pay_basis
+msgid "A leave day is paid on"
+msgstr "يُحسب يوم الإجازة على"
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -95,6 +117,11 @@ msgid "A submitted or approved batch, or one with confirmed or cancelled payslip
 msgstr "الدفعة المقدَّمة أو المعتمدة، أو التي تحتوي على قسائم رواتب مؤكدة أو ملغاة، تُحفظ: أعدها إلى المسودة بدلاً من ذلك، أو ألغِ قسائمها."
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Account"
+msgstr "الحساب"
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_payment.py:0
 msgid "Account holder"
@@ -107,10 +134,20 @@ msgid "Account number"
 msgstr "رقم الحساب"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Accounting"
+msgstr "المحاسبة"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__message_needaction
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_needaction
 msgid "Action Needed"
 msgstr "إجراء مطلوب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__active
+msgid "Active"
+msgstr "نشط"
 
 #. module: ncollection_payroll
 #: model_terms:ir.actions.act_window,help:ncollection_payroll.action_payroll_adjustment
@@ -132,6 +169,11 @@ msgstr "كل هذه الرواتب مدفوعة بالفعل. ألغِ اختي�
 #: model:hr.salary.rule.category,name:ncollection_payroll.cat_alw
 msgid "Allowance"
 msgstr "بدل"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_benefits
+msgid "Allowances"
+msgstr "البدلات"
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -161,6 +203,41 @@ msgid "An overtime multiplier cannot be negative."
 msgstr "معامل العمل الإضافي لا يمكن أن يكون سالبًا."
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_benefits
+msgid "Annual Leave"
+msgstr "الإجازة السنوية"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Annual leave"
+msgstr "الإجازة السنوية"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_annual_leave_days
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_annual_leave_days
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_annual_leave_days
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_annual_leave_days
+msgid "Annual leave (days per year)"
+msgstr "الإجازة السنوية (أيام في السنة)"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_leave_pay
+msgid "Annual leave paid out"
+msgstr "بدل رصيد الإجازات"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_leave_provision
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Annual leave provision"
+msgstr "مخصص الإجازة السنوية"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_annual_leave_type_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_annual_leave_type_id
+msgid "Annual leave type"
+msgstr "نوع الإجازة السنوية"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_adjustment__date_start
 msgid "Applied from the first payslip whose period ends on or after this date."
 msgstr "يُطبَّق من أول قسيمة راتب تنتهي فترتها في هذا التاريخ أو بعده."
@@ -174,6 +251,11 @@ msgstr "المطبَّق حتى الآن"
 #: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_overtime_rate
 msgid "Applied to the hourly wage for validated overtime hours."
 msgstr "يُطبَّق على أجر الساعة لساعات العمل الإضافي المعتمدة."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__applies_to
+msgid "Applies to"
+msgstr "تنطبق على"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_approval_state
@@ -257,8 +339,33 @@ msgstr "أساسي"
 
 #. module: ncollection_payroll
 #: model:hr.salary.rule,name:ncollection_payroll.rule_basic
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__wage
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__wage_basis__basic
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_settings__nc_leave_pay_basis__basic
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__res_company__nc_leave_pay_basis__basic
 msgid "Basic salary"
 msgstr "الراتب الأساسي"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_settings__nc_leave_pay_basis__full
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__res_company__nc_leave_pay_basis__full
+msgid "Basic salary and allowances"
+msgstr "الراتب الأساسي والبدلات"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__wage_basis__paid
+msgid "Basic salary and allowances paid in the month"
+msgstr "الراتب الأساسي والبدلات المدفوعة في الشهر"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__wage_basis__contract
+msgid "Basic salary and contract allowances"
+msgstr "الراتب الأساسي وبدلات العقد"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__wage_basis__basic_housing
+msgid "Basic salary and housing allowance"
+msgstr "الراتب الأساسي وبدل السكن"
 
 #. module: ncollection_payroll
 #. odoo-javascript
@@ -277,6 +384,16 @@ msgstr "الدفعة %s تحتوي على قسائم رواتب مؤكدة: أل
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Batches waiting for approval"
 msgstr "دفعات في انتظار الاعتماد"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_balance__total_due
+msgid "Before the last salary."
+msgstr "قبل راتب الشهر الأخير."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_insurance_scheme__code
+msgid "Beginning of the codes of its payroll parameters: <code>_EE, <code>_ER, <code>_MIN, <code>_MAX."
+msgstr "بداية رموز معاملات الرواتب الخاصة بها: <code>_EE و<code>_ER و<code>_MIN و<code>_MAX."
 
 #. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_adjustment__kind__bonus
@@ -320,6 +437,31 @@ msgid "Bonuses and deductions"
 msgstr "المكافآت والخصومات"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Book every month what the employees earned. For employees who already work here, book the amount of the End of Service and Leave report first."
+msgstr "يسجّل كل شهر ما استحقه الموظفون. للموظفين الحاليين، سجّل أولًا المبلغ الظاهر في تقرير نهاية الخدمة والإجازات."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Book one twelfth of the yearly leave every month."
+msgstr "يسجّل كل شهر جزءًا من اثني عشر من الإجازة السنوية."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
+msgid "Booked"
+msgstr "المسجل في الدفاتر"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_benefits
+msgid "By the country and the nationality"
+msgstr "حسب البلد والجنسية"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_version__nc_eos_scheme__law
+msgid "By the law of the company's country"
+msgstr "حسب قانون بلد الشركة"
+
+#. module: ncollection_payroll
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_adjustment_form
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
 msgid "Cancel"
@@ -337,11 +479,52 @@ msgid "Checked by a payroll manager against the official text."
 msgstr "تحقّق منه مدير الرواتب مقابل النص الرسمي."
 
 #. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_settings.py:0
+msgid "Choose both accounts of the social insurance, or none."
+msgstr "اختر حسابي التأمينات الاجتماعية معًا أو اتركهما فارغين."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_balance.py:0
+msgid "Choose employees of %s."
+msgstr "اختر موظفين من %s."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "Choose the closing day of the payroll"
+msgstr "اختر يوم إقفال الرواتب"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_settings.py:0
+msgid "Choose the expense and the liability account of the provision."
+msgstr "اختر حساب المصروف وحساب الالتزام للمخصص."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__applies_to__nationals
+msgid "Citizens of the country"
+msgstr "مواطنو البلد"
+
+#. module: ncollection_payroll
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_payment_file
 msgid "Close"
 msgstr "إغلاق"
 
 #. module: ncollection_payroll
+#. odoo-javascript
+#: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.xml:0
+msgid "Closing"
+msgstr "الإقفال"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Closing day"
+msgstr "يوم الإقفال"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__code
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__code
 msgid "Code"
 msgstr "الرمز"
@@ -355,12 +538,19 @@ msgstr "الشركات"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__company_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__company_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__company_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__company_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__company_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__company_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__company_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_payment_file__company_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__company_id
 msgid "Company"
 msgstr "الشركة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_version__nc_eos_scheme__company
+msgid "Company benefit"
+msgstr "ميزة من الشركة"
 
 #. module: ncollection_payroll
 #: model:hr.salary.rule.category,name:ncollection_payroll.cat_comp
@@ -371,6 +561,11 @@ msgstr "مساهمة الشركة"
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_adjustment__state__done
 msgid "Completed"
 msgstr "مكتمل"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_payment
+msgid "Computed on"
+msgstr "تاريخ الحساب"
 
 #. module: ncollection_payroll
 #: model:ir.model,name:ncollection_payroll.model_res_config_settings
@@ -407,6 +602,32 @@ msgid "Confirmed batches not fully paid"
 msgstr "دفعات مؤكدة لم تُدفع بالكامل"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_form
+msgid "Contract"
+msgstr "العقد"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__date_end
+msgid "Contract end"
+msgstr "نهاية العقد"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Contract expiry notice"
+msgstr "التنبيه بانتهاء العقد"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_contract_notice_days
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_contract_notice_days
+msgid "Contract expiry notice (days)"
+msgstr "التنبيه بانتهاء العقد (أيام)"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__date_start
+msgid "Contract start"
+msgstr "بداية العقد"
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Contracts that end within %s days"
@@ -417,6 +638,16 @@ msgstr "عقود تنتهي خلال %s يومًا"
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Contracts without a salary or a salary structure"
 msgstr "عقود بدون راتب أو بدون هيكل راتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_company_cost
+msgid "Cost to the company"
+msgstr "التكلفة على الشركة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__country_code
+msgid "Country"
+msgstr "البلد"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__country_code
@@ -432,6 +663,9 @@ msgstr "إنشاء"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__create_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__create_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__create_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__create_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__create_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__create_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__create_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__create_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__create_uid
@@ -444,6 +678,9 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__create_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__create_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__create_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__create_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__create_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__create_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__create_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__create_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__create_date
@@ -455,9 +692,11 @@ msgstr "أنشئ في"
 #. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_payment.py:0
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_currency_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__currency_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__currency_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__currency_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__currency_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__currency_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__currency_id
 msgid "Currency"
@@ -479,10 +718,53 @@ msgid "Date From"
 msgstr "تاريخ البدء"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_closing_day
+#: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_payroll_closing_day
+msgid "Day of the month the payroll is closed; 31 = the last day. 0 = none."
+msgstr "يوم إقفال الرواتب من الشهر؛ 31 = آخر يوم. 0 = بدون."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_payment
+msgid "Days"
+msgstr "الأيام"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Days and hours"
+msgstr "الأيام والساعات"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Days before the end of a contract."
+msgstr "عدد الأيام قبل نهاية العقد."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Days before the expiry of the papers."
+msgstr "عدد الأيام قبل انتهاء المستندات."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Days in a month"
+msgstr "أيام الشهر"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_month_days
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_month_days
 msgid "Days in a payroll month"
 msgstr "عدد أيام شهر الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_eos_days
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_eos_days
+msgid "Days of basic salary per year of service"
+msgstr "أيام من الراتب الأساسي عن كل سنة خدمة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_benefits
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Days per year"
+msgstr "أيام في السنة"
 
 #. module: ncollection_payroll
 #: model:hr.salary.rule.category,name:ncollection_payroll.cat_ded
@@ -499,6 +781,7 @@ msgstr "الخصومات"
 
 #. module: ncollection_payroll
 #: model:ir.model,name:ncollection_payroll.model_hr_department
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__department_id
 msgid "Department"
 msgstr "القسم"
 
@@ -513,6 +796,7 @@ msgstr "الوصف"
 
 #. module: ncollection_payroll
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_adjustment_multi
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_wizard
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
 msgid "Discard"
 msgstr "تجاهل"
@@ -532,7 +816,10 @@ msgstr "تجاهل"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_frozen_child__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__display_name
@@ -545,10 +832,26 @@ msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Divide by 30 when leave is counted in calendar days, by the working days of a month otherwise."
+msgstr "اقسم على 30 إذا كانت الإجازة بالأيام التقويمية، وعلى أيام العمل في الشهر إذا كانت بأيام العمل."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Divided by"
+msgstr "مقسومًا على"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_month_days
 #: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_payroll_month_days
 msgid "Divisor for the daily wage (unpaid leave, hourly rate)."
 msgstr "مقسوم الأجر اليومي (الإجازة غير المدفوعة، أجر الساعة)."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_settings__nc_leave_month_days
+#: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_leave_month_days
+msgid "Divisor for the value of one day of leave: 30 when leave is counted in calendar days, the number of working days of a month (for example 22 or 26) when it is counted in working days."
+msgstr "المقسوم عليه لقيمة يوم الإجازة: 30 إذا كانت الإجازة بالأيام التقويمية، أو عدد أيام العمل في الشهر (مثل 22 أو 26) إذا كانت بأيام العمل."
 
 #. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_loan__state__draft
@@ -562,11 +865,17 @@ msgid "Duration"
 msgstr "المدة"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
+msgid "Earned"
+msgstr "المستحق"
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_payment.py:0
 #: model:ir.model,name:ncollection_payroll.model_hr_employee
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__employee_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__employee_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__employee_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__employee_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__employee_id
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_adjustment_search
@@ -588,9 +897,18 @@ msgstr "قرض موظف أو سلفة على الراتب"
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 #: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.xml:0
+#: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_employees
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__employee_ids
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__employee_ids
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_employees
 msgid "Employees"
 msgstr "الموظفون"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "Employees about to leave who still owe a loan"
+msgstr "موظفون على وشك المغادرة وعليهم قروض"
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -601,14 +919,121 @@ msgstr "موظفون بدون حساب بنكي"
 #. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "Employees without a nationality"
+msgstr "موظفون بدون جنسية مسجلة"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Employees without a running contract"
 msgstr "موظفون بدون عقد سارٍ"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__insurance_expense_id
+msgid "Employer's share of the insurance (expense)"
+msgstr "حصة صاحب العمل في التأمينات (مصروف)"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_balance_wizard__employee_ids
+msgid "Empty = every employee with a contract."
+msgstr "فارغ = كل موظف له عقد."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_employee__nc_insurance_scheme_id
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_version__nc_insurance_scheme_id
+msgid "Empty = the scheme of the company's country for the employee's nationality."
+msgstr "فارغ = نظام بلد الشركة حسب جنسية الموظف."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_benefits
+msgid "End of Service"
+msgstr "نهاية الخدمة"
+
+#. module: ncollection_payroll
+#: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_balance
+#: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_balance_wizard
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_balance
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_form
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_wizard
+msgid "End of Service and Leave"
+msgstr "نهاية الخدمة والإجازات"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_eos
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_eos_scheme
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_eos_scheme
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
+msgid "End of service"
+msgstr "نهاية الخدمة"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_ncollection_payroll_balance_wizard
+msgid "End of service and leave balances"
+msgstr "أرصدة نهاية الخدمة والإجازات"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_ncollection_payroll_balance
+msgid "End of service and leave of an employee"
+msgstr "نهاية الخدمة والإجازات لموظف"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_eos
+msgid "End of service benefit"
+msgstr "مكافأة نهاية الخدمة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__eos_booked
+msgid "End of service booked"
+msgstr "نهاية الخدمة المسجلة في الدفاتر"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__eos_earned
+msgid "End of service earned"
+msgstr "نهاية الخدمة المستحقة حتى التاريخ"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__eos_expense_id
+msgid "End of service expense"
+msgstr "مصروف نهاية الخدمة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__eos_due
+msgid "End of service if leaving"
+msgstr "نهاية الخدمة عند المغادرة"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_eos_provision
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "End of service provision"
+msgstr "مخصص نهاية الخدمة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__eos_liability_id
+msgid "End of service provision (liability)"
+msgstr "مخصص نهاية الخدمة (التزام)"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__date_end
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__date_end
 msgid "Ends on"
 msgstr "ينتهي في"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_settings.py:0
+msgid "Enter the days of annual leave per year for the provision."
+msgstr "أدخل عدد أيام الإجازة السنوية لحساب المخصص."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__applies_to__all
+msgid "Every employee"
+msgstr "كل الموظفين"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_wizard
+msgid "Every employee with a contract"
+msgstr "كل موظف له عقد"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_adjustment__duration__unlimited
@@ -632,6 +1057,17 @@ msgid "First deduction month"
 msgstr "شهر أول استقطاع"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "First month"
+msgstr "أول شهر"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_first_month
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_first_month
+msgid "First payroll month"
+msgstr "أول شهر للرواتب"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__message_follower_ids
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__message_follower_ids
 msgid "Followers"
@@ -644,9 +1080,19 @@ msgid "Followers (Partners)"
 msgstr "المتابعين (الشركاء)"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__applies_to__foreigners
+msgid "Foreign employees"
+msgstr "الموظفون غير المواطنين"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_payment_file__file_format
 msgid "Format"
 msgstr "الصيغة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "From"
+msgstr "من"
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -661,10 +1107,30 @@ msgid "Gross"
 msgstr "الإجمالي"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_gross_amount
+msgid "Gross salary"
+msgstr "إجمالي الراتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_payslip__nc_company_cost
+msgid "Gross salary, the employer's insurance share and the provisions, without the days not paid and what the provisions already carried."
+msgstr "إجمالي الراتب وحصة صاحب العمل في التأمينات والمخصصات، بدون الأيام غير المدفوعة وما سبق تحميله على المخصصات."
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__has_message
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__has_message
 msgid "Has Message"
 msgstr "يحتوي على رسالة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_payment
+msgid "Hours"
+msgstr "الساعات"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Hours in a day"
+msgstr "ساعات اليوم"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_day_hours
@@ -694,7 +1160,10 @@ msgstr "بدل السكن"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_frozen_child__id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__id
@@ -705,6 +1174,11 @@ msgstr "بدل السكن"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_resource_resource__id
 msgid "ID"
 msgstr "المُعرف"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_insurance_scheme__country_code
+msgid "ISO country code, e.g. AE, EG, SA."
+msgstr "رمز البلد الدولي، مثل AE أو EG أو SA."
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_parameter__country_code
@@ -732,9 +1206,32 @@ msgid "If checked, some messages have a delivery error."
 msgstr "إذا كان محددًا، فقد حدث خطأ في تسليم بعض الرسائل."
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_form
+msgid "If leaving on this date"
+msgstr "إذا غادر في هذا التاريخ"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_form
+msgid "In the books"
+msgstr "في الدفاتر"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__installment_count
 msgid "Installment Count"
 msgstr "عدد الأقساط"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_insurance_scheme_id
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_insurance_scheme_id
+msgid "Insurance scheme"
+msgstr "نظام التأمينات"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_insurance_wage
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_insurance_wage
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__wage_basis
+msgid "Insured wage"
+msgstr "الأجر التأميني"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__message_is_follower
@@ -760,6 +1257,9 @@ msgstr "النوع"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__write_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__write_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__write_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__write_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__write_uid
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__write_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__write_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__write_uid
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__write_uid
@@ -772,6 +1272,9 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__write_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_line__write_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment_multi__write_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__write_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__write_date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__write_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__write_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__write_date
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__write_date
@@ -785,6 +1288,58 @@ msgstr "آخر تحديث في"
 #: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.xml:0
 msgid "Latest batches"
 msgstr "آخر الدفعات"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Leave balance on the payslip"
+msgstr "رصيد الإجازات في قسيمة الراتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__leave_booked
+msgid "Leave booked"
+msgstr "الإجازات المسجلة في الدفاتر"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
+msgid "Leave days"
+msgstr "أيام الإجازة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_leave_month_days
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_leave_month_days
+msgid "Leave days in a month"
+msgstr "أيام الشهر لحساب الإجازة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__leave_days
+msgid "Leave days left"
+msgstr "أيام الإجازة المتبقية"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_version.py:0
+msgid "Leave days, benefit days and the insured wage cannot be negative."
+msgstr "أيام الإجازة وأيام المكافأة والأجر التأميني لا تكون سالبة."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__leave_expense_id
+msgid "Leave expense"
+msgstr "مصروف الإجازات"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule.category,name:ncollection_payroll.cat_leave_pay
+msgid "Leave paid out"
+msgstr "بدل الإجازات"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__leave_liability_id
+msgid "Leave provision (liability)"
+msgstr "مخصص الإجازات (التزام)"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
+msgid "Leave value"
+msgstr "قيمة الإجازات"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_overtime_source
@@ -826,6 +1381,11 @@ msgid "Loan or advance"
 msgstr "قرض أو سلفة"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
+msgid "Loans"
+msgstr "القروض"
+
+#. module: ncollection_payroll
 #: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_loan
 #: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_loan
 msgid "Loans and Advances"
@@ -845,6 +1405,7 @@ msgstr "قروض وسلف في انتظار الاعتماد"
 #. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__loans
 msgid "Loans still owed"
 msgstr "القروض المتبقية"
 
@@ -903,10 +1464,21 @@ msgid "Module"
 msgstr "التطبيق"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Multipliers"
+msgstr "المعاملات"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__name
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__name
 msgid "Name"
 msgstr "الاسم"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_insurance_scheme_form
+msgid "Name of the scheme"
+msgstr "اسم النظام"
 
 #. module: ncollection_payroll
 #. odoo-javascript
@@ -929,6 +1501,7 @@ msgstr "صافي الرواتب، آخر ستة أشهر"
 
 #. module: ncollection_payroll
 #: model:hr.salary.rule,name:ncollection_payroll.rule_net
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_net_amount
 msgid "Net salary"
 msgstr "صافي الراتب"
 
@@ -939,10 +1512,26 @@ msgid "Net salary on an account payments cannot settle (choose a Payable account
 msgstr "صافي الراتب على حساب لا يمكن تسويته بالدفع (اختر حساب دائنين)"
 
 #. module: ncollection_payroll
+#. odoo-javascript
+#: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.xml:0
+msgid "New pay run"
+msgstr "دفعة رواتب جديدة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Night"
+msgstr "ليلي"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_night_to
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_night_to
 msgid "Night ends at"
 msgstr "نهاية الليل"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Night hours"
+msgstr "ساعات الليل"
 
 #. module: ncollection_payroll
 #: model:hr.salary.rule,name:ncollection_payroll.rule_overtime_night
@@ -963,9 +1552,31 @@ msgstr "بداية الليل"
 
 #. module: ncollection_payroll
 #. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_balance.py:0
+msgid "No employee has a contract on this date."
+msgstr "لا يوجد موظف له عقد في هذا التاريخ."
+
+#. module: ncollection_payroll
+#. odoo-python
 #: code:addons/ncollection_payroll/models/parameter.py:0
 msgid "No payroll parameter %(code)s (%(country)s) in force on %(date)s."
 msgstr "لا توجد معلمة رواتب %(code)s (%(country)s) سارية في %(date)s."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Normal"
+msgstr "عادي"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_version__nc_eos_scheme__none
+msgid "Not entitled"
+msgstr "غير مستحق"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_insurance_exempt
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_version__nc_insurance_exempt
+msgid "Not insured"
+msgstr "غير مؤمَّن عليه"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_payslip__nc_payment_state__not_paid
@@ -974,15 +1585,26 @@ msgid "Not paid"
 msgstr "غير مدفوع"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Not paid by the payroll"
+msgstr "لا تُدفع من الرواتب"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_payslip_run__nc_approval_state__draft
 msgid "Not submitted"
 msgstr "لم يُقدَّم"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__note
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__note
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_adjustment_form
 msgid "Note"
 msgstr "ملاحظة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_insurance_scheme_form
+msgid "Notes"
+msgstr "ملاحظات"
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -1002,6 +1624,12 @@ msgstr "لا يوجد ما يعطل دفعة الرواتب القادمة."
 #: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
 msgid "Nothing to pay: no confirmed payslip has an open net salary on a Payable account. Set the NET rule credit account to a reconcilable Payable account (e.g. Salaries payable)."
 msgstr "لا يوجد ما يُدفع: لا توجد قسيمة مؤكدة بصافي راتب مفتوح على حساب دائن. اضبط حساب الدائن لقاعدة صافي الراتب على حساب دائنين قابل للتسوية (مثل الرواتب المستحقة)."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/res_company.py:0
+msgid "Notice days and leave days cannot be negative."
+msgstr "أيام التنبيه وأيام الإجازة لا تكون سالبة."
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__message_needaction_counter
@@ -1026,6 +1654,12 @@ msgstr "عدد الرسائل التي تتطلب اتخاذ إجراء"
 #: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "عدد الرسائل الحادث بها خطأ في التسليم"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__date
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance_wizard__date
+msgid "On"
+msgstr "في تاريخ"
 
 #. module: ncollection_payroll
 #: model_terms:ir.actions.act_window,help:ncollection_payroll.action_payroll_adjustment
@@ -1123,6 +1757,12 @@ msgstr "إزالة علامة الدفع متاحة لمدير الرواتب ف
 
 #. module: ncollection_payroll
 #. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_balance.py:0
+msgid "Only a payroll manager sees these figures."
+msgstr "هذه الأرقام متاحة لمدير الرواتب فقط."
+
+#. module: ncollection_payroll
+#. odoo-python
 #: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
 msgid "Only a payroll manager sets a payroll batch back to draft."
 msgstr "لا يعيد دفعة الرواتب إلى المسودة إلا مدير الرواتب."
@@ -1138,6 +1778,16 @@ msgstr "لا يعيد قسيمة الراتب إلى المسودة إلا مد�
 #: code:addons/ncollection_payroll/models/adjustment.py:0
 msgid "Only a running record can be changed."
 msgstr "يمكن تعديل السجل الساري فقط."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_payment
+msgid "Only the printed lines"
+msgstr "البنود المطبوعة فقط"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_insurance_scheme__applies_to__manual
+msgid "Only when chosen on the contract"
+msgstr "فقط عند اختيارها في العقد"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_adjustment__date_end
@@ -1172,8 +1822,14 @@ msgstr "عمل إضافي في أيام الراحة"
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_overtime_source
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_overtime_source
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
 msgid "Overtime rates"
 msgstr "معدلات العمل الإضافي"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__insurance_liability_id
+msgid "Owed to the insurance authority (liability)"
+msgstr "المستحق لهيئة التأمينات (التزام)"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan_line__paid
@@ -1215,6 +1871,11 @@ msgid "Pay salaries"
 msgstr "دفع الرواتب"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Pay schedule"
+msgstr "مواعيد الرواتب"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_payment_state
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_payment_state
 msgid "Payment"
@@ -1243,6 +1904,7 @@ msgstr "تم إنشاء ملف دفع: %(format)s، %(name)s، عدد الموظ
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_company_form_payroll
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_officers
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_leave_type_form_sick
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
 #: model:ir.ui.menu,name:payroll.payroll_menu_root
 msgid "Payroll"
 msgstr "الرواتب"
@@ -1273,6 +1935,12 @@ msgstr "سجل الرواتب"
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
 msgid "Payroll Settings"
 msgstr "إعدادات الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_closing_day
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_closing_day
+msgid "Payroll closing day"
+msgstr "يوم إقفال الرواتب"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_employee__nc_payroll_officer_ids
@@ -1365,14 +2033,27 @@ msgstr "رقم في قسيمة راتب محمي بعد التجميد"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_payment_file__slip_ids
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_payslips
 msgid "Payslips"
 msgstr "قسائم الرواتب"
 
 #. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "Payslips before the first payroll month"
+msgstr "قسائم رواتب قبل أول شهر للرواتب"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Payslips in preparation"
 msgstr "قسائم قيد الإعداد"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_first_month
+#: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_payroll_first_month
+msgid "Payslips of earlier months are reported on the dashboard."
+msgstr "قسائم الأشهر السابقة تظهر كتنبيه في لوحة الرواتب."
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -1392,10 +2073,31 @@ msgid "Prevent payslips from being recomputed when confirming them"
 msgstr "منع إعادة حساب قسائم الرواتب عند تأكيدها"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Print the days left on the payslip."
+msgstr "اطبع الأيام المتبقية في قسيمة الراتب."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_payslip_leave_balance
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payslip_leave_balance
+msgid "Print the leave balance on the payslip"
+msgstr "طباعة رصيد الإجازات في قسيمة الراتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_balance__eos_booked
+msgid "Provisions of the confirmed payslips, less what was paid."
+msgstr "مخصصات القسائم المؤكدة ناقص ما دُفع."
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/hr_payslip.py:0
 msgid "Put the payslip in a batch: a salary is confirmed only once a second payroll manager has approved its batch."
 msgstr "ضع قسيمة الراتب في دفعة: لا يُؤكَّد الراتب إلا بعد أن يعتمد مدير رواتب ثانٍ دفعتها."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_payment
+msgid "Quantity"
+msgstr "الكمية"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_settings__nc_overtime_source__company
@@ -1433,6 +2135,11 @@ msgid "Refresh"
 msgstr "تحديث"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_payment
+msgid "Reload the inputs"
+msgstr "تحديث المدخلات"
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_adjustment__remaining_amount
 msgid "Remaining"
 msgstr "المتبقي"
@@ -1453,6 +2160,11 @@ msgid "Repaid"
 msgstr "مُسدَّد"
 
 #. module: ncollection_payroll
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_reporting
+msgid "Reporting"
+msgstr "التقارير"
+
+#. module: ncollection_payroll
 #: model:ir.model,name:ncollection_payroll.model_resource_resource
 msgid "Resources"
 msgstr "الموارد"
@@ -1462,6 +2174,11 @@ msgstr "الموارد"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_overtime_rest_rate
 msgid "Rest day and public holiday multiplier"
 msgstr "معامل أيام الراحة والعطلات الرسمية"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Rest days and holidays"
+msgstr "أيام الراحة والعطلات"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip__nc_reversal_move_id
@@ -1533,6 +2250,7 @@ msgstr "عُكس قيد الراتب %(move)s بالقيد %(rev)s بتاريخ 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_journal_id
 #: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_journal_id
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
 msgid "Salary journal"
 msgstr "دفتر يومية الرواتب"
 
@@ -1558,6 +2276,23 @@ msgid "Save"
 msgstr "حفظ"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_insurance_scheme__sequence
+msgid "Sequence"
+msgstr "التسلسل"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_provision_leave
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_provision_leave
+msgid "Set aside annual leave every month"
+msgstr "تكوين مخصص الإجازات كل شهر"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_provision_eos
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_provision_eos
+msgid "Set aside end of service every month"
+msgstr "تكوين مخصص نهاية الخدمة كل شهر"
+
+#. module: ncollection_payroll
 #: model:ir.actions.act_window,name:ncollection_payroll.action_payroll_adjustment_multi
 msgid "Several Employees"
 msgstr "عدة موظفين"
@@ -1568,6 +2303,11 @@ msgid "Several employees"
 msgstr "عدة موظفين"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_wizard
+msgid "Show"
+msgstr "عرض"
+
+#. module: ncollection_payroll
 #: model:hr.salary.rule,name:ncollection_payroll.rule_sick
 msgid "Sick leave"
 msgstr "إجازة مرضية"
@@ -1576,6 +2316,43 @@ msgstr "إجازة مرضية"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_leave_type__nc_sick_leave
 msgid "Sick leave paid by tiers"
 msgstr "إجازة مرضية تُدفع بالشرائح"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_employee_form_payroll_benefits
+msgid "Social Insurance"
+msgstr "التأمينات الاجتماعية"
+
+#. module: ncollection_payroll
+#: model:ir.actions.act_window,name:ncollection_payroll.action_insurance_scheme
+#: model:ir.ui.menu,name:ncollection_payroll.menu_insurance_scheme
+msgid "Social Insurance Schemes"
+msgstr "أنظمة التأمينات الاجتماعية"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Social insurance"
+msgstr "التأمينات الاجتماعية"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_insurance_employee
+msgid "Social insurance (employee)"
+msgstr "التأمينات الاجتماعية (حصة الموظف)"
+
+#. module: ncollection_payroll
+#: model:hr.salary.rule,name:ncollection_payroll.rule_insurance_employer
+msgid "Social insurance (employer)"
+msgstr "التأمينات الاجتماعية (حصة صاحب العمل)"
+
+#. module: ncollection_payroll
+#: model:ir.model,name:ncollection_payroll.model_ncollection_payroll_insurance_scheme
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_insurance_scheme_form
+msgid "Social insurance scheme"
+msgstr "نظام تأمينات اجتماعية"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_insurance_scheme_list
+msgid "Social insurance schemes"
+msgstr "أنظمة التأمينات الاجتماعية"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__source
@@ -1635,6 +2412,12 @@ msgstr "قدّمه"
 
 #. module: ncollection_payroll
 #. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_settings.py:0
+msgid "The accounts belong to another company."
+msgstr "الحسابات تخص شركة أخرى."
+
+#. module: ncollection_payroll
+#. odoo-python
 #: code:addons/ncollection_payroll/models/loan.py:0
 msgid "The amount and the number of installments must be positive."
 msgstr "يجب أن يكون المبلغ وعدد الأقساط موجبين."
@@ -1644,6 +2427,12 @@ msgstr "يجب أن يكون المبلغ وعدد الأقساط موجبين."
 #: code:addons/ncollection_payroll/models/adjustment.py:0
 msgid "The amount must be positive; choose Deduction to take it off the salary."
 msgstr "يجب أن يكون المبلغ أكبر من صفر؛ اختر خصم لاقتطاعه من الراتب."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_settings.py:0
+msgid "The annual leave type is a type with allocations of this company."
+msgstr "نوع الإجازة السنوية يجب أن يكون نوعًا له رصيد ويتبع هذه الشركة."
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -1677,15 +2466,55 @@ msgstr "الدفعة مقدَّمة أو معتمدة: يعيد مدير الر�
 
 #. module: ncollection_payroll
 #. odoo-python
+#: code:addons/ncollection_payroll/models/res_company.py:0
+msgid "The closing day is between 1 and 31, or 0 for none."
+msgstr "يوم الإقفال بين 1 و31، أو 0 بدون."
+
+#. module: ncollection_payroll
+#. odoo-javascript
+#: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.js:0
+msgid "The closing day passed %s days ago."
+msgstr "مر على يوم الإقفال %s يوم."
+
+#. module: ncollection_payroll
+#. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "The company has no salary journal"
 msgstr "الشركة ليس لها دفتر يومية للرواتب"
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_insurance.py:0
+msgid "The country is its two-letter code in capitals, e.g. AE."
+msgstr "البلد هو رمزه من حرفين كبيرين، مثل AE."
 
 #. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__ncollection_payroll_settings__nc_overtime_source__law
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__res_company__nc_overtime_source__law
 msgid "The country's legal parameters"
 msgstr "المعايير القانونية للبلد"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "The dashboard counts the days left until the closing day."
+msgstr "لوحة الرواتب تعرض الأيام المتبقية حتى يوم الإقفال."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "The dashboard then counts the days left."
+msgstr "بعدها تعرض اللوحة الأيام المتبقية."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "The days left of this type are paid on the last payslip."
+msgstr "الأيام المتبقية من هذا النوع تُدفع في آخر قسيمة راتب."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_settings__nc_annual_leave_type_id
+#: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_annual_leave_type_id
+msgid "The days left of this type are paid on the last payslip. Empty = they are not paid by the payroll."
+msgstr "الأيام المتبقية من هذا النوع تُدفع في آخر قسيمة راتب. فارغ = لا تُدفع من الرواتب."
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -1700,10 +2529,26 @@ msgid "The employee belongs to another company."
 msgstr "الموظف يتبع شركة أخرى."
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "The employer's share is an expense; both shares are owed to the authority."
+msgstr "حصة صاحب العمل مصروف، والحصتان مستحقتان للهيئة."
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/adjustment.py:0
 msgid "The end date is before the start date."
 msgstr "تاريخ الانتهاء قبل تاريخ البداية."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "The entries of the confirmed payslips are posted here."
+msgstr "قيود القسائم المؤكدة تُرحَّل هنا."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_settings.py:0
+msgid "The expense and the liability account cannot be the same."
+msgstr "حساب المصروف وحساب الالتزام لا يكونان نفس الحساب."
 
 #. module: ncollection_payroll
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_payment_file
@@ -1717,9 +2562,27 @@ msgid "The file was not made. Correct this first:"
 msgstr "لم يُنشأ الملف. صحّح ما يلي أولًا:"
 
 #. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "The last payslip takes only the installments due."
+msgstr "آخر قسيمة راتب تخصم الأقساط المستحقة فقط."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/res_company.py:0
+msgid "The leave days in a month are more than zero."
+msgstr "أيام الشهر لحساب الإجازة يجب أن تكون أكبر من صفر."
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_parameter__source
 msgid "The legal text this value comes from (law, article, resolution, gazette date)."
 msgstr "النص القانوني مصدر هذه القيمة (القانون، المادة، القرار، تاريخ الجريدة الرسمية)."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_employee__nc_insurance_wage
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_version__nc_insurance_wage
+msgid "The monthly wage registered with the insurance authority. 0 = calculated from the salary."
+msgstr "الأجر الشهري المسجل لدى هيئة التأمينات. 0 = يُحسب من الراتب."
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -1732,6 +2595,12 @@ msgstr "ساعات الليل بين 0 و24."
 #: code:addons/ncollection_payroll/models/hr_payslip.py:0
 msgid "The parameters used are recorded by the computation only."
 msgstr "لا تُسجَّل المعاملات المستخدمة إلا من خلال عملية الحساب."
+
+#. module: ncollection_payroll
+#. odoo-javascript
+#: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.js:0
+msgid "The payroll closes today."
+msgstr "إقفال الرواتب اليوم."
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -1770,6 +2639,17 @@ msgid "The salary structure of %(employee)s has no %(rule)s rule, so \"%(what)s\
 msgstr "هيكل راتب %(employee)s لا يحتوي على القاعدة %(rule)s، ولذلك ستضيع \"%(what)s\". أضف القاعدة إلى الهيكل، أو استخدم هيكلًا مبنيًا على الهيكل الأساسي."
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_insurance_scheme_form
+msgid "The shares and the limits of the insured wage are Payroll Parameters whose codes begin with the\n                        code of the scheme: _EE (employee), _ER (employer), _MIN, _MAX."
+msgstr "الحصص وحدود الأجر التأميني هي معاملات رواتب تبدأ رموزها برمز النظام: _EE (الموظف)، _ER (صاحب العمل)، _MIN، _MAX."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "The social insurance of this country depends on it."
+msgstr "التأمينات الاجتماعية في هذا البلد تعتمد عليها."
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/hr_payslip.py:0
 msgid "The state and entry of a payslip are set by its Compute, Confirm and Cancel actions only."
@@ -1795,6 +2675,18 @@ msgstr "الإجمالي المطلوب لا يمكن أن يقل عن المب�
 
 #. module: ncollection_payroll
 #. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "Their salary cannot be sent to a bank."
+msgstr "لا يمكن إرسال رواتبهم إلى البنك."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_balance.py:0
+msgid "These figures belong to another company."
+msgstr "هذه الأرقام تخص شركة أخرى."
+
+#. module: ncollection_payroll
+#. odoo-python
 #: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
 msgid "These payroll parameters were not verified against the official text: %s"
 msgstr "معاملات الرواتب هذه لم تُعتمد مقابل النص الرسمي: %s"
@@ -1810,6 +2702,12 @@ msgstr "قسائم الرواتب هذه بدون أرقام: %s. راجع تو�
 #: code:addons/ncollection_payroll/models/payroll_settings.py:0
 msgid "These settings belong to another company."
 msgstr "هذه الإعدادات تخص شركة أخرى."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
+msgid "They get no payslip."
+msgstr "لن تصدر لهم قسيمة راتب."
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -1836,14 +2734,38 @@ msgid "This record was already used by a payslip: complete it and create a new o
 msgstr "هذا السجل استُخدم في قسيمة راتب: علّمه كمكتمل وأنشئ سجلًا جديدًا."
 
 #. module: ncollection_payroll
+#: model:ir.model.constraint,message:ncollection_payroll.constraint_ncollection_payroll_insurance_scheme_code_unique
+msgid "This scheme code is already used."
+msgstr "رمز النظام مستخدم من قبل."
+
+#. module: ncollection_payroll
+#: model:ir.ui.menu,name:ncollection_payroll.menu_payroll_time_off
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Time Off"
+msgstr "الإجازات"
+
+#. module: ncollection_payroll
 #: model:ir.model,name:ncollection_payroll.model_hr_leave_type
 msgid "Time Off Type"
 msgstr "نوع الإجازة"
 
 #. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "To"
+msgstr "إلى"
+
+#. module: ncollection_payroll
+#. odoo-javascript
+#: code:addons/ncollection_payroll/static/src/dashboard/payroll_dashboard.xml:0
+msgid "Today"
+msgstr "اليوم"
+
+#. module: ncollection_payroll
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_adjustment_form
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_balance_list
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_form
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_loan_list
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_list_payment
 msgid "Total"
 msgstr "الإجمالي"
 
@@ -1851,6 +2773,11 @@ msgstr "الإجمالي"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_total_gross
 msgid "Total gross"
 msgstr "إجمالي الرواتب"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__total_due
+msgid "Total if leaving"
+msgstr "الإجمالي عند المغادرة"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_total_net
@@ -1912,6 +2839,22 @@ msgid "Use this only when the salary was paid and the net salary account cannot 
 msgstr "استخدم هذا فقط إذا دُفع الراتب فعلًا وكان حساب صافي الراتب لا يمكن تسويته بالدفع. هل تريد تعليمه كمدفوع؟"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_employee__nc_annual_leave_days
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_version__nc_annual_leave_days
+msgid "Used for the monthly leave provision. 0 = the number of days in Payroll Settings."
+msgstr "يُستخدم لمخصص الإجازات الشهري. 0 = العدد الموجود في إعدادات الرواتب."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Used for the value of a day and of an hour."
+msgstr "تُستخدم لحساب قيمة اليوم والساعة."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_insurance_scheme__wage_basis
+msgid "Used when no insured wage is registered on the contract."
+msgstr "يُستخدم إذا لم يُسجَّل أجر تأميني في العقد."
+
+#. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__value
 msgid "Value"
 msgstr "القيمة"
@@ -1920,6 +2863,16 @@ msgstr "القيمة"
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__value_set_by
 msgid "Value entered by"
 msgstr "أدخل القيمة"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Value of a leave day"
+msgstr "قيمة يوم الإجازة"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__leave_due
+msgid "Value of the leave"
+msgstr "قيمة الإجازات"
 
 #. module: ncollection_payroll
 #: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_parameter__verified
@@ -1954,16 +2907,42 @@ msgid "Website communication history"
 msgstr "سجل التواصل عبر الموقع الإلكتروني"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_balance__eos_earned
+msgid "What the books should carry: also before the minimum service is reached."
+msgstr "ما يجب أن يظهر في الدفاتر، حتى قبل بلوغ الحد الأدنى للخدمة."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_papers_notice_days
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_papers_notice_days
+msgid "Work permit and visa expiry notice (days)"
+msgstr "التنبيه بانتهاء تصريح العمل والتأشيرة (أيام)"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Work permit and visa notice"
+msgstr "التنبيه بانتهاء تصريح العمل والتأشيرة"
+
+#. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Work permits or visas expired or about to expire"
 msgstr "تصاريح عمل أو تأشيرات انتهت أو أوشكت على الانتهاء"
 
 #. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_balance__service_years
+msgid "Years of service"
+msgstr "سنوات الخدمة"
+
+#. module: ncollection_payroll
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_adjustment_form
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_adjustment_multi
 msgid "e.g. Performance bonus"
 msgstr "مثال: مكافأة أداء"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_payslip__nc_company_cost
+msgid "Gross salary, the employer's insurance share and the provisions."
+msgstr "إجمالي الراتب وحصة صاحب العمل في التأمينات والمخصصات."
 
 #. module: ncollection_payroll
 #. odoo-python

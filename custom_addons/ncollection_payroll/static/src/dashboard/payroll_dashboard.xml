@@ -11,6 +11,26 @@
                     <i class="fa fa-refresh me-1" t-att-class="{'fa-spin': state.busy}"/>Refresh
                 </button>
             </header>
+            <section class="nc-pay-card nc-pay-period">
+                <div class="nc-pay-period-head">
+                    <div>
+                        <h2 t-esc="month(state.data.period.month)"/>
+                        <span class="text-muted" t-esc="closingText"/>
+                    </div>
+                    <button t-if="state.data.period.run" class="btn btn-secondary"
+                            t-on-click="() => this.openRun(state.data.period.run.id)" t-esc="state.data.period.run.name"/>
+                    <button t-elif="state.data.period.can_create" class="btn btn-primary"
+                            t-on-click="() => this.newRun()">New pay run</button>
+                </div>
+                <ol class="nc-pay-days" t-ref="days">
+                    <li t-foreach="days" t-as="d" t-key="d.day"
+                        t-att-class="{past: d.past, today: d.today, closing: d.closing}">
+                        <span t-esc="d.day"/>
+                        <small t-if="d.today">Today</small>
+                        <small t-elif="d.closing">Closing</small>
+                    </li>
+                </ol>
+            </section>
             <section class="nc-pay-tiles">
                 <button t-foreach="state.data.tiles" t-as="tile" t-key="tile.key" class="nc-pay-tile"
                         t-att-data-key="tile.key" t-on-click="() => this.open(tile.action)">
@@ -33,6 +53,7 @@
                         <span t-attf-class="badge text-bg-{{warning.level}}" t-esc="warning.count"/>
                         <span class="nc-pay-warning-text">
                             <span t-esc="warning.title"/>
+                            <small t-if="warning.hint" class="text-muted" t-esc="warning.hint"/>
                             <small class="text-muted">
                                 <t t-esc="warning.names.join(' · ')"/><t t-if="warning.count > warning.names.length"> …</t>
                             </small>

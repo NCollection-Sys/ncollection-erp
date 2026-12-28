@@ -80,6 +80,7 @@ msgstr "رمز البلد"
 #. module: ncollection_payroll_uae
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_balance_wizard__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_payment_file__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_bank__display_name
@@ -97,6 +98,11 @@ msgstr "الموظف"
 #: code:addons/ncollection_payroll_uae/models/wps.py:0
 msgid "Employees without a MOHRE person number (WPS)"
 msgstr "موظفون بدون رقم شخصي لوزارة الموارد البشرية (حماية الأجور)"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_ncollection_payroll_balance_wizard
+msgid "End of service and leave balances"
+msgstr "أرصدة نهاية الخدمة والإجازات"
 
 #. module: ncollection_payroll_uae
 #: model:hr.salary.rule,name:ncollection_payroll_uae.rule_gratuity
@@ -141,6 +147,7 @@ msgstr "المكافأة: عدد السنوات بالمعدل الأول"
 #. module: ncollection_payroll_uae
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_employee__id
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_balance_wizard__id
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_payment_file__id
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__id
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_bank__id
@@ -151,6 +158,7 @@ msgstr "المعرف"
 #. module: ncollection_payroll_uae
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__nc_wps_employer_id
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_company__nc_wps_employer_id
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
 msgid "MOHRE establishment number"
 msgstr "رقم المنشأة في وزارة الموارد البشرية"
 
@@ -158,6 +166,11 @@ msgstr "رقم المنشأة في وزارة الموارد البشرية"
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_employee__nc_mohre_person_id
 msgid "MOHRE person number"
 msgstr "الرقم الشخصي في وزارة الموارد البشرية"
+
+#. module: ncollection_payroll_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
+msgid "Needed for the salary file sent to the bank."
+msgstr "مطلوبة لملف الرواتب المرسل إلى البنك."
 
 #. module: ncollection_payroll_uae
 #: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_ot_night_to
@@ -200,8 +213,64 @@ msgid "Payslip"
 msgstr "قسيمة الراتب"
 
 #. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_ee
+msgid "Pension (1999 law): employee share"
+msgstr "المعاش (قانون 1999): حصة الموظف"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_er
+msgid "Pension (1999 law): employer share"
+msgstr "المعاش (قانون 1999): حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_max
+msgid "Pension (1999 law): maximum insured wage"
+msgstr "المعاش (قانون 1999): الحد الأقصى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_min
+msgid "Pension (1999 law): minimum insured wage"
+msgstr "المعاش (قانون 1999): الحد الأدنى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_sup
+msgid "Pension (1999 law): part of the employer share the government pays"
+msgstr "المعاش (قانون 1999): الجزء الذي تدفعه الحكومة من حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_ee
+msgid "Pension (2023 law): employee share"
+msgstr "المعاش (قانون 2023): حصة الموظف"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_er
+msgid "Pension (2023 law): employer share"
+msgstr "المعاش (قانون 2023): حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_max
+msgid "Pension (2023 law): maximum insured wage"
+msgstr "المعاش (قانون 2023): الحد الأقصى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_min
+msgid "Pension (2023 law): minimum insured wage"
+msgstr "المعاش (قانون 2023): الحد الأدنى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_sup
+msgid "Pension (2023 law): part of the employer share the government pays"
+msgstr "المعاش (قانون 2023): الجزء الذي تدفعه الحكومة من حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_below
+msgid "Pension (2023 law): the government pays it for an insured wage below"
+msgstr "المعاش (قانون 2023): تدفعه الحكومة إذا كان الأجر التأميني أقل من"
+
+#. module: ncollection_payroll_uae
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__nc_wps_bank_id
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_company__nc_wps_bank_id
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
 msgid "Salaries bank account"
 msgstr "حساب دفع الرواتب"
 
@@ -314,6 +383,16 @@ msgid "UAE WPS (SIF)"
 msgstr "حماية الأجور الإماراتي (SIF)"
 
 #. module: ncollection_payroll_uae
+#: model:ncollection.payroll.insurance.scheme,name:ncollection_payroll_uae.scheme_gpssa99
+msgid "UAE pension, citizens insured before 31 October 2023 (GPSSA)"
+msgstr "معاشات الإمارات، المواطنون المؤمَّن عليهم قبل 31 أكتوبر 2023"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.insurance.scheme,name:ncollection_payroll_uae.scheme_gpssa
+msgid "UAE pension, citizens insured from 31 October 2023 (GPSSA)"
+msgstr "معاشات الإمارات، المواطنون المؤمَّن عليهم من 31 أكتوبر 2023"
+
+#. module: ncollection_payroll_uae
 #: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_bank__nc_routing_code
 msgid "UAE routing code"
 msgstr "رمز التوجيه الإماراتي"
@@ -326,5 +405,6 @@ msgstr "نظام حماية الأجور يدفع بالدرهم فقط، وعم
 
 #. module: ncollection_payroll_uae
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_company_form_wps
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
 msgid "Wages Protection System (UAE)"
 msgstr "نظام حماية الأجور (الإمارات)"

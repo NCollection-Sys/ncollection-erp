@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Payroll - United Arab Emirates',
-    'summary': 'UAE end-of-service gratuity, overtime and sick-leave tiers on dated, verifiable parameters, and the '
-               'WPS salary information file',
-    'version': '19.0.1.3.0',
+    'summary': 'UAE end-of-service gratuity, pension of UAE citizens, overtime and sick-leave tiers on dated, '
+               'verifiable parameters, and the WPS salary information file',
+    'version': '19.0.1.4.0',
     'category': 'Payroll/Localization',
     'license': 'LGPL-3',
     'author': 'NCollection',
