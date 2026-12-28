@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payroll_settings_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.settings.form</field>
+        <field name="model">ncollection.payroll.settings</field>
+        <field name="arch" type="xml">
+            <form string="Payroll Settings">
+                <group>
+                    <group name="nc_payroll_general">
+                        <field name="company_id" options="{'no_open': True}"/>
+                        <field name="nc_payroll_journal_id" options="{'no_create': True}"/>
+                        <field name="nc_payroll_month_days"/><field name="nc_payroll_day_hours"/>
+                    </group>
+                    <group name="nc_payroll_overtime" string="Overtime">
+                        <field name="nc_overtime_source"/>
+                        <field name="nc_overtime_rate" invisible="nc_overtime_source == 'law'"/>
+                        <field name="nc_overtime_night_rate" invisible="nc_overtime_source == 'law'"/>
+                        <field name="nc_overtime_rest_rate" invisible="nc_overtime_source == 'law'"/>
+                        <field name="nc_night_from" widget="float_time" invisible="nc_overtime_source == 'law'"/>
+                        <field name="nc_night_to" widget="float_time" invisible="nc_overtime_source == 'law'"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_payroll_settings" model="ir.actions.act_window">
+        <field name="name">Payroll Settings</field>
+        <field name="res_model">ncollection.payroll.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_payroll_settings" name="Payroll Settings" parent="payroll.payroll_menu_configuration"
+              action="action_payroll_settings" sequence="1" groups="payroll.group_payroll_manager"/>
+</odoo>

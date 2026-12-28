@@ -5,8 +5,14 @@ from . import res_config_settings
 from . import hr_version
 from . import hr_employee
 from . import loan
+from . import adjustment
+from . import hr_leave_type
 from . import hr_payslip
+from . import payroll_time
 from . import hr_payslip_run
+from . import payroll_payment
+from . import payroll_dashboard
+from . import payroll_settings
 from . import ir_module
 from . import hr_payslip_line
 from . import hr_payslip_children

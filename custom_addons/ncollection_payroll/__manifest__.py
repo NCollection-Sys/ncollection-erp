@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Payroll',
-    'summary': 'Community payroll on OCA payroll: loans, advances, overtime, unpaid leave, batch approval, '
-               'salary journal, payroll register, dated localization parameters',
-    'version': '19.0.1.8.0',
+    'summary': 'Community payroll on OCA payroll: loans, advances, bonuses, deductions, overtime, unpaid and sick '
+               'leave, batch approval, salary payment and bank file, dashboard, dated localization parameters',
+    'version': '19.0.1.9.0',
     'category': 'Payroll',
     'license': 'LGPL-3',
     'author': 'NCollection',
@@ -21,5 +21,12 @@
         'security/payroll_rules.xml',
         'data/payroll_data.xml',
         'views/payroll_views.xml',
+        'views/adjustment_views.xml',
+        'views/payment_views.xml',
+        'views/dashboard_views.xml',
+        'views/settings_views.xml',
     ],
+    'assets': {
+        'web.assets_backend': ['ncollection_payroll/static/src/dashboard/*'],
+    },
 }

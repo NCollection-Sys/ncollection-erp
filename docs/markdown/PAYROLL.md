@@ -64,7 +64,9 @@ Inputs filled automatically on every Compute:
 | Input | Source |
 |---|---|
 | `LOAN` / `ADVANCE` | unpaid installments of approved loans / advances due by the period end |
-| `OVERTIME_HOURS` | `validated_overtime_hours` of the employee's attendances in the period |
+| `OVERTIME_HOURS` / `OVERTIME_NIGHT_HOURS` / `OVERTIME_REST_HOURS` | `validated_overtime_hours` of the employee's attendances in the period, split (§3a) |
+| `BONUS` / `DEDUCTION` | running bonuses and deductions due by the period end (§3b) |
+| `SICK_DAYS` | validated time off of a type marked "Sick leave paid by tiers", calendar days inside the period (§3c) |
 | `UNPAID_DAYS` | validated time off of an unpaid leave type, pro rata to the part inside the period |
 
 Base rules: `BASIC` (wage) · `HOUSING` / `TRANSPORT` / `OTHER_ALW` · `OVERTIME` (hours × wage / month
@@ -74,6 +76,47 @@ days / day hours × company multiplier, default 1.25) · `GROSS` · `UNPAID` (da
 **Loans:** draft → submitted → approved (manager, not the submitter; installments planned) → repaid.
 An installment is reserved by the payslip that computes it, marked paid on confirmation, released if
 that payslip is cancelled; it is never deducted twice. An approved loan cannot be edited or cancelled.
+
+## 3a. Overtime kinds (phase 1, 2026-12-28)
+
+Payroll > Configuration > Payroll Settings (payroll managers; it writes a fixed list of payroll fields of the current
+company, because a tenant cannot open Odoo's own company form): rates set there (day, night, rest day, night window), or "The country's legal parameters"
+(`<CC>_OT_DAY / _NIGHT / _REST / _NIGHT_FROM / _NIGHT_TO`, unverified like every other parameter, so they block approval).
+Night and rest rates of 0 mean "as the normal rate": an upgraded database pays exactly what it paid before.
+**Assumption:** Odoo records how many overtime hours an attendance has, not when they were; they are taken as the LAST hours
+before the check-out. A rest day is a day the employee's calendar does not work, or a public holiday. A structure without the
+night / rest rules pays all hours through `OVERTIME`.
+
+## 3b. Bonuses and deductions
+
+`ncollection.payroll.adjustment`: one time, every month, or until a total is reached; for one employee or several at once.
+A payslip reserves the amount when computed, applies it when confirmed, gives it back when cancelled; a period takes a record
+once. A structure without the `BONUS` / `DEDUCTION` rule is refused, never silently skipped.
+
+## 3c. Sick leave by tiers
+
+`<CC>_SICK_TIERS`, `<CC>_SICK_T<n>_DAYS` / `_RATE`: calendar days counted from 1 January, over all payslips of the year. The
+rule `SICK` takes off the unpaid share of a day = (basic + allowances) / month days. A country without tiers pays the days in
+full. `UNPAID` (unpaid leave) is unchanged: basic wage only.
+
+## 3d. Payment
+
+A confirmed payslip is *Not paid*, *Partly paid* or *Paid*, read from the reconciliation of its payable line, so undoing a
+payment undoes the state. **Pay** opens Odoo's own payment window. When NET credits an account payments cannot settle, a
+manager may mark it paid by hand (recorded; it must be removed before cancelling). **Bank file**: CSV, or the UAE **WPS** file
+(`ncollection_payroll_uae`, SIF: EDR + EVP + SCR). Managers only; made from confirmed payslips; an employee without a trusted
+bank account stops the file with a list of everything to correct; the batch logs the file (no figures per person).
+The SIF layout follows the published guides of Emirates Islamic and Dubai Islamic Bank. **It has not been accepted by a real
+bank yet**: try it with the customer's own bank before relying on it.
+
+## 3e. Dashboard
+
+Payroll > Dashboard: totals, what stops the next pay run (no contract, no bank account, untrusted account, missing rule
+accounts, unverified parameters, expiring contracts and permits, unpaid batches ...), six months of net salaries, last
+batches. An officer sees only the employees in their scope and no batch totals.
+
+A batch with a payslip that has no figures cannot be submitted. The usual cause is a second company: OCA gives structures and
+rules to ONE company, and another company does not see them.
 
 ## 4. Legal parameters — never hard-coded, never silently trusted
 
@@ -160,12 +203,14 @@ parameter is read); unticking it could not be saved. `ncollection_payroll` sets 
 deduction, advance, cancel releases + reverses, batch four-eyes and balanced posting, parameter gate,
 confidentiality, company isolation) · `ncollection_payroll_uae` AE1–AE5 · `ncollection_payroll_egypt`
 EG1–EG5. Result on a fresh database: `0 failed, 0 error(s) of 20 tests`.
+Phase 1 adds F1–F18 (`test_payroll_phase1.py`) and WPS W1–W6: `0 failed, 0 error(s) of 64 tests` for the three modules, on a
+copy upgraded from 19.0.1.8.0.
 
 ## 7. Not built (honest list)
 
-Payslip e-mail is OCA's; no bank salary transfer file (WPS SIF for the UAE) yet; no leave-encashment
-or air-ticket rules; no payroll dashboard beyond the register pivot; Arabic payslip report layout is
-OCA's report translated, not redesigned.
+Payslip e-mail is OCA's; no leave-encashment or air-ticket rules; WPS pays one account per employee, in AED;
+end-of-service provisions, GPSSA, a work-entry register and cost reports are later phases; the Arabic payslip
+report layout is OCA's report translated, not redesigned.
 
 ## 8. Arabic level names (owner directive five, §13, 2026-12-13)
 OCA's Arabic for the two levels was "موظف" (= employee) and "المدير". `models/ir_module.py` (the existing

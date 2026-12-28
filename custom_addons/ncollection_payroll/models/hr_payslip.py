@@ -3,14 +3,19 @@
 
 Input codes the standard structure reads (``inputs.<CODE>.amount``):
   LOAN / ADVANCE   unpaid installments of approved loans / advances due in the period (marked paid on confirmation)
-  OVERTIME_HOURS   validated overtime hours of the employee's attendances in the period
+  OVERTIME_HOURS / OVERTIME_NIGHT_HOURS / OVERTIME_REST_HOURS
+                   validated overtime hours of the employee's attendances in the period (payroll_time.py)
   UNPAID_DAYS      days of validated time off of an UNPAID leave type inside the period
+  SICK_DAYS        calendar days of validated time off of a type paid by sick-leave tiers
+  BONUS / DEDUCTION  running bonuses and deductions due in the period (adjustment.py)
 They are refreshed on every Compute, so a figure on a payslip is always the one in the records.
 """
 from datetime import datetime, time
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+
+from .payroll_time import OVERTIME_PARAM
 
 # Internal marker for the module's own writes on a frozen payslip. It is an OBJECT: a client sends JSON over RPC and
 # cannot produce it, so no context key a caller can type opens the freeze (security review HIGH 1).
@@ -21,13 +26,15 @@ NC_INTERNAL = object()
 NC_FROZEN_FIELDS = frozenset({
     'line_ids', 'input_line_ids', 'worked_days_line_ids', 'contract_id', 'employee_id', 'struct_id', 'date_from',
     'date_to', 'company_id', 'journal_id', 'credit_note', 'payslip_run_id', 'nc_loan_line_ids',
+    'nc_adjustment_line_ids',
 })
 
 
 # Set ONLY by the payroll actions themselves (confirm, cancel, compute, back to draft): a direct write of these by any
 # client would confirm or cancel a salary without the approval, the posting, the reversal or the loan release
 # (independent re-review HIGH).
-NC_INTERNAL_ONLY_FIELDS = frozenset({'state', 'move_id', 'nc_reversal_move_id', 'refunded_id', 'number'})
+NC_INTERNAL_ONLY_FIELDS = frozenset({'state', 'move_id', 'nc_reversal_move_id', 'refunded_id', 'number',
+                                     'nc_payment_state', 'nc_paid_by_hand', 'nc_paid_on', 'nc_paid_by', 'paid'})
 
 
 def nc_internal(env):
@@ -37,6 +44,9 @@ def nc_internal(env):
 NC_INPUTS = {
     'LOAN': 'Loan installment', 'ADVANCE': 'Salary advance repayment',
     'OVERTIME_HOURS': 'Validated overtime hours', 'UNPAID_DAYS': 'Unpaid leave days',
+    'OVERTIME_NIGHT_HOURS': 'Validated night overtime hours',
+    'OVERTIME_REST_HOURS': 'Validated overtime hours on rest days', 'SICK_DAYS': 'Sick leave days',
+    'BONUS': 'Bonuses', 'DEDUCTION': 'Deductions',
 }
 
 
@@ -63,6 +73,8 @@ class HrPayslip(models.Model):
                                           help='Reversal of the salary entry (cancelled payslip).')
     nc_loan_line_ids = fields.One2many('ncollection.payroll.loan.line', 'payslip_id', string='Loan installments',
                                        readonly=True)
+    nc_adjustment_line_ids = fields.One2many('ncollection.payroll.adjustment.line', 'payslip_id',
+                                             string='Bonuses and deductions', readonly=True)
 
     @api.depends('nc_parameter_ids.verified')
     def _compute_nc_unverified(self):
@@ -133,8 +145,27 @@ class HrPayslip(models.Model):
         res['param'] = _nc_param_function(self, country, used)
         res['month_days'] = self.company_id.nc_payroll_month_days or 30.0
         res['day_hours'] = self.company_id.nc_payroll_day_hours or 8.0
-        res['overtime_rate'] = self.company_id.nc_overtime_rate or 1.0
+        res.update(self._nc_time_rates(res['param']))
         return res
+
+    def _nc_time_rates(self, param):
+        """Multipliers and sick days as plain floats. A legal parameter is read (and so recorded as used) only when
+        the payslip has such hours or days: a month without overtime never waits for an overtime rate."""
+        company, country = self.company_id, self._nc_law_country()
+        hours = {line.code: line.amount for line in self.input_line_ids}
+        normal = company.nc_overtime_rate or 1.0
+        rates = {'day': normal, 'night': company.nc_overtime_night_rate or normal,
+                 'rest': company.nc_overtime_rest_rate or normal}
+        used = {kind: hours.get(code) for kind, code in (
+            ('day', 'OVERTIME_HOURS'), ('night', 'OVERTIME_NIGHT_HOURS'), ('rest', 'OVERTIME_REST_HOURS'))}
+        if company.nc_overtime_source == 'law' and any(used.values()):
+            rates = {kind: param(country + '_' + code) if used[kind] else rates[kind]
+                     for kind, code in OVERTIME_PARAM.items()}
+            if used['day'] or used['night']:      # the window decided how these hours were split
+                param(country + '_OT_NIGHT_FROM'), param(country + '_OT_NIGHT_TO')
+        return {'overtime_rate': rates['day'], 'overtime_night_rate': rates['night'],
+                'overtime_rest_rate': rates['rest'],
+                'sick_unpaid_days': self._nc_sick_unpaid_days(param) if hours.get('SICK_DAYS') else 0.0}
 
     def compute_sheet(self):
         for slip in self:
@@ -178,18 +209,48 @@ class HrPayslip(models.Model):
             total = (leave.request_date_to - leave.request_date_from).days + 1
             # the leave's own day count, pro rata to the part inside this period (weekends follow the leave's count)
             unpaid += leave.number_of_days * ((last - first).days + 1) / total if total else 0.0
-        return {
+        overtime = self._nc_overtime_split(attendances)
+        due = self._nc_due_adjustments()
+        codes = set((self.struct_id or self.contract_id.struct_id).get_structure_with_parents().get_all_rules()
+                    .mapped('code'))
+        for kind, code in (('night', 'OVERTIME_NIGHT'), ('rest', 'OVERTIME_REST')):
+            if code not in codes:       # a tenant's own structure without these rules: paid as before, never lost
+                overtime['day'] += overtime[kind]
+                overtime[kind] = 0.0
+        amounts = {
             'LOAN': sum(lines.filtered(lambda ln: ln.kind == 'loan').mapped('amount')),
             'ADVANCE': sum(lines.filtered(lambda ln: ln.kind == 'advance').mapped('amount')),
-            'OVERTIME_HOURS': sum(attendances.mapped('validated_overtime_hours')),
+            'OVERTIME_HOURS': overtime['day'],
+            'OVERTIME_NIGHT_HOURS': overtime['night'],
+            'OVERTIME_REST_HOURS': overtime['rest'],
             'UNPAID_DAYS': round(unpaid, 2),
-        }, lines
+            'SICK_DAYS': self._nc_sick_days_in_period(),
+            'BONUS': sum(amount for adj, amount in due if adj.kind == 'bonus'),
+            'DEDUCTION': sum(amount for adj, amount in due if adj.kind == 'deduction'),
+        }
+        for code, rule in (('BONUS', 'BONUS'), ('DEDUCTION', 'DEDUCTION'), ('SICK_DAYS', 'SICK')):
+            if amounts[code] and rule not in codes:
+                raise UserError(self.env._(
+                    'The salary structure of %(employee)s has no %(rule)s rule, so "%(what)s" would be lost. Add the '
+                    'rule to the structure, or use a structure based on the NCollection base structure.',
+                    employee=self.employee_id.name, rule=rule, what=self.env._(NC_INPUTS[code])))
+        return amounts, lines, due
+
+    def _nc_due_adjustments(self):
+        """[(adjustment, amount)] due on this payslip. Row locks: two payslips of one employee computed at once
+        cannot both take the same bonus or the last part of a deduction."""
+        self.env.cr.execute("SELECT id FROM ncollection_payroll_adjustment WHERE employee_id = %s AND state = "
+                            "'running' FOR UPDATE", [self.employee_id.id])
+        running = self.env['ncollection.payroll.adjustment'].sudo().search([
+            ('employee_id', '=', self.employee_id.id), ('company_id', '=', self.company_id.id),
+            ('state', '=', 'running'), ('date_start', '<=', self.date_to)], order='id')
+        return [(adj, amount) for adj in running if (amount := adj._nc_due_amount(self)) > 0]
 
     def _nc_refresh_inputs(self):
         self.ensure_one()
         if not self.contract_id:
             return
-        amounts, lines = self._nc_input_amounts()
+        amounts, lines, due = self._nc_input_amounts()
         Input = self.env['hr.payslip.input']
         for code, amount in amounts.items():
             line = self.input_line_ids.filtered(lambda i, c=code: i.code == c)
@@ -202,6 +263,10 @@ class HrPayslip(models.Model):
         self.env['ncollection.payroll.loan.line'].sudo().search(
             [('payslip_id', '=', self.id), ('paid', '=', False)]).write({'payslip_id': False})
         lines.write({'payslip_id': self.id})
+        AdjustmentLine = self.env['ncollection.payroll.adjustment.line'].sudo()
+        AdjustmentLine.search([('payslip_id', '=', self.id), ('applied', '=', False)]).unlink()
+        AdjustmentLine.create([{'adjustment_id': adj.id, 'payslip_id': self.id, 'amount': amount}
+                               for adj, amount in due])
 
     # ------------------------------------------------------------------ confirmation / cancellation
     def action_payslip_done(self):
@@ -226,6 +291,11 @@ class HrPayslip(models.Model):
         lines.write({'paid': True})
         for loan in lines.loan_id.filtered(lambda ln: ln.balance <= 0.0001):
             loan.state = 'repaid'
+        applied = self.env['ncollection.payroll.adjustment.line'].sudo().search([('payslip_id', 'in', self.ids)])
+        applied.write({'applied': True})
+        for adj in applied.adjustment_id.filtered(lambda a: a.state == 'running' and a.duration != 'unlimited'):
+            if adj.currency_id.is_zero(adj.remaining_amount):
+                adj.state = 'done'
         return result
 
     def _nc_salary_payable_lines(self):
@@ -268,6 +338,10 @@ class HrPayslip(models.Model):
         is paid: unreconcile the payment first, as for any paid document."""
         if not self.env.user.has_group('payroll.group_payroll_manager') and not self.env.is_superuser():
             raise AccessError(self.env._('Only a payroll manager cancels a payslip.'))
+        marked = self.filtered('nc_paid_by_hand')
+        if marked:
+            raise UserError(self.env._('Payslip %s is marked as paid. Remove the mark before cancelling it.',
+                                       ', '.join(marked.mapped(lambda s: s.number or s.name))))
         for slip in self.filtered(lambda s: s.move_id.state == 'posted'):
             if slip._nc_salary_payable_lines().filtered(lambda ln: ln.matched_debit_ids):
                 raise UserError(self.env._(
@@ -286,4 +360,10 @@ class HrPayslip(models.Model):
         lines = self.env['ncollection.payroll.loan.line'].sudo().search([('payslip_id', 'in', self.ids)])
         lines.loan_id.filtered(lambda ln: ln.state == 'repaid').write({'state': 'approved'})
         lines.write({'paid': False, 'payslip_id': False})
+        # what the payslip took is due again: a record completed by it runs again
+        taken = self.env['ncollection.payroll.adjustment.line'].sudo().search([('payslip_id', 'in', self.ids)])
+        reopened = taken.filtered('applied').adjustment_id.filtered(
+            lambda a: a.state == 'done' and a.duration != 'unlimited' and a.currency_id.is_zero(a.remaining_amount))
+        taken.unlink()
+        reopened.write({'state': 'running'})
         return result

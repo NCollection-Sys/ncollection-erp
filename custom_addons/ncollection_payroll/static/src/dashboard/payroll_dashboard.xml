@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_payroll.Dashboard">
+        <div class="nc-pay" t-if="state.data">
+            <header class="nc-pay-head">
+                <div>
+                    <h1>Payroll</h1>
+                    <span class="text-muted" t-esc="state.data.company"/>
+                </div>
+                <button class="btn btn-secondary" t-on-click="() => this.load()" t-att-disabled="state.busy">
+                    <i class="fa fa-refresh me-1" t-att-class="{'fa-spin': state.busy}"/>Refresh
+                </button>
+            </header>
+            <section class="nc-pay-tiles">
+                <button t-foreach="state.data.tiles" t-as="tile" t-key="tile.key" class="nc-pay-tile"
+                        t-att-data-key="tile.key" t-on-click="() => this.open(tile.action)">
+                    <span class="nc-pay-icon"><i t-attf-class="fa {{icon(tile.key)}}"/></span>
+                    <span class="nc-pay-figure">
+                        <span class="nc-pay-label" t-esc="tile.label"/>
+                        <strong t-esc="tile.value"/>
+                        <small t-if="tile.note" class="text-muted" t-esc="tile.note"/>
+                    </span>
+                </button>
+            </section>
+            <div class="nc-pay-cols">
+                <section class="nc-pay-card nc-pay-warnings">
+                    <h2>Needs attention</h2>
+                    <p t-if="!state.data.warnings.length" class="text-muted mb-0">
+                        <i class="fa fa-check-circle text-success me-1"/>Nothing stands in the way of the next pay run.
+                    </p>
+                    <button t-foreach="state.data.warnings" t-as="warning" t-key="warning.key" class="nc-pay-warning"
+                            t-att-data-key="warning.key" t-on-click="() => this.open(warning.action)">
+                        <span t-attf-class="badge text-bg-{{warning.level}}" t-esc="warning.count"/>
+                        <span class="nc-pay-warning-text">
+                            <span t-esc="warning.title"/>
+                            <small class="text-muted">
+                                <t t-esc="warning.names.join(' · ')"/><t t-if="warning.count > warning.names.length"> …</t>
+                            </small>
+                        </span>
+                        <i class="oi oi-chevron-right"/>
+                    </button>
+                </section>
+                <section class="nc-pay-card">
+                    <h2>Net salaries, last six months</h2>
+                    <div t-foreach="state.data.months" t-as="row" t-key="row.month" class="nc-pay-month">
+                        <span t-esc="month(row.month)"/>
+                        <span class="nc-pay-bar"><span t-attf-style="inline-size: {{row.share}}%"/></span>
+                        <span class="nc-pay-amount" t-esc="row.label"/>
+                    </div>
+                </section>
+            </div>
+            <section t-if="state.data.runs.length" class="nc-pay-card">
+                <h2>Latest batches</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Batch</th><th>Period</th><th class="text-end">Employees</th>
+                            <th class="text-end">Net</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="state.data.runs" t-as="run" t-key="run.id" class="cursor-pointer"
+                                t-on-click="() => this.openRun(run.id)">
+                                <td t-esc="run.name"/>
+                                <td><t t-esc="day(run.from)"/> – <t t-esc="day(run.to)"/></td>
+                                <td class="text-end" t-esc="run.count"/>
+                                <td class="text-end" t-esc="run.net"/>
+                                <td><span t-attf-class="badge text-bg-{{run.tone}}" t-esc="run.state"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </t>
+</templates>

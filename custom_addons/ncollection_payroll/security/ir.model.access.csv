@@ -5,3 +5,9 @@ access_loan_line_user,ncollection.payroll.loan.line.user,model_ncollection_payro
 access_loan_line_manager,ncollection.payroll.loan.line.manager,model_ncollection_payroll_loan_line,payroll.group_payroll_manager,1,0,0,0
 access_param_user,ncollection.payroll.parameter.user,model_ncollection_payroll_parameter,payroll.group_payroll_user,1,0,0,0
 access_param_manager,ncollection.payroll.parameter.manager,model_ncollection_payroll_parameter,payroll.group_payroll_manager,1,1,1,0
+access_adjustment_user,ncollection.payroll.adjustment.user,model_ncollection_payroll_adjustment,payroll.group_payroll_user,1,1,1,0
+access_adjustment_manager,ncollection.payroll.adjustment.manager,model_ncollection_payroll_adjustment,payroll.group_payroll_manager,1,1,1,1
+access_adjustment_line_user,ncollection.payroll.adjustment.line.user,model_ncollection_payroll_adjustment_line,payroll.group_payroll_user,1,0,0,0
+access_adjustment_multi_user,ncollection.payroll.adjustment.multi.user,model_ncollection_payroll_adjustment_multi,payroll.group_payroll_user,1,1,1,1
+access_payment_file_manager,ncollection.payroll.payment.file.manager,model_ncollection_payroll_payment_file,payroll.group_payroll_manager,1,1,1,1
+access_payroll_settings_manager,ncollection.payroll.settings.manager,model_ncollection_payroll_settings,payroll.group_payroll_manager,1,1,1,1
