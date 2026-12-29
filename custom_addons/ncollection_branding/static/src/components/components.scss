@@ -340,7 +340,7 @@
         }
     }
 
-    // An amount that opens its source: reads as a link (dotted), says so on hover, reachable by keyboard.
+    // An amount that opens its source: no line under it at rest (owner, 2026-12), underlined on hover, reachable by keyboard.
     &__amount {
         padding: 0 var(--nc-space-1);
         border: 0;
@@ -349,12 +349,12 @@
         font: inherit;
         color: inherit;
         cursor: pointer;
-        text-decoration: underline dotted;
+        text-decoration: none;
         text-underline-offset: 3px;
 
         &:hover {
             color: var(--nc-color-primary);
-            text-decoration-style: solid;
+            text-decoration: underline;
             background: color-mix(in srgb, var(--nc-color-primary) 8%, transparent);
         }
 
@@ -609,10 +609,10 @@
     padding: 0;
     color: inherit;
     font: inherit;
-    text-decoration: underline dotted rgba(16, 24, 40, .25);
+    text-decoration: none;
     text-underline-offset: 3px;
     cursor: pointer;
-    &:hover { color: var(--nc-fs-accent, var(--nc-color-primary, #{$primary})); text-decoration-color: currentColor; }
+    &:hover { color: var(--nc-fs-accent, var(--nc-color-primary, #{$primary})); text-decoration: underline; }
     &:focus-visible { outline: 2px solid var(--nc-color-primary, #{$primary}); outline-offset: 2px; border-radius: var(--nc-radius-sm); }
 }
 .nc-fs--negative { color: var(--nc-fs-neg); }
