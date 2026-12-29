@@ -465,8 +465,9 @@ class TestInboundMatching(InboundCase):
                              company=self.tenant).with_context(allowed_company_ids=self.tenant.ids)
         uuid = first.document_uuid.encode()
         others = []
+        tails = [t for t in b'234' if t != uuid[-1]]  # the number is random: never its own last digit
         for number in (2, 3):
-            other = self._receive(xml.replace(uuid, uuid[:-1] + b'%d' % number), 'IN-%d' % number)
+            other = self._receive(xml.replace(uuid, uuid[:-1] + bytes([tails[number - 2]])), 'IN-%d' % number)
             self.assertEqual((other.state, other.reason_code), ('review', 'NCOLLECTION:inbound_conflict'))
             others.append(other)
         self.assertEqual(len(self._bills()), 1)
