@@ -80,6 +80,8 @@ _ARABIC_NAMES = {
     'Activity Analysis': 'تحليل الأنشطة',
     'Sales Forecast': 'توقعات المبيعات',
     'Task Analysis': 'تحليل المهام',
+    'Project Margins': 'هوامش المشاريع',
+    'Project Forecast Margins': 'الهوامش المتوقعة للمشاريع',
     'Budget vs Actual': 'الموازنة مقابل الفعلي',
     'MIS Reports': 'تقارير MIS',
     'Last Reports Generated': 'آخر التقارير المُنشأة',
@@ -140,6 +142,7 @@ _ORIGIN_FOLDER_BY_MODULE = {
     'stock': 'stock.menu_warehouse_report',
     'crm': 'crm.crm_menu_report',
     'project': 'project.menu_project_report',
+    'ncollection_project': 'project.menu_project_report',
     'hr': 'hr.hr_menu_hr_reports',
     'hr_skills': 'hr.hr_menu_hr_reports',
     'mis_builder': 'mis_builder.mis_report_finance_menu',
@@ -349,6 +352,8 @@ class NcReportService(models.AbstractModel):
                 ('crm.crm_menu_forecast', 'Sales Forecast'),
                 ('project.menu_project_report_task_analysis', 'Task Analysis'),
                 ('project.rating_rating_menu_project', None),
+                ('ncollection_project.menu_project_margins', 'Project Margins'),
+                ('ncollection_project.menu_project_forecast_margins', 'Project Forecast Margins'),
             ]),
         ]
 

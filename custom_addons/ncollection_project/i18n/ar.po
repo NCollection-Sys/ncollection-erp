@@ -1,0 +1,324 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.js:0
+msgid "%s hours planned"
+msgstr "%s ساعة مخططة"
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/account_analytic_line.py:0
+msgid "%s timesheets reset."
+msgstr "تمت إعادة فتح %s من سجلات الدوام."
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/account_analytic_line.py:0
+msgid "%s timesheets validated."
+msgstr "تم اعتماد %s من سجلات الدوام."
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/ir_ui_view.py:0
+msgid "A Gantt view needs the attribute %s."
+msgstr "يحتاج عرض الجدول الزمني إلى الخاصية %s."
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_currency_id
+msgid "Company Currency"
+msgstr "عملة الشركة"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_cost
+msgid "Costs"
+msgstr "التكاليف"
+
+#. module: ncollection_project
+#: model:ir.model.fields,help:ncollection_project.field_project_project__nc_forecast_cost
+msgid "Costs so far, and still to be billed on the project's purchase orders."
+msgstr "التكاليف حتى الآن، وما لم تتم فوترته بعد من أوامر شراء المشروع."
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_model.js:0
+msgid "Day"
+msgstr "اليوم"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.js:0
+msgid "Due %s"
+msgstr "مستحقة في %s"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "Every open task has its dates."
+msgstr "كل المهام المفتوحة لها تواريخ."
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_forecast_cost
+msgid "Expected Costs"
+msgstr "التكاليف المتوقعة"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_forecast_margin
+msgid "Expected Margin"
+msgstr "الهامش المتوقع"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_forecast_margin_rate
+msgid "Expected Margin %"
+msgstr "نسبة الهامش المتوقع %"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_forecast_revenue
+msgid "Expected Revenue"
+msgstr "الإيرادات المتوقعة"
+
+#. module: ncollection_project
+#: model:ir.actions.act_window,name:ncollection_project.action_project_forecast_margins
+#: model:ir.ui.menu,name:ncollection_project.menu_project_forecast_margins
+#: model_terms:ir.ui.view,arch_db:ncollection_project.project_view_list_forecast_margin
+msgid "Forecast Margins"
+msgstr "الهوامش المتوقعة"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.js:0
+#: model:ir.model.fields.selection,name:ncollection_project.selection__ir_actions_act_window_view__view_mode__nc_gantt
+#: model:ir.model.fields.selection,name:ncollection_project.selection__ir_ui_view__type__nc_gantt
+msgid "Gantt"
+msgstr "جدول زمني"
+
+#. module: ncollection_project
+#: model_terms:ir.actions.act_window,help:ncollection_project.action_timesheets_to_validate
+msgid ""
+"Hours recorded by your team appear here. Select them, then press Validate."
+msgstr "تظهر هنا الساعات التي سجلها فريقك. حددها ثم اضغط اعتماد."
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_revenue
+msgid "Invoiced"
+msgstr "المفوتر"
+
+#. module: ncollection_project
+#: model:ir.model.fields,help:ncollection_project.field_project_project__nc_forecast_revenue
+msgid "Invoiced, and still to invoice on the project's sales orders."
+msgstr "ما تمت فوترته، وما لم تتم فوترته بعد من أوامر بيع المشروع."
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_margin
+msgid "Margin"
+msgstr "الهامش"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__nc_margin_rate
+msgid "Margin %"
+msgstr "نسبة الهامش %"
+
+#. module: ncollection_project
+#: model:ir.actions.act_window,name:ncollection_project.action_project_margins
+#: model:ir.ui.menu,name:ncollection_project.menu_project_margins
+#: model_terms:ir.ui.view,arch_db:ncollection_project.project_view_list_margin
+msgid "Margins"
+msgstr "الهوامش"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_model.js:0
+msgid "Month"
+msgstr "الشهر"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.js:0
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "New"
+msgstr "جديد"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "Next"
+msgstr "التالي"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_model.js:0
+msgid "None"
+msgstr "بدون"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid ""
+"Nothing planned in this period. Click a day to add a task, or drag one from "
+"“To schedule”."
+msgstr "لا يوجد شيء مخطط في هذه الفترة. اضغط على يوم لإضافة مهمة، أو اسحب مهمة من «بانتظار الجدولة»."
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/account_analytic_line.py:0
+msgid "Nothing to do: the selected hours are already in that state."
+msgstr "لا يوجد ما يلزم عمله: الساعات المحددة في هذه الحالة بالفعل."
+
+#. module: ncollection_project
+#: model_terms:ir.actions.act_window,help:ncollection_project.action_timesheets_to_validate
+msgid "Nothing to validate"
+msgstr "لا يوجد ما يحتاج إلى اعتماد"
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/account_analytic_line.py:0
+msgid "Only a timesheet approver can validate or reset hours."
+msgstr "اعتماد الساعات أو إعادة فتحها متاح لمسؤول اعتماد سجلات الدوام فقط."
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_project_task__planned_date_begin
+msgid "Planned Start"
+msgstr "البداية المخططة"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "Previous"
+msgstr "السابق"
+
+#. module: ncollection_project
+#: model_terms:ir.ui.view,arch_db:ncollection_project.timesheet_list_validation
+msgid "Reset Validation"
+msgstr "إلغاء الاعتماد"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "Scale"
+msgstr "المقياس"
+
+#. module: ncollection_project
+#: model:ir.actions.act_window,name:ncollection_project.action_schedule
+#: model:ir.ui.menu,name:ncollection_project.menu_schedule
+#: model_terms:ir.ui.view,arch_db:ncollection_project.project_task_view_gantt
+msgid "Schedule"
+msgstr "الجدول الزمني"
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/ir_ui_view.py:0
+msgid "The Gantt view names an unknown field: %s."
+msgstr "يشير عرض الجدول الزمني إلى حقل غير معروف: %s."
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/account_analytic_line.py:0
+msgid ""
+"These hours are validated and can no longer be changed. Ask a timesheet "
+"approver to reset them first."
+msgstr "هذه الساعات معتمدة ولا يمكن تغييرها. اطلب من مسؤول الاعتماد إعادة فتحها أولًا."
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/account_analytic_line.py:0
+msgid "Timesheets are validated with the Validate button."
+msgstr "يتم اعتماد سجلات الدوام من زر «اعتماد»."
+
+#. module: ncollection_project
+#: model:ir.actions.act_window,name:ncollection_project.action_timesheets_to_validate
+msgid "Timesheets to Validate"
+msgstr "سجلات دوام بانتظار الاعتماد"
+
+#. module: ncollection_project
+#: model_terms:ir.ui.view,arch_db:ncollection_project.view_task_search_planned
+msgid "To Schedule"
+msgstr "بانتظار الجدولة"
+
+#. module: ncollection_project
+#: model:ir.ui.menu,name:ncollection_project.menu_timesheets_to_validate
+#: model_terms:ir.ui.view,arch_db:ncollection_project.timesheet_search_validation
+msgid "To Validate"
+msgstr "بانتظار الاعتماد"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "To schedule"
+msgstr "بانتظار الجدولة"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "Today"
+msgstr "اليوم"
+
+#. module: ncollection_project
+#: model_terms:ir.ui.view,arch_db:ncollection_project.project_view_list_forecast_margin
+#: model_terms:ir.ui.view,arch_db:ncollection_project.project_view_list_margin
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_model.js:0
+msgid "Unassigned"
+msgstr "غير مسندة"
+
+#. module: ncollection_project
+#: model_terms:ir.ui.view,arch_db:ncollection_project.timesheet_list_validation
+msgid "Validate"
+msgstr "اعتماد"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_account_analytic_line__nc_validated
+#: model_terms:ir.ui.view,arch_db:ncollection_project.timesheet_search_validation
+msgid "Validated"
+msgstr "معتمد"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_account_analytic_line__nc_validated_by
+msgid "Validated By"
+msgstr "اعتمده"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_model.js:0
+msgid "Week"
+msgstr "الأسبوع"
+
+#. module: ncollection_project
+#: model:ir.model.fields,help:ncollection_project.field_project_task__planned_date_begin
+msgid ""
+"When the work is planned to begin. With the deadline it places the task on "
+"the schedule."
+msgstr "الموعد المخطط لبدء العمل. مع الموعد النهائي يحدد مكان المهمة في الجدول الزمني."
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_model.js:0
+msgid "Year"
+msgstr "السنة"
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "more not shown."
+msgstr "أخرى غير معروضة."
+
+#. module: ncollection_project
+#. odoo-javascript
+#: code:addons/ncollection_project/static/src/gantt/gantt_view.xml:0
+msgid "more not shown. Filter the list, or choose a shorter period."
+msgstr "أخرى غير معروضة. استخدم التصفية أو اختر فترة أقصر."
+
+#. module: ncollection_project
+#. odoo-python
+#: code:addons/ncollection_project/models/project_task.py:0
+msgid "“%s” is planned to start after its deadline."
+msgstr "البداية المخططة للمهمة «%s» بعد موعدها النهائي."
+

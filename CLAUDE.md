@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **49**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **50**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -157,6 +157,9 @@ adding a module fails CI until someone updates this list.
   Every quantity and balance is derived from approved documents under a row lock; approved documents are frozen and undone by a linked reversal. Accounts and the revenue
   method come from an APPROVED accounting policy, nothing is suggested. Purchase / Inventory are used only when installed. Sold on its own: `NATIVE_SOLD_APPS`
   (`ncollection_core`) hides and refuses it when the plan leaves it out. Docs: `docs/markdown/CONSTRUCTION.md`.
+- `ncollection_project` — Odoo's own Project with what Community lacks: the **Schedule** (`nc_gantt`, a view type of ours: rows by assignee, drag to move /
+  resize / reassign, "To schedule" panel), `planned_date_begin`, **timesheet validation** (approver only, locked at the ORM) and **Margins / Forecast Margins**
+  (the figures of Odoo's own project dashboard, filed in the Reports hub). **A companion of Project**: brings `hr_timesheet`, and so the Employees app.
 - `ncollection_contacts` — LinkedIn / Facebook / Instagram / X profiles on contacts (people and companies): validated
   server-side (http(s) link or handle; never a script URL or a spreadsheet formula), safe links, searchable; Odoo's contacts
   import template replaced by the same workbook with the four columns right after Website (header-mapped, old files still

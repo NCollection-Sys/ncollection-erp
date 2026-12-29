@@ -47,6 +47,9 @@ COMPANION_MODULES = {
     # Technical, which a Workspace Administrator never reaches. NCollection's Audit Log app (Home tile, read-only
     # screens, retention, tamper evidence) is what makes it usable, so it comes with it and is never ticked alone.
     'ncollection_audit': 'auditlog',
+    # Project as a customer knows it from Odoo: the schedule, timesheets (Odoo's own hr_timesheet, through this manifest)
+    # and margins. Timesheets are recorded by employees, so a tenant with Project also gets the Employees list it needs.
+    'ncollection_project': 'project',
 }
 
 

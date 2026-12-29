@@ -44,7 +44,8 @@ class TestCompanionModules(TransactionCase):
     # ------------------------------------------------------------------ the table
     def test_the_table_is_exactly_cheque_printing_and_the_audit_app(self):
         self.assertEqual(COMPANION_MODULES, dict({name: 'account' for name in ACCOUNT_COMPANIONS},
-                                                 ncollection_audit='auditlog'))
+                                                 ncollection_audit='auditlog', ncollection_project='project'))
+        self.assertEqual(companions_of(['project']), ['ncollection_project'])
         self.assertEqual(companion_host('ncollection_audit'), 'auditlog')
         self.assertEqual(companions_of(['auditlog']), ['ncollection_audit'])
         self.assertEqual(companion_host(CHEQUE), 'account')

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_project.GanttView">
+        <div t-att-class="props.className">
+            <Layout display="props.display" className="'o_nc_gantt'">
+                <t t-set-slot="control-panel-create-button">
+                    <button t-if="props.archInfo.canCreate" type="button" class="btn btn-primary" t-on-click="() => this.create()">New</button>
+                </t>
+                <t t-set-slot="control-panel-additional-actions"><CogMenu/></t>
+                <t t-set-slot="layout-actions"><SearchBar toggler="searchBarToggler"/></t>
+                <t t-set-slot="control-panel-navigation-additional">
+                    <t t-component="searchBarToggler.component" t-props="searchBarToggler.props"/>
+                </t>
+
+                <div class="o_nc_gantt__bar-top">
+                    <div class="o_nc_gantt__nav">
+                        <button type="button" class="btn btn-secondary o_nc_gantt__arrow" aria-label="Previous" t-on-click="() => this.step(-1)"><i class="fa fa-chevron-left" aria-hidden="true"/></button>
+                        <button type="button" class="btn btn-secondary" t-on-click="() => this.today()">Today</button>
+                        <button type="button" class="btn btn-secondary o_nc_gantt__arrow" aria-label="Next" t-on-click="() => this.step(1)"><i class="fa fa-chevron-right" aria-hidden="true"/></button>
+                    </div>
+                    <h2 class="o_nc_gantt__title" aria-live="polite" t-esc="title"/>
+                    <div class="o_nc_gantt__scales" role="group" aria-label="Scale">
+                        <button t-foreach="scales" t-as="s" t-key="s.key" type="button" t-att-aria-pressed="model.scale === s.key ? 'true' : 'false'"
+                                t-on-click="() => this.setScale(s.key)" t-esc="s.label"/>
+                    </div>
+                    <button type="button" class="btn btn-secondary o_nc_gantt__toggle" t-att-aria-expanded="state.panel ? 'true' : 'false'"
+                            t-on-click="() => this.state.panel = !this.state.panel">To schedule <span class="o_nc_gantt__count" t-esc="model.toScheduleCount or 0"/></button>
+                </div>
+
+                <div class="o_nc_gantt__body">
+                    <div class="o_nc_gantt__scroll">
+                        <div class="o_nc_gantt__grid" t-ref="grid" t-attf-class="is-{{model.scale}}" t-att-style="'--nc-cells:' + cells.length">
+                            <div class="o_nc_gantt__head">
+                                <div class="o_nc_gantt__name"/>
+                                <div class="o_nc_gantt__head-cells">
+                                    <div t-foreach="cells" t-as="cell" t-key="cell.key" t-att-class="{'is-off': cell.off, 'is-now': cell.now}">
+                                        <span t-esc="cell.label"/><b t-if="cell.number" t-esc="cell.number"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div t-foreach="model.rows" t-as="row" t-key="row.key" class="o_nc_gantt__row" t-att-data-nc-row="row_index"
+                                 t-att-class="{'is-target': state.drag and state.drag.inside and state.drag.row === row.key}">
+                                <div class="o_nc_gantt__name">
+                                    <img t-if="model.groupField === 'user_ids' and row.key" t-attf-src="/web/image/res.users/{{row.key}}/avatar_128" alt="" loading="lazy"/>
+                                    <span t-esc="row.label"/>
+                                    <small t-if="row.hours" t-esc="hours(row.hours)"/>
+                                </div>
+                                <div class="o_nc_gantt__lane" t-attf-style="--nc-lanes:{{row.lanes}}" t-on-click="(ev) => this.onCellClick(ev, row)">
+                                    <i t-foreach="cells" t-as="cell" t-key="cell.key" t-att-class="{'is-off': cell.off}" aria-hidden="true"/>
+                                    <button t-foreach="row.items" t-as="item" t-key="item.key" type="button" class="o_nc_gantt__bar"
+                                            t-attf-class="tone-{{item.color}}"
+                                            t-att-class="{'is-done': item.done, 'is-late': item.late, 'is-due': !item.planned, 'is-cut-start': item.cutStart, 'is-cut-end': item.cutEnd, 'is-dragged': state.drag and state.drag.id === item.id}"
+                                            t-attf-style="inset-inline-start:{{item.left}}%;inline-size:{{item.width}}%;--nc-lane:{{item.lane}}"
+                                            t-att-title="tooltip(item)" t-on-click.stop="() => this.onBarClick(item)"
+                                            t-on-pointerdown="(ev) => this.startDrag(ev, item, row, 'move')">
+                                        <span class="o_nc_gantt__fill" t-attf-style="inline-size:{{item.progress * 100}}%"/>
+                                        <span t-if="!item.cutStart and item.planned" class="o_nc_gantt__edge" t-on-pointerdown="(ev) => this.startDrag(ev, item, row, 'start')"/>
+                                        <span class="o_nc_gantt__label" dir="auto" t-esc="item.name"/>
+                                        <span t-if="!item.cutEnd and item.planned" class="o_nc_gantt__edge is-end" t-on-pointerdown="(ev) => this.startDrag(ev, item, row, 'end')"/>
+                                    </button>
+                                </div>
+                            </div>
+                            <div t-if="nowPosition !== null and model.rows.length" class="o_nc_gantt__now" aria-hidden="true"><i t-attf-style="inset-inline-start:{{nowPosition}}%"/></div>
+                        </div>
+                        <p t-if="!model.rows.length" class="o_nc_gantt__empty">Nothing planned in this period. Click a day to add a task, or drag one from “To schedule”.</p>
+                        <p t-if="model.more" class="o_nc_gantt__empty"><t t-esc="model.more"/> more not shown. Filter the list, or choose a shorter period.</p>
+                    </div>
+
+                    <aside t-if="state.panel" class="o_nc_gantt__panel" aria-label="To schedule">
+                        <p t-if="!model.toSchedule.length" class="o_nc_gantt__empty">Every open task has its dates.</p>
+                        <button t-foreach="model.toSchedule" t-as="item" t-key="item.id" type="button" class="o_nc_gantt__card"
+                                t-on-click="() => this.onBarClick(item)" t-on-pointerdown="(ev) => this.startDrag(ev, item, null, 'new')">
+                            <span t-attf-class="o_nc_gantt__dot tone-{{item.color}}"/>
+                            <span><b t-esc="item.name"/><small t-esc="item.colorName"/></span>
+                            <small t-if="item.hours" t-esc="hours(item.hours)"/>
+                        </button>
+                        <p t-if="model.toScheduleCount gt model.toSchedule.length" class="o_nc_gantt__empty"><t t-esc="model.toScheduleCount - model.toSchedule.length"/> more not shown.</p>
+                    </aside>
+                </div>
+                <div t-if="state.drag" class="o_nc_gantt__ghost" t-attf-style="--nc-x:{{state.drag.x}}px;--nc-y:{{state.drag.y}}px">
+                    <b t-esc="state.drag.name"/><small t-esc="state.drag.when"/>
+                </div>
+            </Layout>
+        </div>
+    </t>
+</templates>

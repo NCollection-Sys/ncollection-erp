@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="timesheet_list_validation" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.nc.validation</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.timesheet_view_tree_user"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="before">
+                <header>
+                    <button name="action_nc_validate" type="object" string="Validate" class="btn-primary"
+                            groups="hr_timesheet.group_hr_timesheet_approver"/>
+                    <button name="action_nc_reset_validation" type="object" string="Reset Validation"
+                            groups="hr_timesheet.group_hr_timesheet_approver"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='unit_amount']" position="after">
+                <field name="nc_validated" optional="show"/>
+                <field name="nc_validated_by" optional="hide" widget="many2one_avatar_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="timesheet_search_validation" model="ir.ui.view">
+        <field name="name">account.analytic.line.search.nc.validation</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='mine']" position="after">
+                <separator/>
+                <filter name="nc_to_validate" string="To Validate" domain="[('nc_validated', '=', False)]"/>
+                <filter name="nc_validated" string="Validated" domain="[('nc_validated', '=', True)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_timesheets_to_validate" model="ir.actions.act_window">
+        <field name="name">Timesheets to Validate</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('hr_timesheet.timesheet_view_tree_user')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'pivot', 'view_id': ref('hr_timesheet.view_hr_timesheet_line_pivot')}),
+            (0, 0, {'sequence': 3, 'view_mode': 'graph', 'view_id': ref('hr_timesheet.view_hr_timesheet_line_graph_all')})]"/>
+        <field name="search_view_id" ref="hr_timesheet.hr_timesheet_line_search"/>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field name="context">{'search_default_nc_to_validate': 1, 'search_default_groupby_employee': 1, 'is_timesheet': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to validate</p>
+            <p>Hours recorded by your team appear here. Select them, then press Validate.</p>
+        </field>
+    </record>
+    <menuitem id="menu_timesheets_to_validate" name="To Validate" parent="hr_timesheet.menu_hr_time_tracking"
+              action="action_timesheets_to_validate" sequence="20" groups="hr_timesheet.group_hr_timesheet_approver"/>
+</odoo>

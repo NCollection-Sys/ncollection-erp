@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_task_view_gantt" model="ir.ui.view">
+        <field name="name">project.task.nc.gantt</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <nc_gantt string="Schedule" date_start="planned_date_begin" date_stop="date_deadline" default_group_by="user_ids"
+                      color="project_id" progress="progress" hours="allocated_hours" done="is_closed" default_scale="month">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="user_ids"/>
+                <field name="stage_id"/>
+                <field name="partner_id"/>
+                <field name="allocated_hours"/>
+                <field name="progress"/>
+                <field name="is_closed"/>
+                <field name="planned_date_begin"/>
+                <field name="date_deadline"/>
+            </nc_gantt>
+        </field>
+    </record>
+
+    <record id="view_task_form_planned" model="ir.ui.view">
+        <field name="name">project.task.form.nc.planned</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='date_deadline']" position="before">
+                <field name="planned_date_begin" invisible="is_template or has_template_ancestor"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_task_search_planned" model="ir.ui.view">
+        <field name="name">project.task.search.nc.planned</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_search_form_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="To Schedule" name="nc_to_schedule" domain="[('planned_date_begin', '=', False), ('is_closed', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_schedule" model="ir.actions.act_window">
+        <field name="name">Schedule</field>
+        <field name="res_model">project.task</field>
+        <field name="path">project-schedule</field>
+        <field name="view_mode">nc_gantt,kanban,list,calendar,form</field>
+        <field name="domain">[('project_id', '!=', False), ('has_template_ancestor', '=', False), ('has_project_template', '=', False)]</field>
+        <field name="search_view_id" ref="project.view_task_search_form"/>
+    </record>
+    <menuitem id="menu_schedule" name="Schedule" parent="project.menu_main_pm" action="action_schedule" sequence="3"
+              groups="project.group_project_user"/>
+</odoo>
