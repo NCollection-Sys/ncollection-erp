@@ -132,7 +132,8 @@ class WhatsappMessage(models.Model):
             message.invalidate_recordset()
             message.attempt_at = fields.Datetime.now()
             if commit:
-                self.env.cr.commit()        # pylint: disable=invalid-commit  see the head of this file
+                # see the head of this file
+                self.env.cr.commit()  # pylint: disable=invalid-commit
             message._nc_send_one()
             if commit:
                 self.env.cr.commit()        # pylint: disable=invalid-commit
