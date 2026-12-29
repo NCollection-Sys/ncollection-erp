@@ -1,31 +1,29 @@
 // Mailing Lists: the list's name on a full-width band, and columns that never run into each other: the row is laid out
 // from its OWN width (container query), so an open sidebar or a phone counts, not only the window.
 // Every shade is made from the company's own colour, --brand (Company > Appearance), so the band follows it at once,
-// in the live preview and after a save. The text is white, or near-black on a very light colour: the same rule as the
-// top bar's --nc-bar-ink (ncollection_branding, top_bar.scss).
+// in the live preview and after a save. The colour is laid at 70% over the card, so the names do not outshine the rest of
+// the row. The text is white, or near-black when what is left is light: the same rule as the top bar's --nc-bar-ink
+// (ncollection_branding, top_bar.scss).
 .o_kanban_mailing_list .o_kanban_record:has(.o_nc_list_band) {
     container: nc-list / inline-size;
     // the padding of the row itself (Odoo names the horizontal one again, with another value, inside the row)
     --lb-pad-y: var(--KanbanRecord-padding-v, .5rem);
     --lb-pad-x: var(--KanbanRecord-padding-h, .5rem);
     padding: var(--lb-pad-y) var(--lb-pad-x);
-    --lb: var(--brand, var(--nc-color-primary, #0D7FA5));
+    --lb-surface: #fff;
+    --lb-strength: 70%;
+    --lb: color-mix(in srgb, var(--brand, var(--nc-color-primary, #0D7FA5)) var(--lb-strength), var(--lb-surface));
     --lb-ink: #fff;
     --lb-far: #001018;
     @supports (color: color(from red srgb-linear r g b)) {
         --lb-ink: color(from var(--lb) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
         --lb-far: color(from var(--lb) srgb-linear clamp(0.0003, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.005, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.010, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1));
     }
-    --lb-start: color-mix(in oklab, var(--lb) 72%, var(--lb-far));
+    --lb-start: color-mix(in oklab, var(--lb) 95%, var(--lb-far));
     --lb-mid: var(--lb);
-    --lb-stop: 70%;
-    --lb-end: color-mix(in oklab, var(--lb) 85%, #fff);
-    &:is(:hover, :focus-within) {
-        --lb-start: color-mix(in oklab, var(--lb) 55%, var(--lb-far));
-        --lb-mid: color-mix(in oklab, var(--lb) 72%, var(--lb-far));
-        --lb-stop: 55%;
-        --lb-end: var(--lb);
-    }
+    --lb-stop: 60%;
+    --lb-end: color-mix(in oklab, var(--lb) 88%, #fff);
+    &:is(:hover, :focus-within) { --lb-strength: 84%; }
 
     .o_nc_list_band {
         align-self: stretch;

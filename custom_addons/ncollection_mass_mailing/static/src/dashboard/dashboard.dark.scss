@@ -10,9 +10,9 @@
     .nc-mkt-kpi[data-tone="unsubscribed"] { --tone: #97abb7; }
     .nc-mkt-period.is-active { background: #24405a; }
 }
-.o_kanban_mailing_list .o_kanban_record:has(.o_nc_list_band):not(:hover, :focus-within) {
-    --lb-start: color-mix(in oklab, var(--lb) 62%, var(--lb-far));
-    --lb-end: color-mix(in oklab, var(--lb) 90%, #fff);
+.o_kanban_mailing_list .o_kanban_record:has(.o_nc_list_band) {
+    --lb-surface: #14232f;
+    --lb-end: color-mix(in oklab, var(--lb) 94%, #fff);
 }
 .o_kanban_mailing_list .o_kanban_record .o_nc_list_row {
     .o_mailing_list_kanban_big_nb, .o_mailing_list_kanban_stats > a { color: var(--nc-accent-ink) !important; }

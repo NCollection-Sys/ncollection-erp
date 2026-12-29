@@ -186,7 +186,7 @@ read, then six cards on one line (three on a narrow page, two on a phone). Each 
 period from the server (`trend`: one point per day, week or month, 0 where nothing happened), so a card's line always adds up
 to its figure. Numbers count up only where the reader's system allows motion.
 
-**Mailing Lists** shows each list's name on a band of the company's colour (`--brand`; the mark beside it is the company's second
+**Mailing Lists** shows each list's name on a band of the company's colour, laid at 70% (`--brand`; the mark beside it is the company's second
 colour, or saffron). The text turns dark on a light colour by itself. The row is laid out from its own width, so an open
 sidebar or a phone never makes two columns overlap; Odoo's second "Contacts" number, a repeat of Total Contacts, is hidden.
 

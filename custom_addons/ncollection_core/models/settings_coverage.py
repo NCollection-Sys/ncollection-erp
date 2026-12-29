@@ -276,6 +276,8 @@ class SettingsCoverage(models.AbstractModel):
                         first = self.env[cfield.comodel_name].with_user(Settings.env.user).search([], limit=1)
                         if first:
                             vals[companion] = first.id       # e.g. the rounding method cash rounding needs
+                    elif fill_all and cfield.type == 'char':
+                        vals[companion] = 'bmM='             # e.g. the key and secret (base64) a map switch follows
                 form.write(vals)
                 keep = {s: form[s].id for s in selectors if form[s]}
                 form.execute()
