@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """REQ-006: quotation / sales order lines get the invoice pricing tools (nc.order.line.pricing.mixin, ncollection_core)
 and hand each invoice its exact share of a money discount."""
-from odoo import api, models
+from odoo import api, fields, models
+from odoo.tools import SQL
 from odoo.addons.ncollection_core.models.order_line_pricing import pricing_fields
 
 
@@ -9,6 +10,35 @@ class SaleOrderLine(models.Model):
     _inherit = ['sale.order.line', 'nc.order.line.pricing.mixin']
     _name = 'sale.order.line'
     locals().update(pricing_fields())
+
+    # ---- closing a period: delivered or received and not on an invoice yet, or the other way round
+    nc_accrual = fields.Selection(
+        [('to_invoice', 'Delivered, not invoiced'), ('ahead', 'Invoiced, not delivered')], string='Not in Balance',
+        compute='_compute_nc_accrual', search='_search_nc_accrual')
+    nc_accrual_amount = fields.Monetary(string='Amount Not in Balance', compute='_compute_nc_accrual',
+                                        currency_field='currency_id')
+
+    @api.depends('qty_delivered', 'qty_invoiced', 'price_subtotal', 'product_uom_qty')
+    def _compute_nc_accrual(self):
+        for line in self:
+            left = line.qty_delivered - line.qty_invoiced
+            line.nc_accrual = 'to_invoice' if left > 0 else 'ahead' if left < 0 else False
+            line.nc_accrual_amount = abs(left) * line.price_subtotal / line.product_uom_qty \
+                if line.product_uom_qty else 0.0
+
+    @api.model
+    def _search_nc_accrual(self, operator, value):
+        """Compares two stored columns, which a domain cannot do; the record rules still decide what is seen."""
+        if operator != 'in':
+            return NotImplemented
+        signs = [sign for key, sign in (('to_invoice', '>'), ('ahead', '<')) if key in value]
+        if not signs:
+            return [(0, '=', 1)]
+        self.flush_model(['qty_delivered', 'qty_invoiced', 'display_type'])
+        test = SQL(' OR ').join(
+            SQL("round((COALESCE(l.qty_delivered, 0) - COALESCE(l.qty_invoiced, 0))::numeric, 6) %s 0", SQL(sign))
+            for sign in signs)
+        return [('id', 'in', SQL("(SELECT l.id FROM sale_order_line l WHERE l.display_type IS NULL AND (%s))", test))]
 
     def _nc_qty(self):
         return self.product_uom_qty

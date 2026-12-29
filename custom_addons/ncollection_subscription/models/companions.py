@@ -43,6 +43,7 @@ COMPANION_MODULES = {
     'ncollection_journal_operations': 'account',
     'ncollection_account_invoice_layout': 'account',
     'ncollection_account_audit': 'account',
+    'ncollection_account_closing': 'account',
     # The plan picker offers OCA "Audit Log" (auditlog, an application); its own screens live under Settings >
     # Technical, which a Workspace Administrator never reaches. NCollection's Audit Log app (Home tile, read-only
     # screens, retention, tamper evidence) is what makes it usable, so it comes with it and is never ticked alone.

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="rule_fiscal_year_company" model="ir.rule">
+            <field name="name">fiscal year: own companies</field>
+            <field name="model_id" ref="model_ncollection_fiscal_year"/>
+            <field name="domain_force">[('company_id', 'parent_of', company_ids)]</field>
+        </record>
+        <record id="rule_loan_company" model="ir.rule">
+            <field name="name">loan: own companies</field>
+            <field name="model_id" ref="model_ncollection_loan"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_loan_line_company" model="ir.rule">
+            <field name="name">loan line: own companies</field>
+            <field name="model_id" ref="model_ncollection_loan_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_tax_return_company" model="ir.rule">
+            <field name="name">tax return: own companies</field>
+            <field name="model_id" ref="model_ncollection_tax_return"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_tax_return_check_company" model="ir.rule">
+            <field name="name">tax return check: own companies</field>
+            <field name="model_id" ref="model_ncollection_tax_return_check"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_working_file_company" model="ir.rule">
+            <field name="name">working file: own companies</field>
+            <field name="model_id" ref="model_ncollection_working_file"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_working_file_line_company" model="ir.rule">
+            <field name="name">working file line: own companies</field>
+            <field name="model_id" ref="model_ncollection_working_file_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_followup_level_company" model="ir.rule">
+            <field name="name">followup level: own companies</field>
+            <field name="model_id" ref="model_ncollection_followup_level"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

@@ -25,7 +25,8 @@ class AccountAnalyticLine(models.Model):
     def _nc_check_open(self):
         if any(line.project_id and line.nc_validated for line in self):
             raise UserError(self.env._(
-                "These hours are validated and can no longer be changed. Ask a timesheet approver to reset them first."))
+                "These hours are validated and can no longer be changed. Ask a timesheet approver "
+                "to reset them first."))
 
     @api.model_create_multi
     def create(self, vals_list):

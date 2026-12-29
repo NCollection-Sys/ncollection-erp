@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="working_file_form" model="ir.ui.view">
+        <field name="name">ncollection.working.file.form</field>
+        <field name="model">ncollection.working.file</field>
+        <field name="arch" type="xml">
+            <form string="Working File">
+                <header>
+                    <button name="action_open_lines" type="object" string="Review Accounts" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_refresh" type="object" string="Refresh Balances" invisible="state == 'done'" groups="account.group_account_user"/>
+                    <button name="action_close" type="object" string="Close File" invisible="state == 'done'" groups="account.group_account_user"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state == 'open'" groups="account.group_account_user"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not changed_count"><field name="changed_count" class="me-1"/>accounts changed after they were reviewed.</div>
+                    <div class="oe_title"><h1><field name="name" readonly="state == 'done'"/></h1></div>
+                    <group>
+                        <group><field name="date_from" readonly="state == 'done'"/><field name="date_to" readonly="state == 'done'"/></group>
+                        <group><field name="user_id" widget="many2one_avatar_user"/><field name="progress" widget="progressbar"/>
+                            <field name="company_id" groups="base.group_multi_company"/><field name="currency_id" invisible="1"/></group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'done'">
+                        <list editable="bottom" create="0" delete="0" decoration-warning="changed" limit="200">
+                            <field name="currency_id" column_invisible="True"/><field name="changed" column_invisible="True"/>
+                            <field name="account_id"/><field name="balance"/><field name="balance_previous"/><field name="variation"/>
+                            <field name="status" widget="badge" decoration-success="status == 'reviewed'" decoration-warning="status == 'question'"/>
+                            <field name="note" optional="show"/><field name="reviewed_by" widget="many2one_avatar_user" optional="hide"/>
+                            <button name="action_review" type="object" icon="fa-check" title="Mark as reviewed"/>
+                            <button name="action_open_items" type="object" icon="fa-list" title="Journal items"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="working_file_list" model="ir.ui.view">
+        <field name="name">ncollection.working.file.list</field>
+        <field name="model">ncollection.working.file</field>
+        <field name="arch" type="xml">
+            <list string="Working Files"><field name="name"/><field name="date_from"/><field name="date_to"/><field name="user_id" widget="many2one_avatar_user"/>
+                <field name="progress" widget="progressbar"/><field name="state" widget="badge" decoration-success="state == 'done'"/></list>
+        </field>
+    </record>
+    <record id="working_file_line_list" model="ir.ui.view">
+        <field name="name">ncollection.working.file.line.list</field>
+        <field name="model">ncollection.working.file.line</field>
+        <field name="arch" type="xml">
+            <list string="Accounts" editable="bottom" create="0" delete="0" multi_edit="1" decoration-warning="changed">
+                <header><button name="action_review" type="object" string="Mark as Reviewed" class="btn-primary"/></header>
+                <field name="currency_id" column_invisible="True"/><field name="changed" column_invisible="True"/>
+                <field name="account_id"/><field name="account_type" optional="show"/><field name="balance"/><field name="balance_previous"/><field name="variation"/>
+                <field name="status"/><field name="note"/><field name="reviewed_by" widget="many2one_avatar_user" optional="show"/>
+                <button name="action_open_items" type="object" icon="fa-list" title="Journal items"/>
+            </list>
+        </field>
+    </record>
+    <record id="working_file_line_search" model="ir.ui.view">
+        <field name="name">ncollection.working.file.line.search</field>
+        <field name="model">ncollection.working.file.line</field>
+        <field name="arch" type="xml">
+            <search><field name="account_id"/><field name="note"/>
+                <filter name="todo" string="To Review" domain="[('status', '!=', 'reviewed')]"/>
+                <filter name="question" string="Questions" domain="[('status', '=', 'question')]"/>
+                <filter name="by_type" string="Type" context="{'group_by': 'account_type'}"/></search>
+        </field>
+    </record>
+    <record id="action_working_file" model="ir.actions.act_window">
+        <field name="name">Working Files</field>
+        <field name="res_model">ncollection.working.file</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Review a year, account by account</p>
+            <p>Balances of this year and the year before, who reviewed them and what was checked.</p></field>
+    </record>
+    <menuitem id="menu_working_file" name="Working Files" parent="account.account_audit_control_menu" action="action_working_file"
+              sequence="10" groups="account.group_account_readonly"/>
+</odoo>

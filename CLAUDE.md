@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **50**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **51**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -274,6 +274,10 @@ adding a module fails CI until someone updates this list.
 - `ncollection_payroll` — **Community payroll** on OCA `payroll` + `payroll_account` (pinned; Odoo's own is Enterprise): base salary structure, allowances on the contract (payroll/HR managers only), **loans and advances** (four-eyes approval, installments deducted once, released on cancel), **overtime** from validated attendance, **unpaid leave** from validated time off, **batch four-eyes approval** before posting, explicit per-company salary journal, Payroll Register. Legal figures live ONLY in dated `ncollection.payroll.parameter` rows shipped UNVERIFIED: a batch using an unverified one cannot be approved. Localizations `ncollection_payroll_uae` (gratuity, Decree-Law 33/2021 Art. 51) and `ncollection_payroll_egypt` (social insurance Law 148/2019, salary tax Law 7/2024 with phase-out). Formula-tested, **not** certified legally compliant. Docs: `docs/markdown/PAYROLL.md`.
 - `ncollection_account_localization_uae` — TRN validation + FTA compliance tracking; also the foreign buyer
   identifier (`nc_foreign_tax_id` + ICD scheme, Guidelines V2.1 §18.2.3) the e-invoicing engine maps to IBT-046.
+- `ncollection_account_closing` — what Odoo's paid Accounting has and Community lacks, beside ours, replacing nothing: **fiscal years**, **deferred
+  revenue / expense** from a start and end date on an invoice line, **loans** (schedule, interest, current portion), **tax returns** with their checks and
+  closing entry, **working files** of a closing, customer **follow-up reminders**, the **lock dates** wizard, and the deferral / journal audit reports. Every
+  entry is Odoo's own `account.move`. **A companion of Accounting**. The sale / purchase documents bridges carry the four accrual lists (Bills to Receive ...).
 - `ncollection_mis_templates` — ready-made Balance Sheet and P&L MIS templates.
 
 **Demo:** `ncollection_demo_freshorigin` — the Fresh Origin showcase dataset.

@@ -3173,3 +3173,14 @@ msgstr "السماح بالتسوية"
 #: code:addons/ncollection_account_core/static/src/account_group/coa_tree.xml:0
 msgid "Move to group"
 msgstr "نقل إلى مجموعة"
+
+
+
+#. module: ncollection_account_core
+#: model_terms:ir.ui.view,arch_db:ncollection_account_core.view_nc_accounting_defaults_form
+msgid ""
+"These are the accounts and journal the manual \"Change Period\" action on journal items uses to\n"
+"                                spread an entry across periods. Invoice and bill lines with a start and an end date are\n"
+"                                spread automatically: see Configuration &gt; Deferrals."
+msgstr "هذه هي الحسابات واليومية التي يستخدمها إجراء «تغيير الفترة» اليدوي على عناصر اليومية لتوزيع القيد على الفترات. أما بنود الفواتير التي لها تاريخ بداية ونهاية فتوزَّع تلقائيًا: راجع التهيئة &gt; المؤجلات."
+

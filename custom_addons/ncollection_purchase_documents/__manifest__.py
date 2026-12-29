@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Purchase Documents',
-    'version': '19.0.1.8.0',
+    'version': '19.0.1.9.0',
     'category': 'Inventory/Purchase',
     'summary': 'Purchase opens on Vendor Bills; Duplicate; Files; View / Preview = the printed document',
     'author': 'NCollection',
@@ -23,6 +23,7 @@
         'views/document_filenames.xml',
         'views/business_settings_views.xml',
         'views/vendor_portal.xml',
+        'views/purchase_accrual_views.xml',
         'data/document_types.xml',
     ],
     'assets': {

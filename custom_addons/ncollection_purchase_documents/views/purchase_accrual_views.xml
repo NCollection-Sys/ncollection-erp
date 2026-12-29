@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Closing a period: what moved without its invoice, and the invoice without its goods. Select lines, then
+         Actions > Accrued Entry (Odoo's own wizard) books them for the closing date and reverses them the day after. -->
+    <record id="order_line_accrual_list" model="ir.ui.view">
+        <field name="name">purchase.order.line.list.nc.accrual</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="product_id" optional="show"/>
+                <field name="name" optional="hide"/>
+                <field name="qty_received" string="Received"/>
+                <field name="qty_invoiced" string="Invoiced"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="nc_accrual_amount" string="Amount"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_bills_to_receive" model="ir.actions.act_window">
+        <field name="name">Bills to Receive</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="order_line_accrual_list"/>
+        <field name="domain">[('state', '=', 'purchase'), ('nc_accrual', '=', 'to_invoice')]</field>
+    </record>
+    <menuitem id="menu_bills_to_receive" name="Bills to Receive" parent="purchase.purchase_report_main" action="action_bills_to_receive" groups="account.group_account_readonly"/>
+    <record id="action_billed_not_received" model="ir.actions.act_window">
+        <field name="name">Billed Not Received</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="order_line_accrual_list"/>
+        <field name="domain">[('state', '=', 'purchase'), ('nc_accrual', '=', 'ahead')]</field>
+    </record>
+    <menuitem id="menu_billed_not_received" name="Billed Not Received" parent="purchase.purchase_report_main" action="action_billed_not_received" groups="account.group_account_readonly"/>
+    <record id="action_accrued_expense_entry_line" model="ir.actions.act_window">
+        <field name="name">Accrued Expense Entry</field>
+        <field name="res_model">account.accrued.orders.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order_line"/>
+        <field name="group_ids" eval="[(4, ref('account.group_account_user'))]"/>
+        <field name="target">new</field>
+    </record>
+</odoo>

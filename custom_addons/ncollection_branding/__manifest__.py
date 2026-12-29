@@ -111,6 +111,11 @@ Applies NCollection corporate identity across the Odoo backend:
              'ncollection_branding/static/src/scss/brand.variables.dark.scss'),
             'ncollection_branding/static/src/scss/tokens.dark.scss',
         ],
+        # Odoo loads the pivot and graph views from a bundle of its own.
+        'web.assets_backend_lazy_dark': [
+            ('before', 'ncollection_branding/static/src/scss/brand.variables.scss',
+             'ncollection_branding/static/src/scss/brand.variables.dark.scss'),
+        ],
         'web.assets_frontend': [
             'ncollection_branding/static/src/scss/tokens.scss',
             'ncollection_branding/static/src/scss/theme_colors.scss',

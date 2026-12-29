@@ -1,0 +1,2149 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+msgid "%(journal)s · %(count)s entries"
+msgstr "%(journal)s · %(count)s قيد"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "%(loan)s: current portion at %(date)s"
+msgstr "%(loan)s: الجزء المتداول في %(date)s"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "%(loan)s: instalment %(date)s"
+msgstr "%(loan)s: قسط %(date)s"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "%s (already reminded today)"
+msgstr "%s (تم تذكيره اليوم)"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "%s (no e-mail address)"
+msgstr "%s (لا يوجد بريد إلكتروني)"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "%s (no reminders)"
+msgstr "%s (بدون تذكيرات)"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "%s (nothing overdue)"
+msgstr "%s (لا يوجد متأخرات)"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/working_file.py:0
+msgid "%s accounts are still to review."
+msgstr "ما زال %s من الحسابات بانتظار المراجعة."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+msgid "%s gaps in the numbers"
+msgstr "%s فجوات في الترقيم"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "%s reminders sent."
+msgstr "تم إرسال %s من التذكيرات."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_hours__24
+msgid "1 day"
+msgstr "يوم واحد"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_hours__1
+msgid "1 hour"
+msgstr "ساعة واحدة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_hours__168
+msgid "1 week"
+msgstr "أسبوع واحد"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_hours__8
+msgid "8 hours"
+msgstr "8 ساعات"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "A confirmed loan cannot be deleted. Cancel it first."
+msgstr "لا يمكن حذف قرض مؤكد. ألغه أولًا."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/fiscal_year.py:0
+msgid "A fiscal year cannot end before it starts."
+msgstr "لا يمكن أن تنتهي السنة المالية قبل أن تبدأ."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "A later return is already submitted. Reopen that one first."
+msgstr "تم تقديم إقرار لاحق بالفعل. أعد فتحه أولًا."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/deferral.py:0
+msgid ""
+"A line covers a period, but the %s account or the deferral journal is not "
+"set. An Accounting Administrator sets them in Accounting > Configuration > "
+"Deferrals."
+msgstr "يغطي أحد البنود فترة زمنية، لكن حساب %s أو دفتر يومية التأجيل غير محدد. يحددهما مدير المحاسبة من المحاسبة > التهيئة > المؤجلات."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid ""
+"A loan needs a positive amount, 1 to 600 months, and a yearly interest "
+"between 0 and 100%."
+msgstr "يحتاج القرض إلى مبلغ موجب، ومدة من 1 إلى 600 شهر، وفائدة سنوية بين 0 و100%."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "A submitted return keeps the figures that were declared."
+msgstr "يحتفظ الإقرار المقدَّم بالأرقام التي تم التصريح بها."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "A submitted tax return cannot be deleted."
+msgstr "لا يمكن حذف إقرار ضريبي مقدَّم."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__account_id
+msgid "Account"
+msgstr "الحساب"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.server,name:ncollection_account_closing.cron_payment_reminders_ir_actions_server
+msgid "Accounting: payment reminders"
+msgstr "المحاسبة: تذكيرات السداد"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__account_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__account_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__account_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__account_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_line_list
+msgid "Accounts"
+msgstr "الحسابات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__amount
+msgid "Amount Borrowed"
+msgstr "مبلغ القرض"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "Amount Due"
+msgstr "المبلغ المستحق"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__amount_unit
+msgid "Amounts"
+msgstr "المبالغ"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_partner_list
+msgid ""
+"An e-mail with the overdue invoices goes to each selected customer. Send it "
+"now?"
+msgstr "سيُرسل بريد إلكتروني بالفواتير المتأخرة إلى كل عميل محدد. هل تريد الإرسال الآن؟"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_company_deferral_form
+msgid ""
+"An invoice or bill line with a start and an end date is spread over the "
+"months of that period."
+msgstr "يوزَّع بند الفاتورة الذي له تاريخ بداية ونهاية على أشهر تلك الفترة."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Another tax return already covers a part of this period."
+msgstr "يوجد إقرار ضريبي آخر يغطي جزءًا من هذه الفترة."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__balance
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_working_file
+msgid ""
+"Balances of this year and the year before, who reviewed them and what was "
+"checked."
+msgstr "أرصدة هذه السنة والسنة السابقة، ومن راجعها وما الذي تم فحصه."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Bank transactions not matched"
+msgstr "حركات بنكية غير مطابقة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_deferred_list
+msgid "Before"
+msgstr "قبل الفترة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Book Current Portion"
+msgstr "إثبات الجزء المتداول"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_loan__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__changed
+msgid "Changed"
+msgstr "تغيّر"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__changed_count
+msgid "Changed Since Review"
+msgstr "تغيّر بعد المراجعة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__name
+msgid "Check"
+msgstr "الفحص"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__check_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Checks"
+msgstr "الفحوصات"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/lock_dates.py:0
+msgid "Choose what to open again and write the reason."
+msgstr "اختر ما تريد إعادة فتحه واكتب السبب."
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+msgid "Close File"
+msgstr "إغلاق الملف"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_loan__state__closed
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_working_file__state__done
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__move_id
+msgid "Closing Entry"
+msgstr "قيد الإقفال"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__code
+msgid "Code"
+msgstr "الرمز"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Compute Again"
+msgstr "إعادة الحساب"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Compute Plan"
+msgstr "حساب خطة السداد"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_journal_audit_list
+msgid "Credit"
+msgstr "دائن"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__currency_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__currency_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__currency_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__currency_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_followup
+msgid ""
+"Customers with invoices past their due date appear here, with the reminder "
+"that is due to each."
+msgstr "يظهر هنا العملاء الذين لديهم فواتير تجاوزت موعد استحقاقها، مع التذكير المستحق لكل منهم."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__res_company__nc_deferred_method__day
+msgid "Days"
+msgstr "الأيام"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__delay
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__nc_overdue_days
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_users__nc_overdue_days
+msgid "Days Late"
+msgstr "أيام التأخير"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_res_company__nc_deferred_method
+msgid ""
+"Days: every day has the same value.\n"
+"Months: every month has the same value, a part of a month counts by its days.\n"
+"Full Months: every month touched counts as a whole month."
+msgstr "الأيام: لكل يوم القيمة نفسها.\nالأشهر: لكل شهر القيمة نفسها، ويُحسب جزء الشهر بعدد أيامه.\nأشهر كاملة: يُحسب أي شهر تشمله الفترة شهرًا كاملًا."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_journal_audit_list
+msgid "Debit"
+msgstr "مدين"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_company__nc_deferred_method
+msgid "Deferral Based On"
+msgstr "أساس التأجيل"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/deferral.py:0
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_bank_statement_line__nc_deferral_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__nc_deferral_ids
+msgid "Deferral Entries"
+msgstr "قيود التأجيل"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_company__nc_deferred_journal_id
+msgid "Deferral Journal"
+msgstr "دفتر يومية التأجيل"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/deferral.py:0
+msgid "Deferral of %(document)s: %(line)s"
+msgstr "تأجيل %(document)s: %(line)s"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_company_deferral_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_move_form_deferral
+msgid "Deferrals"
+msgstr "المؤجلات"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.server,name:ncollection_account_closing.action_company_deferral
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_company_deferral
+msgid "Deferrals & Reminders"
+msgstr "المؤجلات والتذكيرات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_bank_statement_line__nc_deferral_origin_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__nc_deferral_origin_id
+msgid "Deferred Document"
+msgstr "المستند المؤجل"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_company__nc_deferred_expense_account_id
+msgid "Deferred Expense Account"
+msgstr "حساب المصروفات المؤجلة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: model:ir.actions.client,name:ncollection_account_closing.action_nc_view_deferred_expense
+#: model:ir.actions.report,name:ncollection_account_closing.action_report_deferred_expense
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_deferred_expense
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_report_deferred_expense
+msgid "Deferred Expenses"
+msgstr "المصروفات المؤجلة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: model:ir.actions.client,name:ncollection_account_closing.action_nc_view_deferred_revenue
+#: model:ir.actions.report,name:ncollection_account_closing.action_report_deferred_revenue
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_deferred_revenue
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_report_deferred_revenue
+msgid "Deferred Revenue"
+msgstr "الإيرادات المؤجلة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_company__nc_deferred_revenue_account_id
+msgid "Deferred Revenue Account"
+msgstr "حساب الإيرادات المؤجلة"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_deferred_base
+msgid "Deferred report"
+msgstr "تقرير المؤجلات"
+
+#. module: ncollection_account_closing
+#: model_terms:ncollection.followup.level,body:ncollection_account_closing.followup_level_3
+msgid ""
+"Despite our earlier messages the invoices below are still unpaid. Please pay"
+" them within seven days, or contact us today to agree on a payment date."
+msgstr "على الرغم من رسائلنا السابقة، ما زالت الفواتير أدناه غير مسددة. يرجى سدادها خلال سبعة أيام، أو التواصل معنا اليوم للاتفاق على موعد للسداد."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_deferred_list
+msgid "Document"
+msgstr "المستند"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_loan__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Draft entries in the period"
+msgstr "قيود مسودة في الفترة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__date_deadline
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__duration
+msgid "Duration (months)"
+msgstr "المدة (بالأشهر)"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__exception_hours
+msgid "During"
+msgstr "لمدة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Earlier returns not submitted"
+msgstr "إقرارات سابقة لم تُقدَّم"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_lock_dates__exception_user_id
+msgid "Empty: for everybody."
+msgstr "فارغ: للجميع."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_lock_dates__exception_date
+msgid "Empty: no lock at all while the exception lasts."
+msgstr "فارغ: بدون أي إقفال طوال مدة الاستثناء."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move_line__nc_deferred_end_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__date_to
+msgid "End Date"
+msgstr "تاريخ النهاية"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "End the Exceptions Now"
+msgstr "إنهاء الاستثناءات الآن"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_loan
+msgid ""
+"Enter the amount, the interest and the number of months. The instalments and"
+" their journal entries are prepared for you."
+msgstr "أدخل المبلغ والفائدة وعدد الأشهر، وتُجهَّز لك الأقساط وقيودها."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__move_state
+msgid "Entry"
+msgstr "القيد"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_loan__method__annuity
+msgid "Equal instalments"
+msgstr "أقساط متساوية"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_loan__method__principal
+msgid "Equal principal"
+msgstr "أصل متساوٍ"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_field__fiscalyear_lock_date
+msgid "Everything"
+msgstr "كل شيء"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__exception_ids
+msgid "Exceptions"
+msgstr "الاستثناءات"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Exceptions in force"
+msgstr "الاستثناءات السارية"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Figures"
+msgstr "الأرقام"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__file_id
+msgid "File"
+msgstr "الملف"
+
+#. module: ncollection_account_closing
+#: model:ncollection.followup.level,subject:ncollection_account_closing.followup_level_3
+msgid "Final payment reminder"
+msgstr "تذكير أخير بالسداد"
+
+#. module: ncollection_account_closing
+#: model:ncollection.followup.level,name:ncollection_account_closing.followup_level_3
+msgid "Final reminder"
+msgstr "التذكير الأخير"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__date_first
+msgid "First Instalment"
+msgstr "أول قسط"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_account_move_line__nc_deferred_start_date
+msgid "First day of the period this line covers."
+msgstr "أول يوم في الفترة التي يغطيها هذا البند."
+
+#. module: ncollection_account_closing
+#: model:ncollection.followup.level,name:ncollection_account_closing.followup_level_1
+msgid "First reminder"
+msgstr "التذكير الأول"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_fiscal_year
+msgid "Fiscal Year"
+msgstr "السنة المالية"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_fiscal_year
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_fiscal_year
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.fiscal_year_list
+msgid "Fiscal Years"
+msgstr "السنوات المالية"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_loan
+msgid "Follow a loan from the bank"
+msgstr "تابع قرضًا من البنك"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__exception_user_id
+msgid "For"
+msgstr "لـ"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__count
+msgid "Found"
+msgstr "العدد"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__date_from
+msgid "From"
+msgstr "من"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__res_company__nc_deferred_method__full_months
+msgid "Full Months"
+msgstr "أشهر كاملة"
+
+#. module: ncollection_account_closing
+#: model_terms:ncollection.followup.level,body:ncollection_account_closing.followup_level_1
+#: model_terms:ncollection.followup.level,body:ncollection_account_closing.followup_level_2
+#: model_terms:ncollection.followup.level,body:ncollection_account_closing.followup_level_3
+msgid "Hello,"
+msgstr "مرحبًا،"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__hard_confirm
+msgid "I understand that this can never be undone"
+msgstr "أفهم أنه لا يمكن التراجع عن ذلك أبدًا"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_working_file__state__open
+msgid "In Review"
+msgstr "قيد المراجعة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__line_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Instalments"
+msgstr "الأقساط"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__interest
+msgid "Interest"
+msgstr "الفائدة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__expense_account_id
+msgid "Interest Expense"
+msgstr "مصروف الفائدة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Invoices and bills with a line that has no tax"
+msgstr "فواتير بها بند بدون ضريبة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__journal_id
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_journal_audit_list
+msgid "Journal"
+msgstr "دفتر اليومية"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+#: model:ir.actions.client,name:ncollection_account_closing.action_nc_view_journal_audit
+#: model:ir.actions.report,name:ncollection_account_closing.action_report_journal_audit
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_journal_audit
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_report_journal_audit
+msgid "Journal Audit"
+msgstr "تدقيق دفاتر اليومية"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__move_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Journal Entries"
+msgstr "قيود اليومية"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_line_list
+msgid "Journal items"
+msgstr "عناصر اليومية"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__nc_followup_level_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_users__nc_followup_level_id
+msgid "Last Reminder"
+msgstr "آخر تذكير"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_account_move_line__nc_deferred_end_date
+msgid "Last day of the period this line covers."
+msgstr "آخر يوم في الفترة التي يغطيها هذا البند."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__partner_id
+msgid "Lender"
+msgstr "المُقرض"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_lock_dates__hard_lock_date
+msgid ""
+"Like Lock Everything, but it can never be removed or moved back, by anybody."
+msgstr "مثل إقفال كل شيء، لكن لا يمكن لأي شخص إزالته أو إرجاعه."
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_loan
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_bank_statement_line__nc_loan_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__nc_loan_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__loan_id
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Loan"
+msgstr "القرض"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__date_start
+msgid "Loan Date"
+msgstr "تاريخ القرض"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_loan_line
+msgid "Loan Instalment"
+msgstr "قسط قرض"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_loan
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_loan
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_list
+msgid "Loans"
+msgstr "القروض"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_loan_analysis
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_loan_analysis
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_line_list
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_line_pivot
+msgid "Loans Analysis"
+msgstr "تحليل القروض"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__exception_date
+msgid "Lock Date for the Exception"
+msgstr "تاريخ الإقفال للاستثناء"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_lock_dates
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_lock_dates
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_lock_dates
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Lock Dates"
+msgstr "تواريخ الإقفال"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__fiscalyear_lock_date
+msgid "Lock Everything"
+msgstr "إقفال كل شيء"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__purchase_lock_date
+msgid "Lock Purchases"
+msgstr "إقفال المشتريات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__sale_lock_date
+msgid "Lock Sales"
+msgstr "إقفال المبيعات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__tax_lock_date
+msgid "Lock Tax Returns"
+msgstr "إقفال الإقرارات الضريبية"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/lock_dates.py:0
+msgid "Lock dates saved."
+msgstr "تم حفظ تواريخ الإقفال."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__hard_lock_date
+msgid "Lock for Good"
+msgstr "إقفال نهائي"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Lock up to"
+msgstr "إقفال حتى تاريخ"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__long_term_account_id
+msgid "Long-Term Account"
+msgstr "حساب طويل الأجل"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Mark as Paid"
+msgstr "تحديد كمدفوع"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_line_list
+msgid "Mark as Reviewed"
+msgstr "تحديد كمُراجَع"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Mark as Submitted"
+msgstr "تحديد كمُقدَّم"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+msgid "Mark as reviewed"
+msgstr "تحديد كمُراجَع"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__body
+msgid "Message"
+msgstr "الرسالة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__res_company__nc_deferred_method__month
+msgid "Months"
+msgstr "الأشهر"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__blocking
+msgid "Must Be Solved"
+msgstr "يجب حله"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_partner_search
+msgid "Never Reminded"
+msgstr "لم يتم تذكيره"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__nc_followup_next_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_users__nc_followup_next_id
+msgid "Next Reminder"
+msgstr "التذكير التالي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__nc_followup_excluded
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_users__nc_followup_excluded
+msgid "No Payment Reminders"
+msgstr "بدون تذكيرات سداد"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_partner_search
+msgid "No Reminders"
+msgstr "بدون تذكيرات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_lock_dates__purchase_lock_date
+msgid "No bill dated on or before this day."
+msgstr "لا فواتير موردين بتاريخ هذا اليوم أو قبله."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_lock_dates__sale_lock_date
+msgid "No customer invoice dated on or before this day."
+msgstr "لا فواتير عملاء بتاريخ هذا اليوم أو قبله."
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_followup
+msgid "No customer is late"
+msgstr "لا يوجد عميل متأخر"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_lock_dates__fiscalyear_lock_date
+msgid "No entry dated on or before this day."
+msgstr "لا قيود بتاريخ هذا اليوم أو قبله."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_lock_dates__tax_lock_date
+msgid "No entry with taxes dated on or before this day."
+msgstr "لا قيود بها ضرائب بتاريخ هذا اليوم أو قبله."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_deferred_list
+msgid "Not Yet"
+msgstr "لم يُثبت بعد"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "Not sent: %s."
+msgstr "لم تُرسل إلى: %s."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__note
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid ""
+"Nothing dated on or before a lock date can be added or changed. Entries "
+"after it are not affected."
+msgstr "لا يمكن إضافة أو تغيير أي شيء بتاريخ الإقفال أو قبله. القيود التي بعده لا تتأثر."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "Nothing of this loan falls due in the twelve months after %s."
+msgstr "لا يستحق شيء من هذا القرض خلال الاثني عشر شهرًا التالية لـ %s."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_res_company__nc_followup_auto
+msgid ""
+"Off: reminders are sent only when somebody presses Send. On: once a day, "
+"each customer whose next reminder is due receives it."
+msgstr "غير مفعل: تُرسل التذكيرات فقط عندما يضغط أحد على إرسال. مفعل: مرة يوميًا يستلم كل عميل التذكير المستحق له."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "Only a running loan has a current portion."
+msgstr "الجزء المتداول متاح للقرض الجاري فقط."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Only a submitted return can be marked as paid."
+msgstr "يمكن تحديد الإقرار المقدَّم فقط كمدفوع."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/lock_dates.py:0
+msgid "Only an Accounting Administrator changes the lock dates."
+msgstr "تغيير تواريخ الإقفال متاح لمدير المحاسبة فقط."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Only an Accounting Administrator submits or reopens a tax return."
+msgstr "تقديم الإقرار الضريبي أو إعادة فتحه متاح لمدير المحاسبة فقط."
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_fiscal_year
+msgid "Only for a year that is not twelve months"
+msgstr "فقط للسنة التي ليست اثني عشر شهرًا"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__exception_field
+msgid "Open Again"
+msgstr "إعادة فتح"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Open a locked period for a while"
+msgstr "فتح فترة مقفلة لبعض الوقت"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Open the Period"
+msgstr "فتح الفترة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_fiscal_year
+msgid ""
+"Ordinary years follow the last day of the fiscal year of the company. Add a "
+"year here when it is longer or shorter, such as the first year."
+msgstr "تتبع السنوات العادية آخر يوم في السنة المالية للشركة. أضف سنة هنا إذا كانت أطول أو أقصر، مثل السنة الأولى."
+
+#. module: ncollection_account_closing
+#: model_terms:ncollection.followup.level,body:ncollection_account_closing.followup_level_1
+msgid ""
+"Our records show that the invoices below are past their due date. If you "
+"have already paid, please ignore this message and accept our thanks."
+msgstr "تشير سجلاتنا إلى أن الفواتير أدناه تجاوزت موعد استحقاقها. إذا كنت قد سددت بالفعل فيرجى تجاهل هذه الرسالة مع خالص شكرنا."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__outstanding
+msgid "Outstanding Balance"
+msgstr "الرصيد المتبقي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__nc_overdue
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_users__nc_overdue
+msgid "Overdue"
+msgstr "متأخر"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "Overdue Invoices"
+msgstr "الفواتير المتأخرة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return__state__paid
+msgid "Paid"
+msgstr "مدفوع"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__result__ok
+msgid "Passed"
+msgstr "سليم"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__payment
+msgid "Payment"
+msgstr "الدفعة"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_followup_level
+msgid "Payment Reminder Level"
+msgstr "مستوى تذكير السداد"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_followup
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_followup_level
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_followup
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_followup_level
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_partner_list
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_company_deferral_form
+msgid "Payment Reminders"
+msgstr "تذكيرات السداد"
+
+#. module: ncollection_account_closing
+#: model:ncollection.followup.level,subject:ncollection_account_closing.followup_level_1
+msgid "Payment reminder"
+msgstr "تذكير بالسداد"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "Payment reminders are sent by the accounting team."
+msgstr "يرسل فريق المحاسبة تذكيرات السداد."
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Period"
+msgstr "الفترة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Permanent"
+msgstr "دائم"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_tax_return
+msgid "Prepare your next tax return"
+msgstr "جهّز إقرارك الضريبي التالي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__balance_previous
+msgid "Previous Year"
+msgstr "السنة السابقة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__principal
+msgid "Principal"
+msgstr "أصل القرض"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_loan__method__bullet
+msgid "Principal at the end"
+msgstr "الأصل في النهاية"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__outstanding
+msgid "Principal not yet booked as due."
+msgstr "الأصل الذي لم يُثبت بعد كمستحق."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__progress
+msgid "Progress"
+msgstr "التقدم"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_field__purchase_lock_date
+msgid "Purchases"
+msgstr "المشتريات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_working_file_line__status__question
+msgid "Question"
+msgstr "استفسار"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_line_search
+msgid "Questions"
+msgstr "استفسارات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__exception_reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__reference
+msgid "Reference of the Authority"
+msgstr "مرجع الهيئة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+msgid "Refresh Balances"
+msgstr "تحديث الأرصدة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__balance
+msgid "Remaining Principal"
+msgstr "الأصل المتبقي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__nc_followup_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_users__nc_followup_date
+msgid "Reminded On"
+msgstr "تاريخ التذكير"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_level_form
+msgid "Reminder Level"
+msgstr "مستوى التذكير"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_level_list
+msgid "Reminder Levels"
+msgstr "مستويات التذكير"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+msgid "Reopen"
+msgstr "إعادة فتح"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__method
+msgid "Repayment"
+msgstr "طريقة السداد"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Reset to Draft"
+msgstr "إعادة إلى مسودة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__result
+msgid "Result"
+msgstr "النتيجة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "Reversal of: %s"
+msgstr "عكس: %s"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+msgid "Review Accounts"
+msgstr "مراجعة الحسابات"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_working_file
+msgid "Review a year, account by account"
+msgstr "راجع السنة حسابًا بحساب"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Review the return before submitting it."
+msgstr "راجع الإقرار قبل تقديمه."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return__state__reviewed
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_working_file_line__status__reviewed
+msgid "Reviewed"
+msgstr "تمت المراجعة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__reviewed_balance
+msgid "Reviewed Balance"
+msgstr "الرصيد عند المراجعة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__reviewed_by
+msgid "Reviewed By"
+msgstr "راجعه"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__user_id
+msgid "Reviewer"
+msgstr "المراجع"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_loan__state__running
+msgid "Running"
+msgstr "جارٍ"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_field__sale_lock_date
+msgid "Sales"
+msgstr "المبيعات"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.lock_dates_form
+msgid "Save"
+msgstr "حفظ"
+
+#. module: ncollection_account_closing
+#: model:ncollection.followup.level,subject:ncollection_account_closing.followup_level_2
+msgid "Second payment reminder"
+msgstr "تذكير ثانٍ بالسداد"
+
+#. module: ncollection_account_closing
+#: model:ncollection.followup.level,name:ncollection_account_closing.followup_level_2
+msgid "Second reminder"
+msgstr "التذكير الثاني"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_company__nc_followup_auto
+msgid "Send Payment Reminders Automatically"
+msgstr "إرسال تذكيرات السداد تلقائيًا"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_partner_list
+msgid "Send Reminder"
+msgstr "إرسال تذكير"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_followup_level__delay
+msgid ""
+"Sent when the oldest unpaid invoice is at least this many days past its due "
+"date."
+msgstr "يُرسل عندما يمر على استحقاق أقدم فاتورة غير مسددة هذا العدد من الأيام على الأقل."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__short_term_account_id
+msgid "Short-Term Account"
+msgstr "حساب قصير الأجل"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Solve this first: %s."
+msgstr "يجب حل هذا أولًا: %s."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "Some instalments of “%s” are not booked yet."
+msgstr "بعض أقساط «%s» لم تُثبت بعد."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move_line__nc_deferred_start_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__date_from
+msgid "Start Date"
+msgstr "تاريخ البداية"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__status
+msgid "Status"
+msgstr "الحالة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__subject
+msgid "Subject"
+msgstr "الموضوع"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return__state__submitted
+msgid "Submitted"
+msgstr "مُقدَّم"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Suppliers with input tax and no tax number"
+msgstr "موردون لديهم ضريبة مدخلات وبدون رقم ضريبي"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+msgid "TOTAL"
+msgstr "الإجمالي"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/journal_audit.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_journal_audit_list
+msgid "Tax"
+msgstr "الضريبة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Tax Analysis"
+msgstr "تحليل الضرائب"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Tax Items"
+msgstr "عناصر الضريبة"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_tax_return
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "Tax Return"
+msgstr "الإقرار الضريبي"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_tax_return_check
+msgid "Tax Return Check"
+msgstr "فحص الإقرار الضريبي"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_tax_return
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_tax_return
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_list
+msgid "Tax Returns"
+msgstr "الإقرارات الضريبية"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__tax_input
+msgid "Tax on Purchases"
+msgstr "ضريبة المشتريات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__tax_output
+msgid "Tax on Sales"
+msgstr "ضريبة المبيعات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__tax_net
+msgid "Tax on sales less tax on purchases. A negative figure is a refund."
+msgstr "ضريبة المبيعات ناقص ضريبة المشتريات. الرقم السالب يعني مبلغًا مستردًا."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Tax return %(start)s to %(end)s"
+msgstr "إقرار ضريبي من %(start)s إلى %(end)s"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_lock_dates__exception_field__tax_lock_date
+msgid "Tax returns"
+msgstr "الإقرارات الضريبية"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "Terms"
+msgstr "الشروط"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file_line__changed
+msgid "The balance changed after it was reviewed."
+msgstr "تغيّر الرصيد بعد مراجعته."
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid ""
+"The closing entry is removed or reversed and the tax lock date goes back to "
+"what it was. Continue?"
+msgstr "سيُحذف قيد الإقفال أو يُعكس، ويعود تاريخ إقفال الضريبة إلى ما كان عليه. هل تريد المتابعة؟"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "The current portion at %s is already booked."
+msgstr "تم إثبات الجزء المتداول في %s بالفعل."
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid ""
+"The figures are frozen, the closing entry is booked and entries with taxes "
+"in this period are locked. Submit the return on the portal of the tax "
+"authority yourself: nothing is sent from here. Continue?"
+msgstr "ستُجمَّد الأرقام ويُثبت قيد الإقفال وتُقفل القيود التي بها ضرائب في هذه الفترة. قدّم الإقرار بنفسك على بوابة الهيئة الضريبية: لا يُرسل شيء من هنا. هل تريد المتابعة؟"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.actions.act_window,help:ncollection_account_closing.action_tax_return
+msgid ""
+"The figures of the period, what still has to be checked, and the closing "
+"entry once it is submitted."
+msgstr "أرقام الفترة، وما يحتاج إلى فحص، وقيد الإقفال بعد التقديم."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "The first instalment cannot be before the loan itself."
+msgstr "لا يمكن أن يسبق أول قسط تاريخ القرض."
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid ""
+"The journal entries of this loan will be removed, or reversed where they can"
+" no longer be removed. Continue?"
+msgstr "ستُحذف قيود هذا القرض، أو تُعكس إذا لم يعد حذفها ممكنًا. هل تريد المتابعة؟"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_level_form
+msgid "The list of overdue invoices is added below your message."
+msgstr "تُضاف قائمة الفواتير المتأخرة أسفل رسالتك."
+
+#. module: ncollection_account_closing
+#: model:ir.model.constraint,message:ncollection_account_closing.constraint_ncollection_followup_level_delay_positive
+msgid "The number of days cannot be negative."
+msgstr "لا يمكن أن يكون عدد الأيام سالبًا."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "The period ends before it starts."
+msgstr "تنتهي الفترة قبل أن تبدأ."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "The period of a reviewed tax return no longer changes."
+msgstr "لا يمكن تغيير فترة إقرار ضريبي تمت مراجعته."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid ""
+"The plan of a confirmed loan no longer changes. Reset it to draft first."
+msgstr "لا يمكن تغيير خطة قرض مؤكد. أعده إلى مسودة أولًا."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid ""
+"The principal of the instalments is not the amount borrowed. Compute the "
+"plan again."
+msgstr "مجموع أصل الأقساط لا يساوي مبلغ القرض. أعد حساب الخطة."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid ""
+"The tax group “%s” has no payable or receivable account for the closing "
+"entry."
+msgstr "لا يوجد لمجموعة الضريبة «%s» حساب دائن أو مدين لقيد الإقفال."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid ""
+"There is no reminder level yet. Create one in Configuration > Payment "
+"Reminders."
+msgstr "لا يوجد مستوى تذكير بعد. أنشئ مستوى من التهيئة > تذكيرات السداد."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_deferred_list
+msgid "This Period"
+msgstr "هذه الفترة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/lock_dates.py:0
+msgid "This company is not one of yours."
+msgstr "هذه الشركة ليست من شركاتك."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/working_file.py:0
+msgid "This file is closed. Reopen it to change the review."
+msgstr "هذا الملف مغلق. أعد فتحه لتغيير المراجعة."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/working_file.py:0
+msgid "This file is closed. Reopen it to refresh the balances."
+msgstr "هذا الملف مغلق. أعد فتحه لتحديث الأرصدة."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__date_to
+msgid "To"
+msgstr "إلى"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__tax_net
+msgid "To Pay"
+msgstr "المستحق للسداد"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return__state__draft
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_working_file_line__status__todo
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_line_search
+msgid "To Review"
+msgstr "بانتظار المراجعة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__result__warning
+msgid "To check"
+msgstr "يحتاج إلى فحص"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__result__stop
+msgid "To solve"
+msgstr "يجب حله"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_line_list
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_list
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.view_report_line_deferred_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__interest_total
+msgid "Total Interest"
+msgstr "إجمالي الفائدة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "Total due"
+msgstr "إجمالي المستحق"
+
+#. module: ncollection_account_closing
+#: model:ir.model.constraint,message:ncollection_account_closing.constraint_ncollection_followup_level_delay_unique
+msgid "Two reminder levels of a company cannot have the same number of days."
+msgstr "لا يمكن أن يكون لمستويي تذكير في الشركة نفسها عدد الأيام نفسه."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__account_type
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_line_search
+msgid "Type"
+msgstr "النوع"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/tax_return.py:0
+msgid "Use the buttons of the tax return."
+msgstr "استخدم أزرار الإقرار الضريبي."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__variation
+msgid "Variation"
+msgstr "التغيّر"
+
+#. module: ncollection_account_closing
+#: model_terms:ncollection.followup.level,body:ncollection_account_closing.followup_level_2
+msgid ""
+"We wrote to you recently about the invoices below and have not received the "
+"payment yet. Please arrange it, or tell us if there is a question about any "
+"of them."
+msgstr "راسلناكم مؤخرًا بشأن الفواتير أدناه ولم يصلنا السداد بعد. يرجى ترتيب السداد، أو إخبارنا إن كان لديكم أي استفسار بشأنها."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__short_term_account_id
+msgid ""
+"What is due now. The bank payment of an instalment is matched with this "
+"account."
+msgstr "المستحق حاليًا. تُطابق دفعة القسط البنكية مع هذا الحساب."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__note
+msgid "What was checked"
+msgstr "ما تم فحصه"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.tax_return_form
+msgid "What was checked, questions, answers..."
+msgstr "ما تم فحصه، والأسئلة، والإجابات..."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_res_company__nc_deferred_expense_account_id
+msgid ""
+"Where a bill that covers several months waits until each month takes its "
+"share."
+msgstr "حيث تنتظر فاتورة المورد التي تغطي عدة أشهر حتى يأخذ كل شهر حصته."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_res_company__nc_deferred_revenue_account_id
+msgid ""
+"Where an invoice that covers several months waits until each month takes its"
+" share."
+msgstr "حيث تنتظر فاتورة العميل التي تغطي عدة أشهر حتى يأخذ كل شهر حصته."
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_working_file
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+msgid "Working File"
+msgstr "ملف مراجعة"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_working_file_line
+msgid "Working File Account"
+msgstr "حساب في ملف المراجعة"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.act_window,name:ncollection_account_closing.action_working_file
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_working_file
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_list
+msgid "Working Files"
+msgstr "ملفات المراجعة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/working_file.py:0
+msgid "Year-end review"
+msgstr "مراجعة نهاية السنة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__rate
+msgid "Yearly Interest %"
+msgstr "الفائدة السنوية %"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_form
+msgid "accounts changed after they were reviewed."
+msgstr "حسابات تغيرت بعد مراجعتها."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/deferral.py:0
+msgid "deferred expense"
+msgstr "المصروفات المؤجلة"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/deferral.py:0
+msgid "deferred revenue"
+msgstr "الإيرادات المؤجلة"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.fiscal_year_list
+msgid "e.g. 2026"
+msgstr "مثال: 2026"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
+msgid "e.g. Equipment loan"
+msgstr "مثال: قرض معدات"
+
+#. module: ncollection_account_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_account_closing.followup_level_form
+msgid "e.g. First reminder"
+msgstr "مثال: التذكير الأول"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/fiscal_year.py:0
+msgid "“%s” overlaps another fiscal year of the same company."
+msgstr "تتداخل «%s» مع سنة مالية أخرى للشركة نفسها."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/deferral.py:0
+msgid "“%s”: enter both the start and the end date of the period."
+msgstr "«%s»: أدخل تاريخ بداية الفترة ونهايتها معًا."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/deferral.py:0
+msgid "“%s”: the period ends before it starts."
+msgstr "«%s»: تنتهي الفترة قبل أن تبدأ."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/wizard/lock_dates.py:0
+msgid "“Lock for Good” can never be undone. Tick the box to confirm it."
+msgstr "لا يمكن التراجع أبدًا عن «إقفال نهائي». ضع علامة في المربع للتأكيد."
+
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file_line__account_type
+msgid ""
+"Account Type is used for information purpose, to generate country-specific "
+"legal reports, and set the rules to close a fiscal year and generate opening"
+" entries."
+msgstr "يُستخدم نوع الحساب في إنشاء التقارير  القانونية المخصصة لكل دولة، وتضع القواعد اللازمة لإقفال السنة المالية وإنشاء القيود الافتتاحية للسنة المالية اللاحقة."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_needaction
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_needaction
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_exception_decoration
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_exception_decoration
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "تمييز الأنشطة المستثناة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_state
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_state
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_type_icon
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_type_icon
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_attachment_count
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_attachment_count
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__create_date
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_follower_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_follower_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__activity_type_icon
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__activity_type_icon
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة Font Awesome مثل fa-tasks"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__has_message
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__has_message
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_deferred_base__amount_unit
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_deferred_expense__amount_unit
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__amount_unit
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_journal_audit__amount_unit
+msgid ""
+"How amounts are written on the screen and on paper. The figures themselves "
+"do not change."
+msgstr "طريقة كتابة المبالغ على الشاشة وعلى الورق. الأرقام نفسها لا تتغير."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move_line__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_res_partner__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_exception_icon
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_exception_icon
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__activity_exception_icon
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__activity_exception_icon
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تشير إلى نشاط استثنائي."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__message_needaction
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__message_needaction
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا تم تحديده، فإن الرسائل الجديدة تتطلب انتباهك."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__message_has_error
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__message_has_sms_error
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__message_has_error
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__message_has_sms_error
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__message_has_error
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا تم تحديده، فإن بعض الرسائل بها خطأ في التسليم."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_is_follower
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_is_follower
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_is_follower
+msgid "Is Follower"
+msgstr "متابِع"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: ncollection_account_closing
+#: model:ir.model,name:ncollection_account_closing.model_account_move_line
+msgid "Journal Item"
+msgstr "بند اليومية"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__journal_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__journal_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__journal_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__journal_ids
+msgid "Journals"
+msgstr "دفاتر اليومية"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__line_ids
+msgid "Line"
+msgstr "البند"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_has_error
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_has_error
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث التقويم للنشاط التالي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_date_deadline
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_date_deadline
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_summary
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_summary
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_type_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_type_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_needaction_counter
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_needaction_counter
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_has_error_counter
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_has_error_counter
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__message_needaction_counter
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__message_needaction_counter
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__message_has_error_counter
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__message_has_error_counter
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__partner_ids
+msgid "Partners"
+msgstr "الشركاء"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__rating_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__rating_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__activity_user_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__activity_user_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__return_id
+msgid "Return"
+msgstr "رد"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__message_has_sms_error
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__message_has_sms_error
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسائل القصيرة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__state
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__state
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__activity_state
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__activity_state
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr "الحالة بناءً على الأنشطة\nمتأخر: تاريخ الاستحقاق قد مضى\nاليوم: تاريخ النشاط هو اليوم\nمخطط: أنشطة مستقبلية."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__target_move
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__target_move
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__target_move
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__target_move
+msgid "Target Moves"
+msgstr "الحركات المستهدفة"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__activity_exception_decoration
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__activity_exception_decoration
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__website_message_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__website_message_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_loan__website_message_ids
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_tax_return__website_message_ids
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_working_file__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل على الموقع الإلكتروني"
+
+#. module: ncollection_account_closing
+#: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_deferred_expense
+#: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_deferred_revenue
+#: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_journal_audit
+msgid "object._nc_report_title()"
+msgstr "object._nc_report_title()"
+

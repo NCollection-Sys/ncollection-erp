@@ -74,3 +74,6 @@
         &:has(.nc-ai-chat) :is(.o_content, .o_nc_home, .o_nc_rep) { padding-block-end: 4.5rem; }
     }
 }
+
+// A stat button with a plain caption: Odoo's line height of 1 cuts the tails of Arabic letters.
+.oe_stat_button > span { line-height: 1.5; }

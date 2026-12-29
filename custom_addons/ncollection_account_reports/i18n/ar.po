@@ -5075,3 +5075,22 @@ msgstr "XLSX"
 msgid "· OCA"
 msgstr "· OCA"
 
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_service.py:0
+msgid "Bills spread over several months: recognised and still to come."
+msgstr "فواتير موردين موزعة على عدة أشهر: ما أُثبت وما تبقى."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_service.py:0
+msgid "Entries, totals, tax and missing numbers of each journal."
+msgstr "قيود كل دفتر وإجمالياته وضريبته والأرقام الناقصة."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_service.py:0
+msgid "Invoices spread over several months: recognised and still to come."
+msgstr "فواتير عملاء موزعة على عدة أشهر: ما أُثبت وما تبقى."
+

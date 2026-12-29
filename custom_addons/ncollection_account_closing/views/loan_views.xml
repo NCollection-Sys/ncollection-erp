@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="loan_form" model="ir.ui.view">
+        <field name="name">ncollection.loan.form</field>
+        <field name="model">ncollection.loan</field>
+        <field name="arch" type="xml">
+            <form string="Loan">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft' or not line_ids" groups="account.group_account_user"/>
+                    <button name="action_compute" type="object" string="Compute Plan" class="btn-primary" invisible="state != 'draft' or line_ids" groups="account.group_account_user"/>
+                    <button name="action_compute" type="object" string="Compute Again" invisible="state != 'draft' or not line_ids" groups="account.group_account_user"/>
+                    <button name="action_current_portion" type="object" string="Book Current Portion" invisible="state != 'running'" groups="account.group_account_user"/>
+                    <button name="action_close" type="object" string="Close" invisible="state != 'running'" groups="account.group_account_user"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state not in ('running', 'cancelled')" groups="account.group_account_user"
+                            confirm="The journal entries of this loan will be removed, or reversed where they can no longer be removed. Continue?"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'running'" groups="account.group_account_user"
+                            confirm="The journal entries of this loan will be removed, or reversed where they can no longer be removed. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_moves" type="object" class="oe_stat_button" icon="fa-book" invisible="not move_count">
+                            <field name="move_count" widget="statinfo" string="Journal Entries"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="e.g. Equipment loan" readonly="state != 'draft'"/></h1></div>
+                    <group>
+                        <group string="Terms">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="rate" readonly="state != 'draft'"/>
+                            <field name="duration" readonly="state != 'draft'"/>
+                            <field name="method" readonly="state != 'draft'"/>
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_first" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Accounts">
+                            <field name="long_term_account_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="short_term_account_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="expense_account_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="journal_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="interest_total"/>
+                            <field name="outstanding"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Instalments" name="plan">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="date"/>
+                                    <field name="principal" sum="Total"/>
+                                    <field name="interest" sum="Total"/>
+                                    <field name="payment" sum="Total"/>
+                                    <field name="balance"/>
+                                    <field name="move_id" optional="show"/>
+                                    <field name="move_state" widget="badge" decoration-success="move_state == 'posted'" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="loan_list" model="ir.ui.view">
+        <field name="name">ncollection.loan.list</field>
+        <field name="model">ncollection.loan</field>
+        <field name="arch" type="xml">
+            <list string="Loans">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_start"/>
+                <field name="duration"/>
+                <field name="rate"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+                <field name="outstanding" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'running'"/>
+            </list>
+        </field>
+    </record>
+    <record id="loan_line_list" model="ir.ui.view">
+        <field name="name">ncollection.loan.line.list</field>
+        <field name="model">ncollection.loan.line</field>
+        <field name="arch" type="xml">
+            <list string="Loans Analysis" create="0" edit="0" delete="0">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="loan_id"/><field name="date"/>
+                <field name="principal" sum="Total"/><field name="interest" sum="Total"/><field name="payment" sum="Total"/>
+                <field name="move_state" widget="badge" decoration-success="move_state == 'posted'"/>
+            </list>
+        </field>
+    </record>
+    <record id="loan_line_pivot" model="ir.ui.view">
+        <field name="name">ncollection.loan.line.pivot</field>
+        <field name="model">ncollection.loan.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Loans Analysis"><field name="loan_id" type="row"/><field name="date" interval="year" type="col"/>
+                <field name="principal" type="measure"/><field name="interest" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_loan" model="ir.actions.act_window">
+        <field name="name">Loans</field>
+        <field name="res_model">ncollection.loan</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Follow a loan from the bank</p>
+            <p>Enter the amount, the interest and the number of months. The instalments and their journal entries are prepared for you.</p></field>
+    </record>
+    <record id="action_loan_analysis" model="ir.actions.act_window">
+        <field name="name">Loans Analysis</field>
+        <field name="res_model">ncollection.loan.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('loan_id.state', 'in', ('running', 'closed'))]</field>
+    </record>
+    <menuitem id="menu_loan" name="Loans" parent="account.menu_finance_entries" action="action_loan" sequence="60"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_loan_analysis" name="Loans Analysis" parent="ncollection_account_reports.menu_ncollection_account_reports"
+              action="action_loan_analysis" sequence="95" groups="account.group_account_readonly"/>
+</odoo>

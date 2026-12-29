@@ -80,7 +80,7 @@ class TestReportLayout(AccountTestInvoicingCommon):
         rows = self._rows(self._pl(comparison_type='previous_year', comparison_count=2))
         mine = [r for r in rows if r.get('account_id') == only_then.id]
         self.assertEqual(len(mine), 1)
-        self.assertEqual((mine[0]['current_amount'], mine[0]['previous_amount'], mine[0]['period_2']), (0.0, 0.0, 70.0))
+        self.assertEqual([mine[0][k] for k in ('current_amount', 'previous_amount', 'period_2')], [0.0, 0.0, 70.0])
         self.assertTrue(all(r['period_2'] is not None for r in rows if r['style'] != 'section'))
 
     # ---- cash basis
@@ -127,8 +127,8 @@ class TestReportLayout(AccountTestInvoicingCommon):
     def test_a_reader_may_read_notes_but_not_write_them(self):
         run = self.Service.nc_report_run(self.PL._name, {'date_from': '2025-01-01', 'date_to': '2025-12-31'})
         user = new_test_user(self.env, 'nc_layout_reader', groups='base.group_user,account.group_account_readonly')
-        own = self.Service.with_user(user).nc_report_run(self.PL._name, {'date_from': '2025-01-01',
-                                                                          'date_to': '2025-12-31'})
+        year = {'date_from': '2025-01-01', 'date_to': '2025-12-31'}
+        own = self.Service.with_user(user).nc_report_run(self.PL._name, year)
         self.assertFalse(own['can_note'])
         with self.assertRaises(AccessError):
             self.Service.with_user(user).nc_report_note_save(

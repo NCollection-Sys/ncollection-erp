@@ -189,12 +189,15 @@ class TestOrderViewEqualsPrintInBothLanguages(HttpCase):
 @tagged('post_install', '-at_install')
 class TestSalesDocumentsOwnOnlyTheInvoicesEntry(TransactionCase):
 
-    def test_the_licence_follow_applies_to_exactly_one_menu(self):
-        """NATIVE_FOLLOWS_LICENCE hides every menu this module owns when Accounting is blocked: keep that to the one
-        entry that is an Accounting door (the Sales root stays owned by `sale`)."""
+    def test_the_licence_follow_applies_to_the_accounting_menus_only(self):
+        """NATIVE_FOLLOWS_LICENCE hides every menu this module owns when Accounting is blocked: keep that to the
+        entries that are Accounting doors (the Sales root stays owned by `sale`)."""
         owned = self.env['ir.model.data'].sudo().search([
             ('model', '=', 'ir.ui.menu'), ('module', '=', 'ncollection_sale_documents')]).mapped('name')
         # its Settings page is owned here too but follows its own application (SETTINGS_SECTION_MENUS)
-        self.assertEqual(sorted(owned), sorted(['menu_sale_nc_invoices', 'menu_workspace_sales_settings']))
+        self.assertEqual(sorted(owned), sorted([
+            'menu_sale_nc_invoices', 'menu_workspace_sales_settings',
+            # closing a period: reports for accountants, gone with Accounting like the invoices
+            'menu_invoices_to_issue', 'menu_invoiced_not_delivered']))
         from odoo.addons.ncollection_core.models.ir_ui_menu import SETTINGS_SECTION_MENUS  # noqa: PLC0415
         self.assertIn('ncollection_sale_documents.menu_workspace_sales_settings', SETTINGS_SECTION_MENUS)

@@ -639,3 +639,51 @@ msgstr "%s ليس قالب طباعة لهذا النوع من المستندا�
 #: code:addons/ncollection_purchase_documents/static/src/order_line_columns.xml:0
 msgid "Manage, pin and order columns…"
 msgstr "إدارة الأعمدة وتثبيتها وترتيبها…"
+
+#. module: ncollection_purchase_documents
+#: model:ir.actions.act_window,name:ncollection_purchase_documents.action_accrued_expense_entry_line
+msgid "Accrued Expense Entry"
+msgstr "قيد مصروف مستحق"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_accrual_amount
+msgid "Amount Not in Balance"
+msgstr "المبلغ غير المتوازن"
+
+#. module: ncollection_purchase_documents
+#: model:ir.actions.act_window,name:ncollection_purchase_documents.action_billed_not_received
+#: model:ir.ui.menu,name:ncollection_purchase_documents.menu_billed_not_received
+msgid "Billed Not Received"
+msgstr "مفوتر ولم يُستلم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields.selection,name:ncollection_purchase_documents.selection__purchase_order_line__nc_accrual__ahead
+msgid "Billed, not received"
+msgstr "مفوتر ولم يُستلم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.actions.act_window,name:ncollection_purchase_documents.action_bills_to_receive
+#: model:ir.ui.menu,name:ncollection_purchase_documents.menu_bills_to_receive
+msgid "Bills to Receive"
+msgstr "فواتير موردين بانتظار الاستلام"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.order_line_accrual_list
+msgid "Invoiced"
+msgstr "المفوتر"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_accrual
+msgid "Not in Balance"
+msgstr "غير متوازن"
+
+#. module: ncollection_purchase_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.order_line_accrual_list
+msgid "Received"
+msgstr "المُستلَم"
+
+#. module: ncollection_purchase_documents
+#: model:ir.model.fields.selection,name:ncollection_purchase_documents.selection__purchase_order_line__nc_accrual__to_invoice
+msgid "Received, not billed"
+msgstr "مُستلَم وغير مفوتر"
+

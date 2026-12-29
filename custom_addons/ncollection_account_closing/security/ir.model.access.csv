@@ -1,0 +1,21 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fiscal_year_read,fiscal year read,model_ncollection_fiscal_year,account.group_account_readonly,1,0,0,0
+access_fiscal_year_manager,fiscal year manager,model_ncollection_fiscal_year,account.group_account_manager,1,1,1,1
+access_loan_read,loan read,model_ncollection_loan,account.group_account_readonly,1,0,0,0
+access_loan_user,loan user,model_ncollection_loan,account.group_account_user,1,1,1,1
+access_loan_line_read,loan line read,model_ncollection_loan_line,account.group_account_readonly,1,0,0,0
+access_loan_line_user,loan line user,model_ncollection_loan_line,account.group_account_user,1,1,1,1
+access_tax_return_read,tax return read,model_ncollection_tax_return,account.group_account_readonly,1,0,0,0
+access_tax_return_user,tax return user,model_ncollection_tax_return,account.group_account_user,1,1,1,1
+access_tax_return_check_read,tax return check read,model_ncollection_tax_return_check,account.group_account_readonly,1,0,0,0
+access_working_file_read,working file read,model_ncollection_working_file,account.group_account_readonly,1,0,0,0
+access_working_file_user,working file user,model_ncollection_working_file,account.group_account_user,1,1,1,1
+access_working_file_line_read,working file line read,model_ncollection_working_file_line,account.group_account_readonly,1,0,0,0
+access_working_file_line_user,working file line user,model_ncollection_working_file_line,account.group_account_user,1,1,1,1
+access_followup_level_read,reminder level read,model_ncollection_followup_level,account.group_account_invoice,1,0,0,0
+access_followup_level_readonly,reminder level readonly,model_ncollection_followup_level,account.group_account_readonly,1,0,0,0
+access_followup_level_manager,reminder level manager,model_ncollection_followup_level,account.group_account_manager,1,1,1,1
+access_lock_dates,lock dates,model_ncollection_lock_dates,account.group_account_manager,1,1,1,1
+access_report_deferred_expense,deferred expense report,model_ncollection_account_report_deferred_expense,account.group_account_readonly,1,1,1,1
+access_report_deferred_revenue,deferred revenue report,model_ncollection_account_report_deferred_revenue,account.group_account_readonly,1,1,1,1
+access_report_journal_audit,journal audit report,model_ncollection_account_report_journal_audit,account.group_account_readonly,1,1,1,1

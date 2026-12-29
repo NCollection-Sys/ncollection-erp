@@ -7,3 +7,4 @@ from . import test_settings_section
 from . import test_req006_order_pricing
 from . import test_req006_print_and_layout
 from . import test_req006_workflow
+from . import test_accrual_lists

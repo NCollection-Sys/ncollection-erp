@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Closing a period: what moved without its invoice, and the invoice without its goods. Select lines, then
+         Actions > Accrued Entry (Odoo's own wizard) books them for the closing date and reverses them the day after. -->
+    <record id="order_line_accrual_list" model="ir.ui.view">
+        <field name="name">sale.order.line.list.nc.accrual</field>
+        <field name="model">sale.order.line</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="order_id"/>
+                <field name="order_partner_id"/>
+                <field name="product_id" optional="show"/>
+                <field name="name" optional="hide"/>
+                <field name="qty_delivered" string="Delivered"/>
+                <field name="qty_invoiced" string="Invoiced"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="nc_accrual_amount" string="Amount"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_invoices_to_issue" model="ir.actions.act_window">
+        <field name="name">Invoices to Be Issued</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="order_line_accrual_list"/>
+        <field name="domain">[('state', '=', 'sale'), ('nc_accrual', '=', 'to_invoice')]</field>
+    </record>
+    <menuitem id="menu_invoices_to_issue" name="Invoices to Be Issued" parent="sale.menu_sale_report" action="action_invoices_to_issue" groups="account.group_account_readonly"/>
+    <record id="action_invoiced_not_delivered" model="ir.actions.act_window">
+        <field name="name">Invoiced Not Delivered</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="order_line_accrual_list"/>
+        <field name="domain">[('state', '=', 'sale'), ('nc_accrual', '=', 'ahead')]</field>
+    </record>
+    <menuitem id="menu_invoiced_not_delivered" name="Invoiced Not Delivered" parent="sale.menu_sale_report" action="action_invoiced_not_delivered" groups="account.group_account_readonly"/>
+</odoo>

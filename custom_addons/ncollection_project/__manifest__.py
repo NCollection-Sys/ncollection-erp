@@ -6,7 +6,7 @@
     'summary': 'Schedule (Gantt) by person, timesheet validation and project margins on Odoo\'s own Project',
     'author': 'NCollection',
     'license': 'LGPL-3',
-    # A companion of Project (ncollection_subscription/models/companions.py): every tenant that has Project gets it, and
+    # A companion of Project (ncollection_subscription/models/companions.py): every tenant with Project gets it, and
     # with it Odoo's own Timesheets. In no plan, and never auto_install: it would pull Timesheets in on its own.
     'depends': ['project', 'project_account', 'hr_timesheet'],
     'data': [

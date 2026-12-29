@@ -630,3 +630,46 @@ msgstr "%s ليس قالب طباعة لهذا النوع من المستندا�
 #: code:addons/ncollection_sale_documents/static/src/order_line_columns.xml:0
 msgid "Manage, pin and order columns…"
 msgstr "إدارة الأعمدة وتثبيتها وترتيبها…"
+
+#. module: ncollection_sale_documents
+#: model:ir.model.fields,field_description:ncollection_sale_documents.field_sale_order_line__nc_accrual_amount
+msgid "Amount Not in Balance"
+msgstr "المبلغ غير المتوازن"
+
+#. module: ncollection_sale_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_sale_documents.order_line_accrual_list
+msgid "Delivered"
+msgstr "المُسلَّم"
+
+#. module: ncollection_sale_documents
+#: model:ir.model.fields.selection,name:ncollection_sale_documents.selection__sale_order_line__nc_accrual__to_invoice
+msgid "Delivered, not invoiced"
+msgstr "مُسلَّم وغير مفوتر"
+
+#. module: ncollection_sale_documents
+#: model_terms:ir.ui.view,arch_db:ncollection_sale_documents.order_line_accrual_list
+msgid "Invoiced"
+msgstr "المفوتر"
+
+#. module: ncollection_sale_documents
+#: model:ir.actions.act_window,name:ncollection_sale_documents.action_invoiced_not_delivered
+#: model:ir.ui.menu,name:ncollection_sale_documents.menu_invoiced_not_delivered
+msgid "Invoiced Not Delivered"
+msgstr "مفوتر ولم يُسلَّم"
+
+#. module: ncollection_sale_documents
+#: model:ir.model.fields.selection,name:ncollection_sale_documents.selection__sale_order_line__nc_accrual__ahead
+msgid "Invoiced, not delivered"
+msgstr "مفوتر ولم يُسلَّم"
+
+#. module: ncollection_sale_documents
+#: model:ir.actions.act_window,name:ncollection_sale_documents.action_invoices_to_issue
+#: model:ir.ui.menu,name:ncollection_sale_documents.menu_invoices_to_issue
+msgid "Invoices to Be Issued"
+msgstr "فواتير بانتظار الإصدار"
+
+#. module: ncollection_sale_documents
+#: model:ir.model.fields,field_description:ncollection_sale_documents.field_sale_order_line__nc_accrual
+msgid "Not in Balance"
+msgstr "غير متوازن"
+

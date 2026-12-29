@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tax_return_form" model="ir.ui.view">
+        <field name="name">ncollection.tax.return.form</field>
+        <field name="model">ncollection.tax.return</field>
+        <field name="arch" type="xml">
+            <form string="Tax Return">
+                <header>
+                    <button name="action_review" type="object" string="Mark as Reviewed" class="btn-primary" invisible="state != 'draft'" groups="account.group_account_user"/>
+                    <button name="action_submit" type="object" string="Mark as Submitted" class="btn-primary" invisible="state != 'reviewed'" groups="account.group_account_manager"
+                            confirm="The figures are frozen, the closing entry is booked and entries with taxes in this period are locked. Submit the return on the portal of the tax authority yourself: nothing is sent from here. Continue?"/>
+                    <button name="action_pay" type="object" string="Mark as Paid" class="btn-primary" invisible="state != 'submitted'" groups="account.group_account_user"/>
+                    <button name="action_refresh" type="object" string="Refresh" invisible="state not in ('draft', 'reviewed')" groups="account.group_account_user"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state == 'draft'" groups="account.group_account_manager"
+                            confirm="The closing entry is removed or reversed and the tax lock date goes back to what it was. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_items" type="object" class="oe_stat_button" icon="fa-list" string="Tax Items"/>
+                        <button name="action_open_report" type="object" class="oe_stat_button" icon="fa-bar-chart" string="Tax Analysis"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Period">
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="date_deadline"/>
+                            <field name="reference"/>
+                            <field name="move_id" invisible="not move_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Figures">
+                            <field name="tax_output"/>
+                            <field name="tax_input"/>
+                            <field name="tax_net" class="fw-bold fs-4"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checks" name="checks">
+                            <field name="check_ids" readonly="1">
+                                <list><field name="code"/><field name="count"/><field name="blocking" optional="hide"/>
+                                    <field name="result" widget="badge" decoration-success="result == 'ok'" decoration-warning="result == 'warning'" decoration-danger="result == 'stop'"/></list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note" placeholder="What was checked, questions, answers..."/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="tax_return_list" model="ir.ui.view">
+        <field name="name">ncollection.tax.return.list</field>
+        <field name="model">ncollection.tax.return</field>
+        <field name="arch" type="xml">
+            <list string="Tax Returns">
+                <field name="name"/><field name="date_deadline" widget="remaining_days"/><field name="currency_id" column_invisible="True"/>
+                <field name="tax_output"/><field name="tax_input"/><field name="tax_net"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'reviewed'" decoration-warning="state == 'draft'" decoration-success="state in ('submitted', 'paid')"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_tax_return" model="ir.actions.act_window">
+        <field name="name">Tax Returns</field>
+        <field name="res_model">ncollection.tax.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Prepare your next tax return</p>
+            <p>The figures of the period, what still has to be checked, and the closing entry once it is submitted.</p></field>
+    </record>
+    <menuitem id="menu_tax_return" name="Tax Returns" parent="account.account_closing_menu" action="action_tax_return"
+              sequence="20" groups="account.group_account_readonly"/>
+</odoo>

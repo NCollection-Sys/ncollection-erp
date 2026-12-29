@@ -14,7 +14,8 @@ from ..models.companions import COMPANION_MODULES, companion_host, companions_of
 CHEQUE = 'ncollection_cheque_print'
 # Everything that follows Accounting, in table order (feature parity: what every Accounting tenant is meant to have).
 ACCOUNT_COMPANIONS = [CHEQUE, 'ncollection_bank_reconciliation', 'ncollection_journal_operations',
-                      'ncollection_account_invoice_layout', 'ncollection_account_audit']
+                      'ncollection_account_invoice_layout', 'ncollection_account_audit',
+                      'ncollection_account_closing']
 
 
 @tagged('post_install', '-at_install')

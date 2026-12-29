@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="followup_level_1" model="ncollection.followup.level">
+        <field name="name">First reminder</field>
+        <field name="delay">15</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="subject">Payment reminder</field>
+        <field name="body" type="html"><p>Hello,</p><p>Our records show that the invoices below are past their due date. If you have already paid, please ignore this message and accept our thanks.</p></field>
+    </record>
+    <record id="followup_level_2" model="ncollection.followup.level">
+        <field name="name">Second reminder</field>
+        <field name="delay">30</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="subject">Second payment reminder</field>
+        <field name="body" type="html"><p>Hello,</p><p>We wrote to you recently about the invoices below and have not received the payment yet. Please arrange it, or tell us if there is a question about any of them.</p></field>
+    </record>
+    <record id="followup_level_3" model="ncollection.followup.level">
+        <field name="name">Final reminder</field>
+        <field name="delay">45</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="subject">Final payment reminder</field>
+        <field name="body" type="html"><p>Hello,</p><p>Despite our earlier messages the invoices below are still unpaid. Please pay them within seven days, or contact us today to agree on a payment date.</p></field>
+    </record>
+</odoo>

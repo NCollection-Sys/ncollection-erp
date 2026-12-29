@@ -288,6 +288,10 @@ class NcReportService(models.AbstractModel):
                 ('ncollection_account_reports.menu_report_financial_summary', None),
                 ('account_financial_report.menu_journal_ledger_wizard', None),
                 ('ncollection_account_assets.menu_report_asset_register', 'Fixed Asset Register'),
+                ('ncollection_account_closing.menu_report_deferred_expense', None),
+                ('ncollection_account_closing.menu_report_deferred_revenue', None),
+                ('ncollection_account_closing.menu_loan_analysis', None),
+                ('ncollection_account_closing.menu_report_journal_audit', None),
             ]),
             ('receivables', [
                 ('ncollection_account_reports.menu_report_partner_ledger', None),
@@ -308,6 +312,8 @@ class NcReportService(models.AbstractModel):
                 ('sale.menu_reporting_product', 'Sales by Product'),
                 ('sale.menu_reporting_salespeople', 'Sales by Salesperson'),
                 ('account.menu_action_account_invoice_report_all', 'Invoice Analysis'),
+                ('ncollection_sale_documents.menu_invoices_to_issue', None),
+                ('ncollection_sale_documents.menu_invoiced_not_delivered', None),
             ]),
             ('purchases', [
                 ('ncollection_account_reports.menu_purchase_orders', None),
@@ -317,6 +323,8 @@ class NcReportService(models.AbstractModel):
                 ('ncollection_account_reports.menu_purchase_by_vendor', 'Purchases by Supplier'),
                 ('ncollection_account_reports.menu_purchase_by_product', 'Purchases by Product'),
                 ('ncollection_account_reports.menu_vendor_on_time', None),
+                ('ncollection_purchase_documents.menu_bills_to_receive', None),
+                ('ncollection_purchase_documents.menu_billed_not_received', None),
             ]),
             ('inventory', [
                 ('ncollection_account_reports.menu_receipts', None),
@@ -552,7 +560,14 @@ class NcReportService(models.AbstractModel):
             p + 'equity_changes': _("How equity moved over the period."),
             p + 'reference': _("Debit, credit and balance per account - the quickest check."),
             p + 'financial_summary': _("The key financial figures on one page."),
-            p + 'asset_register': _("Fixed assets with depreciation and net book value."),
+            'ncollection_account_assets.menu_report_asset_register':
+                _("Fixed assets with depreciation and net book value."),
+            'ncollection_account_closing.menu_report_deferred_expense':
+                _("Bills spread over several months: recognised and still to come."),
+            'ncollection_account_closing.menu_report_deferred_revenue':
+                _("Invoices spread over several months: recognised and still to come."),
+            'ncollection_account_closing.menu_report_journal_audit':
+                _("Entries, totals, tax and missing numbers of each journal."),
             p + 'partner_ledger': _("Receivable and payable movements per customer or supplier."),
             p + 'partner_statement': _("A printable statement to send to a customer or supplier."),
             p + 'aged_partner': _("Outstanding receivables or payables, by age."),

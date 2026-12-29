@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lock_dates_form" model="ir.ui.view">
+        <field name="name">ncollection.lock.dates.form</field>
+        <field name="model">ncollection.lock.dates</field>
+        <field name="arch" type="xml">
+            <form string="Lock Dates">
+                <sheet>
+                    <p class="text-muted">Nothing dated on or before a lock date can be added or changed. Entries after it are not affected.</p>
+                    <group>
+                        <group string="Lock up to">
+                            <field name="fiscalyear_lock_date"/>
+                            <field name="tax_lock_date"/>
+                            <field name="sale_lock_date"/>
+                            <field name="purchase_lock_date"/>
+                        </group>
+                        <group string="Permanent">
+                            <field name="hard_lock_date"/>
+                            <field name="hard_changed" invisible="1"/>
+                            <field name="hard_confirm" invisible="not hard_changed"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Open a locked period for a while">
+                        <group>
+                            <field name="exception_field"/>
+                            <field name="exception_date" invisible="not exception_field"/>
+                            <field name="exception_reason" invisible="not exception_field"/>
+                        </group>
+                        <group>
+                            <field name="exception_user_id" invisible="not exception_field"/>
+                            <field name="exception_hours" invisible="not exception_field"/>
+                            <button name="action_add_exception" type="object" string="Open the Period" invisible="not exception_field" colspan="2"/>
+                        </group>
+                    </group>
+                    <field name="exception_ids" nolabel="1" readonly="1" invisible="not exception_ids">
+                        <list string="Exceptions in force">
+                            <field name="lock_date_field"/><field name="lock_date"/><field name="user_id"/><field name="end_datetime"/><field name="reason"/>
+                        </list>
+                    </field>
+                    <button name="action_revoke_exceptions" type="object" string="End the Exceptions Now" invisible="not exception_ids"/>
+                </sheet>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_lock_dates" model="ir.actions.act_window">
+        <field name="name">Lock Dates</field>
+        <field name="res_model">ncollection.lock.dates</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_lock_dates" name="Lock Dates" parent="account.account_closing_menu" action="action_lock_dates"
+              sequence="10" groups="account.group_account_manager"/>
+</odoo>
