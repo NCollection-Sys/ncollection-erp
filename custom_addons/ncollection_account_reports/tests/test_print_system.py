@@ -294,7 +294,9 @@ class TestPrintSystem(AccountTestInvoicingCommon):
                       'ncollection.account.report.profit.loss'):
             vals = dict(self.filters)
             if model.endswith(('balance.sheet', 'profit.loss')):
-                vals['comparison_type'] = 'previous_period'
+                # against itself: every figure has something to be a percentage of
+                vals.update(comparison_type='custom', comparison_date_from=vals['date_from'],
+                            comparison_date_to=vals['date_to'])
             wiz = self.env[model].create(vals)
             payload = wiz._nc_print_payload()
             page = lhtml.fromstring(self._html(wiz))

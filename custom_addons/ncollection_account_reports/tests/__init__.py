@@ -18,6 +18,7 @@ from . import test_dimension_analysis
 # F2-T06 UAE FTA VAT 201 Return (#116)
 from . import test_uae_vat_report
 from . import test_report_hub
+from . import test_report_layout
 from . import test_report_print
 from . import test_print_system
 from . import test_summary

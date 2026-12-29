@@ -23,3 +23,5 @@ access_nc_report_department,ncollection.account.report.department,model_ncollect
 access_nc_report_uae_vat,ncollection.account.report.uae.vat,model_ncollection_account_report_uae_vat,account.group_account_readonly,1,1,1,1
 access_nc_report_tax_analysis,ncollection.account.report.tax.analysis,model_ncollection_account_report_tax_analysis,account.group_account_readonly,1,1,1,1
 access_nc_tax_drill_line,ncollection.tax.drill.line,model_ncollection_tax_drill_line,account.group_account_readonly,1,0,1,1
+access_nc_report_note_read,ncollection.report.note.read,model_ncollection_report_note,account.group_account_readonly,1,0,0,0
+access_nc_report_note_user,ncollection.report.note.user,model_ncollection_report_note,account.group_account_user,1,1,1,1

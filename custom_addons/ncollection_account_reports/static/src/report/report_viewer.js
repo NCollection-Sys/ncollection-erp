@@ -21,10 +21,11 @@
  * never written to storage.
  */
 import {
-    Component, onMounted, onWillStart, onWillUnmount, useExternalListener, useRef, useState,
+    Component, onMounted, onWillStart, onWillUnmount, useExternalListener, useState,
 } from "@odoo/owl";
+import { Dialog } from "@web/core/dialog/dialog";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useAutofocus, useService } from "@web/core/utils/hooks";
 import { router } from "@web/core/browser/router";
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
@@ -38,7 +39,7 @@ const { DateTime } = luxon;
 // url key <- filter name
 const URL_KEYS = {
     date_from: "nc_df", date_to: "nc_dt", target_move: "nc_tm", company_id: "nc_co",
-    comparison_type: "nc_cmp", comparison_date_from: "nc_cf", comparison_date_to: "nc_ct",
+    comparison_type: "nc_cmp", comparison_count: "nc_cn", basis: "nc_bs", amount_unit: "nc_au", comparison_date_from: "nc_cf", comparison_date_to: "nc_ct",
     journal_ids: "nc_j", account_ids: "nc_a", partner_ids: "nc_p",
 };
 const M2M = ["journal_ids", "account_ids", "partner_ids"];
@@ -53,6 +54,29 @@ const DATE_KEYS = ["date"];
 const DRILL_COLUMNS = ["current_amount", "debit", "credit", "balance"];
 // R03: the tax report figures that open their source journal items (the report marks the rows: nc_cell_drill).
 const CELL_DRILL_COLUMNS = ["balance", "vat_amount", "recoverable_vat", "base", "tax_amount"];
+
+// Filters the bar shows by themselves; everything else a report offers goes under Options.
+const BAR_FILTERS = ["company_id", "date_from", "date_to", "target_move", "comparison_type", "comparison_count",
+                     "comparison_date_from", "comparison_date_to", "partner_scope"];
+const PICKER_ICONS = { journal_ids: "fa-book", account_ids: "fa-list-ol", partner_ids: "fa-users" };
+// A drill hands its filters over once; after that the report keeps the user's own (breadcrumb "back").
+const USED_PRESETS = new WeakSet();
+
+export class NcReportNoteDialog extends Component {
+    static template = "ncollection_account_reports.NoteDialog";
+    static components = { Dialog };
+    static props = { label: String, text: String, onSave: Function, close: Function };
+
+    setup() {
+        this.state = useState({ text: this.props.text });
+        useAutofocus({ refName: "autofocus" });
+    }
+
+    async save(text) {
+        await this.props.onSave(text);
+        this.props.close();
+    }
+}
 
 export class NcReportViewer extends Component {
     static template = "ncollection_account_reports.ReportViewer";
@@ -72,16 +96,15 @@ export class NcReportViewer extends Component {
             collapsed: {},   // group/row key -> true
             shown: {},       // group key -> rows shown
             picker: { field: "", term: "", options: [], active: -1, more: false, loading: false, open: false },
-            exportOpen: false,
+            pop: "",          // the one open panel: period | cmp | opts | more | report | pick_<field> | row_<key>
+            popStyle: "",
+            catalog: null,    // the other reports, read when the switcher is first opened
+            q: "",            // search in the report
             xbrlHelp: false,
             details: {},     // partner id -> { open, loading, rows }
-            moreOpen: false, // the advanced-filters row
-            periodCustom: false, // Custom chosen in the Period list
         });
         this.mounted = false;
         this.pendingState = null;
-        this.exportMenu = useRef("exportMenu");
-        this.exportButton = useRef("exportButton");
         useExternalListener(window, "pointerdown", (ev) => this.onWindowPointerDown(ev), { capture: true });
         useExternalListener(window, "keydown", (ev) => this.onWindowKeydown(ev));
         onWillUnmount(() => browser.clearTimeout(this.searchTimer));
@@ -99,6 +122,12 @@ export class NcReportViewer extends Component {
 
     // ------------------------------------------------------------ state
     initialFilters() {
+        // A drill from another report hands its run's filters over (e.g. Account Balances -> the account's ledger).
+        const preset = this.props.action.context && this.props.action.context.nc_report_filters;
+        if (preset && typeof preset === "object" && !USED_PRESETS.has(preset)) {
+            USED_PRESETS.add(preset);
+            return { ...preset };
+        }
         const cur = router.current || {};
         const filters = {};
         let any = false;
@@ -106,10 +135,7 @@ export class NcReportViewer extends Component {
             try {
                 Object.assign(filters, JSON.parse(cur.nc_x));
                 any = true;
-            } catch (error) {
-            if (error && error.data && error.data.name) {
-                throw error; // a real server error (AccessError, QWeb ...) is not a blocked download
-            }
+            } catch {
                 // a hand-edited URL: ignore the extras, keep the rest
             }
         }
@@ -124,11 +150,6 @@ export class NcReportViewer extends Component {
         }
         if (any) {
             return filters;
-        }
-        // A drill from another report hands its run's filters over (e.g. Account Balances -> the account's ledger).
-        const preset = this.props.action.context && this.props.action.context.nc_report_filters;
-        if (preset && typeof preset === "object") {
-            return { ...preset };
         }
         return LAST[this.model] ? { ...LAST[this.model] } : {};
     }
@@ -149,10 +170,17 @@ export class NcReportViewer extends Component {
     async run(filters) {
         this.state.loading = true;
         this.state.error = "";
-        const data = await this.orm.call("ncollection.report.service", "nc_report_run", [
-            this.model,
-            filters,
-        ]);
+        let data;
+        try {
+            data = await this.orm.call("ncollection.report.service", "nc_report_run", [this.model, filters]);
+        } catch (error) {
+            // the bar goes back to what is on the screen, so closing a panel does not send the failed choice again
+            this.state.loading = false;
+            if (this.state.data) {
+                this.state.values = JSON.parse(JSON.stringify(this.state.data.values));
+            }
+            throw error;
+        }
         if (data.error) {
             this.state.error = data.error;
             this.state.loading = false;
@@ -218,58 +246,72 @@ export class NcReportViewer extends Component {
             this.state.values.partner_ids = [];
             this.notification.add(_t("Partners cleared: pick them again for this scope."), { type: "info" });
         }
-        this.closePicker();
     }
 
     async reset() {
+        this.state.pop = "";
         await this.run({});
     }
 
-    // ------------------------------------------------------ compact filter bar
-    /** Period presets: they only fill From / To (the user still presses Apply); "custom" = whatever is typed. */
-    get periodPresets() {
-        return [
-            ["custom", _t("Custom")], ["this_month", _t("This month")], ["last_month", _t("Last month")],
-            ["this_quarter", _t("This quarter")], ["last_quarter", _t("Last quarter")],
-            ["this_year", _t("This calendar year")], ["last_year", _t("Last calendar year")],
-        ];
+    // ------------------------------------------------------ the filter bar
+    get dirty() {
+        const shown = this.filtersFromValues(this.state.data.values);
+        return JSON.stringify(this.filtersFromValues(this.state.values)) !== JSON.stringify(shown);
     }
 
-    presetRange(key) {
-        const now = DateTime.local();
-        const fmt = (d) => d.toISODate();
-        switch (key) {
-            case "this_month": return [now.startOf("month"), now.endOf("month")].map(fmt);
-            case "last_month": { const d = now.minus({ months: 1 }); return [d.startOf("month"), d.endOf("month")].map(fmt); }
-            case "this_quarter": return [now.startOf("quarter"), now.endOf("quarter")].map(fmt);
-            case "last_quarter": { const d = now.minus({ quarters: 1 }); return [d.startOf("quarter"), d.endOf("quarter")].map(fmt); }
-            case "this_year": return [now.startOf("year"), now.endOf("year")].map(fmt);
-            case "last_year": { const d = now.minus({ years: 1 }); return [d.startOf("year"), d.endOf("year")].map(fmt); }
-        }
-        return null;
-    }
-
-    get periodPreset() {
-        if (this.state.periodCustom) {
-            return "custom";              // the user chose Custom: never snap back to a matching preset
-        }
+    /** Run again only if a choice really changed something. */
+    async applyIfChanged() {
         const v = this.state.values;
-        for (const [key] of this.periodPresets) {
-            const r = this.presetRange(key);
-            if (r && r[0] === v.date_from && r[1] === v.date_to) {
-                return key;
-            }
+        if (v.comparison_type === "custom" && !(v.comparison_date_from && v.comparison_date_to)) {
+            return;                       // still being typed
         }
-        return "custom";
+        if (this.dirty) {
+            await this.apply();
+        }
     }
 
-    applyPeriodPreset(key) {
-        const r = this.presetRange(key);
-        this.state.periodCustom = !r;
-        if (r) {
-            this.state.values.date_from = r[0];
-            this.state.values.date_to = r[1];
-        }
+    async setValue(name, value) {
+        this.state.values[name] = value;
+        await this.applyIfChanged();
+    }
+
+    /** Month, quarter and year around the end of the period on the screen; each steps back and forward. */
+    get periodRows() {
+        const v = this.state.values;
+        const end = DateTime.fromISO(v.date_to || DateTime.local().toISODate());
+        const locale = String(user.lang || "en").startsWith("ar") ? "ar-u-nu-latn" : undefined;
+        const name = {
+            month: (d) => d.toFormat("LLLL yyyy", locale ? { locale } : {}),
+            quarter: (d) => _t("Q%(quarter)s %(year)s", { quarter: d.quarter, year: d.year }),
+            year: (d) => String(d.year),
+        };
+        return ["month", "quarter", "year"].map((unit) => {
+            const from = end.startOf(unit), to = end.endOf(unit);
+            return {
+                unit, from, label: name[unit](from),
+                active: v.date_from === from.toISODate() && v.date_to === to.toISODate(),
+            };
+        });
+    }
+
+    async stepPeriod(row, step) {
+        const day = row.from.plus({ [row.unit + "s"]: step });
+        this.state.values.date_from = day.startOf(row.unit).toISODate();
+        this.state.values.date_to = day.endOf(row.unit).toISODate();
+        await this.applyIfChanged();
+    }
+
+    async setComparison(value) {
+        this.state.values.comparison_type = value;
+        await this.applyIfChanged();
+    }
+
+    get comparisonText() {
+        const v = this.state.data.values;
+        const option = this.field("comparison_type").options.find((o) => o[0] === v.comparison_type);
+        const text = option ? option[1] : "";
+        return v.comparison_count > 1 && ["previous_period", "previous_year"].includes(v.comparison_type)
+            ? `${text} × ${v.comparison_count}` : text;
     }
 
     /** The Customers / Suppliers / All switch of the statement (the report's own partner_scope filter). */
@@ -277,52 +319,165 @@ export class NcReportViewer extends Component {
         return this.state.data ? this.state.data.filters.find((f) => f.name === "partner_scope" && f.type === "selection") : null;
     }
 
-    setScope(value) {
+    async setScope(value) {
         if (this.state.values.partner_scope !== value) {
             this.state.values.partner_scope = value;
             this.onScopeChange();
+            await this.applyIfChanged();
         }
     }
 
-    get moreExtraFilters() {
-        return this.extraFilters.filter((f) => f.name !== "partner_scope");
+    get pickerFields() {
+        return this.state.data.filters.filter((f) => f.type === "many2many");
     }
 
-    get hasMoreFilters() {
-        return ["target_move", "comparison_type", "journal_ids", "account_ids"].some((n) => this.has(n))
-            || (this.has("company_id") && this.multiCompany) || this.moreExtraFilters.length > 0;
+    pickerIcon(field) {
+        return PICKER_ICONS[field.name] || "fa-filter";
     }
 
-    /** How many advanced filters differ from the report's own default (sent by the server per filter), so a folded
-     *  row never hides an active filter: Entries incl. drafts, another company, comparison, journals / accounts,
-     *  every extra filter of any type. */
-    get moreFiltersCount() {
-        const v = this.state.values;
-        const differs = (f) => {
-            const val = v[f.name];
-            if (f.type === "many2many") {
-                return (val || []).length > 0;
-            }
-            if ("default" in f) {
-                return (val ?? false) !== (f.default ?? false) && !(val === "" && !f.default);
-            }
-            return f.type === "boolean" ? !!val : false;
-        };
-        let n = 0;
-        for (const name of ["target_move", "comparison_type", "journal_ids", "account_ids"]) {
-            if (this.has(name) && differs(this.field(name))) {
-                n++;
-            }
+    pickerText(field) {
+        const chosen = this.state.data.values[field.name] || [];
+        if (!chosen.length) {
+            return field.label;
         }
-        if (this.has("company_id") && this.multiCompany && differs(this.field("company_id"))) {
-            n++;
+        return chosen.length === 1 ? chosen[0].name : `${field.label}: ${chosen.length}`;
+    }
+
+    get optionFields() {
+        return this.state.data.filters.filter((f) => !BAR_FILTERS.includes(f.name) && f.type !== "many2many"
+            && !(f.name === "comparison_count"));
+    }
+
+    /** How many options differ from the report's own default (sent by the server per filter), so a closed panel never
+     *  hides an active one. */
+    get optionsCount() {
+        const v = this.state.data.values;
+        const names = this.optionFields.map((f) => f.name).concat(["target_move"]);
+        if (this.multiCompany) {
+            names.push("company_id");
         }
-        for (const f of this.moreExtraFilters) {
-            if (differs(f)) {
-                n++;
+        return this.state.data.filters.filter((f) => names.includes(f.name) && "default" in f
+            && (v[f.name] || false) !== (f.default || false)).length;
+    }
+
+    // ------------------------------------------------------ panels
+    async togglePop(name, ev) {
+        const open = this.state.pop === name;
+        // a line's menu is placed beside its button on the screen, so the table's own scrolling never cuts it
+        const box = ev && ev.currentTarget.getBoundingClientRect();
+        await this.closePop();
+        if (open) {
+            return;
+        }
+        if (box) {
+            const x = Math.max(8, Math.min(box.left, window.innerWidth - 210));
+            const y = Math.min(box.bottom + 4, window.innerHeight - 190);
+            this.state.popStyle = `--nc-pop-x: ${x}px; --nc-pop-y: ${y}px`;
+        }
+        this.state.pop = name;
+        this.state.xbrlHelp = false;
+        if (name === "report" && !this.state.catalog) {
+            const data = await this.orm.call("ncollection.report.service", "nc_report_catalog", []);
+            this.state.catalog = data.categories
+                .map((c) => ({ ...c, reports: c.reports.filter((r) => r.action_type === "ir.actions.client") }))
+                .filter((c) => c.reports.length);
+        }
+    }
+
+    /** Close the open panel; typed values that changed run the report. */
+    async closePop() {
+        if (!this.state.pop) {
+            return;
+        }
+        this.state.pop = "";
+        this.closePicker();
+        await this.applyIfChanged();
+    }
+
+    async togglePicker(field) {
+        const open = this.state.pop === "pick_" + field.name;
+        await this.togglePop("pick_" + field.name);
+        if (!open) {
+            this.openPicker(field);
+            browser.setTimeout(() => document.getElementById("f_pick_" + field.name)?.focus(), 0);
+        }
+    }
+
+    openReport(report) {
+        this.state.pop = "";
+        return this.action.doAction(report.action_id, { stackPosition: "replaceCurrentAction" });
+    }
+
+    // ------------------------------------------------------ what one line offers
+    noteOf(row) {
+        return row.note_key && this.state.data.notes.find((n) => n.key === row.note_key);
+    }
+
+    rowActions(row) {
+        const out = [];
+        const add = (id, label, run) => out.push({ id, label, run });
+        const v = this.state.data.values;
+        const same = { date_from: v.date_from, date_to: v.date_to, target_move: v.target_move, company_id: v.company_id };
+        if (row.account_id && !row.partner_id) {
+            if (!this.isLedger) {
+                add("gl", _t("General Ledger"), () => this.openEngine("general_ledger", { ...same, account_ids: [row.account_id] }));
+                add("items", _t("Journal Items"), () => this.drillRow(row));
             }
+            add("account", _t("Open account"), () => this.openRecord({ model: "account.account", id: row.account_id }));
         }
-        return n;
+        if (row.partner_id && !row.account_id) {
+            const scope = v.partner_scope ? { partner_scope: v.partner_scope } : {};
+            if (!this.isLedger) {
+                add("pl", _t("Partner Ledger"), () => this.openEngine("partner_ledger", { ...same, ...scope, partner_ids: [row.partner_id] }));
+            }
+            add("partner", _t("Open contact"), () => this.openRecord({ model: "res.partner", id: row.partner_id }));
+        }
+        if (row.tax_id) {
+            add("tax", _t("Open tax"), () => this.openRecord({ model: "account.tax", id: row.tax_id }));
+        }
+        if (row.note_key && this.state.data.can_note) {
+            add("note", this.noteOf(row) ? _t("Edit note") : _t("Add a note"), () => this.editNote(row));
+        }
+        return out;
+    }
+
+    runRowAction(entry) {
+        this.state.pop = "";
+        return entry.run();
+    }
+
+    openEngine(name, filters) {
+        return this.action.doAction("ncollection_account_reports.action_nc_view_" + name,
+                                    { additionalContext: { nc_report_filters: filters } });
+    }
+
+    openStatement(row) {
+        const v = this.state.data.values;
+        return this.openEngine("partner_statement", {
+            date_from: v.date_from, date_to: v.date_to, target_move: v.target_move, company_id: v.company_id,
+            partner_scope: v.partner_scope, partner_ids: [row.partner_id],
+        });
+    }
+
+    get isStatement() {
+        return this.model === "ncollection.account.report.statement";
+    }
+
+    editNote(row) {
+        const { model, id } = this.state.data.wizard;
+        this.dialog.add(NcReportNoteDialog, {
+            label: row.account_id ? this.accountLabel(row.account_id) : row.partner_id ? this.partnerLabel(row.partner_id) : String(row.label || ""),
+            text: (this.noteOf(row) || {}).text || "",
+            onSave: async (text) => {
+                this.state.data.notes = await this.orm.call("ncollection.report.service", "nc_report_note_save",
+                                                            [model, id, row.note_key, text]);
+            },
+        });
+    }
+
+    async openUnposted() {
+        const { model, id } = this.state.data.wizard;
+        return this.action.doAction(await this.orm.call("ncollection.report.service", "nc_report_unposted", [model, id]));
     }
 
     /** Scope as toggle buttons: Left / Right (mirrored in RTL) move the choice, like a segmented control. */
@@ -372,6 +527,26 @@ export class NcReportViewer extends Component {
     }
 
     // ------------------------------------------------------ report shape
+    /** The row above the headings that names each pair of columns (Trial Balance); empty when no column has one. */
+    get headerGroups() {
+        const out = [];
+        for (const col of this.columns) {
+            const last = out[out.length - 1];
+            if (last && last.label === (col.group || "")) {
+                last.span++;
+            } else {
+                out.push({ label: col.group || "", span: 1 });
+            }
+        }
+        return out.some((g) => g.label) ? out : [];
+    }
+
+    /** How many leading cells a ledger's account / partner heading covers: everything before the first amount. */
+    get sectionSpan() {
+        const i = this.columns.findIndex((c) => this.isMoney(c));
+        return Math.max(1, i < 0 ? this.columns.length : i);
+    }
+
     get columns() {
         return this.state.data ? this.state.data.columns : [];
     }
@@ -420,9 +595,14 @@ export class NcReportViewer extends Component {
         return this.isLedger ? this.ledgerBody() : this.treeBody();
     }
 
+    get query() {
+        return this.state.q.trim().toLowerCase();
+    }
+
     ledgerBody() {
         const out = [];
         const rows = this.state.data.rows;
+        const all = { debit: 0, credit: 0, closing: 0 };
         let i = 0;
         while (i < rows.length) {
             const head = rows[i];
@@ -437,7 +617,13 @@ export class NcReportViewer extends Component {
             const closing = items.length ? items[items.length - 1].running_balance : head.running_balance;
             const debit = items.reduce((s, r) => s + (r.debit || 0), 0);
             const credit = items.reduce((s, r) => s + (r.credit || 0), 0);
-            out.push({ kind: "section", key, row: head, count: items.length, closed, closing });
+            if (this.query && !this.sectionLabel(head).toLowerCase().includes(this.query)) {
+                continue;
+            }
+            all.debit += debit;
+            all.credit += credit;
+            all.closing += closing;
+            out.push({ kind: "section", key, row: head, count: items.length, closed, closing, debit, credit });
             if (!closed) {
                 out.push({ kind: "opening", key: key + "o", row: head });
                 const limit = this.state.shown[key] || PAGE;
@@ -447,6 +633,9 @@ export class NcReportViewer extends Component {
                 }
                 out.push({ kind: "total", key: key + "t", head, debit, credit, closing });
             }
+        }
+        if (out.filter((r) => r.kind === "section").length > 1) {
+            out.push({ kind: "ledgergrand", key: "all", ...all });
         }
         return out;
     }
@@ -461,7 +650,10 @@ export class NcReportViewer extends Component {
         let hideBelow = null;
         rows.forEach((row, idx) => {
             const level = row.level || 0;
-            if (hideBelow !== null) {
+            if (this.query && !(level && String(row.label || row.partner_name || "").toLowerCase().includes(this.query))) {
+                return;                       // searching: only the lines that match, whatever is folded
+            }
+            if (hideBelow !== null && !this.query) {
                 if (level > hideBelow) {
                     return;
                 }
@@ -482,6 +674,9 @@ export class NcReportViewer extends Component {
     detailBody(rows) {
         const out = [];
         for (const row of rows) {
+            if (this.query && !String(row.partner_name || row.label || "").toLowerCase().includes(this.query)) {
+                continue;
+            }
             const d = this.state.details[row.partner_id];
             out.push({ kind: "row", key: "p" + row.partner_id, row, level: 0, hasChildren: false,
                        hasDetail: true, closed: !(d && d.open) });
@@ -541,6 +736,10 @@ export class NcReportViewer extends Component {
         this.state.collapsed = next;
     }
 
+    get allFolded() {
+        return Object.values(this.state.collapsed).some(Boolean);
+    }
+
     showMore(group) {
         this.state.shown[group] = (this.state.shown[group] || PAGE) + PAGE;
     }
@@ -550,15 +749,33 @@ export class NcReportViewer extends Component {
         return col.type === "monetary" || PCT_KEYS.includes(col.key);
     }
 
-    amount(value, col) {
-        if (PCT_KEYS.includes(col.key)) {
-            return formatFloat(value || 0, { digits: [16, 2] }) + "%";
+    /** What a cell shows: nothing for a heading without a figure, brackets below zero, the chosen unit. */
+    amount(value, col, row) {
+        if (value === null || value === undefined) {
+            return "";
         }
-        return formatFloat(value || 0, { digits: [16, this.state.data.currency.digits] });
+        if (PCT_KEYS.includes(col.key)) {
+            if (col.key === "variance_pct" && row && (!row.previous_amount || row.style === "section")) {
+                return "";                    // no percentage of nothing
+            }
+            return formatFloat(value || 0, { digits: [16, 1] }) + "%";
+        }
+        return this.money(value);
     }
 
     money(value) {
-        return formatFloat(value || 0, { digits: [16, this.state.data.currency.digits] });
+        const { factor, digits } = this.state.data.unit;
+        const shown = Number(((value || 0) / factor).toFixed(digits)) || 0;
+        const text = formatFloat(Math.abs(shown), { digits: [16, digits] });
+        return shown < 0 ? `(${text})` : text;
+    }
+
+    amountClass(row, col) {
+        const value = row[col.key];
+        if (col.key === "variance_pct") {
+            return !value || !row.previous_amount ? " is-zero" : value * (row.trend || 1) > 0 ? " is-up" : " is-down";
+        }
+        return (value ? "" : " is-zero") + (this.isNegative(value) ? " is-neg" : "");
     }
 
     isNegative(value) {
@@ -683,6 +900,16 @@ export class NcReportViewer extends Component {
         return this.groupBy === "partner_id" ? this.partnerLabel(row.partner_id) : this.accountLabel(row.account_id);
     }
 
+    sectionCode(row) {
+        const a = this.groupBy === "account_id" && this.state.data.accounts[row.account_id];
+        return a ? a.code : "";
+    }
+
+    sectionName(row) {
+        const a = this.groupBy === "account_id" && this.state.data.accounts[row.account_id];
+        return a ? a.name : this.sectionLabel(row);
+    }
+
     sectionLink(row) {
         return this.groupBy === "partner_id" && row.partner_id
             ? { model: "res.partner", id: row.partner_id }
@@ -713,24 +940,7 @@ export class NcReportViewer extends Component {
     // ----------------------------------------------------------- header
     get periodText() {
         const p = this.state.data.period;
-        if (!p.from && !p.to) {
-            return "";
-        }
-        return `${p.from ? this.date(p.from) : "…"} → ${p.to ? this.date(p.to) : "…"}`;
-    }
-
-    get chips() {
-        const out = [];
-        for (const f of this.state.data.filters) {
-            if (!M2M.includes(f.name)) {
-                continue;
-            }
-            const sel = this.state.data.values[f.name] || [];
-            if (sel.length) {
-                out.push({ label: f.label, text: sel.map((r) => r.name).join(", ") });
-            }
-        }
-        return out;
+        return this.state.data.period_name || (p.to ? this.date(p.to) : "");
     }
 
     has(name) {
@@ -769,7 +979,6 @@ export class NcReportViewer extends Component {
                                   loading: false, open: true };
         }
         this.state.picker.open = true;
-        this.closeExport();
         this.fetchSuggestions(field, this.state.picker.term, false);
     }
 
@@ -817,12 +1026,7 @@ export class NcReportViewer extends Component {
     onPickerKeydown(field, ev) {
         const picker = this.state.picker;
         if (ev.key === "Escape") {
-            if (picker.open) {
-                ev.preventDefault();
-                ev.stopPropagation();
-                this.closePicker();
-            }
-            return;
+            return;                       // the panel closes with its list (onWindowKeydown)
         }
         if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
             ev.preventDefault();
@@ -884,89 +1088,20 @@ export class NcReportViewer extends Component {
     }
 
     // ------------------------------------------------------ dropdowns
-    toggleExport() {
-        if (this.state.exportOpen) {
-            this.closeExport();
-            return;
-        }
-        this.closePicker();
-        this.state.exportOpen = true;
-        this.state.xbrlHelp = false;
-    }
-
-    closeExport(restoreFocus = false) {
-        if (!this.state.exportOpen) {
-            return;
-        }
-        this.state.exportOpen = false;
-        this.state.xbrlHelp = false;
-        if (restoreFocus) {
-            this.exportButton.el?.focus();
-        }
-    }
-
-    onExportKeydown(ev) {
-        if (ev.key === "Escape") {
-            ev.preventDefault();
-            ev.stopPropagation();
-            this.closeExport(true);
-            return;
-        }
-        if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp" && ev.key !== "Home" && ev.key !== "End") {
-            return;
-        }
-        ev.preventDefault();
-        if (!this.state.exportOpen) {
-            this.state.exportOpen = true;
-            return;
-        }
-        const items = [...(this.exportMenu.el?.querySelectorAll('[role="menuitem"]:not([disabled])') || [])];
-        if (!items.length) {
-            return;
-        }
-        const i = items.indexOf(document.activeElement);
-        let next = 0;
-        if (ev.key === "End") {
-            next = items.length - 1;
-        } else if (ev.key === "ArrowDown") {
-            next = i < 0 ? 0 : (i + 1) % items.length;
-        } else if (ev.key === "ArrowUp") {
-            next = i <= 0 ? items.length - 1 : i - 1;
-        }
-        items[next].focus();
-    }
-
-    // One window listener closes whatever is open when the user presses or taps OUTSIDE it (capture phase: the
-    // click is not swallowed and nothing else is triggered, no refresh, no download), and on Escape.
+    // One window listener closes the open panel when the user presses or taps OUTSIDE it (capture phase: the click is
+    // not swallowed and nothing else is triggered), and on Escape.
     onWindowPointerDown(ev) {
-        const target = ev.target;
-        if (this.state.exportOpen && !this.exportMenu.el?.contains(target)) {
-            this.closeExport();
-        }
-        if (this.state.picker.open) {
-            const box = target.closest && target.closest(".o_nc_rep__f--picker");
-            if (!box || box.dataset.field !== this.state.picker.field) {
-                this.closePicker();
-            }
-        }
-    }
-
-    onExportFocusout(ev) {
-        // Tab away from the menu closes it (focus moved to something outside it)
-        if (this.state.exportOpen && ev.relatedTarget && !this.exportMenu.el?.contains(ev.relatedTarget)) {
-            this.closeExport();
+        const box = ev.target.closest && ev.target.closest(".o_nc_rep__pop-box");
+        if (this.state.pop && (!box || box.dataset.pop !== this.state.pop)) {
+            this.closePop();
         }
     }
 
     onWindowKeydown(ev) {
-        if (ev.key !== "Escape") {
-            return;
-        }
-        if (this.state.exportOpen) {
-            this.closeExport(true);
-        }
-        if (this.state.picker.open) {
-            this.closePicker();
+        if (ev.key === "Escape" && this.state.pop) {
+            const button = document.querySelector(`.o_nc_rep__pop-box[data-pop="${this.state.pop}"] button`);
+            this.closePop();
+            button?.focus();
         }
     }
 
@@ -975,7 +1110,7 @@ export class NcReportViewer extends Component {
     // report action Export's PDF uses (nc_report_export: same report, same wizard record holding the filters, same
     // print payload and template), so what the tab shows is what Export would save.
     async printReport() {
-        this.state.exportOpen = false;
+        this.state.pop = "";
         const act = await this.orm.call("ncollection.report.service", "nc_report_export", [
             this.state.data.wizard.model, this.state.data.wizard.id, "pdf",
         ]);
@@ -985,7 +1120,7 @@ export class NcReportViewer extends Component {
 
     // ----------------------------------------------------------- export
     async exportReport(kind) {
-        this.state.exportOpen = false;
+        this.state.pop = "";
         const act = await this.orm.call("ncollection.report.service", "nc_report_export", [
             this.state.data.wizard.model, this.state.data.wizard.id, kind,
         ]);
@@ -1000,7 +1135,10 @@ export class NcReportViewer extends Component {
         // report in a tab instead of leaving the user with a stack-trace dialog.
         try {
             return await this.action.doAction(act);
-        } catch {
+        } catch (error) {
+            if (error && error.data && error.data.name) {
+                throw error; // a real server error (AccessError, QWeb ...) is not a blocked download
+            }
             const ids = (act.context && act.context.active_ids) || [this.state.data.wizard.id];
             this.notification.add(
                 _t("The PDF download was blocked by the browser or a download manager. Opening the report in a new tab instead."),

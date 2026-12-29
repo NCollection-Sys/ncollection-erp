@@ -121,7 +121,12 @@ class TestReportIsolation(AccountTestInvoicingCommon):
 
         Rule = self.env['ir.rule'].sudo()
         unscoped = []
-        for model in accesses.mapped('model_id'):
+        # Not a run and not a figure: the company's own remark on a line, shared by its accountants on purpose. It is
+        # scoped to the company instead, and that is asserted here so the exemption cannot outlive its rule.
+        note = self.env['ir.model'].sudo()._get('ncollection.report.note')
+        self.assertTrue(any('company_ids' in (rule.domain_force or '') for rule in Rule.search(
+            [('model_id', '=', note.id), ('global', '=', True)])), 'report notes must stay inside their company')
+        for model in accesses.mapped('model_id') - note:
             rules = Rule.search([('model_id', '=', model.id),
                                  ('global', '=', True)])
             if not any(self._nc_is_own_records_domain(rule.domain_force)

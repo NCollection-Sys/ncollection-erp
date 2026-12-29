@@ -52,11 +52,13 @@
             .nc-hd .logo { height: 10.5mm; max-width: 42mm; }
             .nc-hd .co { font-size: 10.5pt; font-weight: bold; color: #1b2a3a; }
             .nc-hd .addr { font-size: 7pt; color: #5f7185; line-height: 1.3; }
-            .nc-hd .ttl { font-size: 13pt; font-weight: bold; }
-            .nc-hd .sub { font-size: 7.6pt; color: #5f7185; }
+            .nc-hd .ttl { font-size: 15pt; font-weight: bold; line-height: 1.2; color: <t t-out="p['brand']['color']"/>; }
+            .nc-hd .alt { font-size: 8pt; color: #7b8b95; }
+            .nc-hd .sub { font-size: 8pt; font-weight: bold; color: #1b2a3a; }
             .nc-ltr .nc-hd .tr { text-align: right; }
             .nc-rtl .nc-hd .tr { text-align: left; }
-            .nc-hd-rule { height: 0; font-size: 0; line-height: 0; margin-top: 3px; }
+            .nc-hd-rule { width: 100%; margin-top: 5px; }
+            .nc-hd-rule td { height: 2.4px; font-size: 0; line-height: 0; }
 
             /* ---- running footer (every page) ---- */
             .nc-ft { width: 100%; border-top: 0.6pt solid #b9c5d3; font-size: 7pt; color: #5f7185; }
@@ -81,8 +83,8 @@
 
             /* ---- summary band ---- */
             .nc-sum { width: 100%; border-collapse: separate; border-spacing: 0; margin: 2px 0 9px 0; }
-            .nc-sum td { padding: 5px 9px 5px 9px; background: #f4f7fa; border-top: 2px solid #c9d5e2; }
-            .nc-sum td.strong { background: #eaf1f8; border-top: 2px solid <t t-out="p['brand']['color']"/>; }
+            .nc-sum td { padding: 6px 10px; background: #f4f8fa; }
+            .nc-sum td.strong { background: #fff4df; }
             .nc-sum .l { font-size: 7.2pt; color: #5f7185; }
             .nc-sum .v { font-size: 12pt; font-weight: bold; }
             .nc-ltr .nc-sum td { border-right: 4px solid #ffffff; }
@@ -93,26 +95,45 @@
             .nc-t { width: 100%; table-layout: fixed; }
             .nc-t thead { display: table-header-group; }
             .nc-t tr { page-break-inside: avoid; }
-            .nc-t th { background: #e8eef5; font-size: 7.4pt; font-weight: bold; padding: 3.2px 5px; color: #1b2a3a; border-top: 1px solid <t t-out="p['brand']['color']"/>; border-bottom: 1px solid #9fb1c5; }
+            .nc-t th { font-size: 7.8pt; font-weight: bold; padding: 4px 5px; color: <t t-out="p['brand']['color']"/>; border-bottom: 1.2pt solid <t t-out="p['brand']['color']"/>; }
+            .nc-t tr.grp th { text-align: center; color: #1b2a3a; border-bottom: 1px solid #cfdde5; }
+            .nc-t tr.grp th.none { border-bottom: 0; }
             .nc-ltr .nc-t th { text-align: left; }
             .nc-rtl .nc-t th { text-align: right; }
             .nc-ltr .nc-t th.num, .nc-ltr .nc-t td.num { text-align: right; }
             .nc-rtl .nc-t th.num, .nc-rtl .nc-t td.num { text-align: left; }
-            .nc-t td { padding: 2.3px 5px; border-bottom: 1px solid #e1e8f0; }
+            .nc-t td { padding: 3px 5px; border-bottom: 1px solid #edf2f5; }
             .nc-ltr .nc-t td { text-align: left; }
             .nc-rtl .nc-t td { text-align: right; }
             .nc-t td.num, .nc-t td.dt { white-space: nowrap; }
             .nc-t .n { direction: ltr; unicode-bidi: embed; display: inline-block; }
             .nc-t td.zero { color: #9aa8b8; }
             .nc-t td.txt { word-wrap: break-word; }
-            .nc-t tr.sec-title th { background: #ffffff; border-top: 0; border-bottom: 1px solid <t t-out="p['brand']['color']"/>; font-size: 9pt; padding: 5px 5px 3px 5px; color: <t t-out="p['brand']['color']"/>; }
+            .nc-t tr.sec-title th { border-bottom: 0; font-size: 9.6pt; padding: 6px 5px 2px 5px; }
             .nc-t tr.sec-title th .cont { font-weight: normal; font-size: 7pt; color: #5f7185; }
 
             /* accounting hierarchy: weight and rules, not boxes */
             .nc-t tr.opening td { background: #f6f8fb; color: #43566b; font-style: italic; }
-            .nc-t tr.sub td { font-weight: bold; background: #f0f4f8; border-top: 0.8pt solid #9fb1c5; border-bottom: 0.8pt solid #9fb1c5; }
-            .nc-t tr.section td { font-weight: bold; background: #eef3f8; border-top: 0.8pt solid #9fb1c5; }
-            .nc-t tr.grand td { font-weight: bold; font-size: 9pt; background: #e8eef5; border-top: 1.2pt solid #1b2a3a; border-bottom: 3pt double #1b2a3a; }
+            .nc-t tr.sub td { font-weight: bold; border-top: 1px solid #1b2a3a; border-bottom: 0; }
+            .nc-t tr.section td { font-weight: bold; font-size: 9pt; color: <t t-out="p['brand']['color']"/>; padding-top: 8px; border-bottom: 0; }
+            .nc-t tr.total td { font-weight: bold; border-top: 1px solid #1b2a3a; border-bottom: 0; padding-top: 4px; padding-bottom: 4px; }
+            .nc-t tr.grand td { font-weight: bold; font-size: 9.2pt; background: #fff4df; border-top: 1.2pt solid <t t-out="p['brand']['color']"/>; border-bottom: 3pt double <t t-out="p['brand']['color']"/>; padding-top: 5px; padding-bottom: 5px; }
+            .nc-t tr.group td { font-weight: bold; }
+            .nc-cur { font-size: 7.6pt; color: #7b8b95; margin: 0 0 2px 0; }
+            .nc-ltr .nc-cur { text-align: right; }
+            .nc-rtl .nc-cur { text-align: left; }
+            .nc-notes { margin-top: 10px; font-size: 7.8pt; color: #43566b; }
+            .nc-sign { width: 100%; }
+            .nc-sign .gap { height: 52px; }
+            .nc-sign td { width: 50%; font-size: 8pt; color: #5f7185; }
+            .nc-sign div { width: 62%; border-top: 1px solid #9fb1c5; padding-top: 4px; }
+            .nc-age { width: 100%; margin-top: 12px; }
+            .nc-age td { width: 20%; padding: 6px 8px; background: #f4f8fa; font-size: 7.4pt; color: #5f7185; }
+            .nc-age td.od { background: #fff4df; }
+            .nc-age b { display: block; font-size: 9.4pt; color: #1b2a3a; }
+            .nc-ltr .nc-age td { border-right: 4px solid #ffffff; }
+            .nc-rtl .nc-age td { border-left: 4px solid #ffffff; }
+            .nc-h4 { font-size: 9pt; font-weight: bold; color: <t t-out="p['brand']['color']"/>; margin: 14px 0 4px 0; }
             .nc-t tr.l1 td { font-weight: bold; }
             .nc-t tr.l3 td { color: #2d3b4b; }
             .nc-ltr .nc-t tr.l1 td:first-child { padding-left: 15px; }
@@ -156,13 +177,15 @@
                         </td>
                         <td class="tr" width="45%">
                             <div class="ttl" t-out="p['title']"/>
-                            <div class="sub" t-if="p['period']">
-                                <span t-out="p['period']"/> · <span t-out="p['currency']"/>
-                            </div>
+                            <div class="alt" t-if="p['title_alt']" t-out="p['title_alt']"/>
+                            <div class="sub" t-if="p['period_name']" t-out="p['period_name']"/>
                         </td>
                     </tr>
                 </table>
-                <div class="nc-hd-rule" t-attf-style="border-bottom: 1.6pt solid #{p['brand']['color']};"/>
+                <!-- the brand rule with its short saffron end; cells, because this WebKit has no gradient on a border -->
+                <table border="0" cellspacing="0" cellpadding="0" class="nc-hd-rule">
+                    <tr><td width="82%" t-attf-style="background: #{p['brand']['color']};"/><td width="18%" style="background: #f4a62a;"/></tr>
+                </table>
             </div>
         </div>
         <div class="article" t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
@@ -182,7 +205,7 @@
                             <span t-if="p['co']['contacts']"> · <span t-out="' · '.join(p['co']['contacts'])"/></span>
                         </td>
                         <td class="c" width="34%">
-                            <span t-out="p['generated']"/> · <span t-out="p['user']"/>
+                            Printed on <span t-out="p['generated']"/> · <span t-out="p['user']"/>
                         </td>
                         <td class="r" width="28%">
                             Page <span class="page"/> of <span class="topage"/>
@@ -204,9 +227,6 @@
                         <div class="muted" t-if="party['code']"><span t-out="p['code_label']"/>: <span t-out="party['code']"/></div>
                         <div class="muted" t-foreach="party['lines']" t-as="ln"><span t-out="ln"/></div>
                         <div class="muted" t-if="party['vat']"><span t-out="party['vat']['label']"/>: <span t-out="party['vat']['value']"/></div>
-                    </t>
-                    <t t-else="">
-                        <h1 t-out="p['title']"/>
                     </t>
                 </td>
                 <td class="m" width="40%">
@@ -238,6 +258,9 @@
                     <col t-foreach="range(len(p['columns']))" t-as="i" t-attf-style="width:#{p['widths'][i]}%"/>
                 </colgroup>
                 <thead>
+                    <tr class="grp" t-if="p.get('groups') and not sec['title']">
+                        <th t-foreach="p['groups']" t-as="grp" t-att-colspan="grp[1]" t-att-class="'' if grp[0] else 'none'" t-out="grp[0]"/>
+                    </tr>
                     <tr class="sec-title" t-if="sec['title']">
                         <th t-att-colspan="len(p['columns'])">
                             <span t-out="sec['title']"/>
@@ -268,9 +291,17 @@
                 <t t-set="summary" t-value="p['summary']"/>
                 <t t-call="ncollection_account_reports.nc_print_layout">
                     <t t-call="ncollection_account_reports.nc_print_head"/>
+                    <div class="nc-cur" t-out="p['currency_note']"/>
                     <t t-foreach="p['sections']" t-as="sec">
                         <t t-call="ncollection_account_reports.nc_print_table"/>
                     </t>
+                    <div class="nc-notes" t-if="p['notes']">
+                        <div t-foreach="p['notes']" t-as="note"><b t-out="note[0]"/>. <t t-out="note[1]"/></div>
+                    </div>
+                    <table border="0" cellspacing="0" cellpadding="0" class="nc-sign" style="page-break-inside: avoid;">
+                        <tr><td class="gap" colspan="2"/></tr>
+                        <tr><td><div>Prepared by</div></td><td><div>Approved by</div></td></tr>
+                    </table>
                 </t>
             </t>
         </t>
@@ -294,6 +325,13 @@
                             <t t-foreach="d['sections']" t-as="sec">
                                 <t t-call="ncollection_account_reports.nc_print_table"/>
                             </t>
+                            <t t-if="d['ageing']">
+                                <div class="nc-h4">Balance ageing</div>
+                                <table border="0" cellspacing="0" cellpadding="0" class="nc-age" style="page-break-inside: avoid; margin-top: 0;">
+                                    <tr><td t-foreach="d['ageing']" t-as="age" t-att-class="'od' if age_index and age[2] else ''"><span t-out="age[0]"/><b><span class="n" style="direction:ltr;unicode-bidi:embed;" t-out="age[1]"/></b></td></tr>
+                                </table>
+                            </t>
+                            <div class="nc-notes" t-out="d['closing_note']"/>
                         </div>
                     </t>
                 </t>

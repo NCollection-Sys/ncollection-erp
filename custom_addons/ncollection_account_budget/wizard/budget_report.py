@@ -46,6 +46,9 @@ class NcollectionBudgetActualReport(models.TransientModel):
     def _nc_report_title(self):
         return self.env._("Budget vs Actual")
 
+    def _nc_supports_comparison(self):
+        return False                      # it compares with the budget, never with another period
+
     def _nc_label_column(self):
         return self.env._("Account")
 

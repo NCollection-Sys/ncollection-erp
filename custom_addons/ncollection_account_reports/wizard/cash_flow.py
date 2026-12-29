@@ -117,6 +117,12 @@ class NcollectionCashFlow(models.TransientModel):
         # FPA §Cash Flow names the first column "Category", not "Account".
         return self.env._("Category")
 
+    def _nc_heading_totals(self):
+        return {'section_%s' % key: key for key in ('operating', 'investing', 'financing')}
+
+    def _nc_grand_keys(self):
+        return ('net_change',)
+
     def _nc_report_action_ref(self):
         # Unique report_name per action — sharing one renders every wizard
         # against the FIRST action's model (see report_templates.xml).
@@ -253,22 +259,22 @@ class NcollectionCashFlow(models.TransientModel):
         def row(label, key, level=1):
             return self._nc_comparison_row(
                 label, current.get(key, 0.0), previous.get(key, 0.0),
-                level=level)
+                level=level, key=key)
 
-        def header(label):
-            return self._nc_comparison_row(label, 0.0, 0.0, level=0)
+        def header(label, key):
+            return self._nc_comparison_row(label, 0.0, 0.0, level=0, key='section_' + key)
 
         return [
-            header(self.env._("OPERATING ACTIVITIES")),
+            header(self.env._("OPERATING ACTIVITIES"), 'operating'),
             row(self.env._("Net profit for the period"), 'net_profit', 2),
             row(self.env._("Add back: depreciation (non-cash)"),
                 'depreciation', 2),
             row(self.env._("Movement in working capital"),
                 'working_capital', 2),
             row(self.env._("Net cash from operating activities"), 'operating'),
-            header(self.env._("INVESTING ACTIVITIES")),
+            header(self.env._("INVESTING ACTIVITIES"), 'investing'),
             row(self.env._("Net cash from investing activities"), 'investing'),
-            header(self.env._("FINANCING ACTIVITIES")),
+            header(self.env._("FINANCING ACTIVITIES"), 'financing'),
             row(self.env._("Net cash from financing activities"), 'financing'),
             row(self.env._("NET CHANGE IN CASH"), 'net_change', 0),
             # The reconciliation, on the face of the statement: these two cash

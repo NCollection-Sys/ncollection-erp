@@ -56,13 +56,10 @@ class NcTrialBalanceOca(models.TransientModel):
         return 'ncollection_account_reports_oca.action_report_trial_balance_oca'
 
     def _nc_columns(self):
-        return [
-            {'key': 'label', 'label': self.env._("Account"), 'type': 'char'},
-            {'key': 'opening_balance', 'label': self.env._("Opening"), 'type': 'monetary'},
-            {'key': 'debit', 'label': self.env._("Debit"), 'type': 'monetary'},
-            {'key': 'credit', 'label': self.env._("Credit"), 'type': 'monetary'},
-            {'key': 'closing_balance', 'label': self.env._("Closing"), 'type': 'monetary'},
-        ]
+        return self._nc_trial_columns()
+
+    def _nc_display_lines(self, rows):
+        return self._nc_trial_display(rows, by_class=not self.show_hierarchy)
 
     # ------------------------------------------------------------------ OCA
     def _nc_oca_values(self):

@@ -2,198 +2,173 @@
 <templates xml:space="preserve">
 
     <t t-name="ncollection_account_reports.ReportViewer">
-        <div class="o_nc_rep">
+        <div class="o_nc_rep" t-att-class="{'is-loading': state.loading and state.data}">
             <t t-if="state.data">
                 <header class="o_nc_rep__head">
-                    <div class="o_nc_rep__titles">
-                        <h1 class="o_nc_rep__title" t-esc="state.data.title"/>
-                        <ul class="o_nc_rep__meta">
-                            <li><span class="o_nc_rep__meta-k">Company</span> <t t-esc="state.data.company"/></li>
-                            <li t-if="periodText"><span class="o_nc_rep__meta-k">Period</span> <t t-esc="periodText"/></li>
-                            <li><span class="o_nc_rep__meta-k">Currency</span> <t t-esc="state.data.currency.name"/></li>
-                            <li t-if="state.data.source === 'oca'"><span class="o_nc_rep__meta-k">Engine</span> OCA</li>
-                            <li t-if="state.data.target_move"><span class="o_nc_rep__meta-k">Entries</span> <t t-esc="state.data.target_move"/></li>
-                        </ul>
+                    <div class="o_nc_rep__pop-box" data-pop="report">
+                        <h1 class="o_nc_rep__title">
+                            <button type="button" class="o_nc_rep__switch" t-on-click="() => this.togglePop('report')"
+                                    t-att-aria-expanded="state.pop === 'report' ? 'true' : 'false'" title="Open another report">
+                                <t t-esc="state.data.title"/> <i class="fa fa-angle-down" aria-hidden="true"/>
+                            </button>
+                        </h1>
+                        <div t-if="state.pop === 'report'" class="o_nc_rep__pop o_nc_rep__pop--reports">
+                            <t t-foreach="state.catalog || []" t-as="cat" t-key="cat.key">
+                                <div class="o_nc_rep__pop-title" t-esc="cat.name"/>
+                                <button t-foreach="cat.reports" t-as="rep" t-key="rep.menu_id" type="button" class="o_nc_rep__item"
+                                        t-on-click="() => this.openReport(rep)" t-esc="rep.name"/>
+                            </t>
+                            <div t-if="!state.catalog" class="o_nc_rep__empty">Loading…</div>
+                        </div>
                     </div>
                     <div class="o_nc_rep__actions">
-                        <button class="btn btn-secondary" type="button" t-on-click="apply" title="Refresh">
-                            <i class="fa fa-refresh" aria-hidden="true"/> Refresh
-                        </button>
-                        <button t-if="showExpand" class="btn btn-secondary" type="button" t-on-click="expandAll">Expand all</button>
-                        <button t-if="showExpand" class="btn btn-secondary" type="button" t-on-click="collapseAll">Collapse all</button>
-                        <button t-if="state.data and state.data.column_key" class="btn btn-secondary o_nc_rep__columns" type="button"
-                                t-on-click="openColumns"><i class="fa fa-columns" aria-hidden="true"/> Columns</button>
-                        <div class="o_nc_rep__menu" t-ref="exportMenu"
-                             t-on-keydown="onExportKeydown" t-on-focusout="onExportFocusout">
-                            <button class="btn btn-secondary" type="button" t-ref="exportButton"
-                                    t-on-click="toggleExport" aria-haspopup="menu"
-                                    t-att-aria-expanded="state.exportOpen ? 'true' : 'false'">
-                                <i class="fa fa-download" aria-hidden="true"/> Export
-                            </button>
-                            <div t-if="state.exportOpen" class="o_nc_rep__dropdown" role="menu" aria-label="Export">
-                                <button type="button" role="menuitem" t-on-click="() => this.exportReport('xlsx')">Excel (.xlsx)</button>
-                                <button type="button" role="menuitem" t-on-click="() => this.exportReport('pdf')">PDF</button>
-                                <button t-if="!state.data.xbrl_unavailable" type="button" role="menuitem"
-                                        class="o_nc_rep__xbrl" t-on-click="() => this.exportReport('xbrl')"
-                                        t-att-aria-label="'XBRL (.xbrl) — ' + state.data.xbrl_profile">
-                                    XBRL (.xbrl) <small class="o_nc_rep__profile" t-esc="state.data.xbrl_profile"/>
+                        <button class="btn btn-primary" type="button" t-on-click="() => this.exportReport('pdf')">
+                            <i class="fa fa-file-pdf-o" aria-hidden="true"/> PDF</button>
+                        <button class="btn btn-secondary" type="button" t-on-click="() => this.exportReport('xlsx')">
+                            <i class="fa fa-file-excel-o" aria-hidden="true"/> XLSX</button>
+                        <div class="o_nc_rep__pop-box" data-pop="more">
+                            <button class="btn btn-secondary" type="button" t-on-click="() => this.togglePop('more')" aria-label="More actions"
+                                    aria-haspopup="true" t-att-aria-expanded="state.pop === 'more' ? 'true' : 'false'">
+                                <i class="fa fa-ellipsis-v" aria-hidden="true"/></button>
+                            <div t-if="state.pop === 'more'" class="o_nc_rep__pop o_nc_rep__pop--end o_nc_rep__dropdown">
+                                <button type="button" class="o_nc_rep__item" t-on-click="() => this.printReport()"><i class="fa fa-print" aria-hidden="true"/> Print</button>
+                                <button type="button" class="o_nc_rep__item" t-on-click="() => this.apply()"><i class="fa fa-refresh" aria-hidden="true"/> Refresh</button>
+                                <button t-if="state.data.column_key" type="button" class="o_nc_rep__item" t-on-click="() => this.openColumns()"><i class="fa fa-columns" aria-hidden="true"/> Columns</button>
+                                <button t-if="!state.data.xbrl_unavailable" type="button" class="o_nc_rep__item o_nc_rep__xbrl"
+                                        t-on-click="() => this.exportReport('xbrl')" t-att-aria-label="'XBRL (.xbrl) — ' + state.data.xbrl_profile">
+                                    <i class="fa fa-code" aria-hidden="true"/> XBRL (.xbrl) <small class="o_nc_rep__profile" t-esc="state.data.xbrl_profile"/>
                                 </button>
                                 <t t-else="">
-                                    <!-- a short status in the menu; the reason only on demand (tooltip, or the (i) toggle
-                                         for keyboard and touch), never a paragraph over the report -->
-                                    <div class="o_nc_rep__xbrl o_nc_rep__unavailable" role="menuitem" aria-disabled="true"
-                                         t-att-title="state.data.xbrl_unavailable">
+                                    <div class="o_nc_rep__xbrl o_nc_rep__unavailable" aria-disabled="true" t-att-title="state.data.xbrl_unavailable">
                                         <span>XBRL (.xbrl)</span>
                                         <small class="text-muted">Not available</small>
-                                        <button type="button" class="o_nc_rep__why btn btn-link p-0"
-                                                aria-label="Why is XBRL not available?"
+                                        <button type="button" class="o_nc_rep__why btn btn-link p-0" aria-label="Why is XBRL not available?"
                                                 t-att-aria-expanded="state.xbrlHelp ? 'true' : 'false'"
-                                                aria-controls="o_nc_rep_xbrl_reason"
                                                 t-on-click.stop="() => this.state.xbrlHelp = !this.state.xbrlHelp">
-                                            <i class="fa fa-info-circle" aria-hidden="true"/>
-                                        </button>
+                                            <i class="fa fa-info-circle" aria-hidden="true"/></button>
                                     </div>
-                                    <p t-if="state.xbrlHelp" id="o_nc_rep_xbrl_reason" class="o_nc_rep__reason" role="note"
-                                       t-esc="state.data.xbrl_unavailable"/>
+                                    <p t-if="state.xbrlHelp" class="o_nc_rep__reason" role="note" t-esc="state.data.xbrl_unavailable"/>
                                 </t>
                             </div>
                         </div>
-                        <button class="btn btn-secondary" type="button" t-on-click="() => this.printReport()">
-                            <i class="fa fa-print" aria-hidden="true"/> Print
-                        </button>
                     </div>
                 </header>
 
-                <form class="o_nc_rep__filters" t-on-submit.prevent="apply">
-                  <!-- Primary row: what a statement is read by (period, scope, partners), always one line wide. -->
-                  <div class="o_nc_rep__frow">
-                    <div t-if="has('date_from') and has('date_to')" class="o_nc_rep__f o_nc_rep__f--period">
-                        <label for="f_pp">Period</label>
-                        <select id="f_pp" t-on-change="(ev) => this.applyPeriodPreset(ev.target.value)">
-                            <t t-foreach="periodPresets" t-as="pp" t-key="pp[0]">
-                                <option t-att-value="pp[0]" t-att-selected="pp[0] === periodPreset" t-esc="pp[1]"/>
+                <!-- One bar of filters. Each opens its own small panel; the report runs again as soon as a choice is made
+                     (or, for typed values, when the panel closes). -->
+                <div class="o_nc_rep__bar" role="toolbar" aria-label="Report filters">
+                    <div class="o_nc_rep__pills">
+                    <div t-if="has('date_to')" class="o_nc_rep__pop-box" data-pop="period">
+                        <button type="button" class="o_nc_rep__pill" t-on-click="() => this.togglePop('period')" t-att-aria-expanded="state.pop === 'period' ? 'true' : 'false'">
+                            <i class="fa fa-calendar" aria-hidden="true"/><span t-esc="periodText"/><i class="fa fa-angle-down" aria-hidden="true"/></button>
+                        <div t-if="state.pop === 'period'" class="o_nc_rep__pop">
+                            <div t-foreach="periodRows" t-as="pr" t-key="pr.unit" class="o_nc_rep__step" t-att-class="{'is-on': pr.active}">
+                                <button type="button" class="o_nc_rep__stepbtn" aria-label="Earlier" t-on-click="() => this.stepPeriod(pr, -1)"><i class="fa fa-angle-left" aria-hidden="true"/></button>
+                                <button type="button" class="o_nc_rep__item" t-on-click="() => this.stepPeriod(pr, 0)" t-esc="pr.label"/>
+                                <button type="button" class="o_nc_rep__stepbtn" aria-label="Later" t-on-click="() => this.stepPeriod(pr, 1)"><i class="fa fa-angle-right" aria-hidden="true"/></button>
+                            </div>
+                            <div class="o_nc_rep__pop-title">Custom dates</div>
+                            <div class="o_nc_rep__dates">
+                                <label t-if="has('date_from')">From <input id="f_df" type="date" t-model="state.values.date_from"/></label>
+                                <label>To <input id="f_dt" type="date" t-model="state.values.date_to"/></label>
+                                <button type="button" class="btn btn-primary" t-on-click="() => this.closePop()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div t-if="state.data.comparison" class="o_nc_rep__pop-box" data-pop="cmp">
+                        <button type="button" class="o_nc_rep__pill" t-att-class="{'is-on': state.data.values.comparison_type !== 'none'}"
+                                t-on-click="() => this.togglePop('cmp')" t-att-aria-expanded="state.pop === 'cmp' ? 'true' : 'false'">
+                            <i class="fa fa-exchange" aria-hidden="true"/><span t-esc="comparisonText"/><i class="fa fa-angle-down" aria-hidden="true"/></button>
+                        <div t-if="state.pop === 'cmp'" class="o_nc_rep__pop">
+                            <button t-foreach="field('comparison_type').options" t-as="opt" t-key="opt[0]" type="button" class="o_nc_rep__item"
+                                    t-att-class="{'is-on': state.values.comparison_type === opt[0]}" t-att-aria-pressed="state.values.comparison_type === opt[0] ? 'true' : 'false'"
+                                    t-on-click="() => this.setComparison(opt[0])" t-esc="opt[1]"/>
+                            <label t-if="['previous_period', 'previous_year'].includes(state.values.comparison_type)" class="o_nc_rep__line-f">Number of periods
+                                <input type="number" min="1" max="12" t-model.number="state.values.comparison_count" t-on-change="() => this.applyIfChanged()"/></label>
+                            <div t-if="state.values.comparison_type === 'custom'" class="o_nc_rep__dates">
+                                <label>From <input id="f_cf" type="date" t-model="state.values.comparison_date_from"/></label>
+                                <label>To <input id="f_ct" type="date" t-model="state.values.comparison_date_to"/></label>
+                                <button type="button" class="btn btn-primary" t-on-click="() => this.closePop()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div t-if="scopeFilter" class="o_nc_rep__seg" role="group" t-att-aria-label="scopeFilter.label" t-on-keydown="onScopeKeydown">
+                        <button t-foreach="scopeFilter.options" t-as="opt" t-key="opt[0]" type="button" t-att-data-scope="opt[0]"
+                                t-att-aria-pressed="state.values.partner_scope === opt[0] ? 'true' : 'false'"
+                                t-att-tabindex="state.values.partner_scope === opt[0] ? '0' : '-1'"
+                                t-att-class="'o_nc_rep__segbtn' + (state.values.partner_scope === opt[0] ? ' is-active' : '')"
+                                t-on-click="() => this.setScope(opt[0])" t-esc="opt[1]"/>
+                    </div>
+
+                    <div t-foreach="pickerFields" t-as="pfield" t-key="pfield.name" class="o_nc_rep__pop-box" t-att-data-pop="'pick_' + pfield.name">
+                        <button type="button" class="o_nc_rep__pill" t-att-class="{'is-on': state.data.values[pfield.name].length}"
+                                t-on-click="() => this.togglePicker(pfield)" t-att-aria-expanded="state.pop === 'pick_' + pfield.name ? 'true' : 'false'">
+                            <i t-att-class="'fa ' + pickerIcon(pfield)" aria-hidden="true"/><span t-esc="pickerText(pfield)"/><i class="fa fa-angle-down" aria-hidden="true"/></button>
+                        <div t-if="state.pop === 'pick_' + pfield.name" class="o_nc_rep__pop o_nc_rep__pop--pick">
+                            <t t-call="ncollection_account_reports.ReportViewer.Picker"><t t-set="pf" t-value="pfield"/></t>
+                        </div>
+                    </div>
+
+                    <div class="o_nc_rep__pop-box" data-pop="opts">
+                        <button type="button" class="o_nc_rep__pill" t-att-class="{'is-on': optionsCount}" t-on-click="() => this.togglePop('opts')"
+                                t-att-aria-expanded="state.pop === 'opts' ? 'true' : 'false'">
+                            <i class="fa fa-sliders" aria-hidden="true"/><span>Options</span>
+                            <span t-if="optionsCount" class="o_nc_rep__badge-n" t-esc="optionsCount"/><i class="fa fa-angle-down" aria-hidden="true"/></button>
+                        <div t-if="state.pop === 'opts'" class="o_nc_rep__pop">
+                            <label t-if="has('target_move')" class="o_nc_rep__check"><input type="checkbox" t-att-checked="state.values.target_move === 'all'"
+                                   t-on-change="(ev) => this.setValue('target_move', ev.target.checked ? 'all' : 'posted')"/> Include draft entries</label>
+                            <t t-foreach="optionFields.filter((f) => f.type === 'boolean')" t-as="xf" t-key="xf.name">
+                                <label class="o_nc_rep__check"><input type="checkbox" t-att-checked="state.values[xf.name]" t-on-change="(ev) => this.setValue(xf.name, ev.target.checked)"/> <t t-esc="xf.label"/></label>
                             </t>
-                        </select>
-                    </div>
-                    <div t-if="has('date_from')" class="o_nc_rep__f">
-                        <label for="f_df">From</label>
-                        <input id="f_df" type="date" t-model="state.values.date_from"/>
-                    </div>
-                    <div t-if="has('date_to')" class="o_nc_rep__f">
-                        <label for="f_dt">To</label>
-                        <input id="f_dt" type="date" t-model="state.values.date_to"/>
-                    </div>
-                    <div t-if="scopeFilter" class="o_nc_rep__f">
-                        <span class="o_nc_rep__flabel" id="f_scope_l" t-esc="scopeFilter.label"/>
-                        <div class="o_nc_rep__seg" role="group" aria-labelledby="f_scope_l" t-on-keydown="onScopeKeydown">
-                            <t t-foreach="scopeFilter.options" t-as="opt" t-key="opt[0]">
-                                <button type="button" t-att-data-scope="opt[0]"
-                                        t-att-aria-pressed="state.values.partner_scope === opt[0] ? 'true' : 'false'"
-                                        t-att-tabindex="state.values.partner_scope === opt[0] ? '0' : '-1'"
-                                        t-att-class="'o_nc_rep__segbtn' + (state.values.partner_scope === opt[0] ? ' is-active' : '')"
-                                        t-on-click="() => this.setScope(opt[0])" t-esc="opt[1]"/>
+                            <t t-foreach="optionFields.filter((f) => f.type !== 'boolean')" t-as="xf" t-key="xf.name">
+                                <label class="o_nc_rep__line-f"><t t-esc="xf.label"/>
+                                    <select t-if="xf.type === 'selection'" t-on-change="(ev) => this.setValue(xf.name, ev.target.value)">
+                                        <option t-foreach="xf.options" t-as="opt" t-key="opt[0]" t-att-value="opt[0]" t-att-selected="state.values[xf.name] === opt[0]" t-esc="opt[1]"/>
+                                    </select>
+                                    <input t-elif="xf.type === 'date'" type="date" t-model="state.values[xf.name]" t-on-change="() => this.applyIfChanged()"/>
+                                    <input t-elif="xf.type === 'char'" type="text" t-model="state.values[xf.name]" t-on-change="() => this.applyIfChanged()"/>
+                                    <input t-else="" type="number" min="1" t-model.number="state.values[xf.name]" t-on-change="() => this.applyIfChanged()"/>
+                                </label>
                             </t>
+                            <label t-if="has('company_id') and multiCompany" class="o_nc_rep__line-f">Company
+                                <select t-on-change="(ev) => this.setValue('company_id', Number(ev.target.value))">
+                                    <option t-foreach="companies" t-as="co" t-key="co.id" t-att-value="co.id" t-att-selected="co.id === state.values.company_id" t-esc="co.name"/>
+                                </select></label>
+                            <button type="button" class="o_nc_rep__item o_nc_rep__reset" t-on-click="() => this.reset()"><i class="fa fa-undo" aria-hidden="true"/> Reset all filters</button>
                         </div>
                     </div>
-                    <t t-if="has('partner_ids')" t-call="ncollection_account_reports.ReportViewer.Picker">
-                        <t t-set="pf" t-value="field('partner_ids')"/>
-                    </t>
-                    <div class="o_nc_rep__f o_nc_rep__f--buttons">
-                        <button t-if="hasMoreFilters" type="button" class="btn btn-light o_nc_rep__more"
-                                t-att-aria-expanded="state.moreOpen ? 'true' : 'false'" t-att-aria-controls="state.moreOpen ? 'nc_rep_more' : false"
-                                t-on-click="() => this.state.moreOpen = !this.state.moreOpen">
-                            <i class="fa fa-sliders" aria-hidden="true"/> More filters
-                            <span t-if="moreFiltersCount" class="badge rounded-pill text-bg-primary ms-1" t-esc="moreFiltersCount"/>
-                        </button>
-                        <button type="submit" class="btn btn-primary">Apply</button>
-                        <button type="button" class="btn btn-secondary" t-on-click="reset">Reset</button>
+
                     </div>
-                  </div>
-                  <!-- Advanced filters: folded away so the bar never runs wider than the page. -->
-                  <div t-if="state.moreOpen and hasMoreFilters" id="nc_rep_more" class="o_nc_rep__frow o_nc_rep__frow--more">
-                    <div t-if="has('target_move')" class="o_nc_rep__f">
-                        <label for="f_tm">Entries</label>
-                        <select id="f_tm" t-model="state.values.target_move">
-                            <t t-foreach="field('target_move').options" t-as="opt" t-key="opt[0]">
-                                <option t-att-value="opt[0]" t-esc="opt[1]"/>
-                            </t>
-                        </select>
+                    <div class="o_nc_rep__bar-end">
+                        <label class="o_nc_rep__find"><i class="fa fa-search" aria-hidden="true"/><input type="search" placeholder="Search…" aria-label="Search in the report" t-model="state.q"/></label>
+                        <button t-if="showExpand" type="button" class="o_nc_rep__pill is-link" t-on-click="() => allFolded ? this.expandAll() : this.collapseAll()">
+                            <i t-att-class="'fa ' + (allFolded ? 'fa-expand' : 'fa-compress')" aria-hidden="true"/>
+                            <span t-if="allFolded">Unfold all</span><span t-else="">Fold all</span></button>
                     </div>
-                    <div t-if="has('comparison_type')" class="o_nc_rep__f">
-                        <label for="f_cmp">Compare</label>
-                        <select id="f_cmp" t-model="state.values.comparison_type">
-                            <t t-foreach="field('comparison_type').options" t-as="opt" t-key="opt[0]">
-                                <option t-att-value="opt[0]" t-esc="opt[1]"/>
-                            </t>
-                        </select>
-                    </div>
-                    <t t-if="has('comparison_type') and state.values.comparison_type === 'custom'">
-                        <div class="o_nc_rep__f">
-                            <label for="f_cf">Compare from</label>
-                            <input id="f_cf" type="date" t-model="state.values.comparison_date_from"/>
-                        </div>
-                        <div class="o_nc_rep__f">
-                            <label for="f_ct">Compare to</label>
-                            <input id="f_ct" type="date" t-model="state.values.comparison_date_to"/>
-                        </div>
-                    </t>
-                    <div t-if="has('company_id') and multiCompany" class="o_nc_rep__f">
-                        <label for="f_co">Company</label>
-                        <select id="f_co" t-model.number="state.values.company_id" t-on-change="() => this.closePicker()">
-                            <t t-foreach="companies" t-as="co" t-key="co.id">
-                                <option t-att-value="co.id" t-esc="co.name"/>
-                            </t>
-                        </select>
-                    </div>
-                    <t t-foreach="['journal_ids', 'account_ids']" t-as="fname" t-key="fname">
-                        <t t-if="has(fname)" t-call="ncollection_account_reports.ReportViewer.Picker">
-                            <t t-set="pf" t-value="field(fname)"/>
-                        </t>
-                    </t>
-                    <t t-foreach="moreExtraFilters" t-as="xf" t-key="xf.name">
-                        <div t-if="xf.type === 'selection'" class="o_nc_rep__f">
-                            <label t-att-for="'f_' + xf.name" t-esc="xf.label"/>
-                            <select t-att-id="'f_' + xf.name" t-model="state.values[xf.name]"
-                                    t-on-change="() => xf.name === 'partner_scope' and this.onScopeChange()">
-                                <t t-foreach="xf.options" t-as="opt" t-key="opt[0]">
-                                    <option t-att-value="opt[0]" t-esc="opt[1]"/>
-                                </t>
-                            </select>
-                        </div>
-                        <div t-elif="xf.type === 'integer' or xf.type === 'float'" class="o_nc_rep__f">
-                            <label t-att-for="'f_' + xf.name" t-esc="xf.label"/>
-                            <input t-att-id="'f_' + xf.name" type="number" min="1" t-model.number="state.values[xf.name]"/>
-                        </div>
-                        <div t-elif="xf.type === 'boolean'" class="o_nc_rep__f o_nc_rep__f--check">
-                            <label><input type="checkbox" t-model="state.values[xf.name]"/> <t t-esc="xf.label"/></label>
-                        </div>
-                        <t t-elif="xf.type === 'many2many'" t-call="ncollection_account_reports.ReportViewer.Picker">
-                            <t t-set="pf" t-value="xf"/>
-                        </t>
-                    </t>
-                  </div>
-                </form>
-                <div t-if="chips.length" class="o_nc_rep__chips">
-                    <span t-foreach="chips" t-as="chip" t-key="chip_index" class="o_nc_rep__chip">
-                        <b t-esc="chip.label"/>: <t t-esc="chip.text"/>
-                    </span>
                 </div>
             </t>
 
             <div t-if="state.error" class="o_nc_rep__alert" role="alert" t-esc="state.error"/>
-            <div t-if="state.loading" class="o_nc_rep__state" aria-live="polite">Loading the report…</div>
+            <button t-if="state.data and state.data.unposted and state.values.target_move !== 'all'" type="button" class="o_nc_rep__note-bar" t-on-click="() => this.openUnposted()">
+                <i class="fa fa-info-circle" aria-hidden="true"/> There are unposted entries in this period or before it. <b>Show them</b></button>
+            <div t-if="state.loading and !state.data" class="o_nc_rep__state" aria-live="polite">Loading the report…</div>
 
-            <div t-elif="state.data" class="o_nc_rep__scroll">
-                <div t-if="!state.data.rows.length" class="o_nc_rep__state o_nc_rep__state--empty">
+            <div t-if="state.data" class="o_nc_rep__card" t-att-class="{'is-wide': columns.length gt 5}" t-att-aria-busy="state.loading ? 'true' : 'false'">
+                <div class="o_nc_rep__cardhead"><b t-esc="state.data.company"/><span><t t-esc="state.data.currency_note"/><t t-if="state.data.source === 'oca'"> · OCA</t></span></div>
+                <div class="o_nc_rep__scroll">
+                <div t-if="!body.length" class="o_nc_rep__state o_nc_rep__state--empty">
                     <h2>No entries for these filters</h2>
-                    <p>Widen the period or clear a filter, then apply again.</p>
+                    <p>Widen the period or clear a filter.</p>
                 </div>
-                <table t-else="" class="o_nc_rep__table">
+                <table t-else="" class="o_nc_rep__table" t-att-class="{'has-groups': headerGroups.length}">
                     <thead>
+                        <tr t-if="headerGroups.length" class="o_nc_rep__groups">
+                            <th t-foreach="headerGroups" t-as="hg" t-key="hg_index" t-att-colspan="hg.span" scope="colgroup" t-att-class="hg.label ? 'is-group' : ''" t-esc="hg.label"/>
+                        </tr>
                         <tr>
-                            <t t-foreach="columns" t-as="col" t-key="col.key">
-                                <th t-att-class="isMoney(col) ? 'is-num' : ''" scope="col" t-esc="col.label"/>
-                            </t>
+                            <th t-foreach="columns" t-as="col" t-key="col.key" t-att-class="isMoney(col) ? 'is-num' : ''" scope="col" t-esc="col.label"/>
                         </tr>
                     </thead>
                     <tbody>
@@ -201,24 +176,26 @@
 
                             <!-- ============ LEDGER ============ -->
                             <tr t-if="item.kind === 'section'" class="o_nc_rep__section">
-                                <td t-att-colspan="columns.length">
-                                    <button type="button" class="o_nc_rep__caret"
-                                            t-att-aria-expanded="!item.closed"
-                                            t-on-click="() => this.toggle(item.key)">
-                                        <i t-att-class="'fa ' + (item.closed ? 'fa-caret-right' : 'fa-caret-down')" aria-hidden="true"/>
-                                    </button>
-                                    <t t-set="slink" t-value="sectionLink(item.row)"/>
-                                    <button t-if="slink" type="button" class="o_nc_rep__link o_nc_rep__section-name"
-                                            t-on-click="() => this.openRecord(slink)" t-esc="sectionLabel(item.row)"/>
-                                    <span t-else="" class="o_nc_rep__section-name" t-esc="sectionLabel(item.row)"/>
-                                    <span class="o_nc_rep__count"><t>Entries</t>: <t t-esc="item.count"/></span>
-                                    <span t-if="item.closed" class="o_nc_rep__closing">Closing balance <b t-att-class="isNegative(item.closing) ? 'is-neg' : ''" t-esc="money(item.closing)"/></span>
-                                </td>
+                                <t t-foreach="columns" t-as="col" t-key="col.key">
+                                    <td t-if="col_index === 0" t-att-colspan="sectionSpan" class="is-label">
+                                        <button type="button" class="o_nc_rep__caret" t-att-aria-expanded="item.closed ? 'false' : 'true'" t-att-aria-label="sectionLabel(item.row)" t-on-click="() => this.toggle(item.key)">
+                                            <i t-att-class="'fa ' + (item.closed ? 'fa-caret-right' : 'fa-caret-down')" aria-hidden="true"/></button>
+                                        <button type="button" class="o_nc_rep__section-name" t-on-click="() => this.toggle(item.key)">
+                                            <span t-if="sectionCode(item.row)" class="o_nc_rep__code" t-esc="sectionCode(item.row)"/><t t-esc="sectionName(item.row)"/></button>
+                                        <t t-call="ncollection_account_reports.ReportViewer.RowMenu"><t t-set="mrow" t-value="item.row"/><t t-set="mkey" t-value="item.key"/></t>
+                                        <button t-if="groupBy === 'partner_id' and item.row.partner_id and !isStatement" type="button" class="o_nc_rep__stmt" t-on-click="() => this.openStatement(item.row)"><i class="fa fa-file-text-o" aria-hidden="true"/> Statement</button>
+                                    </td>
+                                    <td t-elif="col_index gte sectionSpan" t-att-class="isMoney(col) ? 'is-num' : ''">
+                                        <t t-if="col.key === 'debit'" t-esc="money(item.debit)"/>
+                                        <t t-elif="col.key === 'credit'" t-esc="money(item.credit)"/>
+                                        <t t-elif="col.key === 'running_balance'" t-esc="money(item.closing)"/>
+                                    </td>
+                                </t>
                             </tr>
                             <tr t-elif="item.kind === 'opening'" class="o_nc_rep__opening">
                                 <!-- one cell per column, whatever the user's column order / visibility (Requirement 04) -->
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-if="col.key === 'running_balance'" class="is-num"><span t-att-class="isNegative(item.row.running_balance) ? 'is-neg' : ''" t-esc="money(item.row.running_balance)"/></td>
+                                    <td t-if="col.key === 'running_balance'" class="is-num" t-esc="money(item.row.running_balance)"/>
                                     <td t-elif="col.key === summaryLabelKey">Opening balance</td>
                                     <td t-else="" t-att-class="isMoney(col) ? 'is-num' : ''"/>
                                 </t>
@@ -227,17 +204,14 @@
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
                                     <td t-att-class="(isMoney(col) ? 'is-num ' : '') + (col.wrap ? 'o_nc_fulltext ' : '') + finClass(col, item.row)">
                                         <t t-if="isMoney(col)">
-                                            <span t-if="col.key === 'running_balance' or item.row[col.key]" t-att-class="isNegative(item.row[col.key]) ? 'is-neg' : ''" t-esc="amount(item.row[col.key], col)"/>
-                                            <span t-else="" class="o_nc_rep__nil" aria-label="zero">—</span>
+                                            <t t-if="col.key === 'running_balance' or item.row[col.key]" t-esc="amount(item.row[col.key], col)"/>
                                         </t>
                                         <t t-else="">
                                             <t t-set="lnk" t-value="link(item.row, col)"/>
                                             <button t-if="lnk" type="button" class="o_nc_rep__link" t-on-click="() => this.openRecord(lnk)" t-esc="cell(item.row, col)"/>
                                             <t t-else="" t-esc="cell(item.row, col)"/>
                                             <t t-if="col.key === 'move_name'">
-                                                <t t-foreach="sources(item.row)" t-as="src" t-key="src.model">
-                                                    <button type="button" class="o_nc_rep__chiplink" t-on-click="() => this.openRecord(src)" t-esc="src.label"/>
-                                                </t>
+                                                <button t-foreach="sources(item.row)" t-as="src" t-key="src.model" type="button" class="o_nc_rep__chiplink" t-on-click="() => this.openRecord(src)" t-esc="src.label"/>
                                                 <button t-if="item.row.move_line_id" type="button" class="o_nc_rep__chiplink" title="Open journal item" t-on-click="() => this.openMoveLine(item.row)">Item</button>
                                             </t>
                                         </t>
@@ -246,18 +220,26 @@
                             </tr>
                             <tr t-elif="item.kind === 'more'" class="o_nc_rep__more">
                                 <td t-att-colspan="columns.length">
-                                    <button type="button" class="btn btn-link" t-on-click="() => this.showMore(item.group)">
-                                        <t t-esc="showMoreLabel(item.left)"/>
-                                    </button>
+                                    <button type="button" class="btn btn-link" t-on-click="() => this.showMore(item.group)" t-esc="showMoreLabel(item.left)"/>
                                 </td>
                             </tr>
                             <tr t-elif="item.kind === 'total'" class="o_nc_rep__total">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
                                     <td t-if="col.key === summaryLabelKey and !isMoney(col)">Total / closing balance</td>
-                                    <td t-elif="col.key === 'debit'" class="is-num"><span t-esc="money(item.debit)"/></td>
-                                    <td t-elif="col.key === 'credit'" class="is-num"><span t-esc="money(item.credit)"/></td>
-                                    <td t-elif="col.key === 'running_balance'" class="is-num"><span t-att-class="isNegative(item.closing) ? 'is-neg' : ''" t-esc="money(item.closing)"/></td>
+                                    <td t-elif="col.key === 'debit'" class="is-num" t-esc="money(item.debit)"/>
+                                    <td t-elif="col.key === 'credit'" class="is-num" t-esc="money(item.credit)"/>
+                                    <td t-elif="col.key === 'running_balance'" class="is-num" t-esc="money(item.closing)"/>
                                     <td t-else="" t-att-class="isMoney(col) ? 'is-num' : ''"/>
+                                </t>
+                            </tr>
+                            <tr t-elif="item.kind === 'ledgergrand'" class="o_nc_rep__row is-grand">
+                                <t t-foreach="columns" t-as="col" t-key="col.key">
+                                    <td t-if="col_index === 0" t-att-colspan="sectionSpan" class="is-label">Total</td>
+                                    <td t-elif="col_index gte sectionSpan" t-att-class="isMoney(col) ? 'is-num' : ''">
+                                        <t t-if="col.key === 'debit'" t-esc="money(item.debit)"/>
+                                        <t t-elif="col.key === 'credit'" t-esc="money(item.credit)"/>
+                                        <t t-elif="col.key === 'running_balance'" t-esc="money(item.closing)"/>
+                                    </td>
                                 </t>
                             </tr>
 
@@ -268,56 +250,75 @@
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
                                     <td t-if="col_index === 0" class="is-label">
                                         <span class="o_nc_rep__indent" style="--nc-depth:2"/>
-                                        <button type="button" class="o_nc_rep__link"
-                                                t-on-click="() => this.openRecord({model: 'account.move', id: item.line.move_id})"
-                                                t-esc="item.line.move_name"/>
-                                        <span class="o_nc_rep__count" t-if="item.line.ref" t-esc="item.line.ref"/>
-                                        <button t-if="item.line.payment_id" type="button" class="o_nc_rep__chiplink"
-                                                t-on-click="() => this.openRecord({model: 'account.payment', id: item.line.payment_id})">Payment</button>
+                                        <button type="button" class="o_nc_rep__link" t-on-click="() => this.openRecord({model: 'account.move', id: item.line.move_id})" t-esc="item.line.move_name"/>
+                                        <span class="o_nc_rep__count"><t t-esc="date(item.line.due)"/> <t t-esc="item.line.ref"/></span>
+                                        <button t-if="item.line.payment_id" type="button" class="o_nc_rep__chiplink" t-on-click="() => this.openRecord({model: 'account.payment', id: item.line.payment_id})">Payment</button>
                                     </td>
-                                    <td t-elif="col.key === item.line.bucket or col.key === 'total'" class="is-num">
-                                        <span t-att-class="isNegative(item.line.amount) ? 'is-neg' : ''" t-esc="money(item.line.amount)"/>
-                                    </td>
+                                    <td t-elif="col.key === item.line.bucket or col.key === 'total'" class="is-num" t-esc="money(item.line.amount)"/>
                                     <td t-else="" class="is-num"/>
                                 </t>
                             </tr>
                             <tr t-elif="item.kind === 'row'"
-                                t-att-class="'o_nc_rep__row level-' + Math.min(item.level, 3) + ((item.row.key or '').startsWith('group_') ? ' is-group' : '')">
+                                t-att-class="'o_nc_rep__row level-' + Math.min(item.level, 4) + (item.row.style ? ' is-' + item.row.style : '')">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-att-class="isMoney(col) ? 'is-num' : 'is-label'">
-                                        <t t-if="isMoney(col)">
-                                            <!-- An account row's amount opens the journal items it is made of (the report's own
-                                                 filters, the user's own access); a total or a group has no single account. -->
-                                            <button t-if="item.row[col.key] !== undefined and canDrill(item.row, col)" type="button"
-                                                    class="o_nc_rep__amount" t-att-class="isNegative(item.row[col.key]) ? 'is-neg' : ''"
-                                                    t-on-click="() => this.drillRow(item.row, col)" t-esc="amount(item.row[col.key], col)"/>
-                                            <span t-elif="item.row[col.key] !== undefined" t-att-class="isNegative(item.row[col.key]) ? 'is-neg' : ''" t-esc="amount(item.row[col.key], col)"/>
+                                    <td t-if="isMoney(col)" t-att-class="'is-num' + amountClass(item.row, col)">
+                                        <!-- An account row's amount opens the journal items it is made of (the report's own
+                                             filters, the user's own access); a total or a group has no single account. -->
+                                        <button t-if="amount(item.row[col.key], col, item.row) and canDrill(item.row, col)" type="button" class="o_nc_rep__amount"
+                                                t-on-click="() => this.drillRow(item.row, col)" t-esc="amount(item.row[col.key], col, item.row)"/>
+                                        <t t-else="" t-esc="amount(item.row[col.key], col, item.row)"/>
+                                    </td>
+                                    <td t-else="" class="is-label">
+                                        <t t-if="col_index === 0">
+                                            <span class="o_nc_rep__indent" t-att-style="'--nc-depth:' + item.level"/>
+                                            <button t-if="item.hasDetail or item.hasChildren" type="button" class="o_nc_rep__caret" t-att-aria-expanded="item.closed ? 'false' : 'true'"
+                                                    t-att-aria-label="cell(item.row, col)" t-on-click="() => item.hasDetail ? this.toggleDetail(item.row) : this.toggle(item.key)">
+                                                <i t-att-class="'fa ' + (item.closed ? 'fa-caret-right' : 'fa-caret-down')" aria-hidden="true"/></button>
                                         </t>
-                                        <t t-else="">
-                                            <span class="o_nc_rep__indent" t-att-style="'--nc-depth:' + item.level" t-if="col_index === 0"/>
-                                            <button t-if="item.hasDetail and col_index === 0" type="button" class="o_nc_rep__caret"
-                                                    t-att-aria-expanded="!item.closed" t-on-click="() => this.toggleDetail(item.row)">
-                                                <i t-att-class="'fa ' + (item.closed ? 'fa-caret-right' : 'fa-caret-down')" aria-hidden="true"/>
-                                            </button>
-                                            <button t-if="item.hasChildren and col_index === 0" type="button" class="o_nc_rep__caret"
-                                                    t-att-aria-expanded="!item.closed" t-on-click="() => this.toggle(item.key)">
-                                                <i t-att-class="'fa ' + (item.closed ? 'fa-caret-right' : 'fa-caret-down')" aria-hidden="true"/>
-                                            </button>
-                                            <t t-set="lnk2" t-value="link(item.row, col)"/>
-                                            <button t-if="lnk2" type="button" class="o_nc_rep__link" t-on-click="() => this.openRecord(lnk2)" t-esc="cell(item.row, col)"/>
-                                            <t t-else="" t-esc="cell(item.row, col)"/>
-                                        </t>
+                                        <t t-set="lnk2" t-value="link(item.row, col)"/>
+                                        <t t-set="acc" t-value="col.key === 'label' and state.data.accounts[item.row.account_id]"/>
+                                        <button t-if="lnk2" type="button" class="o_nc_rep__link" t-on-click="() => this.openRecord(lnk2)"><t t-if="acc and acc.code"><span class="o_nc_rep__code" t-esc="acc.code"/><t t-esc="acc.name"/></t><t t-else="" t-esc="cell(item.row, col)"/></button>
+                                        <button t-elif="item.hasChildren and col_index === 0" type="button" class="o_nc_rep__section-name" t-on-click="() => this.toggle(item.key)" t-esc="cell(item.row, col)"/>
+                                        <t t-else="" t-esc="cell(item.row, col)"/>
+                                        <t t-if="col_index === 0" t-call="ncollection_account_reports.ReportViewer.RowMenu"><t t-set="mrow" t-value="item.row"/><t t-set="mkey" t-value="item.key"/></t>
                                     </td>
                                 </t>
                             </tr>
                         </t>
                     </tbody>
                 </table>
+                </div>
+                <ol t-if="state.data.notes.length" class="o_nc_rep__notes">
+                    <li t-foreach="state.data.notes" t-as="note" t-key="note.key"><t t-esc="note.text"/></li>
+                </ol>
             </div>
         </div>
     </t>
 
+    <!-- What one line offers: its ledger, its journal items, a note. The number of its note sits beside the name. -->
+    <t t-name="ncollection_account_reports.ReportViewer.RowMenu">
+        <sup t-if="noteOf(mrow)" class="o_nc_rep__notenum" t-att-title="noteOf(mrow).text" t-esc="noteOf(mrow).number"/>
+        <t t-set="entries" t-value="rowActions(mrow)"/>
+        <span t-if="entries.length" class="o_nc_rep__pop-box o_nc_rep__rowmenu" t-att-data-pop="'row_' + mkey">
+            <button type="button" class="o_nc_rep__dots" aria-label="Line options" t-att-aria-expanded="state.pop === 'row_' + mkey ? 'true' : 'false'"
+                    t-on-click.stop="(ev) => this.togglePop('row_' + mkey, ev)"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button>
+            <span t-if="state.pop === 'row_' + mkey" class="o_nc_rep__pop" t-att-style="state.popStyle">
+                <button t-foreach="entries" t-as="entry" t-key="entry.id" type="button" class="o_nc_rep__item" t-on-click="() => this.runRowAction(entry)" t-esc="entry.label"/>
+            </span>
+        </span>
+    </t>
 
+    <t t-name="ncollection_account_reports.NoteDialog">
+        <Dialog title.translate="Note" size="'md'">
+            <p class="text-muted" t-esc="props.label"/>
+            <textarea class="form-control" rows="4" maxlength="2000" t-model="state.text" t-ref="autofocus" aria-label="Note"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="() => this.save(state.text)">Save</button>
+                <button t-if="props.text" class="btn btn-secondary" t-on-click="() => this.save('')">Remove note</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
     <!-- One many2many filter (Journals, Accounts, Partners, a report's extra many2many filters): chips of the chosen
          records + an input whose suggestions open on focus. `pf` is the filter's metadata (name, label, relation). -->
     <t t-name="ncollection_account_reports.ReportViewer.Picker">

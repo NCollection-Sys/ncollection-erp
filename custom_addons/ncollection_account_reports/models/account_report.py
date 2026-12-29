@@ -440,29 +440,33 @@ class NcollectionAccountReport(models.AbstractModel):
         """
         self.ensure_one()
         env = self.env
-        currency = self.company_id.currency_id
         columns = []
         for col in self._nc_columns_effective():
             kind = self._nc_export_kind(col)
-            columns.append({'key': col['key'], 'label': col['label'], 'kind': kind,
+            columns.append({'key': col['key'], 'label': col['label'], 'kind': kind, 'group': col.get('group') or '',
                             'numeric': kind in ('amount', 'percent')})
         rows = []
         # ``lines``: rows the caller already computed (the print layer groups the same rows into
         # sections), so a report is never computed twice for one PDF.
-        for row in (lines if lines is not None else self._nc_compute_lines()):
+        for row in (lines if lines is not None else self._nc_display_lines(self._nc_compute_lines())):
             cells = []
             for col in columns:
                 value = row.get(col['key'])
-                if col['kind'] == 'amount':
-                    text = formatLang(env, value or 0.0, digits=currency.decimal_places)
+                if col['numeric'] and value is None and row.get('heading'):
+                    text = ''                 # a heading without a figure of its own
+                elif col['kind'] == 'amount':
+                    text = self._nc_format_amount(value)
                 elif col['kind'] == 'percent':
-                    text = formatLang(env, value or 0.0, digits=2) + '%'
+                    # no percentage of nothing: a variance against an empty period is left blank
+                    empty = col['key'] == 'variance_pct' and not row.get('previous_amount')
+                    text = '' if empty else formatLang(env, value or 0.0, digits=2) + '%'
                 elif col['kind'] == 'date':
                     text = format_date(env, value) if value else ''
                 else:
                     text = '' if value in (None, False) else str(value)
                 cells.append({'value': value, 'text': text})
-            rows.append({'level': row.get('level', 0) or 0,
+            rows.append({'level': row.get('level', 0) or 0, 'style': row.get('style') or '',
+                         'note': self._nc_note_key(row),
                          'opening': bool(row.get('is_initial')), 'cells': cells})
         return dict(self._nc_header_payload(), columns=columns, rows=rows)
 
@@ -482,6 +486,7 @@ class NcollectionAccountReport(models.AbstractModel):
             'title': self._nc_report_title(),
             'company': self.company_id.name,
             'currency': currency.name,
+            'currency_note': self._nc_currency_note(),
             'decimals': currency.decimal_places,
             'date_from': format_date(env, self.date_from) if self.date_from else '',
             'date_to': format_date(env, self.date_to) if self.date_to else '',
@@ -502,13 +507,16 @@ class NcollectionAccountReport(models.AbstractModel):
         """
         self.ensure_one()
         data = self._nc_export_payload()
-        decimals = data['decimals']
         stream = io.BytesIO()
         book = xlsxwriter.Workbook(stream, {'in_memory': True})
         sheet = book.add_worksheet(self._nc_sheet_name())
         if data['direction'] == 'rtl':
             sheet.right_to_left()
-        num = '#,##0.%s;-#,##0.%s' % ('0' * decimals, '0' * decimals) if decimals else '#,##0;-#,##0'
+        # Real figures in the cells whatever the unit: the number format alone writes them in thousands or millions.
+        _factor, shown = self._nc_unit()
+        scale = {'thousands': ',', 'millions': ',,'}.get(self.amount_unit, '')
+        shape = '#,##0%s%s' % ('.' + '0' * shown if shown else '', scale)
+        num = '%s;(%s)' % (shape, shape)
 
         def fmt(**kw):
             return book.add_format(dict({'font_size': 10, 'valign': 'vcenter'}, **kw))
@@ -517,10 +525,11 @@ class NcollectionAccountReport(models.AbstractModel):
         f_meta = fmt(font_color='#475569')
         f_head = fmt(bold=True, bottom=1, bg_color='#F1F5F9', text_wrap=True)
         f_head_num = fmt(bold=True, bottom=1, bg_color='#F1F5F9', align='right', text_wrap=True)
+        f_group = fmt(bold=True, bg_color='#F1F5F9', align='center')
         styles = {}
 
-        def style(kind, bold, italic):
-            key = (kind, bold, italic)
+        def style(kind, bold, italic, grand=False):
+            key = (kind, bold, italic, grand)
             if key not in styles:
                 props = {'bold': bold, 'italic': italic}
                 if kind == 'amount':
@@ -531,6 +540,8 @@ class NcollectionAccountReport(models.AbstractModel):
                     props.update(num_format='yyyy-mm-dd', align='left')
                 if bold:
                     props.update(top=1)
+                if grand:
+                    props.update(bottom=6, bg_color='#FFF4DF')
                 styles[key] = fmt(**props)
             return styles[key]
 
@@ -551,6 +562,18 @@ class NcollectionAccountReport(models.AbstractModel):
         r += 1
         sheet.write(r, 0, '%s · %s' % (data['generated'], data['user']), f_meta)
         header_row = r + 2
+        if any(c['group'] for c in data['columns']):         # a row above the headings names each pair of columns
+            header_row += 1
+            col = 0
+            while col < len(data['columns']):
+                group, last = data['columns'][col]['group'], col
+                while group and last + 1 < len(data['columns']) and data['columns'][last + 1]['group'] == group:
+                    last += 1
+                if group and last > col:
+                    sheet.merge_range(header_row - 1, col, header_row - 1, last, group, f_group)
+                elif group:
+                    sheet.write(header_row - 1, col, group, f_group)
+                col = last + 1
         widths = [len(c['label']) for c in data['columns']]
         for col, cdef in enumerate(data['columns']):
             sheet.write(header_row, col, cdef['label'], f_head_num if cdef['numeric'] else f_head)
@@ -559,10 +582,13 @@ class NcollectionAccountReport(models.AbstractModel):
             rr = header_row + 1 + i
             bold = hierarchical and row['level'] == 0 and not row['opening']
             italic = row['opening']
+            grand = row['style'] == 'grand'
             for col, (cdef, cell) in enumerate(zip(data['columns'], row['cells'])):
                 value, kind = cell['value'], cdef['kind']
-                st = style(kind, bold and kind != 'date', italic)
-                if kind in ('amount', 'percent'):
+                st = style(kind, bold and kind != 'date', italic, grand)
+                if kind in ('amount', 'percent') and value is None and not cell['text']:
+                    sheet.write_blank(rr, col, None, st)
+                elif kind in ('amount', 'percent'):
                     sheet.write_number(rr, col, float(value or 0.0), st)
                 elif kind == 'date' and value:
                     sheet.write_datetime(rr, col, fields.Datetime.to_datetime(value), st)

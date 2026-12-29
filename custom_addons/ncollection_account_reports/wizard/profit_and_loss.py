@@ -52,6 +52,7 @@ class NcollectionProfitAndLoss(models.TransientModel):
     _name = 'ncollection.account.report.profit.loss'
     # Comparison mixin first — it supplies _nc_columns()/_nc_list_view_ref().
     _inherit = ['ncollection.account.report.comparison', 'ncollection.account.report.zero',
+                'ncollection.account.report.basis',
                 'ncollection.account.report']
     _description = 'Profit and Loss'
 
@@ -64,6 +65,13 @@ class NcollectionProfitAndLoss(models.TransientModel):
 
     def _nc_report_action_ref(self):
         return 'ncollection_account_reports.action_report_profit_loss'
+
+    def _nc_heading_totals(self):
+        return {'section_income': 'total_income', 'section_cost_of_sales': 'cogs',
+                'section_operating_expenses': 'operating_expenses'}
+
+    def _nc_grand_keys(self):
+        return ('net_profit',)
 
     # ---- computation -----------------------------------------------------
 

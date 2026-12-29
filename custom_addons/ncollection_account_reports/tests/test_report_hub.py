@@ -44,7 +44,8 @@ class TestReportHub(AccountTestInvoicingCommon):
             'ncollection.account.report.trial.balance', self.filters)
         wizard = self.env['ncollection.account.report.trial.balance'].browse(
             data['wizard']['id'])
-        self.assertEqual(len(data['rows']), len(wizard._nc_compute_lines()))
+        # the screen adds one subtotal row per account class and nothing else
+        self.assertEqual(len([r for r in data['rows'] if r['style'] != 'group']), len(wizard._nc_compute_lines()))
         by_account = {r['account_id']: r for r in data['rows'] if r.get('account_id')}
         self.assertAlmostEqual(by_account[self.receivable.id]['debit'], 1000.0)
         self.assertAlmostEqual(by_account[self.revenue.id]['credit'], 1000.0)

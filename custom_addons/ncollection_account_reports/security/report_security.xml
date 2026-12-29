@@ -177,6 +177,12 @@
             <field name="domain_force">[('create_uid', '=', user.id)]</field>
             <field name="global" eval="True"/>
         </record>
+        <record id="rule_report_note_company" model="ir.rule">
+            <field name="name">Report notes: own companies</field>
+            <field name="model_id" ref="model_ncollection_report_note"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
     </data>
 </odoo>
 

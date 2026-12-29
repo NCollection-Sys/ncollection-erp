@@ -65,6 +65,9 @@ class NcollectionEquityChanges(models.TransientModel):
     def _nc_report_title(self):
         return self.env._("Statement of Changes in Equity")
 
+    def _nc_heading_totals(self):
+        return {'section_equity': 'total_equity'}
+
     def _nc_report_action_ref(self):
         # Unique report_name per action — sharing one renders every wizard
         # against the FIRST action's model (see report_templates.xml).
@@ -162,7 +165,7 @@ class NcollectionEquityChanges(models.TransientModel):
         self._nc_assert_whole_entity()
         figures, opening_by_account, closing_by_account = self._nc_equity_figures()
 
-        rows = [self._nc_row(self.env._("EQUITY"), (0.0, 0.0, 0.0), level=0)]
+        rows = [dict(self._nc_row(self.env._("EQUITY"), (0.0, 0.0, 0.0), level=0), key='section_equity')]
         for key, label, _sign, matches in _EQUITY_COMPONENTS:
             # Plain string, like the Balance Sheet's and P&L's section labels:
             # a lookup-table label is not a literal, and `env._()` over a
@@ -181,8 +184,7 @@ class NcollectionEquityChanges(models.TransientModel):
                 rows.append(self._nc_row(
                     account.display_name, (opening, closing - opening, closing),
                     level=2, account_id=account.id))
-        rows.append(self._nc_row(
-            self.env._("TOTAL EQUITY"), figures['total'], level=0))
+        rows.append(dict(self._nc_row(self.env._("TOTAL EQUITY"), figures['total'], level=0), key='total_equity'))
         return rows
 
     def _nc_totals(self):

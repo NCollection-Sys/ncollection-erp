@@ -24,7 +24,7 @@ class NcollectionOpenItems(models.AbstractModel):
     _description = 'Open Receivable / Payable Items As Of A Date'
 
     @api.model
-    def _residuals(self, account_type, date_to, company, include_draft=False):
+    def _residuals(self, account_type, date_to, company, include_draft=False, partner=None):
         """``[(line, signed residual as of date_to)]`` for the open lines of one account type, debit positive."""
         Line = self.env['account.move.line']
         states = ('posted', 'draft') if include_draft else ('posted',)
@@ -36,6 +36,8 @@ class NcollectionOpenItems(models.AbstractModel):
             '|', ('reconciled', '=', False),
             '|', ('matched_debit_ids.max_date', '>', date_to), ('matched_credit_ids.max_date', '>', date_to),
         ]
+        if partner:
+            domain.append(('partner_id', '=', partner.id))
         rows = []
         for line in Line.search(domain):
             residual = line.balance

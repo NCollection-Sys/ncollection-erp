@@ -94,24 +94,30 @@ class TestReportPrint(AccountTestInvoicingCommon):
 
     # --------------------------------------------------------- the payload
     def test_percentages_are_formatted_in_python_and_keep_their_sign(self):
-        wizard = self._wizard('ncollection.account.report.profit.loss',
-                              comparison_type='previous_period')
+        empty = self._wizard('ncollection.account.report.profit.loss', comparison_type='previous_period')
+        texts = [r['cells'][-1]['text'] for r in empty._nc_export_payload()['rows']]
+        self.assertEqual(set(texts), {''}, 'a percentage of nothing was printed')
+        wizard = self._wizard('ncollection.account.report.profit.loss', comparison_type='custom',
+                              comparison_date_from=self.filters['date_from'],
+                              comparison_date_to=self.filters['date_to'])
         payload = wizard._nc_export_payload()
         pct = [i for i, c in enumerate(payload['columns']) if c['kind'] == 'percent']
         self.assertTrue(pct, 'the comparison report lost its percent column')
-        for row in payload['rows']:
+        used = [r for r in payload['rows'] if r['cells'][2]['value']]
+        self.assertTrue(used)
+        for row in used:
             for i in pct:
                 self.assertTrue(row['cells'][i]['text'].endswith('%'), row['cells'][i])
 
-    def test_amounts_use_the_currency_decimals_and_negatives_stay_signed(self):
-        payload = self._wizard('ncollection.account.report.trial.balance')._nc_export_payload()
+    def test_amounts_use_the_currency_decimals_and_negatives_are_in_brackets(self):
+        payload = self._wizard('ncollection.account.report.general.ledger')._nc_export_payload()
         decimals = self.env.company.currency_id.decimal_places
         amount_cols = [i for i, c in enumerate(payload['columns']) if c['kind'] == 'amount']
         self.assertTrue(amount_cols)
         texts = [r['cells'][i]['text'] for r in payload['rows'] for i in amount_cols]
         for text in texts:
-            self.assertRegex(text, r'^-?[\d,]+(\.\d{%d})?$' % decimals if decimals else r'^-?[\d,]+$')
-        self.assertTrue(any(t.startswith('-') for t in texts), 'a credit balance lost its sign')
+            self.assertRegex(text, r'^\(?[\d,]+(\.\d{%d})?\)?$' % decimals if decimals else r'^\(?[\d,]+\)?$')
+        self.assertTrue(any(t.startswith('(') and t.endswith(')') for t in texts), 'a credit balance lost its sign')
         self.assertIn('1,234.50', ''.join(texts))
 
     def test_the_payload_states_who_when_and_which_filters(self):

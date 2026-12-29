@@ -25,6 +25,7 @@ balance, this sums open residuals, and they must agree.
 """
 from odoo import fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import format_date
 
 RECEIVABLE = 'asset_receivable'
 PAYABLE = 'liability_payable'
@@ -86,6 +87,9 @@ class NcollectionAgedPartnerBalance(models.TransientModel):
     def _nc_report_title(self):
         return (self.env._("Aged Receivable") if self.partner_scope == 'receivable'
                 else self.env._("Aged Payable"))
+
+    def _nc_period_label(self, date_from, date_to):
+        return self.env._("As of %s", format_date(self.env, date_to))
 
     def _nc_report_action_ref(self):
         return 'ncollection_account_reports.action_report_aged_partner'

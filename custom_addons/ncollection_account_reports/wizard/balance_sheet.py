@@ -17,6 +17,7 @@ prefixes, so it reconciles on the UAE CoA (P3-T05, #45) rather than a generic
 numbering.
 """
 from odoo import models
+from odoo.tools.misc import format_date
 
 # ---------------------------------------------------------------------------
 # Parity map — transcribed 1:1 from
@@ -59,6 +60,7 @@ class NcollectionBalanceSheet(models.TransientModel):
     # Comparison mixin first: it supplies _nc_columns()/_nc_list_view_ref(),
     # which the engine declares abstract.
     _inherit = ['ncollection.account.report.comparison', 'ncollection.account.report.zero',
+                'ncollection.account.report.basis',
                 'ncollection.account.report']
     _description = 'Balance Sheet'
 
@@ -97,6 +99,15 @@ class NcollectionBalanceSheet(models.TransientModel):
             'views': [(False, 'list'), (False, 'form')],
             'domain': self._nc_drill_domain(account=account), 'target': 'current',
         }
+
+    def _nc_period_label(self, date_from, date_to):
+        return self.env._("As of %s", format_date(self.env, date_to))
+
+    def _nc_heading_totals(self):
+        return {'section_%s' % section: '%s_total' % section for section, _l, _b, _t in _BS_SECTIONS}
+
+    def _nc_grand_keys(self):
+        return tuple('%s_total' % section for section, _l, _b, _t in _BS_SECTIONS)
 
     # ---- computation -----------------------------------------------------
 

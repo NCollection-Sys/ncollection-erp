@@ -28,13 +28,10 @@ class NcollectionTrialBalance(models.TransientModel):
         return 'ncollection_account_reports.action_report_trial_balance'
 
     def _nc_columns(self):
-        return [
-            {'key': 'label', 'label': self.env._("Account"), 'type': 'char'},
-            {'key': 'opening_balance', 'label': self.env._("Opening"), 'type': 'monetary'},
-            {'key': 'debit', 'label': self.env._("Debit"), 'type': 'monetary'},
-            {'key': 'credit', 'label': self.env._("Credit"), 'type': 'monetary'},
-            {'key': 'closing_balance', 'label': self.env._("Closing"), 'type': 'monetary'},
-        ]
+        return self._nc_trial_columns()
+
+    def _nc_display_lines(self, rows):
+        return self._nc_trial_display(rows)
 
     def _nc_compute_lines(self):
         """Aggregate _read_group queries (period + the shared opening helper) —

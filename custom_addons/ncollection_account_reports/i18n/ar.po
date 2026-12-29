@@ -4543,3 +4543,535 @@ msgid ""
 "What this journal item adds to the figure clicked, in the company currency, "
 "with the sign it enters with."
 msgstr "ما يضيفه بند اليومية هذا إلى الرقم الذي تم النقر عليه، بعملة الشركة وبالإشارة التي يدخل بها."
+
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid "1–30 days"
+msgstr "1–30 يوم"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid "31–60 days"
+msgstr "31–60 يوم"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid "61–90 days"
+msgstr "61–90 يوم"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__basis__accrual
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_basis__basis__accrual
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__basis__accrual
+msgid "Accrual"
+msgstr "أساس الاستحقاق"
+
+#. module: ncollection_account_reports
+#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_basis
+msgid "Accrual or Cash Basis"
+msgstr "أساس الاستحقاق أو الأساس النقدي"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
+msgid "Add a note"
+msgstr "إضافة ملاحظة"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_aged_partner__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_balance_sheet__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cash_flow__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cost_center__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_department__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_equity_changes__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_expense__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_general_ledger__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_partner_ledger__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_profit_center__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_profit_loss__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_profitability__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_reference__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_revenue__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_statement__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_summary__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_tax_analysis__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_trial_balance__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_uae_vat__amount_unit
+msgid "Amounts"
+msgstr "المبالغ"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Amounts in %s"
+msgstr "المبالغ بـ %s"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Amounts in millions of %s"
+msgstr "المبالغ بملايين %s"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Amounts in thousands of %s"
+msgstr "المبالغ بآلاف %s"
+
+#. module: ncollection_account_reports
+#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.report_financial
+msgid "Approved by"
+msgstr "اعتمده"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/aged_partner_balance.py:0
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "As of %s"
+msgstr "كما في %s"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Assets"
+msgstr "الأصول"
+
+#. module: ncollection_account_reports
+#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.report_partner_statement
+msgid "Balance ageing"
+msgstr "أعمار الرصيد"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__basis__cash
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_basis__basis__cash
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__basis__cash
+msgid "Cash"
+msgstr "الأساس النقدي"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_balance_sheet__basis
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_basis__basis
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_profit_loss__basis
+msgid "Cash: an invoice counts when it is paid, in the proportion paid."
+msgstr "الأساس النقدي: تُحتسب الفاتورة عند سدادها، بنسبة ما سُدد منها."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Cost of revenue"
+msgstr "تكلفة الإيرادات"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Custom dates"
+msgstr "تواريخ مخصصة"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Earlier"
+msgstr "السابق"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
+msgid "Edit note"
+msgstr "تعديل الملاحظة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Expenses"
+msgstr "المصروفات"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Fold all"
+msgstr "طي الكل"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_aged_partner__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_balance_sheet__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_cash_flow__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_cost_center__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_department__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_equity_changes__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_expense__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_general_ledger__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_partner_ledger__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_profit_center__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_profit_loss__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_profitability__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_reference__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_revenue__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_statement__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_summary__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_tax_analysis__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_trial_balance__amount_unit
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_uae_vat__amount_unit
+msgid ""
+"How amounts are written on the screen and on paper. The figures themselves "
+"do not change."
+msgstr "طريقة كتابة المبالغ على الشاشة وعلى الورق. الأرقام نفسها لا تتغير."
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_balance_sheet__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_cash_flow__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_comparison__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_cost_center__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_department__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_expense__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_profit_center__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_profit_loss__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_profitability__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_revenue__comparison_count
+#: model:ir.model.fields,help:ncollection_account_reports.field_ncollection_account_report_summary__comparison_count
+msgid ""
+"How many earlier periods to show, each in its own column (previous period, "
+"or same period last year)."
+msgstr "عدد الفترات السابقة المعروضة، كل فترة في عمود (الفترة السابقة، أو الفترة نفسها من العام الماضي)."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid ""
+"If this differs from your records, please let us know within 15 days of the "
+"statement date."
+msgstr "إذا اختلف هذا الكشف مع سجلاتكم، يرجى إبلاغنا خلال 15 يومًا من تاريخه."
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profitability__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_reference__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_revenue__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__millions
+msgid "In millions"
+msgstr "بالملايين"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profitability__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_reference__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_revenue__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__thousands
+msgid "In thousands"
+msgstr "بالآلاف"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Include draft entries"
+msgstr "إظهار القيود غير المرحّلة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Income"
+msgstr "الإيرادات"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Later"
+msgstr "التالي"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Liabilities"
+msgstr "الخصوم"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__line_key
+msgid "Line Key"
+msgstr "مفتاح السطر"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Line options"
+msgstr "خيارات السطر"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "More actions"
+msgstr "إجراءات أخرى"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid "Not due"
+msgstr "غير مستحق"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_balance_sheet__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cash_flow__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_comparison__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cost_center__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_department__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_expense__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_profit_center__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_profit_loss__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_profitability__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_revenue__comparison_count
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_summary__comparison_count
+msgid "Number of Periods"
+msgstr "عدد الفترات"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Number of periods"
+msgstr "عدد الفترات"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+msgid "Off balance sheet"
+msgstr "خارج الميزانية"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
+msgid "Open account"
+msgstr "فتح الحساب"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Open another report"
+msgstr "فتح تقرير آخر"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
+msgid "Open contact"
+msgstr "فتح جهة الاتصال"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
+msgid "Open tax"
+msgstr "فتح الضريبة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid "Over 90 days"
+msgstr "أكثر من 90 يومًا"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid ""
+"Please pay the balance due by bank transfer to %(account)s, quoting the "
+"invoice number. If this differs from your records, please let us know within"
+" 15 days."
+msgstr "يرجى سداد الرصيد المستحق بتحويل بنكي إلى %(account)s مع ذكر رقم الفاتورة. إذا اختلف هذا الكشف مع سجلاتكم، يرجى إبلاغنا خلال 15 يومًا."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/print_forms.py:0
+msgid ""
+"Please quote the invoice number with your payment. If this differs from your"
+" records, please let us know within 15 days."
+msgstr "يرجى ذكر رقم الفاتورة عند السداد. إذا اختلف هذا الكشف مع سجلاتكم، يرجى إبلاغنا خلال 15 يومًا."
+
+#. module: ncollection_account_reports
+#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.report_financial
+msgid "Prepared by"
+msgstr "أعدّه"
+
+#. module: ncollection_account_reports
+#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.nc_print_layout
+msgid "Printed on"
+msgstr "طُبع في"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
+msgid "Q%(quarter)s %(year)s"
+msgstr "الربع %(quarter)s %(year)s"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Remove note"
+msgstr "حذف الملاحظة"
+
+#. module: ncollection_account_reports
+#: model:ir.model,name:ncollection_account_reports.model_ncollection_report_note
+msgid "Report Line Note"
+msgstr "ملاحظة على سطر تقرير"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Report filters"
+msgstr "فلاتر التقرير"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Reset all filters"
+msgstr "إعادة ضبط كل الفلاتر"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Save"
+msgstr "حفظ"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Search in the report"
+msgstr "بحث في التقرير"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Show them"
+msgstr "عرضها"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Statement"
+msgstr "كشف حساب"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__text
+msgid "Text"
+msgstr "النص"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "There are unposted entries in this period or before it."
+msgstr "توجد قيود غير مرحّلة في هذه الفترة أو قبلها."
+
+#. module: ncollection_account_reports
+#: model:ir.model.constraint,message:ncollection_account_reports.constraint_ncollection_report_note_line_uniq
+msgid "This line already has a note."
+msgstr "على هذا السطر ملاحظة بالفعل."
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Unfold all"
+msgstr "فتح الكل"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_service.py:0
+msgid "Unposted Entries"
+msgstr "القيود غير المرحّلة"
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profitability__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_reference__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_revenue__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__units
+msgid "Whole amounts"
+msgstr "مبالغ صحيحة"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Widen the period or clear a filter."
+msgstr "وسّع الفترة أو امسح أحد الفلاتر."
+
+#. module: ncollection_account_reports
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profitability__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_reference__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_revenue__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__decimals
+msgid "With decimals"
+msgstr "بالكسور العشرية"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "XLSX"
+msgstr "XLSX"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "· OCA"
+msgstr "· OCA"
+

@@ -1,391 +1,364 @@
 // NCollection report viewer + hub.
 //
-// Brand tokens only (var(--nc-*, fallback)), so a tenant's theme restyles this
-// with no edit here. Logical properties throughout (inline-start/end,
-// text-align: start/end): test_rtl_conformance scans every ncollection_*
-// stylesheet and the Arabic interface must mirror these tables correctly.
-// Numbers are tabular and aligned to the END edge, which is the right-hand
-// side in English and the left-hand side in Arabic.
+// Semantic tokens only (var(--nc-*, fallback)), so a tenant's theme and the dark scheme restyle this with no edit
+// here. Logical properties throughout: test_rtl_conformance scans every ncollection_* stylesheet. Numbers are tabular
+// and aligned to the END edge: the right-hand side in English, the left-hand side in Arabic.
 
 .o_nc_rep {
-    --nc-rep-ink: var(--nc-text, #0f172a);
-    --nc-rep-muted: var(--nc-text-muted, #64748b);
-    --nc-rep-line: var(--nc-border, #e2e8f0);
-    --nc-rep-band: #f1f5f9;
-    --nc-rep-neg: #b42318;
-    --nc-rep-focus: var(--nc-color-secondary, #2d7ab7);
-    padding: var(--nc-space-5, 1.25rem) var(--nc-space-6, 1.5rem);
+    --nc-rep-ink: var(--nc-text, #10262e);
+    --nc-rep-muted: var(--nc-text-muted, #5b6b7d);
+    --nc-rep-line: var(--nc-border, #dbe6ec);
+    --nc-rep-brand: var(--nc-accent-ink, var(--nc-color-primary, #0D7FA5));
+    --nc-rep-band: color-mix(in srgb, var(--nc-color-primary, #0D7FA5) 8%, var(--nc-surface-raised, #fff));
+    --nc-rep-grand: color-mix(in srgb, var(--nc-color-saffron, #F4A62A) 15%, var(--nc-surface-raised, #fff));
+    --nc-rep-hover: var(--nc-surface-hover, #f1f6f9);
+    padding: 1rem 1.25rem 1.5rem;
     background: var(--nc-surface-bg, #f7f9fc);
     color: var(--nc-rep-ink);
     font-family: var(--nc-font-family, inherit);
     min-height: 100%;
     overflow-y: auto;
 
-    &__head {
+    button { font-family: inherit; }
+    input, select {
+        background-color: var(--nc-field-bg, var(--nc-surface-raised, #fff));
+        color: inherit;
+        border: 1px solid var(--nc-rep-line);
+        border-radius: 8px;
+        padding: 0.35rem 0.55rem;
+        min-inline-size: 0;
+    }
+    input[type="checkbox"] { inline-size: 1rem; block-size: 1rem; accent-color: var(--nc-color-primary, #0D7FA5); }
+    :is(button, input, select):focus-visible { outline: 2px solid var(--nc-rep-brand); outline-offset: 1px; }
+
+    &__head, &__bar {
         display: flex;
         flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: var(--nc-space-3, 0.75rem);
-        margin-block-end: var(--nc-space-4, 1rem);
-    }
-
-    &__title {
-        margin: 0;
-        font-size: var(--nc-font-size-xl, 1.375rem);
-        font-weight: var(--nc-font-weight-bold, 700);
-        letter-spacing: -0.01em;
-    }
-
-    &__meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem 1.25rem;
-        margin: 0.35rem 0 0;
-        padding: 0;
-        list-style: none;
-        font-size: var(--nc-font-size-sm, 0.8125rem);
-        color: var(--nc-rep-ink);
-    }
-
-    &__meta-k {
-        color: var(--nc-rep-muted);
-        margin-inline-end: 0.25rem;
-        &::after { content: ":"; }
-    }
-
-    &__actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
         align-items: center;
+        gap: 0.5rem;
+    }
+    &__head { justify-content: space-between; margin-block-end: 0.75rem; }
+    &__bar { margin-block-end: 1rem; }
+    &__pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    &__bar-end { display: flex; gap: 0.5rem; align-items: center; margin-inline-start: auto; }
+    &__actions { display: flex; gap: 0.5rem; align-items: center; .btn { display: inline-flex; align-items: center; gap: 0.45rem; } }
+
+    &__title { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.4; }
+    &__switch {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        padding: 0.1rem 0.5rem;
+        margin-inline-start: -0.5rem;
+        border-radius: 8px;
+        &:hover { background: var(--nc-rep-hover); }
+        .fa { font-size: 0.85em; color: var(--nc-rep-muted); }
     }
 
-    &__menu { position: relative; }
-
-    &__dropdown {
+    // ---------------------------------------------------------------- filter pills and their panels
+    &__pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-block-size: 2.125rem;
+        max-inline-size: 17rem;
+        padding: 0.25rem 0.8rem;
+        border: 1px solid var(--nc-rep-line);
+        border-radius: 999px;
+        background: var(--nc-surface-raised, #fff);
+        color: var(--nc-rep-ink);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+        > span { overflow: hidden; text-overflow: ellipsis; }
+        .fa { color: var(--nc-rep-muted); }
+        &:hover, &[aria-expanded="true"] { border-color: var(--nc-rep-brand); }
+        &.is-on { background: var(--nc-rep-band); color: var(--nc-rep-brand); .fa { color: inherit; } }
+        &.is-link { border-color: transparent; background: transparent; color: var(--nc-rep-brand); .fa { color: inherit; } &:hover { background: var(--nc-rep-hover); } }
+    }
+    &__badge-n {
+        min-inline-size: 1.15rem;
+        padding: 0 0.3rem;
+        border-radius: 999px;
+        background: var(--nc-color-primary, #0D7FA5);
+        color: #fff;
+        font-size: 0.6875rem;
+        text-align: center;
+    }
+    &__pop-box { position: relative; }
+    &__pop {
         position: absolute;
-        inset-block-start: 100%;
-        inset-inline-end: 0;
         z-index: 20;
-        min-inline-size: 11rem;
-        margin-block-start: 0.25rem;
-        padding: 0.25rem;
-        background: var(--nc-surface, #fff);
-        border: 1px solid var(--nc-rep-line);
-        border-radius: var(--nc-radius-md, 0.625rem);
-        box-shadow: var(--nc-shadow-lg, 0 8px 24px rgba(15, 23, 42, 0.12));
-
-        button {
-            display: block;
-            inline-size: 100%;
-            padding: 0.5rem 0.75rem;
-            border: 0;
-            background: transparent;
-            text-align: start;
-            border-radius: var(--nc-radius-sm, 0.375rem);
-            &:hover, &:focus-visible { background: var(--nc-rep-band); }
-        }
-    }
-
-    // ------------------------------------------------------------ filters
-    &__filters {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 0.75rem 1rem;
-        padding: var(--nc-space-3, 0.75rem) var(--nc-space-4, 1rem);
-        background: var(--nc-surface, #fff);
-        border: 1px solid var(--nc-rep-line);
-        border-radius: var(--nc-radius-md, 0.625rem);
-        box-shadow: var(--nc-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.06));
-    }
-
-    &__f {
+        inset-block-start: calc(100% + 6px);
+        inset-inline-start: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.2rem;
-        position: relative;
-
-        label {
-            font-size: var(--nc-font-size-xs, 0.6875rem);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--nc-rep-muted);
-        }
-
-        input[type="date"], input[type="number"], select, .o_nc_rep__tags {
-            min-block-size: 2rem;
-            padding: 0.2rem 0.5rem;
-            border: 1px solid var(--nc-rep-line);
-            border-radius: var(--nc-radius-sm, 0.375rem);
-            background: #fff;
-            font-size: var(--nc-font-size-sm, 0.8125rem);
-            &:focus, &:focus-within {
-                outline: 2px solid var(--nc-rep-focus);
-                outline-offset: 1px;
-            }
-        }
-
-        &--picker { min-inline-size: 14rem; flex: 1 1 14rem; max-inline-size: 26rem; }
-        &--buttons { flex-direction: row; gap: 0.5rem; margin-inline-start: auto; }
+        min-inline-size: 15rem;
+        max-inline-size: calc(100vw - 2rem);
+        max-block-size: 70vh;
+        overflow-y: auto;
+        padding: 0.4rem;
+        border: 1px solid var(--nc-rep-line);
+        border-radius: 12px;
+        background: var(--nc-menu-bg, var(--nc-surface-raised, #fff));
+        color: var(--nc-rep-ink);
+        box-shadow: var(--nc-shadow-lg, 0 8px 24px rgba(15, 23, 42, 0.12));
+        font-size: 0.875rem;
+        font-weight: 400;
+        text-align: start;
+        &--end { inset-inline-start: auto; inset-inline-end: 0; }
+        &--pick { min-inline-size: 20rem; overflow: visible; }
+        &--reports { min-inline-size: 18rem; }
     }
-
-    &__tags {
+    &__pop-title { padding: 0.55rem 0.6rem 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--nc-rep-muted); }
+    &__item {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem;
         align-items: center;
-
-        input {
-            flex: 1 1 5rem;
-            min-inline-size: 5rem;
-            border: 0;
-            outline: 0;
-            padding: 0.1rem 0.25rem;
-            background: transparent;
-        }
+        gap: 0.55rem;
+        flex: 1 1 auto;
+        padding: 0.45rem 0.6rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        text-align: start;
+        white-space: nowrap;
+        .fa { inline-size: 1rem; text-align: center; color: var(--nc-rep-muted); }
+        &:hover { background: var(--nc-rep-hover); }
+        &.is-on { font-weight: 700; color: var(--nc-rep-brand); background: var(--nc-rep-band); }
+    }
+    &__reset { border-block-start: 1px solid var(--nc-rep-line); border-radius: 0 0 8px 8px; margin-block-start: 0.35rem; color: var(--nc-rep-muted); }
+    &__step {
+        display: flex;
+        align-items: center;
+        border-radius: 8px;
+        .o_nc_rep__item { justify-content: center; }
+        &.is-on { background: var(--nc-rep-band); font-weight: 700; color: var(--nc-rep-brand); }
+    }
+    &__stepbtn {
+        border: 0;
+        background: transparent;
+        color: var(--nc-rep-muted);
+        inline-size: 2rem;
+        block-size: 2rem;
+        border-radius: 8px;
+        &:hover { background: var(--nc-rep-hover); color: var(--nc-rep-ink); }
+        [dir="rtl"] &, .o_rtl & { .fa { transform: scaleX(-1); } }
+    }
+    &__dates {
+        display: grid;
+        gap: 0.5rem;
+        padding: 0.35rem 0.6rem 0.5rem;
+        label { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--nc-rep-muted); }
+        input { color: var(--nc-rep-ink); }
+    }
+    &__check { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.45rem 0.6rem; border-radius: 8px; cursor: pointer; &:hover { background: var(--nc-rep-hover); } }
+    &__line-f {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0.35rem 0.6rem;
+        input[type="number"] { inline-size: 5rem; }
+        select { max-inline-size: 11rem; }
+    }
+    &__seg {
+        display: inline-flex;
+        min-block-size: 2.125rem;
+        padding: 2px;
+        border: 1px solid var(--nc-rep-line);
+        border-radius: 999px;
+        background: var(--nc-surface-raised, #fff);
+    }
+    &__segbtn {
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        padding: 0.15rem 0.85rem;
+        color: var(--nc-rep-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        &:hover { color: var(--nc-rep-ink); }
+        &.is-active { background: var(--nc-color-primary, #0D7FA5); color: var(--nc-color-on-primary, #fff); }
+    }
+    &__find {
+        position: relative;
+        margin: 0;
+        .fa { position: absolute; inset-block-start: 50%; inset-inline-start: 0.75rem; transform: translateY(-50%); color: var(--nc-rep-muted); }
+        input { inline-size: 11rem; min-block-size: 2.125rem; border-radius: 999px; padding-inline: 2rem 0.75rem; font-size: 0.8125rem; }
     }
 
+    // ---------------------------------------------------------------- a many2many filter
+    &__f--picker > label { display: none; }
+    &__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.3rem; input { flex: 1 1 8rem; } }
     &__tag {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
-        padding: 0 0.25rem 0 0.5rem;
-        border-radius: 999px;
-        background: var(--nc-rep-band);
-        font-size: var(--nc-font-size-xs, 0.75rem);
-
-        button {
-            border: 0;
-            background: transparent;
-            padding: 0 0.25rem;
-            line-height: 1.4;
-            &:hover { color: var(--nc-rep-neg); }
-        }
-    }
-
-    &__options {
-        position: absolute;
-        inset-block-start: 100%;
-        inset-inline-start: 0;
-        inset-inline-end: 0;
-        z-index: 15;
-        margin: 0.15rem 0 0;
-        padding: 0.25rem;
-        list-style: none;
-        background: #fff;
-        border: 1px solid var(--nc-rep-line);
-        border-radius: var(--nc-radius-sm, 0.375rem);
-        box-shadow: var(--nc-shadow-lg, 0 8px 24px rgba(15, 23, 42, 0.12));
-
-        button {
-            display: block;
-            inline-size: 100%;
-            text-align: start;
-            border: 0;
-            background: transparent;
-            padding: 0.35rem 0.5rem;
-            &:hover, &:focus-visible { background: var(--nc-rep-band); }
-        }
-    }
-
-    &__chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.35rem;
-        margin-block-start: 0.6rem;
-    }
-
-    &__chip {
+        gap: 0.3rem;
         padding: 0.1rem 0.6rem;
         border-radius: 999px;
-        background: #e8f0f9;
-        color: #1b4f82;
-        font-size: var(--nc-font-size-xs, 0.75rem);
+        background: var(--nc-rep-band);
+        color: var(--nc-rep-brand);
+        font-size: 0.8125rem;
+        button { border: 0; background: transparent; color: inherit; padding: 0; line-height: 1; }
+    }
+    &__options {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        max-block-size: 16rem;
+        overflow-y: auto;
+        button { display: block; inline-size: 100%; padding: 0.4rem 0.6rem; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: start; }
+        button:hover, .o_nc_rep__opt--active > button { background: var(--nc-rep-hover); }
+        .o_nc_rep__more { color: var(--nc-rep-brand); }
+    }
+    &__empty { padding: 0.5rem 0.6rem; color: var(--nc-rep-muted); }
+
+    // ---------------------------------------------------------------- messages
+    &__note-bar, &__alert {
+        display: block;
+        inline-size: 100%;
+        margin-block-end: 0.75rem;
+        padding: 0.55rem 0.9rem;
+        border: 0;
+        border-radius: 10px;
+        text-align: start;
+        font-size: 0.875rem;
+    }
+    &__note-bar { background: color-mix(in srgb, var(--nc-status-info, #0D7FA5) 12%, transparent); color: var(--nc-rep-ink); b { text-decoration: underline; } }
+    &__alert { background: color-mix(in srgb, var(--nc-status-error, #b42318) 11%, transparent); color: var(--nc-status-error, #b42318); }
+    &__state {
+        padding: 3rem 1.5rem;
+        text-align: center;
+        color: var(--nc-rep-muted);
+        h2 { font-size: 1.125rem; color: var(--nc-rep-ink); margin: 0 0 0.35rem; }
+        p { margin: 0; }
     }
 
-    // -------------------------------------------------------------- table
-    &__scroll {
-        margin-block-start: var(--nc-space-4, 1rem);
-        overflow-x: auto;
-        background: var(--nc-surface, #fff);
+    // ---------------------------------------------------------------- the report itself
+    &__card {
+        max-inline-size: 62rem;
+        margin-inline: auto;
+        background: var(--nc-surface-raised, #fff);
         border: 1px solid var(--nc-rep-line);
-        border-radius: var(--nc-radius-md, 0.625rem);
-        box-shadow: var(--nc-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.06));
+        border-radius: var(--nc-radius-panel, 14px);
+        box-shadow: var(--nc-shadow-card, 0 1px 3px rgba(15, 23, 42, 0.08));
+        overflow: hidden;
+        transition: opacity 0.15s ease;
+        &.is-wide { max-inline-size: 100%; }
     }
-
+    &.is-loading &__card { opacity: 0.55; }
+    &__cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 1rem; border-block-end: 1px solid var(--nc-rep-line); font-size: 0.8125rem; color: var(--nc-rep-muted); b { font-size: 0.875rem; color: var(--nc-rep-ink); } }
+    &__scroll { overflow-x: auto; }
     &__table {
         inline-size: 100%;
         border-collapse: separate;
         border-spacing: 0;
-        font-size: var(--nc-font-size-sm, 0.8125rem);
+        font-size: 0.875rem;
         font-variant-numeric: tabular-nums;
 
-        th, td {
-            padding: 0.4rem 0.75rem;
-            text-align: start;
-            vertical-align: middle;
-            border-block-end: 1px solid var(--nc-rep-line);
-        }
-
-        thead th {
-            position: sticky;
-            inset-block-start: 0;
-            z-index: 2;
-            background: var(--nc-rep-band);
+        th, td { padding: 0.42rem 0.75rem; text-align: start; vertical-align: baseline; }
+        th {
+            background: var(--nc-surface-raised, #fff);
             color: var(--nc-rep-muted);
-            font-size: var(--nc-font-size-xs, 0.6875rem);
+            font-size: 0.8125rem;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
             white-space: nowrap;
+            border-block-end: 1px solid var(--nc-rep-line);
+            &.is-num { text-align: end; }
+            &.is-group { text-align: center; color: var(--nc-rep-ink); border-inline-start: 1px solid var(--nc-rep-line); }
         }
-
-        .is-num {
-            text-align: end;
-            white-space: nowrap;
-            min-inline-size: 7rem;
-        }
-
-        // Digits and the minus sign form one isolated left-to-right run, so
-        // "-1,000.00" never renders as "1,000.00-" inside an Arabic page.
-        .is-num > span, .is-num > b {
-            display: inline-block;
-            direction: ltr;
-            unicode-bidi: isolate;
-        }
-
-        .is-neg { color: var(--nc-rep-neg); }
-        .o_nc_rep__nil { color: var(--nc-rep-muted); }
+        td.is-num { text-align: end; white-space: nowrap; unicode-bidi: isolate; }
+        td.is-zero { color: color-mix(in srgb, var(--nc-rep-muted) 60%, transparent); }
+        td.is-up { color: var(--nc-status-success, #2e7d5b); }
+        td.is-down { color: var(--nc-status-error, #b42318); }
+        tbody tr:hover td { background: var(--nc-rep-hover); }
+        // the names stay in sight while a wide report scrolls sideways
+        th:first-child, td:first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--nc-surface-raised, #fff); }
+        td:first-child:has(.o_nc_rep__dots[aria-expanded="true"]) { z-index: 5; }     // its menu, over the lines below
+        &.has-groups th:first-child { min-inline-size: 16rem; }
+        td.o_nc_fulltext { min-inline-size: 14rem; }
     }
 
-    &__section td {
+    &__row td { border-block-end: 1px solid color-mix(in srgb, var(--nc-rep-line) 55%, transparent); }
+    &__row.level-1 td.is-label { font-weight: 600; }
+    &__row.is-group td { font-weight: 600; }
+    &__row.is-section td, &__table &__section td {
         background: var(--nc-rep-band);
-        font-weight: 600;
-        border-block-start: 1px solid var(--nc-rep-line);
-    }
-
-    &__section-name { margin-inline-end: 0.75rem; }
-
-    &__count {
-        color: var(--nc-rep-muted);
-        font-weight: 400;
-        font-size: var(--nc-font-size-xs, 0.75rem);
-    }
-
-    &__closing {
-        float: inline-end;
-        font-weight: 400;
-        color: var(--nc-rep-muted);
-        b { color: var(--nc-rep-ink); margin-inline-start: 0.35rem; }
-        b.is-neg { color: var(--nc-rep-neg); }
-    }
-
-    &__opening td {
-        font-style: italic;
-        color: var(--nc-rep-muted);
-        background: #fbfcfe;
-    }
-
-    &__line:hover td, &__row:hover td { background: #f8fafc; }
-
-    &__total td {
         font-weight: 700;
-        border-block-start: 2px solid var(--nc-rep-ink);
-        background: #fff;
+        border-block-end: 0;
     }
+    &__row.is-section td.is-label { color: var(--nc-rep-brand); }
+    &__row:not(:first-child).is-section td { border-block-start: 0.6rem solid var(--nc-surface-raised, #fff); background-clip: padding-box; }
+    &__row.is-total td { font-weight: 700; border-block-start: 1px solid var(--nc-rep-ink); }
+    &__table &__row.is-grand td { background: var(--nc-rep-grand); font-weight: 800; border-block-start: 1px solid var(--nc-rep-ink); border-block-end: 3px double var(--nc-rep-ink); }
+    &__section td { border-block-start: 1px solid var(--nc-rep-line); }
+    &__opening td { color: var(--nc-rep-muted); font-style: italic; }
+    &__table &__total td { font-weight: 700; border-block-start: 1px solid var(--nc-rep-ink); padding-block-end: 0.9rem; }
+    &__detail td { font-size: 0.8125rem; color: var(--nc-rep-muted); }
+    &__line td { vertical-align: top; }
 
-    &__row {
-        &.level-0 td { font-weight: 700; background: var(--nc-rep-band); }
-        &.level-1 td { font-weight: 600; }
-        &.level-3 td.is-label { color: var(--nc-rep-muted); }
-        // R15: an Account Group row (key group_<id>_<bucket>) is a subtotal at any depth: semibold, never muted
-        &.is-group td { font-weight: 600; color: var(--nc-rep-ink); }
-    }
-
-    &__detail td { background: #fcfdff; font-size: var(--nc-font-size-xs, 0.75rem); }
-
-    &__indent {
-        display: inline-block;
-        inline-size: calc(var(--nc-depth, 0) * 1.1rem);
-    }
-
+    &__indent { display: inline-block; inline-size: calc(var(--nc-depth, 0) * 1.1rem); }
     &__caret {
         border: 0;
         background: transparent;
-        inline-size: 1.4rem;
+        inline-size: 1.35rem;
+        padding: 0;
         color: var(--nc-rep-muted);
-        &:hover, &:focus-visible { color: var(--nc-rep-ink); }
+        &:hover { color: var(--nc-rep-ink); }
+        [dir="rtl"] & .fa-caret-right, .o_rtl & .fa-caret-right { transform: scaleX(-1); }
     }
+    &__code { display: inline-block; min-inline-size: 3.6rem; margin-inline-end: 0.5rem; color: var(--nc-rep-muted); font-weight: 400; unicode-bidi: isolate; }
+    &__count { margin-inline-start: 0.6rem; color: var(--nc-rep-muted); font-size: 0.8125rem; font-weight: 400; }
 
-    // A real link: keyboard-focusable, underlined on hover/focus, never colour-only.
-    &__link {
-        border: 0;
-        background: transparent;
-        padding: 0;
-        color: var(--nc-color-primary, #0D7FA5);
-        text-align: start;
-        cursor: pointer;
-        &:hover, &:focus-visible {
-            text-decoration: underline;
-            outline: none;
-        }
-        &:focus-visible { outline: 2px solid var(--nc-rep-focus); outline-offset: 2px; }
-    }
-
-    // An account amount that opens its journal items: looks like the number, reads as a link on hover/focus.
-    &__amount {
-        border: 0;
-        background: transparent;
-        padding: 0;
-        font: inherit;
-        color: inherit;
-        font-variant-numeric: tabular-nums;
-        cursor: pointer;
-        text-decoration: underline dotted;
-        text-underline-offset: 3px;
-        &.is-neg { color: var(--nc-status-error, #b4453c); }
-        &:hover, &:focus-visible {
-            color: var(--nc-color-primary, #0D7FA5);
-            text-decoration-style: solid;
-            outline: none;
-        }
-        &:focus-visible { outline: 2px solid var(--nc-rep-focus); outline-offset: 2px; }
-    }
-
-    &__chiplink {
-        margin-inline-start: 0.35rem;
-        padding: 0 0.4rem;
+    // Real links and buttons: keyboard-focusable, underlined on hover, never colour-only.
+    &__link, &__amount, &__section-name { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; &:hover { text-decoration: underline; } }
+    &__link:hover, &__amount:hover { color: var(--nc-rep-brand); }
+    &__line &__link { color: var(--nc-rep-brand); }
+    &__chiplink, &__stmt {
+        margin-inline-start: 0.4rem;
+        padding: 0 0.5rem;
         border: 1px solid var(--nc-rep-line);
         border-radius: 999px;
-        background: #fff;
+        background: transparent;
         color: var(--nc-rep-muted);
-        font-size: var(--nc-font-size-xs, 0.6875rem);
-        &:hover, &:focus-visible { color: var(--nc-color-primary, #0D7FA5); border-color: currentColor; }
+        font-size: 0.75rem;
+        font-weight: 500;
+        &:hover { color: var(--nc-rep-brand); border-color: currentColor; }
     }
+    &__note-bar .fa, &__stmt .fa { margin-inline-end: 0.35rem; }
+    &__stmt { padding-block: 0.1rem; color: var(--nc-rep-brand); }
+    &__rowmenu { display: inline-block; }
+    &__dots { border: 0; border-radius: 6px; background: transparent; color: var(--nc-rep-muted); padding: 0 0.35rem; margin-inline-start: 0.35rem; opacity: 0; &:hover, &[aria-expanded="true"] { background: var(--nc-rep-band); color: var(--nc-rep-ink); } }
+    tr:hover &__dots, &__dots:focus-visible, &__dots[aria-expanded="true"] { opacity: 1; }
+    &__rowmenu &__pop { position: fixed; inset: var(--nc-pop-y, 0) auto auto var(--nc-pop-x, 0); /*rtl:ignore*/ min-inline-size: 12rem; }
+    &__notenum { margin-inline-start: 0.25rem; color: var(--nc-color-saffron-dark, #C97714); font-weight: 700; }
+    &__notes { margin: 0; padding: 0.75rem 1rem 0.9rem; padding-inline-start: 2.25rem; border-block-start: 1px solid var(--nc-rep-line); font-size: 0.8125rem; color: var(--nc-rep-muted); white-space: pre-wrap; }
 
-    &__state {
-        margin-block-start: var(--nc-space-4, 1rem);
-        padding: var(--nc-space-6, 2rem);
-        text-align: center;
-        color: var(--nc-rep-muted);
-        background: var(--nc-surface, #fff);
-        border: 1px dashed var(--nc-rep-line);
-        border-radius: var(--nc-radius-md, 0.625rem);
+    // XBRL: available reports download it; the others say "Not available", the reason only on demand.
+    &__profile { color: var(--nc-rep-muted); font-size: 0.75rem; }
+    &__unavailable { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; color: var(--nc-rep-muted); small { margin-inline-start: auto; } .o_nc_rep__why { inline-size: auto; color: inherit; } }
+    &__reason { max-inline-size: 18rem; margin: 0 0.6rem 0.4rem; font-size: 0.75rem; line-height: 1.4; color: var(--nc-rep-muted); }
 
-        h2 { font-size: var(--nc-font-size-lg, 1.125rem); color: var(--nc-rep-ink); margin: 0 0 0.35rem; }
-        p { margin: 0; }
-    }
-
-    &__alert {
-        margin-block-start: var(--nc-space-3, 0.75rem);
-        padding: 0.6rem 0.9rem;
-        border-radius: var(--nc-radius-sm, 0.375rem);
-        background: #fef3f2;
-        color: var(--nc-rep-neg);
-        border: 1px solid #fecdca;
+    @media (hover: none) { &__dots { opacity: 1; } }
+    @media (max-width: 767.98px) {
+        padding: 0.75rem 0.6rem 5rem;
+        // one line of filters that slides sideways; their panels are fixed to the screen, so nothing cuts them
+        &__pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -0.6rem; padding: 2px 0.6rem; max-inline-size: 100vw; }
+        &__pill, &__seg { flex: none; }
+        &__row td.is-label, &__section td.is-label { padding-inline-end: 2rem; }
+        &__rowmenu { position: absolute; inset-block-start: 0.3rem; inset-inline-end: 0.2rem; }
+        &__title { font-size: 1.125rem; }
+        &__bar { gap: 0.4rem; }
+        &__bar-end { margin-inline-start: 0; flex: 1 1 100%; .o_nc_rep__find { flex: 1; input { inline-size: 100%; } } }
+        &__table { font-size: 0.8125rem; th, td { padding-inline: 0.5rem; } &.has-groups th:first-child { min-inline-size: 9rem; } td:first-child { max-inline-size: 58vw; } }
+        &__code { min-inline-size: 0; }
+        &__indent { inline-size: calc(var(--nc-depth, 0) * 0.6rem); }
+        &__pop:not(.o_nc_rep__rowmenu .o_nc_rep__pop) { position: fixed; inset: auto 0.6rem 0.6rem; max-inline-size: none; max-block-size: 75vh; }
     }
 }
 
@@ -425,7 +398,7 @@
         padding: 0.45rem 0.75rem;
         border: 1px solid var(--nc-border, #e2e8f0);
         border-radius: var(--nc-radius-md, 0.625rem);
-        background: #fff;
+        background: var(--nc-surface-raised, #fff);
         &:focus-visible { outline: 2px solid var(--nc-color-secondary, #2d7ab7); outline-offset: 1px; }
     }
 
@@ -468,7 +441,7 @@
         inline-size: 2.5rem;
         block-size: 2.5rem;
         border-radius: var(--nc-radius-md, 0.625rem);
-        background: #e8f0f9;
+        background: color-mix(in srgb, var(--nc-color-primary, #0D7FA5) 12%, transparent);
         color: var(--nc-color-primary, #0D7FA5);
         font-size: 1.15rem;
     }
@@ -514,7 +487,7 @@
         text-align: start;
         font-size: var(--nc-font-size-sm, 0.8125rem);
 
-        &:hover, &:focus-visible { background: #f1f5f9; color: var(--nc-color-primary, #0D7FA5); }
+        &:hover, &:focus-visible { background: var(--nc-surface-hover, #f1f5f9); color: var(--nc-color-primary, #0D7FA5); }
         &:focus-visible { outline: 2px solid var(--nc-color-secondary, #2d7ab7); outline-offset: -2px; }
 
         .fa { opacity: 0.4; }
@@ -544,7 +517,7 @@
         border-radius: 999px;
         font-size: 0.6875rem;
         color: var(--nc-text-muted, #64748b);
-        background: #fff;
+        background: var(--nc-surface-raised, #fff);
     }
 
     &__empty {
@@ -557,177 +530,4 @@
         border: 1px solid var(--nc-border, #e2e8f0);
         border-radius: var(--nc-radius-lg, 0.75rem);
     }
-}
-
-// XBRL in the Export menu: available reports download it (with the taxonomy it uses); the others show a SHORT
-// "Not available" status, the reason only on demand (tooltip / the (i) toggle), wrapped inside the menu's width.
-.o_nc_rep__dropdown {
-    max-inline-size: unquote("min(20rem, calc(100vw - 2rem))");
-
-    .o_nc_rep__profile {
-        display: block;
-        font-size: 0.75rem;
-        color: $text-muted;
-    }
-
-    .o_nc_rep__unavailable {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 0.75rem;
-        color: $text-muted;
-        cursor: not-allowed;
-
-        small { margin-inline-start: auto; }
-
-        .o_nc_rep__why {
-            inline-size: auto;
-            padding: 0 0.15rem;
-            cursor: help;
-            color: inherit;
-        }
-    }
-
-    .o_nc_rep__reason {
-        margin: 0 0.75rem 0.5rem;
-        padding: 0.5rem 0.6rem;
-        font-size: 0.75rem;
-        line-height: 1.35;
-        color: $text-muted;
-        background: var(--nc-rep-band, #f8fafc);
-        border-radius: var(--nc-radius-sm, 0.375rem);
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-}
-
-// Filter suggestions: a bounded, scrollable list under the field (never over the Export menu: lower z-index),
-// the keyboard-active option highlighted, an empty state.
-.o_nc_rep__options {
-    max-block-size: 16rem;
-    overflow-y: auto;
-
-    .o_nc_rep__opt--active > button { background: var(--nc-rep-band, #f1f5f9); }
-
-    .o_nc_rep__empty {
-        padding: 0.4rem 0.5rem;
-        color: $text-muted;
-        font-size: 0.85rem;
-    }
-
-    .o_nc_rep__more {
-        color: var(--nc-color-primary, #1d4ed8);
-        font-size: 0.85rem;
-    }
-}
-
-.o_nc_rep__f--picker { position: relative; }
-
-@media (max-width: 575.98px) {
-    .o_nc_rep__dropdown {
-        inset-inline-end: auto;
-        inset-inline-start: 0;
-    }
-    .o_nc_rep__options { max-block-size: 50vh; }
-}
-
-// ------------------------------------------------------------ compact filter bar (statement redesign)
-.o_nc_rep__filters {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-}
-.o_nc_rep__frow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.5rem 0.75rem;
-    min-inline-size: 0;
-    &--more {
-        padding-block-start: 0.5rem;
-        border-block-start: 1px dashed var(--nc-rep-line, #e2e8f0);
-    }
-}
-.o_nc_rep__flabel {
-    font-size: var(--nc-font-size-xs, 0.6875rem);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--nc-rep-muted, #64748b);
-}
-.o_nc_rep__f--period select { min-inline-size: 8.5rem; }
-.o_nc_rep__seg {
-    display: inline-flex;
-    min-block-size: 2rem;
-    border: 1px solid var(--nc-rep-line, #e2e8f0);
-    border-radius: var(--nc-radius-sm, 0.375rem);
-    overflow: hidden;
-    background: #fff;
-}
-.o_nc_rep__segbtn {
-    border: 0;
-    background: transparent;
-    padding: 0.2rem 0.75rem;
-    font-size: var(--nc-font-size-sm, 0.8125rem);
-    color: inherit;
-    white-space: nowrap;
-    & + & { border-inline-start: 1px solid var(--nc-rep-line, #e2e8f0); }
-    &:hover { background: var(--nc-rep-band, #f1f5f9); }
-    &:focus-visible { outline: 2px solid var(--nc-rep-focus, #2563eb); outline-offset: -2px; }
-    &.is-active {
-        background: var(--nc-color-primary, #0D7FA5);
-        color: #fff;
-        font-weight: 600;
-    }
-}
-.o_nc_rep__more { white-space: nowrap; }
-@media (max-width: 767.98px) {
-    .o_nc_rep__frow > .o_nc_rep__f { flex: 1 1 45%; }
-    .o_nc_rep__f--buttons { flex-basis: 100%; justify-content: flex-end; }
-}
-.o_nc_rep__f--check {
-    justify-content: flex-end;
-    label {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        min-block-size: 2rem;
-        text-transform: none;
-        letter-spacing: 0;
-        font-size: var(--nc-font-size-sm, 0.8125rem);
-        font-weight: 500;
-        color: inherit;
-    }
-}
-// Arabic letters must stay joined: no letter-spacing (and uppercase is meaningless) in RTL / Arabic.
-[dir="rtl"] .o_nc_rep, .o_nc_rep:lang(ar) {
-    .o_nc_rep__flabel, .o_nc_rep__f label { letter-spacing: 0; text-transform: none; }
-}
-// The brandable primary may be light: the active segment's text follows Bootstrap's contrast colour of it.
-.o_nc_rep__segbtn.is-active, .o_nc_rep__segbtn[aria-pressed="true"] {
-    background: var(--nc-color-primary, var(--bs-primary, #0D7FA5));
-    color: var(--nc-color-on-primary, var(--bs-btn-active-color, #fff));
-}
-.o_nc_rep__seg { background: var(--nc-surface, var(--bs-body-bg, #fff)); }
-
-// Requirement 12: the Summary / statement / ledger presentation - quiet hierarchy, aligned figures, clear subtotals.
-.o_nc_rep {
-    .o_nc_rep__table, table {
-        font-variant-numeric: tabular-nums;
-    }
-    tr.o_nc_rep__section > td, tr.o_nc_rep__group > td {
-        background: color-mix(in srgb, var(--nc-color-primary, #0D7FA5) 6%, transparent);
-        font-weight: 600;
-        border-block-start: 1px solid color-mix(in srgb, var(--nc-color-primary, #0D7FA5) 22%, transparent);
-    }
-    tr.is-initial > td, tr.o_nc_rep__opening > td {
-        color: var(--nc-rep-muted, #5f7185);
-        font-style: italic;
-    }
-    tr.is-total > td, tr.o_nc_rep__total > td {
-        font-weight: 650;
-        border-block-start: 1.5px solid currentColor;
-        border-block-end: 3px double color-mix(in srgb, currentColor 35%, transparent);
-    }
-    td.o_nc_fulltext { min-inline-size: 14rem; vertical-align: top; }
 }

@@ -91,6 +91,33 @@ class StatementPrint(models.TransientModel):
             'vat': {'label': vat, 'value': partner.vat} if partner.vat else False,
         }
 
+    def _nc_statement_ageing(self, partner):
+        """``[(bucket, amount, value)]`` of the partner's open items as of the statement's date, by due date."""
+        _ = self.env._
+        types = self._nc_account_types()
+        buckets = [0.0] * 5
+        for account_type in types:
+            sign = 1 if account_type == 'asset_receivable' else -1
+            for line, residual in self.env['ncollection.account.open.items']._residuals(
+                    account_type, self.date_to, self.company_id, self.target_move != 'posted', partner=partner):
+                late = (self.date_to - (line.date_maturity or line.date)).days
+                bucket = 0 if late <= 0 else min((late - 1) // 30 + 1, 4)
+                buckets[bucket] += residual * (sign if len(types) == 1 else 1)
+        names = (_("Not due"), _("1–30 days"), _("31–60 days"), _("61–90 days"), _("Over 90 days"))
+        return [(name, self._nc_amount(value), value) for name, value in zip(names, buckets)] if any(buckets) else []
+
+    def _nc_statement_note(self):
+        _ = self.env._
+        if self.partner_scope == 'payable':
+            return _("If this differs from your records, please let us know within 15 days of the statement date.")
+        bank = self.company_id.partner_id.bank_ids[:1]
+        if bank:
+            return _("Please pay the balance due by bank transfer to %(account)s, quoting the invoice number. "
+                     "If this differs from your records, please let us know within 15 days.",
+                     account=self._nc_ltr(' '.join(x for x in (bank.bank_id.name, bank.acc_number) if x)))
+        return _("Please quote the invoice number with your payment. If this differs from your records, please let us "
+                 "know within 15 days.")
+
     def _nc_print_payload(self):
         """One print document per partner, each with its own summary band and transaction table."""
         self.ensure_one()
@@ -98,6 +125,7 @@ class StatementPrint(models.TransientModel):
         env = self.env
         payload = dict(self._nc_header_payload())
         payload['generated'] = self._nc_ltr(payload['generated'])
+        payload.update(self._nc_print_heading())
         # the party is already the page's heading, so the partner filter is not repeated in the meta block
         party_filter = self._fields['partner_ids'].get_description(env, ['string'])['string']
         columns = self._nc_statement_columns()
@@ -131,6 +159,8 @@ class StatementPrint(models.TransientModel):
                     (_("Total credit"), self._nc_amount(credit), ''),
                     (_("Closing balance"), self._nc_amount(st['closing']), 'strong')],
                 'sections': [{'title': '', 'subtitle': '', 'rows': rows}],
+                'ageing': self._nc_statement_ageing(st['partner']),
+                'closing_note': self._nc_statement_note(),
             })
         payload.update(
             rtl=payload['direction'] == 'rtl', brand=self._nc_print_brand(), co=self._nc_print_company(),

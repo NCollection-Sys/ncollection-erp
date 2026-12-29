@@ -24,7 +24,8 @@ _logger = logging.getLogger(__name__)
 
 # Filter fields the engine wizards share. Anything else a caller sends is ignored.
 _SCALAR_FILTERS = ('company_id', 'date_from', 'date_to', 'target_move',
-                   'comparison_type', 'comparison_date_from', 'comparison_date_to')
+                   'comparison_type', 'comparison_count', 'comparison_date_from', 'comparison_date_to',
+                   'basis', 'amount_unit')
 _M2M_FILTERS = ('journal_ids', 'account_ids', 'partner_ids')
 
 # OCA reports the native engine replaces. Hidden (never deleted, never
@@ -742,7 +743,7 @@ class NcReportService(models.AbstractModel):
                 raise AccessError(self.env._("You are not allowed to report on this company."))
             wizard = wizard._nc_in_own_company()
             columns = wizard._nc_columns_effective()
-            rows = wizard._nc_compute_lines()
+            rows = wizard._nc_display_lines(wizard._nc_compute_lines())
         except (UserError, ValidationError) as err:   # AccessError is a UserError
             if isinstance(err, AccessError):
                 raise
@@ -903,18 +904,63 @@ class NcReportService(models.AbstractModel):
                          'digits': currency.decimal_places},
             'period': {'from': str(wizard.date_from) if wizard.date_from else False,
                        'to': str(wizard.date_to) if wizard.date_to else False},
+            'period_name': wizard._nc_period_label(wizard.date_from, wizard.date_to)
+            if wizard.date_from and wizard.date_to else '',
             'target_move': target.get(wizard.target_move, '') if 'target_move' in wizard._fields else '',
             'detail': wizard._nc_has_row_detail(),
+            'currency_note': wizard._nc_currency_note(),
+            'unit': dict(zip(('factor', 'digits'), wizard._nc_unit())),
+            'comparison': 'comparison_type' in wizard._fields and wizard._nc_supports_comparison(),
+            'unposted': 'target_move' in wizard._fields and wizard._nc_has_unposted(),
+            'notes': self._nc_notes_out(wizard, rows),
+            'can_note': env['ncollection.report.note'].has_access('create'),
             'columns': columns,
             # Requirement 04: every column the report offers + where its arrangement is saved (Columns dialog)
             'all_columns': [{'key': c['key'], 'label': c['label']} for c in wizard._nc_columns()],
             'column_key': wizard._nc_column_key(),
-            'rows': [self._nc_row_out(r) for r in rows],
+            'rows': [dict(self._nc_row_out(r), note_key=wizard._nc_note_key(r)) for r in rows],
             'accounts': accounts,
             'partners': partners,
             'filters': fields_meta,
             'values': values,
         }
+
+    @api.model
+    def _nc_notes_out(self, wizard, rows):
+        return [{'key': key, 'number': number, 'text': text}
+                for key, (number, text) in wizard._nc_notes(rows).items()]
+
+    @api.model
+    def nc_report_note_save(self, model, wizard_id, line_key, text):
+        """Write, change or (empty text) remove the note on one line, for the company of the run on the screen."""
+        wizard = self._nc_engine_model(model).browse(int(wizard_id)).exists()
+        if not wizard:
+            raise UserError(self.env._("The report run expired — apply the filters again."))
+        wizard.check_access('read')
+        Note = self.env['ncollection.report.note']
+        line_key, text = str(line_key or '')[:120], (text or '').strip()[:2000]
+        note = Note.search([('company_id', '=', wizard.company_id.id), ('report_model', '=', wizard._name),
+                            ('line_key', '=', line_key)], limit=1)
+        if not text:
+            note.unlink()
+        elif note:
+            note.text = text
+        elif line_key:
+            Note.create({'company_id': wizard.company_id.id, 'report_model': wizard._name, 'line_key': line_key,
+                         'text': text})
+        own = wizard._nc_in_own_company()
+        return self._nc_notes_out(own, own._nc_display_lines(own._nc_compute_lines()))
+
+    @api.model
+    def nc_report_unposted(self, model, wizard_id):
+        """The draft entries the report on the screen leaves out."""
+        wizard = self._nc_engine_model(model).browse(int(wizard_id)).exists()
+        if not wizard:
+            raise UserError(self.env._("The report run expired — apply the filters again."))
+        wizard.check_access('read')
+        return {'type': 'ir.actions.act_window', 'name': self.env._("Unposted Entries"), 'res_model': 'account.move',
+                'views': [[False, 'list'], [False, 'form']], 'domain': wizard._nc_unposted_domain(),
+                'target': 'current'}
 
     @api.model
     def _nc_row_out(self, row):

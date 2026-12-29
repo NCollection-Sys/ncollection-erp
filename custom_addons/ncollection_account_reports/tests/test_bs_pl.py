@@ -171,7 +171,18 @@ class TestBalanceSheetProfitAndLoss(AccountTestInvoicingCommon):
                           comparison_type='previous_period')
         start, end = wizard._nc_comparison_range()
         self.assertEqual(end, date(2026, 3, 31))          # day before the report
-        self.assertEqual(end - start, date(2026, 6, 30) - date(2026, 4, 1))
+        self.assertEqual(start, date(2026, 1, 1))         # a whole quarter is compared with the whole quarter before
+        wizard = self._pl(date_from=date(2026, 4, 5), date_to=date(2026, 6, 20), comparison_type='previous_period')
+        start, end = wizard._nc_comparison_range()
+        self.assertEqual(end, date(2026, 4, 4))
+        self.assertEqual(end - start, date(2026, 6, 20) - date(2026, 4, 5))   # any other period: the same length
+
+    def test_whole_years_and_leap_days_are_compared_whole(self):
+        for kind in ('previous_period', 'previous_year'):
+            wizard = self._pl(date_from=date(2025, 1, 1), date_to=date(2025, 12, 31), comparison_type=kind)
+            self.assertEqual(wizard._nc_comparison_range(), (date(2024, 1, 1), date(2024, 12, 31)), kind)
+        february = self._pl(date_from=date(2025, 2, 1), date_to=date(2025, 2, 28), comparison_type='previous_year')
+        self.assertEqual(february._nc_comparison_range(), (date(2024, 2, 1), date(2024, 2, 29)))
 
     def test_comparison_none_hides_the_comparison_columns(self):
         keys = [c['key'] for c in self._pl()._nc_columns()]
