@@ -64,8 +64,8 @@ class NcollectionGeneralLedger(models.TransientModel):
 
     def _nc_columns(self):
         return [
-            {'key': 'date', 'label': self.env._("Date"), 'type': 'char'},
             {'key': 'move_name', 'label': self.env._("Entry"), 'type': 'char'},
+            {'key': 'date', 'label': self.env._("Date"), 'type': 'char'},
             {'key': 'journal_name', 'label': self.env._("Journal"), 'type': 'char'},
             {'key': 'transaction_type', 'label': self.env._("Transaction Type"), 'type': 'char'},
             {'key': 'label', 'label': self.env._("Description / Memo"), 'type': 'char', 'wrap': True},

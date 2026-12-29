@@ -24,6 +24,8 @@
                     <div class="o_nc_rep__actions">
                         <button class="btn btn-primary" type="button" t-on-click="() => this.exportReport('pdf')">
                             <i class="fa fa-file-pdf-o" aria-hidden="true"/> PDF</button>
+                        <button t-if="isStatement" class="btn btn-secondary" type="button" t-on-click="() => this.sendStatement()">
+                            <i class="fa fa-paper-plane-o" aria-hidden="true"/> Send</button>
                         <button class="btn btn-secondary" type="button" t-on-click="() => this.exportReport('xlsx')">
                             <i class="fa fa-file-excel-o" aria-hidden="true"/> XLSX</button>
                         <div class="o_nc_rep__pop-box" data-pop="more">
@@ -151,18 +153,20 @@
             </t>
 
             <div t-if="state.error" class="o_nc_rep__alert" role="alert" t-esc="state.error"/>
-            <button t-if="state.data and state.data.unposted and state.values.target_move !== 'all'" type="button" class="o_nc_rep__note-bar" t-on-click="() => this.openUnposted()">
-                <i class="fa fa-info-circle" aria-hidden="true"/> There are unposted entries in this period or before it. <b>Show them</b></button>
+            <div t-if="state.data and state.data.unposted and state.values.target_move !== 'all' and !state.hideUnposted" class="o_nc_rep__note-bar">
+                <button type="button" class="o_nc_rep__note-text" t-on-click="() => this.openUnposted()">There are unposted entries in this period or before it. <b>Show them</b></button>
+                <button type="button" class="o_nc_rep__note-close" aria-label="Close" t-on-click="() => this.state.hideUnposted = true"><i class="fa fa-times" aria-hidden="true"/></button>
+            </div>
             <div t-if="state.loading and !state.data" class="o_nc_rep__state" aria-live="polite">Loading the report…</div>
 
-            <div t-if="state.data" class="o_nc_rep__card" t-att-class="{'is-wide': columns.length gt 5}" t-att-aria-busy="state.loading ? 'true' : 'false'">
+            <div t-if="state.data" class="o_nc_rep__card" t-att-class="{'is-wide': columns.length gt 5, 'is-narrow': columns.length lt 4}" t-att-aria-busy="state.loading ? 'true' : 'false'">
                 <div class="o_nc_rep__cardhead"><b t-esc="state.data.company"/><span><t t-esc="state.data.currency_note"/><t t-if="state.data.source === 'oca'"> · OCA</t></span></div>
                 <div class="o_nc_rep__scroll">
                 <div t-if="!body.length" class="o_nc_rep__state o_nc_rep__state--empty">
                     <h2>No entries for these filters</h2>
                     <p>Widen the period or clear a filter.</p>
                 </div>
-                <table t-else="" class="o_nc_rep__table" t-att-class="{'has-groups': headerGroups.length}">
+                <table t-else="" class="o_nc_rep__table" t-att-class="{'has-groups': headerGroups.length, 'is-ledger': isLedger}">
                     <thead>
                         <tr t-if="headerGroups.length" class="o_nc_rep__groups">
                             <th t-foreach="headerGroups" t-as="hg" t-key="hg_index" t-att-colspan="hg.span" scope="colgroup" t-att-class="hg.label ? 'is-group' : ''" t-esc="hg.label"/>
@@ -177,18 +181,20 @@
                             <!-- ============ LEDGER ============ -->
                             <tr t-if="item.kind === 'section'" class="o_nc_rep__section">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-if="col_index === 0" t-att-colspan="sectionSpan" class="is-label">
+                                    <td t-if="col_index === 0" class="is-label">
                                         <button type="button" class="o_nc_rep__caret" t-att-aria-expanded="item.closed ? 'false' : 'true'" t-att-aria-label="sectionLabel(item.row)" t-on-click="() => this.toggle(item.key)">
                                             <i t-att-class="'fa ' + (item.closed ? 'fa-caret-right' : 'fa-caret-down')" aria-hidden="true"/></button>
                                         <button type="button" class="o_nc_rep__section-name" t-on-click="() => this.toggle(item.key)">
                                             <span t-if="sectionCode(item.row)" class="o_nc_rep__code" t-esc="sectionCode(item.row)"/><t t-esc="sectionName(item.row)"/></button>
                                         <t t-call="ncollection_account_reports.ReportViewer.RowMenu"><t t-set="mrow" t-value="item.row"/><t t-set="mkey" t-value="item.key"/></t>
-                                        <button t-if="groupBy === 'partner_id' and item.row.partner_id and !isStatement" type="button" class="o_nc_rep__stmt" t-on-click="() => this.openStatement(item.row)"><i class="fa fa-file-text-o" aria-hidden="true"/> Statement</button>
+                                        <button t-if="groupBy === 'partner_id' and item.row.partner_id and !isStatement" type="button" class="o_nc_rep__stmt" title="Statement" aria-label="Statement" t-on-click="() => this.openStatement(item.row)"><i class="fa fa-file-text-o" aria-hidden="true"/></button>
                                     </td>
-                                    <td t-elif="col_index gte sectionSpan" t-att-class="isMoney(col) ? 'is-num' : ''">
-                                        <t t-if="col.key === 'debit'" t-esc="money(item.debit)"/>
-                                        <t t-elif="col.key === 'credit'" t-esc="money(item.credit)"/>
-                                        <t t-elif="col.key === 'running_balance'" t-esc="money(item.closing)"/>
+                                    <td t-else="" t-att-class="(isMoney(col) ? 'is-num' : '') + (item.closed and col.key === 'running_balance' ? balanceClass(item.closing) : '')">
+                                        <t t-if="item.closed">
+                                            <t t-if="col.key === 'debit'" t-esc="money(item.debit)"/>
+                                            <t t-elif="col.key === 'credit'" t-esc="money(item.credit)"/>
+                                            <t t-elif="col.key === 'running_balance'" t-esc="money(item.closing)"/>
+                                        </t>
                                     </td>
                                 </t>
                             </tr>
@@ -202,18 +208,15 @@
                             </tr>
                             <tr t-elif="item.kind === 'line'" class="o_nc_rep__line">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-att-class="(isMoney(col) ? 'is-num ' : '') + (col.wrap ? 'o_nc_fulltext ' : '') + finClass(col, item.row)">
+                                    <td t-att-class="(isMoney(col) ? 'is-num ' : '') + (col.wrap ? 'o_nc_fulltext ' : '') + (col_index === 0 ? 'is-label ' : '') + (col.key === 'date_maturity' and item.row.overdue ? 'is-late ' : '') + (col.key === 'running_balance' ? balanceClass(item.row.running_balance) : '') + finClass(col, item.row)">
                                         <t t-if="isMoney(col)">
                                             <t t-if="col.key === 'running_balance' or item.row[col.key]" t-esc="amount(item.row[col.key], col)"/>
                                         </t>
                                         <t t-else="">
                                             <t t-set="lnk" t-value="link(item.row, col)"/>
-                                            <button t-if="lnk" type="button" class="o_nc_rep__link" t-on-click="() => this.openRecord(lnk)" t-esc="cell(item.row, col)"/>
+                                            <button t-if="lnk" type="button" class="o_nc_rep__link" t-on-click="() => this.openRecord(lnk)" t-att-title="col.key === 'account_name' ? cell(item.row, col) : false" t-esc="shortCell(item.row, col)"/>
                                             <t t-else="" t-esc="cell(item.row, col)"/>
-                                            <t t-if="col.key === 'move_name'">
-                                                <button t-foreach="sources(item.row)" t-as="src" t-key="src.model" type="button" class="o_nc_rep__chiplink" t-on-click="() => this.openRecord(src)" t-esc="src.label"/>
-                                                <button t-if="item.row.move_line_id" type="button" class="o_nc_rep__chiplink" title="Open journal item" t-on-click="() => this.openMoveLine(item.row)">Item</button>
-                                            </t>
+                                            <t t-if="col_index === 0" t-call="ncollection_account_reports.ReportViewer.RowMenu"><t t-set="mrow" t-value="item.row"/><t t-set="mkey" t-value="item.key"/></t>
                                         </t>
                                     </td>
                                 </t>
@@ -225,17 +228,17 @@
                             </tr>
                             <tr t-elif="item.kind === 'total'" class="o_nc_rep__total">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-if="col.key === summaryLabelKey and !isMoney(col)">Total / closing balance</td>
+                                    <td t-if="col_index === 0" class="is-label" t-esc="totalOf(sectionName(item.head))"/>
                                     <td t-elif="col.key === 'debit'" class="is-num" t-esc="money(item.debit)"/>
                                     <td t-elif="col.key === 'credit'" class="is-num" t-esc="money(item.credit)"/>
-                                    <td t-elif="col.key === 'running_balance'" class="is-num" t-esc="money(item.closing)"/>
+                                    <td t-elif="col.key === 'running_balance'" t-att-class="'is-num' + balanceClass(item.closing)" t-esc="money(item.closing)"/>
                                     <td t-else="" t-att-class="isMoney(col) ? 'is-num' : ''"/>
                                 </t>
                             </tr>
                             <tr t-elif="item.kind === 'ledgergrand'" class="o_nc_rep__row is-grand">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-if="col_index === 0" t-att-colspan="sectionSpan" class="is-label">Total</td>
-                                    <td t-elif="col_index gte sectionSpan" t-att-class="isMoney(col) ? 'is-num' : ''">
+                                    <td t-if="col_index === 0" class="is-label" t-esc="totalOf(state.data.title)"/>
+                                    <td t-else="" t-att-class="isMoney(col) ? 'is-num' : ''">
                                         <t t-if="col.key === 'debit'" t-esc="money(item.debit)"/>
                                         <t t-elif="col.key === 'credit'" t-esc="money(item.credit)"/>
                                         <t t-elif="col.key === 'running_balance'" t-esc="money(item.closing)"/>
@@ -261,7 +264,8 @@
                             <tr t-elif="item.kind === 'row'"
                                 t-att-class="'o_nc_rep__row level-' + Math.min(item.level, 4) + (item.row.style ? ' is-' + item.row.style : '')">
                                 <t t-foreach="columns" t-as="col" t-key="col.key">
-                                    <td t-if="isMoney(col)" t-att-class="'is-num' + amountClass(item.row, col)">
+                                    <td t-if="isMoney(col) and leavesFigure(item)" class="is-num"/>
+                                    <td t-elif="isMoney(col)" t-att-class="'is-num' + amountClass(item.row, col)">
                                         <!-- An account row's amount opens the journal items it is made of (the report's own
                                              filters, the user's own access); a total or a group has no single account. -->
                                         <button t-if="amount(item.row[col.key], col, item.row) and canDrill(item.row, col)" type="button" class="o_nc_rep__amount"

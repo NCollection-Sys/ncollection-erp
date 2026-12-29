@@ -394,7 +394,7 @@ class NcollectionAccountReport(models.AbstractModel):
             return 'percent'
         if col.get('type') == 'monetary':
             return 'amount'
-        if col['key'] == 'date':
+        if col['key'] in ('date', 'date_maturity'):
             return 'date'
         return 'text'
 
@@ -452,8 +452,9 @@ class NcollectionAccountReport(models.AbstractModel):
             cells = []
             for col in columns:
                 value = row.get(col['key'])
-                if col['numeric'] and value is None and row.get('heading'):
-                    text = ''                 # a heading without a figure of its own
+                if col['numeric'] and (row.get('totalled') or value is None and row.get('heading')):
+                    text = ''                 # a heading whose total is the line that closes it, or that has none
+                    value = None
                 elif col['kind'] == 'amount':
                     text = self._nc_format_amount(value)
                 elif col['kind'] == 'percent':

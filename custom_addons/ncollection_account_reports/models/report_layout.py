@@ -93,6 +93,7 @@ class NcReportLayout(models.AbstractModel):
         rows = [dict(row) for row in rows]
         if not rows or any('is_initial' in row for row in rows):
             return rows
+        rows = self._nc_arrange_rows(rows)
         numeric = [c['key'] for c in self._nc_columns() if c.get('type') in _NUMERIC]
         by_key = {row['key']: row for row in rows if row.get('key')}
         totals, grands = self._nc_heading_totals(), self._nc_grand_keys()
@@ -109,6 +110,8 @@ class NcReportLayout(models.AbstractModel):
                     for key in numeric:
                         row[key] = source.get(key) if source else None
                     row['heading'] = True
+                    # its total closes the section below it: an open section does not say the figure twice
+                    row['totalled'] = bool(source and not source.get('level'))
                 elif row.get('key') in grands or (not grands and i == top[-1] and len(rows) > 1):
                     style = 'grand'
                 else:
@@ -116,7 +119,36 @@ class NcReportLayout(models.AbstractModel):
             row['style'] = style
             row['trend'] = -1 if row.get('key') in self._nc_cost_keys() or (
                 (not row.get('key') or style == 'group') and i and rows[i - 1].get('trend') == -1) else 1
+        return self._nc_close_groups(rows, numeric) if nested else rows
+
+    def _nc_arrange_rows(self, rows):
+        """A report may set its rows under further headings here; the figures stay the ones it was given."""
         return rows
+
+    def _nc_close_groups(self, rows, numeric):
+        """A "Total ..." line under every group of more than one line, carrying the group's own figure. It is one level
+        deeper than its group, so folding the group hides it."""
+        out, open_groups = [], []
+
+        def close(level):
+            while open_groups and open_groups[-1][0]['level'] >= level:
+                group, count = open_groups.pop()
+                if count > 1:
+                    group['totalled'] = True
+                    out.append(dict({key: group.get(key) for key in numeric}, key='', style='subtotal',
+                                    label=self.env._("Total %s", group['label']), account_id=False,
+                                    level=group['level'] + 1, trend=group['trend'], closes=group.get('key') or ''))
+
+        for i, row in enumerate(rows):
+            level = row.get('level') or 0
+            close(level)
+            if open_groups and level == open_groups[-1][0]['level'] + 1:
+                open_groups[-1][1] += 1
+            out.append(row)
+            if level and i + 1 < len(rows) and (rows[i + 1].get('level') or 0) > level:
+                open_groups.append([row, 0])
+        close(1)
+        return out
 
     # ------------------------------------------------------------ Trial Balance: two columns per balance, by class
     def _nc_trial_columns(self):

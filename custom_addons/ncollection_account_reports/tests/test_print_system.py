@@ -308,8 +308,10 @@ class TestPrintSystem(AccountTestInvoicingCommon):
                 self.assertTrue(any(t.endswith('%') for r in expected for t in r), 'no % cell: ' + model)
             # and the payload rows ARE the engine rows (headings only lose their muted zero)
             engine = wiz._nc_export_payload()['rows']
-            self.assertEqual(len(expected), len(engine), model)
-            for mine, theirs, row in zip(expected, engine, [r for s in payload['sections'] for r in s['rows']]):
+            rows = [r for s in payload['sections'] for r in s['rows'] if r['cls'] != 'gap']     # air between sections
+            self.assertEqual(len(rows), len(engine), model)
+            for theirs, row in zip(engine, rows):
+                mine = [cell['text'] for cell in row['cells']]
                 for text, cell in zip(mine, theirs['cells']):
                     if row['cls'] == 'section' and not text:
                         continue                      # a heading's blank where the engine has 0

@@ -109,6 +109,7 @@ class NcollectionPartnerStatement(models.TransientModel):
             'name': self.env._("Send Statement"),
             'res_model': 'mail.compose.message',
             'view_mode': 'form',
+            'views': [(False, 'form')],
             'target': 'new',
             'context': {
                 'default_partner_ids': [d['partner'].id for d in docs],

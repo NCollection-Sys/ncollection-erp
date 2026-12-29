@@ -48,7 +48,7 @@ const LAST = {};
 const PAGE = 2000; // rows shown per section before a visible "show more" (Requirement 12: never a silent cut)
 
 const PCT_KEYS = ["variance_pct", "ratio_pct"];
-const DATE_KEYS = ["date"];
+const DATE_KEYS = ["date", "date_maturity"];
 
 // The amount columns whose figure IS the sum of the journal items a drill opens (the report's own period / date range).
 const DRILL_COLUMNS = ["current_amount", "debit", "credit", "balance"];
@@ -99,6 +99,7 @@ export class NcReportViewer extends Component {
             pop: "",          // the one open panel: period | cmp | opts | more | report | pick_<field> | row_<key>
             popStyle: "",
             catalog: null,    // the other reports, read when the switcher is first opened
+            hideUnposted: false,
             q: "",            // search in the report
             xbrlHelp: false,
             details: {},     // partner id -> { open, loading, rows }
@@ -418,6 +419,11 @@ export class NcReportViewer extends Component {
         const add = (id, label, run) => out.push({ id, label, run });
         const v = this.state.data.values;
         const same = { date_from: v.date_from, date_to: v.date_to, target_move: v.target_move, company_id: v.company_id };
+        if (row.move_line_id) {                    // a ledger's line: what it comes from
+            this.sources(row).forEach((src) => add(src.model, src.label, () => this.openRecord(src)));
+            add("item", _t("Journal Item"), () => this.openMoveLine(row));
+            return out;
+        }
         if (row.account_id && !row.partner_id) {
             if (!this.isLedger) {
                 add("gl", _t("General Ledger"), () => this.openEngine("general_ledger", { ...same, account_ids: [row.account_id] }));
@@ -541,12 +547,6 @@ export class NcReportViewer extends Component {
         return out.some((g) => g.label) ? out : [];
     }
 
-    /** How many leading cells a ledger's account / partner heading covers: everything before the first amount. */
-    get sectionSpan() {
-        const i = this.columns.findIndex((c) => this.isMoney(c));
-        return Math.max(1, i < 0 ? this.columns.length : i);
-    }
-
     get columns() {
         return this.state.data ? this.state.data.columns : [];
     }
@@ -569,7 +569,8 @@ export class NcReportViewer extends Component {
     get groupBy() {
         // a ledger is "of" an account (General Ledger) or of a partner (Partner
         // Ledger / Statement, which list an Account column instead)
-        return this.columns.some((c) => c.key === "account_name") ? "partner_id" : "account_id";
+        // (read from what the report offers, so hiding that column does not change how the ledger is grouped)
+        return this.state.data.all_columns.some((c) => c.key === "account_name") ? "partner_id" : "account_id";
     }
 
     get groupKeys() {
@@ -625,7 +626,9 @@ export class NcReportViewer extends Component {
             all.closing += closing;
             out.push({ kind: "section", key, row: head, count: items.length, closed, closing, debit, credit });
             if (!closed) {
-                out.push({ kind: "opening", key: key + "o", row: head });
+                if (head.running_balance) {
+                    out.push({ kind: "opening", key: key + "o", row: head });
+                }
                 const limit = this.state.shown[key] || PAGE;
                 items.slice(0, limit).forEach((r, n) => out.push({ kind: "line", key: key + "l" + n, row: r }));
                 if (items.length > limit) {
@@ -770,12 +773,26 @@ export class NcReportViewer extends Component {
         return shown < 0 ? `(${text})` : text;
     }
 
+    /** Whether an open heading leaves its figure to the "Total" line that closes it. */
+    leavesFigure(item) {
+        return !!item.row.totalled && !(item.closed && item.level);
+    }
+
+    totalOf(name) {
+        return _t("Total %s", name);
+    }
+
     amountClass(row, col) {
         const value = row[col.key];
         if (col.key === "variance_pct") {
             return !value || !row.previous_amount ? " is-zero" : value * (row.trend || 1) > 0 ? " is-up" : " is-down";
         }
         return (value ? "" : " is-zero") + (this.isNegative(value) ? " is-neg" : "");
+    }
+
+    /** A ledger's balance on the other side (a customer in credit), a zero one muted. */
+    balanceClass(value) {
+        return Math.abs(value || 0) < 0.005 ? " is-zero" : value < 0 ? " is-credit" : "";
     }
 
     isNegative(value) {
@@ -799,6 +816,12 @@ export class NcReportViewer extends Component {
             return this.date(v);
         }
         return v === undefined || v === null || v === false ? "" : v;
+    }
+
+    /** A ledger line names its account by the code, so the line stays one line; the full name is its tooltip. */
+    shortCell(row, col) {
+        const account = col.key === "account_name" && this.state.data.accounts[row.account_id];
+        return (account && account.code) || this.cell(row, col);
     }
 
     /** The record a cell links to, or null: never a link without an id. */
@@ -1119,6 +1142,12 @@ export class NcReportViewer extends Component {
     }
 
     // ----------------------------------------------------------- export
+    /** The statement's PDF in the mail composer, addressed to its one partner: a draft, sent only by the user. */
+    async sendStatement() {
+        const { model, id } = this.state.data.wizard;
+        return this.action.doAction(await this.orm.call(model, "action_send", [[id]]));
+    }
+
     async exportReport(kind) {
         this.state.pop = "";
         const act = await this.orm.call("ncollection.report.service", "nc_report_export", [

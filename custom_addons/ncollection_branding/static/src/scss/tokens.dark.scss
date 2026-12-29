@@ -47,3 +47,7 @@ $nc-primitive-violet-300: #C4A2F2;
         --nc-accent-ink: oklab(from var(--brand, #0D7FA5) max(l, 0.76) a b);
     }
 }
+
+// Money in / money out: the company's own financial colours, lifted to be readable on the dark surface.
+:root :is(.o_nc_fin_in, .o_nc_fin_in .o_field_widget) { color: color-mix(in srgb, var(--nc-fin-in) 50%, #fff) !important; }
+:root :is(.o_nc_fin_out, .o_nc_fin_out .o_field_widget) { color: color-mix(in srgb, var(--nc-fin-out) 55%, #fff) !important; }

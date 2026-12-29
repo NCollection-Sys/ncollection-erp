@@ -21,7 +21,7 @@ from odoo.tools import formatLang
 DEFAULT_BRAND = '#0D7FA5'
 _HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 # Column width weights: wkhtmltopdf has no flexbox, so widths are decided here and printed as percentages.
-_WEIGHT = {'date': 1.45, 'amount': 1.7, 'percent': 1.0}
+_WEIGHT = {'date': 1.6, 'amount': 1.7, 'percent': 1.0}
 _WIDE_TEXT = ('label', 'description', 'name', 'account', 'partner')
 # A Latin phrase inside Arabic text: starts at a letter/digit (or a '(' before one), runs over Latin
 # punctuation and spaces, and ends on a letter, digit, ')', '%' or '.' - never on a trailing space.
@@ -151,8 +151,9 @@ class NcPrintPayload(models.AbstractModel):
     def _nc_print_notes(self, lines, sections):
         """The notes under the table, and their numbers beside the lines they belong to."""
         notes = self._nc_notes(lines)
-        if notes and len(sections) == 1 and len(sections[0]['rows']) == len(lines):
-            for line, row in zip(lines, sections[0]['rows']):
+        rows = [row for row in sections[0]['rows'] if row['cls'] != 'gap'] if len(sections) == 1 else []
+        if notes and len(rows) == len(lines):
+            for line, row in zip(lines, rows):
                 number = notes.get(self._nc_note_key(line))
                 cell = next((c for c in row['cells'] if not c['numeric']), None)
                 if number and cell:
@@ -195,6 +196,8 @@ class NcPrintPayload(models.AbstractModel):
         """Default: one section, the engine rows, styled by their ``level``."""
         rows = []
         for row in payload['rows']:
+            if row['style'] == 'section' and rows:                    # air before the next section
+                rows.append({'cls': 'gap', 'cells': [self._nc_cell('', col['numeric']) for col in payload['columns']]})
             if row['opening']:
                 cls = 'opening'
             elif row['style'] in ('section', 'total', 'grand'):
@@ -246,7 +249,7 @@ class NcPrintPayload(models.AbstractModel):
                     if col['key'] in ('debit', 'credit') and cell['cls'].find('zero') >= 0:
                         cell['text'] = ''
                 if ln.get('is_initial'):
-                    cells = [self._nc_opening_cell(col, cell) for col, cell in zip(columns, cells)]
+                    cells = [self._nc_opening_cell(col, cell, columns[0]) for col, cell in zip(columns, cells)]
                     rows.append({'cls': 'opening', 'cells': cells})
                 else:
                     rows.append({'cls': '', 'cells': cells})
@@ -260,13 +263,13 @@ class NcPrintPayload(models.AbstractModel):
                              'debit': debit, 'credit': credit, 'opening': opening_value, 'closing': closing})
         return sections
 
-    def _nc_opening_cell(self, col, cell):
+    def _nc_opening_cell(self, col, cell, label_col):
         """The ledger's opening row: its label column says "Opening balance" (the section title already
         names the account), balance stays, everything else is blank."""
-        if col['key'] in ('label', 'description'):
-            return self._nc_cell(self.env._("Opening balance"))
         if col['key'] == 'running_balance':
             return cell
+        if col is label_col:
+            return self._nc_cell(self.env._("Opening balance"))
         return self._nc_cell('', col['numeric'])
 
     def _nc_total_cells(self, columns, label, values):

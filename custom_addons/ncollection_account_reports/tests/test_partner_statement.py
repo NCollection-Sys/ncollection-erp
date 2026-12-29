@@ -106,6 +106,7 @@ class TestPartnerStatement(AccountTestInvoicingCommon):
         decision; a future change that dispatched mail directly would fail here.
         """
         action = self._st(partner_ids=[(6, 0, [self.partner_a.id])]).action_send()
+        self.assertEqual(action['views'], [(False, 'form')], 'the report screen opens it over RPC')
         self.assertEqual(action['res_model'], 'mail.compose.message')
         ctx = action['context']
         self.assertIn(self.partner_a.id, ctx['default_partner_ids'])

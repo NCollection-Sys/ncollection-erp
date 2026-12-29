@@ -16,7 +16,7 @@ every chart of accounts including ``l10n_ae`` — and NEVER by hardcoded code
 prefixes, so it reconciles on the UAE CoA (P3-T05, #45) rather than a generic
 numbering.
 """
-from odoo import models
+from odoo import fields, models
 from odoo.tools.misc import format_date
 
 # ---------------------------------------------------------------------------
@@ -64,6 +64,8 @@ class NcollectionBalanceSheet(models.TransientModel):
                 'ncollection.account.report']
     _description = 'Balance Sheet'
 
+    comparison_type = fields.Selection(default='none')
+
     def _nc_report_title(self):
         return self.env._("Balance Sheet")
 
@@ -105,6 +107,50 @@ class NcollectionBalanceSheet(models.TransientModel):
 
     def _nc_heading_totals(self):
         return {'section_%s' % section: '%s_total' % section for section, _l, _b, _t in _BS_SECTIONS}
+
+    def _nc_type_names(self):
+        _ = self.env._
+        return {'asset_cash': _("Bank and Cash"), 'asset_receivable': _("Receivables"),
+                'asset_current': _("Other Current Assets"), 'asset_prepayments': _("Prepayments"),
+                'asset_fixed': _("Fixed Assets"), 'asset_non_current': _("Non-current Assets"),
+                'liability_payable': _("Payables"), 'liability_credit_card': _("Credit Cards"),
+                'liability_current': _("Other Current Liabilities")}
+
+    def _nc_arrange_rows(self, rows):
+        """The accounts of a bucket under their kind (Bank and Cash, Receivables...), each with its subtotal. A bucket
+        the user arranged with Account Groups keeps that arrangement."""
+        rows = super()._nc_arrange_rows(rows)
+        names = self._nc_type_names()
+        buckets = {key: types for _s, _l, group, _t in _BS_SECTIONS for key, _b, _sign, types in group
+                   if all(kind in names for kind in types)}
+        kinds = {a.id: a.account_type for a in self.env['account.account'].browse(
+            [row['account_id'] for row in rows if row.get('account_id')])}
+        numeric = [c['key'] for c in self._nc_columns() if c['type'] == 'monetary'] + ['balance']
+        out, i = [], 0
+        while i < len(rows):
+            head = rows[i]
+            out.append(head)
+            i += 1
+            if head.get('key') not in buckets:
+                continue
+            members = []
+            while i < len(rows) and (rows[i].get('level') or 0) > head['level']:
+                members.append(rows[i])
+                i += 1
+            if not members or not all(row.get('account_id') for row in members):
+                out += members
+                continue
+            for kind in sorted(buckets[head['key']], key=list(names).index):
+                mine = [row for row in members if kinds.get(row['account_id']) == kind]
+                if not mine:
+                    continue
+                figures = {key: sum(row.get(key) or 0.0 for row in mine) for key in numeric}
+                group = self._nc_comparison_row(names[kind], figures.get('current_amount', 0.0),
+                                                figures.get('previous_amount', 0.0), level=head['level'] + 1,
+                                                key='group_type_%s' % kind)
+                out.append(dict(group, **figures))
+                out += [dict(row, level=head['level'] + 2) for row in mine]
+        return out
 
     def _nc_grand_keys(self):
         return tuple('%s_total' % section for section, _l, _b, _t in _BS_SECTIONS)

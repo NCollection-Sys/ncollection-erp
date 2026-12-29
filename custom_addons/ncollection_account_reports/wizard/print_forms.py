@@ -69,8 +69,9 @@ class StatementPrint(models.TransientModel):
     def _nc_statement_columns(self):
         _ = self.env._
         return [
-            {'key': 'date', 'label': _("Date"), 'kind': 'date', 'numeric': False},
             {'key': 'move_name', 'label': _("Reference"), 'kind': 'text', 'numeric': False},
+            {'key': 'date', 'label': _("Date"), 'kind': 'date', 'numeric': False},
+            {'key': 'date_maturity', 'label': _("Due Date"), 'kind': 'date', 'numeric': False},
             {'key': 'label', 'label': _("Description"), 'kind': 'text', 'numeric': False},
             {'key': 'debit', 'label': _("Debit"), 'kind': 'amount', 'numeric': True},
             {'key': 'credit', 'label': _("Credit"), 'kind': 'amount', 'numeric': True},
@@ -135,19 +136,21 @@ class StatementPrint(models.TransientModel):
             debit = sum(ln['debit'] for ln in lines)
             credit = sum(ln['credit'] for ln in lines)
             rows = [{'cls': 'opening', 'cells': [
-                self._nc_cell(''), self._nc_cell(''), self._nc_cell(_("Opening balance")),
+                self._nc_cell(_("Opening balance")), self._nc_cell(''), self._nc_cell(''), self._nc_cell(''),
                 self._nc_cell('', True), self._nc_cell('', True),
                 self._nc_cell(self._nc_amount(st['opening']), True, st['opening'])]}]
             for ln in lines:
                 rows.append({'cls': '', 'cells': [
-                    dict(self._nc_cell(format_date(env, ln['date']) if ln.get('date') else ''), cls='dt'),
                     self._nc_cell(ln.get('move_name') or ''),
+                    dict(self._nc_cell(format_date(env, ln['date']) if ln.get('date') else ''), cls='dt'),
+                    dict(self._nc_cell(format_date(env, ln['date_maturity']) if ln.get('date_maturity') else ''),
+                         cls='dt late' if ln.get('overdue') else 'dt'),
                     self._nc_cell(ln.get('label') or ''),
                     self._nc_cell(self._nc_amount(ln['debit']), True, ln['debit'], blank_zero=True),
                     self._nc_cell(self._nc_amount(ln['credit']), True, ln['credit'], blank_zero=True),
                     self._nc_cell(self._nc_amount(ln['running_balance']), True, ln['running_balance'])]})
             rows.append({'cls': 'grand', 'cells': [
-                self._nc_cell(''), self._nc_cell(''), self._nc_cell(_("Closing balance")),
+                self._nc_cell(_("Closing balance")), self._nc_cell(''), self._nc_cell(''), self._nc_cell(''),
                 self._nc_cell(self._nc_amount(debit), True, debit),
                 self._nc_cell(self._nc_amount(credit), True, credit),
                 self._nc_cell(self._nc_amount(st['closing']), True, st['closing'])]})

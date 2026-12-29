@@ -107,8 +107,9 @@ class NcollectionPartnerLedger(models.TransientModel):
 
     def _nc_columns(self):
         return [
-            {'key': 'date', 'label': self.env._("Date"), 'type': 'char'},
             {'key': 'move_name', 'label': self.env._("Entry"), 'type': 'char'},
+            {'key': 'date', 'label': self.env._("Date"), 'type': 'char'},
+            {'key': 'date_maturity', 'label': self.env._("Due Date"), 'type': 'char'},
             {'key': 'journal_name', 'label': self.env._("Journal"), 'type': 'char'},
             {'key': 'account_name', 'label': self.env._("Account"), 'type': 'char'},
             {'key': 'transaction_type', 'label': self.env._("Transaction Type"), 'type': 'char'},
@@ -156,6 +157,7 @@ class NcollectionPartnerLedger(models.TransientModel):
         self.ensure_one()
         AML = self.env['account.move.line']
         opening = self._nc_partner_opening()
+        today = fields.Date.context_today(self)
         domain = self._nc_move_line_domain() + [
             ('account_id.account_type', 'in', self._nc_account_types()),
             ('partner_id', '!=', False),
@@ -186,6 +188,8 @@ class NcollectionPartnerLedger(models.TransientModel):
                     'label': line_description(line),
                     'transaction_type': self._nc_type_labels().get(move_type_key(line.move_id), ''),
                     'date': line.date, 'move_name': line.move_id.name,
+                    'date_maturity': line.date_maturity or False,
+                    'overdue': bool(line.date_maturity and line.date_maturity < today and not line.reconciled),
                     'move_id': line.move_id.id, 'move_line_id': line.id,
                     **self._nc_source_ids(line),
                     'journal_id': line.journal_id.id,

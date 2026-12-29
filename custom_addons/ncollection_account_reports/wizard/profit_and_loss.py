@@ -13,7 +13,7 @@ produce identical figures during the transition. Retirement is #117 [F2-T07].
 A P&L is a FLOW: it uses period movement (`balp` / ``_nc_period_balances``), not
 the cumulative position a Balance Sheet uses.
 """
-from odoo import models
+from odoo import fields, models
 
 # ---------------------------------------------------------------------------
 # Parity map — transcribed 1:1 from
@@ -65,6 +65,8 @@ class NcollectionProfitAndLoss(models.TransientModel):
 
     def _nc_report_action_ref(self):
         return 'ncollection_account_reports.action_report_profit_loss'
+
+    comparison_type = fields.Selection(default='none')
 
     def _nc_heading_totals(self):
         return {'section_income': 'total_income', 'section_cost_of_sales': 'cogs',

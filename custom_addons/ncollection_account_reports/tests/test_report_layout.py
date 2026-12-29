@@ -64,6 +64,32 @@ class TestReportLayout(AccountTestInvoicingCommon):
         self.assertEqual([c['group'] for c in wizard._nc_columns()[1:]][::2],
                          [c['group'] for c in wizard._nc_columns()[1:]][1::2], 'every balance has its pair')
 
+    def test_the_balance_sheet_lists_accounts_by_kind_with_a_total_under_each_group(self):
+        """Presentation only: each "Total" is its group's own figure, the kinds of a bucket add up to it, and a heading
+        that is closed by a total is printed without its figure."""
+        self._entry(date(2025, 6, 1), 60.0, debit=self.company_data['default_account_assets'], credit=self.receivable)
+        wizard = self.env['ncollection.account.report.balance.sheet'].create(
+            {'date_from': date(2025, 1, 1), 'date_to': date(2025, 12, 31)})
+        self.assertEqual(wizard.comparison_type, 'none', 'one period unless a comparison is asked for')
+        raw, rows = wizard._nc_compute_lines(), self._rows(wizard)
+        by_key = {r['key']: r for r in rows if r.get('key')}
+        self.assertEqual(sum(r['current_amount'] for r in rows if r.get('account_id')),
+                         sum(r['current_amount'] for r in raw if r.get('account_id')), 'no account lost or repeated')
+        kinds = [r for r in rows if str(r.get('key')).startswith('group_type_') and r['level'] == 2]
+        for bucket in ('current_assets', 'fixed_assets', 'current_liabilities'):
+            start = rows.index(by_key[bucket]) + 1
+            inside = []
+            while start < len(rows) and rows[start]['level'] > 1:
+                inside.append(rows[start])
+                start += 1
+            mine = [r for r in kinds if any(r is x for x in inside)]
+            self.assertAlmostEqual(sum(r['current_amount'] for r in mine), by_key[bucket]['current_amount'], 2, bucket)
+        for row in (r for r in rows if r['style'] == 'subtotal' and r['closes']):
+            self.assertAlmostEqual(row['current_amount'], by_key[row['closes']]['current_amount'])
+            self.assertTrue(by_key[row['closes']]['totalled'])
+        printed = wizard._nc_export_payload()['rows'][0]
+        self.assertEqual(printed['cells'][1]['text'], '', 'ASSETS leaves its figure to TOTAL ASSETS')
+
     # ---- several periods
     def test_each_further_period_has_its_own_column_and_its_own_total(self):
         wizard = self._pl(comparison_type='previous_year', comparison_count=3)

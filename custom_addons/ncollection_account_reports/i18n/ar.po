@@ -3736,9 +3736,7 @@ msgid "Top products (order value)"
 msgstr "أفضل المنتجات (قيمة الطلبات)"
 
 #. module: ncollection_account_reports
-#. odoo-javascript
 #. odoo-python
-#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: code:addons/ncollection_account_reports/wizard/account_report_reference.py:0
 #: code:addons/ncollection_account_reports/wizard/aged_partner_balance.py:0
 #: code:addons/ncollection_account_reports/wizard/print_forms.py:0
@@ -4480,6 +4478,8 @@ msgid "Invoice / Bill Date"
 msgstr "تاريخ الفاتورة"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__move_line_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_nc_tax_drill_line_list
 msgid "Journal Item"
@@ -5149,3 +5149,83 @@ msgstr "قيود كل دفتر وإجمالياته وضريبته والأرق�
 #: code:addons/ncollection_account_reports/models/report_service.py:0
 msgid "Invoices spread over several months: recognised and still to come."
 msgstr "فواتير عملاء موزعة على عدة أشهر: ما أُثبت وما تبقى."
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Bank and Cash"
+msgstr "البنك والنقدية"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Credit Cards"
+msgstr "بطاقات الائتمان"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Fixed Assets"
+msgstr "الأصول الثابتة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Non-current Assets"
+msgstr "الأصول غير المتداولة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Other Current Assets"
+msgstr "أصول متداولة أخرى"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Other Current Liabilities"
+msgstr "خصوم متداولة أخرى"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Payables"
+msgstr "الذمم الدائنة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Prepayments"
+msgstr "المدفوعات المقدمة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Receivables"
+msgstr "الذمم المدينة"
+
+#. module: ncollection_account_reports
+#. odoo-python
+#: code:addons/ncollection_account_reports/wizard/balance_sheet.py:0
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+msgid "Send"
+msgstr "إرسال"
+
+#. module: ncollection_account_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
+msgid "Total %s"
+msgstr "إجمالي %s"

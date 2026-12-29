@@ -95,7 +95,7 @@
             .nc-t { width: 100%; table-layout: fixed; }
             .nc-t thead { display: table-header-group; }
             .nc-t tr { page-break-inside: avoid; }
-            .nc-t th { font-size: 7.8pt; font-weight: bold; padding: 4px 5px; color: <t t-out="p['brand']['color']"/>; border-bottom: 1.2pt solid <t t-out="p['brand']['color']"/>; }
+            .nc-t th { font-size: 7.8pt; font-weight: bold; padding: 4px 5px; color: #1b2a3a; border-bottom: 1px solid #cfdde5; }
             .nc-t tr.grp th { text-align: center; color: #1b2a3a; border-bottom: 1px solid #cfdde5; }
             .nc-t tr.grp th.none { border-bottom: 0; }
             .nc-ltr .nc-t th { text-align: left; }
@@ -113,12 +113,12 @@
             .nc-t tr.sec-title th .cont { font-weight: normal; font-size: 7pt; color: #5f7185; }
 
             /* accounting hierarchy: weight and rules, not boxes */
-            .nc-t tr.opening td { background: #f6f8fb; color: #43566b; font-style: italic; }
-            .nc-t tr.sub td { font-weight: bold; border-top: 1px solid #1b2a3a; border-bottom: 0; }
-            .nc-t tr.section td { font-weight: bold; font-size: 9pt; color: <t t-out="p['brand']['color']"/>; padding-top: 8px; border-bottom: 0; }
-            .nc-t tr.total td { font-weight: bold; border-top: 1px solid #1b2a3a; border-bottom: 0; padding-top: 4px; padding-bottom: 4px; }
-            .nc-t tr.grand td { font-weight: bold; font-size: 9.2pt; background: #fff4df; border-top: 1.2pt solid <t t-out="p['brand']['color']"/>; border-bottom: 3pt double <t t-out="p['brand']['color']"/>; padding-top: 5px; padding-bottom: 5px; }
-            .nc-t tr.group td { font-weight: bold; }
+            .nc-t tr.opening td { color: #5f7185; }
+            .nc-t tr.sub td, .nc-t tr.group td, .nc-t tr.subtotal td { font-weight: bold; }
+            .nc-t tr.gap td { border-bottom: 0; padding: 0; height: 14px; }
+            .nc-t tr.section td { font-weight: bold; background: <t t-out="p['brand']['tint']"/>; color: <t t-out="p['brand']['color']"/>; padding-top: 5px; padding-bottom: 5px; border-bottom: 0; }
+            .nc-t tr.total td, .nc-t tr.grand td { font-weight: bold; padding-top: 4px; padding-bottom: 4px; }
+            .nc-t td.neg, .nc-t td.late { color: #b42318; }
             .nc-cur { font-size: 7.6pt; color: #7b8b95; margin: 0 0 2px 0; }
             .nc-ltr .nc-cur { text-align: right; }
             .nc-rtl .nc-cur { text-align: left; }
@@ -135,7 +135,7 @@
             .nc-rtl .nc-age td { border-left: 4px solid #ffffff; }
             .nc-h4 { font-size: 9pt; font-weight: bold; color: <t t-out="p['brand']['color']"/>; margin: 14px 0 4px 0; }
             .nc-t tr.l1 td { font-weight: bold; }
-            .nc-t tr.l3 td { color: #2d3b4b; }
+            .nc-t tr.l3 td.txt { color: #2d3b4b; }
             .nc-ltr .nc-t tr.l1 td:first-child { padding-left: 15px; }
             .nc-ltr .nc-t tr.l2 td:first-child { padding-left: 26px; }
             .nc-ltr .nc-t tr.l3 td:first-child { padding-left: 37px; }
