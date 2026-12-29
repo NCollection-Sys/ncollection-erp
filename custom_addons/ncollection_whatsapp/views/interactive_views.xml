@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_interactive_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.interactive.form</field>
+        <field name="model">ncollection.whatsapp.interactive</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><button name="action_preview" type="object" string="Preview"/></header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="e.g. How can we help?"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="interactive_type" widget="radio"/>
+                            <field name="user_ids" widget="many2many_avatar_user" placeholder="Everyone"/>
+                        </group>
+                        <group>
+                            <field name="header_type"/>
+                            <field name="header_text" invisible="header_type != 'text'" required="header_type == 'text'"/>
+                            <field name="header_attachment_ids" widget="many2many_binary" invisible="header_type in ('none', 'text')"/>
+                            <field name="footer_text"/>
+                            <field name="button_label" invisible="interactive_type != 'list'" required="interactive_type == 'list'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Body" name="body"><field name="body" placeholder="Write the message. *bold*, _italic_, ~strikethrough~"/></page>
+                        <page string="Buttons" name="buttons">
+                            <field name="button_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="button_type" column_invisible="parent.interactive_type != 'list'"/>
+                                    <field name="name"/>
+                                    <field name="description" column_invisible="parent.interactive_type != 'list'" invisible="button_type == 'section'"/>
+                                    <field name="url" column_invisible="parent.interactive_type != 'cta_url'" required="parent.interactive_type == 'cta_url'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_interactive_preview" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.interactive.preview</field>
+        <field name="model">ncollection.whatsapp.interactive</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <field name="preview_html" nolabel="1" readonly="1"/>
+                <footer><button special="cancel" string="Close" class="btn-primary"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_interactive_list" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.interactive.list</field>
+        <field name="model">ncollection.whatsapp.interactive</field>
+        <field name="arch" type="xml">
+            <list><field name="sequence" widget="handle"/><field name="name"/><field name="interactive_type"/><field name="user_ids" widget="many2many_avatar_user"/></list>
+        </field>
+    </record>
+    <record id="action_interactive" model="ir.actions.act_window">
+        <field name="name">Interactive Templates</field>
+        <field name="res_model">ncollection.whatsapp.interactive</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Offer choices the customer can tap</p>
+            <p>A list, up to three replies, or a link. Sent from an open conversation; no approval is needed.</p>
+        </field>
+    </record>
+</odoo>

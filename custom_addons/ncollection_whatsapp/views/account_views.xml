@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.account.form</field>
+        <field name="model">ncollection.whatsapp.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection" class="btn-primary" invisible="state == 'connected'"/>
+                    <button name="action_test_connection" type="object" string="Test Connection" invisible="state != 'connected'"/>
+                    <button name="action_sync_templates" type="object" string="Synchronize Templates" invisible="mode != 'live'"/>
+                    <button name="action_register_phone" type="object" string="Register Phone" invisible="mode != 'live'"/>
+                    <button name="action_simulate_incoming" type="object" string="Simulate a Customer's Message" invisible="mode != 'test'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <div class="alert alert-info mb-0" role="status" invisible="mode != 'test'">
+                    Test account: templates are approved at once and messages are only simulated. Nothing reaches a customer and nothing is charged.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_templates" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="template_count" widget="statinfo" string="Templates"/>
+                        </button>
+                        <button name="action_open_blocklist" type="object" class="oe_stat_button" icon="fa-ban">
+                            <field name="blocklist_count" widget="statinfo" string="Blocked Recipients"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="has_access_token" invisible="1"/>
+                    <field name="has_app_secret" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Sales WhatsApp"/></h1>
+                    </div>
+                    <group>
+                        <group string="Connection">
+                            <field name="mode" widget="radio"/>
+                            <field name="phone_number" placeholder="+971 50 123 4567" readonly="mode == 'live'"/>
+                            <field name="verified_name" invisible="not verified_name"/>
+                            <field name="quality" invisible="mode == 'test'" widget="badge" decoration-success="quality == 'green'" decoration-warning="quality == 'yellow'" decoration-danger="quality == 'red'"/>
+                        </group>
+                        <group string="Team">
+                            <field name="notify_user_ids" widget="many2many_avatar_user"/>
+                            <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group invisible="mode != 'live'">
+                        <group string="Sending Messages">
+                            <field name="app_uid" required="mode == 'live'"/>
+                            <label for="app_secret"/>
+                            <div>
+                                <field name="app_secret" password="True" autocomplete="new-password" placeholder="Paste to set or replace"/>
+                                <span class="text-success" invisible="not has_app_secret"><i class="fa fa-check"/> Saved</span>
+                            </div>
+                            <field name="phone_uid" required="mode == 'live'"/>
+                            <field name="account_uid" required="mode == 'live'"/>
+                            <label for="access_token"/>
+                            <div>
+                                <field name="access_token" password="True" autocomplete="new-password" placeholder="Paste to set or replace"/>
+                                <span class="text-success" invisible="not has_access_token"><i class="fa fa-check"/> Saved</span>
+                            </div>
+                        </group>
+                        <group string="Receiving Messages">
+                            <field name="callback_url" widget="CopyClipboardChar"/>
+                            <field name="webhook_verify_token" widget="CopyClipboardChar"/>
+                            <field name="webhook_checked" invisible="not webhook_checked"/>
+                            <field name="last_received" invisible="not last_received"/>
+                            <div colspan="2" class="text-muted">
+                                In your Meta app open WhatsApp &gt; Configuration, paste both values, then subscribe to: messages, message_template_status_update, message_template_quality_update, template_category_update, account_update.
+                            </div>
+                            <button name="action_new_verify_token" type="object" string="New Token" class="btn-link" colspan="2"
+                                    confirm="The address must be confirmed again in Meta with the new token. Continue?"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="mode != 'live'">
+                        The secret and the token can be replaced but are never shown again. Meta charges your own account for the messages.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_account_list" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.account.list</field>
+        <field name="model">ncollection.whatsapp.account</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="phone_number"/>
+                <field name="mode" widget="badge" decoration-info="mode == 'test'"/>
+                <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                <field name="state" widget="badge" decoration-success="state == 'connected'" decoration-muted="state != 'connected'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_account" model="ir.actions.act_window">
+        <field name="name">WhatsApp Business Accounts</field>
+        <field name="res_model">ncollection.whatsapp.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect your WhatsApp number</p>
+            <p>Start with a test account to try everything, then switch it to live with the details of your Meta account.</p>
+        </field>
+    </record>
+
+    <record id="view_register_phone_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.register.phone.form</field>
+        <field name="model">ncollection.whatsapp.register.phone</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Needed once for a number added through Meta's page. A number used in the WhatsApp phone app must be removed from it first.</p>
+                <group><field name="account_id" invisible="1"/><field name="pin" password="True" autocomplete="off"/></group>
+                <footer>
+                    <button name="action_register" type="object" string="Register" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_simulate_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.simulate.form</field>
+        <field name="model">ncollection.whatsapp.simulate</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="account_id" invisible="1"/>
+                    <field name="partner_id"/>
+                    <field name="number" placeholder="+971 50 123 4567"/>
+                    <field name="name"/>
+                    <field name="text"/>
+                </group>
+                <footer>
+                    <button name="action_receive" type="object" string="Receive" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

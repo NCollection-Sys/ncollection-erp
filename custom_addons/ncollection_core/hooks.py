@@ -104,6 +104,7 @@ ROLE_IMPLICATIONS = {
         'project.group_project_manager',
         'hr_timesheet.group_timesheet_manager',
         'ncollection_construction.group_admin',
+        'ncollection_whatsapp.group_admin',
         'point_of_sale.group_pos_manager',
         'mrp.group_mrp_manager',
         'fleet.fleet_group_manager',

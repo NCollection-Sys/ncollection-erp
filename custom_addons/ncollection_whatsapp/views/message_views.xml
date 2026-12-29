@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_message_list" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.message.list</field>
+        <field name="model">ncollection.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header><button name="action_retry" type="object" string="Send Again"/></header>
+                <field name="create_date" string="Created on"/>
+                <field name="create_uid" string="Created by" widget="many2one_avatar_user"/>
+                <field name="message_type" optional="show"/>
+                <field name="number" string="Number"/>
+                <field name="partner_id" string="Customer" optional="show"/>
+                <field name="template_id" optional="show"/>
+                <field name="account_id" optional="hide"/>
+                <field name="failure_type" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state in ('delivered', 'read', 'replied', 'received')" decoration-info="state in ('outgoing', 'sent')" decoration-danger="state in ('error', 'bounced')"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_message_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.message.form</field>
+        <field name="model">ncollection.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_retry" type="object" string="Send Again" class="btn-primary" invisible="message_type != 'outbound' or state not in ('error', 'bounced')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'outgoing'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="outgoing,sent,delivered,read" invisible="message_type == 'inbound'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_document" type="object" class="oe_stat_button" icon="fa-external-link" invisible="not mail_message_id"><span class="o_stat_text">Document</span></button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="message_type"/>
+                            <field name="number" string="Number"/>
+                            <field name="partner_id" string="Customer"/>
+                            <field name="template_id" invisible="not template_id"/>
+                            <field name="interactive_id" invisible="not interactive_id"/>
+                        </group>
+                        <group>
+                            <field name="account_id"/>
+                            <field name="create_date" string="Created on"/>
+                            <field name="create_uid" string="Created by"/>
+                            <field name="failure_type" invisible="not failure_type"/>
+                            <field name="failure_reason" invisible="not failure_reason"/>
+                            <field name="parent_id" invisible="not parent_id"/>
+                            <field name="msg_uid" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                    <separator string="Message"/>
+                    <field name="mail_message_id" invisible="1"/>
+                    <field name="body" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_message_graph" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.message.graph</field>
+        <field name="model">ncollection.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <graph type="bar" sample="1"><field name="create_date" interval="day"/><field name="state"/></graph>
+        </field>
+    </record>
+    <record id="view_message_search" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.message.search</field>
+        <field name="model">ncollection.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="number"/>
+                <field name="partner_id"/>
+                <field name="template_id"/>
+                <filter name="last_days" string="Last 7 Days" domain="[('create_date', '&gt;=', 'today -7d')]"/>
+                <separator/>
+                <filter name="outbound" string="Outbound" domain="[('message_type', '=', 'outbound')]"/>
+                <filter name="inbound" string="Inbound" domain="[('message_type', '=', 'inbound')]"/>
+                <separator/>
+                <filter name="queue" string="In Queue" domain="[('state', '=', 'outgoing')]"/>
+                <filter name="failed" string="Failed" domain="[('state', 'in', ('error', 'bounced'))]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_template" string="Template" context="{'group_by': 'template_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_message" model="ir.actions.act_window">
+        <field name="name">WhatsApp Messages</field>
+        <field name="res_model">ncollection.whatsapp.message</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="context">{'search_default_last_days': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No messages yet</p></field>
+    </record>
+</odoo>

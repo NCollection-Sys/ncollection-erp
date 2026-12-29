@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_channel_list" model="ir.ui.view">
+        <field name="name">discuss.channel.list.whatsapp</field>
+        <field name="model">discuss.channel</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="nc_wa_number"/>
+                <field name="nc_wa_partner_id"/>
+                <field name="nc_wa_last_received"/>
+            </list>
+        </field>
+    </record>
+</odoo>

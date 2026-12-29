@@ -30,6 +30,7 @@ const ICONS = {
     ncollection_sale_attachments: "sales", ncollection_sale_charges: "sales", ncollection_sale_documents: "sales",
     ncollection_stock_barcode: "barcode", ncollection_subscription: "subs", ncollection_uae_einvoicing: "einvoice",
     ncollection_uae_einvoicing_acube: "einvoice", ncollection_uae_einvoicing_docflow: "einvoice",
+    ncollection_whatsapp: "whatsapp",
 };
 const EXTRA = [
     ["ncollection_core", "icon_summary.png", "summary"], ["ncollection_core", "icon_workspace.png", "settings"],

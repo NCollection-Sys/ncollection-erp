@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_whatsapp_pos.ReceiptScreen" t-inherit="point_of_sale.ReceiptScreen" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('sending-receipt-management')]" position="inside">
+            <button t-if="pos.config.nc_wa_offered" t-att-style="`width: ${this.ui.isSmall ? '4rem' : '8rem'}`" class="btn btn-primary btn-lg h-100 rounded-start-0 lh-lg" t-att-disabled="!isValidPhone" t-on-click="() => this.actionSendReceiptOnWhatsapp()" title="WhatsApp" aria-label="WhatsApp">
+                <i t-attf-class="fa {{sendReceipt.status === 'loading' and sendReceipt.lastArgs?.[0]?.name === 'WhatsApp' ? 'fa-fw fa-spin fa-circle-o-notch' : 'fa-lg fa-whatsapp'}}"/>
+            </button>
+        </xpath>
+    </t>
+</templates>

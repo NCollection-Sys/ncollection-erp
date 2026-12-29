@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="category_whatsapp" model="ir.module.category">
+        <field name="name">WhatsApp</field>
+        <field name="sequence">18</field>
+    </record>
+    <record id="privilege_whatsapp" model="res.groups.privilege">
+        <field name="name">WhatsApp</field>
+        <field name="category_id" ref="category_whatsapp"/>
+    </record>
+    <!-- Everyone with a login may send approved templates from the documents they can open, and answer the conversations
+         they are in. This level connects the numbers, writes the templates and reads every message. -->
+    <record id="group_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="privilege_id" ref="privilege_whatsapp"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

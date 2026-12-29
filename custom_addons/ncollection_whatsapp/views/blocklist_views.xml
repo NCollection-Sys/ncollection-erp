@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_blocklist_list" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.blocklist.list</field>
+        <field name="model">ncollection.whatsapp.blocklist</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="number"/>
+                <field name="account_id" options="{'no_create': True}"/>
+                <field name="reason"/>
+                <field name="create_date" string="Since" readonly="1"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_blocklist_search" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.blocklist.search</field>
+        <field name="model">ncollection.whatsapp.blocklist</field>
+        <field name="arch" type="xml">
+            <search><field name="number"/><field name="account_id"/><filter name="inactive" string="Archived" domain="[('active', '=', False)]"/></search>
+        </field>
+    </record>
+    <record id="action_blocklist" model="ir.actions.act_window">
+        <field name="name">WhatsApp Blocklist</field>
+        <field name="res_model">ncollection.whatsapp.blocklist</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nobody is blocked</p>
+            <p>A customer who writes "stop" is added here and receives nothing more until they write "start".</p>
+        </field>
+    </record>
+</odoo>

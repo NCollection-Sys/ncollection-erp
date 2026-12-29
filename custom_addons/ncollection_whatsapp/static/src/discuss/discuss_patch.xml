@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_whatsapp.Composer" t-inherit="mail.Composer" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o-mail-Composer')]" position="attributes">
+            <attribute name="t-if">!isWhatsappClosed</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o-mail-Composer')]" position="after">
+            <div t-if="isWhatsappClosed" class="nc_wa_closed d-flex flex-wrap align-items-center gap-2 mx-3 mb-3 p-3 rounded-3">
+                <i class="fa fa-lock text-muted" aria-hidden="true"/>
+                <span class="flex-grow-1">More than 24 hours have passed since the customer's last message. Only a template can be sent.</span>
+                <button class="btn btn-primary btn-sm" t-on-click="onClickWhatsappTemplate"><i class="fa fa-whatsapp me-1"/>Send a Template</button>
+            </div>
+        </xpath>
+    </t>
+    <t t-name="ncollection_whatsapp.ThreadIcon" t-inherit="mail.ThreadIcon" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('oi-users')]" position="before">
+            <div t-elif="props.thread.channel_type === 'whatsapp'" class="fa fa-fw fa-whatsapp nc_wa_green" t-att-class="largeClass" title="WhatsApp"/>
+        </xpath>
+    </t>
+    <t t-name="ncollection_whatsapp.Message" t-inherit="mail.Message" t-inherit-mode="extension">
+        <xpath expr="//small[hasclass('o-mail-Message-date')][@t-if='!message.is_transient']" position="after">
+            <span t-if="message.whatsappIcon and props.thread?.isWhatsapp" class="ms-1 small" t-att-class="message.whatsappFailed ? 'text-danger' : message.nc_wa_status === 'read' or message.nc_wa_status === 'replied' ? 'nc_wa_blue' : 'text-muted'" t-att-title="message.whatsappTitle">
+                <i t-att-class="message.whatsappIcon" role="img" t-att-aria-label="message.whatsappTitle"/>
+                <span t-if="message.whatsappFailed" class="ms-1" t-esc="message.whatsappTitle"/>
+            </span>
+        </xpath>
+    </t>
+</templates>

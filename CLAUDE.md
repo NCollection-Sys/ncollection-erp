@@ -44,7 +44,7 @@ custom SaaS layer on top. Database-per-tenant. Repo: `NCollection-Sys/ncollectio
 - The working database is **`ncollection`** (admin login `admin`/`admin`). `make bootstrap
   db=ncollection` creates it and installs our modules.
 
-## Custom addons — **51**<!--count:custom_addons--> of them (count enforced; see #408)
+## Custom addons — **57**<!--count:custom_addons--> of them (count enforced; see #408)
 
 This list said **four** until #408, and described two of them as empty. They are not:
 `ncollection_core` is 8.6k lines and `ncollection_saas` is 9.9k. An agent told those were
@@ -125,6 +125,11 @@ adding a module fails CI until someone updates this list.
   gateway where the plan leaves it out, on purpose without a Home tile). A chat: top bar icon, draggable round button, side panel, full page (`/odoo/assistant`): agents, tools that run with the asking person's own rights, and every create / change
   shown on a card and saved only on their click; pseudonymised requests to the gateway satellite (`/v1/chat`), Odoo's paid text service replaced in the
   editor. Typed questions are off until an administrator switches them on; an external provider also needs the platform's permission. Docs: `docs/markdown/AI_ASSISTANT.md`.
+- `ncollection_whatsapp` — **WhatsApp** through Meta's official Cloud API, **an application sold on its own** (`NATIVE_SOLD_APPS`): accounts (a *test* one needs
+  nothing from Meta), approved templates with variables, the WhatsApp button on every document, many at once, conversations as private Discuss channels
+  with the 24-hour rule, blocklist, server action, signed webhook `/whatsapp/webhook`. Token and secret live in a model nobody can read. Companions
+  (auto_install): `_closing` (payment reminders), `_stock` (delivery confirmation), `_calendar`, `_event`, `_pos` (shop receipt). Never run against
+  Meta itself yet. Docs: `docs/markdown/WHATSAPP.md`.
 - `ncollection_approvals` — configurable approval workflows.
 - `ncollection_data_import` — onboarding import toolkit (CSV templates + wizard).
 - **Orders have the invoice's tools (REQ-006)**: money discount, typed Amount / Total, discount totals, custom title, Print Settings per
@@ -511,6 +516,7 @@ So tenant key === subdomain === database name, always.
 - `RELEASE_COMPATIBILITY_GATE.md` — why a database the code is ahead of answers a branded 503 instead of an HTTP 500: the gate before the registry (`ncollection_core/release_gate.py`, server-wide), the states, holds, the platform's status channel, provisioning `validating`, Company Entry, Fleet Migration (platform first, enforced), and how an
   operator reads a blocked PLATFORM database (`make release-status db=ncollection`).
 - `AI_ASSISTANT.md` — the assistant: its fixed rules, tools, agents, gateway, what is left out.
+- `WHATSAPP.md` — the WhatsApp application: compared with Odoo's, trying it, going live with Meta, how a message travels, security.
 - `CONSTRUCTION.md` — Construction Management: scope, model map, accounting policy, roles, install / upgrade / rollback, evidence register (`construction/`).
 - `INVOICE_AMOUNT_AUDIT.md` — the invoice-amount audit (#81): why a native model, what is captured and what is not, install and rollback.
 - `INVOICE_LAYOUT_AND_CALCULATIONS.md` — the invoice line discount / Amount / Total formulas with worked examples, the charges & discounts model, calculation order, what is not built.

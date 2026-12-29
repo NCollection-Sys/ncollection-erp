@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_account_company" model="ir.rule">
+        <field name="name">WhatsApp account: allowed companies</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_account"/>
+        <field name="domain_force">['|', ('company_ids', '=', False), ('company_ids', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_template_user" model="ir.rule">
+        <field name="name">WhatsApp template: open to everyone or to this user</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_template"/>
+        <field name="domain_force">['|', ('user_ids', '=', False), ('user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_template_admin" model="ir.rule">
+        <field name="name">WhatsApp template: administrators see all</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_template"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+    </record>
+    <record id="rule_template_company" model="ir.rule">
+        <field name="name">WhatsApp template: companies of its account</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_template"/>
+        <field name="domain_force">['|', '|', ('account_id', '=', False), ('company_ids', '=', False), ('company_ids', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_interactive_user" model="ir.rule">
+        <field name="name">WhatsApp interactive template: open to everyone or to this user</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_interactive"/>
+        <field name="domain_force">['|', ('user_ids', '=', False), ('user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_interactive_admin" model="ir.rule">
+        <field name="name">WhatsApp interactive template: administrators see all</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_interactive"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+    </record>
+    <record id="rule_message_company" model="ir.rule">
+        <field name="name">WhatsApp message: companies of its account</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_message"/>
+        <field name="domain_force">['|', '|', ('account_id', '=', False), ('company_ids', '=', False), ('company_ids', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_blocklist_company" model="ir.rule">
+        <field name="name">WhatsApp blocklist: companies of its account</field>
+        <field name="model_id" ref="model_ncollection_whatsapp_blocklist"/>
+        <field name="domain_force">['|', ('company_ids', '=', False), ('company_ids', 'in', company_ids)]</field>
+    </record>
+</odoo>

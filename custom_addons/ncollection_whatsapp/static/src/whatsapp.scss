@@ -1,0 +1,57 @@
+// The preview is a picture of the customer's phone, so it keeps WhatsApp's own light colours in dark mode too.
+.nc_wa_phone {
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 20px 16px;
+    border-radius: 12px;
+    background: #efe7dd;
+    color: #111b21;
+
+    .nc_wa_bubble {
+        position: relative;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+        overflow-wrap: anywhere;
+    }
+    .nc_wa_media {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 96px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        background: #dfe5e7;
+        color: #54656f;
+        font-size: 0.8rem;
+        i { font-size: 2rem; }
+    }
+    .nc_wa_head { font-weight: 700; margin-bottom: 4px; }
+    .nc_wa_body { white-space: normal; a { color: #027eb5; } }
+    .nc_wa_foot { margin-top: 6px; color: #667781; font-size: 0.8rem; }
+    .nc_wa_time { text-align: end; color: #667781; font-size: 0.7rem; }
+    .nc_wa_button {
+        margin-top: 4px;
+        padding: 8px;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+        color: #027eb5;
+        text-align: center;
+    }
+}
+
+.nc_wa_green { color: #1fa855; }
+.nc_wa_blue { color: #3497c7; }
+.nc_wa_tick::before { content: "✓"; font-weight: 700; }
+.nc_wa_ticks::before { content: "✓✓"; font-weight: 700; letter-spacing: -0.35em; padding-inline-end: 0.35em; }
+
+.nc_wa_closed {
+    border: 1px solid var(--border-color, #{$border-color});
+    background: var(--o-view-background-color, #{$o-view-background-color});
+}
+
+.nc_wa_body_field textarea { min-height: 140px; }

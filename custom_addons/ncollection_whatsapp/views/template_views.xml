@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_template_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.template.form</field>
+        <field name="model">ncollection.whatsapp.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval" class="btn-primary" invisible="status not in ('draft', 'rejected', 'paused')"/>
+                    <button name="action_allow_multi" type="object" string="Allow Multi" invisible="status != 'approved' or allow_multi" help="Offer this template in the Actions menu of the list, to send it to many at once"/>
+                    <button name="action_disallow_multi" type="object" string="Disallow Multi" invisible="not allow_multi"/>
+                    <button name="action_preview" type="object" string="Preview"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" invisible="status in ('draft', 'pending')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,pending,approved"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not error_message"><field name="error_message" nolabel="1"/></div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="account_id">Create a WhatsApp Business Account first; this template is then submitted with it.</div>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="allow_multi" invisible="1"/>
+                    <field name="model" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_messages" type="object" class="oe_stat_button" icon="fa-whatsapp">
+                            <field name="messages_count" widget="statinfo" string="Messages"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Invoice"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="account_id" options="{'no_create': True}" readonly="status not in ('draft', 'rejected', 'paused')" groups="ncollection_whatsapp.group_admin"/>
+                            <field name="model_id" options="{'no_create': True, 'no_open': True}" readonly="status not in ('draft', 'rejected', 'paused')"/>
+                            <field name="use_default_to"/>
+                            <field name="phone_field" widget="DynamicModelFieldSelectorChar" options="{'model': 'model'}" invisible="use_default_to" required="not use_default_to"/>
+                            <field name="category" readonly="status not in ('draft', 'rejected', 'paused')"/>
+                            <field name="user_ids" widget="many2many_avatar_user" placeholder="Everyone"/>
+                            <field name="variable_type" widget="radio" options="{'horizontal': true}" readonly="status not in ('draft', 'rejected', 'paused')"/>
+                        </group>
+                        <group>
+                            <field name="template_name" readonly="status not in ('draft', 'rejected') or template_uid"/>
+                            <field name="template_uid" invisible="1"/>
+                            <field name="lang_code" readonly="status not in ('draft', 'rejected') or template_uid"/>
+                            <field name="header_type" readonly="status not in ('draft', 'rejected', 'paused')"/>
+                            <field name="header_text" invisible="header_type != 'text'" required="header_type == 'text'" readonly="status not in ('draft', 'rejected', 'paused')"/>
+                            <field name="report_id" invisible="header_type != 'document'" options="{'no_create': True}"/>
+                            <field name="header_attachment_ids" widget="many2many_binary" string="Static File" invisible="header_type not in ('image', 'video', 'document') or report_id"/>
+                            <field name="footer_text" readonly="status not in ('draft', 'rejected', 'paused')"/>
+                            <field name="quality" widget="badge" invisible="quality == 'none'" decoration-success="quality == 'green'" decoration-warning="quality == 'yellow'" decoration-danger="quality == 'red'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Body" name="body">
+                            <field name="body" widget="nc_wa_body" readonly="status not in ('draft', 'rejected', 'paused')" placeholder="Write the message. *bold*, _italic_, ~strikethrough~"/>
+                        </page>
+                        <page string="Buttons" name="buttons">
+                            <field name="button_ids" readonly="status not in ('draft', 'rejected', 'paused')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="button_type"/>
+                                    <field name="name"/>
+                                    <field name="call_number" invisible="button_type != 'phone_number'" required="button_type == 'phone_number'"/>
+                                    <field name="website_url" invisible="button_type != 'url'" required="button_type == 'url'"/>
+                                    <field name="url_type" invisible="button_type != 'url'" required="button_type == 'url'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Variables" name="variables">
+                            <field name="variable_ids">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="model" column_invisible="1"/>
+                                    <field name="name" column_invisible="1"/>
+                                    <field name="line_type" column_invisible="1"/>
+                                    <field name="label"/>
+                                    <field name="demo_value"/>
+                                    <field name="field_type"/>
+                                    <field name="field_name" widget="DynamicModelFieldSelectorChar" options="{'model': 'model'}" invisible="field_type != 'field'" required="field_type == 'field'"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">These show what the document fills in. They can be changed at any time, even after approval.</p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_template_preview" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.template.preview</field>
+        <field name="model">ncollection.whatsapp.template</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <field name="preview_html" nolabel="1" readonly="1"/>
+                <footer><button special="cancel" string="Close" class="btn-primary"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_template_list" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.template.list</field>
+        <field name="model">ncollection.whatsapp.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="lang_code"/>
+                <field name="category" optional="hide"/>
+                <field name="account_id" optional="hide" groups="ncollection_whatsapp.group_admin"/>
+                <field name="create_uid" widget="many2one_avatar_user" string="Created by" optional="show"/>
+                <field name="quality" optional="hide"/>
+                <field name="status" widget="badge" decoration-success="status == 'approved'" decoration-info="status == 'pending'" decoration-danger="status in ('rejected', 'disabled', 'deleted')" decoration-warning="status in ('paused', 'limit_exceeded', 'in_appeal')"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_template_kanban" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.template.kanban</field>
+        <field name="model">ncollection.whatsapp.template</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex"><field name="name" class="fw-bold flex-grow-1"/><field name="status" widget="label_selection" options="{'classes': {'approved': 'success', 'pending': 'info', 'rejected': 'danger', 'draft': 'default'}}"/></div>
+                        <field name="model_id" class="text-muted"/>
+                        <footer><field name="lang_code"/><field name="create_uid" widget="many2one_avatar_user" class="ms-auto"/></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_template_search" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.template.search</field>
+        <field name="model">ncollection.whatsapp.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="body"/>
+                <field name="model_id"/>
+                <filter name="approved" string="Approved" domain="[('status', '=', 'approved')]"/>
+                <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/>
+                <filter name="refused" string="Needs Attention" domain="[('status', 'in', ('rejected', 'paused', 'disabled', 'limit_exceeded'))]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_model" string="Applies to" context="{'group_by': 'model_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_lang" string="Language" context="{'group_by': 'lang_code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_template" model="ir.actions.act_window">
+        <field name="name">WhatsApp Templates</field>
+        <field name="res_model">ncollection.whatsapp.template</field>
+        <field name="path">whatsapp</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first message template</p>
+            <p>WhatsApp lets a business write first only with a template that Meta has approved.</p>
+        </field>
+    </record>
+</odoo>

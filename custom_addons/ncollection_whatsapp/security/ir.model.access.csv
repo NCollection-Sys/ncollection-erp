@@ -1,0 +1,18 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_admin,whatsapp account admin,model_ncollection_whatsapp_account,group_admin,1,1,1,1
+access_template_user,whatsapp template user,model_ncollection_whatsapp_template,base.group_user,1,0,0,0
+access_template_admin,whatsapp template admin,model_ncollection_whatsapp_template,group_admin,1,1,1,1
+access_template_button_user,whatsapp template button user,model_ncollection_whatsapp_template_button,base.group_user,1,0,0,0
+access_template_button_admin,whatsapp template button admin,model_ncollection_whatsapp_template_button,group_admin,1,1,1,1
+access_template_variable_user,whatsapp template variable user,model_ncollection_whatsapp_template_variable,base.group_user,1,0,0,0
+access_template_variable_admin,whatsapp template variable admin,model_ncollection_whatsapp_template_variable,group_admin,1,1,1,1
+access_interactive_user,whatsapp interactive user,model_ncollection_whatsapp_interactive,base.group_user,1,0,0,0
+access_interactive_admin,whatsapp interactive admin,model_ncollection_whatsapp_interactive,group_admin,1,1,1,1
+access_interactive_button_user,whatsapp interactive button user,model_ncollection_whatsapp_interactive_button,base.group_user,1,0,0,0
+access_interactive_button_admin,whatsapp interactive button admin,model_ncollection_whatsapp_interactive_button,group_admin,1,1,1,1
+access_message_admin,whatsapp message admin,model_ncollection_whatsapp_message,group_admin,1,0,0,0
+access_blocklist_admin,whatsapp blocklist admin,model_ncollection_whatsapp_blocklist,group_admin,1,1,1,1
+access_composer_user,whatsapp composer user,model_ncollection_whatsapp_composer,base.group_user,1,1,1,0
+access_interactive_composer_user,whatsapp interactive composer user,model_ncollection_whatsapp_interactive_composer,base.group_user,1,1,1,0
+access_register_admin,whatsapp register phone admin,model_ncollection_whatsapp_register_phone,group_admin,1,1,1,0
+access_simulate_admin,whatsapp simulate incoming admin,model_ncollection_whatsapp_simulate,group_admin,1,1,1,0

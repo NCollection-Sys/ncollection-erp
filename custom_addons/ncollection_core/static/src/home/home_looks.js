@@ -72,6 +72,7 @@ const LOOKS = {
     mass_mailing_sms: ["mkt", "sms"],
     survey: ["mkt", "surveys"],
     utm: ["mkt", "links"],
+    ncollection_whatsapp: ["mkt", "whatsapp"],
     helpdesk_mgmt: ["srv", "helpdesk"],
     hr_timesheet: ["srv", "timesheet"],
     ncollection_construction: ["srv", "construction"],

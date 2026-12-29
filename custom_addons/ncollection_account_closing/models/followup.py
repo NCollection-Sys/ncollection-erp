@@ -122,7 +122,7 @@ class ResPartner(models.Model):
                 reason = self.env._("%s (no reminders)", partner.name)
             elif not partner.nc_overdue:
                 reason = self.env._("%s (nothing overdue)", partner.name)
-            elif not email_normalize(partner.email or ''):
+            elif not partner._nc_can_be_reminded(level):
                 reason = self.env._("%s (no e-mail address)", partner.name)
             elif partner.nc_followup_date == fields.Date.context_today(self):
                 reason = self.env._("%s (already reminded today)", partner.name)
@@ -132,6 +132,11 @@ class ResPartner(models.Model):
             partner._nc_send_reminder(level)
             sent += 1
         return sent, skipped
+
+    def _nc_can_be_reminded(self, level):
+        """Whether that level reaches this customer; a companion module adds other ways than e-mail."""
+        self.ensure_one()
+        return bool(email_normalize(self.email or ''))
 
     def _nc_send_reminder(self, level):
         self.ensure_one()
@@ -143,9 +148,10 @@ class ResPartner(models.Model):
         # customer alone; the history says only that a reminder went out.
         sender = {'author_id': self.env.user.partner_id.id, 'email_from': self.env.company.email_formatted or None}
         partner = self.sudo().with_context(lang=self.lang or self.env.lang)
-        partner.message_notify(
-            body=level.body + self._nc_overdue_table(lines), subject=level.subject, partner_ids=self.ids,
-            email_layout_xmlid='mail.mail_notification_light', **sender)
+        if email_normalize(self.email or ''):
+            partner.message_notify(
+                body=level.body + self._nc_overdue_table(lines), subject=level.subject, partner_ids=self.ids,
+                email_layout_xmlid='mail.mail_notification_light', **sender)
         partner.message_post(body=self.env._("Payment reminder sent: %s", level.subject), subtype_xmlid='mail.mt_note',
                              **sender)
         self.sudo().write({'nc_followup_level_id': level.id, 'nc_followup_date': fields.Date.context_today(self)})
@@ -171,7 +177,8 @@ class ResPartner(models.Model):
         for company in self.env['res.company'].search([('nc_followup_auto', '=', True)]):
             Partner = self.with_company(company)
             late = Partner.search([('nc_overdue', '>', 0)])
-            due = late.filtered(lambda p: p.nc_followup_next_id and not p.nc_followup_excluded and p.email)
+            due = late.filtered(lambda p: p.nc_followup_next_id and not p.nc_followup_excluded
+                                and p._nc_can_be_reminded(p.nc_followup_next_id))
             self.env['ir.cron']._commit_progress(remaining=len(due))
             for start in range(0, len(due), _BATCH):
                 batch = due[start:start + _BATCH]

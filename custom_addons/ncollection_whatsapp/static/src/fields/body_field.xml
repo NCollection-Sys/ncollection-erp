@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_whatsapp.BodyField">
+        <div class="nc_wa_body_field w-100">
+            <div t-if="!props.readonly" class="mb-1">
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="addVariable"><i class="fa fa-plus me-1"/>Variable</button>
+            </div>
+            <t t-call="web.TextField"/>
+        </div>
+    </t>
+</templates>

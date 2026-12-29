@@ -67,7 +67,7 @@ NATIVE_FOLLOWS_LICENCE = {
 # A native APPLICATION sold on its own: it has its own tile, and a plan names it. It is blocked exactly when the tenant
 # has an allowed list and the list (with its dependencies) does not contain it, by the same two rings. The
 # blocked-MODULE set never names it (that invariant stays true and tested): see _ncollection_unlicensed_natives.
-NATIVE_SOLD_APPS = frozenset({'ncollection_construction', 'ncollection_ai'})
+NATIVE_SOLD_APPS = frozenset({'ncollection_construction', 'ncollection_ai', 'ncollection_whatsapp'})
 # ...except their Settings pages: a Settings section follows ITS OWN application (Sales Settings: sale), through the
 # Settings policy's entitlement (ncollection_saas SECTION_MODULE -> hidden), not the module that happens to host it.
 SETTINGS_SECTION_MENUS = frozenset({

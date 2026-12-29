@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_composer_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.composer.form</field>
+        <field name="model">ncollection.whatsapp.composer</field>
+        <field name="arch" type="xml">
+            <form string="Send WhatsApp Message" class="nc_wa_composer">
+                <field name="res_model" invisible="1"/>
+                <field name="res_ids" invisible="1"/>
+                <field name="batch" invisible="1"/>
+                <field name="allowed_template_ids" invisible="1"/>
+                <field name="free_count" invisible="1"/>
+                <field name="needs_file" invisible="1"/>
+                <field name="invalid_count" invisible="1"/>
+                <field name="blocked_count" invisible="1"/>
+                <field name="test_mode" invisible="1"/>
+                <div class="alert alert-info" role="status" invisible="not test_mode">Test account: the message is simulated and does not reach the customer.</div>
+                <div class="alert alert-warning" role="alert" invisible="allowed_template_ids">No approved template for these documents yet. Open WhatsApp &gt; Templates, choose one and submit it for approval.</div>
+                <div class="alert alert-danger" role="alert" invisible="batch or not invalid_count or not template_id">Invalid number: make sure to set a country on the Contact or to specify the country code.</div>
+                <div class="alert alert-danger" role="alert" invisible="batch or not blocked_count">This customer asked not to be written to.</div>
+                <div class="alert alert-warning" role="alert" invisible="not batch or (not invalid_count and not blocked_count)">
+                    <field name="invalid_count" class="oe_inline"/> without a usable number and <field name="blocked_count" class="oe_inline"/> in the blocklist will not receive it.
+                </div>
+                <div class="row">
+                    <div class="col-12 col-md-6">
+                        <group>
+                            <field name="template_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="phone" invisible="batch"/>
+                            <field name="record_count" string="Documents" invisible="not batch"/>
+                            <field name="attachment_ids" widget="many2many_binary" string="File" invisible="not needs_file" required="needs_file"/>
+                            <field name="free_1" invisible="free_count &lt; 1"/>
+                            <field name="free_2" invisible="free_count &lt; 2"/>
+                            <field name="free_3" invisible="free_count &lt; 3"/>
+                            <field name="free_4" invisible="free_count &lt; 4"/>
+                            <field name="free_5" invisible="free_count &lt; 5"/>
+                            <field name="free_6" invisible="free_count &lt; 6"/>
+                            <field name="free_7" invisible="free_count &lt; 7"/>
+                            <field name="free_8" invisible="free_count &lt; 8"/>
+                            <field name="free_9" invisible="free_count &lt; 9"/>
+                            <field name="free_10" invisible="free_count &lt; 10"/>
+                        </group>
+                        <p class="text-muted small" invisible="not free_count"><field name="free_help" class="oe_inline"/></p>
+                    </div>
+                    <div class="col-12 col-md-6"><field name="preview_html" nolabel="1" readonly="1"/></div>
+                </div>
+                <footer>
+                    <button name="action_send" type="object" string="Send Message" class="btn-primary" invisible="not allowed_template_ids" data-hotkey="q"/>
+                    <button special="cancel" string="Close" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_interactive_composer_form" model="ir.ui.view">
+        <field name="name">ncollection.whatsapp.interactive.composer.form</field>
+        <field name="model">ncollection.whatsapp.interactive.composer</field>
+        <field name="arch" type="xml">
+            <form string="Send an Interactive Message" class="nc_wa_composer">
+                <field name="channel_id" invisible="1"/>
+                <group><field name="interactive_id" options="{'no_create': True, 'no_open': True}"/></group>
+                <field name="preview_html" nolabel="1" readonly="1"/>
+                <footer>
+                    <button name="action_send" type="object" string="Send Message" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

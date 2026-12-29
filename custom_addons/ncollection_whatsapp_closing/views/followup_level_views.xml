@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="followup_level_form" model="ir.ui.view">
+        <field name="name">ncollection.followup.level.form.whatsapp</field>
+        <field name="model">ncollection.followup.level</field>
+        <field name="inherit_id" ref="ncollection_account_closing.followup_level_form"/>
+        <field name="arch" type="xml">
+            <field name="subject" position="after">
+                <field name="nc_wa_template_id" options="{'no_create': True}" placeholder="E-mail only"/>
+            </field>
+        </field>
+    </record>
+</odoo>
