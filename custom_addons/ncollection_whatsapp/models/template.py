@@ -109,7 +109,7 @@ class WhatsappTemplate(models.Model):
     header_text = fields.Char(size=60)
     header_attachment_ids = fields.Many2many('ir.attachment', 'ncollection_whatsapp_template_attachment_rel',
                                              string='Static File', copy=False, bypass_search_access=True)
-    report_id = fields.Many2one('ir.actions.report', 
+    report_id = fields.Many2one('ir.actions.report',
                                 domain="[('model', '=', model), ('report_type', '=', 'qweb-pdf')]",
                                 help="The document's own PDF, made when the message is sent.")
     body = fields.Text(tracking=True)
@@ -445,7 +445,7 @@ class WhatsappTemplate(models.Model):
     @api.model
     def _nc_can_use_on(self, model_name):
         """The templates this person may send from that kind of document, for the company at hand."""
-        )
+        accounts = self.env['ncollection.whatsapp.account'].sudo().search([('active', '=', True)])
         return self.search([
             ('model', '=', model_name), ('status', '=', 'approved'), ('account_id', 'in', accounts.ids)])
 
