@@ -58,7 +58,7 @@ class Graph:
     def __init__(self, token, phone_id='', waba_id='', app_id='', app_secret='', version=DEFAULT_VERSION):
         self.token, self.phone_id, self.waba_id = token or '', phone_id or '', waba_id or ''
         self.app_id, self.app_secret = app_id or '', app_secret or ''
-        self.version = version if VERSION.match(version or '') else DEFAULT_VERSION
+        self.version = version if VERSION.fullmatch(version or '') else DEFAULT_VERSION
 
     # ------------------------------------------------------------ transport
     def _call(self, method, path, timeout=TIMEOUT, headers=None, **kwargs):

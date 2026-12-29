@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model,name:ncollection_whatsapp_calendar.model_calendar_event
+msgid "Calendar Event"
+msgstr "فعالية التقويم"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_alarm__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_alarm_manager__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_event__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model,name:ncollection_whatsapp_calendar.model_calendar_alarm
+msgid "Event Alarm"
+msgstr "تنبيه الفعالية"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model,name:ncollection_whatsapp_calendar.model_calendar_alarm_manager
+msgid "Event Alarm Manager"
+msgstr "مدير تنبيهات الفعاليات"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_alarm__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_alarm_manager__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_event__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_alarm__alarm_type
+msgid "Type"
+msgstr "النوع"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model.fields.selection,name:ncollection_whatsapp_calendar.selection__calendar_alarm__alarm_type__whatsapp
+msgid "WhatsApp"
+msgstr "واتساب"
+
+#. module: ncollection_whatsapp_calendar
+#: model:ir.model.fields,field_description:ncollection_whatsapp_calendar.field_calendar_alarm__nc_wa_template_id
+msgid "WhatsApp Template"
+msgstr "قالب واتساب"
+

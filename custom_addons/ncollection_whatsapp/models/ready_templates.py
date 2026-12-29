@@ -89,9 +89,17 @@ READY = {
         "مرحبًا {{1}}،\n\nنود متابعة محادثتنا معك. يمكنك الرد على هذه الرسالة في الوقت الذي يناسبك.",
         ('name',)),
 }
-SAMPLES = {'name': "Sara Ahmed", 'amount_total': "1,250.00", 'amount': "1,250.00", 'origin': "S00042",
-           'link': "https://example.com/my", 'text': "Your documents are ready.", 'user': "Omar",
-           'company': "Your Company"}
+SAMPLES = {
+    'name': "S00042", 'partner_id.name': "Sara Ahmed", 'contact_name': "Sara Ahmed", 'user_id.name': "Omar",
+    'currency_id.name': "AED", 'event_id.name': "Open Day", 'amount_total': "1,250.00", 'amount': "1,250.00",
+    'amount_total_signed': "1,250.00", 'origin': "S00042", 'number': "HT00042", 'invoice_date_due': "31/12/2026",
+    'date': "31/12/2026", 'start': "31/12/2026 10:00", 'event_begin_date': "31/12/2026 10:00",
+    'link': "https://example.com/my", 'text': "Your documents are ready.", 'user': "Omar", 'company': "Your Company"}
+# what 'name' is, where it is not a document's number
+NAMES = {'res.partner': "Sara Ahmed", 'discuss.channel': "Sara Ahmed", 'event.registration': "Sara Ahmed",
+         'account.move': "INV/2026/00042", 'purchase.order': "P00042", 'stock.picking': "WH/OUT/00042",
+         'crm.lead': "Office furniture", 'calendar.event': "Project meeting",
+         'helpdesk.ticket': "Printer does not work", 'pos.order': "Shop/0042"}
 
 
 class WhatsappTemplateReady(models.Model):
@@ -135,7 +143,7 @@ class WhatsappTemplateReady(models.Model):
             'report_id': report and report.id})
         for index, value in enumerate(values, 1):
             row = template.variable_ids.filtered(lambda v, i=index: v.name == str(i))
-            sample = SAMPLES.get(value) or SAMPLES.get(value.split('.')[-1]) or 'Example'
+            sample = (value == 'name' and NAMES.get(model)) or SAMPLES.get(value) or 'Example'
             kind = {'user': 'user_name', 'company': 'company_name', 'link': 'portal_url',
                     'text': 'free_text'}.get(value, 'field')
             row.write({'field_type': kind, 'field_name': value if kind == 'field' else False, 'demo_value': sample})

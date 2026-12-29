@@ -1,0 +1,83 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: ncollection_whatsapp_pos
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_pos.pos_config_view_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_pos.res_config_settings_view_form
+msgid "Choose an approved template"
+msgstr "اختر قالبًا معتمدًا"
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model,name:ncollection_whatsapp_pos.model_res_config_settings
+msgid "Config Settings"
+msgstr "إعدادات التهيئة"
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_pos_config__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_pos_order__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_pos_config__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_pos_order__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_res_config_settings__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: ncollection_whatsapp_pos
+#. odoo-python
+#: code:addons/ncollection_whatsapp_pos/models/pos.py:0
+msgid ""
+"Invalid number: make sure to set a country on the Contact or to specify the "
+"country code."
+msgstr "رقم غير صالح: تأكد من تحديد دولة في جهة الاتصال أو كتابة كود الدولة."
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_pos_config__nc_wa_offered
+msgid "Nc Wa Offered"
+msgstr "زر واتساب متاح"
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model,name:ncollection_whatsapp_pos.model_pos_config
+msgid "Point of Sale Configuration"
+msgstr "تهيئة نقطة البيع"
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model,name:ncollection_whatsapp_pos.model_pos_order
+msgid "Point of Sale Orders"
+msgstr "طلبات نقطة البيع"
+
+#. module: ncollection_whatsapp_pos
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_pos.pos_config_view_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_pos.res_config_settings_view_form
+msgid "Send the receipt to the customer on WhatsApp"
+msgstr "إرسال الإيصال إلى العميل عبر واتساب"
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model.fields,help:ncollection_whatsapp_pos.field_pos_config__nc_wa_template_id
+#: model:ir.model.fields,help:ncollection_whatsapp_pos.field_res_config_settings__nc_wa_pos_template_id
+msgid ""
+"Shows a WhatsApp button on the receipt page. A template with a picture in "
+"its header carries the receipt."
+msgstr "يعرض زر واتساب في صفحة الإيصال. القالب الذي في ترويسته صورة يحمل الإيصال نفسه."
+
+#. module: ncollection_whatsapp_pos
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp_pos/static/src/receipt_screen.xml:0
+msgid "WhatsApp"
+msgstr "واتساب"
+
+#. module: ncollection_whatsapp_pos
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_pos_config__nc_wa_template_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_pos.field_res_config_settings__nc_wa_pos_template_id
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_pos.pos_config_view_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_pos.res_config_settings_view_form
+msgid "WhatsApp Receipt"
+msgstr "إيصال واتساب"
+

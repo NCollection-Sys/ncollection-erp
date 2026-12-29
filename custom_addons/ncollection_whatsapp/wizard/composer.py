@@ -60,8 +60,22 @@ class WhatsappComposer(models.TransientModel):
         if ids and not values.get('res_ids'):
             values['res_ids'] = json.dumps(ids)
         if model and not values.get('template_id'):
-            values['template_id'] = self._nc_templates(model)[:1].id
+            values['template_id'] = self._nc_first_template(model, ids).id
         return values
+
+    @api.model
+    def _nc_first_template(self, model, ids):
+        """In the customer's language when there is one, else in the sender's."""
+        templates = self._nc_templates(model)
+        record = self.env[model].browse(ids if len(ids) == 1 else []).exists()
+        if record:
+            record.check_access('read')
+        for lang in (templates[:1]._nc_partner(record).lang if record and templates else False, self.env.user.lang):
+            code = (lang or '').split('_')[0]
+            found = templates.filtered(lambda t, c=code: c and t.lang_code.split('_')[0] == c)
+            if found:
+                return found[0]
+        return templates[:1]
 
     @api.model
     def _nc_templates(self, model):

@@ -1,0 +1,3204 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "%(part)s: at most %(limit)s characters."
+msgstr "%(part)s: ‏%(limit)s حرف كحد أقصى."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "%s (copy)"
+msgstr "%s (نسخة)"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid ""
+"%s has already been sent to Meta. Reset it to draft to change its text."
+msgstr "تم إرسال %s إلى ميتا بالفعل. أعده إلى مسودة لتغيير نصه."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/blocklist.py:0
+#: code:addons/ncollection_whatsapp/models/message.py:0
+#: code:addons/ncollection_whatsapp/wizard/simulate.py:0
+msgid "%s is not a phone number in the international format."
+msgstr "%s ليس رقم هاتف بالصيغة الدولية."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "%s needs a file in its header."
+msgstr "%s يحتاج إلى ملف في الترويسة."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid ""
+"%s: a placeholder is written {{1}}, or {{customer_name}} with small letters,"
+" digits and underscores."
+msgstr "%s: يُكتب المتغير هكذا {{1}}، أو {{customer_name}} بحروف إنجليزية صغيرة وأرقام وشرطات سفلية."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "%s: add at least one button."
+msgstr "%s: أضف زرًا واحدًا على الأقل."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "%s: choose the field."
+msgstr "%s: اختر الحقل."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "%s: number the placeholders {{1}}, {{2}}, {{3}}... without a gap."
+msgstr "%s: رقّم المتغيرات {{1}} و{{2}} و{{3}}... دون تخطي أي رقم."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "%s: only one placeholder is allowed."
+msgstr "%s: يُسمح بمتغير واحد فقط."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "%s: the address starts with https://"
+msgstr "%s: يجب أن يبدأ العنوان بـ https://"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "%s: the message is too long."
+msgstr "%s: الرسالة طويلة جدًا."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "%s: these documents have no page for the customer."
+msgstr "%s: هذه المستندات ليس لها صفحة للعميل."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "%s: this template uses names, for example {{customer_name}}."
+msgstr "%s: يستخدم هذا القالب أسماء، مثل {{customer_name}}."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "%s: write the number with its country code."
+msgstr "%s: اكتب الرقم مع كود الدولة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__pin
+msgid "6-digit PIN"
+msgstr "رمز PIN من 6 أرقام"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+msgid "<span class=\"o_stat_text\">Document</span>"
+msgstr "<span class=\"o_stat_text\">المستند</span>"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid ""
+"<span class=\"text-success\" invisible=\"not has_access_token\"><i "
+"class=\"fa fa-check\"/> Saved</span>"
+msgstr "<span class=\"text-success\" invisible=\"not has_access_token\"><i class=\"fa fa-check\"/> محفوظ</span>"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid ""
+"<span class=\"text-success\" invisible=\"not has_app_secret\"><i class=\"fa "
+"fa-check\"/> Saved</span>"
+msgstr "<span class=\"text-success\" invisible=\"not has_app_secret\"><i class=\"fa fa-check\"/> محفوظ</span>"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_discuss_channel_nc_wa_complete
+msgid "A WhatsApp conversation has an account and a number."
+msgstr "محادثة واتساب يجب أن يكون لها حساب ورقم."
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "A WhatsApp message could not be sent on “%(record_name)s”"
+msgstr "تعذر إرسال رسالة واتساب على «%(record_name)s»"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+msgid "A WhatsApp message has at most 4096 characters."
+msgstr "الحد الأقصى لرسالة واتساب 4096 حرفًا."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "A button's text has at most %s characters."
+msgstr "الحد الأقصى لنص الزر %s حرفًا."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "A call-to-action has one button with an address."
+msgstr "زر الإجراء هو زر واحد له عنوان."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_blocklist
+msgid ""
+"A customer who writes \"stop\" is added here and receives nothing more until"
+" they write \"start\"."
+msgstr "كل عميل يكتب \"توقف\" يُضاف هنا، ولا يستلم أي رسالة حتى يكتب \"ابدأ\"."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "A header holds one file."
+msgstr "الترويسة تحمل ملفًا واحدًا."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "A list has at most 10 options."
+msgstr "الحد الأقصى للقائمة 10 خيارات."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "A list of replies has at most 3 buttons."
+msgstr "الحد الأقصى لقائمة الردود 3 أزرار."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_interactive
+msgid ""
+"A list, up to three replies, or a link. Sent from an open conversation; no "
+"approval is needed."
+msgstr "قائمة، أو حتى ثلاثة ردود، أو رابط. تُرسل من محادثة مفتوحة ولا تحتاج إلى اعتماد."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+msgid "About:"
+msgstr "بخصوص:"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__access_token
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__access_token
+msgid "Access Token"
+msgstr "رمز الوصول"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__account_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__account_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__account_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__account_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__account_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__account_id
+msgid "Account"
+msgstr "الحساب"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_account
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__account
+msgid "Account Error"
+msgstr "خطأ في الحساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_needaction
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_needaction
+msgid "Action Needed"
+msgstr "إجراء مطلوب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__active
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__active
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__active
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "Add an example file for the header."
+msgstr "أضف ملفًا كمثال للترويسة."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "Add one file for the header."
+msgstr "أضف ملفًا واحدًا للترويسة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_blocklist__reason__manual
+msgid "Added by hand"
+msgstr "أُضيف يدويًا"
+
+#. module: ncollection_whatsapp
+#: model:res.groups,name:ncollection_whatsapp.group_admin
+msgid "Administrator"
+msgstr "مدير"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__af
+msgid "Afrikaans"
+msgstr "الأفريقانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__sq
+msgid "Albanian"
+msgstr "الألبانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__allow_multi
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Allow Multi"
+msgstr "إتاحة الإرسال الجماعي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__company_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__company_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__company_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__company_ids
+msgid "Allowed Companies"
+msgstr "الشركات المسموح بها"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__allowed_template_ids
+msgid "Allowed Template"
+msgstr "القالب المسموح به"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_ncollection_whatsapp_secret_account_unique
+msgid "An account has one set of secrets."
+msgstr "لكل حساب مجموعة واحدة من البيانات السرية."
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/composer_patch.js:0
+msgid "Answer on WhatsApp…"
+msgstr "اكتب ردك على واتساب…"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "Answered"
+msgstr "تم الرد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__app_uid
+msgid "App ID"
+msgstr "معرّف التطبيق (App ID)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__app_secret
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__app_secret
+msgid "App Secret"
+msgstr "سر التطبيق (App Secret)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__model_id
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_search
+msgid "Applies to"
+msgstr "ينطبق على"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__approved
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_search
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ar
+msgid "Arabic"
+msgstr "العربية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ar_eg
+msgid "Arabic (EGY)"
+msgstr "العربية (مصر)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ar_lb
+msgid "Arabic (LBN)"
+msgstr "العربية (لبنان)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ar_ma
+msgid "Arabic (MAR)"
+msgstr "العربية (المغرب)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ar_qa
+msgid "Arabic (QAT)"
+msgstr "العربية (قطر)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ar_ae
+msgid "Arabic (UAE)"
+msgstr "العربية (الإمارات)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__archived
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_blocklist_search
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_blocklist__reason__customer
+msgid "Asked by the customer"
+msgstr "بطلب من العميل"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid ""
+"At most 10 buttons: 2 to a website, 1 that calls, and the rest quick "
+"replies."
+msgstr "الحد الأقصى 10 أزرار: 2 لفتح موقع، و1 للاتصال، والباقي ردود سريعة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__attachment_id
+msgid "Attachment"
+msgstr "مرفق"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_attachment_count
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__attempt_at
+msgid "Attempt At"
+msgstr "وقت المحاولة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__category__authentication
+msgid "Authentication"
+msgstr "المصادقة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__az
+msgid "Azerbaijani"
+msgstr "الأذربيجانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__batch
+msgid "Batch"
+msgstr "دفعة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__be_by
+msgid "Belarusian"
+msgstr "البيلاروسية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__bn
+msgid "Bengali"
+msgstr "البنغالية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__bn_in
+msgid "Bengali (IND)"
+msgstr "البنغالية (الهند)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__blocked_count
+msgid "Blocked Count"
+msgstr "عدد المحظورين"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Blocked Recipients"
+msgstr "المستلمون المحظورون"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__blocklist_count
+msgid "Blocklist Count"
+msgstr "عدد قائمة الحظر"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_blocklist
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__blocklist
+msgid "Blocklisted Phone Number"
+msgstr "رقم هاتف محظور"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__body
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__body
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__line_type__body
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Body"
+msgstr "النص"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__bounced
+msgid "Bounced"
+msgstr "مرتد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__bg
+msgid "Bulgarian"
+msgstr "البلغارية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__line_type__button
+msgid "Button"
+msgstr "زر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__button_label
+msgid "Button Label"
+msgstr "تسمية الزر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__name
+msgid "Button Text"
+msgstr "نص الزر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__button_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__button_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Buttons"
+msgstr "الأزرار"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__call_number
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_button__button_type__phone_number
+msgid "Call Number"
+msgstr "رقم الاتصال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__interactive_type__cta_url
+msgid "Call-to-action button"
+msgstr "زر إجراء"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__callback_url
+msgid "Callback URL"
+msgstr "عنوان الاستقبال (Callback URL)"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__cancel
+msgid "Cancelled"
+msgstr "ملغي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ca
+msgid "Catalan"
+msgstr "الكاتالانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__category
+msgid "Category"
+msgstr "الفئة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__channel_id
+msgid "Channel"
+msgstr "القناة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_discuss_channel_member
+msgid "Channel Member"
+msgstr "عضو القناة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__channel_type
+msgid "Channel Type"
+msgstr "نوع القناة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_discuss_channel__channel_type
+msgid ""
+"Chat is private and unique between 2 persons. Group is private among invited"
+" persons. Channel can be freely joined (depending on its configuration)."
+msgstr "الدردشة خاصة بين شخصين فقط. المجموعة خاصة بالأشخاص المدعوين. القناة يمكن الانضمام إليها بحرية (حسب إعداداتها)."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__zh_cn
+msgid "Chinese (CHN)"
+msgstr "الصينية (الصين)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__zh_hk
+msgid "Chinese (HKG)"
+msgstr "الصينية (هونغ كونغ)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__zh_tw
+msgid "Chinese (TAI)"
+msgstr "الصينية (تايوان)"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "Choose"
+msgstr "اختر"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_server_action_form
+msgid "Choose an approved template..."
+msgstr "اختر قالبًا معتمدًا..."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Choose at least one user to be told about new messages."
+msgstr "اختر مستخدمًا واحدًا على الأقل ليتم إبلاغه بالرسائل الجديدة."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_composer_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_preview
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_register_phone_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_simulate_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_preview
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__field_type__company_name
+msgid "Company Name"
+msgstr "اسم الشركة"
+
+#. module: ncollection_whatsapp
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_config
+msgid "Configuration"
+msgstr "التهيئة"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_account
+msgid "Connect your WhatsApp number"
+msgstr "اربط رقم واتساب الخاص بك"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__state__connected
+msgid "Connected"
+msgstr "متصل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__mode
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Connection"
+msgstr "الاتصال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid ""
+"Create a WhatsApp Business Account first, then choose it on the template."
+msgstr "أنشئ حساب واتساب للأعمال أولًا، ثم اختره في القالب."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid ""
+"Create a WhatsApp Business Account first; this template is then submitted "
+"with it."
+msgstr "أنشئ حساب واتساب للأعمال أولًا، ثم يُرسل هذا القالب من خلاله."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "Create one document first: Meta wants to see an example of the PDF."
+msgstr "أنشئ مستندًا واحدًا أولًا: ميتا تطلب رؤية مثال لملف PDF."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_template
+msgid "Create your first message template"
+msgstr "أنشئ أول قالب رسالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__create_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__create_uid
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_list
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_list
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__create_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__create_date
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_list
+msgid "Created on"
+msgstr "أنشئ في"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__hr
+msgid "Croatian"
+msgstr "الكرواتية"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_list
+msgid "Customer"
+msgstr "العميل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__nc_wa_last_received
+msgid "Customer's Last Message"
+msgstr "آخر رسالة من العميل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__name
+msgid "Customer's Name"
+msgstr "اسم العميل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__cs
+msgid "Czech"
+msgstr "التشيكية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__da
+msgid "Danish"
+msgstr "الدنماركية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__prs_af
+msgid "Dari"
+msgstr "الدارية"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__use_default_to
+msgid "Default Recipient"
+msgstr "المستلم الافتراضي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__notify_user_ids
+msgid "Default Users"
+msgstr "المستخدمون الافتراضيون"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__deleted
+msgid "Deleted"
+msgstr "محذوف"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__delivered
+msgid "Delivered"
+msgstr "تم التسليم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__disabled
+msgid "Disabled"
+msgstr "معطل"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Disallow Multi"
+msgstr "إيقاف الإرسال الجماعي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "قناة المناقشة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel_member__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_message__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_notification__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_res_partner__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__verified_name
+msgid "Displayed Name"
+msgstr "الاسم الظاهر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__header_type__document
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__header_type__document
+msgid "Document"
+msgstr "مستند"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__res_model
+msgid "Document Model"
+msgstr "نموذج المستند"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__res_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid "Documents"
+msgstr "المستندات"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__draft
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_search
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__nl
+msgid "Dutch"
+msgstr "الهولندية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__nl_be
+msgid "Dutch (BEL)"
+msgstr "الهولندية (بلجيكا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_button__url_type__dynamic
+msgid "Dynamic"
+msgstr "متغير"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template_button__url_type
+msgid "Dynamic: the end of the address is filled in for each document."
+msgstr "متغير: تُملأ نهاية العنوان لكل مستند."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_ncollection_whatsapp_template_variable_place_unique
+msgid "Each placeholder has one row."
+msgstr "لكل متغير صف واحد."
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_mail_thread
+msgid "Email Thread"
+msgstr "سلسلة الرسائل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en
+msgid "English"
+msgstr "الإنجليزية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_au
+msgid "English (AUS)"
+msgstr "الإنجليزية (أستراليا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_ca
+msgid "English (CAN)"
+msgstr "الإنجليزية (كندا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_gh
+msgid "English (GHA)"
+msgstr "الإنجليزية (غانا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_in
+msgid "English (IND)"
+msgstr "الإنجليزية (الهند)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_ie
+msgid "English (IRL)"
+msgstr "الإنجليزية (أيرلندا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_jm
+msgid "English (JAM)"
+msgstr "الإنجليزية (جامايكا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_my
+msgid "English (MYS)"
+msgstr "الإنجليزية (ماليزيا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_nz
+msgid "English (NZL)"
+msgstr "الإنجليزية (نيوزيلندا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_qa
+msgid "English (QAT)"
+msgstr "الإنجليزية (قطر)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_sg
+msgid "English (SGP)"
+msgstr "الإنجليزية (سنغافورة)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_ae
+msgid "English (UAE)"
+msgstr "الإنجليزية (الإمارات)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_ug
+msgid "English (UGA)"
+msgstr "الإنجليزية (أوغندا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_gb
+msgid "English (UK)"
+msgstr "الإنجليزية (المملكة المتحدة)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_us
+msgid "English (US)"
+msgstr "الإنجليزية (الولايات المتحدة)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__en_za
+msgid "English (ZAF)"
+msgstr "الإنجليزية (جنوب أفريقيا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__error_message
+msgid "Error Message"
+msgstr "رسالة الخطأ"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__et
+msgid "Estonian"
+msgstr "الإستونية"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Everyone"
+msgstr "الجميع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__error
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+msgid "Failed"
+msgstr "فشل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__failure_reason
+msgid "Failure Reason"
+msgstr "سبب الفشل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__failure_type
+msgid "Failure Type"
+msgstr "نوع الفشل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_notification__failure_type
+msgid "Failure type"
+msgstr "نوع الفشل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__field_name
+msgid "Field"
+msgstr "الحقل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__field_type__field
+msgid "Field of Model"
+msgstr "حقل من المستند"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__attachment_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__header_attachment_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid "File"
+msgstr "ملف"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_file
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__file
+msgid "File Not Accepted"
+msgstr "الملف غير مقبول"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fil
+msgid "Filipino"
+msgstr "الفلبينية"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Fill in first: %s"
+msgstr "املأ أولًا: %s"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fi
+msgid "Finnish"
+msgstr "الفنلندية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_follower_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_partner_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__footer_text
+msgid "Footer"
+msgstr "التذييل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__footer_text
+msgid "Footer Message"
+msgstr "نص التذييل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_message__number
+msgid "For a message received: who wrote it."
+msgstr "في الرسالة المستلمة: من كتبها."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__field_name
+msgid "For example partner_id or currency_id.symbol."
+msgstr "مثل partner_id أو currency_id.symbol."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_count
+msgid "Free Count"
+msgstr "عدد النصوص الحرة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_help
+msgid "Free Help"
+msgstr "مساعدة النص الحر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__field_type__free_text
+msgid "Free Text"
+msgstr "نص حر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__field_type
+msgid "Free text is typed by the person who sends the message."
+msgstr "النص الحر يكتبه من يرسل الرسالة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fr
+msgid "French"
+msgstr "الفرنسية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fr_be
+msgid "French (BEL)"
+msgstr "الفرنسية (بلجيكا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fr_ca
+msgid "French (CAN)"
+msgstr "الفرنسية (كندا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fr_ch
+msgid "French (CHE)"
+msgstr "الفرنسية (سويسرا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fr_ci
+msgid "French (CIV)"
+msgstr "الفرنسية (ساحل العاج)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fr_ma
+msgid "French (MAR)"
+msgstr "الفرنسية (المغرب)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__partner_id
+msgid "From Contact"
+msgstr "من جهة الاتصال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ka
+msgid "Georgian"
+msgstr "الجورجية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__de
+msgid "German"
+msgstr "الألمانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__de_at
+msgid "German (AUT)"
+msgstr "الألمانية (النمسا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__de_ch
+msgid "German (CHE)"
+msgstr "الألمانية (سويسرا)"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "Give the list a button label."
+msgstr "اكتب تسمية لزر القائمة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__el
+msgid "Greek"
+msgstr "اليونانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__quality__green
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__quality__green
+msgid "Green"
+msgstr "أخضر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__gu
+msgid "Gujarati"
+msgstr "الغوجاراتية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__has_access_token
+msgid "Has Access Token"
+msgstr "رمز الوصول محفوظ"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__has_app_secret
+msgid "Has App Secret"
+msgstr "سر التطبيق محفوظ"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__has_message
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__has_message
+msgid "Has Message"
+msgstr "يحتوي على رسالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ha
+msgid "Hausa"
+msgstr "الهوسا"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__line_type__header
+msgid "Header"
+msgstr "الترويسة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__header_text
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__header_text
+msgid "Header Text"
+msgstr "نص الترويسة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__header_type
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__header_type
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__header_type
+msgid "Header Type"
+msgstr "نوع الترويسة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__he
+msgid "Hebrew"
+msgstr "العبرية"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/simulate.py:0
+msgid "Hello, I have a question"
+msgstr "مرحبًا، لدي سؤال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__hi
+msgid "Hindi"
+msgstr "الهندية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__hu
+msgid "Hungarian"
+msgstr "المجرية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel_member__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_message__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_notification__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_thread__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_res_partner__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__message_needaction
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "إذا كان محددًا، فهناك رسائل جديدة تحتاج إلى انتباهك."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__message_has_error
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__message_has_sms_error
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__message_has_error
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "إذا كان محددًا، فهناك رسائل بها خطأ في التسليم."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__header_type__image
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__header_type__image
+msgid "Image"
+msgstr "صورة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__in_appeal
+msgid "In Appeal"
+msgstr "قيد التظلم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__outgoing
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+msgid "In Queue"
+msgstr "في الانتظار"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "In queue"
+msgstr "في الانتظار"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid ""
+"In your Meta app open WhatsApp &gt; Configuration, paste both values, then "
+"subscribe to: messages, message_template_status_update, "
+"message_template_quality_update, template_category_update, account_update."
+msgstr "في تطبيق ميتا افتح WhatsApp &gt; Configuration والصق القيمتين، ثم اشترك في: messages, message_template_status_update, message_template_quality_update, template_category_update, account_update."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__message_type__inbound
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+msgid "Inbound"
+msgstr "واردة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__id
+msgid "Indonesian"
+msgstr "الإندونيسية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__interactive_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__interactive_id
+msgid "Interactive"
+msgstr "تفاعلي"
+
+#. module: ncollection_whatsapp
+#: model:ir.actions.act_window,name:ncollection_whatsapp.action_interactive
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_interactive
+msgid "Interactive Templates"
+msgstr "القوالب التفاعلية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__number
+msgid "International format, for example +971501234567."
+msgstr "بالصيغة الدولية، مثل ‎+971501234567."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__invalid_count
+msgid "Invalid Count"
+msgstr "عدد الأرقام غير الصالحة"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid ""
+"Invalid number: make sure to set a country on the Contact or to specify the "
+"country code."
+msgstr "رقم غير صالح: تأكد من تحديد دولة في جهة الاتصال أو كتابة كود الدولة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ga
+msgid "Irish"
+msgstr "الأيرلندية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_is_follower
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__it
+msgid "Italian"
+msgstr "الإيطالية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ja
+msgid "Japanese"
+msgstr "اليابانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__kn
+msgid "Kannada"
+msgstr "الكانادية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__kk
+msgid "Kazakh"
+msgstr "الكازاخية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__button_type
+msgid "Kind"
+msgstr "النوع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__rw_rw
+msgid "Kinyarwanda"
+msgstr "الكينيارواندية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ko
+msgid "Korean"
+msgstr "الكورية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ky_kg
+msgid "Kyrgyz (Kyrgyzstan)"
+msgstr "القيرغيزية (قيرغيزستان)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__lang_code
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_search
+msgid "Language"
+msgstr "اللغة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__lo
+msgid "Lao"
+msgstr "اللاوية"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+msgid "Last 7 Days"
+msgstr "آخر 7 أيام"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__last_received
+msgid "Last Update Received"
+msgstr "آخر تحديث مستلم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__write_uid
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_secret__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__write_date
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__lv
+msgid "Latvian"
+msgstr "اللاتفية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__limit_exceeded
+msgid "Limit Exceeded"
+msgstr "تم تجاوز الحد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__line_type
+msgid "Line Type"
+msgstr "نوع السطر"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__interactive_type__list
+msgid "List of detailed options"
+msgstr "قائمة خيارات مفصلة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__interactive_type__button
+msgid "List of replies"
+msgstr "قائمة ردود"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__lt
+msgid "Lithuanian"
+msgstr "الليتوانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__mode__live
+msgid "Live (Meta)"
+msgstr "مباشر (ميتا)"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__header_type__location
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__line_type__location
+msgid "Location"
+msgstr "موقع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__mk
+msgid "Macedonian"
+msgstr "المقدونية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__mail_message_id
+msgid "Mail Message"
+msgstr "رسالة البريد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ms
+msgid "Malay"
+msgstr "الملايوية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ml
+msgid "Malayalam"
+msgstr "المالايالامية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__mr
+msgid "Marathi"
+msgstr "الماراثية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__category__marketing
+msgid "Marketing"
+msgstr "تسويقي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_mail_message
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__body
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__text
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+msgid "Message"
+msgstr "الرسالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_has_error
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_mail_notification
+msgid "Message Notifications"
+msgstr "إشعارات الرسائل"
+
+#. module: ncollection_whatsapp
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_template
+msgid "Message Templates"
+msgstr "قوالب الرسائل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__message_type
+msgid "Message Type"
+msgstr "نوع الرسالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_ids
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_message
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__messages_count
+msgid "Messages Count"
+msgstr "عدد الرسائل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__template_uid
+msgid "Meta Template ID"
+msgstr "معرّف القالب لدى ميتا"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__category
+msgid "Meta charges each kind differently and may change it on review."
+msgstr "تحاسب ميتا كل نوع بسعر مختلف، وقد تغيره عند المراجعة."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Meta is not available for the moment"
+msgstr "ميتا غير متاحة في الوقت الحالي"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Meta refused the account"
+msgstr "رفضت ميتا الحساب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Meta refused the request"
+msgstr "رفضت ميتا الطلب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Meta refused the template"
+msgstr "رفضت ميتا القالب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Meta's sending limit is reached; it is tried again later"
+msgstr "تم بلوغ حد الإرسال لدى ميتا، وستُعاد المحاولة لاحقًا"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/discuss_patch.xml:0
+msgid ""
+"More than 24 hours have passed since the customer's last message. Only a "
+"template can be sent."
+msgstr "مر أكثر من 24 ساعة على آخر رسالة من العميل. يمكن إرسال قالب فقط."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+msgid ""
+"More than 24 hours have passed since the customer's last message. Send a "
+"template instead."
+msgstr "مر أكثر من 24 ساعة على آخر رسالة من العميل. أرسل قالبًا بدلًا من ذلك."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "More than 24 hours since the customer's last message"
+msgstr "مر أكثر من 24 ساعة على آخر رسالة من العميل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__multi_action_id
+msgid "Multi Action"
+msgstr "إجراء الإرسال الجماعي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__name
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__label
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__variable_type__name
+msgid "Name {{user_name}}"
+msgstr "اسم {{user_name}}"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_mail__nc_wa_message_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_message__nc_wa_message_ids
+msgid "Nc Wa Message"
+msgstr "رسالة واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__nc_wa_valid_until
+msgid "Nc Wa Valid Until"
+msgstr "مفتوحة حتى"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_register_phone_form
+msgid ""
+"Needed once for a number added through Meta's page. A number used in the "
+"WhatsApp phone app must be removed from it first."
+msgstr "مطلوب مرة واحدة لرقم أُضيف من صفحة ميتا. الرقم المستخدم في تطبيق واتساب على الهاتف يجب إزالته منه أولًا."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_search
+msgid "Needs Attention"
+msgstr "يحتاج إلى انتباه"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__needs_file
+msgid "Needs File"
+msgstr "يحتاج إلى ملف"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_network
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__network
+msgid "Network Error"
+msgstr "خطأ في الشبكة"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "New Token"
+msgstr "رمز جديد"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "No"
+msgstr "لا"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid ""
+"No approved template for these documents yet. Open WhatsApp &gt; Templates, "
+"choose one and submit it for approval."
+msgstr "لا يوجد قالب معتمد لهذه المستندات بعد. افتح واتساب &gt; القوالب، واختر قالبًا وأرسله للاعتماد."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_message
+msgid "No messages yet"
+msgstr "لا توجد رسائل بعد"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_blocklist
+msgid "Nobody is blocked"
+msgstr "لا يوجد أحد محظور"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__header_type__none
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__header_type__none
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__quality__none
+msgid "None"
+msgstr "بدون"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__nb
+msgid "Norwegian"
+msgstr "النرويجية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__state__disconnected
+msgid "Not Connected"
+msgstr "غير متصل"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "Not delivered"
+msgstr "لم يتم التسليم"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "Not sent"
+msgstr "لم يُرسل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_notification__notification_type
+msgid "Notification Type"
+msgstr "نوع الإشعار"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_list
+msgid "Number"
+msgstr "الرقم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_needaction_counter
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_has_error_counter
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__message_needaction_counter
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تحتاج إلى إجراء"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__message_has_error_counter
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__variable_type__number
+msgid "Number {{1}}"
+msgstr "رقم {{1}}"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__active
+msgid "Off: the customer may be written to again."
+msgstr "عند الإيقاف: يمكن الكتابة إلى العميل مرة أخرى."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_interactive
+msgid "Offer choices the customer can tap"
+msgstr "اعرض على العميل خيارات يضغط عليها"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid ""
+"Offer this template in the Actions menu of the list, to send it to many at "
+"once"
+msgstr "إتاحة هذا القالب في قائمة الإجراءات لإرساله إلى عدد من السجلات معًا"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/message.py:0
+msgid "Only a WhatsApp administrator can do this."
+msgstr "هذا الإجراء متاح لمدير واتساب فقط."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "Only a draft can be submitted."
+msgstr "يمكن إرسال المسودة فقط للاعتماد."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+#: code:addons/ncollection_whatsapp/wizard/simulate.py:0
+msgid "Only a test account can simulate a customer's message."
+msgstr "محاكاة رسالة العميل متاحة في الحساب التجريبي فقط."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+msgid "Only people of the team can answer on WhatsApp."
+msgstr "الرد على واتساب متاح لأعضاء الفريق فقط."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Only people of your team can be told about new messages."
+msgstr "يمكن إبلاغ أعضاء فريقك فقط بالرسائل الجديدة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive_button__button_type__option
+msgid "Option"
+msgstr "خيار"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__message_type__outbound
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+msgid "Outbound"
+msgstr "صادرة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ps_af
+msgid "Pashto"
+msgstr "البشتو"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Paste to set or replace"
+msgstr "الصق القيمة لتعيينها أو استبدالها"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__paused
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__payload
+msgid "Payload"
+msgstr "محتوى الطلب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__pending
+msgid "Pending"
+msgstr "قيد المراجعة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__pending_deletion
+msgid "Pending Deletion"
+msgstr "في انتظار الحذف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__fa
+msgid "Persian"
+msgstr "الفارسية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__phone
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__phone_field
+msgid "Phone Field"
+msgstr "حقل الهاتف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__phone_number
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__number
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_simulate__number
+msgid "Phone Number"
+msgstr "رقم الهاتف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__phone_uid
+msgid "Phone Number ID"
+msgstr "معرّف رقم الهاتف (Phone Number ID)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__phone_registered
+msgid "Phone Registered"
+msgstr "الهاتف مسجل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__pl
+msgid "Polish"
+msgstr "البولندية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__field_type__portal_url
+msgid "Portal Link"
+msgstr "رابط صفحة العميل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__pt_br
+msgid "Portuguese (BR)"
+msgstr "البرتغالية (البرازيل)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__pt_pt
+msgid "Portuguese (POR)"
+msgstr "البرتغالية (البرتغال)"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Preview"
+msgstr "معاينة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__preview_html
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__preview_html
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__preview_html
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__preview_html
+msgid "Preview Html"
+msgstr "محتوى المعاينة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__pa
+msgid "Punjabi"
+msgstr "البنجابية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__quality
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__quality
+msgid "Quality"
+msgstr "الجودة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_button__button_type__quick_reply
+msgid "Quick Reply"
+msgstr "رد سريع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__rating_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__rating_ids
+msgid "Ratings"
+msgstr "التقييمات"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__read
+msgid "Read"
+msgstr "تمت القراءة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__read_pending
+msgid "Read Pending"
+msgstr "في انتظار القراءة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__ready_key
+msgid "Ready Key"
+msgstr "مفتاح القالب الجاهز"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_blocklist__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_simulate_form
+msgid "Receive"
+msgstr "استلام"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__received
+msgid "Received"
+msgstr "مستلمة"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/simulate.py:0
+msgid "Received. The conversation is open for: %s"
+msgstr "تم الاستلام. المحادثة مفتوحة لدى: %s"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Receiving Messages"
+msgstr "استقبال الرسائل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__record_count
+msgid "Record Count"
+msgstr "عدد السجلات"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__quality__red
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__quality__red
+msgid "Red"
+msgstr "أحمر"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_register_phone_form
+msgid "Register"
+msgstr "تسجيل"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Register Phone"
+msgstr "تسجيل الهاتف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_register_phone
+msgid "Register a WhatsApp Phone Number"
+msgstr "تسجيل رقم هاتف واتساب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Register the Phone Number"
+msgstr "تسجيل رقم الهاتف"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__status__rejected
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__model
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__model
+msgid "Related Document Model"
+msgstr "نموذج المستند المرتبط"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__replied
+msgid "Replied"
+msgstr "تم الرد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__report_id
+msgid "Report"
+msgstr "التقرير"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Reset to Draft"
+msgstr "إعادة إلى مسودة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__parent_id
+msgid "Response To"
+msgstr "رد على"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__retry_after
+msgid "Retry After"
+msgstr "إعادة المحاولة بعد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ro
+msgid "Romanian"
+msgstr "الرومانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ru
+msgid "Russian"
+msgstr "الروسية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__message_has_sms_error
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسالة النصية"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__demo_value
+msgid "Sample Value"
+msgstr "قيمة للمثال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive_button__button_type__section
+msgid "Section title"
+msgstr "عنوان القسم"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/ir_actions_server.py:0
+msgid "Send %s by WhatsApp"
+msgstr "إرسال %s عبر واتساب"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_list
+msgid "Send Again"
+msgstr "إعادة الإرسال"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_composer_form
+msgid "Send Message"
+msgstr "إرسال الرسالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ir_actions_server__state__nc_whatsapp
+msgid "Send WhatsApp"
+msgstr "إرسال واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_interactive_composer
+msgid "Send WhatsApp Interactive Message"
+msgstr "إرسال رسالة واتساب تفاعلية"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+#: code:addons/ncollection_whatsapp/static/src/chatter/chatter_patch.js:0
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_composer
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid "Send WhatsApp Message"
+msgstr "إرسال رسالة واتساب"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/composer_patch.js:0
+#: code:addons/ncollection_whatsapp/static/src/discuss/discuss_patch.xml:0
+msgid "Send a Template"
+msgstr "إرسال قالب"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+#: code:addons/ncollection_whatsapp/static/src/discuss/composer_patch.js:0
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_composer_form
+msgid "Send an Interactive Message"
+msgstr "إرسال رسالة تفاعلية"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "Send to at most %s documents at a time."
+msgstr "يمكن الإرسال إلى %s مستند كحد أقصى في المرة الواحدة."
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_rate
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__rate
+msgid "Sending Limit Reached"
+msgstr "تم بلوغ حد الإرسال"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Sending Messages"
+msgstr "إرسال الرسائل"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/message.py:0
+msgid ""
+"Sending was interrupted, so it is not known whether the message arrived. Ask"
+" the customer before sending it again."
+msgstr "انقطع الإرسال، ولا يُعرف إن كانت الرسالة قد وصلت. اسأل العميل قبل إعادة إرسالها."
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__state__sent
+msgid "Sent"
+msgstr "تم الإرسال"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "Sent from"
+msgstr "أُرسلت من"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__number
+msgid "Sent to"
+msgstr "أُرسلت إلى"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__sequence
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__sequence
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__sequence
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__sequence
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__sequence
+msgid "Sequence"
+msgstr "التسلسل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__sr
+msgid "Serbian"
+msgstr "الصربية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ir_actions_server
+msgid "Server Action"
+msgstr "إجراء الخادم"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Simulate a Customer's Message"
+msgstr "محاكاة رسالة من العميل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_simulate
+msgid "Simulate a WhatsApp Message"
+msgstr "محاكاة رسالة واتساب"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_blocklist_list
+msgid "Since"
+msgstr "منذ"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__si_lk
+msgid "Sinhala"
+msgstr "السنهالية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__sk
+msgid "Slovak"
+msgstr "السلوفاكية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__sl
+msgid "Slovenian"
+msgstr "السلوفينية"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "Some WhatsApp messages could not be sent"
+msgstr "تعذر إرسال بعض رسائل واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es
+msgid "Spanish"
+msgstr "الإسبانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_ar
+msgid "Spanish (ARG)"
+msgstr "الإسبانية (الأرجنتين)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_cl
+msgid "Spanish (CHL)"
+msgstr "الإسبانية (تشيلي)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_co
+msgid "Spanish (COL)"
+msgstr "الإسبانية (كولومبيا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_cr
+msgid "Spanish (CRI)"
+msgstr "الإسبانية (كوستاريكا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_do
+msgid "Spanish (DOM)"
+msgstr "الإسبانية (الدومينيكان)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_ec
+msgid "Spanish (ECU)"
+msgstr "الإسبانية (الإكوادور)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_hn
+msgid "Spanish (HND)"
+msgstr "الإسبانية (هندوراس)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_mx
+msgid "Spanish (MEX)"
+msgstr "الإسبانية (المكسيك)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_pa
+msgid "Spanish (PAN)"
+msgstr "الإسبانية (بنما)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_pe
+msgid "Spanish (PER)"
+msgstr "الإسبانية (بيرو)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_es
+msgid "Spanish (SPA)"
+msgstr "الإسبانية (إسبانيا)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__es_uy
+msgid "Spanish (URY)"
+msgstr "الإسبانية (أوروغواي)"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "Start the list with a section, or use none."
+msgstr "ابدأ القائمة بقسم، أو لا تستخدم الأقسام."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_account
+msgid ""
+"Start with a test account to try everything, then switch it to live with the"
+" details of your Meta account."
+msgstr "ابدأ بحساب تجريبي لتجربة كل شيء، ثم حوّله إلى مباشر ببيانات حسابك في ميتا."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__state
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_button__url_type__static
+msgid "Static"
+msgstr "ثابت"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__header_attachment_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Static File"
+msgstr "ملف ثابت"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__status
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Submit for Approval"
+msgstr "إرسال للاعتماد"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__sw
+msgid "Swahili"
+msgstr "السواحيلية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__sv
+msgid "Swedish"
+msgstr "السويدية"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Synchronize Templates"
+msgstr "مزامنة القوالب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ta
+msgid "Tamil"
+msgstr "التاميلية"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Team"
+msgstr "الفريق"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__template_name
+msgid "Technical Name"
+msgstr "الاسم التقني"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__te
+msgid "Telugu"
+msgstr "التيلوغوية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__template_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_composer__interactive_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__template_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__template_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__template_id
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_message_search
+msgid "Template"
+msgstr "القالب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__template_count
+msgid "Template Count"
+msgstr "عدد القوالب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "Template Preview"
+msgstr "معاينة القالب"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_template
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__template
+msgid "Template Refused"
+msgstr "القالب مرفوض"
+
+#. module: ncollection_whatsapp
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_templates
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Templates"
+msgstr "القوالب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "Templates: %(new)s new, %(updated)s updated."
+msgstr "القوالب: %(new)s جديد، و%(updated)s تم تحديثه."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__mode__test
+msgid "Test (nothing leaves the system)"
+msgstr "تجريبي (لا شيء يخرج من النظام)"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "Test Connection"
+msgstr "اختبار الاتصال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__test_mode
+msgid "Test Mode"
+msgstr "الوضع التجريبي"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid ""
+"Test account: templates are approved at once and messages are only "
+"simulated. Nothing reaches a customer and nothing is charged."
+msgstr "حساب تجريبي: تُعتمد القوالب فورًا وتتم محاكاة الرسائل فقط. لا شيء يصل إلى العميل ولا توجد أي تكلفة."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid ""
+"Test account: the message is simulated and does not reach the customer."
+msgstr "حساب تجريبي: تتم محاكاة الرسالة ولا تصل إلى العميل."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__mode
+msgid ""
+"Test: templates are approved at once and messages are only simulated, so "
+"everything can be tried without a Meta account. Live: real messages, charged"
+" by Meta."
+msgstr "تجريبي: تُعتمد القوالب فورًا وتتم محاكاة الرسائل فقط، فيمكن تجربة كل شيء دون حساب ميتا. مباشر: رسائل حقيقية تحاسب عليها ميتا."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__name
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__header_type__text
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__header_type__text
+msgid "Text"
+msgstr "نص"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_1
+msgid "Text 1"
+msgstr "النص 1"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_10
+msgid "Text 10"
+msgstr "النص 10"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_2
+msgid "Text 2"
+msgstr "النص 2"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_3
+msgid "Text 3"
+msgstr "النص 3"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_4
+msgid "Text 4"
+msgstr "النص 4"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_5
+msgid "Text 5"
+msgstr "النص 5"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_6
+msgid "Text 6"
+msgstr "النص 6"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_7
+msgid "Text 7"
+msgstr "النص 7"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_8
+msgid "Text 8"
+msgstr "النص 8"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_composer__free_9
+msgid "Text 9"
+msgstr "النص 9"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__th
+msgid "Thai"
+msgstr "التايلاندية"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/register_phone.py:0
+msgid "The PIN has six digits."
+msgstr "رمز PIN يتكون من ستة أرقام."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "The WhatsApp account is not connected."
+msgstr "حساب واتساب غير متصل."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/ir_actions_server.py:0
+msgid "The WhatsApp template is not approved, so nothing would be sent."
+msgstr "قالب واتساب غير معتمد، لذلك لن يُرسل شيء."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "The account is connected."
+msgstr "الحساب متصل."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid ""
+"The address must be confirmed again in Meta with the new token. Continue?"
+msgstr "يجب تأكيد العنوان مرة أخرى في ميتا بالرمز الجديد. هل تريد المتابعة؟"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_interactive__button_label
+msgid "The button that opens the list."
+msgstr "الزر الذي يفتح القائمة."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "The connection to Meta failed"
+msgstr "فشل الاتصال بميتا"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_window
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__window
+msgid "The conversation is closed"
+msgstr "المحادثة مغلقة"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid "The customer answered a form."
+msgstr "أجاب العميل على نموذج."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid "The customer answered on WhatsApp:"
+msgstr "رد العميل على واتساب:"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid ""
+"The customer asked to stop. Nothing more is sent to this number until they "
+"write 'start'."
+msgstr "طلب العميل إيقاف الرسائل. لن يُرسل شيء إلى هذا الرقم حتى يكتب 'ابدأ'."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "The customer does not accept these messages"
+msgstr "العميل لا يقبل هذه الرسائل"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid "The customer may be written to again."
+msgstr "يمكن الكتابة إلى العميل مرة أخرى."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid ""
+"The customer sent a file that could not be fetched from Meta. Ask them to "
+"send it again."
+msgstr "أرسل العميل ملفًا تعذر جلبه من ميتا. اطلب منه إرساله مرة أخرى."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid "The customer sent something WhatsApp does not pass on to businesses."
+msgstr "أرسل العميل محتوى لا يمرره واتساب إلى حسابات الأعمال."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid "The customer's number changed from %(old)s to %(new)s."
+msgstr "تغير رقم العميل من %(old)s إلى %(new)s."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__report_id
+msgid "The document's own PDF, made when the message is sent."
+msgstr "ملف PDF الخاص بالمستند، يُنشأ عند إرسال الرسالة."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "The field %(path)s cannot be used on %(model)s."
+msgstr "لا يمكن استخدام الحقل %(path)s مع %(model)s."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "The field %s does not lead anywhere."
+msgstr "الحقل %s لا يؤدي إلى أي قيمة."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "The field %s is a list or a file; choose a text, a number or a date."
+msgstr "الحقل %s قائمة أو ملف. اختر نصًا أو رقمًا أو تاريخًا."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "The footer cannot contain placeholders."
+msgstr "لا يمكن أن يحتوي التذييل على متغيرات."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "The header needs a file of type %(types)s, up to %(limit)s MB."
+msgstr "تحتاج الترويسة إلى ملف من نوع %(types)s بحجم لا يتجاوز %(limit)s ميجابايت."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/interactive.py:0
+msgid "The header of a list can only be a text."
+msgstr "ترويسة القائمة يمكن أن تكون نصًا فقط."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "The location needs a latitude and a longitude."
+msgstr "يحتاج الموقع إلى خط عرض وخط طول."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__template_name
+msgid "The name Meta keeps: small letters, digits and underscores."
+msgstr "الاسم المحفوظ لدى ميتا: حروف إنجليزية صغيرة وأرقام وشرطات سفلية."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/register_phone.py:0
+msgid "The number is registered for sending and receiving."
+msgstr "الرقم مسجل للإرسال والاستقبال."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_register_phone__pin
+msgid ""
+"The number's two-step verification PIN. If it has none yet, this becomes it:"
+" keep it safe."
+msgstr "رمز PIN للتحقق بخطوتين الخاص بالرقم. إن لم يكن له رمز بعد، فسيصبح هذا رمزه: احتفظ به في مكان آمن."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid ""
+"The secret and the token can be replaced but are never shown again. Meta "
+"charges your own account for the messages."
+msgstr "يمكن استبدال السر والرمز لكن لا يُعرضان مرة أخرى. تحاسب ميتا حسابك أنت على الرسائل."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid ""
+"The technical name may only contain small letters, digits and underscores."
+msgstr "الاسم التقني يقبل الحروف الإنجليزية الصغيرة والأرقام والشرطات السفلية فقط."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "The template %s is not approved."
+msgstr "القالب %s غير معتمد."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "The test account is ready. Nothing leaves the system."
+msgstr "الحساب التجريبي جاهز. لا شيء يخرج من النظام."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "The text of a button cannot contain placeholders."
+msgstr "لا يمكن أن يحتوي نص الزر على متغيرات."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_discuss_channel_nc_wa_unique
+msgid "There is already a conversation with this number."
+msgstr "توجد محادثة بالفعل مع هذا الرقم."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "There is no document to send."
+msgstr "لا يوجد مستند لإرساله."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid ""
+"These show what the document fills in. They can be changed at any time, even"
+" after approval."
+msgstr "توضح ما يملؤه المستند في كل متغير. يمكن تغييرها في أي وقت، حتى بعد الاعتماد."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_ncollection_whatsapp_account_phone_uid_unique
+msgid "This Phone Number ID is already used by another account."
+msgstr "معرّف رقم الهاتف هذا مستخدم بالفعل في حساب آخر."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_ncollection_whatsapp_template_name_unique
+msgid ""
+"This account already has a template with this technical name and language."
+msgstr "يوجد بالفعل في هذا الحساب قالب بهذا الاسم التقني واللغة."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid "This customer asked not to be written to."
+msgstr "طلب هذا العميل عدم مراسلته."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/interactive_composer.py:0
+msgid "This is not a WhatsApp conversation."
+msgstr "هذه ليست محادثة واتساب."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/message.py:0
+msgid "This message has no document."
+msgstr "هذه الرسالة ليس لها مستند."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_ncollection_whatsapp_message_msg_uid_unique
+msgid "This message is already recorded."
+msgstr "هذه الرسالة مسجلة بالفعل."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "This number cannot receive the message"
+msgstr "هذا الرقم لا يمكنه استلام الرسالة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.constraint,message:ncollection_whatsapp.constraint_ncollection_whatsapp_blocklist_number_unique
+msgid "This number is already in the list."
+msgstr "هذا الرقم موجود بالفعل في القائمة."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__notify_user_ids
+msgid ""
+"Told about a customer who writes when nobody of the team sent them a message"
+" in the last 15 days."
+msgstr "يتم إبلاغهم عندما يكتب عميل لم يراسله أحد من الفريق خلال آخر 15 يومًا."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__tries
+msgid "Tries"
+msgstr "عدد المحاولات"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__tr
+msgid "Turkish"
+msgstr "التركية"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "Two buttons of a template cannot have the same text."
+msgstr "لا يمكن أن يكون لزرين في القالب النص نفسه."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ir_actions_server__state
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ir_cron__state
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_mail__message_type
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_message__message_type
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__interactive_type
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__button_type
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_variable__field_type
+msgid "Type"
+msgstr "النوع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__uk
+msgid "Ukrainian"
+msgstr "الأوكرانية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__quality__none
+msgid "Unknown"
+msgstr "غير معروف"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_unknown
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__unknown
+msgid "Unknown Error"
+msgstr "خطأ غير معروف"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/incoming.py:0
+msgid "Update from Meta: %s"
+msgstr "تحديث من ميتا: %s"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__ur
+msgid "Urdu"
+msgstr "الأردية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__url_type
+msgid "Url Type"
+msgstr "نوع العنوان"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__use_default_to
+msgid "Use the customer's WhatsApp number, or the phone when there is none."
+msgstr "استخدام رقم واتساب الخاص بالعميل، أو رقم الهاتف إن لم يوجد."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__field_type__user_name
+msgid "User Name"
+msgstr "اسم المستخدم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_variable__field_type__user_mobile
+msgid "User Phone"
+msgstr "هاتف المستخدم"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive__user_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__user_ids
+msgid "Users"
+msgstr "المستخدمون"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__category__utility
+msgid "Utility"
+msgstr "خدمي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__uz
+msgid "Uzbek"
+msgstr "الأوزبكية"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/fields/body_field.xml:0
+msgid "Variable"
+msgstr "المتغير"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__variable_type
+msgid "Variable Type"
+msgstr "نوع المتغيرات"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__variable_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Variables"
+msgstr "المتغيرات"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_interactive__header_type__video
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__header_type__video
+msgid "Video"
+msgstr "فيديو"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__vi
+msgid "Vietnamese"
+msgstr "الفيتنامية"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template_button__button_type__url
+msgid "Visit Website"
+msgstr "زيارة الموقع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__webhook_checked
+msgid "Webhook Confirmed On"
+msgstr "تم تأكيد الاستقبال في"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__webhook_subscribed
+msgid "Webhook Subscribed"
+msgstr "الاستقبال مفعّل"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__webhook_verify_token
+msgid "Webhook Verify Token"
+msgstr "رمز التحقق للاستقبال (Verify Token)"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__website_message_ids
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_interactive_button__url
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_template_button__website_url
+msgid "Website URL"
+msgstr "رابط الموقع"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_account__website_message_ids
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل من الموقع"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/chatter/chatter_patch.xml:0
+#: code:addons/ncollection_whatsapp/static/src/discuss/discuss_app_patch.js:0
+#: code:addons/ncollection_whatsapp/static/src/discuss/discuss_patch.xml:0
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_message__message_type__whatsapp_message
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__notification_type__whatsapp
+#: model:ir.module.category,name:ncollection_whatsapp.category_whatsapp
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_root
+#: model:res.groups.privilege,name:ncollection_whatsapp.privilege_whatsapp
+msgid "WhatsApp"
+msgstr "واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__nc_wa_account_id
+msgid "WhatsApp Account"
+msgstr "حساب واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_secret
+msgid "WhatsApp Account Secrets"
+msgstr "البيانات السرية لحساب واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.actions.act_window,name:ncollection_whatsapp.action_blocklist
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_blocklist
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_blocklist
+msgid "WhatsApp Blocklist"
+msgstr "قائمة حظر واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_account
+msgid "WhatsApp Business Account"
+msgstr "حساب واتساب للأعمال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_account__account_uid
+msgid "WhatsApp Business Account ID"
+msgstr "معرّف حساب واتساب للأعمال"
+
+#. module: ncollection_whatsapp
+#: model:ir.actions.act_window,name:ncollection_whatsapp.action_account
+#: model:ir.ui.menu,name:ncollection_whatsapp.menu_account
+msgid "WhatsApp Business Accounts"
+msgstr "حسابات واتساب للأعمال"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__discuss_channel__channel_type__whatsapp
+msgid "WhatsApp Conversation"
+msgstr "محادثة واتساب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/res_partner.py:0
+msgid "WhatsApp Conversations"
+msgstr "محادثات واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__nc_wa_partner_id
+msgid "WhatsApp Customer"
+msgstr "عميل واتساب"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "WhatsApp Failure: %(modelName)s"
+msgstr "فشل واتساب: %(modelName)s"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+msgid "WhatsApp Failures"
+msgstr "رسائل واتساب الفاشلة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_interactive_button
+msgid "WhatsApp Interactive Button"
+msgstr "زر تفاعلي في واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_interactive
+msgid "WhatsApp Interactive Template"
+msgstr "قالب واتساب تفاعلي"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_message
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_mail_notification__nc_wa_message_id
+msgid "WhatsApp Message"
+msgstr "رسالة واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ncollection_whatsapp_message__msg_uid
+msgid "WhatsApp Message ID"
+msgstr "معرّف رسالة واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_template
+msgid "WhatsApp Message Template"
+msgstr "قالب رسالة واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.actions.act_window,name:ncollection_whatsapp.action_message
+msgid "WhatsApp Messages"
+msgstr "رسائل واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_discuss_channel__nc_wa_number
+msgid "WhatsApp Number"
+msgstr "رقم واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ir_actions_server__nc_wa_template_id
+#: model:ir.model.fields,field_description:ncollection_whatsapp.field_ir_cron__nc_wa_template_id
+msgid "WhatsApp Template"
+msgstr "قالب واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_template_button
+msgid "WhatsApp Template Button"
+msgstr "زر قالب واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.model,name:ncollection_whatsapp.model_ncollection_whatsapp_template_variable
+msgid "WhatsApp Template Variable"
+msgstr "متغير قالب واتساب"
+
+#. module: ncollection_whatsapp
+#: model:ir.actions.act_window,name:ncollection_whatsapp.action_template
+msgid "WhatsApp Templates"
+msgstr "قوالب واتساب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/discuss_channel.py:0
+msgid ""
+"WhatsApp does not take the file %(name)s. It accepts pictures (JPG, PNG up "
+"to 5 MB), videos (MP4 up to 16 MB), sounds (MP3, M4A, OGG up to 16 MB) and "
+"documents (PDF, Word, Excel, PowerPoint, text up to 100 MB)."
+msgstr "واتساب لا يقبل الملف %(name)s. يقبل الصور (JPG وPNG حتى 5 ميجابايت)، والفيديو (MP4 حتى 16 ميجابايت)، والصوت (MP3 وM4A وOGG حتى 16 ميجابايت)، والمستندات (PDF وWord وExcel وPowerPoint والنصوص حتى 100 ميجابايت)."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/account.py:0
+msgid "WhatsApp is not part of this workspace's plan."
+msgstr "واتساب غير مشمول في باقة مساحة العمل هذه."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.actions.act_window,help:ncollection_whatsapp.action_template
+msgid ""
+"WhatsApp lets a business write first only with a template that Meta has "
+"approved."
+msgstr "يسمح واتساب للشركة أن تبدأ المراسلة فقط بقالب اعتمدته ميتا."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "WhatsApp messages cannot be sent from these documents."
+msgstr "لا يمكن إرسال رسائل واتساب من هذه المستندات."
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/fields/body_field.js:0
+msgid "WhatsApp text"
+msgstr "نص واتساب"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "WhatsApp: %s"
+msgstr "واتساب: %s"
+
+#. module: ncollection_whatsapp
+#: model:ir.actions.server,name:ncollection_whatsapp.cron_refresh_accounts_ir_actions_server
+msgid "WhatsApp: refresh accounts and templates"
+msgstr "واتساب: تحديث الحسابات والقوالب"
+
+#. module: ncollection_whatsapp
+#: model:ir.actions.server,name:ncollection_whatsapp.cron_send_queue_ir_actions_server
+msgid "WhatsApp: send queued messages"
+msgstr "واتساب: إرسال الرسائل المنتظرة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__phone_field
+msgid "Which field holds the number, for example partner_id.phone."
+msgstr "الحقل الذي يحمل الرقم، مثل partner_id.phone."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_interactive__user_ids
+#: model:ir.model.fields,help:ncollection_whatsapp.field_ncollection_whatsapp_template__user_ids
+msgid "Who may send it. Empty: everyone."
+msgstr "من يمكنه إرسالها. فارغ: الجميع."
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "Write 'stop' to stop receiving messages"
+msgstr "اكتب 'توقف' لإيقاف استلام الرسائل"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template.py:0
+msgid "Write the message first."
+msgstr "اكتب الرسالة أولًا."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_form
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "Write the message. *bold*, _italic_, ~strikethrough~"
+msgstr "اكتب الرسالة. *عريض* و_مائل_ و~يتوسطه خط~"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "Write the text of: %s"
+msgstr "اكتب نص: %s"
+
+#. module: ncollection_whatsapp
+#. odoo-javascript
+#: code:addons/ncollection_whatsapp/static/src/discuss/message_patch.js:0
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__mail_notification__failure_type__nc_wa_phone
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_message__failure_type__phone
+msgid "Wrong Number Format"
+msgstr "صيغة الرقم غير صحيحة"
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_account__quality__yellow
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__quality__yellow
+msgid "Yellow"
+msgstr "أصفر"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/models/template_parts.py:0
+msgid "Yes"
+msgstr "نعم"
+
+#. module: ncollection_whatsapp
+#. odoo-python
+#: code:addons/ncollection_whatsapp/wizard/composer.py:0
+msgid "You cannot send this file."
+msgstr "لا يمكنك إرسال هذا الملف."
+
+#. module: ncollection_whatsapp
+#: model:ir.model.fields.selection,name:ncollection_whatsapp.selection__ncollection_whatsapp_template__lang_code__zu
+msgid "Zulu"
+msgstr "الزولو"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_interactive_form
+msgid "e.g. How can we help?"
+msgstr "مثال: كيف يمكننا مساعدتك؟"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_template_form
+msgid "e.g. Invoice"
+msgstr "مثال: فاتورة"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_account_form
+msgid "e.g. Sales WhatsApp"
+msgstr "مثال: واتساب المبيعات"
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid "in the blocklist will not receive it."
+msgstr "في قائمة الحظر ولن يستلموها."
+
+#. module: ncollection_whatsapp
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp.view_composer_form
+msgid "without a usable number and"
+msgstr "بدون رقم صالح و"
+

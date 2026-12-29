@@ -446,7 +446,8 @@ class WhatsappTemplate(models.Model):
     def _nc_can_use_on(self, model_name):
         """The templates this person may send from that kind of document, for the company at hand."""
         accounts = self.env['ncollection.whatsapp.account'].sudo().search([])
-        return self.search([('model', '=', model_name), ('status', '=', 'approved'), ('account_id', 'in', accounts.ids)])
+        return self.search([
+            ('model', '=', model_name), ('status', '=', 'approved'), ('account_id', 'in', accounts.ids)])
 
     def _nc_number(self, record):
         """(number, partner, what was written): the first two are false when there is nothing usable."""
@@ -483,7 +484,10 @@ class WhatsappTemplate(models.Model):
         values = {}
         for variable in self.variable_ids:
             key = (variable.line_type, variable.name)
-            values[key] = wa_text.one_line(typed.get(key) if typed.get(key) else variable._nc_value(record))
+            value = wa_text.one_line(typed.get(key) or variable._nc_value(record))
+            # Meta refuses an empty value: a document without a due date says "-" there
+            values[key] = value or ('-' if variable.line_type in ('body', 'header')
+                                    and variable.field_type != 'free_text' else '')
         return values
 
     def _nc_text(self, values):
@@ -593,7 +597,7 @@ class WhatsappTemplate(models.Model):
             out += Markup('<br><span class="text-muted">%s</span>') % self.footer_text
         buttons = [b.name for b in self._nc_buttons()]
         if buttons:
-            out += Markup('<br><span class="text-muted">[%s]</span>') % html_escape('] ['.join(buttons))
+            out += Markup('<div dir="auto" class="text-muted mt-1">[%s]</div>') % html_escape('] ['.join(buttons))
         return Markup('<div dir="auto">%s</div>') % out
 
     # ------------------------------------------------------------ buttons

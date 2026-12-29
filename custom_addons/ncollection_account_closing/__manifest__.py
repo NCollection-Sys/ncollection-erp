@@ -1,7 +1,7 @@
 # pylint: disable=manifest-required-author
 {
     'name': 'NCollection Accounting Closing',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Accounting/Accounting',
     'summary': 'Deferred revenue and expenses, loans, lock dates, fiscal years, tax returns, working files, '
                'payment reminders',

@@ -55,3 +55,11 @@
 }
 
 .nc_wa_body_field textarea { min-height: 140px; }
+// in read mode too, the text keeps its lines
+.nc_wa_body_field span { white-space: pre-wrap; }
+
+// a phone number starts with its + in Arabic too, on the side where the other values start
+.nc_wa_number, .nc_wa_number input {
+    unicode-bidi: plaintext;
+    text-align: left;
+}

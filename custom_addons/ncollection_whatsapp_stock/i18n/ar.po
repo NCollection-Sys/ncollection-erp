@@ -1,0 +1,44 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: ncollection_whatsapp_stock
+#: model:ir.model.fields,field_description:ncollection_whatsapp_stock.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp_stock.field_stock_picking_type__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_whatsapp_stock
+#: model:ir.model.fields,field_description:ncollection_whatsapp_stock.field_stock_picking__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_stock.field_stock_picking_type__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: ncollection_whatsapp_stock
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_stock.view_picking_type_form
+msgid "No message"
+msgstr "بدون رسالة"
+
+#. module: ncollection_whatsapp_stock
+#: model:ir.model,name:ncollection_whatsapp_stock.model_stock_picking_type
+msgid "Picking Type"
+msgstr "نوع العملية"
+
+#. module: ncollection_whatsapp_stock
+#: model:ir.model.fields,help:ncollection_whatsapp_stock.field_stock_picking_type__nc_wa_template_id
+msgid "Sent to the customer when a delivery of this type is validated."
+msgstr "تُرسل إلى العميل عند تصديق توصيل من هذا النوع."
+
+#. module: ncollection_whatsapp_stock
+#: model:ir.model,name:ncollection_whatsapp_stock.model_stock_picking
+msgid "Transfer"
+msgstr "تحويل"
+
+#. module: ncollection_whatsapp_stock
+#: model:ir.model.fields,field_description:ncollection_whatsapp_stock.field_stock_picking_type__nc_wa_template_id
+msgid "WhatsApp Confirmation"
+msgstr "تأكيد واتساب"
+

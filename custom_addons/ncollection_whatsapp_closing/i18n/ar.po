@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: ncollection_whatsapp_closing
+#: model:ir.model,name:ncollection_whatsapp_closing.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: ncollection_whatsapp_closing
+#: model:ir.model.fields,field_description:ncollection_whatsapp_closing.field_ncollection_followup_level__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp_closing.field_ncollection_whatsapp_template__display_name
+#: model:ir.model.fields,field_description:ncollection_whatsapp_closing.field_res_partner__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: ncollection_whatsapp_closing
+#: model_terms:ir.ui.view,arch_db:ncollection_whatsapp_closing.followup_level_form
+msgid "E-mail only"
+msgstr "البريد الإلكتروني فقط"
+
+#. module: ncollection_whatsapp_closing
+#: model:ir.model.fields,field_description:ncollection_whatsapp_closing.field_ncollection_followup_level__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_closing.field_ncollection_whatsapp_template__id
+#: model:ir.model.fields,field_description:ncollection_whatsapp_closing.field_res_partner__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: ncollection_whatsapp_closing
+#: model:ir.model,name:ncollection_whatsapp_closing.model_ncollection_followup_level
+msgid "Payment Reminder Level"
+msgstr "مستوى تذكير الدفع"
+
+#. module: ncollection_whatsapp_closing
+#: model:ir.model.fields,help:ncollection_whatsapp_closing.field_ncollection_followup_level__nc_wa_template_id
+msgid ""
+"Sent together with the e-mail, and alone to a customer who has no e-mail "
+"address. The message is kept in the customer's history, which sales people "
+"read too: leave amounts out of it."
+msgstr "تُرسل مع البريد الإلكتروني، وبمفردها إلى العميل الذي ليس له بريد. تُحفظ الرسالة في سجل العميل الذي يراه موظفو المبيعات أيضًا، فلا تكتب فيها مبالغ."
+
+#. module: ncollection_whatsapp_closing
+#: model:ir.model,name:ncollection_whatsapp_closing.model_ncollection_whatsapp_template
+msgid "WhatsApp Message Template"
+msgstr "قالب رسالة واتساب"
+
+#. module: ncollection_whatsapp_closing
+#: model:ir.model.fields,field_description:ncollection_whatsapp_closing.field_ncollection_followup_level__nc_wa_template_id
+msgid "WhatsApp Template"
+msgstr "قالب واتساب"
+

@@ -5,7 +5,7 @@
         <field name="model">ncollection.whatsapp.blocklist</field>
         <field name="arch" type="xml">
             <list editable="top">
-                <field name="number"/>
+                <field name="number" class="nc_wa_number"/>
                 <field name="account_id" options="{'no_create': True}"/>
                 <field name="reason"/>
                 <field name="create_date" string="Since" readonly="1"/>

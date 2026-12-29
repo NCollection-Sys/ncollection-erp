@@ -36,7 +36,7 @@
                     <group>
                         <group string="Connection">
                             <field name="mode" widget="radio"/>
-                            <field name="phone_number" placeholder="+971 50 123 4567" readonly="mode == 'live'"/>
+                            <field name="phone_number" class="nc_wa_number" placeholder="+971 50 123 4567" readonly="mode == 'live'"/>
                             <field name="verified_name" invisible="not verified_name"/>
                             <field name="quality" invisible="mode == 'test'" widget="badge" decoration-success="quality == 'green'" decoration-warning="quality == 'yellow'" decoration-danger="quality == 'red'"/>
                         </group>
@@ -88,7 +88,7 @@
             <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="phone_number"/>
+                <field name="phone_number" class="nc_wa_number"/>
                 <field name="mode" widget="badge" decoration-info="mode == 'test'"/>
                 <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
                 <field name="state" widget="badge" decoration-success="state == 'connected'" decoration-muted="state != 'connected'"/>
@@ -127,7 +127,7 @@
                 <group>
                     <field name="account_id" invisible="1"/>
                     <field name="partner_id"/>
-                    <field name="number" placeholder="+971 50 123 4567"/>
+                    <field name="number" class="nc_wa_number" placeholder="+971 50 123 4567"/>
                     <field name="name"/>
                     <field name="text"/>
                 </group>

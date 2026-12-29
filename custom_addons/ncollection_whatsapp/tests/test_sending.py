@@ -34,6 +34,25 @@ class TestSending(WhatsappCase):
         self.assertIn('&lt;b&gt;Sara', composer.preview_html)
         self.assertNotIn('<b>Sara', composer.preview_html)
 
+    def test_the_template_is_in_the_customers_language(self):
+        self.env['res.lang']._activate_lang('ar_001')
+        arabic = self.make_template(name='Marhaba', lang_code='ar', sequence=99)
+        Composer = self.env['ncollection.whatsapp.composer'].with_user(self.seller).with_context(
+            active_model='res.partner', active_ids=self.customer.ids)
+        self.customer.lang = 'ar_001'
+        self.assertEqual(Composer.default_get(['template_id'])['template_id'], arabic._nc_can_use_on(
+            'res.partner').filtered(lambda t: t.lang_code == 'ar')[0].id)
+        self.customer.lang = 'en_US'
+        self.assertEqual(self.env['ncollection.whatsapp.template'].browse(
+            Composer.default_get(['template_id'])['template_id']).lang_code[:2], 'en')
+
+    def test_an_empty_field_is_never_sent_empty(self):
+        row = self.template.variable_ids[:1]
+        row.write({'field_type': 'field', 'field_name': 'website'})
+        self.customer.website = False
+        values = self.template._nc_values(self.customer)
+        self.assertEqual(values[row.line_type, row.name], '-')
+
     def test_what_stops_one(self):
         self.customer.phone = '12'
         composer = self.compose(self.customer)
