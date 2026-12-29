@@ -551,7 +551,6 @@
     padding: .7rem 1rem;
     background: color-mix(in srgb, var(--nc-fs-accent) 7%, #{$o-view-background-color});
     border-block-end: 1px solid var(--nc-fs-line);
-    border-inline-start: 4px solid var(--nc-fs-accent);
 }
 .nc-fs-card__title {
     margin: 0;

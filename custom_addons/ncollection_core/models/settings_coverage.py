@@ -73,7 +73,9 @@ class SettingsCoverage(models.AbstractModel):
             name = app.get('name')
             info = apps.setdefault(name, {'string': app.get('string') or name, 'settings': {}})
             for idx, setting in enumerate(app.iter('setting')):
-                fields_ = [f.get('name') for f in setting.iter('field') if f.get('name')]
+                # upgrade_*: a checkbox that only sells Odoo Enterprise, stored nowhere (and hidden from our pages)
+                fields_ = [f.get('name') for f in setting.iter('field')
+                           if f.get('name') and not (f.get('widget') or '').startswith('upgrade_')]
                 buttons = [b.get('name') for b in setting.iter('button') if b.get('name')]
                 button_groups = {}
                 for button in setting.iter('button'):

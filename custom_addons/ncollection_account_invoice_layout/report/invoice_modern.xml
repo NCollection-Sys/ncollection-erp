@@ -24,24 +24,14 @@
             .nm_bottom { width: 100%; margin-top: 5mm; page-break-inside: avoid; }
             .nm_bottom td.nm_half { vertical-align: top; }
             .nm_note { font-size: 8.6pt; color: #45545e; line-height: 1.5; margin-bottom: 3mm; }
-            .o_report_layout_nc table.nm_totals { width: 100%; border-collapse: separate; border-spacing: 0; }
-            .o_report_layout_nc table.nm_totals td { padding: 1.4mm 2.4mm; font-size: 9.2pt; color: #2f3e48; border: 0; }
+            /* the totals box: the same one as on the printed e-invoice (ncollection_uae_einvoicing, .ei_tot) */
+            .nm_totbox { border: 1px solid #dbe6ec; border-radius: 3mm; overflow: hidden; }
+            .o_report_layout_nc table.nm_totals { width: 100%; margin: 0; border-collapse: collapse; border-spacing: 0; }
+            .o_report_layout_nc table.nm_totals td { padding: 1.7mm 3mm; font-size: 9.2pt; color: #2f3e48; border: 0; border-bottom: 0.2mm solid #e6eef2; }
             .o_report_layout_nc table.nm_totals td + td { text-align: <t t-out="end"/>; white-space: nowrap; }
-            .o_report_layout_nc table.nm_totals tr.nm_gap td { padding: 0; height: 1.8mm; font-size: 0; }
-            .o_report_layout_nc table.nm_totals tr.nm_grand td { background: #fff6e6; color: <t t-out="nm['deep']"/>; font-weight: bold; font-size: 10.6pt; padding: 2.8mm 3mm;
-                border-top: 1px solid #f6d9a6; border-bottom: 1px solid #f6d9a6; }
-            .o_report_layout_nc table.nm_totals tr.nm_grand td + td { font-size: 14pt; }
-            .o_report_layout_nc table.nm_totals tr.nm_grand small { display: block; font-size: 7.6pt; font-weight: normal; color: #8f6216; }
-            .o_report_layout_nc table.nm_totals tr.nm_due td { font-weight: bold; font-size: 10pt; color: #14232c; border-top: 1px solid #dce6eb; }
+            .o_report_layout_nc table.nm_totals tr.nm_grand td { background: #fff4df; color: <t t-out="nm['deep']"/>; font-weight: bold; font-size: 11.4pt; }
+            .o_report_layout_nc table.nm_totals tr.nm_due td { background: <t t-out="nm['deep']"/>; color: #ffffff; font-weight: bold; font-size: 10pt; border: 0; }
         </style>
-        <t t-if="rtl"><style>
-            .o_report_layout_nc table.nm_totals tr.nm_grand td:first-child { border-right: 1.3mm solid #f4a62a; border-radius: 0 2.6mm 2.6mm 0; }
-            .o_report_layout_nc table.nm_totals tr.nm_grand td:last-child { border-left: 1px solid #f6d9a6; border-radius: 2.6mm 0 0 2.6mm; }
-        </style></t>
-        <t t-else=""><style>
-            .o_report_layout_nc table.nm_totals tr.nm_grand td:first-child { border-left: 1.3mm solid #f4a62a; border-radius: 2.6mm 0 0 2.6mm; }
-            .o_report_layout_nc table.nm_totals tr.nm_grand td:last-child { border-right: 1px solid #f6d9a6; border-radius: 0 2.6mm 2.6mm 0; }
-        </style></t>
     </template>
 
     <template id="report_invoice_modern">
@@ -183,7 +173,7 @@
                     </td>
                     <td style="width: 4%;"/>
                     <td class="nm_half">
-                        <table t-if="o.tax_totals" class="nm_totals" id="total">
+                        <div t-if="o.tax_totals" class="nm_totbox"><table class="nm_totals" id="total">
                             <t t-set="totals" t-value="o.tax_totals"/>
                             <t t-set="as_money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
                             <t t-foreach="totals['subtotals']" t-as="subtotal">
@@ -194,9 +184,7 @@
                                 </tr>
                             </t>
                             <tr t-if="'cash_rounding_base_amount_currency' in totals"><td>Rounding</td><td><span t-out="totals['cash_rounding_base_amount_currency']" t-options="as_money"/></td></tr>
-                            <tr class="nm_gap"><td colspan="2"/></tr>
-                            <tr class="nm_grand o_total"><td>Total<small t-if="o.amount_tax"><t t-if="nm['is_vat']">incl. VAT</t><t t-else="">incl. tax</t></small></td><td><span t-out="totals['total_amount_currency']" t-options="as_money"/></td></tr>
-                            <tr class="nm_gap"><td colspan="2"/></tr>
+                            <tr class="nm_grand o_total"><td><t t-if="not o.amount_tax">Total</t><t t-elif="nm['is_vat']">Total with VAT</t><t t-else="">Total with Tax</t></td><td><span t-out="totals['total_amount_currency']" t-options="as_money"/></td></tr>
                             <t t-if="print_with_payments and o.payment_state != 'invoicing_legacy'">
                                 <t t-set="payments_vals" t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
                                 <t t-foreach="payments_vals" t-as="payment">
@@ -204,7 +192,7 @@
                                 </t>
                                 <tr t-if="payments_vals or (o.state == 'posted' and o._nc_print_shows_payment_status())" class="nm_due o_nc_amount_due"><td>Amount Due</td><td><span t-field="o.amount_residual"/></td></tr>
                             </t>
-                        </table>
+                        </table></div>
                         <t t-if="o.tax_totals and o.tax_totals.get('display_in_company_currency')">
                             <t t-set="tax_totals" t-value="o.tax_totals"/>
                             <t t-call="account.document_tax_totals_company_currency_template"/>

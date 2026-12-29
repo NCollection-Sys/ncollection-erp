@@ -61,7 +61,7 @@
                 </div>
             </div>
 
-            <div t-if="state.loading" class="nc-kpi-grid" aria-busy="true">
+            <div t-if="state.loading" class="nc-kpi-grid nc-kpi-panel" aria-busy="true">
                 <NcKpiCard t-foreach="[1, 2, 3, 4, 5, 6]" t-as="n" t-key="n" label="''" state="'loading'"/>
             </div>
 
@@ -74,20 +74,20 @@
                 may grant nothing, or the tenant's plan may not include the apps
                 these widgets read.
             -->
-            <div t-elif="!state.widgets.length" class="nc-dashboard__status">
+            <div t-elif="!state.widgets.length and state.meta.key_figures !== false" class="nc-dashboard__status">
                 Nothing to summarise for your role yet.
             </div>
 
             <t t-else="">
                 <section class="nc-dashboard__section" t-if="kpis.length">
                     <h2 class="nc-dashboard__section-title">Key figures</h2>
-                    <div class="nc-kpi-grid">
+                    <div class="nc-kpi-grid nc-kpi-panel">
                         <div t-foreach="kpis" t-as="widget" t-key="widget.key" class="nc-kpi-cell"
                              t-att-data-widget="widget.key">
                             <NcKpiCard label="widget.label" value="formatValue(widget)"
                                        icon="iconFor(widget)" tone="widget.tone or 'neutral'"
                                        trend="trendFor(widget)" sub="widget.sub or undefined"
-                                       period="widget.period or undefined"
+                                       title="figureTitle(widget)"
                                        onClick="widget.drill ? () => this.drill(widget) : undefined"/>
                         </div>
                     </div>

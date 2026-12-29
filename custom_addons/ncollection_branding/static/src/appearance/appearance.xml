@@ -77,6 +77,15 @@
                         <span>Sidebar and cards follow the accent colour</span>
                     </label>
                 </section>
+
+                <section>
+                    <h3>Summary page</h3>
+                    <label class="nc-ap-switch nc-ap-switch-first form-check form-switch">
+                        <input type="checkbox" class="form-check-input" name="nc_show_key_figures" t-att-checked="data.nc_show_key_figures"
+                               t-on-change="(ev) => this.update({ nc_show_key_figures: ev.target.checked })"/>
+                        <span>Show the key figures<small>Sales, receivables, cash and the rest at the top of the Summary page. Off hides them for everyone in this company.</small></span>
+                    </label>
+                </section>
             </fieldset>
 
             <aside class="nc-ap-side-preview">

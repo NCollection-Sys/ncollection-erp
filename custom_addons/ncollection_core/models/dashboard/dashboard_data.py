@@ -847,6 +847,10 @@ class NCollectionDashboardData(models.AbstractModel):
             widgets.append(widget)
 
         self._add_derived_kpis(widgets)
+        # Settings > Appearance: a company may leave the Key figures out of its Summary (page, Excel and PDF alike)
+        key_figures = self.env.company.sudo().nc_show_key_figures
+        if not key_figures:
+            widgets = [widget for widget in widgets if widget['type'] != TYPE_KPI]
         return {
             'widgets': widgets,
             'actions': self._quick_actions_for_user(allowed_groups),
@@ -855,6 +859,7 @@ class NCollectionDashboardData(models.AbstractModel):
                 'company_name': self.env.company.name,
                 'currency': self.env.company.currency_id.symbol or '',
                 'widget_groups': sorted(allowed_groups),
+                'key_figures': key_figures,
                 'period': {
                     'date_from': fields.Date.to_string(period_from), 'date_to': fields.Date.to_string(period_to),
                     'is_default': (period_from, period_to) == self._default_summary_period(),

@@ -31,6 +31,7 @@ _PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
 # Fields that must pass the hex check. nc_login_background is an Image, not a
 # colour, so it is validated by Odoo's binary handling, not here.
 NC_DEFAULT_PRIMARY = "#0D7FA5"
+ODOO_NO_COLOR = '#000000'
 _COLOR_FIELDS = ("nc_primary_color", "nc_secondary_color", "nc_sidebar_color", "nc_bar_background",
                  "nc_page_color")
 
@@ -120,6 +121,9 @@ class ResCompany(models.Model):
     nc_accent_surfaces = fields.Boolean(
         string="Sidebar and cards follow the accent colour",
         help="The sidebar, the borders of the cards, the ticked boxes and the open tabs use the accent colour.")
+    nc_show_key_figures = fields.Boolean(
+        string="Key figures on the Summary page", default=True,
+        help="The strip of figures (sales, receivables, cash...) at the top of the Summary page of this company.")
     nc_system_accent = fields.Char(string="System accent colour", compute='_compute_nc_system_accent')
 
     def _compute_nc_system_accent(self):
@@ -197,7 +201,10 @@ class ResCompany(models.Model):
         else the NCollection blue, and ONLY ever a validated 6-digit hex. ``primary_color`` is a free-text field in
         Odoo; it is written into a ``<style>`` block, where ``;`` or ``}`` would break out of the declaration."""
         self.ensure_one()
-        for candidate in (self.primary_color, self.nc_primary_color):
+        own = self.primary_color
+        if own == ODOO_NO_COLOR and self.secondary_color in (ODOO_NO_COLOR, False):
+            own = False         # Odoo's Configure Document Layout stores black twice when nobody chose a colour
+        for candidate in (own, self.nc_primary_color):
             if candidate and _HEX_COLOR_RE.fullmatch(candidate):
                 return candidate
         return '#0D7FA5'

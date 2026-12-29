@@ -6925,3 +6925,11 @@ msgstr "ابحث في التطبيقات"
 #: model:ir.model.fields,field_description:ncollection_core.field_res_config_settings__nc_level_einvoicing
 msgid "Nc Level Einvoicing"
 msgstr "مستوى الفواتير الإلكترونية"
+
+
+#. module: ncollection_core
+#: model_terms:ir.ui.view,arch_db:ncollection_core.res_config_settings_view_form_nc_unified
+#: model_terms:ir.ui.view,arch_db:ncollection_core.view_nc_business_settings_form
+msgid "This workspace's colours, login page and Summary page."
+msgstr "ألوان مساحة العمل وصفحة تسجيل الدخول وصفحة الملخّص."
+

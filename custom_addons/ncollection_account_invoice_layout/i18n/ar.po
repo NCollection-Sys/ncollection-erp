@@ -2170,3 +2170,14 @@ msgstr "شامل الضريبة"
 msgid "on"
 msgstr "على"
 
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Total with Tax"
+msgstr "الإجمالي شامل الضريبة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Total with VAT"
+msgstr "الإجمالي شامل الضريبة"
+

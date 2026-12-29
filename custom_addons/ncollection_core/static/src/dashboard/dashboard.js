@@ -258,6 +258,12 @@ export class NcDashboard extends Component {
         return new Intl.NumberFormat().format(value);
     }
 
+    /** On hover: the exact amount (the panel shows it compact) and the dates it is about (the page header has them). */
+    figureTitle(widget) {
+        const exact = widget.format === "currency" ? this.formatMoney(widget.value) : "";
+        return [widget.label, exact, widget.period].filter(Boolean).join(" · ");
+    }
+
     /** Full-precision amount for a statement row (a statement is read to the cent, not compacted). */
     formatMoney(value) {
         const symbol = this.state.meta.currency || "";

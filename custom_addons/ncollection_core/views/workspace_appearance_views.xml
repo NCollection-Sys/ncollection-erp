@@ -36,6 +36,7 @@
                     <field name="nc_secondary_color" invisible="1"/>
                     <field name="nc_page_color" invisible="1"/>
                     <field name="nc_accent_surfaces" invisible="1"/>
+                    <field name="nc_show_key_figures" invisible="1"/>
                     <field name="nc_system_accent" invisible="1"/>
                     <widget name="nc_appearance"/>
                     <group>

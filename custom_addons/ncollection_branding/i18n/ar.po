@@ -2862,3 +2862,37 @@ msgstr "شعار الشركة"
 #: model:ir.model.fields,field_description:ncollection_branding.field_res_company__email_secondary_color
 msgid "Email Button Color"
 msgstr "لون زر البريد الإلكتروني"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid ""
+"Sales, receivables, cash and the rest at the top of the Summary page. Off "
+"hides them for everyone in this company."
+msgstr "المبيعات والذمم المدينة والنقد وغيرها أعلى صفحة الملخّص. الإيقاف يخفيها عن كل مستخدمي هذه الشركة."
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Show the key figures"
+msgstr "إظهار الأرقام الرئيسية"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/appearance/appearance.xml:0
+msgid "Summary page"
+msgstr "صفحة الملخّص"
+
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_show_key_figures
+msgid "Key figures on the Summary page"
+msgstr "الأرقام الرئيسية في صفحة الملخّص"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_show_key_figures
+msgid ""
+"The strip of figures (sales, receivables, cash...) at the top of the Summary"
+" page of this company."
+msgstr "شريط الأرقام (المبيعات والذمم المدينة والنقد...) أعلى صفحة الملخّص لهذه الشركة."
+

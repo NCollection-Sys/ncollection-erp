@@ -44,7 +44,7 @@
             .o_nc_m_body th.nm_first { border-radius: <t t-out="'0 2.4mm 2.4mm 0' if nc_dir == 'rtl' else '2.4mm 0 0 2.4mm'"/>; }
             .o_nc_m_body th.nm_last { border-radius: <t t-out="'2.4mm 0 0 2.4mm' if nc_dir == 'rtl' else '0 2.4mm 2.4mm 0'"/>; }
             .o_nc_m_body table.o_total_table tr.o_total td, .o_nc_m_body table.o_nc_totals tr.o_nc_grand td {
-                border-top: 0.3mm solid #f6d9a6; border-bottom: 0.3mm solid #f6d9a6; background: #fff6e6; color: <t t-out="nc_c['deep']"/>; font-size: 11.5pt; }
+                border: 0; background: #fff4df; color: <t t-out="nc_c['deep']"/>; font-size: 11.4pt; }
 
             /* footer */
             .o_nc_m_footer, .o_nc_m_footer[dir="rtl"] { font-size: 7.6pt; color: #6b7b86; }
@@ -109,6 +109,9 @@
 
         <div t-attf-class="footer o_nc_doc o_nc_footer o_nc_m o_nc_m_footer o_company_#{company.id}_layout" t-att-dir="nc_dir">
             <t t-call="ncollection_branding.nc_modern_css"/>
+            <!-- the company's three footer zones, above the page line, as in every other layout (footer_zones.py) -->
+            <t t-set="nc_zones" t-value="not nc_opts['footer_text'] and (company.nc_footer_left or company.nc_footer_center or company.nc_footer_right)"/>
+            <t t-if="nc_zones" t-call="ncollection_branding.nc_footer_zones"/>
             <table>
                 <tr>
                     <td t-attf-style="text-align: #{nc_start}; width: 32%;">
@@ -116,6 +119,7 @@
                         <div t-elif="report_type == 'pdf' and display_name_in_footer and o" class="nm_num" t-out="o.name"/>
                     </td>
                     <td t-if="nc_opts['footer_text']" style="text-align: center;" t-out="nc_opts['footer_text']"/>
+                    <td t-elif="nc_zones"/>
                     <td t-elif="company.report_footer" style="text-align: center;"><div t-field="company.report_footer"/></td>
                     <td t-else="" style="text-align: center;"><span t-if="company.phone" class="nm_num" t-out="company.phone"/><span t-if="company.phone and company.email"> · </span><span t-if="company.email" class="nm_num" t-out="company.email"/></td>
                     <td t-attf-style="text-align: #{nc_end}; white-space: nowrap; width: 24%;">

@@ -79,7 +79,7 @@
                             <button name="%(web.action_base_document_layout_configurator)d" icon="oi-arrow-right"
                                     type="action" string="Configure Document Layout" class="btn-link"/>
                         </setting>
-                        <setting id="nc_appearance" string="Appearance" help="This workspace's colours and login page."
+                        <setting id="nc_appearance" string="Appearance" help="This workspace's colours, login page and Summary page."
                                  invisible="nc_level_appearance == 'hidden'">
                             <button name="%(action_workspace_appearance)d" icon="oi-arrow-right" type="action"
                                     string="Edit Appearance" class="btn-link"/>

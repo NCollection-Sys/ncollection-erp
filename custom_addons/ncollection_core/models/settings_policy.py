@@ -95,7 +95,7 @@ COMPANY_FIELD_SECTION = {
     **dict.fromkeys(('nc_primary_color', 'nc_secondary_color', 'nc_sidebar_color', 'nc_login_background',
                      'nc_stamp', 'nc_bar_style', 'nc_bar_background', 'nc_bar_height',
                      'nc_bar_shape', 'nc_bar_marker', 'nc_bar_menu',
-                     'nc_page_color', 'nc_accent_surfaces'), 'appearance'),
+                     'nc_page_color', 'nc_accent_surfaces', 'nc_show_key_figures'), 'appearance'),
     **dict.fromkeys(('external_report_layout_id', 'paperformat_id', 'font', 'primary_color', 'secondary_color',
                      'report_header', 'report_footer', 'company_details', 'layout_background',
                      'layout_background_image', 'nc_footer_left', 'nc_footer_center', 'nc_footer_right'),

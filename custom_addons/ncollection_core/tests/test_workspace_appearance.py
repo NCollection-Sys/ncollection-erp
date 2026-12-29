@@ -46,7 +46,7 @@ class TestWorkspaceAppearance(TransactionCase):
         """The delegation and the settings policy list the same fields, or a delegate's Save is refused."""
         delegated = self.env['res.company']._nc_tenant_admin_company_fields()
         for fname in ('nc_bar_style', 'nc_bar_background', 'nc_bar_height', 'nc_bar_shape', 'nc_bar_marker',
-                      'nc_bar_menu', 'nc_page_color', 'nc_accent_surfaces'):
+                      'nc_bar_menu', 'nc_page_color', 'nc_accent_surfaces', 'nc_show_key_figures'):
             self.assertIn(fname, delegated)
             self.assertEqual(company_field_section(fname), 'appearance')
 
@@ -63,6 +63,18 @@ class TestWorkspaceAppearance(TransactionCase):
         self.assertEqual(company.nc_bar_style, 'card')
         with self.assertRaises(AccessError):
             company.with_user(self._user('look_user', 'base.group_user')).write({'nc_bar_style': 'white'})
+
+    def test_the_key_figures_are_switched_off_for_the_company(self):
+        owner = self._user('kf_owner', 'ncollection_core.group_role_owner')
+        Data = self.env['ncollection.dashboard.data'].with_user(owner)
+        kinds = [w['type'] for w in Data.get_dashboard_payload()['widgets']]
+        self.env.company.with_user(owner).nc_show_key_figures = False
+        payload = Data.get_dashboard_payload()
+        self.assertFalse(payload['meta']['key_figures'])
+        self.assertEqual([w['type'] for w in payload['widgets']], [k for k in kinds if k != 'kpi'])
+        self.env.company.with_user(owner).nc_show_key_figures = True
+        self.assertEqual([w['type'] for w in Data.get_dashboard_payload()['widgets']], kinds)
+        self.assertIn('nc_show_key_figures', self.env.ref('ncollection_core.view_workspace_appearance_form').arch)
 
     def test_core_depends_on_branding(self):
         """The dependency edge that lets core reference branding's fields."""
