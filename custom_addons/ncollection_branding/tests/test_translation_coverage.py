@@ -66,6 +66,8 @@ _BARE_HTML_OK = {
         "regular-expression PATTERNS that strip remote images (trackers) from received mail; no text is shown",
     'ncollection_mass_mailing/models/sent_emails.py':
         "the same PATTERN, for the preview of a sent e-mail; no text is shown",
+    'ncollection_whatsapp/lib/text.py':
+        "converts a message between WhatsApp's marks and HTML: the tags of a link only, no word of ours",
     'ncollection_core/release_gate.py':
         "the maintenance page is served BEFORE any registry exists (no catalogue, no user language): it carries its "
         "own English and Arabic text, side by side",
