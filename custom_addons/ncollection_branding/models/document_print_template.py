@@ -13,10 +13,15 @@ shipping a document type record for its report; nothing else.
 Who may change it: the same rule as the paper format and the stamps (``_nc_check_print_settings_allowed``).
 """
 import ast
+import base64
+import io
 import re
+
+from PIL import Image
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import html2plaintext
 
 _HEX = re.compile(r'^#[0-9A-Fa-f]{6}$')
 _PAGE_FIELDS = ('nc_paper_size', 'nc_orientation', 'nc_margin_top', 'nc_margin_bottom', 'nc_margin_left',
@@ -42,6 +47,32 @@ COLUMNS = {
 # R03: the image cell's box in millimetres; the picture is scaled INTO it (never stretched)
 IMAGE_SIZE_DEFAULT = (30.0, 20.0)
 IMAGE_SIZE_LIMITS = (5.0, 80.0)
+
+
+def _luminance(rgb):
+    parts = [c / 255.0 for c in rgb]
+    parts = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+def deep_color(accent):
+    """The fill of the Modern layout: the system's own petrol for its default colour, else the company's colour
+    darkened just enough for white text to read on it (contrast 5.5 : 1)."""
+    if accent.upper() in ('#0D7FA5', '#0A5878'):
+        return '#0A5878'
+    rgb = [int(accent[i:i + 2], 16) for i in (1, 3, 5)]
+    while 1.05 / (_luminance(rgb) + 0.05) < 5.5:
+        rgb = [int(c * 0.93) for c in rgb]
+    return '#%02X%02X%02X' % tuple(rgb)
+
+
+def is_wide(image):
+    """A logo clearly wider than it is tall gets a wide tile (Modern layout)."""
+    try:
+        width, height = Image.open(io.BytesIO(base64.b64decode(image))).size
+    except Exception:  # pylint: disable=broad-except  # an SVG or a broken file: the square tile
+        return False
+    return width > height * 1.5
 
 
 def image_box(width, height):
@@ -258,6 +289,13 @@ class NcDocumentPrintTemplate(models.Model):
         # one document's own Print Settings, on top of its template (never stored on the template or the company)
         if record and hasattr(record, '_nc_print_options_overlay'):
             options = record._nc_print_options_overlay(options)
+        details = [line.strip() for line in html2plaintext((layout or company).company_details or '').split('\n')]
+        options['modern'] = {
+            'deep': deep_color(options['accent']), 'wide_logo': bool(logo) and is_wide(logo),
+            'trn': company.vat or ('nc_trn' in partner._fields and partner.nc_trn) or '',
+            # the name is printed above them already
+            'details': [line for line in details if line and line != company.name],
+        }
         return options
 
     # ------------------------------------------------------------------ preview

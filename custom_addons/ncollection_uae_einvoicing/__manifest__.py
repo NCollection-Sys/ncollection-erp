@@ -2,7 +2,7 @@
 # (C8101 wants the OCA as author; this is a proprietary NCollection module.)
 {
     'name': 'NCollection UAE E-Invoicing',
-    'version': '19.0.2.0.0',
+    'version': '19.0.2.1.0',
     'category': 'Accounting/Localizations',
     'summary': 'UAE e-invoicing engine (PINT-AE): reconciliation, XML generation, validation boundary, status model, '
     'audit and archive for customer invoices and credit notes, and a provider-independent ASP transport engine '
@@ -30,6 +30,11 @@
         'ncollection_account_localization_uae',
         'queue_job',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'ncollection_uae_einvoicing/static/src/settings/*',
+        ],
+    },
     # post_load: scopes OCA's jobrunner to eligible tenant databases in the einvoice-runner container only
     # (runner_scope.py; a no-op unless NC_EINVOICE_RUNNER=1)
     'post_load': 'post_load',
@@ -48,5 +53,7 @@
         'views/inbound_views.xml',
         'views/self_billing_views.xml',
         'views/export_views.xml',
+        'views/settings_page_views.xml',
+        'report/einvoice_document.xml',
     ],
 }

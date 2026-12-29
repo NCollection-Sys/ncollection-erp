@@ -41,7 +41,9 @@ msgstr "الفواتير"
 
 #. module: ncollection_sale_documents
 #. odoo-python
-#: model:ir.model,name:ncollection_sale_documents.model_sale_order model:ncollection.document.type,name:ncollection_sale_documents.doc_type_sales_order code:addons/ncollection_sale_documents/models/sale_order.py:0
+#: code:addons/ncollection_sale_documents/models/sale_order.py:0
+#: model:ir.model,name:ncollection_sale_documents.model_sale_order
+#: model:ncollection.document.type,name:ncollection_sale_documents.doc_type_sales_order
 msgid "Sales Order"
 msgstr "أمر البيع"
 
@@ -207,7 +209,8 @@ msgid "Sale Order Warnings"
 msgstr "تحذيرات أوامر البيع"
 
 #. module: ncollection_sale_documents
-#: model:ir.actions.act_window,name:ncollection_sale_documents.action_nc_sales_settings model:ir.ui.menu,name:ncollection_sale_documents.menu_workspace_sales_settings
+#: model:ir.actions.act_window,name:ncollection_sale_documents.action_nc_sales_settings
+#: model:ir.ui.menu,name:ncollection_sale_documents.menu_workspace_sales_settings
 msgid "Sales Settings"
 msgstr "إعدادات المبيعات"
 

@@ -20,3 +20,6 @@ from . import settle
 from . import modes
 from . import monitor
 from . import operator_access
+from . import settings_page
+from . import auto_send
+from . import print_electronic

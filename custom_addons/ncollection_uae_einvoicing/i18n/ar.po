@@ -468,6 +468,7 @@ msgid "Business State"
 msgstr "الحالة التجارية"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 msgid "Buyer"
 msgstr "المشتري"
@@ -872,6 +873,8 @@ msgid "Display Name"
 msgstr "الاسم المعروض"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_inbound_form
 msgid "Document"
@@ -1055,11 +1058,13 @@ msgid "End of the calendar year"
 msgstr "نهاية السنة الميلادية"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__environment
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__environment
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_provider__nc_bound_environment
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route__environment
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__environment
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__environment
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_switch_wizard__candidate_environment
 msgid "Environment"
 msgstr "البيئة"
@@ -1377,6 +1382,7 @@ msgstr "فاتورة"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__invoice_number
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
 msgid "Invoice Number"
 msgstr "رقم الفاتورة"
 
@@ -1769,6 +1775,8 @@ msgid "Official Holidays"
 msgstr "العطلات الرسمية"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
 #: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_holiday
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_holiday_list
 msgid "Official holidays"
@@ -1999,7 +2007,7 @@ msgid "Outcome Unknown"
 msgstr "النتيجة غير معروفة"
 
 #. module: ncollection_uae_einvoicing
-#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__is_overdue
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__is_overdue
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_search
 msgid "Overdue"
 msgstr "متأخرة"
@@ -2027,6 +2035,7 @@ msgstr "بصمة الحزمة SHA-256"
 
 #. module: ncollection_uae_einvoicing
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__business_state__paid
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
 msgid "Paid"
 msgstr "مدفوعة"
 
@@ -2073,6 +2082,7 @@ msgid "Payload Sha256"
 msgstr "بصمة المحتوى SHA-256"
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form
 msgid "Payment"
 msgstr "الدفع"
@@ -2098,6 +2108,8 @@ msgid "Payment means"
 msgstr "وسيلة الدفع"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
 #: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_payment_map
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_payment_map_list
 msgid "Payment means mapping"
@@ -2167,16 +2179,18 @@ msgid "Provided by an ncollection_uae_einvoicing_<asp> module."
 msgstr "يوفّره موديول ncollection_uae_einvoicing_<asp>."
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__provider_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__provider_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret__provider_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret_wizard__provider_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_health__provider_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_inbound__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_live_wizard__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_poll_gate__provider_id
-#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__provider_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret__provider_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_secret_wizard__provider_id
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_settle_wizard__provider_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__provider_id
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_webhook__provider_id
 msgid "Provider"
 msgstr "المزوّد"
 
@@ -2561,6 +2575,7 @@ msgid "Self-billing is not available for a supplier that is not registered for V
 msgstr "الفوترة الذاتية غير متاحة لمورّد غير مسجّل في ضريبة القيمة المضافة: ليس لدى %s رقم تسجيل ضريبي صالح (الإرشادات الإصدار 2.0 §10.3)."
 
 #. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form
 msgid "Seller"
 msgstr "البائع"
@@ -2582,8 +2597,10 @@ msgid "Sender Endpoint"
 msgstr "العنوان الإلكتروني للمرسِل"
 
 #. module: ncollection_uae_einvoicing
-#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_submission__state__in_flight
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice__ui_status__sending
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_submission__state__in_flight
 msgid "Sending"
 msgstr "جارٍ الإرسال"
 
@@ -2636,6 +2653,8 @@ msgid "Set a provider credential"
 msgstr "تعيين بيانات اعتماد المزوّد"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.ui.menu,name:ncollection_uae_einvoicing.menu_einvoice_config
 msgid "Settings"
 msgstr "الإعدادات العامة"
@@ -2682,6 +2701,8 @@ msgid "States are changed only by the e-invoicing engine, not directly."
 msgstr "لا تتغير الحالات إلا عبر محرك الفوترة الإلكترونية وليس مباشرة."
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__ui_status
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_event__status
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_form_transport
@@ -2809,6 +2830,8 @@ msgid "Tax data prepared by the ASP"
 msgstr "بيانات ضريبية جهزها مزوّد الخدمة"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
 #: model:ir.actions.act_window,name:ncollection_uae_einvoicing.action_einvoice_tax_map
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_tax_map_list
 msgid "Tax mapping"
@@ -3710,6 +3733,8 @@ msgid "Webhook Log"
 msgstr "سجل الإشعارات"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_webhook_list
 msgid "Webhook log"
 msgstr "سجل الإشعارات"
@@ -3735,26 +3760,36 @@ msgid "Type code"
 msgstr "رمز النوع"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_free_zone
 msgid "Free zone"
 msgstr "منطقة حرة"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_deemed_supply
 msgid "Deemed supply"
 msgstr "توريد اعتباري"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_margin_scheme
 msgid "Margin scheme"
 msgstr "نظام هامش الربح"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_summary
 msgid "Summary invoice"
 msgstr "فاتورة مجمّعة"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_continuous_supply
 msgid "Continuous supply"
 msgstr "توريد مستمر"
@@ -3765,11 +3800,15 @@ msgid "Billing by an agent"
 msgstr "فوترة بواسطة وكيل"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_ecommerce
 msgid "E-commerce"
 msgstr "تجارة إلكترونية"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice__flag_export
 msgid "Export"
 msgstr "تصدير"
@@ -4247,8 +4286,10 @@ msgid "Monitor Late"
 msgstr "المراقبة متأخرة"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
 #: model:ir.ui.menu,name:ncollection_uae_einvoicing.menu_einvoice_monitor
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_monitor_form
 msgid "Monitoring"
@@ -4392,8 +4433,10 @@ msgid "Problems of UAE e-invoicing appear here by themselves and close by themse
 msgstr "تظهر مشاكل الفوترة الإلكترونية هنا تلقائياً وتُغلق تلقائياً عند حلها."
 
 #. module: ncollection_uae_einvoicing
-#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_route__environment__production
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
 msgid "Production"
 msgstr "بيئة الإنتاج"
 
@@ -4718,8 +4761,10 @@ msgid "UAE e-invoicing alert"
 msgstr "تنبيه الفوترة الإلكترونية الإماراتية"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_uae_einvoicing/models/provider_ops.py:0
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 msgid "UAE e-invoicing is not part of this workspace's subscription."
 msgstr "الفوترة الإلكترونية الإماراتية ليست ضمن اشتراك مساحة العمل هذه."
 
@@ -5165,6 +5210,8 @@ msgstr ""
 "قبله، وخلال 90 يومًا."
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
 msgid ""
 "Ask the provider whether the tax data was reported. Do not send the "
 "e-invoice again: a missing answer is not a refusal."
@@ -5181,6 +5228,8 @@ msgstr ""
 "ولا رفضًا."
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/modes.py:0
 msgid ""
 "The FTA answer: warn after at least 1 hour, escalate not before that, and "
 "within 60 days."
@@ -5189,6 +5238,8 @@ msgstr ""
 "قبله، وخلال 60 يومًا."
 
 #. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/monitor.py:0
 msgid ""
 "Refresh the status to ask again. A missing answer is neither an acceptance "
 "nor a refusal: do not send the e-invoice again."
@@ -5606,6 +5657,8 @@ msgid "Connected"
 msgstr "متصل"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_route_event__provider_id
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_form
 msgid "Connection"
@@ -5701,6 +5754,8 @@ msgid "In effect since"
 msgstr "سارٍ منذ"
 
 #. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
 #: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_provider__nc_link_state__active
 #: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_provider_search
 msgid "In use"
@@ -6712,3 +6767,695 @@ msgstr "حلّ محله مستند آخر"
 #: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_submission__tenant_key
 msgid "Tenant Key"
 msgstr "معرّف قاعدة البيانات"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "(not confirmed)"
+msgstr "(غير مؤكدة)"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Account Number (IBAN)</span>"
+msgstr "<span class=\"ei_k\">رقم الحساب (IBAN)</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Address</span>"
+msgstr "<span class=\"ei_k\">العنوان</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Currency</span>"
+msgstr "<span class=\"ei_k\">العملة</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Document Type</span>"
+msgstr "<span class=\"ei_k\">نوع المستند</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Due Date</span>"
+msgstr "<span class=\"ei_k\">تاريخ الاستحقاق</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Electronic Address</span>"
+msgstr "<span class=\"ei_k\">العنوان الإلكتروني</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Issue Date</span>"
+msgstr "<span class=\"ei_k\">تاريخ الإصدار</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Legal Registration</span>"
+msgstr "<span class=\"ei_k\">السجل القانوني</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Original Invoice</span>"
+msgstr "<span class=\"ei_k\">الفاتورة الأصلية</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Payment Means</span>"
+msgstr "<span class=\"ei_k\">وسيلة الدفع</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Reference</span>"
+msgstr "<span class=\"ei_k\">المرجع</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Supply Date</span>"
+msgstr "<span class=\"ei_k\">تاريخ التوريد</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Tax Registration Number (TRN)</span>"
+msgstr "<span class=\"ei_k\">رقم التسجيل الضريبي (TRN)</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_k\">Transaction Type</span>"
+msgstr "<span class=\"ei_k\">نوع المعاملة</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid ""
+"<strong>Check code</strong><br/>On the printed copy only. It is not part of "
+"the official e-invoice."
+msgstr "<strong>رمز التحقق</strong><br/>على النسخة المطبوعة فقط، وليس جزءًا من الفاتورة الإلكترونية الرسمية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid ""
+"A company sends through one provider at a time. To change it, open the new "
+"one's settings: it is checked and approved there before it replaces the "
+"current one."
+msgstr "ترسل الشركة عبر مزوّد واحد في الوقت نفسه. لتغييره افتح إعدادات المزوّد الجديد، حيث يُختبر ويُعتمد قبل أن يحل محل الحالي."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__auto_send
+msgid ""
+"A customer invoice or credit note is prepared, officially validated and "
+"queued for the provider as soon as it is posted. What the official rules "
+"refuse is never sent: the document says why."
+msgstr "تُجهَّز فاتورة العميل أو الإشعار الدائن ويُتحقق منها رسميًا وتوضع في قائمة الإرسال فور ترحيلها. ما ترفضه القواعد الرسمية لا يُرسل أبدًا، ويوضح المستند السبب."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "A readable copy of the e-invoice. The original is the XML document."
+msgstr "نسخة مقروءة من الفاتورة الإلكترونية. الأصل هو ملف XML."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Accredited Service Providers"
+msgstr "مزوّدو الخدمة المعتمدون"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Add a service provider"
+msgstr "إضافة مزوّد خدمة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
+msgid "Agent billing"
+msgstr "فوترة بواسطة وكيل"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "All connections"
+msgstr "كل الاتصالات"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "All e-invoices"
+msgstr "كل الفواتير الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Always on"
+msgstr "مفعّل دائمًا"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Amount Due"
+msgstr "المبلغ المستحق"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Category"
+msgstr "الفئة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Charges"
+msgstr "الرسوم"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__print_check_code
+msgid "Check code (QR) on the printed copy"
+msgstr "رمز تحقق (QR) على النسخة المطبوعة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settings_page.py:0
+msgid "Choose a user of this company."
+msgstr "اختر مستخدمًا من هذه الشركة."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Company Details on the E-Invoice"
+msgstr "بيانات الشركة في الفاتورة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Credit Note Number"
+msgstr "رقم الإشعار الدائن"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Customer"
+msgstr "العميل"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "Deadlines and other options"
+msgstr "المواعيد وخيارات أخرى"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Description"
+msgstr "الوصف"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Discounts"
+msgstr "الخصومات"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.res_config_settings_view_form_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_nc_business_settings_form_einvoicing
+msgid "E-Invoicing"
+msgstr "الفواتير الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.actions.server,name:ncollection_uae_einvoicing.action_einvoice_settings_page
+msgid "E-Invoicing Settings"
+msgstr "إعدادات الفواتير الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/auto_send.py:0
+msgid "E-invoice not sent"
+msgstr "لم تُرسل الفاتورة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__email_pdf_copy
+msgid "E-mail the PDF to buyers who are not on e-invoicing"
+msgstr "إرسال نسخة PDF بالبريد للمشترين غير المسجلين في الفوترة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Electronic Tax Credit Note"
+msgstr "إشعار دائن ضريبي إلكتروني"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_config__print_template__electronic
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Electronic Tax Invoice"
+msgstr "فاتورة ضريبية إلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Electronic address"
+msgstr "العنوان الإلكتروني"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
+msgid "Exempt"
+msgstr "معفاة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__print_template
+msgid "How an invoice with a validated e-invoice prints."
+msgstr "كيف تُطبع الفاتورة التي لها فاتورة إلكترونية متحقق منها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid ""
+"Invoices and credit notes go to the accredited service provider in the "
+"official PINT AE format."
+msgstr "تُرسل الفواتير والإشعارات الدائنة إلى مزوّد الخدمة المعتمد بصيغة PINT AE الرسمية."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Last sent"
+msgstr "آخر إرسال"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "More"
+msgstr "المزيد"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Net Amount"
+msgstr "الصافي"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "No service provider yet."
+msgstr "لا يوجد مزوّد خدمة بعد."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Nobody"
+msgstr "لا أحد"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid ""
+"Nobody has to press Send. What the official rules refuse stays unsent and "
+"says why."
+msgstr "دون أن يضغط أحد زر الإرسال. ما ترفضه القواعد الرسمية لا يُرسل ويظهر السبب."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Not checked"
+msgstr "لم يُختبر"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
+msgid "Not subject to VAT"
+msgstr "خارج نطاق الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Nothing was sent yet."
+msgstr "لم يُرسل شيء بعد."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Off"
+msgstr "متوقفة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "On"
+msgstr "مفعّلة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settings_page.py:0
+msgid "Only an e-invoicing manager can open these settings."
+msgstr "يفتح هذه الإعدادات مدير الفوترة الإلكترونية فقط."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Open tax mapping"
+msgstr "فتح ربط الضرائب"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid ""
+"Optional. The official e-invoice has no QR code; this one is on paper only "
+"and holds the invoice's number, date, total and unique ID."
+msgstr "اختياري. الفاتورة الإلكترونية الرسمية ليس بها رمز QR. هذا الرمز على الورق فقط ويحمل رقم الفاتورة وتاريخها وإجماليها ومعرّفها الفريد."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Page <span class=\"page\"/> / <span class=\"topage\"/>"
+msgstr "صفحة <span class=\"page\"/> / <span class=\"topage\"/>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Passed the official validation, not sent yet"
+msgstr "اجتازت التحقق الرسمي، ولم تُرسل بعد"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Preview the printed copy"
+msgstr "معاينة النسخة المطبوعة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Printed Copy"
+msgstr "النسخة المطبوعة"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__print_template
+msgid "Printed copy"
+msgstr "النسخة المطبوعة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Provider:"
+msgstr "المزوّد:"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Rate"
+msgstr "النسبة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Recent Sends"
+msgstr "آخر الإرسالات"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "Registration authority"
+msgstr "جهة التسجيل"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "Registration number"
+msgstr "رقم التسجيل"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Registration type"
+msgstr "نوع التسجيل"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Retry when sending fails"
+msgstr "إعادة المحاولة عند فشل الإرسال"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
+msgid "Reverse charge"
+msgstr "احتساب عكسي"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Save Company Details"
+msgstr "حفظ بيانات الشركة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "Saved"
+msgstr "تم الحفظ"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+#: model:ir.model.fields,field_description:ncollection_uae_einvoicing.field_ncollection_einvoice_config__auto_send
+msgid "Send automatically after posting"
+msgstr "إرسال تلقائي بعد الترحيل"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.view_einvoice_config_form_page
+msgid "Sending and printing"
+msgstr "الإرسال والطباعة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "Sent once the provider has reported the invoice."
+msgstr "تُرسل بعد أن يبلّغ المزوّد عن الفاتورة."
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__email_pdf_copy
+msgid ""
+"Sent once, when the provider reported the document for a buyer who cannot "
+"receive it electronically."
+msgstr "تُرسل مرة واحدة، بعد أن يبلّغ المزوّد عن مستند لمشترٍ لا يستطيع استلامه إلكترونيًا."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Sent through the accredited service provider"
+msgstr "أُرسلت عبر مزوّد الخدمة المعتمد"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Sent through the accredited service provider and accepted by the FTA"
+msgstr "أُرسلت عبر مزوّد الخدمة المعتمد وقبلتها الهيئة الاتحادية للضرائب"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
+msgid "Standard rate"
+msgstr "النسبة الأساسية"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
+msgid "Standard supply"
+msgstr "توريد عادي"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Sum of Net Amounts"
+msgstr "مجموع صافي البنود"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "Tax Identification Number (TIN)"
+msgstr "رقم التعريف الضريبي (TIN)"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "Tax Registration Number (TRN)"
+msgstr "رقم التسجيل الضريبي (TRN)"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Tax credit note"
+msgstr "إشعار دائن ضريبي"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Tax invoice"
+msgstr "فاتورة ضريبية"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Taxable Amount"
+msgstr "المبلغ الخاضع للضريبة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Test"
+msgstr "تجريبي"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Test Connection"
+msgstr "اختبار الاتصال"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Test document: sent to the provider's test environment, no tax invoice"
+msgstr "مستند تجريبي: أُرسل إلى بيئة الاختبار لدى المزوّد، وليس فاتورة ضريبية"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields.selection,name:ncollection_uae_einvoicing.selection__ncollection_einvoice_config__print_template__regular
+msgid "The company's regular invoice"
+msgstr "الفاتورة العادية للشركة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "The connection is being checked. The answer appears here in a moment."
+msgstr "جارٍ اختبار الاتصال. تظهر النتيجة هنا خلال لحظات."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/auto_send.py:0
+msgid "The e-invoice was not sent automatically: %s"
+msgstr "لم تُرسل الفاتورة الإلكترونية تلقائيًا: %s"
+
+#. module: ncollection_uae_einvoicing
+#: model:ir.model.fields,help:ncollection_uae_einvoicing.field_ncollection_einvoice_config__print_check_code
+msgid ""
+"The official e-invoice carries no QR code (UAE Electronic Invoicing "
+"Guidelines V2.1, 5.3). This one is only on the printed copy and holds the "
+"invoice's own number, date, total and unique ID."
+msgstr "الفاتورة الإلكترونية الرسمية لا تحمل رمز QR (إرشادات الفوترة الإلكترونية في الإمارات الإصدار 2.1 بند 5.3). هذا الرمز على النسخة المطبوعة فقط ويحمل رقم الفاتورة وتاريخها وإجماليها ومعرّفها الفريد."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid ""
+"The system tries again by itself, with longer pauses each time, and never "
+"sends the same invoice twice."
+msgstr "يعيد النظام المحاولة وحده بفواصل أطول كل مرة، ولا يرسل الفاتورة نفسها مرتين أبدًا."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settings_page.py:0
+msgid ""
+"There is no validated e-invoice to show yet. Post an invoice and validate "
+"it."
+msgstr "لا توجد فاتورة إلكترونية متحقق منها لعرضها بعد. رحّل فاتورة وتحقق منها."
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/settings_page.py:0
+msgid "This setting cannot be changed here."
+msgstr "لا يمكن تغيير هذا الإعداد من هنا."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Total VAT"
+msgstr "إجمالي الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Total VAT in AED"
+msgstr "إجمالي الضريبة بالدرهم"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Total with VAT"
+msgstr "الإجمالي شامل الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Total without VAT"
+msgstr "الإجمالي بدون ضريبة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Turn on e-invoicing"
+msgstr "تفعيل الفوترة الإلكترونية"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Unit"
+msgstr "الوحدة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Usual way of payment"
+msgstr "وسيلة الدفع المعتادة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "VAT"
+msgstr "الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "VAT Amount"
+msgstr "مبلغ الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "VAT Breakdown"
+msgstr "تفصيل الضريبة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Who is told about rejections and problems"
+msgstr "من يُبلَّغ بالرفض والمشكلات"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/print_electronic.py:0
+msgid "Zero rated"
+msgstr "خاضعة لنسبة الصفر"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-python
+#: code:addons/ncollection_uae_einvoicing/models/auto_send.py:0
+msgid "it is not ready"
+msgstr "ليست جاهزة"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.js:0
+msgid "never"
+msgstr "أبدًا"
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid ""
+"sales taxes have no VAT category yet, so invoices that use them are not "
+"sent."
+msgstr "من ضرائب المبيعات بلا فئة ضريبية بعد، لذلك لا تُرسل الفواتير التي تستخدمها."
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "· Message ID:"
+msgstr "· رقم الرسالة:"
+
+
+#. module: ncollection_uae_einvoicing
+#. odoo-javascript
+#: code:addons/ncollection_uae_einvoicing/static/src/settings/einvoice_settings.xml:0
+msgid "Sending Options"
+msgstr "خيارات الإرسال"
+

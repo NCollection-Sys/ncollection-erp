@@ -6891,3 +6891,22 @@ msgstr "الخدمات"
 #: code:addons/ncollection_core/static/src/home/home_looks.js:0
 msgid "Productivity"
 msgstr "الإنتاجية"
+
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/document_print_setting.py:0
+msgid "A colour is a 6-digit hex value such as #0D7FA5."
+msgstr "اللون قيمة من ستة رموز مثل ‎#0D7FA5."
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/tenant_home.xml:0
+msgid "No application matches your search."
+msgstr "لا يوجد تطبيق يطابق بحثك."
+
+#. module: ncollection_core
+#. odoo-javascript
+#: code:addons/ncollection_core/static/src/home/tenant_home.xml:0
+msgid "Search applications"
+msgstr "ابحث في التطبيقات"
+

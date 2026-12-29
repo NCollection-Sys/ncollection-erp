@@ -44,6 +44,7 @@ Applies NCollection corporate identity across the Odoo backend:
         'views/document_stamp_views.xml',
         'views/print_settings_views.xml',
         'views/report_layout_templates.xml',
+        'views/report_layout_modern.xml',
         'views/footer_zones_templates.xml',
         'data/dashboard_pdf.xml',
         'data/res_company_data.xml',

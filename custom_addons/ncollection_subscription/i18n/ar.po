@@ -1407,6 +1407,7 @@ msgid "Provisioning Failed"
 msgstr "فشلت التهيئة"
 
 #. module: ncollection_subscription
+#: model:ir.model,name:ncollection_subscription.model_ncollection_provisioning_job
 #: model_terms:ir.ui.view,arch_db:ncollection_subscription.view_ncollection_provisioning_job_form
 msgid "Provisioning Job"
 msgstr "مهمة التجهيز"
@@ -1674,6 +1675,7 @@ msgid "Subdomain"
 msgstr "النطاق الفرعي"
 
 #. module: ncollection_subscription
+#: model:ir.model,name:ncollection_subscription.model_ncollection_subscription
 #: model_terms:ir.ui.view,arch_db:ncollection_subscription.view_ncollection_subscription_form
 #: model_terms:ir.ui.view,arch_db:ncollection_subscription.view_ncollection_tenant_form
 msgid "Subscription"
@@ -1685,6 +1687,7 @@ msgid "Subscription Details"
 msgstr "تفاصيل الاشتراك"
 
 #. module: ncollection_subscription
+#: model:ir.model,name:ncollection_subscription.model_ncollection_subscription_plan
 #: model:ir.model.fields,field_description:ncollection_subscription.field_ncollection_tenant__plan_id
 #: model_terms:ir.ui.view,arch_db:ncollection_subscription.view_ncollection_subscription_plan_form
 msgid "Subscription Plan"

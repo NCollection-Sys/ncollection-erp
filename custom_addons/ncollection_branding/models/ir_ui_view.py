@@ -11,7 +11,8 @@ render never reaches a monolingual one.
 from odoo import api, models
 
 
-BILINGUAL_DOCUMENTS = ('account.report_invoice_document',)
+BILINGUAL_DOCUMENTS = ('account.report_invoice_document', 'ncollection_account_invoice_layout.report_invoice_modern',
+                       'ncollection_uae_einvoicing.report_einvoice_document')
 
 
 class IrUiView(models.Model):

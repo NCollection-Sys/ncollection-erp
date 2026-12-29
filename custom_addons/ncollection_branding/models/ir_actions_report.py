@@ -36,8 +36,8 @@ class IrActionsReport(models.Model):
         chosen = self.env['ncollection.document.type']._nc_paperformat_for(self) if self else False
         if chosen:
             return chosen
-        layout = self.env.ref('ncollection_branding.external_layout_nc', raise_if_not_found=False)
-        if layout and self.env.company.external_report_layout_id == layout:
+        if self.env.company.external_report_layout_id.sudo().key in (
+                'ncollection_branding.external_layout_nc', 'ncollection_branding.external_layout_nc_modern'):
             paper = self.env.ref('ncollection_branding.paperformat_nc_document', raise_if_not_found=False)
             if paper:
                 return paper

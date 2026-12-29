@@ -3,6 +3,14 @@
     <!-- Inside the Accounting app (no new Home tile). The menus are restricted to the e-invoicing groups; the models
          are restricted by ir.model.access.csv and the engine's own write guards, so hiding a menu is never the
          control. -->
+    <record id="action_einvoice_settings_page" model="ir.actions.server">
+        <field name="name">E-Invoicing Settings</field>
+        <field name="model_id" ref="model_ncollection_einvoice_config"/>
+        <field name="group_ids" eval="[Command.link(ref('ncollection_uae_einvoicing.group_einvoice_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.nc_page_open()</field>
+    </record>
+
     <menuitem id="menu_einvoice_root" name="UAE E-Invoicing" parent="account.menu_finance" sequence="46"
               groups="ncollection_uae_einvoicing.group_einvoice_user"/>
     <menuitem id="menu_einvoice_documents" name="E-Invoices" parent="menu_einvoice_root" sequence="10"
@@ -14,7 +22,7 @@
     <menuitem id="menu_einvoice_configuration" name="Configuration" parent="menu_einvoice_root" sequence="90"
               groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
     <menuitem id="menu_einvoice_config" name="Settings" parent="menu_einvoice_configuration" sequence="10"
-              action="action_einvoice_config" groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
+              action="action_einvoice_settings_page" groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
     <menuitem id="menu_einvoice_tax_map" name="Tax Mapping" parent="menu_einvoice_configuration" sequence="20"
               action="action_einvoice_tax_map" groups="ncollection_uae_einvoicing.group_einvoice_manager"/>
     <menuitem id="menu_einvoice_payment_map" name="Payment Means Mapping" parent="menu_einvoice_configuration"

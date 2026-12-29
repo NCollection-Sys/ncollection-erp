@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Settings > E-Invoicing, in both settings pages (the full form of an administrator and the workspace page). One
+         widget draws it and talks to models/settings_page.py, which checks the section level and the manager group again. -->
+    <record id="res_config_settings_view_form_einvoicing" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.nc.einvoicing</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']" position="after">
+                <app data-string="E-Invoicing" string="E-Invoicing" name="nc_einvoicing" logo="/ncollection_uae_einvoicing/static/description/icon.png"
+                     groups="ncollection_uae_einvoicing.group_einvoice_manager" invisible="nc_level_einvoicing == 'hidden'">
+                    <field name="nc_level_einvoicing" invisible="1"/>
+                    <widget name="nc_einvoice_settings"/>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_nc_business_settings_form_einvoicing" model="ir.ui.view">
+        <field name="name">ncollection.business.settings.form.einvoicing</field>
+        <field name="model">ncollection.business.settings</field>
+        <field name="inherit_id" ref="ncollection_core.view_nc_business_settings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="E-Invoicing" string="E-Invoicing" name="nc_einvoicing" logo="/ncollection_uae_einvoicing/static/description/icon.png"
+                     groups="ncollection_uae_einvoicing.group_einvoice_manager" invisible="nc_level_einvoicing == 'hidden'">
+                    <field name="nc_level_einvoicing" invisible="1"/>
+                    <widget name="nc_einvoice_settings"/>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_einvoice_config_form_page" model="ir.ui.view">
+        <field name="name">ncollection.einvoice.config.form.page</field>
+        <field name="model">ncollection.einvoice.config</field>
+        <field name="inherit_id" ref="view_einvoice_config_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='default_payment_means_code']/.." position="after">
+                <group string="Sending and printing">
+                    <field name="auto_send"/>
+                    <field name="email_pdf_copy"/>
+                    <field name="print_template"/>
+                    <field name="print_check_code"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

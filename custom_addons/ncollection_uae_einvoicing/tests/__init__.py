@@ -34,3 +34,4 @@ from . import test_company_reach
 from . import test_order_documents
 from . import test_routing_policy
 from . import test_connection
+from . import test_settings_page

@@ -17,7 +17,8 @@ msgstr "المحاسب"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
-#: code:addons/ncollection_account_dashboard/static/src/dashboard/accountant_dashboard.js:0 model:ir.actions.client,name:ncollection_account_dashboard.action_accountant_dashboard
+#: code:addons/ncollection_account_dashboard/static/src/dashboard/accountant_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_accountant_dashboard
 msgid "Accountant Dashboard"
 msgstr "لوحة المحاسب"
 
@@ -58,19 +59,22 @@ msgstr "الرئيس التنفيذي"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
-#: code:addons/ncollection_account_dashboard/static/src/dashboard/ceo_dashboard.js:0 model:ir.actions.client,name:ncollection_account_dashboard.action_ceo_dashboard
+#: code:addons/ncollection_account_dashboard/static/src/dashboard/ceo_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_ceo_dashboard
 msgid "CEO Dashboard"
 msgstr "لوحة الرئيس التنفيذي"
 
 #. module: ncollection_account_dashboard
 #. odoo-python
-#: code:addons/ncollection_account_dashboard/models/dashboard_service.py:0 model:ir.ui.menu,name:ncollection_account_dashboard.menu_cash_dashboard
+#: code:addons/ncollection_account_dashboard/models/dashboard_service.py:0
+#: model:ir.ui.menu,name:ncollection_account_dashboard.menu_cash_dashboard
 msgid "Cash"
 msgstr "النقد"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
-#: code:addons/ncollection_account_dashboard/static/src/dashboard/cash_dashboard.js:0 model:ir.actions.client,name:ncollection_account_dashboard.action_cash_dashboard
+#: code:addons/ncollection_account_dashboard/static/src/dashboard/cash_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_cash_dashboard
 msgid "Cash Dashboard"
 msgstr "لوحة النقد"
 
@@ -126,7 +130,8 @@ msgstr "المالية"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
-#: code:addons/ncollection_account_dashboard/static/src/dashboard/finance_dashboard.js:0 model:ir.actions.client,name:ncollection_account_dashboard.action_finance_dashboard
+#: code:addons/ncollection_account_dashboard/static/src/dashboard/finance_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_finance_dashboard
 msgid "Finance Dashboard"
 msgstr "اللوحة المالية"
 
@@ -155,7 +160,8 @@ msgstr "الموارد البشرية"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
-#: code:addons/ncollection_account_dashboard/static/src/dashboard/hr_dashboard.js:0 model:ir.actions.client,name:ncollection_account_dashboard.action_hr_dashboard
+#: code:addons/ncollection_account_dashboard/static/src/dashboard/hr_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_hr_dashboard
 msgid "HR Dashboard"
 msgstr "لوحة الموارد البشرية"
 
@@ -285,7 +291,8 @@ msgstr "المبيعات"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
-#: code:addons/ncollection_account_dashboard/static/src/dashboard/sales_dashboard.js:0 model:ir.actions.client,name:ncollection_account_dashboard.action_sales_dashboard
+#: code:addons/ncollection_account_dashboard/static/src/dashboard/sales_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_sales_dashboard
 msgid "Sales Dashboard"
 msgstr "لوحة المبيعات"
 
@@ -380,7 +387,8 @@ msgstr "المستودع"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
-#: code:addons/ncollection_account_dashboard/static/src/dashboard/warehouse_dashboard.js:0 model:ir.actions.client,name:ncollection_account_dashboard.action_warehouse_dashboard
+#: code:addons/ncollection_account_dashboard/static/src/dashboard/warehouse_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_warehouse_dashboard
 msgid "Warehouse Dashboard"
 msgstr "لوحة المستودع"
 
@@ -561,12 +569,17 @@ msgstr "لم يُسجَّل أي شيء لشركة %(company)s بين هذين �
 #. module: ncollection_account_dashboard
 #. odoo-javascript
 #: code:addons/ncollection_account_dashboard/static/src/premium/premium_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_sales_premium
+#: model:ir.ui.menu,name:ncollection_account_dashboard.menu_sales_premium
+#: model:ir.ui.menu,name:ncollection_account_dashboard.menu_sales_premium_dept
 msgid "Sales Analysis"
 msgstr "تحليل المبيعات"
 
 #. module: ncollection_account_dashboard
 #. odoo-javascript
 #: code:addons/ncollection_account_dashboard/static/src/premium/premium_dashboard.js:0
+#: model:ir.actions.client,name:ncollection_account_dashboard.action_invoicing_premium
+#: model:ir.ui.menu,name:ncollection_account_dashboard.menu_invoicing_premium
 msgid "Invoicing Analysis"
 msgstr "تحليل الفوترة"
 

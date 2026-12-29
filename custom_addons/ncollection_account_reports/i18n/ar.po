@@ -310,6 +310,9 @@ msgstr "الميزانية العمومية"
 #. module: ncollection_account_reports
 #. odoo-python
 #: code:addons/ncollection_account_reports/models/premium_export.py:0
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_balance_sheet__basis
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_basis__basis
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_profit_loss__basis
 msgid "Basis"
 msgstr "الأساس"
 
@@ -377,6 +380,8 @@ msgid "Calculated by the server from the company's records; not a client snapsho
 msgstr "محسوبة على الخادم من سجلات الشركة، وليست لقطة من المتصفح."
 
 #. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_aged_partner_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_balance_sheet_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_cash_flow_form
@@ -452,9 +457,8 @@ msgid "Closing Balance"
 msgstr "الرصيد الختامي"
 
 #. module: ncollection_account_reports
-#. odoo-javascript
 #. odoo-python
-#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
+#: code:addons/ncollection_account_reports/models/report_layout.py:0
 #: code:addons/ncollection_account_reports/tests/test_print_system.py:0
 #: code:addons/ncollection_account_reports/wizard/print_forms.py:0
 msgid "Closing balance"
@@ -740,11 +744,9 @@ msgid "Credit notes"
 msgstr "الإشعارات الدائنة"
 
 #. module: ncollection_account_reports
-#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_account_reports/models/premium_export.py:0
 #: code:addons/ncollection_account_reports/models/print_payload.py:0
-#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: code:addons/ncollection_account_reports/wizard/print_forms.py:0
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_aged_line__currency_id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_gl_line__currency_id
@@ -1004,10 +1006,8 @@ msgid "Engine"
 msgstr "المحرّك"
 
 #. module: ncollection_account_reports
-#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_account_reports/models/print_payload.py:0
-#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: code:addons/ncollection_account_reports/wizard/print_forms.py:0
 msgid "Entries"
 msgstr "القيود"
@@ -1114,10 +1114,8 @@ msgid "Expense Analysis"
 msgstr "تحليل المصروفات"
 
 #. module: ncollection_account_reports
-#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_account_reports/models/report_service.py:0
-#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 msgid "Export"
 msgstr "تصدير"
 
@@ -1286,15 +1284,17 @@ msgid "From"
 msgstr "من"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
 #. odoo-python
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
 #: code:addons/ncollection_account_reports/wizard/general_ledger.py:0
 #: model:ir.actions.act_window,name:ncollection_account_reports.action_report_general_ledger_wizard
 #: model:ir.actions.client,name:ncollection_account_reports.action_nc_view_general_ledger
 #: model:ir.actions.report,name:ncollection_account_reports.action_report_general_ledger
+#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_general_ledger
 #: model:ir.ui.menu,name:ncollection_account_reports.menu_report_general_ledger
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_general_ledger_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_gl_line_list
-#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_general_ledger
 msgid "General Ledger"
 msgstr "دفتر الأستاذ العام"
 
@@ -1516,6 +1516,8 @@ msgid "Journal"
 msgstr "اليومية"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_gl_line_list
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_line_comparison_list
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_line_equity_list
@@ -1909,12 +1911,14 @@ msgid "Open Receivable / Payable Items As Of A Date"
 msgstr "بنود الذمم المدينة / الدائنة المفتوحة في تاريخ معيّن"
 
 #. module: ncollection_account_reports
-#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_partner_ledger
+#. odoo-javascript
 #. odoo-python
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
 #: code:addons/ncollection_account_reports/wizard/partner_ledger.py:0
 #: model:ir.actions.act_window,name:ncollection_account_reports.action_report_partner_ledger_wizard
 #: model:ir.actions.client,name:ncollection_account_reports.action_nc_view_partner_ledger
 #: model:ir.actions.report,name:ncollection_account_reports.action_report_partner_ledger
+#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_partner_ledger
 #: model:ir.ui.menu,name:ncollection_account_reports.menu_report_partner_ledger
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_partner_ledger_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_partner_line_list
@@ -2318,6 +2322,8 @@ msgid "Operating Expenses"
 msgstr "المصروفات التشغيلية"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_aged_partner_form
 msgid "Options"
 msgstr "خيارات"
@@ -2609,11 +2615,9 @@ msgid "Payments received from customers, by partner, journal and date."
 msgstr "المدفوعات المستلمة من العملاء، حسب الشريك واليومية والتاريخ."
 
 #. module: ncollection_account_reports
-#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_account_reports/models/premium_export.py:0
 #: code:addons/ncollection_account_reports/models/print_payload.py:0
-#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: code:addons/ncollection_account_reports/wizard/print_forms.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_aged_partner_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_cash_flow_form
@@ -3710,16 +3714,18 @@ msgid "Top products (order value)"
 msgstr "أفضل المنتجات (قيمة الطلبات)"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
 #. odoo-python
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: code:addons/ncollection_account_reports/wizard/account_report_reference.py:0
 #: code:addons/ncollection_account_reports/wizard/aged_partner_balance.py:0
 #: code:addons/ncollection_account_reports/wizard/print_forms.py:0
 #: code:addons/ncollection_account_reports/wizard/trial_balance.py:0
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_aged_line__total
+#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_nc_tax_drill_line_list
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_partner_list_nc_customers
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_partner_list_nc_suppliers
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_aged_line_list
-#: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_nc_tax_drill_line_list
 msgid "Total"
 msgstr "الإجمالي"
 
@@ -4189,9 +4195,7 @@ msgid "tax_ids"
 msgstr "tax_ids"
 
 #. module: ncollection_account_reports
-#. odoo-javascript
 #. odoo-python
-#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: code:addons/ncollection_account_reports/wizard/tax_analysis.py:0
 msgid "zero"
 msgstr "صفر"
@@ -4460,6 +4464,8 @@ msgid "Journal Item"
 msgstr "بند اليومية"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.xml:0
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__note
 msgid "Note"
 msgstr "ملاحظة"

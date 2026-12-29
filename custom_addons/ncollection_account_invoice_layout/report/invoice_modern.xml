@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The invoice / bill / credit note under the Modern layout. Same facts, same Print Settings and the same named blocks as
+         the standard one; only the arrangement differs. Rows: models/print_modern.py. -->
+    <template id="invoice_modern_css">
+        <style>
+            .nm_info { width: 100%; margin: 1mm 0 5mm 0; }
+            .nm_info td { vertical-align: top; }
+            .nm_label { font-size: 7.8pt; font-weight: bold; color: <t t-out="nm['deep']"/>; }
+            .nm_to { font-size: 8.8pt; line-height: 1.5; color: #45545e; }
+            .nm_to .nm_who { font-size: 11pt; font-weight: bold; color: #14232c; }
+            .nm_panel { background: #f3f7f9; border-radius: 3mm; padding: 2.2mm 3.4mm; }
+            .nm_panel table { width: 100%; }
+            .nm_panel td { padding: 1mm 0; width: 50%; font-size: 9pt; font-weight: bold; }
+            .nm_panel td span.nm_k { display: block; font-size: 7.5pt; font-weight: normal; color: #6b7b86; }
+            .o_report_layout_nc table.nm_lines { margin-bottom: 0; }
+            .o_report_layout_nc table.nm_lines td, .o_report_layout_nc table.nm_lines th { text-align: <t t-out="end"/>; }
+            .o_report_layout_nc table.nm_lines .nm_s { text-align: <t t-out="start"/>; }
+            .o_report_layout_nc table.nm_lines .nm_c { text-align: center; width: 8mm; }
+            .o_report_layout_nc table.nm_lines td.nm_c { color: #7e8e98; font-weight: bold; }
+            .nm_code { display: block; font-size: 7.6pt; color: #7e8e98; }
+            .nm_more { font-size: 8pt; color: #55656f; white-space: pre-line; }
+            .nm_unit { font-size: 7.8pt; color: #6b7b86; }
+            .nm_bottom { width: 100%; margin-top: 5mm; page-break-inside: avoid; }
+            .nm_bottom td.nm_half { vertical-align: top; }
+            .nm_note { font-size: 8.6pt; color: #45545e; line-height: 1.5; margin-bottom: 3mm; }
+            .o_report_layout_nc table.nm_totals { width: 100%; border-collapse: separate; border-spacing: 0; }
+            .o_report_layout_nc table.nm_totals td { padding: 1.4mm 2.4mm; font-size: 9.2pt; color: #2f3e48; border: 0; }
+            .o_report_layout_nc table.nm_totals td + td { text-align: <t t-out="end"/>; white-space: nowrap; }
+            .o_report_layout_nc table.nm_totals tr.nm_gap td { padding: 0; height: 1.8mm; font-size: 0; }
+            .o_report_layout_nc table.nm_totals tr.nm_grand td { background: #fff6e6; color: <t t-out="nm['deep']"/>; font-weight: bold; font-size: 10.6pt; padding: 2.8mm 3mm;
+                border-top: 1px solid #f6d9a6; border-bottom: 1px solid #f6d9a6; }
+            .o_report_layout_nc table.nm_totals tr.nm_grand td + td { font-size: 14pt; }
+            .o_report_layout_nc table.nm_totals tr.nm_grand small { display: block; font-size: 7.6pt; font-weight: normal; color: #8f6216; }
+            .o_report_layout_nc table.nm_totals tr.nm_due td { font-weight: bold; font-size: 10pt; color: #14232c; border-top: 1px solid #dce6eb; }
+        </style>
+        <t t-if="rtl"><style>
+            .o_report_layout_nc table.nm_totals tr.nm_grand td:first-child { border-right: 1.3mm solid #f4a62a; border-radius: 0 2.6mm 2.6mm 0; }
+            .o_report_layout_nc table.nm_totals tr.nm_grand td:last-child { border-left: 1px solid #f6d9a6; border-radius: 2.6mm 0 0 2.6mm; }
+        </style></t>
+        <t t-else=""><style>
+            .o_report_layout_nc table.nm_totals tr.nm_grand td:first-child { border-left: 1.3mm solid #f4a62a; border-radius: 2.6mm 0 0 2.6mm; }
+            .o_report_layout_nc table.nm_totals tr.nm_grand td:last-child { border-right: 1px solid #f6d9a6; border-radius: 0 2.6mm 2.6mm 0; }
+        </style></t>
+    </template>
+
+    <template id="report_invoice_modern">
+        <t t-set="o" t-value="o.with_context(lang=lang)"/>
+        <t t-set="nm" t-value="o._nc_modern_invoice()"/>
+        <t t-set="nc_sections" t-value="o._nc_print_sections()"/>
+        <t t-set="print_with_payments" t-value="o._nc_print_with_payments(print_with_payments)"/>
+        <t t-set="cols" t-value="nm['columns']"/>
+        <t t-set="rtl" t-value="o._nc_print_direction() == 'rtl'"/>
+        <t t-set="start" t-value="'right' if rtl else 'left'"/>
+        <t t-set="end" t-value="'left' if rtl else 'right'"/>
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=lang)"/>
+            <t t-set="forced_vat" t-value="o.fiscal_position_id.foreign_vat"/>
+            <t t-set="nc_number" t-value="o.name if o.name and o.name != '/' else ''"/>
+            <t t-set="nc_thanks" t-value="o.move_type in ('out_invoice', 'out_receipt')"/>
+            <t t-set="layout_document_title">
+                <t t-if="o._nc_document_title()"><span class="o_nc_document_title" dir="auto" t-out="o._nc_document_title()"/></t>
+                <t t-elif="proforma"><t t-if="o.move_type == 'out_invoice'">Proforma Invoice</t><t t-else="">Proforma</t></t>
+                <t t-elif="o.move_type == 'out_invoice'">
+                    <t t-if="o.state == 'draft'">Draft Invoice</t>
+                    <t t-elif="o.state == 'cancel'">Cancelled Invoice</t>
+                    <t t-elif="nm['tax_invoice']">Tax Invoice</t>
+                    <t t-else="">Invoice</t>
+                </t>
+                <t t-elif="o.move_type == 'out_refund'">
+                    <t t-if="o.state == 'draft'">Draft Credit Note</t>
+                    <t t-elif="o.state == 'cancel'">Cancelled Credit Note</t>
+                    <t t-elif="nm['tax_invoice']">Tax Credit Note</t>
+                    <t t-else="">Credit Note</t>
+                </t>
+                <t t-elif="o.move_type in ('out_receipt', 'in_receipt')">Receipt</t>
+                <t t-elif="o.journal_id.is_self_billing and o.move_type == 'in_refund'">Self Billing Credit Note</t>
+                <t t-elif="o.journal_id.is_self_billing">Self Billing</t>
+                <t t-elif="o.move_type == 'in_refund'">Vendor Credit Note</t>
+                <t t-else="">Vendor Bill</t>
+            </t>
+            <div class="page" t-att-dir="'rtl' if rtl else 'ltr'">
+                <t t-call="ncollection_account_invoice_layout.invoice_modern_css"/>
+                <table class="nm_info"><tr>
+                    <td t-if="nm['options']['show_address']" class="nm_to" style="width: 44%;">
+                        <div class="nm_label"><t t-if="o.is_sale_document(include_receipts=True)">Bill to</t><t t-else="">Supplier</t></div>
+                        <t t-set="who" t-value="o.partner_id.commercial_partner_id.name or o.partner_id.name or ''"/>
+                        <div class="nm_who"><span t-attf-class="{{ 'nm_num' if who.isascii() else '' }}" t-out="who"/></div>
+                        <div t-field="o.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                        <div t-if="nm['partner_trn']"><t t-out="o.company_id.account_fiscal_country_id.vat_label or 'Tax ID'"/>: <span class="nm_num" t-out="nm['partner_trn']"/></div>
+                        <div t-if="o.partner_shipping_id and o.partner_shipping_id != o.partner_id" style="margin-top: 1.6mm;" groups="account.group_delivery_invoice_address">
+                            <span class="nm_label">Shipping Address</span>
+                            <div t-field="o.partner_shipping_id" t-options="{'widget': 'contact', 'fields': ['address', 'name'], 'no_marker': True}"/>
+                        </div>
+                    </td>
+                    <td t-if="nm['options']['show_address']" style="width: 4%;"/>
+                    <td>
+                        <t t-set="facts" t-value="[]"/>
+                        <t t-if="o.invoice_date"><t t-set="fact"><span class="nm_k"><t t-if="o.move_type == 'out_refund'">Credit Note Date</t><t t-elif="o.move_type == 'out_invoice'">Invoice Date</t><t t-else="">Date</t></span><span t-field="o.invoice_date"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="o.taxable_supply_date and o.show_taxable_supply_date or o.delivery_date"><t t-set="fact"><span class="nm_k">Supply Date</span><span t-if="o.taxable_supply_date and o.show_taxable_supply_date" t-field="o.taxable_supply_date"/><span t-else="" t-field="o.delivery_date"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="o.invoice_date_due and o.move_type in ('out_invoice', 'in_invoice')"><t t-set="fact"><span class="nm_k">Due Date</span><span t-field="o.invoice_date_due"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="o.invoice_origin"><t t-set="fact"><span class="nm_k">Source</span><span t-field="o.invoice_origin"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="o.ref and o.ref != o.invoice_origin"><t t-set="fact"><span class="nm_k">Reference</span><span t-field="o.ref"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="o.partner_id.ref"><t t-set="fact"><span class="nm_k">Customer Code</span><span t-field="o.partner_id.ref"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="o.invoice_incoterm_id"><t t-set="fact"><span class="nm_k">Incoterm</span><span t-field="o.invoice_incoterm_id.code"/> <span t-if="o.incoterm_location" t-field="o.incoterm_location"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="nm['rate']"><t t-set="fact"><span class="nm_k">Exchange Rate</span><span class="nm_num" t-out="nm['rate']"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <t t-if="print_with_payments and o.state == 'posted' and o.nc_payment_status and o._nc_print_shows_payment_status()"><t t-set="fact"><span class="nm_k">Status</span><span t-attf-class="o_nc_status o_nc_status_#{o.nc_payment_status}" t-field="o.nc_payment_status"/></t><t t-set="facts" t-value="facts + [fact]"/></t>
+                        <div t-if="facts" class="nm_panel">
+                            <table><tr t-foreach="range(0, len(facts), 2)" t-as="i"><td t-out="facts[i]"/><td><t t-if="i + 1 &lt; len(facts)" t-out="facts[i + 1]"/></td></tr></table>
+                        </div>
+                    </td>
+                </tr></table>
+
+                <table class="table o_main_table table-borderless nm_lines" name="invoice_line_table">
+                    <thead><tr>
+                        <th class="nm_c nm_first">#</th>
+                        <th t-if="cols['image']" class="nm_c">Image</th>
+                        <th class="nm_s">Description</th>
+                        <th t-if="cols['quantity']">Quantity</th>
+                        <th t-if="cols['price']">Unit Price</th>
+                        <th t-if="cols['discount']">Discount</th>
+                        <th t-if="cols['taxes']"><t t-if="nm['is_vat']">VAT</t><t t-else="">Tax</t></th>
+                        <th t-if="cols['taxes']"><t t-if="nm['is_vat']">VAT Amount</t><t t-else="">Tax Amount</t></th>
+                        <th class="nm_last">Amount</th>
+                    </tr></thead>
+                    <tbody>
+                        <t t-foreach="nm['rows']" t-as="row">
+                            <tr t-if="row['kind'] == 'product'" t-att-class="'nm_alt' if row['alt'] else ''">
+                                <td class="nm_c" t-out="row['number']"/>
+                                <td t-if="cols['image']" class="nm_c">
+                                    <div class="o_nc_line_image_box" style="display: inline-block; text-align: center;"><img t-if="row['image']" t-att-src="image_data_uri(row['image'])" alt="" style="max-width: 100%; max-height: 100%;"/></div>
+                                </td>
+                                <td class="nm_s" name="account_invoice_line_name">
+                                    <strong t-attf-class="{{ 'nm_num' if row['head'].isascii() else '' }}" t-out="row['head']"/>
+                                    <span t-if="row.get('code')" class="nm_code"><span class="nm_num" t-out="row['code']"/></span>
+                                    <div t-if="row['more']" class="nm_more" dir="auto" t-out="row['more']"/>
+                                </td>
+                                <td t-if="cols['quantity']"><span class="nm_num" t-out="row['quantity']"/> <span class="nm_unit" t-out="row['unit']" groups="uom.group_uom"/></td>
+                                <td t-if="cols['price']"><span class="nm_num" t-out="row['price']"/></td>
+                                <td t-if="cols['discount']"><span class="nm_num" t-out="row['discount']"/></td>
+                                <td t-if="cols['taxes']"><span class="nm_num" t-out="row['tax']"/></td>
+                                <td t-if="cols['taxes']" style="white-space: nowrap;" t-out="row['tax_amount']"/>
+                                <td style="white-space: nowrap; font-weight: bold;" t-out="row['amount']"/>
+                            </tr>
+                            <tr t-elif="row['kind'] == 'line_note'" class="o_line_note"><td class="nm_s" t-att-colspan="nm['span'] + 1"><span dir="auto" style="white-space: pre-line;" t-out="row['name']"/></td></tr>
+                            <tr t-else="" t-attf-class="o_{{row['kind']}}"><td class="nm_s" t-att-colspan="nm['span']"><span dir="auto" t-out="row['name']"/></td><td style="white-space: nowrap;" t-out="row['amount']"/></tr>
+                        </t>
+                    </tbody>
+                </table>
+                <t t-set="nc_adjustments" t-value="o._nc_report_adjustments()"/>
+                <t t-call="ncollection_account_invoice_layout.nc_charges_section">
+                    <t t-set="nc_currency" t-value="o.currency_id"/>
+                    <t t-set="nc_show_incl" t-value="o.company_price_include == 'tax_included'"/>
+                </t>
+
+                <table class="nm_bottom"><tr>
+                    <td class="nm_half" style="width: 52%;">
+                        <div t-if="o.company_id.display_invoice_amount_total_words" class="nm_note"><span class="nm_label">Amount in words</span><br/><span t-field="o.amount_total_words"/></div>
+                        <div t-if="nm['options']['show_payment_reference'] and o.move_type in ('out_invoice', 'in_refund') and (o.payment_reference or (o.partner_bank_id and nc_sections['show_bank_details']))" class="nm_note" name="payment_communication">
+                            <span class="nm_label">Payment details</span><br/>
+                            <t t-if="o.partner_bank_id and nc_sections['show_bank_details']"><span t-if="o.partner_bank_id.bank_id" t-field="o.partner_bank_id.bank_id.name"/> <span class="nm_num" t-field="o.partner_bank_id.acc_number"/><br/></t>
+                            <t t-if="o.payment_reference">Quote when paying: <strong class="nm_num" t-field="o.payment_reference"/></t>
+                        </div>
+                        <div t-if="nc_sections['show_payment_terms'] and (o.invoice_payment_term_id.note or o.show_payment_term_details)" class="nm_note" id="payment_term">
+                            <span class="nm_label">Payment terms</span>
+                            <div t-if="o.invoice_payment_term_id.note" t-field="o.invoice_payment_term_id.note"/>
+                            <t t-if="o.invoice_payment_term_id.display_on_invoice and o.show_payment_term_details">
+                                <div t-if="o._is_eligible_for_early_payment_discount(o.currency_id, o.invoice_date)">
+                                    <span t-out="o.invoice_payment_term_id._get_amount_due_after_discount(o.amount_total, o.amount_tax)" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> due if paid before <span t-out="o.invoice_payment_term_id._get_last_discount_date_formatted(o.invoice_date)"/>
+                                </div>
+                                <t t-set="terms" t-value="o.payment_term_details or []"/>
+                                <t t-if="len(terms) > 1"><div t-foreach="terms" t-as="term"><span t-out="term_index + 1"/>. <span t-out="term.get('amount')" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> due on <span t-out="term.get('date')"/></div></t>
+                            </t>
+                        </div>
+                        <div t-if="not is_html_empty(o.fiscal_position_id.note)" class="nm_note" t-field="o.fiscal_position_id.note"/>
+                        <div t-if="not is_html_empty(o.taxes_legal_notes)" class="nm_note" t-field="o.taxes_legal_notes"/>
+                        <div t-if="not is_html_empty(o.narration) and nc_sections['show_notes']" class="nm_note" name="comment"><span class="nm_label">Notes</span><div t-field="o.narration"/></div>
+                        <t t-if="o.display_qr_code and o.amount_residual and nc_sections['show_bank_details']">
+                            <t t-set="qr_code_url" t-value="o._generate_qr_code(silent_errors=True)"/>
+                            <div t-if="qr_code_url" class="nm_note"><img t-att-src="qr_code_url" style="width: 24mm; height: 24mm;"/><br/>Scan this code with your banking application</div>
+                        </t>
+                        <div t-if="o.display_link_qr_code and o.amount_residual" class="nm_note"><img t-att-src="o._generate_portal_payment_qr()" style="width: 24mm; height: 24mm;"/><br/>Scan to pay online</div>
+                    </td>
+                    <td style="width: 4%;"/>
+                    <td class="nm_half">
+                        <table t-if="o.tax_totals" class="nm_totals" id="total">
+                            <t t-set="totals" t-value="o.tax_totals"/>
+                            <t t-set="as_money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                            <t t-foreach="totals['subtotals']" t-as="subtotal">
+                                <tr t-if="subtotal['tax_groups']"><td t-out="subtotal['name']"/><td><span t-out="subtotal['base_amount_currency']" t-options="as_money"/></td></tr>
+                                <tr t-foreach="subtotal['tax_groups']" t-as="group">
+                                    <td><span t-out="group['group_name']"/><t t-if="not totals['same_tax_base'] and group['display_base_amount_currency'] is not False"> on <span t-out="group['display_base_amount_currency']" t-options="as_money"/></t></td>
+                                    <td><span t-out="group['tax_amount_currency']" t-options="as_money"/></td>
+                                </tr>
+                            </t>
+                            <tr t-if="'cash_rounding_base_amount_currency' in totals"><td>Rounding</td><td><span t-out="totals['cash_rounding_base_amount_currency']" t-options="as_money"/></td></tr>
+                            <tr class="nm_gap"><td colspan="2"/></tr>
+                            <tr class="nm_grand o_total"><td>Total<small t-if="o.amount_tax"><t t-if="nm['is_vat']">incl. VAT</t><t t-else="">incl. tax</t></small></td><td><span t-out="totals['total_amount_currency']" t-options="as_money"/></td></tr>
+                            <tr class="nm_gap"><td colspan="2"/></tr>
+                            <t t-if="print_with_payments and o.payment_state != 'invoicing_legacy'">
+                                <t t-set="payments_vals" t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
+                                <t t-foreach="payments_vals" t-as="payment">
+                                    <tr t-if="not payment['is_exchange']"><td><t t-if="payment['is_refund']">Reversed on </t><t t-else="">Paid on </t><span t-out="payment['date']" t-options="{'widget': 'date'}"/></td><td>− <span t-out="payment['amount']" t-options="as_money"/></td></tr>
+                                </t>
+                                <tr t-if="payments_vals or (o.state == 'posted' and o._nc_print_shows_payment_status())" class="nm_due o_nc_amount_due"><td>Amount Due</td><td><span t-field="o.amount_residual"/></td></tr>
+                            </t>
+                        </table>
+                        <t t-if="o.tax_totals and o.tax_totals.get('display_in_company_currency')">
+                            <t t-set="tax_totals" t-value="o.tax_totals"/>
+                            <t t-call="account.document_tax_totals_company_currency_template"/>
+                        </t>
+                    </td>
+                </tr></table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_invoice_modern_choice" inherit_id="account.report_invoice">
+        <xpath expr="//t[@t-call='account.report_invoice_document']" position="after">
+            <t t-elif="o._get_name_invoice_report() == 'ncollection_account_invoice_layout.report_invoice_modern'"
+               t-call="ncollection_account_invoice_layout.report_invoice_modern" t-lang="lang"/>
+        </xpath>
+    </template>
+</odoo>

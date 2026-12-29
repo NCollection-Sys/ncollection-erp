@@ -724,9 +724,10 @@ msgid "Left"
 msgstr "يسار"
 
 #. module: ncollection_branding
-#: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc
-#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_system_logo
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_document_type__nc_logo_source
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__nc_system_logo
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc_modern
 msgid "Logo"
 msgstr "الشعار"
 
@@ -757,6 +758,7 @@ msgstr ""
 
 #. module: ncollection_branding
 #: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc_modern
 msgid "Page <span class=\"page\"/> / <span class=\"topage\"/>"
 msgstr "صفحة <span class=\"page\"/> / <span class=\"topage\"/>"
 
@@ -2759,3 +2761,90 @@ msgstr "شكل الشريط العلوي"
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_marker__underline
 msgid "Underline"
 msgstr "خط سفلي"
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/product_branding.py:0
+#: code:addons/ncollection_branding/models/res_company.py:0
+msgid ""
+"%(value)r is not a valid colour for '%(field)s'. Use a 6-digit hex colour "
+"such as #0D7FA5."
+msgstr "القيمة %(value)r ليست لونًا صالحًا للحقل '%(field)s'. استخدم لونًا من ستة رموز مثل ‎#0D7FA5."
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/document_print_template.py:0
+msgid "A colour is a 6-digit hex value such as #0D7FA5."
+msgstr "اللون قيمة من ستة رموز مثل ‎#0D7FA5."
+
+#. module: ncollection_branding
+#. odoo-python
+#: code:addons/ncollection_branding/models/res_users_color_scheme.py:0
+msgid "Choose light or dark."
+msgstr "اختر الوضع الفاتح أو الداكن."
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_users__nc_color_scheme
+msgid "Colour scheme"
+msgstr "نظام الألوان"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_users__nc_color_scheme__dark
+msgid "Dark"
+msgstr "داكن"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/color_scheme/color_scheme.js:0
+msgid "Dark mode"
+msgstr "الوضع الداكن"
+
+#. module: ncollection_branding
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__res_users__nc_color_scheme__light
+msgid "Light"
+msgstr "فاتح"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/color_scheme/color_scheme.js:0
+msgid "Light mode"
+msgstr "الوضع الفاتح"
+
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/js/white_label.js:0
+msgid "My Preferences"
+msgstr "تفضيلاتي"
+
+#. module: ncollection_branding
+#: model_terms:ir.ui.view,arch_db:ncollection_branding.external_layout_nc_modern
+msgid "Thank you for your business"
+msgstr "شكرًا لتعاملكم معنا"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_res_company__nc_primary_color
+msgid ""
+"The company's own colour: the top bar is made from it. 6-digit hex, e.g. "
+"#0D7FA5. Leave empty for the system default."
+msgstr "لون الشركة: الشريط العلوي مبني عليه. ستة رموز مثل ‎#0D7FA5. اتركه فارغًا لاستخدام لون النظام."
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__secondary_color
+msgid ""
+"The system's accent colour (links and highlights on the same surfaces). "
+"6-digit hex, e.g. #0D7FA5."
+msgstr "لون التمييز في النظام (الروابط والإبراز على نفس الأسطح). ستة رموز مثل ‎#0D7FA5."
+
+#. module: ncollection_branding
+#: model:ir.model.fields,help:ncollection_branding.field_ncollection_product_branding__primary_color
+msgid ""
+"The system's main colour: the sign-in page, error pages, e-mail frame and "
+"the browser's theme colour, and the workspace colour wherever a tenant has "
+"not chosen its own. 6-digit hex, e.g. #0D7FA5."
+msgstr "اللون الرئيسي للنظام: صفحة الدخول وصفحات الأخطاء وإطار البريد ولون المتصفح، ولون مساحة العمل عند من لم يختر لونه. ستة رموز مثل ‎#0D7FA5."
+
+#. module: ncollection_branding
+#: model:ir.model,name:ncollection_branding.model_ir_ui_view
+msgid "View"
+msgstr "عرض"
+

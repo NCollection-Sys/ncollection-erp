@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- THE PRINTED COPY OF A UAE E-INVOICE (Settings > E-Invoicing > Printed copy). The fields the Ministry of Finance makes
+         mandatory for a tax invoice, taken from the document that became the XML (models/print_electronic.py). It has its
+         own header, so it looks the same whichever layout the company's other documents use. Tables only: the PDF engine
+         has no flexbox. No QR code unless the company asks for the optional check code (Guidelines V2.1, 5.3). -->
+    <template id="einvoice_css">
+        <style>
+            .o_nc_ei { font-size: 8.6pt; color: #14232c; }
+            .o_nc_ei table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0; }
+            .o_nc_ei .num { direction: ltr; unicode-bidi: embed; }
+            .o_nc_ei .ei_band td { height: 1.7mm; padding: 0; font-size: 0; line-height: 0; }
+            .o_nc_ei .ei_head td { vertical-align: middle; padding-top: 3mm; }
+            .o_nc_ei .ei_tile { background: #0a5878; border-radius: 3mm; padding: 1.3mm; text-align: center; }
+            .o_nc_ei .ei_plate { background: #ffffff; border-radius: 2mm; height: 11mm; line-height: 11mm; overflow: hidden; }
+            .o_nc_ei .ei_plate img { max-height: 9.6mm; max-width: 32mm; vertical-align: middle; }
+            .o_nc_ei .ei_initial { height: 11mm; line-height: 11mm; color: #ffffff; font-size: 17pt; font-weight: bold; }
+            .o_nc_ei .ei_co { font-size: 8pt; color: #5b6b75; line-height: 1.45; }
+            .o_nc_ei .ei_co strong { display: block; font-size: 12pt; color: #14232c; }
+            .o_nc_ei .ei_title { font-size: 15.5pt; font-weight: bold; color: #0a5878; line-height: 1.25; }
+            .o_nc_ei .ei_no { font-size: 10.5pt; font-weight: bold; }
+            .o_nc_ei .ei_k { display: block; font-size: 7.2pt; color: #6b7b86; line-height: 1.35; }
+            .o_nc_ei .ei_v { font-size: 8.8pt; font-weight: bold; }
+            .o_nc_ei .ei_strip { border-radius: 2.4mm; padding: 2mm 3mm; margin: 0 0 3mm 0; font-size: 7.8pt; }
+            .o_nc_ei .ei_strip b { display: block; font-size: 8.8pt; }
+            .o_nc_ei .ei_strip td { vertical-align: middle; }
+            .o_nc_ei .ei_ok { background: #eaf6f0; border: 1px solid #cfe9dc; color: #1f5d43; }
+            .o_nc_ei .ei_wait { background: #f3f7f9; border: 1px solid #dbe6ec; color: #45545e; }
+            .o_nc_ei .ei_test { background: #fff6e6; border: 1px solid #f6d9a6; color: #7a4c06; }
+            .o_nc_ei .ei_pint { background: #ffffff; border: 1px solid #bfe4ef; border-radius: 1.4mm; color: #0a5878; font-weight: bold; padding: 0.6mm 2mm; white-space: nowrap; }
+            .o_nc_ei .ei_box { border: 1px solid #dbe6ec; border-radius: 3mm; padding: 1.6mm 3mm; margin: 0 0 3mm 0; }
+            .o_nc_ei .ei_box td { padding: 1.1mm 0; vertical-align: top; }
+            .o_nc_ei .ei_h { font-size: 8pt; font-weight: bold; color: #0a5878; }
+            .o_nc_ei .ei_name { font-size: 10.4pt; font-weight: bold; }
+            .o_nc_ei .ei_lines { margin: 1mm 0 4mm 0; }
+            .o_nc_ei .ei_lines th, .o_nc_ei .ei_tax th { background: #f1f7fa; color: #0a5878; font-size: 7.6pt; font-weight: bold; padding: 2mm; border-bottom: 0.3mm solid #cfdde5; text-align: <t t-out="end"/>; white-space: nowrap; }
+            .o_nc_ei .ei_lines td, .o_nc_ei .ei_tax td { padding: 2mm; border-bottom: 0.2mm solid #e6eef2; vertical-align: top; text-align: <t t-out="end"/>; }
+            .o_nc_ei .ei_lines tr, .o_nc_ei .ei_tax tr { page-break-inside: avoid; }
+            .o_nc_ei thead { display: table-header-group; }
+            .o_nc_ei th.st, .o_nc_ei td.st { text-align: <t t-out="start"/> !important; }
+            .o_nc_ei .ei_small { font-size: 7.4pt; color: #7e8e98; }
+            .o_nc_ei .ei_bottom { page-break-inside: avoid; }
+            .o_nc_ei .ei_bottom td.half { vertical-align: top; }
+            .o_nc_ei .ei_tot { border: 1px solid #dbe6ec; border-radius: 3mm; overflow: hidden; }
+            .o_nc_ei .ei_tot td { padding: 1.7mm 3mm; border-bottom: 0.2mm solid #e6eef2; }
+            .o_nc_ei .ei_tot td + td { text-align: <t t-out="end"/>; white-space: nowrap; }
+            .o_nc_ei .ei_tot tr.gt td { background: #fff4df; font-weight: bold; font-size: 11.4pt; color: #0a5878; }
+            .o_nc_ei .ei_tot tr.due td { background: #0a5878; color: #ffffff; font-weight: bold; font-size: 10pt; border: 0; }
+            .o_nc_ei.ei_foot { font-size: 7.2pt; color: #5b6b75; }
+            .o_nc_ei.ei_foot table { border-top: 0.5mm solid #0a5878; }
+            .o_nc_ei.ei_foot td { padding-top: 1.6mm; vertical-align: top; }
+        </style>
+    </template>
+
+    <template id="report_einvoice_document">
+        <t t-set="o" t-value="o.with_context(lang=lang)"/>
+        <t t-set="ei" t-value="o._nc_electronic_print()"/>
+        <t t-set="company" t-value="o.company_id.sudo()"/>
+        <t t-set="nc_opts" t-value="o.env['ncollection.document.type']._nc_print_options(o, company)"/>
+        <t t-set="rtl" t-value="o._nc_print_direction() == 'rtl'"/>
+        <t t-set="dir" t-value="'rtl' if rtl else 'ltr'"/>
+        <t t-set="start" t-value="'right' if rtl else 'left'"/>
+        <t t-set="end" t-value="'left' if rtl else 'right'"/>
+
+        <div t-attf-class="header o_nc_doc o_nc_ei o_company_#{company.id}_layout" t-att-dir="dir">
+            <t t-call="ncollection_branding.nc_document_css"/>
+            <t t-call="ncollection_uae_einvoicing.einvoice_css"/>
+            <table class="ei_band"><tr><td style="background: #0a5878; width: 86%;"/><td style="background: #f4a62a; width: 14%;"/></tr></table>
+            <table class="ei_head"><tr>
+                <td t-attf-style="width: {{ 36 if nc_opts['modern']['wide_logo'] else 14 }}mm;">
+                    <div class="ei_tile">
+                        <div t-if="nc_opts['logo']" class="ei_plate"><img t-att-src="image_data_uri(nc_opts['logo'])" alt="Logo"/></div>
+                        <div t-else="" class="ei_initial" t-out="(company.name or '?')[:1].upper()"/>
+                    </div>
+                </td>
+                <td class="ei_co" t-attf-style="padding-#{start}: 3.2mm; text-align: #{start};"><strong t-out="company.name"/><t t-out="ei['seller']['address']"/></td>
+                <td t-attf-style="text-align: #{end};">
+                    <div class="ei_title"><t t-if="ei['credit']">Electronic Tax Credit Note</t><t t-else="">Electronic Tax Invoice</t></div>
+                    <div class="ei_no num" t-out="ei['number']"/>
+                </td>
+            </tr></table>
+        </div>
+
+        <div t-attf-class="article o_nc_doc o_nc_ei o_company_#{company.id}_layout" t-att-dir="dir" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-data-oe-lang="lang">
+            <t t-call="ncollection_branding.nc_document_css"/>
+            <t t-call="ncollection_uae_einvoicing.einvoice_css"/>
+            <div class="page">
+                <div t-attf-class="ei_strip {{ 'ei_test' if ei['test'] else 'ei_ok' if ei['sent'] else 'ei_wait' }}">
+                    <table><tr>
+                        <td>
+                            <b t-if="ei['test']">Test document: sent to the provider's test environment, no tax invoice</b>
+                            <b t-elif="ei['sent'] and ei['reported']">Sent through the accredited service provider and accepted by the FTA</b>
+                            <b t-elif="ei['sent']">Sent through the accredited service provider</b>
+                            <b t-else="">Passed the official validation, not sent yet</b>
+                            <span t-if="ei['provider']">Provider: <span t-out="ei['provider']"/></span><span t-if="ei['message_id']"> · Message ID: <span class="num" t-out="ei['message_id']"/></span><span t-if="ei['sent_at']"> · <span class="num" t-out="ei['sent_at']"/></span>
+                        </td>
+                        <td t-attf-style="width: 22mm; text-align: #{end};"><span class="ei_pint">PINT AE</span></td>
+                    </tr></table>
+                </div>
+
+                <div class="ei_box"><table>
+                    <tr>
+                        <td style="width: 25%;"><span class="ei_k"><t t-if="ei['credit']">Credit Note Number</t><t t-else="">Invoice Number</t></span><span class="ei_v num" t-out="ei['number']"/></td>
+                        <td style="width: 25%;"><span class="ei_k">Issue Date</span><span class="ei_v" t-out="ei['issue_date']"/></td>
+                        <td style="width: 25%;"><span class="ei_k">Supply Date</span><span class="ei_v" t-out="ei['supply_date']"/></td>
+                        <td style="width: 25%;"><t t-if="ei['due_date']"><span class="ei_k">Due Date</span><span class="ei_v" t-out="ei['due_date']"/></t></td>
+                    </tr>
+                    <tr>
+                        <td><span class="ei_k">Document Type</span><span class="ei_v"><span class="num" t-out="ei['type']"/> · <t t-if="ei['credit']">Tax credit note</t><t t-else="">Tax invoice</t></span></td>
+                        <td><span class="ei_k">Transaction Type</span><span class="ei_v"><span class="num" t-out="ei['transaction']"/> · <t t-out="ei['transaction_name']"/></span></td>
+                        <td><span class="ei_k">Currency</span><span class="ei_v"><t t-out="ei['currency']"/><t t-if="ei['rate']"> · <span class="num" t-out="ei['rate']"/></t></span></td>
+                        <td><t t-if="ei['preceding']"><span class="ei_k">Original Invoice</span><span class="ei_v num" t-out="ei['preceding']"/></t><t t-elif="ei['reference']"><span class="ei_k">Reference</span><span class="ei_v num" t-out="ei['reference']"/></t></td>
+                    </tr>
+                </table></div>
+
+                <table><tr>
+                    <t t-foreach="[ei['seller'], ei['buyer']]" t-as="party">
+                        <td t-if="party_index" style="width: 3%;"/>
+                        <td style="width: 48.5%; vertical-align: top;"><div class="ei_box" style="min-height: 36mm;">
+                            <div class="ei_h"><t t-if="party_index">Buyer</t><t t-else="">Seller</t></div>
+                            <div class="ei_name"><span t-attf-class="{{ 'num' if party['name'].isascii() else '' }}" t-out="party['name']"/></div>
+                            <table>
+                                <tr>
+                                    <td style="width: 50%;"><span class="ei_k">Tax Registration Number (TRN)</span><span class="ei_v num" t-out="party['trn'] or '-'"/></td>
+                                    <td><span class="ei_k">Electronic Address</span><span class="ei_v num" t-out="party['endpoint'] or '-'"/></td>
+                                </tr>
+                                <tr>
+                                    <td><t t-if="party['registry']"><span class="ei_k">Legal Registration</span><span class="ei_v num" t-out="party['registry']"/><span class="ei_k"><span t-attf-class="{{ 'num' if party['authority'].isascii() else '' }}" t-out="party['authority']"/></span></t></td>
+                                    <td><span class="ei_k">Address</span><span t-out="party['address']"/></td>
+                                </tr>
+                            </table>
+                        </div></td>
+                    </t>
+                </tr></table>
+
+                <table class="ei_lines">
+                    <thead><tr>
+                        <th class="st">#</th><th class="st" style="width: 36%;">Description</th><th>Quantity</th><th>Unit</th><th>Unit Price</th><th>Net Amount</th><th>VAT</th><th>VAT Amount</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr t-foreach="ei['lines']" t-as="line">
+                            <td class="st" t-out="line['id']"/>
+                            <td class="st"><strong t-attf-class="{{ 'num' if line['name'].isascii() else '' }}" t-out="line['name']"/><div t-if="line['code']" class="ei_small"><span class="num" t-out="line['code']"/></div><div t-if="line['reason']" class="ei_small" t-out="line['reason']"/></td>
+                            <td><span class="num" t-out="line['quantity']"/></td>
+                            <td><span class="num" t-out="line['unit']"/></td>
+                            <td><span class="num" t-out="line['price']"/></td>
+                            <td><span class="num" t-out="line['net']"/></td>
+                            <td style="white-space: nowrap;"><span class="num" t-out="line['vat']"/></td>
+                            <td><span class="num" t-out="line['tax']"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="ei_bottom"><tr>
+                    <td class="half" style="width: 52%;">
+                        <div class="ei_h" style="margin-bottom: 1mm;">VAT Breakdown</div>
+                        <table class="ei_tax">
+                            <thead><tr><th class="st">Category</th><th>Rate</th><th>Taxable Amount</th><th>VAT Amount</th></tr></thead>
+                            <tbody><tr t-foreach="ei['breakdown']" t-as="row"><td class="st"><span class="num" t-out="row['category']"/> · <t t-out="row['name']"/></td><td><span class="num" t-out="row['rate']"/></td><td><span class="num" t-out="row['taxable']"/></td><td><span class="num" t-out="row['tax']"/></td></tr></tbody>
+                        </table>
+                        <t t-if="ei['means']">
+                            <div class="ei_h" style="margin: 4mm 0 1mm 0;">Payment</div>
+                            <table><tr>
+                                <td style="width: 45%;"><span class="ei_k">Payment Means</span><span class="ei_v"><span class="num" t-out="ei['means']"/> · <t t-out="ei['means_name']"/></span></td>
+                                <td><t t-if="ei['account']"><span class="ei_k">Account Number (IBAN)</span><span class="ei_v num" t-out="ei['account']"/></t></td>
+                            </tr></table>
+                        </t>
+                        <div t-if="ei['note']" style="margin-top: 3mm;" t-out="ei['note']"/>
+                        <table t-if="ei['qr']" style="margin-top: 4mm;"><tr>
+                            <td style="width: 25mm;"><img t-att-src="ei['qr']" alt="" style="width: 22mm; height: 22mm;"/></td>
+                            <td class="ei_small" style="vertical-align: middle;"><strong>Check code</strong><br/>On the printed copy only. It is not part of the official e-invoice.</td>
+                        </tr></table>
+                    </td>
+                    <td style="width: 4%;"/>
+                    <td class="half"><div class="ei_tot"><table>
+                        <tr><td>Sum of Net Amounts</td><td><span class="num" t-out="ei['net_sum']"/></td></tr>
+                        <tr t-if="ei['allowances']"><td>Discounts</td><td><span class="num">-<t t-out="ei['allowances']"/></span></td></tr>
+                        <tr t-if="ei['charges']"><td>Charges</td><td><span class="num" t-out="ei['charges']"/></td></tr>
+                        <tr><td>Total without VAT</td><td><span class="num" t-out="ei['without_vat']"/></td></tr>
+                        <tr><td>Total VAT</td><td><span class="num" t-out="ei['vat']"/></td></tr>
+                        <tr t-if="ei['vat_aed']"><td>Total VAT in AED</td><td><span class="num" t-out="ei['vat_aed']"/></td></tr>
+                        <tr class="gt"><td>Total with VAT</td><td><span class="num"><t t-out="ei['currency']"/> <t t-out="ei['with_vat']"/></span></td></tr>
+                        <tr><td>Paid</td><td><span class="num" t-out="ei['paid']"/></td></tr>
+                        <tr class="due"><td>Amount Due</td><td><span class="num"><t t-out="ei['currency']"/> <t t-out="ei['due']"/></span></td></tr>
+                    </table></div></td>
+                </tr></table>
+            </div>
+        </div>
+
+        <div t-attf-class="footer o_nc_doc o_nc_ei ei_foot o_company_#{company.id}_layout" t-att-dir="dir">
+            <t t-call="ncollection_branding.nc_document_css"/>
+            <t t-call="ncollection_uae_einvoicing.einvoice_css"/>
+            <table><tr>
+                <td t-attf-style="width: 56%; text-align: #{start};">A readable copy of the e-invoice. The original is the XML document.</td>
+                <td style="text-align: center;"><span class="num" t-out="ei['profile']"/></td>
+                <td t-attf-style="white-space: nowrap; text-align: #{end};"><t t-if="report_type == 'pdf'">Page <span class="page"/> / <span class="topage"/></t></td>
+            </tr></table>
+        </div>
+    </template>
+
+    <template id="report_einvoice_choice" inherit_id="account.report_invoice">
+        <xpath expr="//t[@t-call='account.report_invoice_document']" position="after">
+            <t t-elif="o._get_name_invoice_report() == 'ncollection_uae_einvoicing.report_einvoice_document'"
+               t-call="ncollection_uae_einvoicing.report_einvoice_document" t-lang="lang"/>
+        </xpath>
+    </template>
+</odoo>

@@ -23,6 +23,7 @@ from odoo.addons.ncollection_core.models.settings_policy import CAPABILITIES, LE
 # `sale_management`, and made the receipts grant impossible (found by the platform-to-tenant integration check).
 SECTION_MODULE = {
     'accounting_defaults': 'account',
+    'einvoicing': 'ncollection_uae_einvoicing',
     'audit_log': 'ncollection_audit',
     'ai': 'ncollection_ai',
     'sales': 'sale',

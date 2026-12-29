@@ -204,8 +204,7 @@ msgid ""
 msgstr "أرصدة هذه السنة والسنة السابقة، ومن راجعها وما الذي تم فحصه."
 
 #. module: ncollection_account_closing
-#. odoo-python
-#: code:addons/ncollection_account_closing/models/tax_return.py:0
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__code__bank
 msgid "Bank transactions not matched"
 msgstr "حركات بنكية غير مطابقة"
 
@@ -471,8 +470,7 @@ msgid "Draft"
 msgstr "مسودة"
 
 #. module: ncollection_account_closing
-#. odoo-python
-#: code:addons/ncollection_account_closing/models/tax_return.py:0
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__code__drafts
 msgid "Draft entries in the period"
 msgstr "قيود مسودة في الفترة"
 
@@ -494,8 +492,7 @@ msgid "During"
 msgstr "لمدة"
 
 #. module: ncollection_account_closing
-#. odoo-python
-#: code:addons/ncollection_account_closing/models/tax_return.py:0
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__code__earlier
 msgid "Earlier returns not submitted"
 msgstr "إقرارات سابقة لم تُقدَّم"
 
@@ -674,8 +671,7 @@ msgid "Invoice"
 msgstr "الفاتورة"
 
 #. module: ncollection_account_closing
-#. odoo-python
-#: code:addons/ncollection_account_closing/models/tax_return.py:0
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__code__untaxed
 msgid "Invoices and bills with a line that has no tax"
 msgstr "فواتير بها بند بدون ضريبة"
 
@@ -1304,8 +1300,7 @@ msgid "Submitted"
 msgstr "مُقدَّم"
 
 #. module: ncollection_account_closing
-#. odoo-python
-#: code:addons/ncollection_account_closing/models/tax_return.py:0
+#: model:ir.model.fields.selection,name:ncollection_account_closing.selection__ncollection_tax_return_check__code__trn
 msgid "Suppliers with input tax and no tax number"
 msgstr "موردون لديهم ضريبة مدخلات وبدون رقم ضريبي"
 

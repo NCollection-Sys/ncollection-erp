@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- The queue application has no Arabic catalogue of its own. -->
+    <function model="ir.ui.menu" name="_nc_set_menu_translation" eval="('queue_job.menu_queue_job_root', 'ar_001', 'قائمة المهام الآلية')"/>
     <!-- Platform Summary: "My Companies". A plain list of the tenants THIS platform administrator is authorised for
          (registry read; no tenant database is opened to draw it). "Enter Company" is a server-checked action. -->
     <record id="view_ncollection_platform_summary_companies" model="ir.ui.view">

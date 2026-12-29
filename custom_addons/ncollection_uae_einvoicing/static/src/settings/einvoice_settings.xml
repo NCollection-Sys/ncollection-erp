@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_uae_einvoicing.Settings">
+        <div class="o_nc_eis" t-if="data">
+            <div t-if="!data.licensed" class="alert alert-warning" role="status">UAE e-invoicing is not part of this workspace's subscription.</div>
+
+            <section>
+                <h3>E-Invoicing</h3>
+                <label class="o_nc_eis_row">
+                    <span class="form-check form-switch"><input type="checkbox" class="form-check-input" name="enabled" t-att-checked="data.config.enabled" t-att-disabled="!data.editable or state.busy" t-on-change="(ev) => this.change(ev, 'enabled', ev.target.checked)"/></span>
+                    <span class="o_nc_eis_grow"><b>Turn on e-invoicing</b><small>Invoices and credit notes go to the accredited service provider in the official PINT AE format.</small></span>
+                    <span t-attf-class="o_nc_eis_pill {{ data.config.enabled ? 'ok' : 'mute' }}"><t t-if="data.config.enabled">On</t><t t-else="">Off</t></span>
+                </label>
+                <p t-if="data.unmapped_taxes" class="o_nc_eis_warn"><t t-esc="data.unmapped_taxes"/> sales taxes have no VAT category yet, so invoices that use them are not sent. <a href="#" t-on-click.prevent="() => this.link('tax_map')">Open tax mapping</a></p>
+            </section>
+
+            <section>
+                <h3>Accredited Service Providers</h3>
+                <div class="o_nc_eis_cards">
+                    <article t-foreach="data.providers" t-as="provider" t-key="provider.id" t-att-class="{ in_use: provider.in_use }">
+                        <header><b t-esc="provider.name"/>
+                            <span t-if="provider.in_use" class="o_nc_eis_pill ok">In use</span>
+                            <span t-else="" class="o_nc_eis_pill mute" t-esc="provider.state"/>
+                        </header>
+                        <dl>
+                            <dt>Provider</dt><dd t-esc="provider.adapter or '-'"/>
+                            <dt>Environment</dt><dd><t t-if="provider.environment === 'production'">Production<t t-if="!provider.confirmed"> (not confirmed)</t></t><t t-elif="provider.environment === 'test'">Test</t><t t-else="">-</t></dd>
+                            <dt>Connection</dt><dd><span t-if="provider.check" t-attf-class="o_nc_eis_pill {{ provider.check === 'ok' ? 'ok' : provider.check === 'failed' ? 'bad' : 'wait' }}" t-esc="provider.check_label"/><t t-else="">Not checked</t></dd>
+                            <dt>Last sent</dt><dd t-esc="when(provider.last_sent_at)"/>
+                        </dl>
+                        <p t-if="provider.check_error" class="o_nc_eis_error" t-esc="provider.check_error"/>
+                        <footer>
+                            <button type="button" class="btn btn-secondary btn-sm" t-att-disabled="!data.editable" t-on-click="() => this.check(provider)">Test Connection</button>
+                            <button type="button" class="btn btn-link btn-sm" t-on-click="() => this.openProvider(provider)">Settings</button>
+                        </footer>
+                    </article>
+                    <p t-if="!data.providers.length" class="text-muted mb-0">No service provider yet.</p>
+                </div>
+                <p class="o_nc_eis_links">
+                    <a t-if="data.editable" href="#" t-on-click.prevent="() => this.link('new_provider')">Add a service provider</a>
+                    <a href="#" t-on-click.prevent="() => this.link('providers')">All connections</a>
+                    <a href="#" t-on-click.prevent="refresh">Refresh</a>
+                </p>
+                <p class="text-muted small mb-0">A company sends through one provider at a time. To change it, open the new one's settings: it is checked and approved there before it replaces the current one.</p>
+            </section>
+
+            <section>
+                <h3>Company Details on the E-Invoice</h3>
+                <div class="o_nc_eis_grid">
+                    <label t-foreach="identifiers" t-as="field" t-key="field.name">
+                        <span t-esc="field.label"/>
+                        <input type="text" class="form-control" dir="ltr" t-att-name="field.name" t-att-maxlength="field.length" t-att-readonly="!data.editable" t-model="state.details[field.name]"/>
+                    </label>
+                    <label>
+                        <span>Registration type</span>
+                        <select class="form-select" name="nc_legal_reg_type" t-att-disabled="!data.editable" t-model="state.details.nc_legal_reg_type">
+                            <option value=""/>
+                            <option t-foreach="data.reg_types" t-as="type" t-key="type[0]" t-att-value="type[0]" t-esc="type[1]"/>
+                        </select>
+                    </label>
+                    <label><span>Electronic address</span><output class="form-control-plaintext" dir="ltr" t-esc="endpoint"/></label>
+                </div>
+                <button t-if="detailsChanged" type="button" class="btn btn-primary btn-sm mt-3" t-att-disabled="state.busy" t-on-click="saveDetails">Save Company Details</button>
+            </section>
+
+            <section>
+                <h3>Sending Options</h3>
+                <label t-foreach="sending" t-as="option" t-key="option.name" class="o_nc_eis_row">
+                    <span class="form-check form-switch"><input type="checkbox" class="form-check-input" t-att-name="option.name" t-att-checked="data.config[option.name]" t-att-disabled="!data.editable or state.busy" t-on-change="(ev) => this.change(ev, option.name, ev.target.checked)"/></span>
+                    <span class="o_nc_eis_grow"><b t-esc="option.label"/><small t-esc="option.help"/></span>
+                </label>
+                <div class="o_nc_eis_row">
+                    <span class="o_nc_eis_grow"><b>Retry when sending fails</b><small>The system tries again by itself, with longer pauses each time, and never sends the same invoice twice.</small></span>
+                    <span class="o_nc_eis_pill ok">Always on</span>
+                </div>
+                <div class="o_nc_eis_grid mt-2">
+                    <label><span>Who is told about rejections and problems</span>
+                        <select class="form-select" name="alert_user_id" t-att-disabled="!data.editable or state.busy" t-on-change="(ev) => this.change(ev, 'alert_user_id', parseInt(ev.target.value) || false)">
+                            <option value="">Nobody</option>
+                            <option t-foreach="data.users" t-as="person" t-key="person[0]" t-att-value="person[0]" t-att-selected="person[0] === data.config.alert_user_id" t-esc="person[1]"/>
+                        </select>
+                    </label>
+                    <label><span>Usual way of payment</span>
+                        <select class="form-select" name="default_payment_means_code" t-att-disabled="!data.editable or state.busy" t-on-change="(ev) => this.change(ev, 'default_payment_means_code', ev.target.value or false)">
+                            <option value=""/>
+                            <option t-foreach="data.payment_means" t-as="means" t-key="means[0]" t-att-value="means[0]" t-att-selected="means[0] === data.config.default_payment_means_code" t-esc="means[1]"/>
+                        </select>
+                    </label>
+                </div>
+            </section>
+
+            <section>
+                <h3>Printed Copy</h3>
+                <div class="o_nc_eis_templates" role="radiogroup">
+                    <label t-foreach="data.templates" t-as="choice" t-key="choice[0]" t-att-class="{ chosen: data.config.print_template === choice[0] }">
+                        <span t-attf-class="o_nc_eis_thumb {{ choice[0] }}" aria-hidden="true"><i/><i/><i/><i/></span>
+                        <span><input type="radio" class="form-check-input" name="nc_eis_template" t-att-checked="data.config.print_template === choice[0]" t-att-disabled="!data.editable or state.busy" t-on-change="(ev) => this.change(ev, 'print_template', choice[0])"/> <t t-esc="choice[1]"/></span>
+                    </label>
+                </div>
+                <label class="o_nc_eis_row">
+                    <span class="form-check form-switch"><input type="checkbox" class="form-check-input" name="print_check_code" t-att-checked="data.config.print_check_code" t-att-disabled="!data.editable or state.busy" t-on-change="(ev) => this.change(ev, 'print_check_code', ev.target.checked)"/></span>
+                    <span class="o_nc_eis_grow"><b>Check code (QR) on the printed copy</b><small>Optional. The official e-invoice has no QR code; this one is on paper only and holds the invoice's number, date, total and unique ID.</small></span>
+                </label>
+                <p class="o_nc_eis_links"><a href="#" t-on-click.prevent="preview">Preview the printed copy</a></p>
+            </section>
+
+            <section>
+                <h3>Recent Sends</h3>
+                <div t-if="data.recent.length" class="table-responsive"><table class="table mb-0">
+                    <thead><tr><th>Document</th><th>Customer</th><th>Status</th></tr></thead>
+                    <tbody><tr t-foreach="data.recent" t-as="record" t-key="record.id">
+                        <td><a href="#" dir="ltr" t-on-click.prevent="() => this.openRecent(record)" t-esc="record.number"/></td>
+                        <td t-esc="record.partner"/>
+                        <td><span t-attf-class="o_nc_eis_pill {{ record.tone }}" t-esc="record.status"/> <span t-if="record.test" class="o_nc_eis_pill mute">Test</span><small t-if="record.reason" class="d-block text-muted" t-esc="record.reason"/></td>
+                    </tr></tbody>
+                </table></div>
+                <p t-else="" class="text-muted mb-0">Nothing was sent yet.</p>
+                <p class="o_nc_eis_links"><a href="#" t-on-click.prevent="() => this.link('documents')">All e-invoices</a></p>
+            </section>
+
+            <section>
+                <h3>More</h3>
+                <p class="o_nc_eis_links"><a t-foreach="lists" t-as="item" t-key="item.key" href="#" t-on-click.prevent="() => this.link(item.key)" t-esc="item.label"/></p>
+            </section>
+        </div>
+    </t>
+</templates>

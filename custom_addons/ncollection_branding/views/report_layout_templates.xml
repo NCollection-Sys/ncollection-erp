@@ -90,6 +90,8 @@
             .o_report_layout_nc .o_nc_signatures { margin-top: 14mm; width: 100%; page-break-inside: avoid; }
             .o_report_layout_nc .o_nc_signatures td { width: 45%; border-top: 0.2mm solid #8a99a8; padding-top: 1.2mm; color: #5f7185; font-size: 7.8pt; }
             .o_report_layout_nc .o_nc_signatures td.o_nc_gap { width: 10%; border-top: 0; }
+            /* "[CODE] Name" in Latin letters keeps its own direction inside an Arabic document. */
+            .o_report_layout_nc:not(.o_nc_m) td[name="account_invoice_line_name"] span { display: inline-block; unicode-bidi: -webkit-plaintext; unicode-bidi: plaintext; }
             /* A block label already ends its line: the br some localisations put after it (the GCC "Invoice Date")
                added an empty one and pushed that column a line below its neighbour. */
             .o_report_layout_nc #informations strong + br { display: none; }
@@ -105,8 +107,10 @@
             <t t-if="not nc_opts['show_payment_reference']">.o_report_layout_nc [name^="payment_communication"] { display: none; }</t>
             <t t-if="nc_opts.get('image_w')">.o_report_layout_nc .o_nc_line_image_box { width: <t t-out="nc_opts['image_w']"/>mm; height: <t t-out="nc_opts['image_h']"/>mm; } .o_report_layout_nc [name="th_nc_product_image"], .o_report_layout_nc [name="td_nc_product_image"] { width: <t t-out="nc_opts['image_w']"/>mm; }</t>
             <t t-if="nc_opts['single_language']">
-            .o_report_layout_nc [name$="_ar"], .o_report_layout_nc td[name="account_invoice_line_name"] span[dir="rtl"],
-            .o_report_layout_nc #informations > div > strong:first-child { display: none; }
+            /* Only the SECOND language goes: a label or a description that stands alone is the document's own (an
+               Arabic invoice lost its product names and its date and reference labels here). */
+            .o_report_layout_nc [name$="_ar"], .o_report_layout_nc td[name="account_invoice_line_name"] span[dir="rtl"]:not(:last-of-type),
+            .o_report_layout_nc #informations > div > strong:first-child:not(:last-of-type) { display: none; }
             </t>
         </style>
     </template>

@@ -129,6 +129,7 @@ msgstr "كل خصومات البنود بدون الضريبة: ما كانت س
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_amount
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_ncollection_invoice_adjustment__amount
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_move_form_nc_invoice_layout
 msgid "Amount"
 msgstr "المبلغ"
@@ -385,6 +386,7 @@ msgstr "التعريف"
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields,field_description:ncollection_account_invoice_layout.field_account_move_line__nc_discount_amount
 #: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_invoice_adjustment_type__kind__discount
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_move_form_nc_invoice_layout
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_invoice_calculation_rules_form
 msgid "Discount"
@@ -900,6 +902,7 @@ msgid "Supplier bills only"
 msgstr "فواتير الموردين فقط"
 
 #. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_invoice_calculation_rules_form
 msgid "Tax"
 msgstr "الضريبة"
@@ -998,6 +1001,7 @@ msgid "There is already a preference for this company, user and list."
 msgstr "يوجد تفضيل بالفعل لهذه الشركة وهذا المستخدم وهذه القائمة."
 
 #. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_nc_invoice_calculation_rules_form
 msgid "Total"
 msgstr "الإجمالي"
@@ -1130,6 +1134,7 @@ msgid "Product image"
 msgstr "صورة المنتج"
 
 #. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
 #: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.view_move_form_nc_line_tools
 msgid "Image"
 msgstr "الصورة"
@@ -1300,11 +1305,13 @@ msgstr "القيد"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__in_invoice
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
 msgid "Supplier Bill"
 msgstr "فاتورة مورد"
 
 #. module: ncollection_account_invoice_layout
 #: model:ir.model.fields.selection,name:ncollection_account_invoice_layout.selection__ncollection_form_layout__form_type__in_refund
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
 msgid "Supplier Credit Note"
 msgstr "إشعار دائن من المورد"
 
@@ -1917,3 +1924,249 @@ msgid ""
 "\"%(charge)s\" of order %(order)s was invoiced again after this credit note, so the credit note "
 "cannot be deleted. Cancel or credit the later invoice first."
 msgstr "تمت فوترة \"%(charge)s\" من الأمر %(order)s مرة أخرى بعد هذا الإشعار الدائن، لذلك لا يمكن حذف الإشعار. ألغِ الفاتورة الأحدث أو أصدر لها إشعارًا دائنًا أولًا."
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<br/>Scan this code with your banking application"
+msgstr "<br/>امسح الرمز بتطبيق البنك"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<br/>Scan to pay online"
+msgstr "<br/>امسح للدفع عبر الإنترنت"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Customer Code</span>"
+msgstr "<span class=\"nm_k\">كود العميل</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Due Date</span>"
+msgstr "<span class=\"nm_k\">تاريخ الاستحقاق</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Exchange Rate</span>"
+msgstr "<span class=\"nm_k\">سعر الصرف</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Incoterm</span>"
+msgstr "<span class=\"nm_k\">شرط التجارة الدولي</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Reference</span>"
+msgstr "<span class=\"nm_k\">المرجع</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Source</span>"
+msgstr "<span class=\"nm_k\">المصدر</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Status</span>"
+msgstr "<span class=\"nm_k\">الحالة</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_k\">Supply Date</span>"
+msgstr "<span class=\"nm_k\">تاريخ التوريد</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_label\">Amount in words</span><br/>"
+msgstr "<span class=\"nm_label\">المبلغ بالحروف</span><br/>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_label\">Notes</span>"
+msgstr "<span class=\"nm_label\">ملاحظات</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_label\">Payment details</span><br/>"
+msgstr "<span class=\"nm_label\">بيانات الدفع</span><br/>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_label\">Payment terms</span>"
+msgstr "<span class=\"nm_label\">شروط الدفع</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "<span class=\"nm_label\">Shipping Address</span>"
+msgstr "<span class=\"nm_label\">عنوان الشحن</span>"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Amount Due"
+msgstr "المبلغ المستحق"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Bill to"
+msgstr "فاتورة إلى"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Cancelled Credit Note"
+msgstr "إشعار دائن ملغى"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Cancelled Invoice"
+msgstr "فاتورة ملغاة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Credit Note"
+msgstr "إشعار دائن"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Credit Note Date"
+msgstr "تاريخ الإشعار الدائن"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Description"
+msgstr "الوصف"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Draft Credit Note"
+msgstr "مسودة إشعار دائن"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Draft Invoice"
+msgstr "مسودة فاتورة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Invoice"
+msgstr "فاتورة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Invoice Date"
+msgstr "تاريخ الفاتورة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Paid on"
+msgstr "مدفوع في"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Proforma"
+msgstr "مبدئية"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Proforma Invoice"
+msgstr "فاتورة مبدئية"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Quote when paying:"
+msgstr "اذكر عند الدفع:"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Receipt"
+msgstr "إيصال"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Reversed on"
+msgstr "معكوس في"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Rounding"
+msgstr "التقريب"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Self Billing"
+msgstr "فوترة ذاتية"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Self Billing Credit Note"
+msgstr "إشعار دائن بالفوترة الذاتية"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Supplier"
+msgstr "المورّد"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Tax Amount"
+msgstr "مبلغ الضريبة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Tax Credit Note"
+msgstr "إشعار دائن ضريبي"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Tax Invoice"
+msgstr "فاتورة ضريبية"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "VAT"
+msgstr "الضريبة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "VAT Amount"
+msgstr "مبلغ الضريبة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "due if paid before"
+msgstr "مستحق إذا دُفع قبل"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "due on"
+msgstr "مستحق في"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "incl. VAT"
+msgstr "شامل ضريبة القيمة المضافة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "incl. tax"
+msgstr "شامل الضريبة"
+
+#. module: ncollection_account_invoice_layout
+#: model_terms:ir.ui.view,arch_db:ncollection_account_invoice_layout.report_invoice_modern
+msgid "on"
+msgstr "على"
+

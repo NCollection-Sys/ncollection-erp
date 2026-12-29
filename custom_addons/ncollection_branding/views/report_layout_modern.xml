@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- THE MODERN DOCUMENT LAYOUT: one more choice in Configure Document Layout, beside Professional and Odoo's own (none of
+         them changes). The logo on a tile and the company at the start, the document's title and number at the end, a thin
+         rule with a short saffron end, a filled table header, calm rows and the total set apart. Every document prints with
+         it; the invoice has a body of its own (ncollection_account_invoice_layout). It obeys the same Print Settings as
+         Professional (one resolver, ``_nc_print_options``) and builds on its style block. Tables only: the PDF engine has no
+         flexbox. The colour is the company's document colour, darkened until white text reads on it. -->
+    <template id="nc_modern_css">
+        <t t-call="ncollection_branding.nc_document_css"/>
+        <t t-set="nc_c" t-value="nc_opts['modern']"/>
+        <style>
+            .o_nc_m { font-size: 9pt; color: #14232c; }
+            .o_nc_m .nm_mute { color: #6b7b86; }
+            .o_nc_m .nm_num { direction: ltr; unicode-bidi: embed; }
+
+            /* header */
+            .o_nc_m_header td { vertical-align: middle; }
+            .o_nc_m_header .nm_tile { background: <t t-out="nc_c['deep']"/>; border-radius: 3.4mm; padding: 1.5mm; text-align: center; }
+            .o_nc_m_header .nm_plate { background: #ffffff; border-radius: 2.2mm; height: 12mm; line-height: 12mm; text-align: center; overflow: hidden; }
+            .o_nc_m_header .nm_plate img { max-height: 10.4mm; max-width: 34mm; vertical-align: middle; }
+            .o_nc_m_header .nm_initial { height: 12mm; line-height: 12mm; color: #ffffff; font-size: 18pt; font-weight: bold; }
+            .o_nc_m_header .nm_co { font-size: 8pt; line-height: 1.45; color: #55656f; }
+            .o_nc_m_header .nm_co strong { display: block; font-size: 12.5pt; line-height: 1.25; color: #14232c; }
+            .o_nc_m_header .nm_title { font-size: 17pt; font-weight: bold; line-height: 1.2; color: <t t-out="nc_c['deep']"/>; }
+            .o_nc_m_header .nm_title .o_nc_document_title { display: block; }
+            .o_nc_m_header .nm_no { margin-top: 0.8mm; font-size: 10.5pt; font-weight: bold; color: #14232c; }
+            .o_nc_m_header .nm_rule { width: 100%; margin-top: 3.4mm; }
+            .o_nc_m_header .nm_rule td { height: 0.8mm; padding: 0; font-size: 0; line-height: 0; }
+
+            /* any document's body */
+            .o_nc_m_body h2 { font-size: 15pt; color: <t t-out="nc_c['deep']"/>; }
+            .o_nc_m_body #informations { background: #f3f7f9; border-radius: 3mm; padding: 2.6mm 1mm; margin: 2mm 0 5mm 0; }
+            .o_nc_m_body #informations strong, .o_nc_m_body .o_nc_label { color: #6b7b86; text-transform: none; letter-spacing: 0; font-size: 7.6pt; font-weight: normal; }
+            .o_nc_m_body #informations div div, .o_nc_m_body #informations span { font-weight: bold; }
+            .o_nc_m_body table.o_main_table thead th, .o_nc_m_body table.o_nc_table thead th {
+                background: <t t-out="nc_c['deep']"/>; color: #ffffff; border-bottom: 0; text-transform: none; letter-spacing: 0;
+                font-size: 8pt; padding: 2.4mm 2.4mm; border: 0; }
+            .o_nc_m_body table { border-collapse: separate; border-spacing: 0; }
+            .o_nc_m_body table.o_main_table tbody td, .o_nc_m_body table.o_nc_table tbody td { padding: 2.4mm; border-bottom: 0.2mm solid #e5edf1; }
+            .o_nc_m_body table.o_main_table tbody tr.nm_alt td { background: #f8fbfc; }
+            .o_nc_m_body table.o_main_table tr.o_line_section td, .o_nc_m_body table.o_main_table tr.o_line_subsection td { background: #eef5f8; font-weight: bold; }
+            .o_nc_m_body table.o_main_table tr.o_line_note td { background: #ffffff; color: #55656f; font-weight: normal; }
+            .o_nc_m_body th.nm_first { border-radius: <t t-out="'0 2.4mm 2.4mm 0' if nc_dir == 'rtl' else '2.4mm 0 0 2.4mm'"/>; }
+            .o_nc_m_body th.nm_last { border-radius: <t t-out="'2.4mm 0 0 2.4mm' if nc_dir == 'rtl' else '0 2.4mm 2.4mm 0'"/>; }
+            .o_nc_m_body table.o_total_table tr.o_total td, .o_nc_m_body table.o_nc_totals tr.o_nc_grand td {
+                border-top: 0.3mm solid #f6d9a6; border-bottom: 0.3mm solid #f6d9a6; background: #fff6e6; color: <t t-out="nc_c['deep']"/>; font-size: 11.5pt; }
+
+            /* footer */
+            .o_nc_m_footer, .o_nc_m_footer[dir="rtl"] { font-size: 7.6pt; color: #6b7b86; }
+            .o_nc_m_footer table { width: 100%; border-top: 0.25mm solid #dce6eb; }
+            .o_nc_m_footer td { padding-top: 1.8mm; vertical-align: top; }
+            .o_nc_m_footer .nm_thanks { color: <t t-out="nc_c['deep']"/>; font-weight: bold; font-size: 8.6pt; }
+        </style>
+    </template>
+
+    <template id="external_layout_nc_modern">
+        <t t-set="nc_opts" t-value="company.env['ncollection.document.type']._nc_print_options(o or False, company)"/>
+        <t t-set="nc_dir" t-value="nc_opts['direction'] if nc_opts['direction'] in ('ltr', 'rtl') else 'rtl' if (o and o.env['res.lang']._get_data(code=o.env.lang or 'en_US').direction == 'rtl') or (not o and company.env['res.lang']._get_data(code=company.env.lang or 'en_US').direction == 'rtl') else 'ltr'"/>
+        <t t-set="nc_start" t-value="'right' if nc_dir == 'rtl' else 'left'"/>
+        <t t-set="nc_end" t-value="'left' if nc_dir == 'rtl' else 'right'"/>
+        <t t-set="nc_vat_label" t-value="company.country_id.vat_label or 'Tax ID'"/>
+        <t t-set="nc_c" t-value="nc_opts['modern']"/>
+
+        <div t-attf-class="header o_nc_doc o_nc_header o_nc_m o_nc_m_header o_company_#{company.id}_layout" t-att-dir="nc_dir">
+            <t t-call="ncollection_branding.nc_modern_css"/>
+            <table>
+                <tr>
+                    <td t-attf-style="width: {{ 38 if nc_c['wide_logo'] else 15 }}mm;">
+                        <div class="nm_tile">
+                            <div t-if="nc_opts['logo']" class="nm_plate"><img t-att-src="image_data_uri(nc_opts['logo'])" alt="Logo"/></div>
+                            <div t-else="" class="nm_initial" t-out="(company.name or '?')[:1].upper()"/>
+                        </div>
+                    </td>
+                    <td class="nm_co" t-attf-style="width: 48%; text-align: #{nc_start}; padding: 0 3.4mm;">
+                        <strong t-out="company.name"/>
+                        <t t-if="nc_opts['show_company_details']">
+                            <t t-if="company.is_company_details_empty">
+                                <div t-if="nc_opts['company_lines']" t-out="' · '.join(nc_opts['company_lines'])"/>
+                            </t>
+                            <t t-else=""><div t-foreach="nc_c['details']" t-as="nc_line" t-out="nc_line"/></t>
+                            <div t-if="forced_vat or nc_c['trn']"><span t-out="nc_vat_label"/>: <span class="nm_num" t-out="forced_vat or nc_c['trn']"/></div>
+                        </t>
+                        <div t-if="company.report_header" t-field="company.report_header"/>
+                        <div t-if="nc_opts['header_text']" t-out="nc_opts['header_text']"/>
+                    </td>
+                    <td t-attf-style="text-align: #{nc_end};">
+                        <div t-if="nc_opts['title']" class="nm_title" t-out="nc_opts['title']"/>
+                        <div t-else="" class="nm_title" t-out="layout_document_title"/>
+                        <div t-if="nc_number or (nc_opts['title'] and o and 'name' in o._fields and o.name and o.name != '/')" class="nm_no"><span class="nm_num" t-out="nc_number or o.name"/></div>
+                    </td>
+                </tr>
+            </table>
+            <table class="nm_rule"><tr>
+                <td t-attf-style="background: {{nc_c['deep']}}; width: 90%;"/>
+                <td t-attf-style="background: #f4a62a; width: 10%;"/>
+            </tr></table>
+        </div>
+
+        <div t-attf-class="article o_nc_doc o_report_layout_nc o_nc_m o_nc_m_body o_company_#{company.id}_layout"
+             t-att-dir="nc_dir"
+             t-att-data-oe-model="o and o._name"
+             t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-call="ncollection_branding.nc_modern_css"/>
+            <t t-if="nc_opts['show_address']" t-call="web.address_layout"/>
+            <t t-out="0"/>
+        </div>
+
+        <div t-attf-class="footer o_nc_doc o_nc_footer o_nc_m o_nc_m_footer o_company_#{company.id}_layout" t-att-dir="nc_dir">
+            <t t-call="ncollection_branding.nc_modern_css"/>
+            <table>
+                <tr>
+                    <td t-attf-style="text-align: #{nc_start}; width: 32%;">
+                        <div t-if="nc_thanks" class="nm_thanks">Thank you for your business</div>
+                        <div t-elif="report_type == 'pdf' and display_name_in_footer and o" class="nm_num" t-out="o.name"/>
+                    </td>
+                    <td t-if="nc_opts['footer_text']" style="text-align: center;" t-out="nc_opts['footer_text']"/>
+                    <td t-elif="company.report_footer" style="text-align: center;"><div t-field="company.report_footer"/></td>
+                    <td t-else="" style="text-align: center;"><span t-if="company.phone" class="nm_num" t-out="company.phone"/><span t-if="company.phone and company.email"> · </span><span t-if="company.email" class="nm_num" t-out="company.email"/></td>
+                    <td t-attf-style="text-align: #{nc_end}; white-space: nowrap; width: 24%;">
+                        <div t-if="report_type == 'pdf' and nc_opts['page_numbers']">Page <span class="page"/> / <span class="topage"/></div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </template>
+
+    <record id="report_layout_nc_modern" model="report.layout">
+        <field name="name">Modern</field>
+        <field name="sequence">2</field>
+        <field name="view_id" ref="external_layout_nc_modern"/>
+    </record>
+</odoo>

@@ -355,7 +355,9 @@ msgid "Attachment Count"
 msgstr "عدد المرفقات"
 
 #. module: ncollection_saas
-#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_form model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_settings_policy_line__section__audit_log model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_users
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_settings_policy_line__section__audit_log
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_form
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_users
 msgid "Audit Log"
 msgstr "سجلّ التدقيق"
 
@@ -370,7 +372,9 @@ msgid "Back to pricing"
 msgstr "العودة إلى التسعير"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__backup_id model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__backup_id model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_form
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_backup_restore_wizard__backup_id
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration_line__backup_id
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_form
 msgid "Backup"
 msgstr "نسخة احتياطية"
 
@@ -397,7 +401,8 @@ msgid "Backup file %(f)s does not belong to tenant '%(db)s' (expected it under %
 msgstr "الملف %(f)s لا يتبع المستأجر '%(db)s' (كان متوقعًا تحت %(root)s). استعادة ملف لم ينتجه هذا السجل ستعرض بيانات مستأجر آخر."
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_res_config_settings__nc_base_domain model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_saas_config_settings
+#: model:ir.model.fields,field_description:ncollection_saas.field_res_config_settings__nc_base_domain
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_saas_config_settings
 msgid "Base Domain"
 msgstr "النطاق الأساسي"
 
@@ -725,12 +730,17 @@ msgid "Domains"
 msgstr "النطاقات"
 
 #. module: ncollection_saas
-#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_domain model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_domains
+#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_domain
+#: model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_domains
 msgid "Domains & SSL"
 msgstr "النطاقات و SSL"
 
 #. module: ncollection_saas
-#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_backup__status__done model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration__state__done model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration_line__state__done model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_search model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_backup__status__done
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration__state__done
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration_line__state__done
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_search
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list
 msgid "Done"
 msgstr "تم"
 
@@ -823,9 +833,16 @@ msgid "FAILED: %s"
 msgstr "فشل: %s"
 
 #. module: ncollection_saas
-#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_backup__status__failed model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration__state__failed model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration_line__state__failed model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__localization_applied_state__error model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__module_install_state__failed model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_search model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_search
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_backup__status__failed
 #: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_domain__state__failed
 #: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_einvoicing_sandbox_identity__check_state__failed
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration__state__failed
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_fleet_migration_line__state__failed
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__localization_applied_state__error
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant__module_install_state__failed
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_search
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_search
 msgid "Failed"
 msgstr "فشل"
 
@@ -855,7 +872,9 @@ msgid "Fleet Migration"
 msgstr "ترحيل الأسطول"
 
 #. module: ncollection_saas
-#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_fleet_migration model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_fleet_migration model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list
+#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_fleet_migration
+#: model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_fleet_migration
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list
 msgid "Fleet Migrations"
 msgstr "ترحيلات الأسطول"
 
@@ -1210,7 +1229,8 @@ msgid "Modules Installed On"
 msgstr "الوحدات المثبّتة على"
 
 #. module: ncollection_saas
-#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_backup__backup_type__monthly model_terms:ir.ui.view,arch_db:ncollection_saas.checkout_pricing
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_backup__backup_type__monthly
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.checkout_pricing
 msgid "Monthly"
 msgstr "شهري"
 
@@ -1220,7 +1240,8 @@ msgid "My Activity Deadline"
 msgstr "الموعد النهائي لنشاطي"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription_dashboard__enterable_tenant_ids model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_platform_summary_companies
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_subscription_dashboard__enterable_tenant_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_platform_summary_companies
 msgid "My Companies"
 msgstr "شركاتي"
 
@@ -1742,7 +1763,8 @@ msgid "Restore"
 msgstr "استعادة"
 
 #. module: ncollection_saas
-#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_backup_restore_wizard model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_restore_wizard_form
+#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_backup_restore_wizard
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_restore_wizard_form
 msgid "Restore Backup"
 msgstr "استعادة النسخة الاحتياطية"
 
@@ -1819,7 +1841,8 @@ msgid "Restoring a tenant in place requires Settings administrator rights."
 msgstr "تتطلب الاستعادة في المكان صلاحيات مسؤول الإعدادات."
 
 #. module: ncollection_saas
-#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_form model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__message
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__message
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_form
 msgid "Result"
 msgstr "النتيجة"
 
@@ -2074,7 +2097,9 @@ msgid "Target Count"
 msgstr "العدد المستهدف"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__line_ids model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_fleet_migration__line_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_form
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_fleet_migration_list
 msgid "Targets"
 msgstr "الأهداف"
 
@@ -2121,12 +2146,15 @@ msgid "Tenant Addressing"
 msgstr "عنونة المستأجر"
 
 #. module: ncollection_saas
-#: model:ir.model,name:ncollection_saas.model_ncollection_backup model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_form
+#: model:ir.model,name:ncollection_saas.model_ncollection_backup
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_form
 msgid "Tenant Backup"
 msgstr "النسخة الاحتياطية للمستأجر"
 
 #. module: ncollection_saas
-#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_backup model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_backups model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_tree
+#: model:ir.actions.act_window,name:ncollection_saas.action_ncollection_backup
+#: model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_backups
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_backup_tree
 msgid "Tenant Backups"
 msgstr "النسخ الاحتياطية للمستأجرين"
 
@@ -2677,7 +2705,8 @@ msgid "Administrator level"
 msgstr "مستوى مسؤول"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__available model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant_audit__state__available
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_role_option__available
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_tenant_audit__state__available
 msgid "Available"
 msgstr "متاح"
 
@@ -2781,7 +2810,9 @@ msgstr "كلمة المرور الجديدة"
 
 #. module: ncollection_saas
 #. odoo-python
-#: code:addons/ncollection_saas/models/tenant_admin.py:0 model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_create_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form code:addons/ncollection_saas/wizards/tenant_user_dialogs.py:0
+#: code:addons/ncollection_saas/wizards/tenant_user_dialogs.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_create_form
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
 msgid "Add User"
 msgstr "إضافة مستخدم"
 
@@ -2826,7 +2857,9 @@ msgstr "إعادة تعيين كلمة مرور المسؤول"
 
 #. module: ncollection_saas
 #. odoo-python
-#: code:addons/ncollection_saas/models/tenant_admin.py:0 model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_password_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form code:addons/ncollection_saas/wizards/tenant_user_dialogs.py:0
+#: code:addons/ncollection_saas/wizards/tenant_user_dialogs.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_password_form
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
 msgid "Reset password"
 msgstr "إعادة تعيين كلمة المرور"
 
@@ -2836,7 +2869,10 @@ msgid "Role"
 msgstr "الدور"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__role_option_ids model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__role_option_ids model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_roles_form model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__role_option_ids
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_roles__role_option_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_roles_form
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
 msgid "Roles"
 msgstr "الأدوار"
 
@@ -2873,7 +2909,9 @@ msgid "Temporary password for %(user)s: %(password)s  -  give it to them now: it
 msgstr "كلمة المرور المؤقتة للمستخدم %(user)s: %(password)s  -  سلّمها له الآن: لن تُعرض مرة أخرى."
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__is_tenant_admin model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_users model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__is_tenant_admin
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_users
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
 msgid "Tenant Administrator"
 msgstr "مسؤول المستأجر"
 
@@ -2963,12 +3001,17 @@ msgid "User created"
 msgstr "إنشاء مستخدم"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__login model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__login model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_users model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__login
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__login
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_create__login
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user_edit__login
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_ncollection_tenant_form_users
 msgid "Username"
 msgstr "اسم المستخدم"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__users_id model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_settings_policy_line__section__users
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_user__users_id
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_settings_policy_line__section__users
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
 msgid "Users"
 msgstr "المستخدمون"
 
@@ -3061,13 +3104,15 @@ msgid "Active Internal"
 msgstr "المستخدمون الداخليون النشطون"
 
 #. module: ncollection_saas
-#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_settings_policy_line__level__edit
+#: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_settings_policy_line__level__edit
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_users_form
 msgid "Edit"
 msgstr "تعديل"
 
 #. module: ncollection_saas
 #. odoo-python
-#: code:addons/ncollection_saas/wizards/tenant_user_dialogs.py:0 model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_edit_form
+#: code:addons/ncollection_saas/wizards/tenant_user_dialogs.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_user_edit_form
 msgid "Edit user"
 msgstr "تعديل المستخدم"
 
@@ -3161,7 +3206,7 @@ msgstr "مسؤول المنصة وحده يستطيع فحص حالة إصدار
 
 #. module: ncollection_saas
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_release code:addons/ncollection_saas/models/platform_entry.py:0
+#: code:addons/ncollection_saas/models/platform_entry.py:0
 msgid "Not ready for the current release"
 msgstr "غير جاهزة للإصدار الحالي"
 
@@ -3280,7 +3325,8 @@ msgid "Release"
 msgstr "الإصدار"
 
 #. module: ncollection_saas
-#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_release model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__database_name
+#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant_deletion__database_name
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_release
 msgid "Database"
 msgstr "قاعدة البيانات"
 
@@ -3385,18 +3431,22 @@ msgid "Choose the role of the new user."
 msgstr "اختر دور المستخدم الجديد."
 
 #. module: ncollection_saas
-#: model:ir.actions.act_window,name:ncollection_saas.action_tenant_delete model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_delete_wizard_form model:ir.model,name:ncollection_saas.model_ncollection_tenant_delete_wizard
+#: model:ir.actions.act_window,name:ncollection_saas.action_tenant_delete
+#: model:ir.model,name:ncollection_saas.model_ncollection_tenant_delete_wizard
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_delete_wizard_form
 msgid "Delete Tenant"
 msgstr "حذف المستأجر"
 
 #. module: ncollection_saas
-#: model:ir.actions.act_window,name:ncollection_saas.action_tenant_deletion model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_tenant_deletion
+#: model:ir.actions.act_window,name:ncollection_saas.action_tenant_deletion
+#: model:ir.ui.menu,name:ncollection_saas.menu_ncollection_saas_tenant_deletion
 msgid "Tenant Deletions"
 msgstr "عمليات حذف المستأجرين"
 
 #. module: ncollection_saas
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_deletion_form code:addons/ncollection_saas/models/tenant_deletion.py:0
+#: code:addons/ncollection_saas/models/tenant_deletion.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_deletion_form
 msgid "Tenant deletion"
 msgstr "حذف مستأجر"
 
@@ -4807,10 +4857,14 @@ msgid "Modules verified: %s"
 msgstr "تم التحقق من التطبيقات: %s"
 
 #. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
 msgid "FTA answer later than expected"
 msgstr "رد الهيئة الضريبية متأخر عن المتوقع"
 
 #. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/einvoice_health.py:0
 msgid "no FTA answer for much too long"
 msgstr "لا رد من الهيئة الضريبية منذ مدة طويلة جدًا"
 

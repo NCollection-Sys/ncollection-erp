@@ -25,6 +25,7 @@
         'views/column_preference_views.xml',
         'report/invoice_adjustments.xml',
         'report/invoice_product_image.xml',
+        'report/invoice_modern.xml',
     ],
     'assets': {
         'web.assets_backend': [
