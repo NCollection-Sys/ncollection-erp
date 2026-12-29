@@ -6,11 +6,12 @@ class MailThread(models.AbstractModel):
     _inherit = 'mail.thread'
 
     def _thread_to_store(self, store, fields, *, request_list=None):
-        super()._thread_to_store(store, fields, request_list=request_list)
+        result = super()._thread_to_store(store, fields, request_list=request_list)
         if request_list and self._name != 'discuss.channel' and self:
             offered = self._nc_wa_offered()
             for thread in self:
                 store.add(thread, {'nc_wa_offered': offered}, as_thread=True)
+        return result
 
     @api.model
     def _nc_wa_offered(self):

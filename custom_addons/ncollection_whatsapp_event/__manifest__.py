@@ -7,6 +7,5 @@
     'author': 'NCollection',
     'license': 'LGPL-3',
     'depends': ['ncollection_whatsapp', 'event'],
-    'data': [],
     'auto_install': True,
 }

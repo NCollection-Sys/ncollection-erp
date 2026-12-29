@@ -24,7 +24,7 @@ class WhatsappComposer(models.TransientModel):
     res_ids = fields.Char(string='Documents', required=True)
     batch = fields.Boolean(compute='_compute_batch')
     record_count = fields.Integer(compute='_compute_batch')
-    template_id = fields.Many2one('ncollection.whatsapp.template', string='Template', required=True,
+    template_id = fields.Many2one('ncollection.whatsapp.template', required=True,
                                   domain="[('id', 'in', allowed_template_ids)]")
     allowed_template_ids = fields.Many2many('ncollection.whatsapp.template', compute='_compute_allowed_template_ids')
     phone = fields.Char(compute='_compute_phone', store=True, readonly=False)

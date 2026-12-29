@@ -12,8 +12,9 @@ class EventMail(models.Model):
     template_ref = fields.Reference(ondelete={TEMPLATE: 'cascade'}, selection_add=[(TEMPLATE, 'WhatsApp')])
 
     def _compute_notification_type(self):
-        super()._compute_notification_type()
+        result = super()._compute_notification_type()
         self.filtered(lambda s: s.template_ref and s.template_ref._name == TEMPLATE).notification_type = 'whatsapp'
+        return result
 
     def _execute_event_based_for_registrations(self, registrations):
         if self.notification_type == 'whatsapp':
@@ -45,8 +46,9 @@ class EventTypeMail(models.Model):
     template_ref = fields.Reference(ondelete={TEMPLATE: 'cascade'}, selection_add=[(TEMPLATE, 'WhatsApp')])
 
     def _compute_notification_type(self):
-        super()._compute_notification_type()
+        result = super()._compute_notification_type()
         self.filtered(lambda s: s.template_ref and s.template_ref._name == TEMPLATE).notification_type = 'whatsapp'
+        return result
 
 
 class WhatsappTemplate(models.Model):

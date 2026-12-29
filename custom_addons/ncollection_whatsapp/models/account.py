@@ -46,18 +46,18 @@ class WhatsappAccount(models.Model):
     app_uid = fields.Char(string='App ID', tracking=True)
     phone_uid = fields.Char(string='Phone Number ID', tracking=True)
     account_uid = fields.Char(string='WhatsApp Business Account ID', tracking=True)
-    access_token = fields.Char(string='Access Token', compute='_compute_secrets', inverse='_inverse_access_token',
+    access_token = fields.Char(compute='_compute_secrets', inverse='_inverse_access_token',
                                groups='ncollection_whatsapp.group_admin')
-    app_secret = fields.Char(string='App Secret', compute='_compute_secrets', inverse='_inverse_app_secret',
+    app_secret = fields.Char(compute='_compute_secrets', inverse='_inverse_app_secret',
                              groups='ncollection_whatsapp.group_admin')
     has_access_token = fields.Boolean(compute='_compute_secrets')
     has_app_secret = fields.Boolean(compute='_compute_secrets')
-    phone_number = fields.Char(string='Phone Number', copy=False)
+    phone_number = fields.Char(copy=False)
     verified_name = fields.Char(string='Displayed Name', readonly=True, copy=False)
     quality = fields.Selection([('none', 'Unknown'), ('red', 'Red'), ('yellow', 'Yellow'), ('green', 'Green')],
                                default='none', readonly=True, copy=False)
     callback_url = fields.Char(string='Callback URL', compute='_compute_callback_url')
-    webhook_verify_token = fields.Char(string='Webhook Verify Token', copy=False, readonly=True,
+    webhook_verify_token = fields.Char(copy=False, readonly=True,
                                        default=lambda self: random_secrets.token_urlsafe(12),
                                        groups='ncollection_whatsapp.group_admin')
     webhook_checked = fields.Datetime(string='Webhook Confirmed On', readonly=True, copy=False)

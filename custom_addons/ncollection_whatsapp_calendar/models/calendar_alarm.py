@@ -16,7 +16,7 @@ class CalendarAlarmManager(models.AbstractModel):
 
     @api.model
     def _send_reminder(self):
-        super()._send_reminder()
+        result = super()._send_reminder()
         events_by_alarm = self._get_events_by_alarm_to_notify('whatsapp')
         for alarm_id, event_ids in events_by_alarm.items():
             alarm = self.env['calendar.alarm'].browse(alarm_id)
@@ -28,6 +28,7 @@ class CalendarAlarmManager(models.AbstractModel):
                     people -= event.user_id.partner_id
                 self.env['ncollection.whatsapp.composer']._nc_send_quietly(alarm.nc_wa_template_id, event, people)
             events._setup_event_recurrent_alarms(events_by_alarm)
+        return result
 
 
 class CalendarEvent(models.Model):

@@ -27,7 +27,7 @@ class IrActionsServer(models.Model):
         if ours:
             ours.available_model_ids = self.env['ir.model'].search(
                 [('is_mail_thread', '=', True), ('transient', '=', False)])
-        super(IrActionsServer, self - ours)._compute_available_model_ids()
+        return super(IrActionsServer, self - ours)._compute_available_model_ids()
 
     @api.depends('model_id', 'state')
     def _compute_nc_wa_template_id(self):

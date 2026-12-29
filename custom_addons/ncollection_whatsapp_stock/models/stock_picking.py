@@ -15,7 +15,8 @@ class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
     def _send_confirmation_email(self):
-        super()._send_confirmation_email()
+        result = super()._send_confirmation_email()
         for kind, pickings in self.filtered(lambda p: p.picking_type_id.code == 'outgoing').grouped(
                 'picking_type_id').items():
             self.env['ncollection.whatsapp.composer']._nc_send_quietly(kind.sudo().nc_wa_template_id, pickings)
+        return result

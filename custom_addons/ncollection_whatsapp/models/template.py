@@ -81,7 +81,7 @@ class WhatsappTemplate(models.Model):
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     ready_key = fields.Char(readonly=True, copy=False)
-    account_id = fields.Many2one('ncollection.whatsapp.account', string='Account', ondelete='cascade', index=True,
+    account_id = fields.Many2one('ncollection.whatsapp.account', ondelete='cascade', index=True,
                                  default=lambda self: self.env[
                                      'ncollection.whatsapp.account'].sudo()._nc_for_company())
     company_ids = fields.Many2many(related='account_id.company_ids', related_sudo=True)
@@ -94,7 +94,7 @@ class WhatsappTemplate(models.Model):
     model = fields.Char(related='model_id.model', string='Related Document Model', store=True, precompute=True)
     use_default_to = fields.Boolean(string='Default Recipient', default=True,
                                     help="Use the customer's WhatsApp number, or the phone when there is none.")
-    phone_field = fields.Char(string='Phone Field', help="Which field holds the number, for example partner_id.phone.")
+    phone_field = fields.Char(help="Which field holds the number, for example partner_id.phone.")
     category = fields.Selection([('authentication', 'Authentication'), ('marketing', 'Marketing'),
                                  ('utility', 'Utility')], required=True, default='marketing', tracking=True,
                                 help="Meta charges each kind differently and may change it on review.")
@@ -106,10 +106,10 @@ class WhatsappTemplate(models.Model):
                                  default=lambda self: self._default_lang())
     header_type = fields.Selection([('none', 'None'), ('text', 'Text'), ('image', 'Image'), ('video', 'Video'),
                                     ('document', 'Document'), ('location', 'Location')], required=True, default='none')
-    header_text = fields.Char(string='Header Text', size=60)
+    header_text = fields.Char(size=60)
     header_attachment_ids = fields.Many2many('ir.attachment', 'ncollection_whatsapp_template_attachment_rel',
                                              string='Static File', copy=False, bypass_search_access=True)
-    report_id = fields.Many2one('ir.actions.report', string='Report',
+    report_id = fields.Many2one('ir.actions.report', 
                                 domain="[('model', '=', model), ('report_type', '=', 'qweb-pdf')]",
                                 help="The document's own PDF, made when the message is sent.")
     body = fields.Text(tracking=True)
@@ -123,7 +123,7 @@ class WhatsappTemplate(models.Model):
     quality = fields.Selection([('none', 'None'), ('red', 'Red'), ('yellow', 'Yellow'), ('green', 'Green')],
                                default='none', readonly=True, copy=False, tracking=True)
     error_message = fields.Char(readonly=True, copy=False)
-    allow_multi = fields.Boolean(string='Allow Multi', readonly=True, copy=False)
+    allow_multi = fields.Boolean(readonly=True, copy=False)
     multi_action_id = fields.Many2one('ir.actions.act_window', readonly=True, copy=False, groups='base.group_system')
     messages_count = fields.Integer(compute='_compute_messages_count')
     preview_html = fields.Html(compute='_compute_preview_html', sanitize=False)
@@ -445,7 +445,7 @@ class WhatsappTemplate(models.Model):
     @api.model
     def _nc_can_use_on(self, model_name):
         """The templates this person may send from that kind of document, for the company at hand."""
-        accounts = self.env['ncollection.whatsapp.account'].sudo().search([])
+        )
         return self.search([
             ('model', '=', model_name), ('status', '=', 'approved'), ('account_id', 'in', accounts.ids)])
 
