@@ -121,6 +121,7 @@ class HrPayslip(models.Model):
             slip.nc_worked_hours = sum(lines.mapped('number_of_hours'))
 
     # ------------------------------------------------------------------ the register
+    @api.model
     def get_worked_day_lines(self, contracts, date_from, date_to):
         """OCA counts the days again from the calendar when an employee is chosen; here Compute reads the register."""
         return []

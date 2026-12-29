@@ -1,6 +1,6 @@
 {
     'name': 'NCollection Branding',
-    'version': '19.0.1.35.0',
+    'version': '19.0.1.36.0',
     'category': 'Theme/Customization',
     'summary': 'NCollection branding: system branding, tenant colours, document layout and stamps',
     'description': """
@@ -44,6 +44,7 @@ Applies NCollection corporate identity across the Odoo backend:
         'views/document_stamp_views.xml',
         'views/print_settings_views.xml',
         'views/report_layout_templates.xml',
+        'views/company_logo_templates.xml',
         'views/footer_zones_templates.xml',
         'data/dashboard_pdf.xml',
         'data/res_company_data.xml',
@@ -57,6 +58,8 @@ Applies NCollection corporate identity across the Odoo backend:
         'web._assets_primary_variables': [
             ('before', 'web/static/src/scss/primary_variables.scss',
              'ncollection_branding/static/src/scss/fonts.variables.scss'),
+            ('before', 'web/static/src/scss/primary_variables.scss',
+             'ncollection_branding/static/src/scss/brand_colors.variables.scss'),
         ],
         'web._assets_backend_helpers': [
             'ncollection_branding/static/src/scss/top_bar.variables.scss',
@@ -101,6 +104,16 @@ Applies NCollection corporate identity across the Odoo backend:
         # Odoo's dark colour scheme bundle: the SEMANTIC tokens reassigned, never a component rule (tokens.scss).
         'web.assets_web_dark': [
             'ncollection_branding/static/src/scss/tokens.dark.scss',
+        ],
+        # Applications that are not a dependency: these bundles exist only where the application is installed.
+        'point_of_sale._assets_pos': [
+            'ncollection_branding/static/src/vendor/pos.xml',
+        ],
+        'point_of_sale.customer_display_assets': [
+            'ncollection_branding/static/src/vendor/pos_logo.xml',
+        ],
+        'hr_attendance.assets_public_attendance': [
+            'ncollection_branding/static/src/vendor/kiosk.xml',
         ],
         'web.assets_frontend': [
             'ncollection_branding/static/src/scss/tokens.scss',

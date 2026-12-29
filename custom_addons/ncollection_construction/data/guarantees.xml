@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="activity_guarantee" model="mail.activity.type">
+        <field name="name">Guarantee to renew or release</field>
+        <field name="icon">fa-shield</field>
+        <field name="res_model">ncollection.construction.guarantee</field>
+    </record>
+    <record id="cron_guarantees" model="ir.cron">
+        <field name="name">Construction: guarantees that are about to end</field>
+        <field name="model_id" ref="model_ncollection_construction_guarantee"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_follow_dates()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

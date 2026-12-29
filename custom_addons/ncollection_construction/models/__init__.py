@@ -6,6 +6,7 @@ from . import res_company
 from . import policy
 from . import project
 from . import contract
+from . import guarantee
 from . import boq
 from . import budget
 from . import variation

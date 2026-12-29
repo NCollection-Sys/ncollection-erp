@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_branding.Kiosk" t-inherit="hr_attendance.public_kiosk_app" t-inherit-mode="extension">
+        <xpath expr="(//img[@src='/web/static/img/logo.png'])[1]" position="attributes">
+            <attribute name="src">/ncollection/brand/logo</attribute>
+            <attribute name="alt"/>
+        </xpath>
+        <xpath expr="//img[@src='/web/static/img/logo.png']" position="attributes">
+            <attribute name="src">/ncollection/brand/logo</attribute>
+            <attribute name="alt"/>
+        </xpath>
+    </t>
+</templates>

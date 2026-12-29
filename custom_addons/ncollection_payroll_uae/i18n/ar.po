@@ -94,6 +94,7 @@ msgid "Employee"
 msgstr "الموظف"
 
 #. module: ncollection_payroll_uae
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll_uae.warning_wps_person
 #: code:addons/ncollection_payroll_uae/models/wps.py:0
 msgid "Employees without a MOHRE person number (WPS)"
@@ -359,6 +360,7 @@ msgid "The company account the salaries are paid from; its bank needs a UAE rout
 msgstr "حساب الشركة الذي تُدفع منه الرواتب، ويجب أن يكون لبنكه رمز توجيه إماراتي."
 
 #. module: ncollection_payroll_uae
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll_uae.warning_wps_company
 #: code:addons/ncollection_payroll_uae/models/wps.py:0
 msgid "The company data for the WPS file is not complete"

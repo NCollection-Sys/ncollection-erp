@@ -1,6 +1,6 @@
 // Payroll dashboard: its own scroll container (the action area clips), theme colour, logical properties for RTL.
 .nc-pay {
-    height: 100%; overflow-y: auto; padding: 1.25rem 1.5rem 3rem; background: $o-webclient-background-color;
+    padding: 1.25rem 1.5rem 3rem; background: $o-webclient-background-color;
     h1 { font-size: 1.4rem; margin: 0; }
     h2 { font-size: 1rem; margin: 0 0 .75rem; }
 

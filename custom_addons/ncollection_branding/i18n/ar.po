@@ -146,6 +146,7 @@ msgstr "الاتصال بالدعم"
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__display_name
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__display_name
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_mail_server__display_name
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_binary__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -176,6 +177,7 @@ msgstr "نسيت كلمة المرور؟"
 #: model:ir.model.fields,field_description:ncollection_branding.field_ncollection_dashboard_pdf__id
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_ui_view__id
 #: model:ir.model.fields,field_description:ncollection_branding.field_ir_mail_server__id
+#: model:ir.model.fields,field_description:ncollection_branding.field_ir_binary__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -1684,6 +1686,7 @@ msgstr "بلا شعار (اسم الشركة)"
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__default
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__default
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__default
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__hr_payslip__nc_stamp_mode__default
 msgid "Default"
 msgstr "الافتراضي"
 
@@ -1943,6 +1946,7 @@ msgstr "يمكن تغيير ختم المستند"
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__off
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__off
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__off
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__hr_payslip__nc_stamp_mode__off
 msgid "Off"
 msgstr "إيقاف"
 
@@ -1967,6 +1971,7 @@ msgstr "إيقاف"
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__nc_document_stamp_mixin__nc_stamp_mode__on
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__purchase_order__nc_stamp_mode__on
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__sale_order__nc_stamp_mode__on
+#: model:ir.model.fields.selection,name:ncollection_branding.selection__hr_payslip__nc_stamp_mode__on
 msgid "On"
 msgstr "تشغيل"
 
@@ -2759,3 +2764,13 @@ msgstr "شكل الشريط العلوي"
 #: model:ir.model.fields.selection,name:ncollection_branding.selection__res_company__nc_bar_marker__underline
 msgid "Underline"
 msgstr "خط سفلي"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__logo
+msgid "Company Logo"
+msgstr "شعار الشركة"
+
+#. module: ncollection_branding
+#: model:ir.model.fields,field_description:ncollection_branding.field_res_company__email_secondary_color
+msgid "Email Button Color"
+msgstr "لون زر البريد الإلكتروني"

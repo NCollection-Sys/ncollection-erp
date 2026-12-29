@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_guarantee_list" model="ir.ui.view">
+        <field name="name">ncollection.construction.guarantee.list</field>
+        <field name="model">ncollection.construction.guarantee</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('released', 'called', 'cancelled')">
+                <field name="name" width="120px"/>
+                <field name="kind" width="150px"/>
+                <field name="side" optional="hide"/>
+                <field name="project_id" optional="show"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="issuer_id"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_end" widget="remaining_days" invisible="state not in ('running', 'expired')"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
+                <field name="activity_ids" widget="list_activity" optional="show" string="Activities"/>
+                <field name="state" widget="badge" decoration-success="state == 'running'" decoration-danger="state == 'expired'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_guarantee_search" model="ir.ui.view">
+        <field name="name">ncollection.construction.guarantee.search</field>
+        <field name="model">ncollection.construction.guarantee</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="contract_id"/>
+                <field name="issuer_id"/>
+                <filter name="open" string="Running or expired" domain="[('state', 'in', ('running', 'expired'))]"/>
+                <filter name="expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <filter name="soon" string="Ends within 30 days" domain="[('state', '=', 'running'), ('date_end', '&lt;=', '+30d')]"/>
+                <separator/>
+                <filter name="given" string="Given by us" domain="[('side', '=', 'given')]"/>
+                <filter name="received" string="Received by us" domain="[('side', '=', 'received')]"/>
+                <group>
+                    <filter name="by_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="by_kind" string="Type" context="{'group_by': 'kind'}"/>
+                    <filter name="by_issuer" string="Bank or insurer" context="{'group_by': 'issuer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_guarantee_form" model="ir.ui.view">
+        <field name="name">ncollection.construction.guarantee.form</field>
+        <field name="model">ncollection.construction.guarantee</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_release" type="object" string="Mark as released" class="btn-primary" invisible="not id or state not in ('running', 'expired')" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant"/>
+                    <button name="action_call" type="object" string="Called by the beneficiary" invisible="not id or state not in ('running', 'expired')" confirm="Record that the beneficiary called this guarantee?" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="not id or state not in ('running', 'expired')" confirm="Cancel this record?" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state not in ('released', 'called', 'cancelled')" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant"/>
+                    <field name="state" widget="statusbar" statusbar_visible="running,expired,released"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="Number of the guarantee or policy"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="contract_id" options="{'no_create': True}"/>
+                            <field name="project_id" readonly="contract_id" force_save="1" options="{'no_create': True}"/>
+                            <field name="side"/>
+                            <field name="issuer_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                            <field name="currency_id" options="{'no_create': True}" groups="base.group_multi_currency"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="alert_days"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Terms, conditions to release it, where the original is kept"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_guarantee" model="ir.actions.act_window">
+        <field name="name">Guarantees and Insurance</field>
+        <field name="res_model">ncollection.construction.guarantee</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a bank guarantee or an insurance policy</p>
+            <p>The responsible person is reminded before it ends.</p>
+        </field>
+    </record>
+
+    <!-- The site diary: Odoo's own project updates, with the construction projects only. Photos go in the chatter. -->
+    <record id="action_site_update" model="ir.actions.act_window">
+        <field name="name">Site Updates</field>
+        <field name="res_model">project.update</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('project_id.is_construction', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write what happened on site</p>
+            <p>Status, progress, notes and photos, day by day or week by week.</p>
+        </field>
+    </record>
+    <record id="view_project_update_list_site" model="ir.ui.view">
+        <field name="name">project.update.construction.list</field>
+        <field name="model">project.update</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="project_id" string="Project"/>
+                <field name="name"/>
+                <field name="status" string="Status" widget="badge" decoration-success="status in ('on_track', 'done')" decoration-warning="status in ('at_risk', 'on_hold')" decoration-danger="status == 'off_track'"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_project_update_form_site" model="ir.ui.view">
+        <field name="name">project.update.construction.form</field>
+        <field name="model">project.update</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Work of the day"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="project_id" string="Project" domain="[('is_construction', '=', True)]" options="{'no_create': True}"/>
+                            <field name="date"/>
+                            <field name="user_id" widget="many2one_avatar_user" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="status" string="Status"/>
+                            <field name="progress" widget="progressbar" options="{'editable': true}"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Work done, labour and equipment on site, weather, deliveries, delays and visitors"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_site_update_list" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_site_update"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_project_update_list_site"/>
+        <field name="sequence">1</field>
+    </record>
+    <record id="action_site_update_form" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_site_update"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_project_update_form_site"/>
+        <field name="sequence">2</field>
+    </record>
+</odoo>

@@ -33,6 +33,11 @@ measurement, one invoice for several certificates, corrections, *Completed* cont
 change on a variation, named users of a contract, the portal (`/my/construction`), and prints in the system's own document design and
 Arabic font. Two switches in Construction settings: one open document per contract (off), progress on the invoice lines (on).
 
+## Added in 19.0.1.3.0
+
+* **Contracts > Guarantees and Insurance** (also on the contract and the project): bank guarantees and policies, with a reminder before the end (D28).
+* **Execution > Site Updates**: the site diary, on Odoo's project updates (D29).
+
 ## Rules the server keeps
 
 - `state` and every stored read-only field are refused in `create` / `write` for a user, also through `default_*` context keys.

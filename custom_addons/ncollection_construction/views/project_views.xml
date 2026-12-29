@@ -28,6 +28,8 @@
                         <button name="action_nc_expenses" type="object" class="oe_stat_button" icon="fa-credit-card"><field name="nc_expense_count" widget="statinfo" string="Site expenses"/></button>
                         <button name="action_nc_custodies" type="object" class="oe_stat_button" icon="fa-money"><field name="nc_custody_count" widget="statinfo" string="Custodies"/></button>
                         <button name="action_nc_payments" type="object" class="oe_stat_button" icon="fa-paper-plane-o"><field name="nc_payment_count" widget="statinfo" string="Payment requests"/></button>
+                        <button name="action_nc_guarantees" type="object" class="oe_stat_button" icon="fa-shield"><field name="nc_guarantee_count" widget="statinfo" string="Guarantees"/></button>
+                        <button name="action_nc_updates" type="object" class="oe_stat_button" icon="fa-pencil-square-o"><field name="nc_update_count" widget="statinfo" string="Site updates"/></button>
                     </div>
                     <div class="oe_title"><h1><field name="name" placeholder="Project name" required="1"/></h1></div>
                     <group>

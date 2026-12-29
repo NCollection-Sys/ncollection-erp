@@ -100,12 +100,21 @@ project keep counting it.
 
 **D27. Advances.** The recovery by advance is read, oldest first, from the approved certificates. It is a view, not a new posting.
 
+**D28. Guarantees and insurance** (2026-12-29, following Odoo's Fleet contracts). A register, not accounting: type, given or received,
+bank or insurer, amount, dates, responsible. It expires by date; one activity reminds the responsible person before the end. A running
+guarantee does not block closing a contract: a maintenance guarantee outlives it. Nothing is posted.
+
+**D29. Site updates.** The site diary is Odoo's own project updates, opened on construction projects. They start empty, without Odoo's
+summary of the project's profitability. A site engineer writes their own; the project manager edits all.
+
+**D30. What stays as it is.** Retention is released by an invoice, not a journal entry: money due is an invoice in Odoo. A delay penalty is
+a certificate deduction (*Penalty*). Price escalation is a variation order. A tender is an opportunity or quotation, or a purchase
+agreement, linked by the contract's origin.
+
 ## Open, for a person
 
 1. Accounting policy accounts and recognition method per company (accountant).
 2. Tax on advances and retention, withholding and stamp duties per country (accountant or tax adviser). Today the full tax of the
    work is due with its certificate, and a retention release carries none; if a country taxes retention on release, that is a new rule.
 3. Commercial: price, plans, trial (owner).
-4. Not built, each needs a decision first: release of retention by a journal entry instead of an invoice, delay penalties,
-   price escalation, bank guarantees and insurance, tenders, the site diary.
-5. Business acceptance of each row of `matrix.csv` (owner).
+4. Business acceptance of each row of `matrix.csv` (owner).

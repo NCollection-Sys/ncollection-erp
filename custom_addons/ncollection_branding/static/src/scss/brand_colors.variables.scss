@@ -1,0 +1,6 @@
+// The framework vendor's purple never reaches a sheet: every colour Odoo derives while it compiles (links, outlines, the
+// current item, the date picker...) starts from the system's shipped blue. A workspace's own colours are applied at run
+// time through --nc-color-* (theme_colors.scss, system_colors.scss).
+$o-community-color: #1F5F8F !default;
+$o-enterprise-color: #1F5F8F !default;
+$o-enterprise-action-color: #2D7AB7 !default;

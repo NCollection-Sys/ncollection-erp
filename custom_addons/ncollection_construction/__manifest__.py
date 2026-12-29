@@ -3,7 +3,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'Construction',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Construction',
     'summary': 'Contracts, BOQ, certificates, subcontractors, site costs and quality for contracting companies',
     'author': 'NCollection',
@@ -22,6 +22,7 @@
         'data/sequences.xml',
         'data/approval_rules.xml',
         'data/project_types.xml',
+        'data/guarantees.xml',
         'report/templates.xml',
         'report/reports.xml',
         'views/actions.xml',
@@ -31,6 +32,7 @@
         'views/quality_views.xml',
         'views/material_views.xml',
         'views/finance_views.xml',
+        'views/guarantee_views.xml',
         'views/config_views.xml',
         'views/wizard_views.xml',
         'views/menus.xml',

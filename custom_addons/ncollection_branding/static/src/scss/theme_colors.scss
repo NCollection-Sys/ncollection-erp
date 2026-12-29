@@ -58,3 +58,26 @@ a {
 .o_login_page a {
     color: var(--nc-color-secondary, #{$ncollection-secondary});
 }
+
+// ---- What the framework paints with its own accent follows the workspace's colours ----
+:root { --primary: var(--nc-color-primary, #{$ncollection-primary}); }
+
+.btn-outline-primary {
+    --btn-color: var(--nc-color-secondary, #{$ncollection-secondary});
+    --btn-border-color: var(--nc-color-secondary, #{$ncollection-secondary});
+    --btn-hover-bg: var(--nc-color-secondary, #{$ncollection-secondary});
+    --btn-hover-border-color: var(--nc-color-secondary, #{$ncollection-secondary});
+    --btn-active-bg: var(--nc-color-secondary, #{$ncollection-secondary});
+    --btn-active-border-color: var(--nc-color-secondary, #{$ncollection-secondary});
+}
+
+// Literal vendor purples in sheets of the framework's own (the table picker, the mailing lists, spreadsheets).
+// "body" outweighs them wherever their bundle is loaded.
+body {
+    .o-we-tablepicker .o-we-cell.active { background-color: var(--nc-color-primary, #{$ncollection-primary}); }
+    .o_kanban_mailing_list .o_mailing_list_kanban_button.o_mailing_list_kanban_big_nb:hover {
+        color: var(--nc-color-primary, #{$ncollection-primary}) !important;
+    }
+    .o-spreadsheet .o-carousel-panel .o-carousel-preview.o-selected { border-color: var(--nc-color-primary, #{$ncollection-primary}); }
+    .o-spreadsheet .o-carousel-header .o-carousel-tab:is(:hover, .selected) { color: var(--nc-color-primary, #{$ncollection-primary}); }
+}

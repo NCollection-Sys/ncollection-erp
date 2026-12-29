@@ -31,6 +31,8 @@
 | Variation: quantities, prices and days | Contracts > Variations | Surveyor; two approvals |
 | Custody: *Pay out*, expenses against it, *Return the rest* | Finance | Engineer asks; Accountant pays |
 | Payment request: four signatures, then *Pay* | Finance > Payment Requests | Engineer; Accountant pays |
+| Site updates: status, progress, notes and photos | Execution > Site Updates | Site Engineer |
+| Bank guarantees and insurance; the responsible person is reminded before the end | Contracts > Guarantees and Insurance | Surveyor or Accountant |
 | Retention release certificate, *Check before closing*, *Close* | contract, project | Manager |
 
 ## Worth knowing

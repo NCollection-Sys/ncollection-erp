@@ -149,6 +149,11 @@
                         <list><field name="revision"/><field name="name"/><field name="effective_date"/><field name="currency_id" column_invisible="1"/><field name="amount_total"/><field name="in_force" widget="boolean"/><field name="state" widget="badge"/></list>
                         </field>
                         </page>
+                        <page string="Guarantees and insurance" name="guarantees">
+                        <field name="guarantee_ids" context="{'default_contract_id': id, 'default_project_id': project_id, 'default_currency_id': currency_id}">
+                        <list><field name="name"/><field name="kind"/><field name="issuer_id"/><field name="currency_id" column_invisible="1"/><field name="amount"/><field name="date_end"/><field name="user_id" widget="many2one_avatar_user"/><field name="state" widget="badge" decoration-success="state == 'running'" decoration-danger="state == 'expired'"/></list>
+                        </field>
+                        </page>
                         <page string="Disputes" name="disputes">
                         <field name="dispute_ids" context="{'default_contract_id': id}">
                         <list><field name="date"/><field name="name"/><field name="currency_id" column_invisible="1"/><field name="amount"/><field name="state" widget="badge"/></list>

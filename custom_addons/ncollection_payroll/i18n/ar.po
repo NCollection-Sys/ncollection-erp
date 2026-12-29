@@ -489,6 +489,7 @@ msgid "Bank account (last digits)"
 msgstr "الحساب البنكي (آخر الأرقام)"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_untrusted
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Bank accounts not trusted for payments yet"
@@ -563,6 +564,7 @@ msgid "Batches"
 msgstr "الدفعات"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_approve
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Batches waiting for approval"
@@ -740,6 +742,7 @@ msgid "Choose employees of %s."
 msgstr "اختر موظفين من %s."
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_schedule
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Choose the closing day of the payroll"
@@ -891,6 +894,7 @@ msgid "Confirmed"
 msgstr "مؤكد"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_unpaid
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Confirmed batches not fully paid"
@@ -933,6 +937,7 @@ msgid "Contracts about to end"
 msgstr "عقود أوشكت على الانتهاء"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_no_pay
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Contracts without a salary or a salary structure"
@@ -1355,18 +1360,21 @@ msgid "Employees"
 msgstr "الموظفون"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_leaving_loan
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Employees about to leave who still owe a loan"
 msgstr "موظفون على وشك المغادرة وعليهم قروض"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_no_bank
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Employees without a bank account"
 msgstr "موظفون بدون حساب بنكي"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_no_nation
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Employees without a nationality"
@@ -1378,6 +1386,7 @@ msgid "Employees without a payslip this month"
 msgstr "موظفون بدون قسيمة راتب هذا الشهر"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_no_contract
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Employees without a running contract"
@@ -2312,6 +2321,7 @@ msgid "Legal parameters are dated values under Payroll > Configuration > Payroll
 msgstr "المعايير القانونية قيم مؤرخة في: الرواتب ← الإعدادات ← معايير الرواتب. الدفعة التي تستخدم معيارًا منها لا تُعتمد إلا بعد أن يراجعه مدير رواتب."
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_unverified
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Legal parameters in use that nobody has verified"
@@ -2373,6 +2383,7 @@ msgid "Loans and advances"
 msgstr "القروض والسلف"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_loans
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Loans and advances waiting for approval"
@@ -3116,6 +3127,7 @@ msgid "Partly paid"
 msgstr "مدفوع جزئيًا"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_payment
 #: code:addons/ncollection_payroll/models/payslip_layout.py:0
 msgid "Pay"
@@ -3375,6 +3387,7 @@ msgid "Payslips are sent by payroll officers and managers."
 msgstr "إرسال القسائم متاح لمسؤولي ومديري الرواتب."
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_early
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Payslips before the first payroll month"
@@ -3718,6 +3731,7 @@ msgid "Salary payment file for the bank"
 msgstr "ملف دفع الرواتب للبنك"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_unbooked
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Salary rules without an account"
@@ -4211,6 +4225,7 @@ msgid "The closing day passed %s days ago."
 msgstr "مر على يوم الإقفال %s يوم."
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_journal
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "The company has no salary journal"
@@ -5011,6 +5026,7 @@ msgid "Work permit and visa notice"
 msgstr "التنبيه بانتهاء تصريح العمل والتأشيرة"
 
 #. module: ncollection_payroll
+#. odoo-python
 #: model:ncollection.payroll.warning,name:ncollection_payroll.warning_papers
 #: code:addons/ncollection_payroll/models/payroll_dashboard.py:0
 msgid "Work permits or visas expired or about to expire"

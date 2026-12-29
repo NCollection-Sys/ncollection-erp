@@ -66,6 +66,8 @@ class ConstructionContract(models.Model):
     boq_id = fields.Many2one('ncollection.construction.boq', string='BOQ in force', readonly=True, copy=False)
     certificate_ids = fields.One2many('ncollection.construction.certificate', 'contract_id')
     variation_ids = fields.One2many('ncollection.construction.variation', 'contract_id')
+    guarantee_ids = fields.One2many('ncollection.construction.guarantee', 'contract_id',
+                                    string='Guarantees and insurance')
     dispute_ids = fields.One2many('ncollection.construction.dispute', 'contract_id', string='Disputes')
     subcontract_ids = fields.One2many('ncollection.construction.contract', 'owner_contract_id', string='Subcontracts')
 
