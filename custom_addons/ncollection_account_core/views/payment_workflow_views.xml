@@ -11,11 +11,11 @@
                 <field name="nc_attachment_count" string="Files" widget="nc_attachment_count" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='status_in_payment']" position="before">
-                <field name="nc_amount_paid" optional="show" invisible="not nc_payment_status"/>
+                <field name="nc_amount_paid" optional="hide" invisible="not nc_payment_status"/>
                 <field name="nc_amount_due" optional="show" invisible="not nc_payment_status"
                        decoration-info="nc_amount_due &lt; 0"/>
                 <field name="nc_overpaid_amount" optional="hide" invisible="not nc_overpaid_amount"/>
-                <field name="nc_payment_status" widget="badge" optional="show"
+                <field name="nc_payment_status" widget="badge" optional="show" width="135px"
                        decoration-success="nc_payment_status == 'paid'"
                        decoration-info="nc_payment_status == 'overpaid'"
                        decoration-warning="nc_payment_status == 'partial'"
@@ -23,9 +23,15 @@
                        decoration-muted="nc_payment_status == 'unpaid'"/>
             </xpath>
             <xpath expr="//list" position="inside">
-                <button name="action_nc_view" type="object" string="View" icon="fa-eye" title="View"/>
-                <button name="action_nc_edit" type="object" string="Edit" icon="fa-pencil" title="Edit"
+                <button name="action_nc_view" type="object" icon="fa-eye" title="View" aria-label="View"/>
+                <button name="action_nc_edit" type="object" icon="fa-pencil" title="Edit" aria-label="Edit"
                         groups="account.group_account_invoice"/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="width">135px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='status_in_payment']" position="attributes">
+                <attribute name="width">105px</attribute>
             </xpath>
         </field>
     </record>

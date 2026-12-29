@@ -15,7 +15,7 @@ class TestBarColor(TransactionCase):
 
     def test_an_untouched_company_follows_system_branding(self):
         company = self.env['res.company'].create({'name': 'Bar'})
-        self.assertEqual(company.nc_primary_color, '#1F5F8F')
+        self.assertEqual(company.nc_primary_color, '#0D7FA5')
         brand = self.env['ncollection.product.branding'].sudo().search([], limit=1)
         brand.primary_color = '#7A1F3D'
         self.assertEqual(company._nc_bar_color(), '#7A1F3D')

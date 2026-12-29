@@ -30,7 +30,7 @@ _PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
 
 # Fields that must pass the hex check. nc_login_background is an Image, not a
 # colour, so it is validated by Odoo's binary handling, not here.
-NC_DEFAULT_PRIMARY = "#1F5F8F"
+NC_DEFAULT_PRIMARY = "#0D7FA5"
 _COLOR_FIELDS = ("nc_primary_color", "nc_secondary_color", "nc_sidebar_color", "nc_bar_background",
                  "nc_page_color")
 
@@ -87,11 +87,11 @@ class ResCompany(models.Model):
         string="Accent colour",
         default=NC_DEFAULT_PRIMARY,
         help="The company's own colour: the top bar is made from it. "
-             "6-digit hex, e.g. #1F5F8F. Leave empty for the system default.",
+             "6-digit hex, e.g. #0D7FA5. Leave empty for the system default.",
     )
     nc_secondary_color = fields.Char(
         string="Buttons and links colour",
-        default="#2D7AB7",
+        default="#0D7FA5",
         help="Buttons, links and highlights. 6-digit hex. Leave empty to follow the accent colour.",
     )
     nc_sidebar_color = fields.Char(
@@ -147,7 +147,7 @@ class ResCompany(models.Model):
                 if value and not _HEX_COLOR_RE.fullmatch(value):
                     raise ValidationError(self.env._(
                         "%(value)r is not a valid colour for '%(field)s'. "
-                        "Use a 6-digit hex colour such as #1F5F8F.",
+                        "Use a 6-digit hex colour such as #0D7FA5.",
                         value=value,
                         field=self._fields[fname].string,
                     ))
@@ -200,7 +200,7 @@ class ResCompany(models.Model):
         for candidate in (self.primary_color, self.nc_primary_color):
             if candidate and _HEX_COLOR_RE.fullmatch(candidate):
                 return candidate
-        return '#1F5F8F'
+        return '#0D7FA5'
 
     nc_stamp = fields.Binary(
         string="Company Stamp", attachment=True, copy=False, groups='ncollection_branding.group_stamp_manager',

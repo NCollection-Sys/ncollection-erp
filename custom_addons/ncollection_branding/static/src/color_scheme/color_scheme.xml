@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_branding.ColorSchemeToggle">
+        <button type="button" class="nc-scheme" t-att-title="label" t-att-aria-label="label" t-on-click="toggle">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path t-if="!dark" d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z" stroke-linejoin="round"/>
+                <t t-else="">
+                    <circle cx="12" cy="12" r="4.500"/>
+                    <path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/>
+                </t>
+            </svg>
+        </button>
+    </t>
+</templates>

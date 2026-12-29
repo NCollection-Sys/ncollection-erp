@@ -349,7 +349,7 @@ export class NcDashboard extends Component {
     }
 
     _renderChart(canvas, widget) {
-        const primary = brandColor("--nc-color-primary", "#1f5f8f");
+        const primary = brandColor("--nc-color-primary", "#0D7FA5");
         const secondary = brandColor("--nc-color-secondary", "#2d7ab7");
         const isLine = widget.chart === "line";
 

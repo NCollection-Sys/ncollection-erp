@@ -11,11 +11,11 @@
 
 // ---- Tokens every look starts from: the navy bar ----------------------------------------------------------------
 :root, [data-navbar-style] {
-    --nc-bar-navy: color-mix(in oklab, var(--brand, #1F5F8F) 50%, #0b1828);
-    --nc-bar-deep: color-mix(in oklab, var(--brand, #1F5F8F) 32%, #07111c);
-    --nc-bar-tint: color-mix(in oklab, var(--brand, #1F5F8F) 8%, #fff);
-    --nc-bar-tint2: color-mix(in oklab, var(--brand, #1F5F8F) 15%, #fff);
-    --nc-accent-ink: var(--brand, #1F5F8F);              // the accent as TEXT on white or on its own tint
+    --nc-bar-navy: color-mix(in oklab, var(--brand, #0D7FA5) 50%, #0b1828);
+    --nc-bar-deep: color-mix(in oklab, var(--brand, #0D7FA5) 32%, #07111c);
+    --nc-bar-tint: color-mix(in oklab, var(--brand, #0D7FA5) 8%, #fff);
+    --nc-bar-tint2: color-mix(in oklab, var(--brand, #0D7FA5) 15%, #fff);
+    --nc-accent-ink: var(--brand, #0D7FA5);              // the accent as TEXT on white or on its own tint
 
     --nc-bar-h: 50px;
     --nc-bar-gap: 0px;                                   // the air around a floating bar
@@ -23,7 +23,7 @@
     --nc-bar-base: var(--nc-bar-own, var(--nc-bar-navy)); // the colour the text has to be read on
     --nc-bar-paint: var(--nc-bar-base);
     --nc-bar-ink: #fff;
-    --nc-bar-glow: color-mix(in oklab, var(--brand, #1F5F8F) 55%, #8fc0f0);
+    --nc-bar-glow: color-mix(in oklab, var(--brand, #0D7FA5) 55%, #8fc0f0);
     --nc-bar-shadow: inset 0 -1px color-mix(in srgb, var(--nc-bar-ink) 7%, transparent);
     --nc-bar-strong: var(--nc-bar-ink);                  // the application's name, its icon, an open item
     --nc-bar-item: color-mix(in srgb, var(--nc-bar-ink) 76%, transparent);
@@ -49,6 +49,10 @@
 
     // what opens from the bar
     --nc-menu-bg: #fff;
+    --nc-menu-text: #1f2d3d;
+    --nc-menu-muted: #5a6b7e;
+    --nc-menu-border: #dbe3ec;
+    --nc-menu-on: var(--nc-bar-deep);
     --nc-menu-gap: 0px;
     --nc-menu-line: 0px;
     --nc-menu-radius: 12px;
@@ -63,10 +67,10 @@
     :root, [data-navbar-style] {
         --nc-bar-ink: color(from var(--nc-bar-base) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
         --nc-bar-anti: color(from var(--nc-bar-base) srgb-linear clamp(0.003, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.005, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.010, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1));
-        --nc-accent-ink: oklab(from var(--brand, #1F5F8F) min(l, 0.5) a b);
+        --nc-accent-ink: oklab(from var(--brand, #0D7FA5) min(l, 0.5) a b);
         // the usual mixes, kept dark enough for a very light accent and light enough for a very dark one
         --nc-bar-navy: color-mix(in oklab, var(--nc-accent-ink) 50%, #0b1828);
-        --nc-bar-glow: oklab(from color-mix(in oklab, var(--brand, #1F5F8F) 55%, #8fc0f0) max(l, 0.61) a b);
+        --nc-bar-glow: oklab(from color-mix(in oklab, var(--brand, #0D7FA5) 55%, #8fc0f0) max(l, 0.61) a b);
         --nc-pill-ink: color-mix(in oklab, var(--nc-accent-ink) 32%, var(--nc-bar-anti));
     }
 }
@@ -83,12 +87,12 @@
 [data-navbar-style="white"] {
     --nc-bar-h: 56px;
     --nc-bar-base: var(--nc-bar-own, #fff);
-    --nc-bar-shadow: inset 0 3px var(--brand, #1F5F8F), inset 0 -1px #dbe3ec, 0 4px 14px rgba(15, 28, 44, .06);
+    --nc-bar-shadow: inset 0 3px var(--brand, #0D7FA5), inset 0 -1px #dbe3ec, 0 4px 14px rgba(15, 28, 44, .06);
     --nc-open-line: none;
     --nc-item-inset: calc((var(--nc-bar-h) - 36px) / 2);
     --nc-item-side: 2px;
     --nc-item-radius: 8px;
-    --nc-menu-bg: color-mix(in oklab, var(--brand, #1F5F8F) 4%, #fff);
+    --nc-menu-bg: color-mix(in oklab, var(--brand, #0D7FA5) 4%, #fff);
     --nc-menu-gap: 10px;
     --nc-menu-line: 1px;
     --nc-menu-corners: 12px;
@@ -125,7 +129,7 @@
     --nc-bar-h: 52px;
     --nc-bar-gap: 10px;
     --nc-bar-radius: 14px;
-    --nc-bar-base: var(--nc-bar-own, var(--brand, #1F5F8F));
+    --nc-bar-base: var(--nc-bar-own, var(--brand, #0D7FA5));
     --nc-bar-angle: 90deg #{"/* rtl:270deg */"};          // a value of its own: the RTL build replaces a whole value
     // from the dark accent at the start of the line to the accent at its end; a light accent starts lighter instead
     --nc-bar-paint: linear-gradient(var(--nc-bar-angle), color-mix(in oklab, var(--nc-bar-base) 32%, var(--nc-bar-anti, #07111c)), var(--nc-bar-base));
@@ -283,7 +287,7 @@
 // ---- What opens from the bar ------------------------------------------------------------------------------------
 @mixin nc-bar-menu-frame {
     margin-block: var(--nc-menu-gap) 0;
-    border: 1px solid #dbe3ec;
+    border: 1px solid var(--nc-menu-border);
     border-top-width: var(--nc-menu-line);
     border-radius: var(--nc-menu-corners);
     box-shadow: 0 14px 34px rgba(15, 28, 44, .16);
@@ -291,20 +295,20 @@
 @mixin nc-bar-menu-list {
     padding: 6px;
     background: var(--nc-menu-bg);
-    color: #1f2d3d;
+    color: var(--nc-menu-text);
 
     .dropdown-item {
         padding-block: 9px;
         padding-inline: 12px !important;   // the menu writes its indent as a physical inline style
         border-radius: 8px;
-        color: #1f2d3d;
+        color: var(--nc-menu-text);
         &.o_dropdown_menu_group_entry { padding-inline-start: 24px !important; }
-        &:hover, &.focus { background-color: var(--nc-bar-tint); color: var(--nc-bar-deep); }
-        &.active, &.selected, &:active { background-color: var(--nc-bar-tint2); color: var(--nc-bar-deep); }
+        &:hover, &.focus { background-color: var(--nc-bar-tint); color: var(--nc-menu-on); }
+        &.active, &.selected, &:active { background-color: var(--nc-bar-tint2); color: var(--nc-menu-on); }
     }
     .dropdown-header {
         padding-inline: 12px !important;
-        color: #5a6b7e;
+        color: var(--nc-menu-muted);
         background: transparent !important;
     }
 }

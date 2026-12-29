@@ -1,0 +1,41 @@
+// The dark colour scheme as Odoo's own theme variables (web.assets_web_dark, before the light values): Odoo's grey scale
+// runs from the darkest surface (100) to the lightest text (900), so all of its components follow by themselves.
+$o-webclient-color-scheme: dark !default;
+$o-white: #14232F !default;
+$o-black: #FFFFFF !default;
+$o-gray-100: #0D1A24 !default;
+$o-gray-200: #1A2C3B !default;
+$o-gray-300: #263B4C !default;
+$o-gray-400: #35506A !default;
+$o-gray-500: #5D7587 !default;
+$o-gray-600: #83989F !default;
+$o-gray-700: #97ABB7 !default;
+$o-gray-800: #C5D3DB !default;
+$o-gray-900: #E3ECF1 !default;
+
+$o-community-color: #2A93B6 !default;
+$o-main-link-color: #6CC3E3 !default;
+$o-main-headings-color: #E3ECF1 !default;
+$o-main-color-muted: #97ABB7 !default;
+$o-view-background-color: #14232F !default;
+$o-webclient-background-color: #0D1A24 !default;
+$o-form-separator-color: #263B4C !default;
+$o-shadow-color: #000000 !default;
+$o-component-active-color: #FFFFFF !default;
+$o-component-active-bg: #1C4256 !default;
+$o-form-lightsecondary: #263B4C !default;
+$o-list-group-header-color: #1A2C3B !default;
+$o-list-group-active-bg: #1C4256 !default;
+$o-theme-text-colors: (
+    "success": #6FCF9C,
+    "info": #6CC3E3,
+    "warning": #FFD27A,
+    "danger": #F2907C,
+) !default;
+$o-btns-bs-override: (
+    "primary": (
+        background: $o-community-color, border: $o-community-color, color: #FFFFFF,
+        hover-background: #3AA5C9, hover-border: #3AA5C9, hover-color: #FFFFFF,
+        active-background: #1C4256, active-border: $o-community-color, active-color: #FFFFFF,
+    ),
+) !default;

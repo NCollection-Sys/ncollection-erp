@@ -30,7 +30,7 @@ export function ncToken(name, fallback = "") {
 /** The categorical chart series palette (UI-T01 --nc-chart-1..5). */
 export function ncChartSeries() {
     return [
-        ncToken("--nc-chart-1", "#1F5F8F"),
+        ncToken("--nc-chart-1", "#0D7FA5"),
         ncToken("--nc-chart-2", "#8145CD"),
         ncToken("--nc-chart-3", "#CD45A2"),
         ncToken("--nc-chart-4", "#FB2B76"),

@@ -26,14 +26,14 @@
 // =============================================================================
 
 // ---- Tier 1: primitive palette (compile-time only) --------------------------
-$nc-primitive-blue-700:    #184C72;
-$nc-primitive-blue-600:    #1F5F8F;
-$nc-primitive-blue-500:    #2D7AB7;
+$nc-primitive-blue-700:    #0A5878;
+$nc-primitive-blue-600:    #0D7FA5;
+$nc-primitive-blue-500:    #0D7FA5;
 $nc-primitive-neutral-300: #C0C7D1;
-$nc-primitive-surface-50:  #F7F9FC;
+$nc-primitive-surface-50:  #F6F9FB;
 $nc-primitive-white:       #FFFFFF;
 $nc-primitive-border-200:  #E2E8F0;
-$nc-primitive-ink-900:     #0F172A;
+$nc-primitive-ink-900:     #10262E;
 $nc-primitive-ink-500:     #64748B;
 $nc-primitive-green-600:   #2E7D5B;
 $nc-primitive-red-600:     #B4453C;
@@ -68,6 +68,15 @@ $nc-primitive-series-5:    #13CD3C;
     --nc-color-customer-soft:  #{$nc-primitive-green-50};
     --nc-color-vendor:         #{$nc-primitive-series-2};
     --nc-color-vendor-soft:    #{$nc-primitive-violet-50};
+    --nc-surface-hover:        #F1F6F9;
+    // How far a tint is mixed: towards the surface it lies on, so a tint is dark on a dark surface.
+    --nc-tint-base:            #{$nc-primitive-white};
+    // The brand's second colour, in both schemes.
+    --nc-color-saffron:        #F4A62A;
+    --nc-color-saffron-dark:   #C97714;
+    --nc-color-saffron-light:  #FFD27A;
+    --nc-radius-panel:         14px;
+    --nc-radius-app:           20px;
     --nc-radius-md:            10px;
     --nc-shadow-card:          0 1px 3px rgba(15, 23, 42, 0.08);
 
@@ -83,7 +92,7 @@ $nc-primitive-series-5:    #13CD3C;
     --nc-space-6: 24px;
     --nc-space-8: 32px;
     // Radius + elevation scales (…-md / …-card already defined above).
-    --nc-radius-sm: 6px;
+    --nc-radius-sm: 8px;
     --nc-radius-lg: 16px;
     --nc-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
     --nc-shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
@@ -101,7 +110,7 @@ $nc-primitive-series-5:    #13CD3C;
     --nc-font-weight-semibold: 600;
     --nc-font-weight-bold: 700;
     // Accessibility (§23): a single focus-ring override point.
-    --nc-focus-ring: 0 0 0 3px rgba(31, 95, 143, 0.35);
+    --nc-focus-ring: 0 0 0 3px rgba(13, 127, 165, 0.35);
     // Chart categorical series (§16). series-1 tracks the tenant primary so a
     // single-series chart stays on-brand; 2–5 are fixed accent hues.
     --nc-chart-1: var(--nc-color-primary, #{$nc-primitive-blue-600});

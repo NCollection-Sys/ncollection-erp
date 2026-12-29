@@ -160,17 +160,17 @@
 .nc-checkout__lang {
     position: fixed; top: 16px; inset-inline-end: 16px; z-index: 10;
     padding: 6px 14px; border-radius: 999px; cursor: pointer;
-    border: 1px solid #DDE2E9; background: #fff; color: #1F5F8F;
+    border: 1px solid var(--nc-surface-border); background: var(--nc-surface-raised); color: #0D7FA5;
     font: inherit; font-size: 14px;
-    &:hover { background: #F2F7FB; }
+    &:hover { background: var(--nc-surface-hover); }
 }
 .nc-checkout__icon {
     width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%;
     display: grid; place-items: center; font-size: 28px;
-    background: #E7F0F8; color: #1F5F8F;
-    &.is-ready, &.is-approved { background: #E3F4EC; color: #2E8B63; }
-    &.is-failed { background: #FBEDE3; color: #B4571E; }
-    &.is-rejected { background: #F3F4F6; color: #6B7280; }
+    background: color-mix(in srgb, var(--nc-color-primary) 10%, transparent); color: #0D7FA5;
+    &.is-ready, &.is-approved { background: color-mix(in srgb, var(--nc-status-success) 12%, transparent); color: var(--nc-status-success); }
+    &.is-failed { background: color-mix(in srgb, var(--nc-status-warning) 14%, transparent); color: var(--nc-status-warning); }
+    &.is-rejected { background: var(--nc-surface-hover); color: var(--nc-text-muted); }
     &.is-provisioning { animation: nc-pulse 1.4s ease-in-out infinite; }
 }
 @keyframes nc-pulse { 50% { opacity: .45; } }

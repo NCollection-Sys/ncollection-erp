@@ -1,33 +1,46 @@
 // Tenant application launcher (#455).
 //
-// Surfaces, text and spacing are brand tokens. Two things are colours of their own: the category pair of a tile
-// (--a / --b, the same pairs as the public website) and --o-nc-home-brand, the active company's identity colour,
-// which the server sends already dark enough for white text (ir.ui.menu.nc_home_color).
+// Surfaces, text and spacing are brand tokens. The colours of its own: the petrol shades of the icon family
+// (--tk ... --tp, lighter in the dark scheme: tenant_home.dark.scss), the group accent of a tile (--ac, petrol or
+// saffron) and --o-nc-home-brand, the active company's identity colour, which the server sends already dark enough for
+// white text (ir.ui.menu.nc_home_color).
 // Logical properties throughout: test_rtl_conformance scans every ncollection_* stylesheet.
 
+$nc-saffron: #f4a62a;
+$nc-petrol: #0d7fa5;
 $nc-home-categories: (
-    "fin": (#3f7fc4, #9cc4ec),
-    "sal": (#e8923a, #f7cf8a),
-    "web": (#2fa3d6, #9fdcf3),
-    "ops": (#2c9c8f, #9fdccf),
-    "hr": (#e0645f, #f6b3ac),
-    "mkt": (#8a68d3, #cdbcf2),
-    "srv": (#4b5fc9, #b3bdf0),
-    "pro": (#4f6f8f, #b9cadc),
+    "fin": ($nc-petrol),
+    "sal": ($nc-saffron),
+    "web": ($nc-petrol),
+    "ops": ($nc-saffron),
+    "hr": ($nc-petrol),
+    "mkt": ($nc-petrol),
+    "srv": ($nc-saffron),
+    "pro": ($nc-petrol),
 );
+$nc-home-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+:root {
+    --tk: #083f57;
+    --td: #0a5878;
+    --tt: #0d7fa5;
+    --tl: #4fb6d6;
+    --tp: #bfe4ef;
+}
 
 .o_nc_home {
     --c: var(--o-nc-home-brand, var(--nc-color-primary));
 
-    padding: var(--nc-space-6) var(--nc-space-5);
-    background: var(--nc-surface-bg);
+    padding: 1.75rem clamp(0.875rem, 4vw, 3rem) 2.5rem;
+    background: radial-gradient(90% 60% at 50% -10%, color-mix(in oklab, var(--c) 13%, transparent), transparent 70%), var(--nc-surface-bg);
     min-height: 100%;
     font-family: var(--nc-font-family, inherit);
     overflow-y: auto;
 
     &__header {
-        max-width: 72rem;
-        margin: 0 auto var(--nc-space-5);
+        max-width: 65rem;
+        margin: 0 auto 1.125rem;
+        text-align: center;
     }
 
     &__title {
@@ -45,14 +58,14 @@ $nc-home-categories: (
 
     &__loading,
     &__empty {
-        max-width: 72rem;
+        max-width: 65rem;
         margin: 0 auto;
         padding: var(--nc-space-6);
         text-align: center;
         color: var(--nc-text-muted);
         background: var(--nc-surface-raised);
         border: 1px solid var(--nc-surface-border);
-        border-radius: var(--nc-radius-md);
+        border-radius: var(--nc-radius-panel);
 
         h2 {
             font-size: var(--nc-font-size-lg);
@@ -64,114 +77,132 @@ $nc-home-categories: (
         p { margin: 0; }
     }
 
+    &__none { text-align: center; color: var(--nc-text-muted); margin: 1.5rem 0 0; }
+
+    &__search {
+        position: relative;
+        max-width: 32.5rem;
+        margin: 0 auto 1.125rem;
+
+        .oi {
+            position: absolute;
+            inset-inline-start: 1.125rem;
+            inset-block-start: 50%;
+            translate: 0 -50%;
+            color: var(--nc-text-muted);
+            pointer-events: none;
+        }
+
+        input {
+            inline-size: 100%;
+            block-size: 3rem;
+            padding-inline: 2.875rem 1.125rem;
+            border: 1px solid var(--nc-surface-border);
+            border-radius: 999px;
+            background: var(--nc-surface-raised);
+            color: var(--nc-text);
+            font-size: 1rem;
+            box-shadow: 0 1px 2px rgba(15, 28, 44, 0.04), 0 6px 20px -12px rgba(15, 28, 44, 0.18);
+            transition: border-color 0.2s, box-shadow 0.2s;
+
+            &::placeholder { color: var(--nc-text-muted); }
+            &:hover { border-color: color-mix(in oklab, var(--c) 28%, var(--nc-surface-border)); }
+            &:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 3.5px color-mix(in oklab, var(--c) 22%, transparent); }
+        }
+    }
+
     &__filters {
-        max-width: 72rem;
-        margin: 0 auto 1.75rem;
+        max-width: 56rem;
+        margin: 0 auto 1.625rem;
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: 0.5rem;
     }
+
+    &__dot { inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--ac, var(--c)); }
 
     &__filter {
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        min-block-size: 2.75rem;
-        padding: 0 1rem;
-        border: 1.5px solid color-mix(in srgb, var(--c) 22%, var(--nc-surface-raised));
-        border-radius: 99px;
+        min-block-size: 2.375rem;
+        padding: 0 0.875rem;
+        border: 1px solid var(--nc-surface-border);
+        border-radius: 999px;
         background: var(--nc-surface-raised);
-        color: var(--c);
-        font-size: 0.9rem;
+        color: var(--nc-text);
+        font-size: 0.875rem;
         font-weight: var(--nc-font-weight-semibold);
-        transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s, color 0.2s;
-
-        .fa { transition: transform 0.25s; }
+        transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.25s $nc-home-ease;
 
         &:hover {
-            background: color-mix(in srgb, var(--c) 8%, var(--nc-surface-raised));
-            border-color: var(--c);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--c) 75%, transparent);
-
-            .fa { transform: scale(1.18) rotate(-8deg); }
+            border-color: color-mix(in oklab, var(--ac, var(--c)) 40%, var(--nc-surface-border));
+            transform: translateY(-1px);
         }
 
         &--on,
         &--on:hover {
-            background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 72%, #000));
-            border-color: transparent;
+            background: var(--c);
+            border-color: var(--c);
             color: #fff;
-            box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--c) 85%, transparent);
+
+            .o_nc_home__dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
         }
     }
 
     &__grid {
-        max-width: 72rem;
+        max-width: 65rem;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(7.625rem, 1fr));
         gap: 1rem;
     }
 
-    // Icon on top, name under it. --a / --b are the tile's category colours.
+    // Icon on top, name under it, on one plain surface.
     &__card {
-        --a: #4f6f8f;
-        --b: #b9cadc;
         position: relative;
         isolation: isolate;
         overflow: hidden;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: 0.75rem;
-        padding: 1.375rem 0.75rem 1.25rem;
+        gap: 0.625rem;
+        padding: 1.125rem 0.5rem 0.9375rem;
         background: var(--nc-surface-raised);
-        border: 1px solid var(--nc-surface-border);
-        border-radius: 22px;
+        border: 1px solid color-mix(in oklab, var(--c) 8%, var(--nc-surface-border));
+        border-radius: 20px;
+        box-shadow: 0 1px 1px rgba(16, 31, 48, 0.03), 0 4px 14px -8px rgba(16, 31, 48, 0.14);
         color: var(--nc-text);
         text-align: center;
-        transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+        transition: transform 0.38s $nc-home-ease, box-shadow 0.38s $nc-home-ease, border-color 0.38s;
 
         &::before {
             content: "";
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: radial-gradient(110% 120% at 0% 0%, color-mix(in srgb, var(--b) 40%, transparent), transparent 58%);
-            opacity: 0.75;
-            transition: opacity 0.25s;
+            background: radial-gradient(120% 75% at 50% 0%, color-mix(in oklab, var(--ac) 15%, transparent), transparent 62%);
+            opacity: 0;
+            transition: opacity 0.38s;
         }
 
-        &::after {
-            content: "";
-            position: absolute;
-            inset-inline: 18px;
-            inset-block-end: 0;
-            block-size: 3px;
-            border-radius: 3px 3px 0 0;
-            background: linear-gradient(90deg, var(--a), var(--b));
-            transform: scaleX(0.18);
-            transition: transform 0.35s;
-        }
-
-        &:hover {
-            transform: translateY(-5px);
-            border-color: color-mix(in srgb, var(--a) 40%, var(--nc-surface-raised));
-            box-shadow: 0 26px 44px -26px color-mix(in srgb, var(--a) 80%, transparent);
+        &:hover,
+        &:focus-visible {
+            transform: translateY(-4px);
+            border-color: color-mix(in oklab, var(--ac) 30%, var(--nc-surface-border));
+            box-shadow: 0 2px 4px rgba(16, 31, 48, 0.04), 0 20px 34px -18px color-mix(in oklab, var(--ac) 60%, rgba(16, 31, 48, 0.4));
 
             &::before { opacity: 1; }
-            &::after { transform: scaleX(1); }
-            .o_nc_home__icon { transform: rotate(-6deg) scale(1.06); }
+            .o_nc_home__icon { transform: translateY(-2px) scale(1.07); }
+            .ia { transform: translate(1.6px, -1.6px); }
         }
 
-        @each $name, $pair in $nc-home-categories {
-            &--#{$name} {
-                --a: #{nth($pair, 1)};
-                --b: #{nth($pair, 2)};
-            }
-        }
+        &:active { transform: translateY(-1px) scale(0.985); transition-duration: 0.12s; }
+    }
+
+    @each $name, $accent in $nc-home-categories {
+        &__card--#{$name}, &__filter--#{$name} { --ac: #{$accent}; }
     }
 
     &__filter:focus-visible,
@@ -180,65 +211,43 @@ $nc-home-categories: (
         outline-offset: 2px;
     }
 
-    // The 3D tile behind the icon.
     &__icon {
-        position: relative;
-        inline-size: 72px;
-        block-size: 72px;
+        inline-size: 68px;
+        block-size: 66px;
         flex: none;
         display: grid;
         place-items: center;
-        border-radius: 22px;
-        background: linear-gradient(155deg, color-mix(in srgb, var(--b) 30%, #fff), color-mix(in srgb, var(--b) 70%, #fff));
-        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -3px 0 color-mix(in srgb, var(--a) 22%, transparent),
-            0 4px 0 color-mix(in srgb, var(--a) 35%, #fff), 0 16px 26px -14px color-mix(in srgb, var(--a) 85%, transparent);
-        transition: transform 0.25s;
+        transition: transform 0.45s $nc-home-ease;
 
-        &::before {
-            content: "";
-            position: absolute;
-            inset: 6px 6px auto;
-            block-size: 40%;
-            border-radius: 16px 16px 40% 40%;
-            background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
-        }
-
-        img {
-            position: relative;
-            z-index: 1;
-            inline-size: 66%;
-            block-size: 66%;
-            object-fit: contain;
-            filter: drop-shadow(0 5px 5px color-mix(in srgb, var(--a) 45%, transparent));
-        }
+        svg, img { inline-size: 58px; block-size: 58px; overflow: visible; object-fit: contain; }
+        .ia { transition: transform 0.45s $nc-home-ease; }
     }
 
     &__lettermark {
-        position: relative;
-        z-index: 1;
-        color: color-mix(in srgb, var(--a) 80%, #000);
+        color: var(--c);
         font-size: 1.75rem;
         font-weight: 800;
     }
 
     &__label {
-        font-size: 0.94rem;
-        font-weight: 800;
+        font-size: 0.875rem;
+        font-weight: var(--nc-font-weight-semibold);
         line-height: 1.35;
         overflow-wrap: anywhere;
     }
 
     @media (max-width: 575px) {
-        &__grid { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.75rem; }
+        &__grid { grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); gap: 0.625rem; }
+        &__card { padding: 0.875rem 0.25rem 0.6875rem; border-radius: 18px; gap: 0.5rem; }
+        &__icon { inline-size: 56px; block-size: 54px; svg, img { inline-size: 48px; block-size: 48px; } }
+        &__label { font-size: 0.8125rem; }
+        &__filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-block-end: 4px; scrollbar-width: none; }
+        &__filter { flex: none; min-block-size: 2.75rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        &__card, &__card::before, &__card::after, &__icon, &__filter, &__filter .fa { transition: none; }
-        &__card:hover, &__card:hover &__icon, &__filter:hover, &__filter:hover .fa { transform: none; }
+        &__card, &__card::before, &__icon, &__icon .ia, &__filter { transition: none; }
+        &__card:hover, &__card:focus-visible, &__filter:hover { transform: none; }
+        &__card:hover &__icon, &__card:hover .ia, &__card:focus-visible &__icon, &__card:focus-visible .ia { transform: none; }
     }
-}
-
-// The glow starts at the reading corner.
-.o_rtl .o_nc_home__card::before {
-    background: radial-gradient(110% 120% at 100% 0%, color-mix(in srgb, var(--b) 40%, transparent), transparent 58%);
 }

@@ -15,4 +15,24 @@
             </xpath>
         </field>
     </record>
+    <!-- The posted document's buttons in the order they are used: Send, Print, Preview, Credit Note, Duplicate, Edit;
+         and the steps of the document, to click. -->
+    <record id="view_move_form_nc_header_order" model="ir.ui.view">
+        <field name="name">account.move.form.nc.header.order</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_nc_duplicate']" position="before">
+                <xpath expr="//header/button[@name='action_reverse']" position="move"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_nc_duplicate']" position="after">
+                <xpath expr="//header/button[@name='button_draft']" position="move"/>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="widget">nc_move_statusbar</attribute>
+                <attribute name="options">{'clickable': '1'}</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

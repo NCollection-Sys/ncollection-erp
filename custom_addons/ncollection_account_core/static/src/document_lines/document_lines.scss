@@ -4,7 +4,7 @@
 .o_form_view .o_field_widget:is([name="invoice_line_ids"], [name="order_line"]) .o_list_table {
     > thead > tr > th:not(:last-child),
     > tbody > tr.o_data_row:not(.o_is_line_section):not(.o_is_line_subsection):not(.o_is_line_note) > td:not(:last-child) {
-        border-inline-end: 1px solid var(--nc-line-separator, #dee2e6);
+        border-inline-end: 1px solid var(--nc-surface-border, #dee2e6);
     }
 }
 
@@ -12,7 +12,7 @@
 .o_nc_product_image_btn {
     flex: 0 0 auto;
     line-height: 1;
-    color: var(--nc-color-primary, #1F5F8F);
+    color: var(--nc-color-primary, #0D7FA5);
 }
 
 .o_nc_product_image_preview {

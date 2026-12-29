@@ -4,8 +4,8 @@
 
 const HEX = /^#[0-9a-f]{6}$/i;
 // the value every company is created with is not a choice: such a company follows System Branding (_nc_bar_color)
-export const DEFAULT_ACCENT = "#1F5F8F";
-export const DEFAULT_BUTTONS = "#2D7AB7";
+export const DEFAULT_ACCENT = "#0D7FA5";
+export const DEFAULT_BUTTONS = "#0D7FA5";
 
 const OPTIONS = {
     "data-nc-bar-height": "nc_bar_height",

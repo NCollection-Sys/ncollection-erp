@@ -7,8 +7,8 @@
 // ---- Buttons: their words are white, or near-black on a light colour ----
 @supports (color: color(from red srgb-linear r g b)) {
     :root, [data-navbar-style] {
-        --nc-btn-ink: color(from var(--nc-color-secondary, #2D7AB7) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
-        --nc-btn-hover-ink: color(from var(--nc-color-primary, #1F5F8F) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
+        --nc-btn-ink: color(from var(--nc-color-secondary, #0D7FA5) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
+        --nc-btn-hover-ink: color(from var(--nc-color-primary, #0D7FA5) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
     }
 }
 .btn-primary {
@@ -39,8 +39,8 @@
 // ---- The sidebar, the cards and the small marks follow the accent ----
 [data-nc-surfaces="accent"] {
     .nc-sb {
-        background: color-mix(in oklab, var(--brand) 5%, #fff);
-        border-inline-end-color: color-mix(in oklab, var(--brand) 20%, #fff);
+        background: color-mix(in oklab, var(--brand) 5%, var(--nc-tint-base));
+        border-inline-end-color: color-mix(in oklab, var(--brand) 20%, var(--nc-tint-base));
     }
     .nc-sb-item {
         &:hover { background-color: var(--nc-bar-tint); color: var(--nc-accent-ink); }
@@ -51,7 +51,7 @@
     .o_setting_container .settings_tab .tab:hover:not(.selected) { background-color: var(--nc-bar-tint); color: var(--nc-accent-ink); }
 
     .o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost), .o_form_view .o_form_sheet, .nc-ap-card {
-        border-color: color-mix(in oklab, var(--brand) 22%, #fff);
+        border-color: color-mix(in oklab, var(--brand) 22%, var(--nc-tint-base));
     }
     .btn-secondary.active, .btn-check:checked + .btn-secondary, .btn-outline-secondary.active {
         color: var(--nc-accent-ink);

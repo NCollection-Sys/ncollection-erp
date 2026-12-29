@@ -1,14 +1,29 @@
 /** @odoo-module **/
 /*
- * How an application LOOKS: its 3D icon (Home, the side menu and the Settings list) and its category. Presentation only.
+ * How an application LOOKS: its icon (Home, the side menu, the phone's menu and the Settings list) and its category. Presentation only.
  *
  * This is NOT a list of applications: which tiles exist is decided by the server (`ir.ui.menu.nc_tenant_apps`) and
  * nothing here can add or remove one. A module that is not named below still gets its tile, in the "Productivity"
  * colours, with its own icon.
  */
+import { markup } from "@odoo/owl";
+import { cookie } from "@web/core/browser/cookie";
 import { _t } from "@web/core/l10n/translation";
+import { ICON_FAMILY } from "./icon_family";
 
 const ICONS = "/ncollection_core/static/src/home/icons/";
+
+// The drawing as a file. "#dark" switches the file to its lighter blues (see the style inside each .svg).
+function iconUrl(name) {
+    return `${ICONS}${name}.svg${cookie.get("color_scheme") === "dark" ? "#dark" : ""}`;
+}
+
+let drawn = 0;
+/** The same drawing as markup, so its moving part can follow the pointer. Clip ids are unique per drawing on the page. */
+export function iconMarkup(name) {
+    const id = `nci${++drawn}_`;
+    return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${ICON_FAMILY[name].replaceAll("@", id)}</svg>`;
+}
 
 // Display order of the filter buttons. `icon` is Font Awesome, which the web client already ships.
 export const CATEGORIES = [
@@ -87,23 +102,23 @@ const SETTINGS_SECTIONS = {
     ncollection_saas: "management",
 };
 
-/** The 3D icon of a root menu, or "" when the application has none (the caller keeps the module's own icon). */
+/** The icon of a root menu, or "" when the application has none (the caller keeps the module's own icon). */
 export function iconOfMenu(xmlid) {
     const look = LOOKS_BY_MENU[xmlid] || LOOKS[(xmlid || "").split(".")[0]];
-    return look ? `${ICONS}${look[1]}.webp` : "";
+    return look ? iconUrl(look[1]) : "";
 }
 
-/** The 3D icon of a section of the Settings page (its key is the module's name), or "". */
+/** The icon of a section of the Settings page (its key is the module's name), or "". */
 export function iconOfSettings(key) {
     const icon = SETTINGS_SECTIONS[key] || LOOKS[key]?.[1];
-    return icon ? `${ICONS}${icon}.webp` : "";
+    return icon ? iconUrl(icon) : "";
 }
 
 export function lookOf(app) {
     const xmlid = app.xmlid || "";
     const look = LOOKS_BY_MENU[xmlid] || LOOKS[xmlid.split(".")[0]];
     if (look) {
-        return { category: look[0], src: `${ICONS}${look[1]}.webp` };
+        return { category: look[0], src: iconUrl(look[1]), svg: markup(iconMarkup(look[1])) };
     }
     // The module's own icon, base64 from web_icon_data; without one the template shows a lettermark.
     return { category: "pro", src: app.web_icon_data ? `data:image/png;base64,${app.web_icon_data}` : "" };

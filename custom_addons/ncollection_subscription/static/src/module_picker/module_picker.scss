@@ -91,7 +91,7 @@
         display: inline-block;
         padding: 0.05rem 0.45rem;
         border-radius: 999px;
-        background: var(--nc-color-primary, #1F5F8F);
+        background: var(--nc-color-primary, #0D7FA5);
         color: #fff;
         font-size: var(--nc-font-size-xs, 0.75rem);
         line-height: 1.4;
@@ -147,7 +147,7 @@
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
         &:hover:not(:disabled):not(&--core) {
-            border-color: var(--nc-color-secondary, #2D7AB7);
+            border-color: var(--nc-color-secondary, #0D7FA5);
             box-shadow: var(--nc-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.06));
         }
 
@@ -161,7 +161,7 @@
         // Selected: the state has to survive a screenshot in greyscale, so it
         // is a border + tint + check, never colour alone.
         &--on {
-            border-color: var(--nc-color-primary, #1F5F8F);
+            border-color: var(--nc-color-primary, #0D7FA5);
             border-width: 2px;
             background: rgba(31, 95, 143, 0.05);
         }
@@ -171,7 +171,7 @@
         // it does not.
         &--implied {
             border-style: dashed;
-            border-color: var(--nc-color-secondary, #2D7AB7);
+            border-color: var(--nc-color-secondary, #0D7FA5);
         }
 
         &--core {
@@ -256,13 +256,13 @@
         line-height: 1;
 
         &--on {
-            background: var(--nc-color-primary, #1F5F8F);
+            background: var(--nc-color-primary, #0D7FA5);
             color: #fff;
         }
 
         &--implied {
-            border: 1px dashed var(--nc-color-secondary, #2D7AB7);
-            color: var(--nc-color-secondary, #2D7AB7);
+            border: 1px dashed var(--nc-color-secondary, #0D7FA5);
+            color: var(--nc-color-secondary, #0D7FA5);
         }
     }
 }

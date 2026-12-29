@@ -139,7 +139,7 @@ class NcDocumentPrintTemplate(models.Model):
         for kind in self:
             for color in (kind.nc_primary_color, kind.nc_text_color):
                 if color and not _HEX.fullmatch(color):
-                    raise ValidationError(self.env._("A colour is a 6-digit hex value such as #1F5F8F."))
+                    raise ValidationError(self.env._("A colour is a 6-digit hex value such as #0D7FA5."))
             if kind.nc_font_size and not 6 <= kind.nc_font_size <= 16:
                 raise ValidationError(self.env._("The text size must be between 6 and 16 pt."))
             for margin in (kind.nc_margin_top, kind.nc_margin_bottom, kind.nc_margin_left, kind.nc_margin_right):
@@ -239,7 +239,7 @@ class NcDocumentPrintTemplate(models.Model):
             'footer_text': kind.nc_footer_text if kind else '',
             'logo': logo,
             'show_company_details': kind.nc_show_company_details if kind else True,
-            'accent': accent if _HEX.fullmatch(accent or '') else '#1F5F8F',
+            'accent': accent if _HEX.fullmatch(accent or '') else '#0D7FA5',
             'text': kind.nc_text_color if kind and _HEX.fullmatch(kind.nc_text_color or '') else '',
             'font': FONT_STACKS.get(kind.nc_font if kind else 'default', ''),
             'font_size': kind.nc_font_size if kind and kind.nc_font_size else 0,

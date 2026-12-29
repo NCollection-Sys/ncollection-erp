@@ -73,6 +73,7 @@
             'ncollection_account_core/static/src/fin_palette/fin_palette.scss',
             'ncollection_account_core/static/src/fin_palette/fin_palette.js',
             'ncollection_account_core/static/src/fin_palette/fin_palette.xml',
+            'ncollection_account_core/static/src/move_statusbar/move_statusbar.js',
             'ncollection_account_core/static/src/txn_type/txn_type.js',
             'ncollection_account_core/static/src/txn_type/txn_type.xml',
             'ncollection_account_core/static/src/account_group/coa_tree.js',

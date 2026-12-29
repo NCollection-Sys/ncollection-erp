@@ -40,7 +40,7 @@ export function readCollapsed() {
     return saved ? saved === "collapsed" : isOverlay();
 }
 
-// the same 3D icon as the tile on Home; an application without one keeps its own icon
+// the same icon as the tile on Home; an application without one keeps its own icon
 export function appIcon(app) {
     const icon = iconOfMenu(app.xmlid);
     if (icon) {

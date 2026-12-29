@@ -4,6 +4,7 @@ templates, and words the web client's own product-naming strings in the System B
 import re
 
 from odoo import api, models
+from odoo.http import request
 
 # Web-client strings that NAME THE PRODUCT ("Install Odoo", "Odoo will send notifications on this device!"). They are
 # answered through Odoo's own translation channel (/web/webclient/translations), so the lazy ``_t`` of the core
@@ -35,6 +36,18 @@ def system_named(text, name):
 
 class IrHttp(models.AbstractModel):
     _inherit = 'ir.http'
+
+    def color_scheme(self):
+        """The scheme this person chose with the sun / moon in the top bar (res.users.nc_color_scheme)."""
+        return self.env.user.nc_color_scheme or super().color_scheme()
+
+    def webclient_rendering_context(self):
+        """Odoo's own scripts read the scheme from the ``color_scheme`` cookie. The person's choice is on the user, so
+        it follows them to another browser: the cookie is only its copy, written with every page load."""
+        context = super().webclient_rendering_context()
+        if request and request.httprequest.cookies.get('color_scheme') != context['color_scheme']:
+            request.future_response.set_cookie('color_scheme', context['color_scheme'], samesite='Lax')
+        return context
 
     def session_info(self):
         info = super().session_info()

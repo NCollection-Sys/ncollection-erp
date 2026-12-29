@@ -8,7 +8,7 @@
 //   so Arabic (RTL) mirrors without a single override.
 .nc-mkt {
     --nc-mkt-accent: var(--nc-color-primary, #{$primary});
-    --nc-mkt-surface: #{$white};
+    --nc-mkt-surface: var(--nc-surface-raised);
     --nc-mkt-canvas: #{$o-webclient-background-color};
     --nc-mkt-line: #{rgba($border-color, .9)};
     --nc-mkt-muted: #{$text-muted};
@@ -16,7 +16,7 @@
     --nc-mkt-radius: 12px;
     --nc-mkt-shadow: 0 1px 2px rgba(16, 24, 40, .04);
     --nc-mkt-shadow-hover: 0 6px 18px -6px rgba(16, 24, 40, .16);
-    --nc-mkt-chart-text: #5b6675;
+    --nc-mkt-chart-text: var(--nc-text-muted);
     --nc-mkt-chart-grid: rgba(120, 130, 145, .16);
 
     height: 100%;

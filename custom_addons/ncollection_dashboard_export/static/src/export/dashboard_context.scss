@@ -1,16 +1,16 @@
 .o_nc_dash_context {
     padding: 8px 16px;
     background: var(--o-view-background-color, #fff);
-    border-bottom: 1px solid #d9e2ec;
+    border-bottom: 1px solid var(--nc-surface-border);
     font-size: 0.875rem;
-    color: #334e68;
+    color: var(--nc-text);
 
     .o_nc_dash_sample {
         padding: 8px 12px;
         border-radius: 6px;
-        background: #fff4e5;
-        border: 1px solid #f5a623;
-        color: #7a4a00;
+        background: color-mix(in srgb, var(--nc-status-warning) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--nc-status-warning) 40%, transparent);
+        color: var(--nc-status-warning);
     }
     .o_nc_dash_defs {
         margin-top: 8px;

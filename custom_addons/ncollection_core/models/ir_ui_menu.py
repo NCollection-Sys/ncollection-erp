@@ -326,7 +326,10 @@ class IrUiMenu(models.Model):
         until white text on it, and it on white, is readable (WCAG 4.5:1), so a pale brand colour stays legible."""
         company = self.env['res.company'].browse(company_id) if company_id in self.env.user.company_ids.ids \
             else self.env.company
-        return _nc_readable_color(company._nc_document_color())
+        color = company._nc_document_color()
+        if color.lower() == '#000000' and company.nc_primary_color:
+            color = company.nc_primary_color        # Odoo's own "no colour chosen", not an identity
+        return _nc_readable_color(color)
 
     def _nc_has_reachable_action(self):
         """Would clicking this app open anything at all? (#459, #477)

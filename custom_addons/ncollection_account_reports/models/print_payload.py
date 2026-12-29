@@ -18,7 +18,7 @@ from collections import OrderedDict
 from odoo import models
 from odoo.tools import formatLang
 
-DEFAULT_BRAND = '#1F5F8F'
+DEFAULT_BRAND = '#0D7FA5'
 _HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 # Column width weights: wkhtmltopdf has no flexbox, so widths are decided here and printed as percentages.
 _WEIGHT = {'date': 1.45, 'amount': 1.7, 'percent': 1.0}

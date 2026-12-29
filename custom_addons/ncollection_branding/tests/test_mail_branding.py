@@ -97,4 +97,4 @@ class TestMailBranding(TransactionCase):
             )
 
     def test_company_email_accent_colors_set(self):
-        self.assertEqual(self.company.email_secondary_color, '#1F5F8F')
+        self.assertEqual(self.company.email_secondary_color, '#0D7FA5')

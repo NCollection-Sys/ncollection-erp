@@ -17,7 +17,7 @@ body:has(.nc-sb.nc-sb-is-collapsed) .o_action_manager { margin-inline-start: var
     // the navbar's measured bottom edge (app_sidebar.js), so a strip above the navbar never puts the bar over it
     top: var(--nc-sb-top, var(--o-navbar-height, 46px));
     width: var(--nc-sb-w); display: flex; flex-direction: column;
-    background: $white; border-inline-end: 1px solid $border-color;
+    background: var(--nc-surface-raised); border-inline-end: 1px solid var(--nc-surface-border);
     transition: width 0.18s ease; overflow: hidden;
     &.nc-sb-is-collapsed { width: var(--nc-sb-w-collapsed); }
 }
@@ -31,11 +31,11 @@ body:has(.nc-sb.nc-sb-is-collapsed) .o_action_manager { margin-inline-start: var
     border: 1px solid transparent;
     transition: background-color 0.15s ease, color 0.15s ease;
     // one calm change: a soft neutral row and a slightly larger icon (no lift, no shadow, no colour wash)
-    &:hover { background-color: $gray-100; color: $primary; }
+    &:hover { background-color: var(--nc-surface-hover); color: var(--nc-accent-ink, #{$primary}); }
     &:hover .nc-sb-icon { transform: scale(1.1); }
-    &:focus-visible { outline: 2px solid $primary; outline-offset: 1px; }
+    &:focus-visible { outline: 2px solid var(--nc-accent-ink, #{$primary}); outline-offset: 1px; }
     &.active {
-        background-color: rgba($primary, 0.09); color: $primary; font-weight: 600;
+        background-color: var(--nc-bar-tint2); color: var(--nc-accent-ink, #{$primary}); font-weight: 600;
     }
 }
 .nc-sb-icon {
@@ -47,8 +47,8 @@ body:has(.nc-sb.nc-sb-is-collapsed) .o_action_manager { margin-inline-start: var
     display: flex; align-items: center; gap: 10px; height: 36px; margin: 8px 8px 4px; padding: 0 10px;
     background: transparent; border: 1px solid $border-color; border-radius: $btn-border-radius;
     color: $text-muted; white-space: nowrap; font-size: 0.85rem;
-    &:hover { color: $primary; border-color: $primary; background-color: rgba($primary, 0.06); }
-    &:focus-visible { outline: 2px solid $primary; outline-offset: 1px; }
+    &:hover { color: var(--nc-accent-ink, #{$primary}); border-color: currentColor; background-color: var(--nc-bar-tint); }
+    &:focus-visible { outline: 2px solid var(--nc-accent-ink, #{$primary}); outline-offset: 1px; }
 }
 .nc-sb-chev { flex: 0 0 18px; text-align: center; }
 .nc-sb-is-collapsed {
@@ -64,7 +64,7 @@ body:has(.nc-sb.nc-sb-is-collapsed) .o_action_manager { margin-inline-start: var
 .o_setting_container .settings_tab .tab {
     transition: background-color 0.15s ease, color 0.15s ease;
     .icon { width: 26px; min-width: 26px; transition: transform 0.15s ease; }
-    &:hover:not(.selected) { background-color: $gray-100; color: $primary; }
+    &:hover:not(.selected) { background-color: var(--nc-surface-hover); color: var(--nc-accent-ink, #{$primary}); }
     &:hover .icon { transform: scale(1.1); }
 }
 @media print {

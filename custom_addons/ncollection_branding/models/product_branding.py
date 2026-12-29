@@ -62,8 +62,8 @@ DEFAULT_NAME = 'NCollection ERP'
 DEFAULT_SHORT_NAME = 'NCollection'
 # the NCollection palette: the same values res.company's tenant colours default to, so an existing workspace looks
 # exactly as it did before the system colours existed
-DEFAULT_PRIMARY_COLOR = '#1F5F8F'
-DEFAULT_SECONDARY_COLOR = '#2D7AB7'
+DEFAULT_PRIMARY_COLOR = '#0D7FA5'
+DEFAULT_SECONDARY_COLOR = '#0D7FA5'
 COPYRIGHT_MAX = 200
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 MAX_SIDE_PX = 4096
@@ -126,10 +126,10 @@ class ProductBranding(models.Model):
     primary_color = fields.Char(string='System primary colour', default=DEFAULT_PRIMARY_COLOR,
                                 help="The system's main colour: the sign-in page, error pages, e-mail frame and the "
                                      "browser's theme colour, and the workspace colour wherever a tenant has not "
-                                     "chosen its own. 6-digit hex, e.g. #1F5F8F.")
+                                     "chosen its own. 6-digit hex, e.g. #0D7FA5.")
     secondary_color = fields.Char(string='System secondary colour', default=DEFAULT_SECONDARY_COLOR,
                                   help="The system's accent colour (links and highlights on the same surfaces). "
-                                       "6-digit hex, e.g. #2D7AB7.")
+                                       "6-digit hex, e.g. #0D7FA5.")
     logo = fields.Binary(string='System logo', attachment=True,
                          help="The system's logo. Also used for the login page and the administration screens "
                               "unless they have their own below. NOT the company logo of a tenant.")
@@ -151,7 +151,7 @@ class ProductBranding(models.Model):
                 value = record[fname]
                 if value and not _HEX_COLOR_RE.fullmatch(value):
                     raise ValidationError(self.env._(
-                        "%(value)r is not a valid colour for '%(field)s'. Use a 6-digit hex colour such as #1F5F8F.",
+                        "%(value)r is not a valid colour for '%(field)s'. Use a 6-digit hex colour such as #0D7FA5.",
                         value=value, field=self._fields[fname].string))
 
     @api.constrains('copyright_text', 'browser_title')

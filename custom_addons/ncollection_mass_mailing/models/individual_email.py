@@ -58,7 +58,7 @@ class ResCompany(models.Model):
     def _check_nc_email_accent_color(self):
         for company in self:
             if company.nc_email_accent_color and not re.fullmatch(r'#[0-9A-Fa-f]{6}', company.nc_email_accent_color):
-                raise ValidationError(self.env._("A colour is a 6-digit hex value such as #1F5F8F."))
+                raise ValidationError(self.env._("A colour is a 6-digit hex value such as #0D7FA5."))
 
     @api.model
     def _nc_tenant_admin_company_fields(self):

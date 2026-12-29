@@ -55,7 +55,7 @@
                         <page string="Colours and typography" name="style">
                             <group>
                                 <group>
-                                    <field name="nc_primary_color" widget="color" placeholder="#1F5F8F"/>
+                                    <field name="nc_primary_color" widget="color" placeholder="#0D7FA5"/>
                                     <field name="nc_text_color" widget="color" placeholder="#1B2A3A"/>
                                 </group>
                                 <group>

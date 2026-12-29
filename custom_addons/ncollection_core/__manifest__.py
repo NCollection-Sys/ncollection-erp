@@ -139,6 +139,7 @@
             'ncollection_core/static/src/dashboard/dashboard.xml',
             # #455 tenant application launcher.
             'ncollection_core/static/src/home/tenant_home.scss',
+            'ncollection_core/static/src/home/icon_family.js',
             'ncollection_core/static/src/home/home_looks.js',
             'ncollection_core/static/src/home/tenant_home.js',
             'ncollection_core/static/src/home/tenant_home.xml',
@@ -155,6 +156,9 @@
             'ncollection_core/static/src/list_columns/list_columns.js',
             'ncollection_core/static/src/list_columns/list_columns.xml',
             'ncollection_core/static/src/list_columns/list_columns.scss',
+        ],
+        'web.assets_web_dark': [
+            'ncollection_core/static/src/home/tenant_home.dark.scss',
         ],
     },
     'post_init_hook': 'post_init_hook',

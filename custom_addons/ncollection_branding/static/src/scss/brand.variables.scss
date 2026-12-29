@@ -1,0 +1,6 @@
+// The brand's colour and corners as Odoo's own theme variables, set before its defaults: every place that Odoo paints in
+// its purple is petrol instead. A company's own colour is applied at run time (tokens.scss, system_colors.scss).
+$o-community-color: #0D7FA5 !default;
+$o-border-radius: 10px !default;
+$o-border-radius-sm: 8px !default;
+$o-border-radius-lg: 14px !default;

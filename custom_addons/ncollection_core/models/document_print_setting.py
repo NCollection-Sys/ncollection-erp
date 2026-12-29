@@ -82,7 +82,7 @@ class NcPrintSettingMixin(models.AbstractModel):
         for rec in self:
             for color in (rec.primary_color, rec.text_color):
                 if color and not _HEX.fullmatch(color):
-                    raise ValidationError(self.env._("A colour is a 6-digit hex value such as #1F5F8F."))
+                    raise ValidationError(self.env._("A colour is a 6-digit hex value such as #0D7FA5."))
             if rec.font_size and not 6 <= rec.font_size <= 16:
                 raise ValidationError(self.env._("The text size must be between 6 and 16 pt."))
             if bool(rec.paper_size) != bool(rec.orientation):

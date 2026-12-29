@@ -1,0 +1,15 @@
+.nc-scheme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    inline-size: 38px;
+    block-size: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--nc-bar-sys);
+    &:hover, &:focus-visible { background: var(--nc-bar-hover); color: var(--nc-bar-hover-ink); outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 2px var(--nc-bar-glow); }
+}

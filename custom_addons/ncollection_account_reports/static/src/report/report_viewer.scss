@@ -325,7 +325,7 @@
         border: 0;
         background: transparent;
         padding: 0;
-        color: var(--nc-color-primary, #1f5f8f);
+        color: var(--nc-color-primary, #0D7FA5);
         text-align: start;
         cursor: pointer;
         &:hover, &:focus-visible {
@@ -348,7 +348,7 @@
         text-underline-offset: 3px;
         &.is-neg { color: var(--nc-status-error, #b4453c); }
         &:hover, &:focus-visible {
-            color: var(--nc-color-primary, #1f5f8f);
+            color: var(--nc-color-primary, #0D7FA5);
             text-decoration-style: solid;
             outline: none;
         }
@@ -363,7 +363,7 @@
         background: #fff;
         color: var(--nc-rep-muted);
         font-size: var(--nc-font-size-xs, 0.6875rem);
-        &:hover, &:focus-visible { color: var(--nc-color-primary, #1f5f8f); border-color: currentColor; }
+        &:hover, &:focus-visible { color: var(--nc-color-primary, #0D7FA5); border-color: currentColor; }
     }
 
     &__state {
@@ -469,7 +469,7 @@
         block-size: 2.5rem;
         border-radius: var(--nc-radius-md, 0.625rem);
         background: #e8f0f9;
-        color: var(--nc-color-primary, #1f5f8f);
+        color: var(--nc-color-primary, #0D7FA5);
         font-size: 1.15rem;
     }
 
@@ -514,7 +514,7 @@
         text-align: start;
         font-size: var(--nc-font-size-sm, 0.8125rem);
 
-        &:hover, &:focus-visible { background: #f1f5f9; color: var(--nc-color-primary, #1f5f8f); }
+        &:hover, &:focus-visible { background: #f1f5f9; color: var(--nc-color-primary, #0D7FA5); }
         &:focus-visible { outline: 2px solid var(--nc-color-secondary, #2d7ab7); outline-offset: -2px; }
 
         .fa { opacity: 0.4; }
@@ -675,7 +675,7 @@
     &:hover { background: var(--nc-rep-band, #f1f5f9); }
     &:focus-visible { outline: 2px solid var(--nc-rep-focus, #2563eb); outline-offset: -2px; }
     &.is-active {
-        background: var(--nc-color-primary, #1f5f8f);
+        background: var(--nc-color-primary, #0D7FA5);
         color: #fff;
         font-weight: 600;
     }
@@ -705,7 +705,7 @@
 }
 // The brandable primary may be light: the active segment's text follows Bootstrap's contrast colour of it.
 .o_nc_rep__segbtn.is-active, .o_nc_rep__segbtn[aria-pressed="true"] {
-    background: var(--nc-color-primary, var(--bs-primary, #1f5f8f));
+    background: var(--nc-color-primary, var(--bs-primary, #0D7FA5));
     color: var(--nc-color-on-primary, var(--bs-btn-active-color, #fff));
 }
 .o_nc_rep__seg { background: var(--nc-surface, var(--bs-body-bg, #fff)); }
@@ -716,9 +716,9 @@
         font-variant-numeric: tabular-nums;
     }
     tr.o_nc_rep__section > td, tr.o_nc_rep__group > td {
-        background: color-mix(in srgb, var(--nc-color-primary, #1F5F8F) 6%, transparent);
+        background: color-mix(in srgb, var(--nc-color-primary, #0D7FA5) 6%, transparent);
         font-weight: 600;
-        border-block-start: 1px solid color-mix(in srgb, var(--nc-color-primary, #1F5F8F) 22%, transparent);
+        border-block-start: 1px solid color-mix(in srgb, var(--nc-color-primary, #0D7FA5) 22%, transparent);
     }
     tr.is-initial > td, tr.o_nc_rep__opening > td {
         color: var(--nc-rep-muted, #5f7185);

@@ -2,7 +2,8 @@
 <odoo>
     <!-- Requirements 04 / 13: Transaction Type and Description / Memo on the registers (invoices, bills, credit notes,
          receipts, payments, journal entries, journal items). Resolved by models/transaction_descriptor.py; the
-         Description shows its complete text (o_nc_wrap: wrapped, the row grows). Placed at the end of each list:
+         Description shows its complete text (o_nc_wrap: wrapped, the row grows), except on the invoice list, where a row is
+         one line: there it is optional and cut, with the whole text on hover. Placed at the end of each list:
          Manage Columns (ncollection_core) moves, shows or hides them per user. -->
     <record id="view_invoice_tree_nc_descriptor" model="ir.ui.view">
         <field name="name">account.invoice.list.nc.descriptor</field>
@@ -11,7 +12,7 @@
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
                 <field name="nc_transaction_type" optional="show"/>
-                <field name="nc_description" optional="show" class="o_nc_wrap"/>
+                <field name="nc_description" optional="hide"/>
             </xpath>
         </field>
     </record>

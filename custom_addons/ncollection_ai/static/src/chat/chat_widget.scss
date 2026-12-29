@@ -22,7 +22,7 @@
         height: 3.25rem;
         border: none;
         border-radius: 50%;
-        background: var(--nc-color-primary, #1F5F8F);
+        background: var(--nc-color-primary, #0D7FA5);
         color: #fff;
         font-size: 1.4rem;
         cursor: pointer;
@@ -63,7 +63,7 @@
         align-items: center;
         justify-content: space-between;
         padding: 0.625rem 0.875rem;
-        background: var(--nc-color-primary, #1F5F8F);
+        background: var(--nc-color-primary, #0D7FA5);
         color: #fff;
     }
 
@@ -118,7 +118,7 @@
 
         &--user {
             align-self: flex-end;
-            background: var(--nc-color-secondary, #2D7AB7);
+            background: var(--nc-color-secondary, #0D7FA5);
             color: #fff;
         }
 
@@ -168,16 +168,16 @@
     }
 
     &__chip {
-        border: 1px solid var(--nc-color-secondary, #2D7AB7);
+        border: 1px solid var(--nc-color-secondary, #0D7FA5);
         background: transparent;
-        color: var(--nc-color-secondary, #2D7AB7);
+        color: var(--nc-color-secondary, #0D7FA5);
         border-radius: 999px;
         padding: 0.2rem 0.65rem;
         font-size: var(--nc-font-size-xs, 0.75rem);
         cursor: pointer;
 
         &:hover:not(:disabled) {
-            background: var(--nc-color-secondary, #2D7AB7);
+            background: var(--nc-color-secondary, #0D7FA5);
             color: #fff;
         }
 
@@ -200,14 +200,14 @@
 
         &:focus {
             outline: 2px solid var(--nc-focus-ring, rgba(45, 122, 183, 0.4));
-            border-color: var(--nc-color-secondary, #2D7AB7);
+            border-color: var(--nc-color-secondary, #0D7FA5);
         }
     }
 
     &__sendbtn {
         border: none;
         border-radius: var(--nc-radius-md, 0.5rem);
-        background: var(--nc-color-primary, #1F5F8F);
+        background: var(--nc-color-primary, #0D7FA5);
         color: #fff;
         padding: 0.4rem 0.8rem;
         font-size: var(--nc-font-size-sm, 0.8125rem);
@@ -241,14 +241,14 @@
 
         &:hover { transform: scale(1.06); }
         &:active { transform: scale(0.94); }
-        &:focus-visible { outline: 3px solid var(--nc-color-secondary, #2D7AB7); outline-offset: 3px; }
+        &:focus-visible { outline: 3px solid var(--nc-color-secondary, #0D7FA5); outline-offset: 3px; }
 
         &.is-busy::after {            // a soft ring while the assistant is answering
             content: "";
             position: absolute;
             inset: -4px;
             border-radius: 50%;
-            border: 2px solid var(--nc-color-secondary, #2D7AB7);
+            border: 2px solid var(--nc-color-secondary, #0D7FA5);
             opacity: 0;
             animation: nc-ai-chat-ring 1.4s ease-out infinite;
         }

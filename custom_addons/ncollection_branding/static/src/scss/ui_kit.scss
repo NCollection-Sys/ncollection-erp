@@ -1,0 +1,76 @@
+// One look for the controls of every screen: buttons, fields, tables, forms, tabs, status pills. Tokens only, so a
+// company's colour, the dark scheme and right-to-left need nothing of their own here.
+:root {
+    --nc-ring: 0 0 0 3px color-mix(in oklab, var(--brand, var(--nc-color-primary)) 22%, transparent);
+    --nc-field-bg: color-mix(in oklab, var(--brand, var(--nc-color-primary)) 4%, var(--nc-surface-bg));
+}
+
+.o_web_client {
+    // ---- Buttons ----
+    .btn:not(.btn-link):not(.btn-sm):not(.o_arrow_button) { border-radius: var(--nc-radius-md); }
+    .btn-primary:not(:disabled) { box-shadow: 0 1px 2px rgba(15, 28, 44, 0.12); }
+    .o_statusbar_buttons { gap: 6px; }
+    .o_statusbar_buttons > .btn-secondary, .o_control_panel .btn-secondary {
+        background-color: var(--nc-surface-raised);
+        border: 1px solid var(--nc-surface-border);
+        color: var(--nc-text);
+        &:hover:not(.active) { background-color: var(--nc-surface-hover); border-color: color-mix(in oklab, var(--brand, var(--nc-color-primary)) 32%, var(--nc-surface-border)); }
+    }
+
+    // ---- Lists ----
+    .o_list_view .o_list_renderer { background: var(--nc-surface-raised); }
+    .o_list_table {
+        font-variant-numeric: tabular-nums;
+        > thead > tr > th { color: var(--nc-text-muted); font-weight: 600; font-size: 0.8125rem; background-color: var(--nc-surface-bg); }
+        > tbody > .o_data_row { --table-hover-bg: var(--nc-surface-hover); }
+        > tbody > .o_data_row > td { padding-block: 0.6rem; vertical-align: middle; border-color: var(--nc-surface-border); }
+    }
+    .o_form_view .o_list_table > tbody > .o_data_row > td { vertical-align: top; }
+
+    // ---- Status pills: a quiet tint and a dot, one size everywhere ----
+    .o_field_badge .badge, .o_field_label_selection .badge {
+        --nc-pill: #83989F;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-inline-size: 100%;
+        min-block-size: 1.5rem;
+        padding: 0 0.6rem;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--nc-pill) 14%, var(--nc-surface-raised)) !important;
+        color: color-mix(in oklab, var(--nc-pill) 62%, var(--nc-text)) !important;
+        font-weight: 600;
+        font-size: 0.78rem;
+        &::before { content: ""; flex: none; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--nc-pill); }
+        &:empty { display: none; }
+        &.text-bg-success, &.bg-success, &.badge-success { --nc-pill: #1C9C6B; }
+        &.text-bg-info { --nc-pill: #2F9BC6; }
+        &.text-bg-warning { --nc-pill: #D99520; }
+        &.text-bg-danger { --nc-pill: #D0563D; }
+        &.text-bg-primary { --nc-pill: var(--brand, var(--nc-color-primary)); }
+    }
+
+    // ---- Forms ----
+    .o_form_sheet { border-radius: var(--nc-radius-panel); border: 1px solid var(--nc-surface-border); }
+    .o_form_view .o_notebook .nav-link { font-weight: 600; color: var(--nc-text-muted); }
+    .o_form_view .o_notebook .nav-link.active { color: var(--nc-accent-ink, var(--nc-color-primary)); }
+
+    // The current step in the brand's colour; the chevrons mirror by themselves in Arabic.
+    .o_statusbar_status {
+        --o-statusbar-background-active: var(--brand, var(--nc-color-primary));
+        > .o_arrow_button { border-radius: 0; font-weight: 600; }
+        > .o_arrow_button_current, > .o_arrow_button_current:disabled { color: #fff; background-color: var(--brand, var(--nc-color-primary)); }
+    }
+
+    // ---- Search, pages, panels ----
+    .o_searchview { border-radius: 12px; background-color: var(--nc-field-bg); border-color: var(--nc-surface-border); &:focus-within { box-shadow: var(--nc-ring); background-color: var(--nc-surface-raised); } }
+    .o_kanban_record { border-radius: var(--nc-radius-panel); }
+    .dropdown-menu, .o_popover { border-radius: 12px; }
+    .modal-content { border-radius: 16px; overflow: hidden; }
+    .form-check-input:focus-visible, .btn:focus-visible { box-shadow: var(--nc-ring); }
+
+    // The floating assistant never hides the last line on a phone: the page can be scrolled past it.
+    @media (max-width: 767px) {
+        &:has(.nc-ai-chat) :is(.o_content, .o_nc_home, .o_nc_rep) { padding-block-end: 4.5rem; }
+    }
+}

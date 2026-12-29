@@ -12,7 +12,7 @@
         (ncollection_branding) with the NCollection default as fallback.
     -->
     <template id="subscription_blocked" name="NCollection Subscription Paused">
-        <t t-set="brand" t-value="'#1F5F8F'"/>
+        <t t-set="brand" t-value="'#0D7FA5'"/>
         <html lang="en">
             <head>
                 <meta charset="utf-8"/>
@@ -43,7 +43,7 @@
                     </div>
                     <p style="font-size:0.8rem;color:#8896A8;margin-top:36px;">
                         Need help? Contact
-                        <a href="mailto:support@ncollection.com" style="color:#2D7AB7;">support@ncollection.com</a>.
+                        <a href="mailto:support@ncollection.com" style="color:#0D7FA5;">support@ncollection.com</a>.
                     </p>
                 </div>
             </body>

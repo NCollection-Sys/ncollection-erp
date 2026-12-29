@@ -14,6 +14,6 @@
     -->
     <record id="base.main_company" model="res.company">
         <field name="email_primary_color">#FFFFFF</field>
-        <field name="email_secondary_color">#1F5F8F</field>
+        <field name="email_secondary_color">#0D7FA5</field>
     </record>
 </odoo>

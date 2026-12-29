@@ -90,8 +90,8 @@
                     </group>
                     <group string="Brand (cascaded to sub-tenants)">
                         <group>
-                            <field name="brand_primary_color" placeholder="#1F5F8F"/>
-                            <field name="brand_secondary_color" placeholder="#2D7AB7"/>
+                            <field name="brand_primary_color" placeholder="#0D7FA5"/>
+                            <field name="brand_secondary_color" placeholder="#0D7FA5"/>
                             <field name="brand_sidebar_color" placeholder="#12233A"/>
                         </group>
                         <group>

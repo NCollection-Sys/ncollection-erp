@@ -62,21 +62,21 @@ class TestSystemBrandingModel(TransactionCase):
     def test_a_workspace_that_never_set_the_colours_keeps_the_ncollection_palette(self):
         self.record.write({'primary_color': False, 'secondary_color': False})
         brand = self.Brand.nc_brand()
-        self.assertEqual((brand['primary_color'], brand['secondary_color']), ('#1F5F8F', '#2D7AB7'))
+        self.assertEqual((brand['primary_color'], brand['secondary_color']), ('#0D7FA5', '#0D7FA5'))
 
     # ----------------------------------------------------------------- colours are safe CSS
     def test_only_a_strict_six_digit_hex_colour_is_stored_on_every_write_path(self):
-        for good in ('#1F5F8F', '#abcdef', '#ABCDEF', False):
+        for good in ('#0D7FA5', '#abcdef', '#ABCDEF', False):
             self.record.write({'primary_color': good, 'secondary_color': good})
         hostile = ('red', '#12', '#12345', '#1234567', '1F5F8F', 'rgb(0,0,0)', 'url(javascript:alert(1))',
-                   '#1F5F8F;}</style><script>alert(1)</script>', '#1F5F8F; background:url(x)', '#GGGGGG', ' #1F5F8F',
-                   '#1F5F8F\n')
+                   '#0D7FA5;}</style><script>alert(1)</script>', '#0D7FA5; background:url(x)', '#GGGGGG', ' #0D7FA5',
+                   '#0D7FA5\n')
         for field in ('primary_color', 'secondary_color'):
             for bad in hostile:
                 with self.subTest(field=field, value=bad), self.assertRaises(ValidationError):
                     self.record.write({field: bad})
         with self.assertRaises(ValidationError):
-            self.record.write({'primary_color': '#1F5F8F;}'})
+            self.record.write({'primary_color': '#0D7FA5;}'})
         self.assertEqual(self.record.primary_color, False)
 
     def test_a_corrupt_stored_colour_can_never_reach_a_page(self):
@@ -86,7 +86,7 @@ class TestSystemBrandingModel(TransactionCase):
         self.env.invalidate_all()
         self.env.registry.clear_cache()
         brand = self.Brand.nc_brand()
-        self.assertEqual((brand['primary_color'], brand['secondary_color']), ('#1F5F8F', '#2D7AB7'))
+        self.assertEqual((brand['primary_color'], brand['secondary_color']), ('#0D7FA5', '#0D7FA5'))
 
     def test_the_texts_are_bounded_and_clean(self):
         for field in ('copyright_text', 'browser_title'):
@@ -169,7 +169,7 @@ class TestSystemBrandingModel(TransactionCase):
         record = self.Brand._nc_record()
         self.assertEqual((record.name, record.short_name), ('Balance Cloud', 'Balance'),
                          'the configured name survives')
-        self.assertEqual((record.primary_color, record.secondary_color), ('#1F5F8F', '#2D7AB7'))
+        self.assertEqual((record.primary_color, record.secondary_color), ('#0D7FA5', '#0D7FA5'))
         self.assertEqual(self.Brand._nc_adopt_system_defaults(), 0, 'running it again changes nothing')
         record.write({'primary_color': '#112233'})
         self.assertEqual(self.Brand._nc_adopt_system_defaults(), 0)
@@ -188,7 +188,7 @@ class TestSystemBrandingModel(TransactionCase):
         module.migrate(self.env.cr, '19.0.1.10.0')
         self.env.invalidate_all()
         record = self.Brand._nc_record()
-        self.assertEqual((record.name, record.primary_color), ('Balance Cloud', '#1F5F8F'))
+        self.assertEqual((record.name, record.primary_color), ('Balance Cloud', '#0D7FA5'))
         module.migrate(self.env.cr, False)  # a fresh install has no previous version: nothing to do
 
 
@@ -373,7 +373,7 @@ class TestSystemBrandingSurfaces(HttpCase):
         self.assertIn('--nc-brand: %s;' % SYSTEM_PRIMARY, page)
         # the tenant's own block (its default is that blue) is a different identity; the rest of the page holds none
         outside_tenant = re.sub(r'<style[^>]*id="nc_tenant_theme"[^>]*>.*?</style>', '', page, flags=re.S)
-        self.assertNotIn('#1F5F8F', outside_tenant, 'no hard-coded system blue on the error page')
+        self.assertNotIn('#0D7FA5', outside_tenant, 'no hard-coded system blue on the error page')
         self.assertIn('/ncollection/brand/favicon?v=', page)
         self.assertRegex(page, r'<title>[^<]*— %s</title>' % re.escape(self.TITLE),
                          'the error title ends with the configured browser title, not a typed name')
@@ -384,7 +384,7 @@ class TestSystemBrandingSurfaces(HttpCase):
         self.assertIn('3px solid %s' % SYSTEM_PRIMARY, header)
         self.assertIn(self.NAME, header, 'the name as text: this system has no logo of its own configured')
         self.assertNotIn('<img', header, 'never a packaged logo of another product')
-        self.assertNotIn('#1F5F8F', header)
+        self.assertNotIn('#0D7FA5', header)
 
     def test_a_system_that_is_not_ncollection_never_shows_the_default_name(self):
         for path in ('/web/login', '/web/reset_password'):
@@ -454,7 +454,7 @@ class TestNoHardcodedSystemIdentity(TransactionCase):
                          'views/webclient_templates.xml'):
             with open(os.path.join(ADDONS, 'ncollection_branding', relative), encoding='utf-8') as handle:
                 text = re.sub(r'<!--.*?-->', '', handle.read(), flags=re.S)
-            for literal in ('#1F5F8F', '#17375E'):
+            for literal in ('#0D7FA5', '#17375E'):
                 self.assertNotIn(literal, text, '%s still hard-codes %s' % (relative, literal))
 
     def test_the_old_wording_is_gone_from_every_menu_and_action(self):

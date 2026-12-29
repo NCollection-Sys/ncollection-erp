@@ -44,3 +44,13 @@
         max-width: 33%;
     }
 }
+
+// The history panel below the form (static/src/js/chatter_room.js): Odoo's wide layout is a row, so the row becomes a
+// column whenever the panel is not the one that stands aside.
+.o_form_renderer.flex-nowrap:has(> .o-mail-Form-chatter:not(.o-aside)) {
+    flex-direction: column;
+    height: auto !important;
+
+    > .o_form_sheet_bg { flex: none; max-width: none; }
+    > .o-mail-Form-chatter { flex: none; max-width: none; }
+}

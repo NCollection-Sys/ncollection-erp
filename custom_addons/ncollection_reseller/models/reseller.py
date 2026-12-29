@@ -44,7 +44,7 @@ class Reseller(models.Model):
     brand_primary_color = fields.Char(
         string='Primary Colour',
         help="Reseller primary brand colour cascaded onto each sub-tenant "
-             "(overrides the system default). 6-digit hex, e.g. #1F5F8F.")
+             "(overrides the system default). 6-digit hex, e.g. #0D7FA5.")
     brand_secondary_color = fields.Char(
         string='Secondary Colour', help="Reseller accent colour. 6-digit hex.")
     brand_sidebar_color = fields.Char(
@@ -88,7 +88,7 @@ class Reseller(models.Model):
                 if value and not _HEX_COLOR_RE.fullmatch(value):
                     raise ValidationError(self.env._(
                         "%(value)r is not a valid colour for '%(field)s'. Use a "
-                        "6-digit hex colour such as #1F5F8F.",
+                        "6-digit hex colour such as #0D7FA5.",
                         value=value, field=self._fields[fname].string))
 
     @api.constrains('revenue_share_pct')

@@ -1,6 +1,6 @@
 {
     'name': 'NCollection Branding',
-    'version': '19.0.1.35.0',
+    'version': '19.0.1.36.0',
     'category': 'Theme/Customization',
     'summary': 'NCollection branding: system branding, tenant colours, document layout and stamps',
     'description': """
@@ -57,6 +57,8 @@ Applies NCollection corporate identity across the Odoo backend:
         'web._assets_primary_variables': [
             ('before', 'web/static/src/scss/primary_variables.scss',
              'ncollection_branding/static/src/scss/fonts.variables.scss'),
+            ('before', 'web/static/src/scss/primary_variables.scss',
+             'ncollection_branding/static/src/scss/brand.variables.scss'),
         ],
         'web._assets_backend_helpers': [
             'ncollection_branding/static/src/scss/top_bar.variables.scss',
@@ -73,6 +75,7 @@ Applies NCollection corporate identity across the Odoo backend:
             'ncollection_branding/static/src/scss/fonts.scss',
             'ncollection_branding/static/src/scss/top_bar.scss',
             'ncollection_branding/static/src/scss/system_colors.scss',
+            'ncollection_branding/static/src/scss/ui_kit.scss',
             # #474: backend form layout correction (side chatter vs form sheet).
             'ncollection_branding/static/src/scss/form_layout.scss',
             # Shared scroll contract for client-action roots (Home, hub, reports, dashboards).
@@ -84,6 +87,10 @@ Applies NCollection corporate identity across the Odoo backend:
             'ncollection_branding/static/src/components/components.xml',
             'ncollection_branding/static/src/components/playground.js',
             'ncollection_branding/static/src/components/playground.xml',
+            'ncollection_branding/static/src/color_scheme/color_scheme.scss',
+            'ncollection_branding/static/src/color_scheme/color_scheme.js',
+            'ncollection_branding/static/src/color_scheme/color_scheme.xml',
+            'ncollection_branding/static/src/js/chatter_room.js',
             'ncollection_branding/static/src/js/white_label.js',
             # Enterprise upsell closed (res_config_settings.py hides it; this keeps the widgets inert).
             'ncollection_branding/static/src/js/no_enterprise_upsell.js',
@@ -100,6 +107,8 @@ Applies NCollection corporate identity across the Odoo backend:
         ],
         # Odoo's dark colour scheme bundle: the SEMANTIC tokens reassigned, never a component rule (tokens.scss).
         'web.assets_web_dark': [
+            ('before', 'ncollection_branding/static/src/scss/brand.variables.scss',
+             'ncollection_branding/static/src/scss/brand.variables.dark.scss'),
             'ncollection_branding/static/src/scss/tokens.dark.scss',
         ],
         'web.assets_frontend': [

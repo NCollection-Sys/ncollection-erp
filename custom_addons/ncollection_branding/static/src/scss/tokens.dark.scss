@@ -7,8 +7,43 @@ $nc-primitive-green-300:  #6FCF9F;
 $nc-primitive-violet-300: #C4A2F2;
 
 :root {
+    --nc-color-primary-strong: #0A5878;
+    --nc-color-neutral:       #35506A;
+    --nc-surface-bg:          #0D1A24;
+    --nc-surface-raised:      #14232F;
+    --nc-surface-hover:       #1A2C3B;
+    --nc-surface-border:      #263B4C;
+    --nc-tint-base:           #14232F;
+    --nc-text:                #E3ECF1;
+    --nc-text-muted:          #97ABB7;
+    --nc-status-success:      #6FCF9C;
+    --nc-status-error:        #F2907C;
+    --nc-status-warning:      #FFD27A;
+    --nc-status-info:         #6CC3E3;
+    --nc-shadow-card:         0 1px 3px rgba(0, 0, 0, 0.4);
+    --nc-shadow-sm:           0 1px 2px rgba(0, 0, 0, 0.35);
+    --nc-shadow-lg:           0 8px 24px rgba(0, 0, 0, 0.5);
+    --nc-chart-1:             #3EAAD3;
+    color-scheme: dark;
     --nc-color-customer:      #{$nc-primitive-green-300};
     --nc-color-customer-soft: rgba(46, 125, 91, 0.24);
     --nc-color-vendor:        #{$nc-primitive-violet-300};
     --nc-color-vendor-soft:   rgba(129, 69, 205, 0.28);
+}
+
+// The bar's own tokens (top_bar.scss): what opens from it, the page behind it, and the accent as text on a dark surface.
+[data-navbar-style] {
+    --nc-menu-bg: #1A2C3B;
+    --nc-menu-text: #E3ECF1;
+    --nc-menu-muted: #97ABB7;
+    --nc-menu-border: #2E4659;
+    --nc-menu-on: #FFFFFF;
+    --nc-page: #0D1A24;
+    --nc-bar-navy: #0A1620;
+    --nc-bar-tint: color-mix(in oklab, var(--brand, #0D7FA5) 18%, #14232F);
+    --nc-bar-tint2: color-mix(in oklab, var(--brand, #0D7FA5) 32%, #14232F);
+    --nc-accent-ink: #6CC3E3;
+    @supports (color: oklab(from red l a b)) {
+        --nc-accent-ink: oklab(from var(--brand, #0D7FA5) max(l, 0.76) a b);
+    }
 }

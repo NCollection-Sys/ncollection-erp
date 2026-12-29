@@ -12,13 +12,19 @@
  * So there is no module list in this file, and there must never be one: a
  * client-side list would be a second source of truth that drifts from the
  * plan, which is the whole failure mode #455 exists to remove. How a tile looks
- * (3D icon, category colour) comes from home_looks.js, presentation only.
+ * (icon, category colour) comes from home_looks.js, presentation only.
  */
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
 import { CATEGORIES, lookOf } from "./home_looks";
+
+// Arabic is typed with or without hamza and tashkeel; the search finds both.
+function fold(text) {
+    return (text || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "")
+        .replace(/[\u0622\u0623\u0625]/g, "\u0627").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064a").trim();
+}
 
 export class NcTenantHome extends Component {
     static template = "ncollection_core.TenantHome";
@@ -41,7 +47,7 @@ export class NcTenantHome extends Component {
         // swallowing a missing dependency would hide the next one exactly the
         // same way, and a blank home page is harder to diagnose than a crash.
         // test_tenant_home.py pins both halves of that.
-        this.state = useState({ apps: [], loaded: false, category: "all", color: "" });
+        this.state = useState({ apps: [], loaded: false, category: "all", color: "", query: "" });
 
         onWillStart(async () => {
             const [apps, color] = await Promise.all([
@@ -69,8 +75,18 @@ export class NcTenantHome extends Component {
     }
 
     get visibleApps() {
-        const { apps, category } = this.state;
-        return category === "all" ? apps : apps.filter((app) => app.look.category === category);
+        const { apps, category, query } = this.state;
+        const words = fold(query);
+        return apps.filter((app) => (category === "all" || app.look.category === category) && fold(app.name).includes(words));
+    }
+
+    // Enter opens the first application found.
+    onSearchKeydown(ev) {
+        if (ev.key === "Enter" && this.state.query.trim() && this.visibleApps.length) {
+            this.openApp(this.visibleApps[0]);
+        } else if (ev.key === "Escape") {
+            this.state.query = "";
+        }
     }
 
     setCategory(id) {

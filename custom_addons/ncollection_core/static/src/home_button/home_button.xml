@@ -14,4 +14,16 @@
             </div>
         </xpath>
     </t>
+
+    <!-- The phone's drawer: the icon family instead of each module's own picture. -->
+    <t t-inherit="web.NavBar.AppsMenu.Sidebar" t-inherit-mode="extension">
+        <xpath expr="//img[@t-if='currentApp.webIconData']" position="attributes">
+            <attribute name="t-if">ncAppIcon(currentApp)</attribute>
+            <attribute name="t-attf-src">{{ncAppIcon(currentApp)}}</attribute>
+        </xpath>
+        <xpath expr="//img[@t-if='app.webIconData']" position="attributes">
+            <attribute name="t-if">ncAppIcon(app)</attribute>
+            <attribute name="t-attf-src">{{ncAppIcon(app)}}</attribute>
+        </xpath>
+    </t>
 </templates>

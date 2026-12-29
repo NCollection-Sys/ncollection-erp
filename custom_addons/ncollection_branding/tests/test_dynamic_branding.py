@@ -25,13 +25,13 @@ class TestDynamicBranding(TransactionCase):
         # a fresh company carries the NCollection defaults (field-level, so a
         # module upgrade never clobbers a tenant's chosen colours)
         fresh = self.env["res.company"].create({"name": "T16 Co"})
-        self.assertEqual(fresh.nc_primary_color, "#1F5F8F")
-        self.assertEqual(fresh.nc_secondary_color, "#2D7AB7")
+        self.assertEqual(fresh.nc_primary_color, "#0D7FA5")
+        self.assertEqual(fresh.nc_secondary_color, "#0D7FA5")
         self.assertEqual(fresh.nc_sidebar_color, "#12233A")
 
     def test_hex_constraint_rejects_bad_values(self):
         # includes a CSS-injection attempt (#123;}) — must be rejected
-        for bad in ("red", "#12", "#GGGGGG", "#1F5F8", "#1F5F8FF", "#123;}",
+        for bad in ("red", "#12", "#GGGGGG", "#1F5F8", "#0D7FA5F", "#123;}",
                     "javascript:alert(1)", "url(x)"):
             with self.assertRaises(ValidationError, msg="accepted %r" % bad):
                 self.company.write({"nc_primary_color": bad})

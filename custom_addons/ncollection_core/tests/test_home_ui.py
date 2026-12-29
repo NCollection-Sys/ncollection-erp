@@ -105,7 +105,7 @@ class TestHomeUi(TransactionCase):
         scss = self._read('static/src/home/tenant_home.scss')
         for key, (category, icon) in looks.items():
             self.assertIn(category, categories, key)
-            self.assertTrue(os.path.exists(os.path.join(_CORE, 'static', 'src', 'home', 'icons', icon + '.webp')), key)
+            self.assertTrue(os.path.exists(os.path.join(_CORE, 'static', 'src', 'home', 'icons', icon + '.svg')), key)
         for category in categories:
             self.assertIn('"%s": (' % category, scss)
 
@@ -126,7 +126,7 @@ class TestHomeUi(TransactionCase):
         sections = dict(re.findall(r'^    (\w+): "(\w+)",$', js, re.M))
         self.assertIn('general_settings', sections)
         for section, icon in sections.items():
-            path = os.path.join(_CORE, 'static', 'src', 'home', 'icons', icon + '.webp')
+            path = os.path.join(_CORE, 'static', 'src', 'home', 'icons', icon + '.svg')
             self.assertTrue(os.path.exists(path), section)
         sidebar = self._read('static/src/app_sidebar/app_sidebar.js')
         self.assertIn('iconOfMenu(app.xmlid)', sidebar)

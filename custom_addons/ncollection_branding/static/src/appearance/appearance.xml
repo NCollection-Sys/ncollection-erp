@@ -52,7 +52,7 @@
                     <div class="nc-ap-swatches" role="group" aria-label="Ready colours">
                         <button type="button" class="nc-ap-swatch nc-ap-system" t-att-class="{ 'nc-ap-on': usesSystemAccent }"
                                 title="System colour" aria-label="System colour"
-                                t-attf-style="background-color: {{ data.nc_system_accent }}" t-on-click="() => this.setAccent('#1F5F8F')"/>
+                                t-attf-style="background-color: {{ data.nc_system_accent }}" t-on-click="() => this.setAccent('#0D7FA5')"/>
                         <button t-foreach="swatches" t-as="colour" t-key="colour" type="button" class="nc-ap-swatch"
                                 t-att-class="{ 'nc-ap-on': accent.toUpperCase() === colour }"
                                 t-att-title="colour" t-att-aria-label="colour"
