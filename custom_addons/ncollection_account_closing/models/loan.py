@@ -10,7 +10,7 @@ from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 
 from odoo import Command, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class NcLoan(models.Model):
@@ -101,6 +101,19 @@ class NcLoan(models.Model):
             balance = rounding(balance - principal)
         return plan
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create([dict(vals, state='draft') for vals in vals_list])
+
+    def write(self, vals):
+        if 'state' in vals and not self.env.su:
+            raise AccessError(self.env._("Use the buttons of the loan."))
+        return super().write(vals)
+
+    def _nc_set_state(self, state):
+        self.check_access('write')
+        self.sudo().state = state
+
     def action_compute(self):
         for loan in self:
             if loan.state != 'draft':
@@ -127,7 +140,7 @@ class NcLoan(models.Model):
                         (loan.short_term_account_id, -(line.principal + line.interest))],
                     auto_post='at_date' if line.date > today else 'no'))
             loan.line_ids.move_id._post(soft=True)
-            loan.state = 'running'
+            loan._nc_set_state('running')
 
     def _nc_entry_vals(self, day, label, amounts, **extra):
         self.ensure_one()
@@ -161,19 +174,26 @@ class NcLoan(models.Model):
 
     def action_draft(self):
         for loan in self:
+            if loan.state == 'closed':
+                raise UserError(self.env._("“%s” is closed and keeps its entries.", loan.name))
+            # what an earlier reset already reversed is done with
+            moves = loan.move_ids.filtered(lambda m: not m.reversal_move_ids)
+            if moves.line_ids.filtered(lambda li: li.matched_debit_ids or li.matched_credit_ids):
+                raise UserError(self.env._(
+                    "Some instalments of “%s” are matched with payments. Undo the matching first.", loan.name))
+            loan._nc_set_state('draft')
             loan.line_ids.move_id = False
-            loan.move_ids.with_context(force_delete=True)._unlink_or_reverse()
-            loan.state = 'draft'
+            moves.with_context(force_delete=True)._unlink_or_reverse()
 
     def action_cancel(self):
         self.action_draft()
-        self.state = 'cancelled'
+        self._nc_set_state('cancelled')
 
     def action_close(self):
         for loan in self:
             if loan.line_ids.filtered(lambda li: li.move_id.state != 'posted'):
                 raise UserError(self.env._("Some instalments of “%s” are not booked yet.", loan.name))
-            loan.state = 'closed'
+            loan._nc_set_state('closed')
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_draft(self):

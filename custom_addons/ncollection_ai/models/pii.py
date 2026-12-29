@@ -44,6 +44,9 @@ _NEVER_SEND_FIELDS = frozenset({
     'hmac_key', 'private_key', 'access_token', 'refresh_token',
     'acc_number', 'iban', 'bank_account', 'national_id', 'passport_no',
     'vat_number_full', 'ssn',
+    # Odoo's own names on an employee
+    'passport_id', 'ssnid', 'identification_id', 'permit_no', 'visa_no', 'birthday',
+    'private_street', 'private_street2', 'private_phone', 'private_email',
 })
 
 # Substring markers, for field names this list cannot enumerate ahead of time.

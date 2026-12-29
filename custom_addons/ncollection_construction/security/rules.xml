@@ -120,31 +120,31 @@
     <record id="rule_material_request" model="ir.rule">
         <field name="name">Construction material request: company and team</field>
         <field name="model_id" ref="model_ncollection_construction_material_request"/>
-        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
+        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), '&amp;', ('project_id.nc_member_ids', 'in', [user.id]), '|', '|', ('contract_id', '=', False), ('contract_id.only_user_ids', '=', False), ('contract_id.only_user_ids', 'in', [user.id])])</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
     <record id="rule_material_request_line" model="ir.rule">
         <field name="name">Construction material request line: company and team</field>
         <field name="model_id" ref="model_ncollection_construction_material_request_line"/>
-        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
+        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), '&amp;', ('project_id.nc_member_ids', 'in', [user.id]), '|', '|', ('request_id.contract_id', '=', False), ('request_id.contract_id.only_user_ids', '=', False), ('request_id.contract_id.only_user_ids', 'in', [user.id])])</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
     <record id="rule_material_allocation" model="ir.rule">
         <field name="name">Construction material allocation: company and team</field>
         <field name="model_id" ref="model_ncollection_construction_material_allocation"/>
-        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
+        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), '&amp;', ('project_id.nc_member_ids', 'in', [user.id]), '|', '|', ('request_line_id.request_id.contract_id', '=', False), ('request_line_id.request_id.contract_id.only_user_ids', '=', False), ('request_line_id.request_id.contract_id.only_user_ids', 'in', [user.id])])</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
     <record id="rule_material_move" model="ir.rule">
         <field name="name">Construction material move: company and team</field>
         <field name="model_id" ref="model_ncollection_construction_material_move"/>
-        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
+        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), '&amp;', ('project_id.nc_member_ids', 'in', [user.id]), '|', '|', ('subcontract_id', '=', False), ('subcontract_id.only_user_ids', '=', False), ('subcontract_id.only_user_ids', 'in', [user.id])])</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
     <record id="rule_material_move_line" model="ir.rule">
         <field name="name">Construction material move line: company and team</field>
         <field name="model_id" ref="model_ncollection_construction_material_move_line"/>
-        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), ('project_id.nc_member_ids', 'in', [user.id])])</field>
+        <field name="domain_force">['&amp;', ('company_id', 'in', company_ids)] + ([(1, '=', 1)] if user.has_group('ncollection_construction.group_all_projects') else ['|', ('project_id.user_id', '=', user.id), '&amp;', ('project_id.nc_member_ids', 'in', [user.id]), '|', '|', ('subcontract_id', '=', False), ('subcontract_id.only_user_ids', '=', False), ('subcontract_id.only_user_ids', 'in', [user.id])])</field>
         <field name="groups" eval="[(5, 0, 0)]"/>
     </record>
     <record id="rule_custody" model="ir.rule">

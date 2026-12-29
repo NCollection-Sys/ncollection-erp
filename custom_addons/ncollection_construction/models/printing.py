@@ -222,6 +222,8 @@ class ConstructionPrintable(models.AbstractModel):
             'signatures': [self.env._("Contractor"), self.env._("Consultant"), self.env._("Owner")]}
 
     def _payload_measurement(self):
+        # a subcontractor's own remarks are not for the owner's portal
+        quiet = self.env.context.get('nc_portal') and self.subcontract_id
         return {'number': self.name, 'meta': [
             (self.env._("Contract"), self.contract_id.display_name),
             (self.env._("Project"), self.project_id.display_name),
@@ -236,10 +238,10 @@ class ConstructionPrintable(models.AbstractModel):
                                       qty(self.env._("Previous")), qty(self.env._("Executed")),
                                       qty(self.env._("Accepted")), qty(self.env._("To date")),
                                       percent(self.env._("To date %"))],
-                          'rows': [[x.item_id.code, x.item_id.name + (' (%s)' % x.note if x.note else ''),
+                          'rows': [[x.item_id.code, x.item_id.name + (' (%s)' % x.note if x.note and not quiet else ''),
                                     x.uom_id.name, x.contract_qty, x.before_qty, x.quantity, x.accepted_qty,
                                     x.cumulative_qty, x.cumulative_percent] for x in self.line_ids]}],
-            'note': self.note,
+            'note': '' if quiet else self.note,
             'signatures': [self.env._("Site engineer"), self.env._("Quantity surveyor"), self.env._("Consultant")]}
 
     def _payload_certificate(self):

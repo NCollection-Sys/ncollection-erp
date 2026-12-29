@@ -5193,3 +5193,10 @@ msgstr "ساعات إضافي معتمدة في أيام الراحة"
 #: code:addons/ncollection_payroll/models/hr_payslip.py:0
 msgid "Sick leave days"
 msgstr "أيام إجازة مرضية"
+
+
+#. module: ncollection_payroll
+#: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_payslip__nc_send_state__failed
+msgid "Not sent: error"
+msgstr "لم تُرسل: خطأ"
+

@@ -33,7 +33,8 @@ class AccountAnalyticLine(models.Model):
         for vals in vals_list:
             if vals.get('nc_validated') or vals.get('nc_validated_by'):
                 raise AccessError(self.env._("Timesheets are validated with the Validate button."))
-        return super().create(vals_list)
+        # stated, so that a default from the browser's context cannot say otherwise
+        return super().create([dict(vals, nc_validated=False, nc_validated_by=False) for vals in vals_list])
 
     def write(self, vals):
         if {'nc_validated', 'nc_validated_by'} & vals.keys():

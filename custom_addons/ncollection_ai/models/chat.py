@@ -145,6 +145,11 @@ class AiChatMessage(models.Model):
         rows = self.sudo().search([('create_date', '<', cutoff)])
         count = len(rows)
         rows.unlink()
+        # The talk itself goes with its messages: its title is the first question, and it holds names and files.
+        talks = self.env['ncollection.ai.conversation'].sudo().search([('last_date', '<', cutoff)])
+        self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', talks._name), '|', ('res_id', 'in', talks.ids), ('create_date', '<', cutoff)]).unlink()
+        talks.unlink()
         return count
 
 

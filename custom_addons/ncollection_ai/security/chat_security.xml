@@ -29,5 +29,23 @@
             <field name="domain_force">[('user_id', '=', user.id)]</field>
             <field name="global" eval="True"/>
         </record>
+        <!-- "Limited to" also covers an agent's instructions and files, not only who may choose it. -->
+        <record id="nc_ai_agent_company_rule" model="ir.rule">
+            <field name="name">AI agents: own companies</field>
+            <field name="model_id" ref="model_ncollection_ai_agent"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+        <record id="nc_ai_agent_limited_rule" model="ir.rule">
+            <field name="name">AI agents: limited to their groups</field>
+            <field name="model_id" ref="model_ncollection_ai_agent"/>
+            <field name="domain_force">['|', ('group_ids', '=', False), ('group_ids', 'in', user.all_group_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+        <record id="nc_ai_agent_admin_rule" model="ir.rule">
+            <field name="name">AI agents: administrators see all</field>
+            <field name="model_id" ref="model_ncollection_ai_agent"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('ncollection_core.group_tenant_admin')), (4, ref('base.group_system'))]"/>
+        </record>
     </data>
 </odoo>

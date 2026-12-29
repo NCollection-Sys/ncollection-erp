@@ -151,6 +151,8 @@ class TestClosing(AccountTestInvoicingCommon):
         self.assertAlmostEqual(sum(at_month_end.mapped('balance')), 10000.0)
         with self.assertRaises(UserError):
             loan.action_current_portion()
+        with self.assertRaises(AccessError):
+            loan.write({'state': 'draft'})
         loan.action_draft()
         self.assertEqual(loan.state, 'draft')
 
@@ -212,6 +214,14 @@ class TestClosing(AccountTestInvoicingCommon):
             ret.action_submit()
         with self.assertRaises(AccessError):
             ret.write({'state': 'paid'})
+        with self.assertRaises(AccessError):
+            ret.with_context(nc_tax_return_step=True).write({'state': 'paid'})
+        reader = new_test_user(self.env, 'closing_reader', groups='account.group_account_readonly')
+        with self.assertRaises(AccessError):
+            ret.with_user(reader).action_refresh()
+        with self.assertRaises(AccessError):
+            ret.with_user(reader)._step({'state': 'paid'})
+        self.assertEqual(ret.state, 'reviewed')
         draft = self._doc('out_invoice', 5.0, tax=sale, post=False)
         with self.assertRaises(UserError):
             ret.with_user(self.manager).action_submit()
@@ -263,8 +273,12 @@ class TestClosing(AccountTestInvoicingCommon):
             partner = self.partner_a.with_user(self.clerk)
             self.assertEqual(partner.nc_followup_next_id.delay, 15, 'the first reminder comes first, however late')
             partner.action_nc_send_reminder()
-            message = self.partner_a.message_ids[0]
-            self.assertIn('table', message.body)
+            sent = self.env['mail.message'].sudo().search([
+                ('model', '=', 'res.partner'), ('res_id', '=', self.partner_a.id),
+                ('message_type', '=', 'user_notification')], limit=1)
+            self.assertIn('table', sent.body)
+            self.assertEqual(sent.notified_partner_ids, self.partner_a)
+            self.assertNotIn('table', ''.join(self.partner_a.message_ids.mapped('body')), 'no figures in the history')
             self.assertEqual(self.partner_a.nc_followup_level_id.delay, 15)
             sent, skipped = self.partner_a._nc_send_reminders(force=True)
             self.assertEqual((sent, len(skipped)), (0, 1), 'never twice on one day')

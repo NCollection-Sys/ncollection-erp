@@ -40,6 +40,8 @@ class TestAssistantLicensing(TransactionCase):
             self.env['ncollection.ai.agent'].with_user(self.user).search([])
         with self.assertRaises(UserError):
             self.env['ncollection.ai.gateway']._signed('/v1/chat', b'{}')
+        with self.assertRaisesRegex(UserError, 'plan'):
+            self.env['ncollection.ai.gateway']._complete('anything')
 
     def test_no_tile_on_home(self):
         self.plan(None)

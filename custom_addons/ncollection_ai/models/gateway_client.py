@@ -157,10 +157,10 @@ class AiGatewayClient(models.AbstractModel):
         return self._signed(path, body)
 
     def _signed(self, path, body):
-        # Every call to the model passes here, whichever screen or old endpoint asked.
+        """The POST for ``path``, signed as THIS database. Every call to the model passes here, whichever screen or
+        old endpoint asked, so this is where a workspace without the application is refused."""
         if not self.env['ncollection.ai.assistant']._licensed():
             raise UserError(self.env._("The AI assistant is not part of this workspace's plan."))
-        """The POST for ``path``, signed as THIS database."""
         master = os.environ.get(_GATEWAY_KEY_ENV, '')
         if not master:
             # Neutral for the user; the configuration detail is on the administrator's AI Readiness screen.
@@ -268,25 +268,8 @@ class AiGatewayClient(models.AbstractModel):
             'external_ok': self._external_ok(),
         }).encode('utf-8')
 
-        # Sign as THIS database. env.cr.dbname is the tenant identity under
-        # db-per-tenant, and it is not caller-supplied — there is nothing here
-        # for a caller to spoof, which is why the claim is worth signing.
-        master = os.environ.get(_GATEWAY_KEY_ENV, '')
-        if not master:
-            # Neutral for the user; the configuration detail is on the administrator's AI Readiness screen.
-            _logger.warning("AI request refused: %s is not set on this server", _GATEWAY_KEY_ENV)
-            raise UserError(self.env._(
-                "The AI assistant is not available on this workspace yet. Nothing was sent. "
-                "A Workspace Administrator can see why under Settings > AI Assistant."))
-        timestamp = '%d' % int(time.time())
-        request = urllib.request.Request(
-            '%s/v1/complete' % self._base_url(), data=body, method='POST',
-            headers={
-                'content-type': 'application/json',
-                _HEADER_TIMESTAMP: timestamp,
-                _HEADER_SIGNATURE: _sign(master, self.env.cr.dbname,
-                                         timestamp, body),
-            })
+        # Signed as THIS database, and refused where the plan leaves the assistant out: the same door as every other call.
+        request = self._signed('/v1/complete', body)
 
         try:
             with urllib.request.urlopen(request, timeout=_TIMEOUT) as response:

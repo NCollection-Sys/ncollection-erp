@@ -1710,3 +1710,28 @@ msgstr "ستظهر محادثاتك هنا، ولا يراها أحد غيرك."
 msgid "Full page"
 msgstr "صفحة كاملة"
 
+
+
+#. module: ncollection_ai
+#: model:ir.model.fields,help:ncollection_ai.field_ncollection_ai_agent__company_id
+msgid "Empty: every company."
+msgstr "فارغ: كل الشركات."
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "Every company"
+msgstr "كل الشركات"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "This agent is no longer offered to you. Start a new conversation."
+msgstr "لم يعد هذا الوكيل متاحًا لك. ابدأ محادثة جديدة."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid ""
+"This card was made in another company. Switch back to it, or ask again."
+msgstr "أُنشئت هذه البطاقة في شركة أخرى. ارجع إليها أو اطلب من جديد."
+

@@ -2169,3 +2169,36 @@ msgstr "أول تأجيل"
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__previous_lock
 msgid "Previous Lock"
 msgstr "الإقفال السابق"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/followup.py:0
+msgid "Payment reminder sent: %s"
+msgstr "تم إرسال تذكير بالسداد: %s"
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid ""
+"Some instalments of “%s” are matched with payments. Undo the matching first."
+msgstr "بعض أقساط «%s» مطابقة مع مدفوعات. ألغِ المطابقة أولاً."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "Use the buttons of the loan."
+msgstr "استخدم أزرار القرض."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/working_file.py:0
+msgid "Use the buttons of the working file."
+msgstr "استخدم أزرار ملف العمل."
+
+#. module: ncollection_account_closing
+#. odoo-python
+#: code:addons/ncollection_account_closing/models/loan.py:0
+msgid "“%s” is closed and keeps its entries."
+msgstr "«%s» مغلق وقيوده تبقى كما هي."
+
+

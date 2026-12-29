@@ -265,9 +265,11 @@ class TestDomainMapperBoundary(TransactionCase):
     def test_the_module_adds_no_user_facing_surface(self):
         """PROOF 13 — no view, menu, action or controller ships with it."""
         # The deliberate exceptions, for administrators only: the AI Readiness screen (owner decision 2026-11-16) and
-        # the AI Agents of the assistant (2026-12-29). Named one by one, so anything else still fails this proof.
+        # the AI Agents of the assistant (2026-12-29); and the assistant's full page, open to everyone it is for, with
+        # no menu (2026-12-29). Named one by one, so anything else still fails this proof.
         readiness = {'view_ai_readiness_form', 'action_ai_readiness', 'menu_ai_readiness',
-                     'view_ai_agent_list', 'view_ai_agent_form', 'action_ai_agents', 'menu_ai_agents'}
+                     'view_ai_agent_list', 'view_ai_agent_form', 'action_ai_agents', 'menu_ai_agents',
+                     'action_ai_home'}
         data = self.env['ir.model.data'].search(
             [('module', '=', 'ncollection_ai'), ('name', 'not in', list(readiness))])
         for name in ('menu_ai_readiness', 'menu_ai_agents'):

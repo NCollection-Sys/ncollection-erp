@@ -77,6 +77,7 @@ class AiAgent(models.Model):
     source_ids = fields.Many2many('ir.attachment', string='Sources',
                                   help="Files this agent answers from: price lists, policies, procedures.")
     group_ids = fields.Many2many('res.groups', string='Limited to', help="Empty: everyone who may use the assistant.")
+    company_id = fields.Many2one('res.company', string='Company', help="Empty: every company.")
     model_id = fields.Many2one('ir.model', string='Offered on', ondelete='cascade', domain=[('transient', '=', False)],
                                help="Offers the request below as a suggestion while such a record is open.")
     prompt = fields.Char(string='Ready request', translate=True)
@@ -104,8 +105,9 @@ class AiAgent(models.Model):
 
     def _usable(self):
         """The agents this person may choose (sudo: the group list itself is administration data)."""
-        groups = self.env.user.all_group_ids
-        return self.filtered(lambda a: not a.sudo().group_ids or a.sudo().group_ids & groups)
+        groups, company = self.env.user.all_group_ids, self.env.company
+        return self.filtered(lambda a: (not a.sudo().group_ids or a.sudo().group_ids & groups)
+                             and a.sudo().company_id in (company, company.browse()))
 
     def _sources_text(self):
         """Text of the agent's files. sudo: the administrator attached them to the agent for its users to be
@@ -430,6 +432,7 @@ class Assistant(models.AbstractModel):
                     proposal = done['proposal']
                     if proposal.pop('attach_files', False):
                         proposal['files'] = self._last_files(conversation)
+                    proposal['company_id'] = self.env.company.id
                     cards[call['id']] = {'proposal': proposal, 'state': 'pending'}
                     continue
                 result = done['result']
@@ -463,8 +466,15 @@ class Assistant(models.AbstractModel):
 
     def _skills(self, conversation):
         # Without free text the ready questions only read and show: no card can come from a workspace that is closed.
-        skills = conversation.agent_id._skills()
+        skills = self._agent(conversation)._skills()
         return skills if self._free_text() else tuple(s for s in skills if s in ('search', 'open', 'report'))
+
+    def _agent(self, conversation):
+        """The agent of a talk, asked again each time: the person may have lost it since the talk began."""
+        agent = conversation.agent_id
+        if agent and not agent._usable():
+            raise UserError(self.env._("This agent is no longer offered to you. Start a new conversation."))
+        return agent
 
     # ------------------------------------------------------------ the cards
     @api.model
@@ -547,7 +557,7 @@ class Assistant(models.AbstractModel):
             'user_id': self.env.uid,
             'on_screen': {'model': where.get('model'), 'kind': where.get('label'), 'id': where.get('id'),
                           'record': where.get('name')} if where else None}
-        agent = conversation.agent_id
+        agent = self._agent(conversation)
         payload['agent'] = {'instructions': agent.instructions or '',
                             'sources': agent._sources_text()} if agent else {}
         question = self.env['ncollection.ai.question']

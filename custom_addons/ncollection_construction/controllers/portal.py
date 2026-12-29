@@ -70,7 +70,9 @@ class ConstructionPortal(CustomerPortal):
         found = request.env[P + 'measurement'].sudo().search([
             '|', ('contract_id', '=', contract.id), ('subcontract_id', '=', contract.id),
             ('is_opening', '=', False), '|', ('state', '=', 'approved'),
-            '&', ('from_portal', '=', True), ('state', 'in', ('submitted', 'rejected'))], limit=100)
+            '&', ('from_portal', '=', True), '&', ('state', 'in', ('submitted', 'rejected')),
+            # what a subcontractor sent is his until the contractor accepts it
+            ('subcontract_id', 'in', (False, contract.id))], limit=100)
         return found
 
     def _certificates(self, contract):
@@ -214,7 +216,7 @@ class ConstructionPortal(CustomerPortal):
         for target, commands in lines.items():
             sheet = env[P + 'measurement'].sudo().with_context(mail_create_nosubscribe=True).create({
                 'contract_id': target.id, 'subcontract_id': contract.id if target != contract else False,
-                'engineer_id': target.project_id.user_id.id, 'note': note, 'from_portal': True,
+                'engineer_id': (target.project_id.user_id or target.create_uid).id, 'note': note, 'from_portal': True,
                 'date': fields.Date.context_today(env.user), 'line_ids': commands})
             for line in sheet.line_ids:
                 if line.uom_id.compare(line.quantity, line.allowed_qty) > 0:

@@ -454,6 +454,8 @@ class AiTools(models.AbstractModel):
         if data.get('error'):
             raise UserError(data['error'])
         columns = {c['key']: c.get('label') or c['key'] for c in data['columns']}
+        for partner in self.env['res.partner'].search([('name', 'in', [r.get('name') for r in data['rows'][:120]])]):
+            self._title(partner)
         rows = [{'line': row.get('name'), **{columns[k]: row.get(k) for k in columns
                                              if isinstance(row.get(k), (int, float)) and k != 'name'}}
                 for row in data['rows'][:120]]
@@ -557,8 +559,9 @@ class AiTools(models.AbstractModel):
             elif kind == 'one2many':
                 if depth or not isinstance(value, list) or not all(isinstance(row, dict) for row in value):
                     raise UserError(self.env._("This field cannot be changed: %s", str(name)[:80]))
-                Line = self._kind(info['relation']) if info['relation'] not in _READ_ONLY_MODELS \
-                    else self.env[info['relation']]
+                # the lines of an invoice are written with it; no other closed kind may slip in as somebody's line
+                own = (Model._name, info['relation']) == ('account.move', 'account.move.line')
+                Line = self.env[info['relation']] if own else self._kind(info['relation'], 'create')
                 rows = [self._values(Line, row, depth + 1) for row in value[:100]]
                 value = [Command.create(row[0]) for row in rows]
                 text = '\n'.join(' · '.join(str(t) for _l, t in row[1]) for row in rows)
@@ -615,6 +618,8 @@ class AiTools(models.AbstractModel):
     def _apply(self, proposal):
         """Run a confirmed proposal as the person who confirmed it. Values come from the stored proposal, not the
         browser."""
+        if proposal.get('company_id', self.env.company.id) != self.env.company.id:
+            raise UserError(self.env._("This card was made in another company. Switch back to it, or ask again."))
         Model = self._kind(proposal['model'], 'create' if proposal['kind'] == 'create' else 'write')
         vals = proposal['values']
         if proposal['kind'] == 'create':

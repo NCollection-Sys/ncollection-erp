@@ -3,7 +3,7 @@
 the one before; the reviewer marks each account and writes what was checked. When everything is reviewed the file is
 closed, and a balance that changes afterwards is shown, never hidden."""
 from odoo import Command, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class NcWorkingFile(models.Model):
@@ -37,9 +37,18 @@ class NcWorkingFile(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        files = super().create(vals_list)
+        files = super().create([dict(vals, state='open') for vals in vals_list])
         files.action_refresh()
         return files
+
+    def write(self, vals):
+        if 'state' in vals and not self.env.su:
+            raise AccessError(self.env._("Use the buttons of the working file."))
+        return super().write(vals)
+
+    def _nc_set_state(self, state):
+        self.check_access('write')
+        self.sudo().state = state
 
     def _nc_balances(self, year_back=False):
         """{account: balance at the end}: carried forward for balance sheet accounts, of the period for the others."""
@@ -76,10 +85,10 @@ class NcWorkingFile(models.Model):
             left = file.line_ids.filtered(lambda li: li.status != 'reviewed' or li.changed)
             if left:
                 raise UserError(self.env._("%s accounts are still to review.", len(left)))
-            file.state = 'done'
+            file._nc_set_state('done')
 
     def action_reopen(self):
-        self.state = 'open'
+        self._nc_set_state('open')
 
     def action_open_lines(self):
         self.ensure_one()

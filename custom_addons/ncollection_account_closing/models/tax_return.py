@@ -77,7 +77,7 @@ class NcTaxReturn(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         returns = super().create([
-            {k: v for k, v in vals.items() if k not in ('state', 'tax_output', 'tax_input', 'tax_net')}
+            dict(vals, state='draft', tax_output=0.0, tax_input=0.0, tax_net=0.0, move_id=False, previous_lock=False)
             for vals in vals_list])
         returns.action_refresh()
         return returns
@@ -86,7 +86,7 @@ class NcTaxReturn(models.Model):
         if {'date_from', 'date_to', 'company_id'} & vals.keys() and any(r.state != 'draft' for r in self):
             raise UserError(self.env._("The period of a reviewed tax return no longer changes."))
         if {'state', 'tax_output', 'tax_input', 'tax_net', 'move_id', 'previous_lock'} & vals.keys() \
-                and not self.env.context.get('nc_tax_return_step') and not self.env.su:
+                and not self.env.su:
             raise AccessError(self.env._("Use the buttons of the tax return."))
         res = super().write(vals)
         if {'date_from', 'date_to'} & vals.keys():
@@ -94,6 +94,8 @@ class NcTaxReturn(models.Model):
         return res
 
     def _step(self, vals):
+        # the buttons are hidden from read-only accountants; this is what refuses them
+        self.check_access('write')
         return self.sudo().write(vals)
 
     # ------------------------------------------------------------ figures
@@ -103,6 +105,7 @@ class NcTaxReturn(models.Model):
                 ('date', '>=', self.date_from), ('date', '<=', self.date_to)]
 
     def action_refresh(self):
+        self.check_access('write')
         Line = self.env['account.move.line']
         for ret in self:
             if ret.state not in ('draft', 'reviewed'):

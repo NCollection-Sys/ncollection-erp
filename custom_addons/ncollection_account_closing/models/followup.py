@@ -139,10 +139,15 @@ class ResPartner(models.Model):
         level = level.with_context(lang=self.lang or self.env.lang)
         lines = self._nc_overdue_lines()
         # Sent for the company by whoever does its invoicing, who need not be allowed to edit customers.
-        self.sudo().with_context(lang=self.lang or self.env.lang).message_post(
-            body=level.body + self._nc_overdue_table(lines), subject=level.subject, message_type='comment',
-            subtype_xmlid='mail.mt_comment', partner_ids=self.ids, email_layout_xmlid='mail.mail_notification_light',
-            author_id=self.env.user.partner_id.id, email_from=self.env.company.email_formatted or None)
+        # A customer is shared by the companies and open to sales people, so the invoices and amounts go to the
+        # customer alone; the history says only that a reminder went out.
+        sender = {'author_id': self.env.user.partner_id.id, 'email_from': self.env.company.email_formatted or None}
+        partner = self.sudo().with_context(lang=self.lang or self.env.lang)
+        partner.message_notify(
+            body=level.body + self._nc_overdue_table(lines), subject=level.subject, partner_ids=self.ids,
+            email_layout_xmlid='mail.mail_notification_light', **sender)
+        partner.message_post(body=self.env._("Payment reminder sent: %s", level.subject), subtype_xmlid='mail.mt_note',
+                             **sender)
         self.sudo().write({'nc_followup_level_id': level.id, 'nc_followup_date': fields.Date.context_today(self)})
 
     def _nc_overdue_table(self, lines):

@@ -2,9 +2,12 @@
 """Payslips by e-mail: each employee receives their own PDF, when the payslip is confirmed or paid, or on demand.
 The PDFs are made by a scheduled job, a few at a time, so confirming a large batch never waits for them."""
 import base64
+import logging
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
+
+_logger = logging.getLogger(__name__)
 
 
 class ResCompany(models.Model):
@@ -21,7 +24,7 @@ class HrPayslip(models.Model):
     _inherit = 'hr.payslip'
 
     nc_send_state = fields.Selection([('on_payment', 'When paid'), ('queued', 'Waiting to be sent'), ('sent', 'Sent'),
-                                      ('no_address', 'No address')],
+                                      ('no_address', 'No address'), ('failed', 'Not sent: error')],
                                      string='E-mail', readonly=True, copy=False)
     nc_sent_on = fields.Datetime('Sent on', readonly=True, copy=False)
 
@@ -78,7 +81,12 @@ class HrPayslip(models.Model):
                   ('nc_payment_state', '=', 'paid')]
         waiting = self.search(domain, limit=limit, order='id')
         for slip in waiting:
-            slip.with_company(slip.company_id)._nc_send_now()
+            try:
+                with self.env.cr.savepoint():
+                    slip.with_company(slip.company_id)._nc_send_now()
+            except Exception:  # noqa: BLE001 - one payslip that cannot be printed never holds back the others
+                _logger.exception("Payslip %s could not be sent", slip.id)
+                slip.nc_send_state = 'failed'
             self.env['ir.cron']._commit_progress(1, remaining=self.search_count(domain))
 
 
