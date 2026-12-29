@@ -43,7 +43,7 @@
             .o_nc_m_body table.o_main_table tr.o_line_note td { background: #ffffff; color: #55656f; font-weight: normal; }
             .o_nc_m_body th.nm_first { border-radius: <t t-out="'0 2.4mm 2.4mm 0' if nc_dir == 'rtl' else '2.4mm 0 0 2.4mm'"/>; }
             .o_nc_m_body th.nm_last { border-radius: <t t-out="'2.4mm 0 0 2.4mm' if nc_dir == 'rtl' else '0 2.4mm 2.4mm 0'"/>; }
-            .o_nc_m_body table.o_total_table tr.o_total td, .o_nc_m_body table.o_nc_totals tr.o_nc_grand td {
+            .o_nc_m_body table.o_total_table tr.o_total td, .o_nc_m_body table.o_total_table tr.o_total td *, .o_nc_m_body table.o_nc_totals tr.o_nc_grand td {
                 border: 0; background: #fff4df; color: <t t-out="nc_c['deep']"/>; font-size: 11.4pt; }
 
             /* footer */
