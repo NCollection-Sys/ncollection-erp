@@ -107,7 +107,7 @@
                                 <ol t-else="" class="nc-panel__rows" t-att-class="'nc-panel__rows--' + panel.type">
                                     <t t-foreach="panel.rows" t-as="row" t-key="row_index">
                                         <li class="nc-panel__row">
-                                            <button class="nc-panel__label" type="button"
+                                            <button class="nc-panel__label" type="button" dir="auto"
                                                     t-on-click="() => this.drillDown(panel, row)"
                                                     t-att-title="drillDownHint(panel)">
                                                 <t t-esc="row.label"/>

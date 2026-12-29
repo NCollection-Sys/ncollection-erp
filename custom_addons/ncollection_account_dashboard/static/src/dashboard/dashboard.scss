@@ -59,6 +59,20 @@
     }
 }
 
+.nc-range__input {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--nc-border, #D5DFE8);
+    border-radius: var(--nc-radius-md, 0.5rem);
+    background: var(--nc-surface, #fff);
+    color: var(--nc-text-strong, inherit);
+
+    &:focus-visible {
+        outline: 2px solid var(--nc-color-primary, #0D7FA5);
+        outline-offset: 1px;
+    }
+}
+
 .nc-range {
     &__field {
         display: flex;
@@ -132,7 +146,7 @@
         // Never remove the focus ring — this is the only affordance a keyboard
         // user has for the drill-down.
         &:focus-visible {
-            outline: 2px solid var(--nc-color-focus, #2563eb);
+            outline: 2px solid var(--nc-color-primary, #0D7FA5);
             outline-offset: 2px;
         }
     }
@@ -142,7 +156,7 @@
         height: 0.5rem;
         min-width: 2px;
         border-radius: var(--nc-radius-sm, 0.25rem);
-        background: var(--nc-color-accent, #2563eb);
+        background: var(--nc-chart-1, #0D7FA5);
     }
 
     &__value {

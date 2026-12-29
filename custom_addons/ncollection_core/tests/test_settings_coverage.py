@@ -9,7 +9,8 @@ APP_MANAGERS = ['account.group_account_manager', 'sales_team.group_sale_manager'
                 'helpdesk_mgmt.group_helpdesk_manager', 'point_of_sale.group_pos_manager',
                 'payroll.group_payroll_manager',               # OCA payroll adds base.user_admin on install
                 'hr_attendance.group_hr_attendance_manager',   # so does Odoo's own Attendances
-                'project.group_project_manager']               # and Odoo's own Project
+                'project.group_project_manager',               # Odoo's own Project
+                'hr_timesheet.group_timesheet_manager']        # and its Timesheets (ncollection_project brings them)
 
 
 @tagged('post_install', '-at_install')

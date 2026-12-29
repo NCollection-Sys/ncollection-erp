@@ -96,5 +96,5 @@ class TestCompanyLogoRoutes(HttpCase):
     def test_no_vendor_purple_in_the_web_client(self):
         bundle = self.env['ir.qweb']._get_asset_bundle('web.assets_backend', css=True, js=False)
         css = bundle.css().raw.decode().lower()
-        self.assertIn('--primary: #1f5f8f', css, 'the framework compiles its accent from the system colour')
+        self.assertIn('--primary: #0d7fa5', css, 'the framework compiles its accent from the system colour')
         self.assertNotIn('--primary: #71639e', css)

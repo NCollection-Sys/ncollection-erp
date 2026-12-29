@@ -4,6 +4,7 @@ from . import res_company
 from . import res_company_defaults
 from . import res_partner
 from . import account_move
+from . import account_move_posted
 from . import account_move_status
 from . import account_payment
 from . import amount_words

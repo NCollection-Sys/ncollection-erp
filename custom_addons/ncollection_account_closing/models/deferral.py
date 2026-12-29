@@ -92,11 +92,10 @@ class AccountMove(models.Model):
         for move in self:
             move.nc_deferral_count = len(move.nc_deferral_ids)
 
-    def _post(self, soft=True):
-        posted = super()._post(soft)
-        for move in posted.filtered(lambda m: m.is_invoice(include_receipts=True)):
+    def _nc_on_posted(self):
+        super()._nc_on_posted()
+        for move in self.filtered(lambda m: m.is_invoice(include_receipts=True)):
             move._nc_create_deferrals()
-        return posted
 
     def button_draft(self):
         self._nc_remove_deferrals()

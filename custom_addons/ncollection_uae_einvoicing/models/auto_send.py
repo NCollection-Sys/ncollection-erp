@@ -16,14 +16,13 @@ VALIDATOR_RETRY = 15 * 60
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    def _post(self, soft=True):
-        posted = super()._post(soft=soft)
-        for move in posted.filtered(lambda m: m.move_type in ('out_invoice', 'out_refund')):
+    def _nc_on_posted(self):
+        super()._nc_on_posted()
+        for move in self.filtered(lambda m: m.move_type in ('out_invoice', 'out_refund')):
             if move._nc_auto_send_config():
                 move.sudo().with_delay(
                     channel=CHANNEL, description='Send an e-invoice after posting',
                     identity_key='nc-einv-auto-%s' % move.id)._nc_job_auto_send()
-        return posted
 
     def _nc_auto_send_config(self):
         config = self.env['ncollection.einvoice.config'].sudo().search(
