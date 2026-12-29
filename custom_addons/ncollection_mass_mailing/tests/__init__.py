@@ -12,3 +12,4 @@ from . import test_directive_five_mail
 from . import test_contact_mailing_lists
 from . import test_email_marketing_four
 from . import test_req003_004_individual_email
+from . import test_email_status

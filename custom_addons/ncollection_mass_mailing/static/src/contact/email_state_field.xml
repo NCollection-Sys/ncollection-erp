@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_mass_mailing.NcEmailStateField">
+        <span t-if="pills.length" class="o_nc_email_state d-inline-flex gap-1 text-nowrap" t-att-title="hint">
+            <span t-foreach="pills" t-as="pill" t-key="pill.tone" t-attf-class="nc-badge nc-badge--{{pill.tone}}"
+                  t-esc="pill.text"/>
+        </span>
+    </t>
+</templates>

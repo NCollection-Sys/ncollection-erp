@@ -85,7 +85,7 @@ class TestReq003004IndividualEmail(MailCommon):
                             'nc_email_website': 'https://www.alpha.example', 'nc_email_powered_by': True,
                             'nc_email_footer_html': '<p>Alpha Trading LLC - Reg. 12345</p>'})
         body = self._send(self.partner)
-        self.assertNotIn('<img', body)
+        self.assertFalse(re.findall(r'<img(?![^>]*/mail/track/nc/)', body), 'no picture but the opening counter')
         self.assertNotIn('+971 4 000 0000', body)
         self.assertIn('https://www.alpha.example', body)
         self.assertIn('Reg. 12345', body)
@@ -100,7 +100,7 @@ class TestReq003004IndividualEmail(MailCommon):
         body = self._send(self.contact, body='<p>Template body edited</p>', template=template)
         self.assertIn('https://campaign.alpha.example', body)
         self.assertIn('Campaign footer', body)
-        self.assertNotIn('<img', body)
+        self.assertFalse(re.findall(r'<img(?![^>]*/mail/track/nc/)', body), 'no picture but the opening counter')
 
     def test_footer_and_website_are_sanitised(self):
         self.company.nc_email_footer_html = '<p>ok</p><script>alert(1)</script><a href="javascript:alert(2)">x</a>'

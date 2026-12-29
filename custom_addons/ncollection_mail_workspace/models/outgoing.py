@@ -92,6 +92,15 @@ class NcMailMessageOutgoing(models.Model):
                 for contact in self.env['mailing.contact'].sudo().search([('partner_id', '=', partner.id)]):
                     contact._message_log(body=body, subject=msg.subject, message_type='email_outgoing')
 
+    # ------------------------------------------------------------------ Email Status of the last e-mail
+    @api.model
+    def _nc_note_reply(self, message_ids, sender, date=None):
+        """An answer read from the mailbox marks the e-mail it answers as replied: the campaign trace (Odoo marks it
+        only for mail that enters through its own gateway) or the individual e-mail's row."""
+        date = min(fields.Datetime.to_datetime(date) or fields.Datetime.now(), fields.Datetime.now())
+        self.env['mailing.trace']._nc_mark_replied(message_ids, sender, date)
+        self.env['nc.email.track']._nc_mark_replied(message_ids, sender, date)
+
     # ------------------------------------------------------------------ 05-B: bounce evidence
     def _nc_apply_delivery_failure(self, report, parsed, refs):
         """``self`` = the mailbox's outgoing rows named by the report. Only a PROVEN permanent failure counts."""
@@ -125,6 +134,8 @@ class NcMailMessageOutgoing(models.Model):
             if notifs:
                 notifs.write({'notification_status': 'bounce', 'failure_type': 'mail_bounce',
                               'failure_reason': (report.subject or '')[:250]})
+            for address in recipients:
+                self.env['nc.email.track']._nc_mark_failed(ids, address)
         return True
 
 

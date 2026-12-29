@@ -250,6 +250,9 @@ class NcMailboxSync(models.Model):
         })
         if parent and parent.direction == 'out' and kind == 'reply':
             parent.replied = True
+        if kind == 'reply':
+            # Email Status (ncollection_mass_mailing): the e-mail this person answers, campaign or individual
+            Message._nc_note_reply([in_reply_to] + refs, sender, vals.get('date'))
         if kind == 'bounce':
             # REQ-05: a delivery report names the e-mail it is about (In-Reply-To / References, or the returned
             # headers inside the report). Only OUR outgoing rows in THIS mailbox are touched, and only on proof of a

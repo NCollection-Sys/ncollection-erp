@@ -169,6 +169,27 @@ opens the exact message (`action_nc_open_last_activity`). Filters: Has a last ac
 message to open, or only the creation), plus the type and date filters. Email Blacklisted, Bounce and Opt Out remain
 optional columns (hidden by default); nothing about blacklisting, bounces or unsubscribing changed.
 
+## Email Status column (2026-12-29)
+
+Mailing List Contacts, right after WhatsApp: the state of the **last** e-mail sent to the contact, campaign or individual
+(`models/email_tracking.py`). Shown by default, switched on and off from the list's column menu; five filters go with it.
+
+| State | Meaning |
+|---|---|
+| (empty) | no e-mail was ever sent to this contact |
+| Unread | sent, its picture was not loaded so far |
+| Read | its picture was loaded (or a campaign link was clicked) |
+| Replied + Read | the contact answered it |
+| Not delivered | bounced, or refused by the mail server |
+| E-mail sent | sent, but nobody can know whether it was opened: sent before this feature, or one copy shared by several addresses (To + Cc) |
+
+- Campaign e-mails: Odoo's own `mailing.trace`. Individual e-mails (Send Email, the mail workspace composer) now carry a
+  tracking picture of their own and one `nc.email.track` row per recipient; no other application e-mail is touched.
+- A reply read from a mailbox (IMAP) now marks the campaign trace it answers as replied too; before, only mail entering
+  through Odoo's gateway did. An automatic answer is not a reply.
+- An opening is a loaded picture, not proof of reading: a program that blocks pictures shows "Unread" for a read e-mail, and
+  a privacy proxy may show "Read" for an unread one. A signed-in user looking at the Sent copy is not an opening.
+
 ## Owner directive five (2026-12-13): R04-R11
 
 Modules: `ncollection_contacts` (19.0.x, R04 wording), `ncollection_mass_mailing` **19.0.1.11.0**, `ncollection_core`

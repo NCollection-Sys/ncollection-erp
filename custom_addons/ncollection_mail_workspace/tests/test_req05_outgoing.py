@@ -110,6 +110,47 @@ class TestReq05Outgoing(MailCommon):
         after = self.env['mail.message'].search_count(chatter)
         self.assertEqual(after - before, 1)
 
+    def test_email_status_of_the_last_email(self):
+        """Mailing List Contacts, Email Status: a composer e-mail is tracked, a reply read from the mailbox marks what
+        it answers (individual and campaign), a proven bounce is "not delivered"."""
+        contact = self.env['mailing.contact'].create({'name': 'Client5', 'email': 'client5@example.com'})
+
+        def state():
+            contact.invalidate_recordset()
+            return contact.nc_email_state
+        draft = self.Msg.with_user(self.member).create({
+            'mailbox_id': self.box.id, 'email_to': 'client5@example.com', 'subject': 'Status composer',
+            'body_html': '<p>x</p>'})
+        with self.mock_mail_gateway():
+            draft.action_send()
+            self.assertIn('/mail/track/nc/', str(self._mails[0]['body']))
+        self.assertNotIn('/mail/track/', str(draft.body_html))           # our own Sent copy carries no picture
+        self.assertEqual(state(), 'unread')
+        inbox = self.box._nc_folder('inbox')
+        self.box._nc_store(inbox, 11, raw('Re: Status composer', '<r11@example.com>', sender='client5@example.com',
+                                          to='sales@nc5.test', in_reply_to=draft.message_id), [])
+        self.assertEqual(state(), 'replied')
+        mailing = self.env['mailing.mailing'].create({
+            'name': 'C', 'subject': 'C', 'mailing_model_id': self.env['ir.model']._get('mailing.contact').id})
+        trace = self.env['mailing.trace'].create({
+            'mass_mailing_id': mailing.id, 'model': 'mailing.contact', 'res_id': contact.id, 'trace_status': 'sent',
+            'email': 'client5@example.com', 'message_id': '<camp5@nc5.test>', 'sent_datetime': '2030-01-01 10:00:00'})
+        self.assertEqual(state(), 'unread')
+        for uid, sender in ((12, 'someone.else@example.com'), (13, 'client5@example.com')):
+            self.box._nc_store(inbox, uid, raw('Re: C', '<r%s@example.com>' % uid, sender=sender, to='sales@nc5.test',
+                                               in_reply_to='<camp5@nc5.test>'), [])
+            self.assertEqual(trace.trace_status, 'reply' if uid == 13 else 'sent')
+        self.assertEqual(state(), 'replied')
+        with self.mock_mail_gateway():
+            self._post('Status bounced')
+        row = self._rows(subject='Status bounced', direction='out')
+        track = self.env['nc.email.track'].search([('message_id', '=', row.message_id)])
+        track.sent_datetime = '2031-01-01 10:00:00'
+        self.assertEqual(state(), 'unread')
+        self.box._nc_store(inbox, 14, (DSN % dict(n=14, rcpt='client5@example.com', action='failed', status='5.1.1',
+                                                  orig=row.message_id)).encode(), [])
+        self.assertEqual(state(), 'failed')
+
     def test_smtp_failure_is_never_sent_and_retry_updates_the_same_row(self):
         with self.mock_mail_gateway(), patch.object(type(self.env['ir.mail_server']), '_connect__',
                                                     side_effect=OSError('refused')):

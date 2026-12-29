@@ -261,6 +261,8 @@
                 <field name="nc_phone" optional="hide"/>
                 <field name="nc_partner_whatsapp" optional="hide"/>
                 <field name="nc_whatsapp" optional="hide"/>
+                <!-- the LAST e-mail sent to the contact, campaign or individual (models/email_tracking.py) -->
+                <field name="nc_email_state" widget="nc_email_state" optional="show"/>
                 <field name="nc_city" optional="hide"/>
                 <field name="nc_state_id" optional="hide"/>
                 <field name="nc_partner_country_id" optional="hide"/>
@@ -292,6 +294,13 @@
                 <filter string="My Contacts" name="nc_my_contacts" domain="[('nc_owner_id', '=', uid)]"/>
                 <filter string="Without Owner" name="nc_no_owner" domain="[('nc_owner_id', '=', False)]"/>
                 <filter string="Account Owner" name="nc_group_owner" context="{'group_by': 'nc_owner_id'}"/>
+                <separator/>
+                <filter string="E-mail read" name="nc_email_read" domain="[('nc_email_state', 'in', ('read', 'replied'))]"/>
+                <filter string="E-mail not read" name="nc_email_unread" domain="[('nc_email_state', '=', 'unread')]"/>
+                <filter string="Replied to the e-mail" name="nc_email_replied" domain="[('nc_email_state', '=', 'replied')]"/>
+                <filter string="E-mail not delivered" name="nc_email_failed" domain="[('nc_email_state', '=', 'failed')]"/>
+                <filter string="Never e-mailed" name="nc_email_none" domain="[('nc_email_state', '=', False)]"/>
+                <separator/>
                 <filter string="Has a Website" name="nc_website" domain="[('nc_website', '!=', False)]"/>
                 <filter string="Has a Social Profile" name="nc_social" domain="[('nc_has_social', '=', True)]"/>
                 <separator/>

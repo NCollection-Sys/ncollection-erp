@@ -367,16 +367,18 @@ msgid "Country (Contact)"
 msgstr "الدولة (جهة الاتصال)"
 
 #. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__create_uid
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__create_uid
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__create_uid
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__create_uid
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__create_date
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__create_date
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__create_date
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__create_date
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -430,22 +432,24 @@ msgid "Delivery failed"
 msgstr "فشل التسليم"
 
 #. module: ncollection_mass_mailing
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_fetchmail_server__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_compose_message__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_mail__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_thread__display_name
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -607,22 +611,24 @@ msgid ""
 msgstr "كيف أُضيفت جهة الاتصال هذه. فارغ: أُضيفت قبل تسجيل المصادر."
 
 #. module: ncollection_mass_mailing
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_fetchmail_server__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_compose_message__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_mail__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_message__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_thread__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_mailing__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mail_sender__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_marketing_dashboard__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mail_thread__id
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_company__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -699,16 +705,18 @@ msgid "Last Month"
 msgstr "الشهر الماضي"
 
 #. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__write_uid
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__write_uid
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__write_uid
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__write_uid
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__write_date
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience__write_date
-#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__write_date
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_audience_count__write_date
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_ncollection_mailing_import_partner__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1861,6 +1869,9 @@ msgid "E-mail received"
 msgstr "بريد مستلم"
 
 #. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_email_state__sent
 #: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_last_activity_type__email_out
 msgid "E-mail sent"
 msgstr "بريد مُرسل"
@@ -2081,7 +2092,9 @@ msgstr "رسائل جديدة"
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.xml:0
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_email_state__unread
 msgid "Unread"
 msgstr "غير مقروء"
 
@@ -3035,3 +3048,172 @@ msgstr "اللون قيمة سداسية عشرية من 6 خانات مثل #1F
 #: code:addons/ncollection_mass_mailing/models/individual_email.py:0
 msgid "A colour is a 6-digit hex value such as #0D7FA5."
 msgstr "اللون قيمة من ستة رموز مثل ‎#0D7FA5."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_company__nc_email_powered_by
+msgid ""
+"Adds a \"Powered by <system name>\" line under individual e-mails. Off by "
+"default."
+msgstr "يضيف سطر «مشغّل بواسطة <اسم النظام>» أسفل الرسائل الفردية. متوقف افتراضيًا."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_email_opened_on
+msgid "E-mail Opened On"
+msgstr "تاريخ الفتح"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "E-mail not delivered"
+msgstr "إيميل لم يصل"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "E-mail not read"
+msgstr "إيميل غير مقروء"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "E-mail read"
+msgstr "إيميل مقروء"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_email_state
+msgid "Email Status"
+msgstr "حالة الإيميل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__open_datetime
+msgid "Opened On"
+msgstr "تاريخ الفتح"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_nc_email_track
+msgid "Individual e-mail: opened / replied, per recipient"
+msgstr "إيميل فردي: الفتح والرد لكل مستلم"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_mailing__nc_layout_override
+msgid ""
+"Individual e-mails written from this template use the settings below instead"
+" of the company's Email Identity."
+msgstr "الرسائل الفردية المكتوبة من هذا القالب تستخدم الإعدادات أدناه بدل هوية البريد الخاصة بالشركة."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_contact__nc_email_sent_on
+msgid "Last E-mail On"
+msgstr "تاريخ آخر إيميل"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+msgid "Opened on %s"
+msgstr "فُتح في: %s"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_company__nc_email_website
+msgid ""
+"Left empty, no website is printed (the workspace address is never printed by"
+" itself)."
+msgstr "إذا تُرك فارغًا لا يُطبع أي موقع (عنوان النظام لا يُطبع تلقائيًا أبدًا)."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__mail_mail_id_int
+msgid "Mail ID (tech)"
+msgstr "معرّف الرسالة (تقني)"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__message_id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__message_id
+msgid "Message-ID"
+msgstr "معرّف الرسالة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_company__nc_email_accent_color
+msgid ""
+"Names and links in the identity block. Empty: the company's own document "
+"colour."
+msgstr "الأسماء والروابط في جزء الهوية. إذا كان فارغًا: لون مستندات الشركة."
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "Never e-mailed"
+msgstr "لم يُرسل إليه إيميل"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__failed
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_email_state__failed
+msgid "Not delivered"
+msgstr "لم يصل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__tracked
+msgid "Opening can be known"
+msgstr "يمكن معرفة الفتح"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+msgid "Opening is not known for this e-mail"
+msgstr "لا يمكن معرفة هل فُتح هذا الإيميل"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_email_state__read
+msgid "Read"
+msgstr "مقروء"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__email
+msgid "Recipient"
+msgstr "المستلم"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+#: model:ir.model.fields.selection,name:ncollection_mass_mailing.selection__mailing_contact__nc_email_state__replied
+msgid "Replied"
+msgstr "تم الرد"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__reply_datetime
+msgid "Replied On"
+msgstr "تاريخ الرد"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
+msgid "Replied to the e-mail"
+msgstr "رد على الإيميل"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_nc_email_track__sent_datetime
+msgid "Sent On"
+msgstr "تاريخ الإرسال"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/contact/email_state_field.js:0
+msgid "Sent on %s"
+msgstr "أُرسل في: %s"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_company__nc_email_show_social
+msgid "The company's LinkedIn / Facebook / Instagram / X profiles."
+msgstr "حسابات الشركة على LinkedIn وFacebook وInstagram وX."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_contact__nc_email_state
+msgid ""
+"The last e-mail sent to this contact, campaign or individual. Empty: no "
+"e-mail was ever sent. \"Read\" means its picture was loaded; \"E-mail sent\""
+" means its opening cannot be known."
+msgstr "آخر إيميل أُرسل إلى جهة الاتصال، من حملة أو فردي. فارغ: لم يُرسل إليه أي إيميل. «مقروء» تعني أن صورة التتبع حُمّلت، و«بريد مُرسل» تعني أنه لا يمكن معرفة هل فُتح."
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_res_company__nc_email_show_logo
+msgid "The logo of this company (Edit Company). No other logo is ever used."
+msgstr "شعار هذه الشركة (تعديل الشركة). لا يُستخدم أي شعار آخر أبدًا."
