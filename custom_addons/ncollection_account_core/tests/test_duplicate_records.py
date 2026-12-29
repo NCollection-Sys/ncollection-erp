@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """DUP-01 on products and payment terms, and on what must NEVER offer a duplicate: payments, electronic invoices,
 audit rows. A duplicate of a posted invoice is the existing, tested draft copy (test_duplicate_and_print)."""
+from lxml import etree
+
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
 
@@ -30,3 +32,13 @@ class TestDuplicateRecords(AccountTestInvoicingCommon):
         for model in ('ncollection.einvoice', 'ncollection.einvoice.history', 'ncollection.auth.log'):
             if model in self.env:
                 self.assertFalse(hasattr(self.env[model], 'action_nc_duplicate'), model)
+
+    def test_the_status_bar_only_shows_the_step(self):
+        """Draft > Posted is Odoo's own bar: shown, never clickable (owner, 2026-12-29). The buttons change the state."""
+        for model in ('account.move', 'account.payment'):
+            arch = etree.fromstring(self.env[model].get_view(view_type='form')['arch'])
+            bars = arch.xpath("//header/field[@name='state']")
+            self.assertTrue(bars, model)
+            for bar in bars:
+                self.assertIn(bar.get('widget'), ('statusbar', 'account_move_statusbar_secured'), model)
+                self.assertNotIn('clickable', bar.get('options') or '', model)
