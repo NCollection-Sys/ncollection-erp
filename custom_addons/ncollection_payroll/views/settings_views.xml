@@ -20,6 +20,9 @@
                             <field name="nc_payslip_send"/>
                             <field name="nc_payslip_send_to" invisible="nc_payslip_send == 'never'"/>
                         </setting>
+                        <setting string="Who approves" help="On: whoever submits a batch or a loan cannot approve it, and a payslip is confirmed only through an approved batch. Off: one payroll manager does it all.">
+                            <field name="nc_payroll_second_approver"/>
+                        </setting>
                         <setting string="Part of a month" help="When a contract starts, ends or changes its salary inside a month.">
                             <field name="nc_part_month"/>
                         </setting>

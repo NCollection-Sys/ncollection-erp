@@ -8,3 +8,4 @@ from . import test_payroll_workdays
 from . import test_payroll_documents
 from . import test_payroll_warnings
 from . import test_payroll_countries
+from . import test_payroll_one_person

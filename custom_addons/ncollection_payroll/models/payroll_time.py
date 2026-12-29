@@ -100,6 +100,8 @@ class HrPayslip(models.Model):
     def _nc_sick_unpaid_days(self, param):
         """Days of pay lost to sick leave in the period: each day at (1 - rate of its tier). ``param`` records the
         parameters used, so an unverified tier blocks the approval as any other legal figure does."""
+        if not self._nc_sick_days_in_period():
+            return 0.0                                  # nothing to pay differently: no legal figure is used
         country = self._nc_law_country()
         Param = self.env['ncollection.payroll.parameter'].sudo()
         if not Param.search_count([('country_code', '=', country), ('code', '=', country + '_SICK_TIERS'),

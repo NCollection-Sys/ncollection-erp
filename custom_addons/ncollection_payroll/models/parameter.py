@@ -7,7 +7,7 @@ carries its legal source and a VERIFIED flag. A batch whose payslips used an unv
 until a payroll manager has checked it against the official text. Nothing here claims legal compliance.
 """
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, RedirectWarning, UserError
 
 
 class PayrollParameter(models.Model):
@@ -52,12 +52,26 @@ class PayrollParameter(models.Model):
     def action_verify(self):
         if not self.env.user.has_group('payroll.group_payroll_manager'):
             raise AccessError(self.env._("Only a payroll manager can verify a payroll parameter."))
-        missing = self.filtered(lambda p: not (p.source or '').strip())
+        todo = self.filtered(lambda p: not p.verified)
+        missing = todo.filtered(lambda p: not (p.source or '').strip())
         if missing:
             raise UserError(self.env._("Record the legal source first: %s", ', '.join(missing.mapped('code'))))
-        if not self.env.su and self.filtered(lambda p: p.value_set_by == self.env.user):
+        if self.env.company.nc_payroll_second_approver and not self.env.su \
+                and todo.filtered(lambda p: p.value_set_by == self.env.user):
             raise AccessError(self.env._("The person who entered a value cannot verify it."))
-        self.sudo().write({'verified': True, 'verified_by': self.env.uid, 'verified_on': fields.Datetime.now()})
+        todo.sudo().write({'verified': True, 'verified_by': self.env.uid, 'verified_on': fields.Datetime.now()})
+
+    def _nc_require_verified(self):
+        """A legal figure nobody checked never reaches a confirmed salary. The answer opens the figures to check."""
+        waiting = self.filtered(lambda p: not p.verified)
+        if waiting:
+            raise RedirectWarning(
+                self.env._("These legal figures were not checked against the official text yet: %s. Open them, check "
+                           "the values, select them and choose Mark verified.",
+                           ', '.join(sorted(set(waiting.mapped('name'))))),
+                {'type': 'ir.actions.act_window', 'name': self.env._('Parameters to verify'), 'res_model': self._name,
+                 'views': [(False, 'list'), (False, 'form')], 'domain': [('id', 'in', waiting.ids)]},
+                self.env._('Review the parameters'))
 
     @api.model
     def _nc_get(self, country, code, on_date):

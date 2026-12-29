@@ -32,23 +32,25 @@ class TestAppPermission(TransactionCase):
             self.skipTest('every level is held')
         return level, self._rows(user).filtered(lambda row: level in row.level_ids)
 
-    def test_an_additional_owner_gets_no_application_administration(self):
+    def test_every_owner_administers_every_application(self):
+        """Owner decision 2026-12-29: a second Owner as well, not only the workspace's first account."""
         for xmlid in ADMINISTRATION:
             group = self.env.ref(xmlid, raise_if_not_found=False)
             if group:
-                self.assertNotIn(group, self.second.all_group_ids, xmlid)
+                self.assertIn(group, self.second.all_group_ids, xmlid)
+                self.assertNotIn(group, self.clerk.all_group_ids, xmlid)
 
     def test_give_and_take_back(self):
-        before = self.second.group_ids
-        level, row = self._missing_level(self.second)
+        before = self.clerk.group_ids
+        level, row = self._missing_level(self.clerk)
         row.profile_id = level
-        self.assertIn(level.source_group_id, self.second.all_group_ids)
+        self.assertIn(level.source_group_id, self.clerk.all_group_ids)
         self.assertTrue(row.has_level)
         self.assertEqual(row.source, 'Given here')
         self.assertEqual(row.profile_id, level)
-        self.assertNotIn(self.env.ref('base.group_system'), self.second.all_group_ids)
+        self.assertNotIn(self.env.ref('base.group_system'), self.clerk.all_group_ids)
         row.profile_id = False
-        self.assertEqual(self.second.group_ids, before, "exactly what was given is taken back")
+        self.assertEqual(self.clerk.group_ids, before, "exactly what was given is taken back")
 
     def test_give_lower_and_clear_where_a_standard_role_has_the_same_groups(self):
         """Giving an Administrator level completes the groups of a standard role: it must still go away."""
@@ -194,7 +196,7 @@ class TestAppPermission(TransactionCase):
                 'name': 'Application %s' % name, 'category_id': category.id}).id}) for name in ('A', 'B')]
         self.env['ncollection.permission.profile']._nc_discover(force=True)
         levels = self.env['ncollection.permission.profile'].search([('discovered', '=', True)])
-        rows = self._rows(self.second)
+        rows = self._rows(self.clerk)
         self.assertEqual(len(rows), len(rows.mapped('application')), rows.mapped('application'))
         for row in rows:
             self.assertEqual(len(row.level_ids.source_group_id.privilege_id), 1)
@@ -206,12 +208,12 @@ class TestAppPermission(TransactionCase):
             level = levels.filtered(lambda p, g=group: p.source_group_id == g)
             rows.filtered(lambda r, one=level: one in r.level_ids).profile_id = level
         for group in pairs:
-            self.assertIn(group, self.second.all_group_ids)
+            self.assertIn(group, self.clerk.all_group_ids)
 
     def test_only_an_administrator(self):
         with self.assertRaises(AccessError):
             self.env['ncollection.app.permission'].with_user(self.clerk).action_nc_open()
-        level, row = self._missing_level(self.second)
+        level, row = self._missing_level(self.clerk)
         with self.assertRaises(AccessError):
             row.with_user(self.clerk).write({'profile_id': level.id})
         with self.assertRaises(UserError):
@@ -221,7 +223,7 @@ class TestAppPermission(TransactionCase):
             service.with_user(self.owner).nc_set_profiles(level.ids)
 
     def test_a_level_of_another_application_is_refused(self):
-        level, row = self._missing_level(self.second)
+        level, row = self._missing_level(self.clerk)
         mine = level.source_group_id.privilege_id
         foreign = self.levels.filtered(lambda p: p.source_group_id.privilege_id != mine)[:1]
         if foreign:

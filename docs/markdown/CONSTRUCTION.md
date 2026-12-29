@@ -42,7 +42,7 @@ Arabic font. Two switches in Construction settings: one open document per contra
 
 - `state` and every stored read-only field are refused in `create` / `write` for a user, also through `default_*` context keys.
 - A document that left draft is frozen with its lines. A correction is a rejection, a new revision or a linked reversal.
-- Nobody approves what they prepared, unless the company switches *Separate construction duties* off.
+- With *Separate construction duties* on (off by default, owner decision 2026-12-29), nobody approves what they prepared.
 - A balance (work item, contract, custody, certificate) is spent under a row lock that makes a concurrent spender retry and
   read the new balance; one posting event per document, purpose and version is unique in the database.
 - Every document belongs to one company and one project. Users see the projects they are members of, inside their companies.

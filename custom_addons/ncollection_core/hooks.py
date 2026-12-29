@@ -81,16 +81,42 @@ ROLE_IMPLICATIONS = {
         'base.group_allow_export',
         # REQ-007: Payroll of an entitled workspace (Al Andalus, 2026-12-21). OCA payroll gives its manager group to
         # uid 2 only (base.user_admin in its data), so a SECOND Owner of the same workspace had no Payroll at all.
-        # OFFICER, not Manager: Payroll Manager implies hr.group_hr_manager (Odoo restricts wages to it), and the owner
-        # decided (2026-12-22) that no role link gives an Owner HR administration. An officer opens Payroll for the
-        # employees assigned to them; Manager is given per person (Settings > Application Permissions).
+        # The Manager level below implies it; the line stays for the databases that already hold the link.
         # Linked only where payroll is installed (skipped otherwise, on every registry load). Employees, Managers,
         # CEO and Accountants get nothing from this: payroll stays with the Owner and whom a profile grants it to.
         'payroll.group_payroll_user',
         # REQ-001 audit: Odoo gives "Products / Create" to uid 2 and to base.group_system only, so with Option A every
-        # ADDITIONAL Owner administered Purchase and Inventory but could not create a product. The other app-manager
-        # groups (Sales, Accounting, HR, ...) stay an open owner decision: ARCHITECTURE_SECURITY.md 4.4.
+        # ADDITIONAL Owner administered Purchase and Inventory but could not create a product.
         'product.group_product_manager',
+        # Owner decision 2026-12-29 (replaces 2026-12-22): every company starts with FULL rights in every application it
+        # has, so every Owner holds the top level of each one. Never a technical or platform group
+        # (role.FORBIDDEN_GROUPS). An application added to the plans later adds its line here;
+        # tests/test_roles.py::test_the_owner_holds_the_top_level_of_every_application fails until it does.
+        'sales_team.group_sale_manager',
+        'account.group_account_manager',
+        'account.group_validate_bank_account',
+        'hr.group_hr_manager',
+        'hr_holidays.group_hr_holidays_manager',
+        'hr_attendance.group_hr_attendance_manager',
+        'hr_expense.group_hr_expense_manager',
+        'hr_recruitment.group_hr_recruitment_manager',
+        'payroll.group_payroll_manager',
+        'project.group_project_manager',
+        'hr_timesheet.group_timesheet_manager',
+        'ncollection_construction.group_admin',
+        'point_of_sale.group_pos_manager',
+        'mrp.group_mrp_manager',
+        'fleet.fleet_group_manager',
+        'im_livechat.im_livechat_group_manager',
+        'helpdesk_mgmt.group_helpdesk_manager',
+        'spreadsheet_dashboard.group_dashboard_manager',
+        'mail.group_mail_canned_response_admin',
+        'maintenance.group_equipment_manager',
+        'event.group_event_manager',
+        'survey.group_survey_manager',
+        'lunch.group_lunch_manager',
+        'ncollection_approvals.group_approval_purchase_department',
+        'ncollection_approvals.group_approval_purchase_finance',
     ],
 }
 
@@ -165,7 +191,8 @@ def _sync_scheduler_read_access(env):
 
 # a target that is safe only together with an NCollection module: OCA's Payroll Officer implies HR administration, and
 # only ncollection_payroll takes that away
-_IMPLICATION_NEEDS = {'payroll.group_payroll_user': 'ncollection_payroll'}
+_IMPLICATION_NEEDS = {'payroll.group_payroll_user': 'ncollection_payroll',
+                      'payroll.group_payroll_manager': 'ncollection_payroll'}
 
 
 def _sync_role_implications(env):

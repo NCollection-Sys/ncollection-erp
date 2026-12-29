@@ -1,14 +1,15 @@
 # Application permissions: who may do what in each application, and who decides
 
-Owner decision of 2026-12-22 (REQ-001 follow-up): **an additional Owner does not receive Sales, Accounting, HR, Point of
-Sale or Helpdesk administration automatically.** Those levels are given explicitly, per person and per application, on
-one screen. The rights the Owner role already had are unchanged. This page was written before the screen was built.
+Owner decision of **2026-12-29** (replaces the one of 2026-12-22): **every company starts with full rights in every
+application it has.** Every Owner holds the top level of each installed application; everybody else gets rights by role or on
+the screen of section 4. Technical and platform rights stay out (rule 4).
 
 ## 1. The rule
 
 1. A right is always a REAL Odoo access group. Its access rows (`ir.model.access`) and record rules decide; the screen
    only shows and changes which groups a person holds. There is no second permission engine and no stored copy.
-2. Nothing is given automatically beyond section 3. Installing an application gives nobody a new level.
+2. Installing an application gives its top level to the Owners (`hooks.ROLE_IMPLICATIONS`, on every registry load) and
+   nothing to anybody else.
 3. Only a workspace administrator (Owner) may give or take a level, inside their own workspace database. Every change is
    checked on the server and written to the administrative audit (who, whom, which application, old and new level).
 4. No level can ever carry workspace or platform administration (`role.FORBIDDEN_GROUPS`, checked on everything a group
@@ -35,24 +36,19 @@ Sale are separate rows even though Odoo files them under one heading). An applic
 Full bookkeeping (`account.group_account_user`) and read-only accounting (`account.group_account_readonly`) are features
 Odoo keeps outside its level list; the roles Accountant and Reports Viewer give them.
 
-## 3. Defaults (unchanged by this release except where noted)
+## 3. Defaults
 
-| Application | Every Owner (Owner role) | The workspace's first account (created with the database) | Everyone else |
-|---|---|---|---|
-| Sales | All documents | Administrator (from Odoo) | by role |
-| Accounting | full bookkeeping; **not** Administrator | Administrator (from Odoo) | by role |
-| Employees (HR) | Officer | Administrator (from Odoo) | by role |
-| Point of Sale | **none** | Administrator (from Odoo) | none |
-| Helpdesk | **none** | Manager (from the module) | none |
-| Purchase | Administrator | Administrator | by role |
-| Inventory | Administrator | Administrator | by role |
-| Payroll | Officer: opens Payroll for the employees assigned to them (new in this release: REQ-007) | Manager | none |
-| Project, Timesheets | **none**, given on the screen of section 4 | Administrator (from Odoo) | by role |
-| Closing (loans, tax returns, working files) | with full bookkeeping (`account.group_account_user`); lock dates, fiscal years and reminder levels need the Accounting Administrator | all | read with accounting read-only |
-| Export, product creation | yes (new in this release: REQ-001) | yes | by role |
-| Any other application | none, unless the Owner role says so (`docs/ROLE_MATRIX.md`) | usually Administrator (from Odoo) | none |
+| Application | Every Owner | Everyone else |
+|---|---|---|
+| Sales, Accounting, Employees, Time Off, Attendances, Expenses, Recruitment, Purchase, Inventory, Manufacturing, Project, Timesheets, Point of Sale, Fleet, Live Chat, Helpdesk, Email Marketing, Dashboards, Construction, Payroll | the application's top level | by role |
+| Export, product creation, contact deletion | yes | by role |
+| Audit log rules, job queue, access rights, system branding, e-invoicing service accounts | no: technical or platform | no |
 
 "By role" = the standard roles of Settings > Roles & Permissions (Sales User, Sales Manager, Accountant, ...).
+`test_roles.py::test_the_owner_holds_the_top_level_of_every_application` fails when an application is missing here.
+
+**A second person who approves** is a choice of the company, off at the start: *Payroll > Configuration > Payroll Settings >
+Who approves* and *Construction > Configuration > Controls*.
 
 ## 4. The screen
 
@@ -75,8 +71,7 @@ Helpdesk).
 * Giving somebody an administrator level of an application lets them change that application's configuration, for
   example journals and taxes for Accounting. Prefer the lowest level that does the work.
 * **Payroll Manager brings Employees Administrator**: Odoo lets only an HR administrator read wages, and computing a
-  payslip reads them. That is why an additional Owner gets Payroll Officer, not Manager, by default.
-* **The Administrator level also opens that application's section in General Settings.** An additional Owner without it does
-  not see, for example, the Accounting or Sales section, and cannot save its fields.
+  payslip reads them. So every Owner sees the wages of the company. Give the Owner role only to people who may.
+* **The Administrator level also opens that application's section in General Settings.**
 * An Owner can give a level to any person of the workspace, themself included: the Owner decides who does what in their own
   company. The change is in the audit log with their name.

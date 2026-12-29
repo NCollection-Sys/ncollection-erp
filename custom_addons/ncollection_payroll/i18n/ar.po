@@ -3640,6 +3640,8 @@ msgid "Reversal of the salary entry (cancelled payslip)."
 msgstr "قيد عكسي لقيد الراتب (قسيمة ملغاة)."
 
 #. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/parameter.py:0
 #: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payslip_form_warnings
 msgid "Review the parameters"
 msgstr "مراجعة المعايير"
@@ -4616,12 +4618,6 @@ msgstr "هذه الأرقام تخص شركة أخرى."
 #. module: ncollection_payroll
 #. odoo-python
 #: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
-msgid "These payroll parameters were not verified against the official text: %s"
-msgstr "معاملات الرواتب هذه لم تُعتمد مقابل النص الرسمي: %s"
-
-#. module: ncollection_payroll
-#. odoo-python
-#: code:addons/ncollection_payroll/models/hr_payslip_run.py:0
 msgid "These payslips have no salary figures: %s. Check the contract dates, and that the salary structure and its rules belong to this company."
 msgstr "قسائم الرواتب هذه بدون أرقام: %s. راجع تواريخ العقد، وتأكد أن هيكل الراتب وقواعده تتبع هذه الشركة."
 
@@ -4675,12 +4671,6 @@ msgstr "هذا التنبيه موجود بالفعل."
 #: code:addons/ncollection_payroll/models/loan.py:0
 msgid "This loan already has installments."
 msgstr "هذا القرض لديه أقساط بالفعل."
-
-#. module: ncollection_payroll
-#. odoo-python
-#: code:addons/ncollection_payroll/models/hr_payslip.py:0
-msgid "This payslip uses payroll parameters nobody has verified against the official text yet."
-msgstr "تستخدم قسيمة الراتب هذه معاملات رواتب لم يعتمدها أحد بعد مقابل النص الرسمي."
 
 #. module: ncollection_payroll
 #. odoo-python
@@ -5194,9 +5184,80 @@ msgstr "ساعات إضافي معتمدة في أيام الراحة"
 msgid "Sick leave days"
 msgstr "أيام إجازة مرضية"
 
-
 #. module: ncollection_payroll
 #: model:ir.model.fields.selection,name:ncollection_payroll.selection__hr_payslip__nc_send_state__failed
 msgid "Not sent: error"
 msgstr "لم تُرسل: خطأ"
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,field_description:ncollection_payroll.field_hr_payslip_run__nc_second_approver
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_loan__nc_second_approver
+#: model:ir.model.fields,field_description:ncollection_payroll.field_ncollection_payroll_settings__nc_payroll_second_approver
+#: model:ir.model.fields,field_description:ncollection_payroll.field_res_company__nc_payroll_second_approver
+msgid "A second person approves"
+msgstr "يعتمدها شخص ثانٍ"
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid ""
+"On: whoever submits a batch or a loan cannot approve it, and a payslip is "
+"confirmed only through an approved batch. Off: one payroll manager does it "
+"all."
+msgstr "مفعّل: من يقدّم الدفعة أو السلفة لا يعتمدها، ولا تُؤكَّد قسيمة الراتب إلا من خلال دفعة معتمدة. غير مفعّل: مدير رواتب واحد يقوم بكل الخطوات."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/parameter.py:0
+msgid ""
+"These legal figures were not checked against the official text yet: %s. Open"
+" them, check the values, select them and choose Mark verified."
+msgstr "لم تُراجَع هذه الأرقام القانونية على النص الرسمي بعد: %s. افتحها وراجع القيم، ثم حدّدها واختر «تأكيد التحقق»."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_payslip.py:0
+msgid ""
+"This company books one salary entry per batch, without names: confirm the "
+"payslip from its batch."
+msgstr "تسجّل هذه الشركة قيد رواتب واحدًا لكل دفعة بدون أسماء: أكِّد قسيمة الراتب من دفعتها."
+
+#. module: ncollection_payroll
+#: model:ir.model.fields,help:ncollection_payroll.field_hr_payslip_run__nc_second_approver
+#: model:ir.model.fields,help:ncollection_payroll.field_ncollection_payroll_loan__nc_second_approver
+#: model:ir.model.fields,help:ncollection_payroll.field_res_company__nc_payroll_second_approver
+msgid ""
+"Whoever submits a batch or a loan cannot approve it, the person who entered "
+"a legal figure cannot verify it, and a payslip is confirmed only through an "
+"approved batch. Off: one payroll manager does it all."
+msgstr "من يقدّم الدفعة أو السلفة لا يعتمدها، ومن أدخل رقمًا قانونيًا لا يتحقق منه بنفسه، ولا تُؤكَّد قسيمة الراتب إلا من خلال دفعة معتمدة. غير مفعّل: مدير رواتب واحد يقوم بكل الخطوات."
+
+#. module: ncollection_payroll
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll.view_payroll_settings_form
+msgid "Who approves"
+msgstr "من يعتمد"
+
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_version.py:0
+msgid ""
+"%(name)s already has a contract from %(start)s to %(end)s, on the employee "
+"record dated %(record)s. To change that contract, open it. For a second "
+"contract, choose dates outside that period."
+msgstr "لدى %(name)s عقد من %(start)s إلى %(end)s، على سجل الموظف المؤرخ %(record)s. لتعديل هذا العقد افتحه، ولإضافة عقد ثانٍ اختر تواريخ خارج هذه الفترة."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_version.py:0
+msgid ""
+"%(name)s already has a contract from %(start)s without an end date, on the "
+"employee record dated %(record)s. To change that contract, open it. For a "
+"second contract, give the first one an end date."
+msgstr "لدى %(name)s عقد يبدأ في %(start)s بلا تاريخ انتهاء، على سجل الموظف المؤرخ %(record)s. لتعديل هذا العقد افتحه، ولإضافة عقد ثانٍ حدّد أولاً تاريخ انتهاء للعقد الأول."
+
+#. module: ncollection_payroll
+#. odoo-python
+#: code:addons/ncollection_payroll/models/hr_version.py:0
+msgid "Open the existing contract"
+msgstr "فتح العقد الموجود"
 

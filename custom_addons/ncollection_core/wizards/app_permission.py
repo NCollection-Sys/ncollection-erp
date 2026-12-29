@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Settings > Users & Access > Application Permissions: who holds which level of which application, on one screen
-(docs/markdown/APPLICATION_PERMISSIONS.md; owner decision 2026-12-22: an additional Owner gets no application
-administration by itself).
+(docs/markdown/APPLICATION_PERMISSIONS.md; owner decision 2026-12-29: every Owner holds the top
+level of every application; this screen is for everybody else).
 
 Nothing is kept here and nothing is granted here: the rows are read from the groups people hold each time the screen
 opens, and choosing a level calls ``res.users.nc_set_profiles`` (administrator only, Settings policy, forbidden

@@ -83,6 +83,31 @@ MATRIX_ALLOWED_DIRECT = {
         'base.group_allow_export',
         'payroll.group_payroll_user',
         'product.group_product_manager',
+        'sales_team.group_sale_manager',
+        'account.group_account_manager',
+        'account.group_validate_bank_account',
+        'hr.group_hr_manager',
+        'hr_holidays.group_hr_holidays_manager',
+        'hr_attendance.group_hr_attendance_manager',
+        'hr_expense.group_hr_expense_manager',
+        'hr_recruitment.group_hr_recruitment_manager',
+        'payroll.group_payroll_manager',
+        'project.group_project_manager',
+        'hr_timesheet.group_timesheet_manager',
+        'ncollection_construction.group_admin',
+        'point_of_sale.group_pos_manager',
+        'mrp.group_mrp_manager',
+        'fleet.fleet_group_manager',
+        'im_livechat.im_livechat_group_manager',
+        'helpdesk_mgmt.group_helpdesk_manager',
+        'spreadsheet_dashboard.group_dashboard_manager',
+        'mail.group_mail_canned_response_admin',
+        'maintenance.group_equipment_manager',
+        'event.group_event_manager',
+        'survey.group_survey_manager',
+        'lunch.group_lunch_manager',
+        'ncollection_approvals.group_approval_purchase_department',
+        'ncollection_approvals.group_approval_purchase_finance',
     },
 }
 
@@ -166,6 +191,22 @@ class TestTenantRoles(TransactionCase):
                     f"hooks.ROLE_IMPLICATIONS[{role_xmlid}] contains {target} "
                     f"not allowed by ROLE_MATRIX.md",
                 )
+
+    def test_the_owner_holds_the_top_level_of_every_application(self):
+        """Owner decision 2026-12-29: full rights in every application the company has. An application (a privilege:
+        Odoo's own division) whose top level the Owner lacks is a missing line of hooks.ROLE_IMPLICATIONS."""
+        _sync_role_implications(self.env)
+        held = self.env.ref('ncollection_core.group_role_owner').all_implied_ids
+        forbidden = self.env['ncollection.role']._nc_forbidden_groups()
+        technical = {'queue_job.group_queue_job_manager',            # background jobs: the platform's own tool
+                     'auditlog.group_auditlog_manager'}              # nobody inside a company alters its audit log
+        missing = []
+        for privilege in self.env['res.groups.privilege'].search([]):
+            levels = privilege.group_ids.filtered(
+                lambda g: not (g | g.all_implied_ids) & forbidden and self._xmlid_of(g) not in technical
+                and not self._xmlid_of(g).startswith(('ncollection_core.', '?.')))
+            missing += [self._xmlid_of(group) for group in levels - held]
+        self.assertFalse(missing, 'the Owner lacks: %s' % ', '.join(missing))
 
     # ---------------- runtime sync behaviour ----------------
 

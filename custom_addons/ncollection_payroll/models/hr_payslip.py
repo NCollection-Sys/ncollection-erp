@@ -303,18 +303,22 @@ class HrPayslip(models.Model):
     def action_payslip_done(self):
         if not self.env.user.has_group('payroll.group_payroll_manager') and not self.env.su:
             raise AccessError(self.env._("Only a payroll manager confirms payslips."))
-        # four eyes for every salary: confirmed only through an approved batch (superuser scripts excepted)
-        if self.filtered(lambda s: not s.payslip_run_id) and not self.env.is_superuser():
+        # where the company asks for a second person: only through an approved batch (superuser scripts excepted)
+        if self.filtered(lambda s: not s.payslip_run_id and s.company_id.nc_payroll_second_approver) \
+                and not self.env.is_superuser():
             raise UserError(self.env._('Put the payslip in a batch: a salary is confirmed only once a second payroll '
                                        'manager has approved its batch.'))
-        run = self.mapped('payslip_run_id').filtered(lambda r: r.nc_approval_state != 'approved')
+        run = self.mapped('payslip_run_id').filtered(
+            lambda r: r.nc_approval_state == 'submitted' or r.nc_approval_state != 'approved' and r.nc_second_approver)
         if run:
             raise UserError(self.env._("The batch %s is not approved yet.", ', '.join(run.mapped('name'))))
-        # a batch's slips were checked when the batch was approved; a slip outside a batch is checked here.
+        # a batch's slips were checked when the batch was approved; any other slip is checked here.
         # (no context switch: a client could send one over RPC)
-        if self.filtered(lambda s: not s.payslip_run_id and s.nc_unverified_parameters):
-            raise UserError(self.env._(
-                "This payslip uses payroll parameters nobody has verified against the official text yet."))
+        alone = self.filtered(lambda s: s.payslip_run_id.nc_approval_state != 'approved')
+        alone.nc_parameter_ids._nc_require_verified()
+        if alone.company_id.filtered('nc_merged_entry') and not self.env.is_superuser():
+            raise UserError(self.env._('This company books one salary entry per batch, without names: confirm the '
+                                       'payslip from its batch.'))
         for slip in self:   # OCA action_payslip_done is not multi-record safe (reads a field of self)
             super(HrPayslip, slip.with_context(nc_payroll_internal=NC_INTERNAL)).action_payslip_done()
         self._nc_validate_register(True)

@@ -17,6 +17,7 @@ class ConstructionCommon(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.company_data['company']
+        cls.company.nc_construction_segregation = True      # the strict choice, off by default
         cls.env.user.group_ids += cls.env.ref(G % 'admin')
         cls.users = {}
         for role in ROLES:

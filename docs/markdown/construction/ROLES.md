@@ -18,6 +18,6 @@ Roles are separate and additive. No Odoo administrator, no workspace Owner and n
 | Construction Administrator | everything above | - | also approval steps, controls, policy |
 
 - The approval steps are data: *Configuration > Approval Steps* (document, order, role, threshold), for a company or one project.
-- *Separate construction duties* (on by default): nobody signs a document they prepared or submitted, and nobody signs two steps of it.
+- *Separate construction duties* (*Configuration > Controls*, off by default since 2026-12-29): nobody signs a document they prepared or submitted, and nobody signs two steps of it.
 - Paying needs Odoo's own Invoicing role; a Construction role never gives it. The same holds for Purchase and Inventory.
 - Company, project membership and field groups are checked by the server for screens, RPC, search, exports, reports, attachments.

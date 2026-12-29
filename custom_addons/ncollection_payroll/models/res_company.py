@@ -10,6 +10,10 @@ class ResCompany(models.Model):
         'account.journal', string='Salary journal', domain="[('type', '=', 'general'), ('company_id', '=', id)]",
         help="Journal of the salary entries of this company. Set explicitly: OCA's default (the first general journal "
              "found) is empty while a company has no chart, which made payslip creation fail.")
+    nc_payroll_second_approver = fields.Boolean(
+        string='A second person approves',
+        help="Whoever submits a batch or a loan cannot approve it, the person who entered a legal figure cannot verify "
+             "it, and a payslip is confirmed only through an approved batch. Off: one payroll manager does it all.")
     nc_overtime_source = fields.Selection(
         [('company', 'Rates set here'), ('law', "The country's legal parameters")], string='Overtime rates',
         default='company', required=True,

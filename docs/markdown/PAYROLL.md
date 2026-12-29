@@ -196,6 +196,17 @@ modelled; no Lebanon income tax and no Tunisia overtime rates (sources missing o
 figures for Iraq, Lebanon, Libya, Tunisia, Algeria; nothing for Sudan and Yemen; Morocco's seniority pay, Libya's Jihad tax and
 Qatar's housing cap are not there; Bahrain's monthly wage basis from January 2027 must be reviewed.
 
+## 3o. One person or two (since 2026-12-29)
+
+*Payroll Settings > Who approves > A second person approves*, **off** at the start: one Payroll Manager (every Owner is one) computes,
+approves and confirms, a payslip needs no batch, and a manager may verify a legal figure they entered. **On**, the four-eyes rules
+of sections 4 and 5 apply. In both cases: only a Payroll Manager confirms, confirmed figures are frozen, a correction is a reversal,
+who submitted and approved is recorded, and an unverified legal figure stops the confirmation; the message opens the figures, and
+*Mark verified* works on several at once. A company with one entry per batch confirms from the batch only.
+
+Two contracts of one employee never cover the same days (Odoo's rule). An employee can have several dated records, and the other
+contract is on one of them: the refusal names its dates and its record, and *Open the existing contract* opens that record.
+
 ## 4. Legal parameters — never hard-coded, never silently trusted
 
 `ncollection.payroll.parameter`: country, code, value, start date, legal source, **verified** (by,

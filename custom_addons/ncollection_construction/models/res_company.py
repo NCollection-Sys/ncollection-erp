@@ -6,7 +6,7 @@ class ResCompany(models.Model):
     _inherit = 'res.company'
 
     nc_construction_segregation = fields.Boolean(
-        string='Separate construction duties', default=True,
+        string='Separate construction duties',
         help="Whoever submits a construction document cannot approve it, and nobody signs two steps of one document.")
     nc_construction_overrun = fields.Float(
         string='Accepted quantity overrun %', default=0.0,

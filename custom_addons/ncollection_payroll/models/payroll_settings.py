@@ -15,6 +15,7 @@ class PayrollSettings(models.TransientModel):
     company_id = fields.Many2one('res.company', required=True, readonly=True, default=lambda self: self.env.company)
     nc_payroll_journal_id = fields.Many2one('account.journal', string='Salary journal',
                                             domain="[('type', '=', 'general'), ('company_id', '=', company_id)]")
+    nc_payroll_second_approver = fields.Boolean(string='A second person approves')
     nc_payroll_month_days = fields.Float(string='Days in a payroll month',
                                          help="Divisor for the daily wage (unpaid leave, hourly rate).")
     nc_payroll_day_hours = fields.Float(string='Hours in a working day')
@@ -129,7 +130,7 @@ class PayrollSettings(models.TransientModel):
     @api.model
     def _nc_setting_fields(self):
         """The res.company fields this screen may write; a localization adds its own."""
-        return ['nc_payroll_journal_id', 'nc_payroll_month_days', 'nc_payroll_day_hours', 'nc_overtime_source',
+        return ['nc_payroll_second_approver', 'nc_payroll_journal_id', 'nc_payroll_month_days', 'nc_payroll_day_hours', 'nc_overtime_source',
                 'nc_overtime_rate', 'nc_overtime_night_rate', 'nc_overtime_rest_rate', 'nc_night_from', 'nc_night_to',
                 'nc_payroll_closing_day', 'nc_payroll_first_month', 'nc_contract_notice_days', 'nc_papers_notice_days',
                 'nc_payslip_leave_balance', 'nc_annual_leave_type_id', 'nc_annual_leave_days', 'nc_leave_pay_basis',

@@ -22,6 +22,7 @@ class PayrollCase(TransactionCase):
                                        'account_type': 'asset_current'})
         cls.journal = cls.env['account.journal'].create({'name': 'Salaries (test)', 'code': 'TSAL', 'type': 'general'})
         cls.company.nc_payroll_journal_id = cls.journal
+        cls.company.nc_payroll_second_approver = True      # the strict choice; test_payroll_one_person is the default
         ref = cls.env.ref
         for code in ('rule_basic', 'rule_housing', 'rule_transport', 'rule_other_alw', 'rule_overtime',
                      'rule_overtime_night', 'rule_overtime_rest', 'rule_bonus'):

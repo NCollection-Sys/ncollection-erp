@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Batch approval (four eyes): a batch is computed, submitted, then approved by a payroll MANAGER who is not the
-submitter; only then can its payslips be confirmed (which posts the salary entry through OCA payroll_account).
+"""Batch approval: a batch is computed, submitted, then approved by a payroll MANAGER - another person than the
+submitter where the company asks for a second person (Payroll Settings; off by default); only then can its payslips be confirmed (which posts the salary entry through OCA payroll_account).
 Approval is refused while any payslip of the batch used an unverified payroll parameter."""
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -18,6 +18,7 @@ class HrPayslipRun(models.Model):
                                          string='Approval', readonly=True, copy=False, tracking=True)
     nc_submitted_by = fields.Many2one('res.users', string='Submitted By', readonly=True, copy=False, tracking=True)
     nc_approved_by = fields.Many2one('res.users', string='Approved By', readonly=True, copy=False, tracking=True)
+    nc_second_approver = fields.Boolean(related='company_id.nc_payroll_second_approver')
     nc_total_net = fields.Float(compute='_compute_nc_totals', string='Total net')
     nc_total_gross = fields.Float(compute='_compute_nc_totals', string='Total gross')
 
@@ -69,15 +70,14 @@ class HrPayslipRun(models.Model):
         if not self.env.user.has_group('payroll.group_payroll_manager'):
             raise AccessError(self.env._("Only a payroll manager approves a payroll batch."))
         for run in self:
+            second = run.sudo().nc_second_approver
+            if run.nc_approval_state == 'draft' and not second:
+                run.action_nc_submit()      # one person: the figures are computed and checked the same way
             if run.nc_approval_state != 'submitted':
                 raise UserError(self.env._("Submit the batch before approving it."))
-            if run.nc_submitted_by == self.env.user and not self.env.su:
+            if second and run.nc_submitted_by == self.env.user and not self.env.su:
                 raise AccessError(self.env._("The person who submitted a batch cannot approve it."))
-            unverified = run.slip_ids.nc_parameter_ids.filtered(lambda p: not p.verified)
-            if unverified:
-                raise UserError(self.env._(
-                    "These payroll parameters were not verified against the official text: %s",
-                    ', '.join(sorted(set(unverified.mapped('code'))))))
+            run.slip_ids.nc_parameter_ids._nc_require_verified()
             run.sudo().write({'nc_approval_state': 'approved', 'nc_approved_by': self.env.uid})
 
     def action_nc_confirm_payslips(self):

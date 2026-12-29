@@ -51,6 +51,8 @@ class PayrollLoan(models.Model):
             if loan.kind == 'advance' and loan.installment_count != 1:
                 raise ValidationError(self.env._("A salary advance is repaid in one installment."))
 
+    nc_second_approver = fields.Boolean(related='company_id.nc_payroll_second_approver')
+
     _NC_PROTECTED = ('state', 'submitted_by', 'approved_by', 'name')
 
     @api.model_create_multi
@@ -85,9 +87,12 @@ class PayrollLoan(models.Model):
         if not self.env.user.has_group('payroll.group_payroll_manager'):
             raise AccessError(self.env._("Only a payroll manager approves loans and advances."))
         for loan in self:
+            second = loan.sudo().nc_second_approver
+            if loan.state == 'draft' and not second:
+                loan.action_submit()
             if loan.state != 'submitted':
                 raise UserError(self.env._("Submit the loan before approving it."))
-            if loan.submitted_by == self.env.user and not self.env.su:
+            if second and loan.submitted_by == self.env.user and not self.env.su:
                 raise AccessError(self.env._("The person who submitted a loan cannot approve it."))
             loan._nc_plan_installments()
             loan.sudo().write({'state': 'approved', 'approved_by': self.env.uid})
@@ -100,7 +105,7 @@ class PayrollLoan(models.Model):
 
     def _nc_plan_installments(self):
         self.ensure_one()
-        # installments are written only here, after the manager / four-eyes check of action_approve (no user ACL)
+        # installments are written only here, after the checks of action_approve (no user ACL)
         Lines = self.env['ncollection.payroll.loan.line'].sudo()
         if self.line_ids:
             raise UserError(self.env._("This loan already has installments."))

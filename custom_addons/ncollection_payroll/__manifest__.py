@@ -4,7 +4,7 @@
     'summary': 'Community payroll on OCA payroll: loans, advances, bonuses, deductions, overtime, unpaid and sick '
                'leave, end of service, leave provision, social insurance, batch approval, salary payment and bank '
                'file, dashboard, dated localization parameters',
-    'version': '19.0.1.11.0',
+    'version': '19.0.1.12.0',
     'category': 'Payroll',
     'license': 'LGPL-3',
     'author': 'NCollection',

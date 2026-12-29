@@ -2,7 +2,7 @@
 """Payroll acceptance (synthetic data only). Numbered P1.. as in docs/markdown/PAYROLL.md."""
 from datetime import date, datetime
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, RedirectWarning, UserError
 from odoo.tests import tagged
 
 from .common import PayrollCase
@@ -138,7 +138,7 @@ class TestPayroll(PayrollCase):
         self.assertEqual(self._line(slip, 'ZZT'), -900.0)
         self.assertEqual(slip.nc_parameter_ids, param)
         run.with_user(self.payroll_manager).action_nc_submit()
-        with self.assertRaises(UserError):
+        with self.assertRaises(RedirectWarning):
             run.with_user(self.payroll_manager2).action_nc_approve()
         with self.assertRaises(AccessError):
             param.with_user(self.payroll_user).action_verify()

@@ -20,9 +20,14 @@
         <field name="arch" type="xml">
             <form string="Loan or advance">
                 <header>
-                    <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary"
+                            invisible="state != 'draft'" groups="!payroll.group_payroll_manager"/>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary"
+                            invisible="state != 'draft' or not nc_second_approver" groups="payroll.group_payroll_manager"/>
                     <button name="action_approve" type="object" string="Approve" class="btn-primary"
-                            invisible="state != 'submitted'" groups="payroll.group_payroll_manager"/>
+                            invisible="state != 'submitted' and (state != 'draft' or nc_second_approver)"
+                            groups="payroll.group_payroll_manager"/>
+                    <field name="nc_second_approver" invisible="1"/>
                     <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'submitted')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,repaid"/>
                 </header>
@@ -69,6 +74,8 @@
         <field name="model">ncollection.payroll.parameter</field>
         <field name="arch" type="xml">
             <list string="Payroll parameters" decoration-warning="not verified">
+                <header><button name="action_verify" type="object" string="Mark verified"
+                                groups="payroll.group_payroll_manager"/></header>
                 <field name="country_code" string="Country" width="60px"/><field name="name"/>
                 <field name="code" optional="hide"/><field name="value" width="130px"/>
                 <field name="date_from" width="120px"/><field name="verified" width="70px"/>
@@ -128,9 +135,11 @@
             </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_nc_submit" type="object" string="Submit for approval" class="oe_highlight"
-                        invisible="state != 'draft' or nc_approval_state != 'draft'"/>
+                        invisible="state != 'draft' or nc_approval_state != 'draft' or not nc_second_approver"/>
+                <field name="nc_second_approver" invisible="1"/>
                 <button name="action_nc_approve" type="object" string="Approve" class="oe_highlight"
-                        invisible="nc_approval_state != 'submitted'" groups="payroll.group_payroll_manager"/>
+                        invisible="nc_approval_state != 'submitted' and (state != 'draft' or nc_approval_state != 'draft' or nc_second_approver)"
+                        groups="payroll.group_payroll_manager"/>
                 <button name="action_nc_confirm_payslips" type="object" string="Confirm payslips and post"
                         class="oe_highlight" invisible="state != 'draft' or nc_approval_state != 'approved'"
                         groups="payroll.group_payroll_manager"/>

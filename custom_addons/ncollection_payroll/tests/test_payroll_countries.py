@@ -5,7 +5,7 @@ The expected amounts are worked out by hand from the figures shipped as data: th
 law."""
 from datetime import date
 
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, RedirectWarning, ValidationError
 from odoo.tests import tagged
 
 from .common import PayrollCase
@@ -135,7 +135,7 @@ class TestPayrollCountries(PayrollCase):
                                                  'date_end': self.period[1]})
         slip.payslip_run_id = run
         run.with_user(self.payroll_manager).action_nc_submit()
-        with self.assertRaises(UserError):
+        with self.assertRaises(RedirectWarning):
             run.with_user(self.payroll_manager2).action_nc_approve()
         action = Param.with_user(self.payroll_user)._nc_open('ncollection_payroll.action_payroll_parameter')
         self.assertEqual(action['context']['search_default_country_code'], 'SA')
