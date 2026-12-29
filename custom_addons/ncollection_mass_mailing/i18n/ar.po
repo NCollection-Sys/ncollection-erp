@@ -207,6 +207,8 @@ msgstr "حالة الحملات"
 #. module: ncollection_mass_mailing
 #. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_list_form_nc_emails
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_list_tree_nc_emails
 msgid "Campaigns"
 msgstr "الحملات"
 
@@ -450,6 +452,7 @@ msgstr "فشل التسليم"
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__display_name
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_list__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -629,12 +632,14 @@ msgstr "كيف أُضيفت جهة الاتصال هذه. فارغ: أُضيفت
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_config_settings__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_partner__id
 #: model:ir.model.fields,field_description:ncollection_mass_mailing.field_res_users_settings__id
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_list__id
 msgid "ID"
 msgstr "المُعرف"
 
 #. module: ncollection_mass_mailing
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_nc_mailing_import_partner_form
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_full_contact
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_kanban_nc_full_contact
 msgid "Import"
 msgstr "استيراد"
 
@@ -2045,6 +2050,7 @@ msgstr "رد"
 #: code:addons/ncollection_mass_mailing/models/mailing_contact_canonical.py:0
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.js:0
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_full_contact
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_kanban_nc_full_contact
 msgid "New"
 msgstr "جديد"
 
@@ -3422,4 +3428,9 @@ msgstr "تم تحميل صورة التتبع ÷ الرسائل التي يمك�
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
 msgid "opening not known"
 msgstr "القراءة غير معروفة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_trace__email
+msgid "Email"
+msgstr "البريد الإلكتروني"
 

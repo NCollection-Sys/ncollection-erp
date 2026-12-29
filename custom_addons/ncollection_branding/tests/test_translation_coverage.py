@@ -64,6 +64,8 @@ _BARE_HTML_OK = {
         "the pre-login token bridge: auth-less, no user language is known, and it must reveal nothing",
     'ncollection_mail_workspace/models/message.py':
         "regular-expression PATTERNS that strip remote images (trackers) from received mail; no text is shown",
+    'ncollection_mass_mailing/models/sent_emails.py':
+        "the same PATTERN, for the preview of a sent e-mail; no text is shown",
     'ncollection_core/release_gate.py':
         "the maintenance page is served BEFORE any registry exists (no catalogue, no user language): it carries its "
         "own English and Arabic text, side by side",

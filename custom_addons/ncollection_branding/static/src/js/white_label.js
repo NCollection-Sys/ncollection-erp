@@ -30,11 +30,15 @@
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { _t } from "@web/core/l10n/translation";
+import { patch } from "@web/core/utils/patch";
 import {
     ErrorDialog,
     ClientErrorDialog,
     NetworkErrorDialog,
     RPCErrorDialog,
+    RedirectWarningDialog,
+    WarningDialog,
+    odooExceptionTitleMap,
 } from "@web/core/errors/error_dialogs";
 
 // The system name and the browser title come from System Branding (session_info), never from a literal here. The
@@ -104,6 +108,21 @@ ErrorDialog.title = _t("%s Error", BRAND);
 ClientErrorDialog.title = _t("%s Client Error", BRAND);
 NetworkErrorDialog.title = _t("%s Network Error", BRAND);
 RPCErrorDialog.title = _t("%s Server Error", BRAND);
+/* A warning without a title of its own is headed "Odoo Warning" by core. */
+patch(WarningDialog.prototype, {
+    inferTitle() {
+        const titled = this.props.title || odooExceptionTitleMap.has(this.props.exceptionName);
+        return titled ? super.inferTitle() : _t("Warning");
+    },
+});
+patch(RedirectWarningDialog.prototype, {
+    setup() {
+        super.setup();
+        if (!this.props.subType) {
+            this.title = _t("Warning");
+        }
+    },
+});
 
 /* 4 — remove the Odoo "Onboarding" tour trigger (#472).
  *

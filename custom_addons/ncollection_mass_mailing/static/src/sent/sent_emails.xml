@@ -22,7 +22,7 @@
     </t>
 
     <t t-name="ncollection_mass_mailing.SentEmails">
-        <div class="nc-sent o_action" t-attf-class="is-{{state.pane}}">
+        <div class="nc-sent-page o_action"><div class="nc-sent" t-attf-class="is-{{state.pane}}">
             <header class="nc-sent-head">
                 <h1>Sent e-mails<t t-if="title"> · <bdi t-esc="title"/></t></h1>
                 <span class="nc-sent-total"><b t-esc="num(state.total)"/>
@@ -75,6 +75,6 @@
                     </t>
                 </section>
             </div>
-        </div>
+        </div></div>
     </t>
 </templates>

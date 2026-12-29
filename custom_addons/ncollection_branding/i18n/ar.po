@@ -2896,3 +2896,8 @@ msgid ""
 " page of this company."
 msgstr "شريط الأرقام (المبيعات والذمم المدينة والنقد...) أعلى صفحة الملخّص لهذه الشركة."
 
+#. module: ncollection_branding
+#. odoo-javascript
+#: code:addons/ncollection_branding/static/src/js/white_label.js:0
+msgid "Warning"
+msgstr "تنبيه"
