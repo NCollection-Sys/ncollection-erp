@@ -33,7 +33,7 @@ class TestLicensing(ConstructionCommon):
 
     def test_left_out_of_the_plan(self):
         contract = self._make_contract([('A', 1, 1)])
-        self.plan('account,project,sale,stock,purchase')
+        self.plan('account,project,sale,stock,purchase,ncollection_ai')  # the other application sold on its own
         self.assertEqual(self.tiles(), [])
         user = self.users['manager']
         blocked = self.env['ir.ui.menu']._ncollection_blocked_models_cached()
