@@ -17,8 +17,8 @@ msgid "A chat message cannot be longer than %s characters."
 msgstr "لا يمكن أن تتجاوز رسالة المحادثة %s حرفًا."
 
 #. module: ncollection_ai
-#. odoo-javascript
-#: code:addons/ncollection_ai/static/src/chat/chat_widget.xml:0 model:ir.ui.menu,name:ncollection_ai.menu_ai_readiness model:ir.actions.server,name:ncollection_ai.action_ai_readiness
+#: model:ir.actions.server,name:ncollection_ai.action_ai_readiness
+#: model:ir.ui.menu,name:ncollection_ai.menu_ai_readiness
 msgid "AI Assistant"
 msgstr "مساعد الذكاء الاصطناعي"
 
@@ -44,8 +44,7 @@ msgid "AI gateway satellite client (HTTP, no provider keys)"
 msgstr "عميل بوابة الذكاء الاصطناعي (HTTP، بدون مفاتيح المزوّد)"
 
 #. module: ncollection_ai
-#. odoo-javascript
-#: code:addons/ncollection_ai/static/src/chat/chat_widget.xml:0 model:ir.model.fields.selection,name:ncollection_ai.selection__ncollection_ai_chat_message__origin__model
+#: model:ir.model.fields.selection,name:ncollection_ai.selection__ncollection_ai_chat_message__origin__model
 msgid "AI model"
 msgstr "نموذج ذكاء اصطناعي"
 
@@ -83,7 +82,11 @@ msgid "Ask about your workspace data…"
 msgstr "اسأل عن بيانات مساحة عملك…"
 
 #. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
 #: model:ir.model.fields.selection,name:ncollection_ai.selection__ncollection_ai_chat_message__role__assistant
+#: model:ncollection.ai.agent,name:ncollection_ai.agent_general
 msgid "Assistant"
 msgstr "المساعد"
 
@@ -327,8 +330,10 @@ msgid "The AI service returned an unreadable response."
 msgstr "أعادت خدمة الذكاء الاصطناعي ردًّا غير قابل للقراءة."
 
 #. module: ncollection_ai
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_ai/controllers/chat_stream.py:0
+#: code:addons/ncollection_ai/static/src/assistant/assistant_service.js:0
 msgid "The assistant could not answer."
 msgstr "تعذّر على المساعد الإجابة."
 
@@ -374,7 +379,9 @@ msgid "Unknown suggested prompt. Reload the page and pick one of the offered sug
 msgstr "اقتراح غير معروف. أعد تحميل الصفحة واختر أحد الاقتراحات المعروضة."
 
 #. module: ncollection_ai
-#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__user_id model:ir.model.fields.selection,name:ncollection_ai.selection__ncollection_ai_chat_message__role__user
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__user_id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__user_id
+#: model:ir.model.fields.selection,name:ncollection_ai.selection__ncollection_ai_chat_message__role__user
 msgid "User"
 msgstr "المستخدم"
 
@@ -563,3 +570,1053 @@ msgstr "غير متاح"
 #: code:addons/ncollection_ai/models/readiness.py:0
 msgid "This server has no %s: it cannot prove the workspace's identity."
 msgstr "لا يحتوي هذا الخادم على %s: لا يمكنه إثبات هوية مساحة العمل."
+
+#. module: ncollection_ai
+#: model:ncollection.ai.agent,name:ncollection_ai.agent_finance
+msgid "Accountant"
+msgstr "المحاسب"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Attach files"
+msgstr "إرفاق الملفات"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+#: code:addons/ncollection_ai/static/src/editor/ai_text.xml:0
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Compose Email"
+msgstr "إنشاء رسالة جديدة"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Conversations"
+msgstr "المحادثات"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Copy"
+msgstr "نسخ"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Create"
+msgstr "إنشاء"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Delete"
+msgstr "حذف"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.xml:0
+msgid "Insert"
+msgstr "إدراج"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__message_ids
+#: model:ir.model.fields.selection,name:ncollection_ai.selection__ncollection_ai_chat_message__kind__message
+msgid "Message"
+msgstr "الرسالة"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "No"
+msgstr "لا"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Open"
+msgstr "مفتوح"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Options"
+msgstr "خيارات"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Remove"
+msgstr "إزالة"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.xml:0
+msgid "Request"
+msgstr "الطلب"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Search conversations"
+msgstr "البحث في المحادثات"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__sequence
+msgid "Sequence"
+msgstr "التسلسل"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Stop"
+msgstr "إيقاف"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "This is not a financial report."
+msgstr "هذا ليس تقريرًا ماليًا."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.xml:0
+msgid "Write"
+msgstr "اكتب"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Yes"
+msgstr "نعم"
+
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "%(field)s accepts: %(options)s"
+msgstr "%(field)s يقبل: %(options)s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "%s has no text the assistant can read."
+msgstr "لا يوجد في %s نص يمكن للمساعد قراءته."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "%s is larger than 8 MB."
+msgstr "حجم %s أكبر من 8 ميجابايت."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "%s needs a date."
+msgstr "%s يحتاج إلى تاريخ."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "%s needs a number."
+msgstr "%s يحتاج إلى رقم."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "(The answer was cut because it was too long.)"
+msgstr "(قُطعت الإجابة لأنها طويلة جدًا.)"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "(different values)"
+msgstr "(قيم مختلفة)"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "(no readable text)"
+msgstr "(لا يوجد نص مقروء)"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "A file could not be read."
+msgstr "تعذّرت قراءة أحد الملفات."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "A picture is sent to the AI provider as it is, with the names in it."
+msgstr "تُرسل الصورة إلى مزوّد الذكاء الاصطناعي كما هي، بما فيها من أسماء."
+
+#. module: ncollection_ai
+#: model:ir.actions.act_window,name:ncollection_ai.action_ai_agents
+#: model:ir.ui.menu,name:ncollection_ai.menu_ai_agents
+msgid "AI Agents"
+msgstr "وكلاء الذكاء الاصطناعي"
+
+#. module: ncollection_ai
+#: model:ir.model,name:ncollection_ai.model_ncollection_ai_agent
+msgid "AI agent"
+msgstr "وكيل ذكاء اصطناعي"
+
+#. module: ncollection_ai
+#: model:ir.model,name:ncollection_ai.model_ncollection_ai_assistant
+msgid "AI assistant service"
+msgstr "خدمة المساعد الذكي"
+
+#. module: ncollection_ai
+#: model:ir.model,name:ncollection_ai.model_ncollection_ai_tools
+msgid "AI assistant tools (run as the asking user)"
+msgstr "أدوات المساعد الذكي (تعمل بصلاحيات السائل)"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "AI can be wrong. Check important figures."
+msgstr "قد يخطئ الذكاء الاصطناعي. راجع الأرقام المهمة."
+
+#. module: ncollection_ai
+#: model:ir.model,name:ncollection_ai.model_ncollection_ai_conversation
+msgid "AI conversation (private per user)"
+msgstr "محادثة ذكاء اصطناعي (خاصة بكل مستخدم)"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Add to the record as a note"
+msgstr "إضافة إلى السجل كملاحظة"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant_service.js:0
+msgid "Added to the record as a note."
+msgstr "أُضيفت إلى السجل كملاحظة."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Added up %s"
+msgstr "جمع بيانات %s"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__agent_id
+msgid "Agent"
+msgstr "الوكيل"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "Ask the assistant (Alt+Shift+I)"
+msgstr "اسأل المساعد (Alt+Shift+I)"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Ask, or say what to do"
+msgstr "اسأل، أو اكتب المطلوب تنفيذه"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Ask, or say what to do…"
+msgstr "اسأل، أو اكتب المطلوب تنفيذه…"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Attach at most %s files."
+msgstr "أرفق %s ملفات على الأكثر."
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__blocks
+msgid "Blocks"
+msgstr "المقاطع"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Cancelled, nothing was saved"
+msgstr "أُلغي، ولم يُحفظ شيء"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__cards
+msgid "Cards"
+msgstr "البطاقات"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "Change %(count)s records: %(kind)s"
+msgstr "تعديل %(count)s سجل: %(kind)s"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "Change: %s"
+msgstr "تعديل: %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Check this month's accounting"
+msgstr "راجع حسابات هذا الشهر"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Checked the books of the period"
+msgstr "راجع دفاتر الفترة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Choose between 1 and %s records."
+msgstr "اختر من 1 إلى %s سجل."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "Close the assistant"
+msgstr "إغلاق المساعد"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Compare this quarter's profit with the previous one"
+msgstr "قارن ربح هذا الربع بالربع السابق"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__conversation_id
+msgid "Conversation"
+msgstr "المحادثة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Create a task"
+msgstr "أنشئ مهمة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Create a task or an activity"
+msgstr "أنشئ مهمة أو نشاطًا"
+
+#. module: ncollection_ai
+#: model_terms:ir.actions.act_window,help:ncollection_ai.action_ai_agents
+msgid "Create an agent for a team"
+msgstr "أنشئ وكيلًا لفريق"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__skill_write
+msgid "Create and change records"
+msgstr "إنشاء السجلات وتعديلها"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "Create: %s"
+msgstr "إنشاء: %s"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__deep
+msgid "Deep"
+msgstr "تفكير أطول"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "Delete this conversation?"
+msgstr "حذف هذه المحادثة؟"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.js:0
+msgid "Describe the text you need"
+msgstr "صِف النص الذي تحتاجه"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Draft an e-mail about this record"
+msgstr "اكتب مسودة بريد عن هذا السجل"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__skill_draft
+msgid "Draft e-mails"
+msgstr "كتابة مسودات البريد"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_readiness_form
+msgid ""
+"Each state is checked separately; the identity check never calls the model and\n"
+"                        costs nothing. The assistant works with the rights of the person asking, and changes a record\n"
+"                        only after that person confirms it on a card."
+msgstr "تُفحص كل حالة على حدة، وفحص الهوية لا يستدعي النموذج ولا يكلّف شيئًا. يعمل المساعد بصلاحيات الشخص الذي يسأل، ولا يغيّر أي سجل إلا بعد أن يؤكد هذا الشخص التغيير على بطاقة."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/migrations/19.0.2.0.0/post-migrate.py:0
+msgid "Earlier questions"
+msgstr "أسئلة سابقة"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,help:ncollection_ai.field_ncollection_ai_agent__group_ids
+msgid "Empty: everyone who may use the assistant."
+msgstr "فارغ: كل من يمكنه استخدام المساعد."
+
+#. module: ncollection_ai
+#: model:ir.model.fields,help:ncollection_ai.field_ncollection_ai_agent__skill_write
+msgid ""
+"Every change is shown on a card and saved only after the person confirms it."
+msgstr "يظهر كل تغيير على بطاقة ولا يُحفظ إلا بعد تأكيد الشخص."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__favourite
+msgid "Favourite"
+msgstr "مفضلة"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,help:ncollection_ai.field_ncollection_ai_agent__source_ids
+msgid "Files this agent answers from: price lists, policies, procedures."
+msgstr "الملفات التي يجيب منها هذا الوكيل: قوائم أسعار، سياسات، إجراءات."
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__skill_report
+msgid "Financial reports and checks"
+msgstr "التقارير المالية والمراجعات"
+
+#. module: ncollection_ai
+#: model:ncollection.ai.agent,description:ncollection_ai.agent_general
+msgid "Finds, explains, opens screens and prepares records"
+msgstr "يبحث ويشرح ويفتح الشاشات ويجهّز السجلات"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.js:0
+msgid "Formal"
+msgstr "رسمي"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Free-typed questions are switched off on this workspace."
+msgstr "الأسئلة المكتوبة بحرية متوقفة في مساحة العمل هذه."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid ""
+"Free-typed questions are switched off on this workspace. A Workspace "
+"Administrator can switch them on under Settings > AI Assistant."
+msgstr "الأسئلة المكتوبة بحرية متوقفة في مساحة العمل هذه. يمكن لمسؤول مساحة العمل تشغيلها من الإعدادات > المساعد الذكي."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.js:0
+msgid "Friendly"
+msgstr "ودود"
+
+#. module: ncollection_ai
+#: model_terms:ir.actions.act_window,help:ncollection_ai.action_ai_agents
+msgid "Give it instructions, files to answer from, and what it may do."
+msgstr "حدّد له التعليمات، والملفات التي يجيب منها، وما يُسمح له بفعله."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "How can I help?"
+msgstr "كيف أساعدك؟"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,help:ncollection_ai.field_ncollection_ai_agent__instructions
+msgid "How this agent works and answers, in your own words."
+msgstr "كيف يعمل هذا الوكيل ويجيب، بكلماتك أنت."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "I have no answer to this. Please put it another way."
+msgstr "ليست لدي إجابة عن هذا. أعد صياغة السؤال من فضلك."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid ""
+"I look things up, open screens, read reports and prepare records. I save "
+"nothing until you confirm it."
+msgstr "أبحث لك، وأفتح الشاشات، وأقرأ التقارير، وأجهّز السجلات. ولا أحفظ شيئًا إلا بعد تأكيدك."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid ""
+"I stopped here: this took many steps. Tell me to continue, or make the "
+"question narrower."
+msgstr "توقفت هنا لأن الأمر احتاج خطوات كثيرة. اطلب مني المتابعة، أو اجعل السؤال أضيق."
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__identities
+msgid "Identities"
+msgstr "الأسماء"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.js:0
+msgid "Improve"
+msgstr "تحسين"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__instructions
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "Instructions"
+msgstr "التعليمات"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid ""
+"It always works with the rights of the person asking. Every new or changed record is shown on a card\n"
+"                        and saved only after that person confirms it."
+msgstr "يعمل دائمًا بصلاحيات الشخص الذي يسأل. ويظهر كل سجل جديد أو معدَّل على بطاقة، ولا يُحفظ إلا بعد تأكيده."
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__last_date
+msgid "Last Date"
+msgstr "آخر تاريخ"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.js:0
+msgid "Lengthen"
+msgstr "تطويل"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__group_ids
+msgid "Limited to"
+msgstr "مقصور على"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Looked for the right records"
+msgstr "بحث عن السجلات المناسبة"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__looking_at
+msgid "Looking At"
+msgstr "السجل المعروض"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "May do"
+msgstr "مسموح له"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "New conversation"
+msgstr "محادثة جديدة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "No AI model is connected yet, so text cannot be written."
+msgstr "لا يوجد نموذج ذكاء اصطناعي متصل بعد، لذلك لا يمكن كتابة النص."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "No conversations yet."
+msgstr "لا توجد محادثات بعد."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "No message can be written on this record."
+msgstr "لا يمكن كتابة رسالة على هذا السجل."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "No values were given."
+msgstr "لم تُحدَّد أي قيم."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Not saved:"
+msgstr "لم يُحفظ:"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__model_id
+msgid "Offered on"
+msgstr "يظهر مع"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,help:ncollection_ai.field_ncollection_ai_agent__model_id
+msgid "Offers the request below as a suggestion while such a record is open."
+msgstr "يعرض الطلب التالي كاقتراح أثناء فتح سجل من هذا النوع."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Only the ready questions above are switched on for this workspace."
+msgstr "الأسئلة الجاهزة أعلاه فقط هي المتاحة في مساحة العمل هذه."
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__skill_open
+msgid "Open and filter screens"
+msgstr "فتح الشاشات وتصفيتها"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Open my records of this week"
+msgstr "افتح سجلاتي لهذا الأسبوع"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Opened %s"
+msgstr "فتح %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Opened an e-mail draft"
+msgstr "فتح مسودة بريد"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Opened: %s"
+msgstr "فتح: %s"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid ""
+"PDF, Excel, CSV or text. Everyone who may use this agent is answered from "
+"these files."
+msgstr "PDF أو Excel أو CSV أو نص. يحصل كل من يستخدم هذا الوكيل على إجابات من هذه الملفات."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Read %s attached files"
+msgstr "قرأ %s من الملفات المرفقة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Read the company's figures"
+msgstr "قرأ أرقام الشركة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Read the fields of %s"
+msgstr "قرأ حقول %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Read the messages of %s"
+msgstr "قرأ رسائل %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Read the report: %s"
+msgstr "قرأ التقرير: %s"
+
+#. module: ncollection_ai
+#: model:ncollection.ai.agent,description:ncollection_ai.agent_finance
+msgid "Reads the reports and checks the books, changes nothing"
+msgstr "يقرأ التقارير ويراجع الدفاتر ولا يغيّر شيئًا"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__prompt
+msgid "Ready request"
+msgstr "طلب جاهز"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Rename"
+msgstr "إعادة تسمية"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Save the change"
+msgstr "حفظ التغيير"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Saved"
+msgstr "تم الحفظ"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__skill_search
+msgid "Search records"
+msgstr "البحث في السجلات"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Searched %s"
+msgstr "بحث في %s"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.js:0
+msgid "Shorten"
+msgstr "اختصار"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Show late deliveries"
+msgstr "اعرض التسليمات المتأخرة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Show late tasks"
+msgstr "اعرض المهام المتأخرة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Show overdue customer invoices"
+msgstr "اعرض فواتير العملاء المتأخرة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Show purchases per supplier as a chart"
+msgstr "اعرض المشتريات حسب المورد في رسم بياني"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Show sales per month as a chart"
+msgstr "اعرض المبيعات الشهرية في رسم بياني"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Show steps"
+msgstr "إظهار الخطوات"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__source_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "Sources"
+msgstr "المصادر"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Speak"
+msgstr "تحدث"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Speak (your browser's own speech recognition)"
+msgstr "تحدث (بخاصية التعرف على الصوت في متصفحك)"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__steps
+msgid "Steps"
+msgstr "الخطوات"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Still needed: %s"
+msgstr "ما زال مطلوبًا: %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Summarise this record"
+msgstr "لخّص هذا السجل"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "The AI assistant is not switched on for you on this workspace."
+msgstr "المساعد الذكي غير مفعّل لك في مساحة العمل هذه."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/gateway_client.py:0
+msgid "The AI service did not answer. Please try again in a moment."
+msgstr "لم ترد خدمة الذكاء الاصطناعي. حاول مرة أخرى بعد لحظات."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "The assistant does not change records of this kind."
+msgstr "لا يعدّل المساعد سجلات من هذا النوع."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "The assistant is still answering in this conversation."
+msgstr "ما زال المساعد يجيب في هذه المحادثة."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "The assistant may not change records on this workspace."
+msgstr "لا يُسمح للمساعد بتعديل السجلات في مساحة العمل هذه."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "The conversation and the files attached to it are deleted for good."
+msgstr "تُحذف المحادثة والملفات المرفقة بها نهائيًا."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.js:0
+msgid "The microphone could not be used."
+msgstr "تعذّر استخدام الميكروفون."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "The search filter is not readable."
+msgstr "مرشح البحث غير مفهوم."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "There are no such records: %s"
+msgstr "لا توجد سجلات من هذا النوع: %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "These records cannot be totalled that way."
+msgstr "لا يمكن جمع هذه السجلات بهذه الطريقة."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "These records changed since the card was shown. Ask again."
+msgstr "تغيّرت هذه السجلات منذ ظهور البطاقة. اطلب مرة أخرى."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Think longer"
+msgstr "تفكير أطول"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "This card was already used."
+msgstr "استُخدمت هذه البطاقة من قبل."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "This conversation no longer exists."
+msgstr "لم تعد هذه المحادثة موجودة."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "This field cannot be changed: %s"
+msgstr "لا يمكن تعديل هذا الحقل: %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid ""
+"This looks like it contains a password or a key. Remove it and ask again; "
+"nothing was sent."
+msgstr "يبدو أن النص يحتوي على كلمة مرور أو مفتاح. احذفه واسأل مرة أخرى؛ لم يُرسل شيء."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "This record does not exist."
+msgstr "هذا السجل غير موجود."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "This request could not be carried out as written."
+msgstr "تعذّر تنفيذ هذا الطلب بالصيغة المكتوبة."
+
+#. module: ncollection_ai
+#: model:ir.model.fields.selection,name:ncollection_ai.selection__ncollection_ai_chat_message__kind__results
+msgid "Tool results"
+msgstr "نتائج الأدوات"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Unknown field: %s"
+msgstr "حقل غير معروف: %s"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "What it is good at, in one line"
+msgstr "ما الذي يجيده، في سطر واحد"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "What needs attention here?"
+msgstr "ما الذي يحتاج إلى انتباه هنا؟"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "What needs my attention today?"
+msgstr "ما الذي يحتاج إلى انتباهي اليوم؟"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.xml:0
+msgid "What should it say, or how should it change?"
+msgstr "ماذا يقول النص، أو كيف تريد تغييره؟"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Which orders are late?"
+msgstr "ما الطلبات المتأخرة؟"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Which products are running low?"
+msgstr "ما المنتجات التي أوشكت على النفاد؟"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+msgid "Which quotations are waiting?"
+msgstr "ما عروض الأسعار التي تنتظر الرد؟"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "Who and where"
+msgstr "لمن وأين"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Working…"
+msgstr "جارٍ العمل…"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.js:0
+#: code:addons/ncollection_ai/static/src/editor/ai_text.xml:0
+msgid "Write with AI"
+msgstr "الكتابة بالذكاء الاصطناعي"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/editor/ai_text.xml:0
+msgid "Writing…"
+msgstr "جارٍ الكتابة…"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "e.g. Prepare a follow-up for this quotation"
+msgstr "مثال: جهّز متابعة لعرض السعر هذا"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid "e.g. Sales helper"
+msgstr "مثال: مساعد المبيعات"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_agent_form
+msgid ""
+"e.g. You help the sales team. Quote prices from the price list only. Answer "
+"in two sentences."
+msgstr "مثال: أنت تساعد فريق المبيعات. اذكر الأسعار من قائمة الأسعار فقط. أجب في جملتين."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid ""
+"“%(value)s” matches %(count)s records of %(kind)s. Search and use the id."
+msgstr "«%(value)s» يطابق %(count)s من سجلات %(kind)s. ابحث واستخدم المعرّف."
+
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "View"
+msgstr "عرض"
+

@@ -9,13 +9,13 @@ NC_AI_API_KEY + optional NC_AI_MODEL); the model id is configuration, never code
 from __future__ import annotations
 
 import json
-import ssl
 import time
 import urllib.error
 import urllib.request
 
-from providers import (MAX_RESPONSE_BYTES, RPC_DEADLINE, RPC_TIMEOUT, Completion, Provider, ProviderError,
-                       _NoRedirect)
+from chat import from_openai, to_openai
+from providers import (CHAT_DEADLINE, MAX_RESPONSE_BYTES, RPC_DEADLINE, Completion, Provider, ProviderError,
+                       open_provider, post_json)
 
 
 class OpenAIProvider(Provider):
@@ -44,11 +44,9 @@ class OpenAIProvider(Provider):
             headers={"content-type": "application/json", "authorization": "Bearer %s" % self._api_key})
 
     def complete(self, prompt: str, max_tokens: int) -> Completion:
-        ctx = ssl.create_default_context()
         started = time.monotonic()
         try:
-            opener = urllib.request.build_opener(_NoRedirect())
-            with opener.open(self._request(prompt, max_tokens, False), timeout=RPC_TIMEOUT, context=ctx) as resp:
+            with open_provider(self._request(prompt, max_tokens, False)) as resp:
                 buf = b""
                 while True:
                     if time.monotonic() - started > RPC_DEADLINE:
@@ -66,13 +64,11 @@ class OpenAIProvider(Provider):
         return parse_openai_completion(buf, self._model, self.name)
 
     def stream(self, prompt: str, max_tokens: int):
-        ctx = ssl.create_default_context()
         started = time.monotonic()
         total = 0
         text = ""
         try:
-            opener = urllib.request.build_opener(_NoRedirect())
-            with opener.open(self._request(prompt, max_tokens, True), timeout=RPC_TIMEOUT, context=ctx) as resp:
+            with open_provider(self._request(prompt, max_tokens, True)) as resp:
                 def lines():
                     nonlocal total
                     for raw in resp:
@@ -98,6 +94,15 @@ class OpenAIProvider(Provider):
         yield Completion(text=text, input_tokens=final["usage"]["input_tokens"],
                          output_tokens=final["usage"]["output_tokens"],
                          provider=self.name, model=final["model"] or self._model)
+
+    def chat(self, system, messages, tools, max_tokens, deep=False):
+        model = self.deep_model if deep and self.deep_model else self._model
+        payload = post_json(self._URL, {"authorization": "Bearer %s" % self._api_key},
+                            to_openai(system, messages, tools, model, max_tokens, deep), deadline=CHAT_DEADLINE)
+        try:
+            return from_openai(payload, model)
+        except (KeyError, TypeError, ValueError, IndexError):
+            raise ProviderError("provider returned an unparseable response") from None
 
 
 def parse_openai_completion(buf: bytes, model: str, name: str = "openai") -> Completion:

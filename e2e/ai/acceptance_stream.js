@@ -1,5 +1,5 @@
 // AI chat widget (P5-T06 / #63): STREAMING, forgery, size, language and failure behaviour in a real browser.
-//   (same private stack as acceptance_contexts.js; the mock gateway is slowed to 150 ms per chunk by run_ai_web.sh)
+//   (same private stack as acceptance_assistant.js; the mock gateway is slowed to 150 ms per chunk by run_ai_web.sh)
 //   node acceptance_stream.js     (from e2e/)
 const path = require('path');
 const { execSync } = require('child_process');

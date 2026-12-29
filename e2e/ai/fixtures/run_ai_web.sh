@@ -4,7 +4,7 @@
 # service. The gateway signing key is generated here, lives only in the environment of the two disposable containers
 # and is never written to a file or printed.
 #   usage: run_ai_web.sh up | clean         (OCA_DIR defaults to <repo>/oca; host port 8169 on 127.0.0.1)
-#   AI_INSTALL=ncollection_ai,sale,crm,account,stock AI_SEED=ai_context_fixture.py adds the module-context records (acceptance_contexts.js)
+#   AI_INSTALL=ncollection_ai,sale,crm,account,stock AI_SEED=ai_context_fixture.py adds the module-context records
 set -u
 winpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 HERE="$(cd "$(dirname "$0")" && pwd)"

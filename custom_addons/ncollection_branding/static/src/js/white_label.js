@@ -93,6 +93,12 @@ if (userMenuRegistry.contains("odoo_account")) {
     userMenuRegistry.remove("odoo_account");
 }
 
+/* Odoo ships this entry without an Arabic text; here it is a term of ours. */
+if (userMenuRegistry.contains("preferences")) {
+    const preferences = userMenuRegistry.get("preferences");
+    userMenuRegistry.add("preferences", (env) => ({ ...preferences(env), description: _t("My Preferences") }), { force: true });
+}
+
 /* 3 — rebrand error dialog titles. */
 ErrorDialog.title = _t("%s Error", BRAND);
 ClientErrorDialog.title = _t("%s Client Error", BRAND);

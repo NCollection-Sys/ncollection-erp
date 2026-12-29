@@ -264,14 +264,16 @@ class TestDomainMapperBoundary(TransactionCase):
 
     def test_the_module_adds_no_user_facing_surface(self):
         """PROOF 13 — no view, menu, action or controller ships with it."""
-        # The ONE deliberate exception (owner decision 2026-11-16, final review #10): the administrator-only AI
-        # Readiness screen. Named one by one, so anything else still fails this proof.
-        readiness = {'view_ai_readiness_form', 'action_ai_readiness', 'menu_ai_readiness'}
+        # The deliberate exceptions, for administrators only: the AI Readiness screen (owner decision 2026-11-16) and
+        # the AI Agents of the assistant (2026-12-29). Named one by one, so anything else still fails this proof.
+        readiness = {'view_ai_readiness_form', 'action_ai_readiness', 'menu_ai_readiness',
+                     'view_ai_agent_list', 'view_ai_agent_form', 'action_ai_agents', 'menu_ai_agents'}
         data = self.env['ir.model.data'].search(
             [('module', '=', 'ncollection_ai'), ('name', 'not in', list(readiness))])
-        menu = self.env.ref('ncollection_ai.menu_ai_readiness')
-        self.assertTrue(set(menu.group_ids.mapped(lambda g: g.get_external_id()[g.id]))
-                        <= {'ncollection_core.group_tenant_admin', 'base.group_system'}, "administrators only")
+        for name in ('menu_ai_readiness', 'menu_ai_agents'):
+            menu = self.env.ref('ncollection_ai.%s' % name)
+            self.assertTrue(set(menu.group_ids.mapped(lambda g: g.get_external_id()[g.id]))
+                            <= {'ncollection_core.group_tenant_admin', 'base.group_system'}, "administrators only")
         self.assertFalse(
             data.filtered(lambda d: d.model in (
                 'ir.ui.view', 'ir.ui.menu', 'ir.actions.act_window',

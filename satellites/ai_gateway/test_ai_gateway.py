@@ -11,12 +11,15 @@ Every clock is injected. Nothing here sleeps, and nothing here reaches the
 network: a test suite that needs either would not run in CI, and a control that
 is only exercised in production is not a control.
 """
+import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import chat  # noqa: E402
+import providers  # noqa: E402
 from limits import (  # noqa: E402
     BudgetExceeded, BudgetLedger, CircuitBreaker, CircuitOpen, RateLimited,
     TenantLimits,
@@ -240,6 +243,96 @@ class TestCircuitBreaker(unittest.TestCase):
         self.breaker.record_failure()
         self.breaker.record_failure()
         self.assertEqual(self.breaker.state, "closed")
+
+
+class TestChat(unittest.TestCase):
+    """Conversations with tools: the neutral shape, its translation, and the connection every adapter uses."""
+
+    TOOLS = [{"name": "search_records", "description": "d", "input_schema": {"type": "object"}},
+             {"name": "business_overview", "description": "d", "input_schema": {"type": "object"}}]
+    TALK = [
+        {"role": "user", "content": [{"type": "text", "text": "hi"},
+                                     {"type": "image", "media_type": "image/png", "data": "QUJD"}]},
+        {"role": "assistant", "content": [
+            {"type": "opaque", "provider": "anthropic",
+             "block": {"type": "thinking", "thinking": "", "signature": "s"}},
+            {"type": "tool_use", "id": "t1", "name": "search_records", "input": {"model": "x"}}]},
+        {"role": "user", "content": [{"type": "text", "text": "and"},
+                                     {"type": "tool_result", "tool_use_id": "t1", "content": "[]", "is_error": True}]},
+    ]
+
+    def test_a_real_provider_can_open_a_connection(self):
+        """`opener.open(context=...)` is a TypeError: every real provider call died on it before this helper."""
+        import http.server
+        import threading
+
+        class Echo(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                size = int(self.headers["content-length"])
+                body = self.rfile.read(size)
+                if self.path == "/move":
+                    self.send_response(302)
+                    self.send_header("location", "/ok")
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("content-length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Echo)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            base = "http://127.0.0.1:%s" % server.server_port
+            self.assertEqual(providers.post_json(base + "/ok", {}, {"a": 1}), {"a": 1})
+            with self.assertRaises(providers.ProviderError):
+                providers.post_json(base + "/move", {}, {"a": 1})
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_claude_gets_results_first_and_its_own_blocks_back(self):
+        body = chat.to_anthropic("sys", self.TALK, self.TOOLS, "m", 100, False)
+        self.assertEqual([b["type"] for b in body["messages"][2]["content"]], ["tool_result", "text"])
+        self.assertEqual(body["messages"][1]["content"][0], self.TALK[1]["content"][0]["block"])
+        self.assertEqual(body["messages"][0]["content"][1]["source"]["media_type"], "image/png")
+        reply = chat.from_anthropic({"content": [{"type": "thinking", "thinking": "", "signature": "z"},
+                                                 {"type": "tool_use", "id": "a", "name": "n", "input": {}}],
+                                     "stop_reason": "tool_use", "usage": {"input_tokens": 3, "output_tokens": 4}}, "m")
+        self.assertEqual((reply.stop_reason, reply.total_tokens, reply.content[0]["type"]), ("tools", 7, "opaque"))
+
+    def test_openai_translation(self):
+        body = chat.to_openai("sys", self.TALK, self.TOOLS, "m", 100, True)
+        self.assertEqual([m["role"] for m in body["messages"]], ["system", "user", "assistant", "tool", "user"])
+        self.assertEqual(json.loads(body["messages"][2]["tool_calls"][0]["function"]["arguments"]), {"model": "x"})
+        self.assertNotIn("signature", json.dumps(body))
+        reply = chat.from_openai({"choices": [{"finish_reason": "tool_calls", "message": {
+            "content": None, "tool_calls": [{"id": "c", "type": "function", "function": {
+                "name": "n", "arguments": "{\"a\": 1}"}}]}}]}, "m")
+        self.assertEqual((reply.stop_reason, reply.content[0]["input"]), ("tools", {"a": 1}))
+
+    def test_a_malformed_conversation_is_refused(self):
+        for bad in ({"messages": []}, {"messages": [{"role": "system", "content": [{"type": "text", "text": "x"}]}]},
+                    {"messages": [{"role": "user", "content": [{"type": "zip"}]}]},
+                    {"messages": self.TALK, "tools": [{"name": "bad name", "description": "", "input_schema": {}}]}):
+            with self.assertRaises(chat.BadChat):
+                chat.check_chat(bad)
+        self.assertTrue(chat.check_chat({"messages": self.TALK, "tools": self.TOOLS}))
+
+    def test_the_demonstration_asks_for_figures_then_answers(self):
+        provider = providers.build_provider({})
+        first = provider.chat("", [{"role": "user", "content": [{"type": "text", "text": "how are we"}]}],
+                              self.TOOLS, 50)
+        self.assertEqual((first.stop_reason, first.content[0]["name"]), ("tools", "business_overview"))
+        call = provider.chat("", [{"role": "user", "content": [
+            {"type": "text", "text": '/tool search_records {"model": "a"}'}]}], self.TOOLS, 50)
+        self.assertEqual(call.content[0]["input"], {"model": "a"})
+        last = provider.chat("Answer in Arabic", [{"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "x", "content": "{}"}]}], self.TOOLS, 50)
+        self.assertEqual((last.stop_reason, last.content[0]["type"]), ("end", "text"))
 
 
 if __name__ == "__main__":

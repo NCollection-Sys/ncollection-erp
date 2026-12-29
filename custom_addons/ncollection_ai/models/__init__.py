@@ -12,3 +12,5 @@ from . import domain_mapper
 # so it stays below it here.
 from . import chat
 from . import readiness
+from . import assistant_tools
+from . import assistant

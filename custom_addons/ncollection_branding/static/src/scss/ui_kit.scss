@@ -68,11 +68,6 @@
     .dropdown-menu, .o_popover { border-radius: 12px; }
     .modal-content { border-radius: 16px; overflow: hidden; }
     .form-check-input:focus-visible, .btn:focus-visible { box-shadow: var(--nc-ring); }
-
-    // The floating assistant never hides the last line on a phone: the page can be scrolled past it.
-    @media (max-width: 767px) {
-        &:has(.nc-ai-chat) :is(.o_content, .o_nc_home, .o_nc_rep) { padding-block-end: 4.5rem; }
-    }
 }
 
 // A stat button with a plain caption: Odoo's line height of 1 cuts the tails of Arabic letters.

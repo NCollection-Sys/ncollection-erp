@@ -400,10 +400,6 @@ class TestStreamingAdmission(GatewayServerCase):
         self.assertEqual(events[0]["error"], "ai_budget_exhausted")
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class TestAuthCheck(GatewayServerCase):
     """The readiness probe: identity accepted and provider named, the provider never called."""
 
@@ -418,3 +414,43 @@ class TestAuthCheck(GatewayServerCase):
         self.assertEqual(_post(f"{self.base}/v1/auth-check", {"tenant": "t1"}, master="wrong")[0], 401)
         self.assertEqual(_post(f"{self.base}/v1/auth-check", {"tenant": "t1"}, tenant="t2")[0], 401)
         self.assertEqual(_post(f"{self.base}/v1/auth-check", {"tenant": "t1"}, master=None)[0], 401)
+
+
+class TestChatEndpoint(GatewayServerCase):
+
+    TALK = {"tenant": "t1",
+            "messages": [{"role": "user", "content": [{"type": "text", "text": "/tool open_view {}"}]}],
+            "tools": [{"name": "open_view", "description": "d", "input_schema": {"type": "object"}}]}
+
+    def test_a_turn_is_answered_and_charged(self):
+        status, body = _post(f"{self.base}/v1/chat", self.TALK)
+        self.assertEqual((status, body["stop_reason"], body["content"][0]["name"]), (200, "tools", "open_view"))
+        self.assertGreater(Handler.gateway.ledger.usage("t1")["tokens_used"], 0)
+
+    def test_it_is_signed_like_every_other_call(self):
+        self.assertEqual(_post(f"{self.base}/v1/chat", self.TALK, master="wrong")[0], 401)
+        self.assertEqual(_post(f"{self.base}/v1/chat", self.TALK, tenant="t2")[0], 401)
+
+    def test_a_malformed_conversation_is_400(self):
+        self.assertEqual(_post(f"{self.base}/v1/chat", {"tenant": "t1", "messages": "x"})[0], 400)
+
+
+class TestExternalProviderNeedsPermission(GatewayServerCase):
+    """A real provider is a third party: without the workspace's signed permission nothing leaves, on any endpoint."""
+
+    ENV = {"NC_AI_PROVIDER": "anthropic", "NC_AI_API_KEY": "not-a-key", "NC_AI_GATEWAY_KEY": TEST_MASTER}
+
+    def test_nothing_is_sent_without_it(self):
+        def never(*args, **kwargs):
+            raise AssertionError("the provider was called")
+        provider = Handler.gateway.provider
+        provider.chat = provider.complete = provider.stream = never
+        for path in ("chat", "complete", "stream"):
+            for claim in (None, "true", 1):
+                payload = dict(TestChatEndpoint.TALK, prompt="hello", external_ok=claim)
+                status, body = _post(f"{self.base}/v1/{path}", payload)
+                self.assertEqual((status, body["error"]), (403, "ai_external_not_authorised"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

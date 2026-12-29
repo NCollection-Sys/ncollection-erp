@@ -23,5 +23,11 @@
             <field name="domain_force">[('user_id', '=', user.id)]</field>
             <field name="global" eval="True"/>
         </record>
+        <record id="nc_ai_conversation_own_rule" model="ir.rule">
+            <field name="name">AI conversations: own only</field>
+            <field name="model_id" ref="model_ncollection_ai_conversation"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="global" eval="True"/>
+        </record>
     </data>
 </odoo>

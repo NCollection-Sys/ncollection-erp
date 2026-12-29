@@ -45,6 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from chat import BadChat, check_chat, estimate_tokens  # noqa: E402
 from limits import (  # noqa: E402
     BudgetExceeded, BudgetLedger, CircuitBreaker, CircuitOpen, RateLimited,
     TenantLimits,
@@ -79,6 +80,8 @@ logging.basicConfig(
 _log = logging.getLogger("ai_gateway")
 
 MAX_REQUEST_BYTES = 256 * 1024   # a prompt is text; anything larger is a bug or an attack
+MAX_CHAT_BYTES = 24 * 1024 * 1024  # a conversation may carry pictures and PDFs
+EXTERNAL_PROVIDERS = ("anthropic", "openai")   # third parties: the workspace needs the platform's permission
 DEFAULT_MAX_TOKENS = 1024
 
 
@@ -223,6 +226,28 @@ class Gateway:
             "model": completion.model,
         }
 
+    def chat(self, tenant: str, payload: dict, max_tokens: int) -> dict:
+        """One turn of a conversation with tools: the same admission, order and accounting as `complete`."""
+        system, messages, tools = check_chat(payload)
+        breaker = self.breaker_for(tenant)
+        breaker.before_call()
+        self.ledger.check(tenant, estimate_tokens(system, messages, tools) + max_tokens)
+        started = time.monotonic()
+        try:
+            reply = self.provider.chat(system, messages, tools, max_tokens, bool(payload.get("deep")))
+        except ProviderError:
+            breaker.record_failure()
+            raise
+        breaker.record_success()
+        self.ledger.record(tenant, reply.total_tokens)
+        _log.info(json.dumps({
+            "event": "chat", "tenant": tenant, "provider": reply.provider, "model": reply.model,
+            "input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens, "stop": reply.stop_reason,
+            "elapsed_ms": int((time.monotonic() - started) * 1000)}))
+        return {"content": reply.content, "stop_reason": reply.stop_reason, "provider": reply.provider,
+                "model": reply.model, "usage": {"input_tokens": reply.input_tokens,
+                                                "output_tokens": reply.output_tokens,
+                                                "total_tokens": reply.total_tokens}}
 
     def begin_stream(self, tenant: str, prompt: str, max_tokens: int):
         """Admit a streamed completion and return its event generator.
@@ -237,7 +262,6 @@ class Gateway:
         estimated = max(1, len(prompt) // 4) + max_tokens
         self.ledger.check(tenant, estimated)
         return self._stream_events(tenant, breaker, prompt, max_tokens)
-
 
     def _stream_events(self, tenant, breaker, prompt, max_tokens):
         """Yield `{"delta": text}` items, then one `{"done": True, ...}`.
@@ -370,20 +394,22 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self):  # noqa: N802
-        if self.path not in ("/v1/complete", "/v1/stream", "/v1/auth-check"):
+        if self.path not in ("/v1/complete", "/v1/stream", "/v1/auth-check", "/v1/chat"):
             self._send(404, {"error": "not found"})
             return
         streaming = self.path == "/v1/stream"
         # A READINESS probe: proves the workspace's signed identity is accepted, and says which provider answers,
         # WITHOUT calling it (no tokens, no cost, no content). The prompt is not needed and not read.
         auth_check = self.path == "/v1/auth-check"
+        chatting = self.path == "/v1/chat"
+        limit = MAX_CHAT_BYTES if chatting else MAX_REQUEST_BYTES
 
         try:
             length = int(self.headers.get("content-length") or 0)
         except ValueError:
             self._send(400, {"error": "invalid content-length"})
             return
-        if length <= 0 or length > MAX_REQUEST_BYTES:
+        if length <= 0 or length > limit:
             # DRAIN BEFORE REFUSING. Answering while the client is still writing
             # makes the kernel reset the connection, and the caller sees an
             # opaque "connection reset by peer" instead of the 413 that tells
@@ -392,22 +418,22 @@ class Handler(BaseHTTPRequestHandler):
             # Draining is bounded: at most one MAX_REQUEST_BYTES beyond the
             # limit, so an absurd content-length still cannot make this process
             # read forever.
-            self._drain(min(length, MAX_REQUEST_BYTES * 2))
+            self._drain(min(length, limit * 2))
             self._send(413, {"error": "request body must be 1..%d bytes"
-                                      % MAX_REQUEST_BYTES})
+                                      % limit})
             return
 
         try:
             raw_body = self.rfile.read(length)
             payload = json.loads(raw_body.decode("utf-8"))
             tenant = str(payload["tenant"])
-            prompt = str(payload.get("prompt") or "") if auth_check else str(payload["prompt"])
+            prompt = str(payload.get("prompt") or "") if auth_check or chatting else str(payload["prompt"])
             max_tokens = int(payload.get("max_tokens", DEFAULT_MAX_TOKENS))
         except (ValueError, KeyError, TypeError):
             # No echo of what was sent — the body is tenant content.
             self._send(400, {"error": "body must be JSON with 'tenant' and 'prompt'"})
             return
-        if not tenant or (not prompt and not auth_check):
+        if not tenant or (not prompt and not auth_check and not chatting):
             self._send(400, {"error": "'tenant' and 'prompt' must be non-empty"})
             return
 
@@ -454,12 +480,24 @@ class Handler(BaseHTTPRequestHandler):
                              "real_provider": provider.name != "mock"})
             return
 
+        if not auth_check and self.gateway.provider.name in EXTERNAL_PROVIDERS \
+                and payload.get("external_ok") is not True:
+            # The workspace says, inside the signed body, that the platform allowed its data to reach a third party.
+            self._send(403, {"error": "ai_external_not_authorised",
+                             "message": "This workspace is not allowed to use an external AI provider yet. "
+                                        "Nothing was sent."})
+            return
+
         try:
-            if streaming:
+            if chatting:
+                self._send(200, self.gateway.chat(tenant, payload, min(max(max_tokens, 1), 16_000)))
+            elif streaming:
                 events = self.gateway.begin_stream(tenant, prompt, max_tokens)
                 self._send_stream(tenant, events)
             else:
                 self._send(200, self.gateway.complete(tenant, prompt, max_tokens))
+        except BadChat as exc:
+            self._send(400, {"error": "bad_chat", "message": str(exc)})
         except BudgetExceeded as exc:
             # THE ACCEPTANCE CRITERION: "budget exhaustion returns a friendly
             # error". 429 with an explanation and a retry hint — never a 500,

@@ -56,7 +56,7 @@ SECTIONS = (
     ('purchase', 'Purchase Settings', ('ncollection_purchase_documents.menu_workspace_purchase_settings',), True),
     ('inventory', 'Inventory Settings', ('ncollection_stock_barcode.menu_workspace_inventory_settings',), True),
     ('audit_log', 'Audit Log', ('ncollection_audit.menu_nc_audit_root',), False),
-    ('ai', 'AI Assistant', ('ncollection_ai.menu_ai_readiness',), False),
+    ('ai', 'AI Assistant', ('ncollection_ai.menu_ai_readiness', 'ncollection_ai.menu_ai_agents'), False),
     ('system', 'System', ('ncollection_core.menu_workspace_system',), False),
 )
 SECTION_KEYS = tuple(key for key, _l, _m, _d in SECTIONS)

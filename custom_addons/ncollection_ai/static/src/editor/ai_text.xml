@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_ai.TextButton">
+        <button class="btn btn-light" name="nc_ai_text" t-att-title="props.title" t-att-disabled="props.isDisabled" t-on-click="props.onClick"><t t-call="ncollection_ai.Spark"/></button>
+    </t>
+    <t t-name="ncollection_ai.TextDialog">
+        <Dialog size="'lg'" title.translate="Write with AI">
+            <div t-if="props.originalText" class="d-flex flex-wrap gap-2 mb-3">
+                <button t-foreach="choices" t-as="choice" t-key="choice[0]" class="btn btn-secondary btn-sm rounded-pill" t-att-disabled="state.busy"
+                        t-on-click="() => this.write(choice[1])" t-esc="choice[0]"/>
+            </div>
+            <form class="d-flex gap-2 mb-3" t-on-submit.prevent="() => this.write()">
+                <input class="form-control" t-ref="ask" t-model="state.ask" maxlength="1000" placeholder="What should it say, or how should it change?" aria-label="Request"/>
+                <button class="btn btn-primary" t-att-disabled="state.busy or !state.ask.trim()">Write</button>
+            </form>
+            <p t-if="state.busy" class="text-muted">Writing…</p>
+            <div t-elif="answer" t-att-class="answer.isError ? 'alert alert-danger' : 'border rounded-3 p-3'">
+                <t t-if="answer.isError" t-esc="answer.text"/><t t-else="" t-out="formatContent(answer.text)"/></div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="_confirm" t-att-disabled="state.busy or !answer or answer.isError">Insert</button>
+                <button class="btn btn-secondary" t-on-click="_cancel">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

@@ -121,7 +121,9 @@ adding a module fails CI until someone updates this list.
   the persisted names stay `ncollection.product.branding` — docs: `docs/markdown/SYSTEM_BRANDING.md`), theme, logo, colors, and the document layer: the NCollection print layout (default), document types,
   and **Document Stamp templates** (mm geometry, document types, paper, priority; PDF overlay; OWL designer with a real-PDF
   preview; the stamp image is group-restricted to **Document Stamp Manager**, also reachable from Accounting > Configuration > Document Stamps). Docs: `docs/markdown/DOCUMENT_PRINTING_AND_STAMPS.md`.
-- `ncollection_ai` — tenant-side AI: gateway client, context injection, PII redaction.
+- `ncollection_ai` — the **AI assistant** (top bar button + side panel): agents, tools that run with the asking person's own rights, and every create / change
+  shown on a card and saved only on their click; pseudonymised requests to the gateway satellite (`/v1/chat`), Odoo's paid text service replaced in the
+  editor. Typed questions are off until an administrator switches them on; an external provider also needs the platform's permission. Docs: `docs/markdown/AI_ASSISTANT.md`.
 - `ncollection_approvals` — configurable approval workflows.
 - `ncollection_data_import` — onboarding import toolkit (CSV templates + wizard).
 - **Orders have the invoice's tools (REQ-006)**: money discount, typed Amount / Total, discount totals, custom title, Print Settings per
@@ -504,6 +506,7 @@ So tenant key === subdomain === database name, always.
 - `RUNBOOK_RELEASE_UPGRADE.md` — deploying code to a database that exists: backup, deploy, preflight, rehearse on a copy, targeted upgrade, smoke, traffic. Never `-u all`.
 - `RELEASE_COMPATIBILITY_GATE.md` — why a database the code is ahead of answers a branded 503 instead of an HTTP 500: the gate before the registry (`ncollection_core/release_gate.py`, server-wide), the states, holds, the platform's status channel, provisioning `validating`, Company Entry, Fleet Migration (platform first, enforced), and how an
   operator reads a blocked PLATFORM database (`make release-status db=ncollection`).
+- `AI_ASSISTANT.md` — the assistant: its fixed rules, tools, agents, gateway, what is left out.
 - `CONSTRUCTION.md` — Construction Management: scope, model map, accounting policy, roles, install / upgrade / rollback, evidence register (`construction/`).
 - `INVOICE_AMOUNT_AUDIT.md` — the invoice-amount audit (#81): why a native model, what is captured and what is not, install and rollback.
 - `INVOICE_LAYOUT_AND_CALCULATIONS.md` — the invoice line discount / Amount / Total formulas with worked examples, the charges & discounts model, calculation order, what is not built.

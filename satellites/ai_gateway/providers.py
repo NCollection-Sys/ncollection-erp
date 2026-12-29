@@ -43,10 +43,13 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
+from chat import ChatReply, from_anthropic, mock_chat, to_anthropic
+
 # Mirrors config_sync.py's constants rather than inventing new numbers, so the
 # two egress paths behave identically under stress and one runbook covers both.
 RPC_TIMEOUT = 30            # idle/socket bound (seconds)
 RPC_DEADLINE = 60           # TOTAL duration budget (seconds)
+CHAT_DEADLINE = 90          # one turn with tools: the model may think first
 MAX_RESPONSE_BYTES = 64 * 1024
 
 
@@ -77,6 +80,7 @@ class Provider:
     """
 
     name = "base"
+    deep_model = ""             # used when the person asks it to think longer; empty = the same model
     #: The single allowlisted host this provider may reach. Enforced here AND at
     #: the network layer by #311's DOCKER-USER backstop — a code-level
     #: allowlist alone was explicitly judged insufficient (§11).
@@ -100,15 +104,18 @@ class Provider:
             yield completion.text
         yield completion
 
-
+    def chat(self, system, messages, tools, max_tokens, deep=False) -> ChatReply:
+        """One turn of a conversation with tools (chat.py holds the neutral shape)."""
+        raise NotImplementedError
 
 
 # ---------------------------------------------------------------------------
 # The mock's grounded answer
 # ---------------------------------------------------------------------------
-# The mock reaches nothing and understands nothing, but it can still be USEFUL in a demonstration: when the prompt carries
-# workspace data (the labelled, pseudonymised sections the tenant built), it states the headline figures of those sections
-# in plain words. That is arithmetic over the prompt, not "AI", and the text says so. A real provider replaces all of it.
+# The mock reaches nothing and understands nothing, but it can still be USEFUL in a demonstration: when the prompt
+# carries workspace data (the labelled, pseudonymised sections the tenant built), it states the headline figures of
+# those sections in plain words. That is arithmetic over the prompt, not "AI", and the text says so. A real provider
+# replaces all of it.
 _DATA_MARK_START = "--- WORKSPACE DATA ---\n"
 _DATA_MARK_END = "\n--- END DATA ---"
 # section key -> (value column, English label, Arabic label)
@@ -180,6 +187,8 @@ def grounded_summary(prompt: str) -> str:
     head = ("إجابة تجريبية من بياناتك (لا يوجد مزوّد ذكاء اصطناعي متصل): " if arabic
             else "Demo answer from your workspace data (no AI provider is connected): ")
     return head + "; ".join(lines) + "."
+
+
 class MockProvider(Provider):
     """The default. Deterministic, offline, and reaches nothing.
 
@@ -215,7 +224,7 @@ class MockProvider(Provider):
         # token that can straddle a chunk boundary, and the usage at the end.
         completion = self.complete(prompt, max_tokens)
         words = ("[mock completion] This answer is streamed in several small "
-                 "pieces so the widget can show it as it arrives." + (" " + grounded_summary(prompt) if grounded_summary(prompt) else "")).split(" ")
+                 "pieces so the widget can show it as it arrives. " + grounded_summary(prompt)).rstrip().split(" ")
         text = ""
         # NC_AI_MOCK_STREAM_DELAY_MS slows the mock so a browser test can SEE
         # the answer grow; 0 (the default) keeps every unit test instant.
@@ -234,6 +243,12 @@ class MockProvider(Provider):
             model="mock-1",
         )
 
+    def chat(self, system, messages, tools, max_tokens, deep=False) -> ChatReply:
+        def summarise(data, arabic):
+            return grounded_summary("%s%s%s%s" % ("answer in Arabic" if arabic else "", _DATA_MARK_START, data,
+                                                  _DATA_MARK_END))
+        return mock_chat(messages, tools, "Arabic" in system, summarise)
+
 
 class AnthropicProvider(Provider):
     """Claude via the Messages API — the recommended default (§2.3).
@@ -245,9 +260,9 @@ class AnthropicProvider(Provider):
     name = "anthropic"
     host = "api.anthropic.com"
     _URL = "https://api.anthropic.com/v1/messages"
-    _VERSION = "2023-06-01"
+    _VERSION = "2026-10-21"
 
-    def __init__(self, api_key: str, model: str = "claude-sonnet-4-5") -> None:
+    def __init__(self, api_key: str, model: str = "claude-sonnet-5-6") -> None:
         if not api_key:
             # Fail at construction, not mid-request: a gateway that starts
             # without credentials and only discovers it under load has turned a
@@ -260,6 +275,7 @@ class AnthropicProvider(Provider):
         body = json.dumps({
             "model": self._model,
             "max_tokens": max_tokens,
+            "output_config": {"effort": "low"},
             "messages": [{"role": "user", "content": prompt}],
         }).encode("utf-8")
 
@@ -274,17 +290,9 @@ class AnthropicProvider(Provider):
             },
         )
 
-        # A default-verifying context, stated explicitly rather than relied upon:
-        # this connection carries tenant-derived content to a third party.
-        ctx = ssl.create_default_context()
-
         started = time.monotonic()
         try:
-            # NO redirect handling: urllib's default opener follows redirects,
-            # which would let a 302 walk this request off the one allowlisted
-            # host. exchange_rate.py:140 documents the same reasoning.
-            opener = urllib.request.build_opener(_NoRedirect())
-            with opener.open(request, timeout=RPC_TIMEOUT, context=ctx) as response:
+            with open_provider(request) as response:
                 buf = b""
                 while True:
                     if time.monotonic() - started > RPC_DEADLINE:
@@ -319,11 +327,11 @@ class AnthropicProvider(Provider):
         except (ValueError, KeyError, TypeError):
             raise ProviderError("provider returned an unparseable response") from None
 
-
     def stream(self, prompt: str, max_tokens: int):
         body = json.dumps({
             "model": self._model,
             "max_tokens": max_tokens,
+            "output_config": {"effort": "low"},
             "stream": True,
             "messages": [{"role": "user", "content": prompt}],
         }).encode("utf-8")
@@ -332,13 +340,11 @@ class AnthropicProvider(Provider):
             headers={"content-type": "application/json",
                      "anthropic-version": self._VERSION,
                      "x-api-key": self._api_key})
-        ctx = ssl.create_default_context()
         started = time.monotonic()
         total = 0
         text = ""
         try:
-            opener = urllib.request.build_opener(_NoRedirect())
-            with opener.open(request, timeout=RPC_TIMEOUT, context=ctx) as response:
+            with open_provider(request) as response:
                 def lines():
                     nonlocal total
                     for raw in response:
@@ -366,6 +372,15 @@ class AnthropicProvider(Provider):
         yield Completion(text=text, input_tokens=final["usage"]["input_tokens"],
                          output_tokens=final["usage"]["output_tokens"],
                          provider=self.name, model=final["model"] or self._model)
+
+    def chat(self, system, messages, tools, max_tokens, deep=False) -> ChatReply:
+        model = self.deep_model if deep and self.deep_model else self._model
+        payload = post_json(self._URL, {"anthropic-version": self._VERSION, "x-api-key": self._api_key},
+                            to_anthropic(system, messages, tools, model, max_tokens, deep), deadline=CHAT_DEADLINE)
+        try:
+            return from_anthropic(payload, model)
+        except (KeyError, TypeError, ValueError):
+            raise ProviderError("provider returned an unparseable response") from None
 
 
 def parse_anthropic_stream(lines):
@@ -405,6 +420,41 @@ def parse_anthropic_stream(lines):
     yield {"usage": usage, "model": model}
 
 
+def open_provider(request, timeout=RPC_TIMEOUT):
+    """The one way out of this process: verified TLS, no redirect. (An opener takes its TLS context from a handler;
+    ``open()`` has no ``context`` argument, which is why no real provider ever answered before this.)"""
+    opener = urllib.request.build_opener(
+        _NoRedirect(), urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    return opener.open(request, timeout=timeout)
+
+
+def post_json(url, headers, payload, deadline=RPC_DEADLINE, max_bytes=4 * MAX_RESPONSE_BYTES) -> dict:
+    """POST and parse, bounded in time and size. Errors carry a status, never a body (it may echo the prompt)."""
+    request = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), method="POST",
+                                     headers=dict(headers, **{"content-type": "application/json"}))
+    started = time.monotonic()
+    try:
+        with open_provider(request, timeout=deadline) as response:
+            buf = b""
+            while True:
+                if time.monotonic() - started > deadline:
+                    raise ProviderError("provider exceeded the %ss total deadline" % deadline)
+                chunk = response.read1(8192)
+                if not chunk:
+                    break
+                buf += chunk
+                if len(buf) > max_bytes:
+                    raise ProviderError("provider response exceeded %s bytes" % max_bytes)
+    except urllib.error.HTTPError as exc:
+        raise ProviderError("provider returned HTTP %s" % exc.code) from None
+    except (urllib.error.URLError, OSError) as exc:
+        raise ProviderError("provider unreachable: %s" % type(exc).__name__) from None
+    try:
+        return json.loads(buf.decode("utf-8"))
+    except ValueError:
+        raise ProviderError("provider returned an unparseable response") from None
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """Turn any redirect into a hard error instead of following it."""
 
@@ -424,12 +474,16 @@ def build_provider(env: dict | None = None) -> Provider:
     if name == "mock":
         return MockProvider()
     if name == "anthropic":
-        return AnthropicProvider(
+        provider = AnthropicProvider(
             api_key=env.get("NC_AI_API_KEY", ""),
-            model=env.get("NC_AI_MODEL", "claude-sonnet-4-5"),
+            model=env.get("NC_AI_MODEL", "") or "claude-sonnet-5-6",
         )
+        provider.deep_model = env.get("NC_AI_MODEL_DEEP", "")
+        return provider
     if name == "openai":
         from provider_openai import OpenAIProvider  # noqa: PLC0415 (its own module; it imports this one)
-        return OpenAIProvider(api_key=env.get("NC_AI_API_KEY", ""),
-                              model=env.get("NC_AI_MODEL", "") or OpenAIProvider.DEFAULT_MODEL)
+        provider = OpenAIProvider(api_key=env.get("NC_AI_API_KEY", ""),
+                                  model=env.get("NC_AI_MODEL", "") or OpenAIProvider.DEFAULT_MODEL)
+        provider.deep_model = env.get("NC_AI_MODEL_DEEP", "")
+        return provider
     raise ProviderError("unknown NC_AI_PROVIDER %r (known: mock, anthropic, openai)" % name)

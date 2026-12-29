@@ -96,6 +96,9 @@ def _sign(master, tenant, timestamp, body):
 _MAX_RESPONSE_BYTES = 256 * 1024
 # A streamed answer is bounded as a whole as well as per line.
 _MAX_STREAM_BYTES = 512 * 1024
+# One turn with tools: the gateway allows the provider 90 seconds.
+_CHAT_TIMEOUT = 100
+_MAX_CHAT_BYTES = 4 * 1024 * 1024
 
 _DEFAULT_URL = 'http://ai-gateway:8080'
 
@@ -112,6 +115,34 @@ class AiGatewayClient(models.AbstractModel):
         return self.env['ir.config_parameter'].sudo().get_param(
             'ncollection_ai.gateway_url', _DEFAULT_URL).rstrip('/')
 
+    def _external_ok(self):
+        """The platform's permission to send (pseudonymised) business context to a third-party provider. It travels
+        inside the signed body, and the gateway refuses a real provider without it."""
+        return self.env['ir.config_parameter'].sudo().get_param('ncollection_ai.external_provider_authorized',
+                                                                '') == 'True'
+
+    @api.model
+    def _chat(self, system, messages, tools, max_tokens=4096, deep=False):
+        """One turn of a conversation with tools. ``system``, ``messages`` and ``tools`` are already SANITISED."""
+        body = json.dumps({
+            'tenant': self.env.cr.dbname, 'system': system, 'messages': messages, 'tools': tools,
+            'max_tokens': max_tokens * (3 if deep else 1), 'deep': bool(deep), 'external_ok': self._external_ok(),
+        }, default=str).encode('utf-8')
+        request = self._signed('/v1/chat', body)
+        try:
+            with urllib.request.urlopen(request, timeout=_CHAT_TIMEOUT) as response:
+                reply = json.loads(response.read(_MAX_CHAT_BYTES).decode('utf-8'))
+                if not isinstance(reply.get('content'), list):
+                    raise ValueError
+                return reply
+        except urllib.error.HTTPError as exc:
+            raise UserError(self._http_error_message(exc)) from None
+        except urllib.error.URLError as exc:
+            _logger.warning("AI gateway not reachable: %s", exc.reason)
+            raise UserError(self.env._("The AI service did not answer. Please try again in a moment.")) from None
+        except (ValueError, OSError):
+            raise UserError(self.env._("The AI service returned an unreadable response.")) from None
+
     def _signed_request(self, path, prompt, max_tokens):
         """Build the signed POST for the streaming endpoint (same signing as _complete)."""
         # The tenant name identifies the budget bucket. env.cr.dbname IS the
@@ -121,7 +152,12 @@ class AiGatewayClient(models.AbstractModel):
             'tenant': self.env.cr.dbname,
             'prompt': prompt,
             'max_tokens': max_tokens,
+            'external_ok': self._external_ok(),
         }).encode('utf-8')
+        return self._signed(path, body)
+
+    def _signed(self, path, body):
+        """The POST for ``path``, signed as THIS database."""
         master = os.environ.get(_GATEWAY_KEY_ENV, '')
         if not master:
             # Neutral for the user; the configuration detail is on the administrator's AI Readiness screen.
@@ -226,6 +262,7 @@ class AiGatewayClient(models.AbstractModel):
             'tenant': self.env.cr.dbname,
             'prompt': prompt,
             'max_tokens': max_tokens,
+            'external_ok': self._external_ok(),
         }).encode('utf-8')
 
         # Sign as THIS database. env.cr.dbname is the tenant identity under

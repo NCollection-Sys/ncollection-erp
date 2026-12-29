@@ -6,26 +6,27 @@
 # added exactly +1 pylint finding by following this pattern.
 {
     'name': 'NCollection AI',
-    'summary': 'Tenant-side AI context injection (P5-T03), the '
-               'natural-language search-domain mapper (P5-T05, off by '
-               'default) and the assistant chat widget (P5-T06)',
-    'version': '19.0.1.7.0',
+    'summary': 'The assistant: agents and tools that work with the rights of '
+               'the person asking, changes only after a confirmation card',
+    'version': '19.0.2.0.0',
     'category': 'Productivity',
     'author': 'NCollection',
     'license': 'LGPL-3',
     # ncollection_core carries the P4-T01 aggregation engine this consumes.
-    'depends': ['ncollection_core'],
+    # html_editor: its AI requests are answered by our gateway instead of Odoo's service.
+    'depends': ['ncollection_core', 'html_editor'],
     'data': [
         'security/ir.model.access.csv',
         'security/chat_security.xml',
         'data/chat_retention.xml',
+        'data/agents.xml',
         'views/readiness_views.xml',
+        'views/agent_views.xml',
     ],
     'assets': {
         'web.assets_backend': [
-            'ncollection_ai/static/src/chat/chat_widget.scss',
-            'ncollection_ai/static/src/chat/chat_widget.js',
-            'ncollection_ai/static/src/chat/chat_widget.xml',
+            'ncollection_ai/static/src/assistant/*',
+            'ncollection_ai/static/src/editor/*',
         ],
     },
 }

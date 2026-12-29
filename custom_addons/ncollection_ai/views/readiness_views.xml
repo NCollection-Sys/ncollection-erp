@@ -35,8 +35,8 @@
                     </group>
                     <field name="notes" invisible="not notes" nolabel="1"/>
                     <p class="text-muted">Each state is checked separately; the identity check never calls the model and
-                        costs nothing. Answers are always built from data you are allowed to read, and the assistant never
-                        changes a record.</p>
+                        costs nothing. The assistant works with the rights of the person asking, and changes a record
+                        only after that person confirms it on a card.</p>
                 </sheet>
             </form>
         </field>

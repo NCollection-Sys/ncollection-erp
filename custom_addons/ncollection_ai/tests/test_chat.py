@@ -437,18 +437,19 @@ class TestChatIntegration(TransactionCase):
 
     def test_the_shipped_sources_have_one_raw_output_and_no_html_sinks(self):
         """XSS guard on the actual files. Provider output is untrusted: the
-        only raw-HTML output allowed is the escape-first renderBody() call;
+        only raw-HTML output allowed is the escape-first render_() call;
         any other t-out/t-raw, innerHTML, insertAdjacentHTML, outerHTML or
         document.write added later fails this test and needs a review."""
         import re
-        template = self._read('static/src/chat/chat_widget.xml')
-        script = self._read('static/src/chat/chat_widget.js')
+        template = self._read('static/src/assistant/assistant.xml')
+        script = ''.join(self._read('static/src/assistant/%s.js' % name)
+                         for name in ('assistant', 'assistant_service', 'markdown'))
         # Comments may NAME the sinks (the header says there is no innerHTML);
         # only executable code counts.
         script = re.sub(r'/\*.*?\*/', '', script, flags=re.S)
         script = re.sub(r'(?m)^\s*//.*$', '', script)
         self.assertEqual(template.count('t-out='), 1)
-        self.assertIn('t-out="renderBody(msg)"', template)
+        self.assertIn('t-out="render_(msg)"', template)
         self.assertNotIn('t-raw', template)
         for sink in ('innerHTML', 'outerHTML', 'insertAdjacentHTML',
                      'document.write', 'eval(', 'new Function'):
@@ -457,25 +458,19 @@ class TestChatIntegration(TransactionCase):
         # by the escape-first renderer.
         self.assertEqual(script.count('markup('), 1)
 
-    def test_chips_follow_in_app_navigation_not_only_page_loads(self):
-        """ROUTE_CHANGE fires only on page load and browser back/forward; a
-        move made inside the app goes through the action service, which
-        announces ACTION_MANAGER:UI-UPDATED instead. The five-context browser
-        run measured the chips staying on the previous module without the
-        second subscription. Source guard (the browser proof is
-        e2e/ai/acceptance_contexts.js)."""
-        script = self._read('static/src/chat/chat_widget.js')
-        self.assertIn('useBus(routerBus, "ROUTE_CHANGE"', script)
+    def test_suggestions_follow_in_app_navigation(self):
+        """A move made inside the app goes through the action service, which announces ACTION_MANAGER:UI-UPDATED
+        (ROUTE_CHANGE fires only on page load and browser back / forward). Only a CHANGED place may cost a request."""
+        script = self._read('static/src/assistant/assistant.js')
         self.assertIn('useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED"', script)
-        # Only a CHANGED context may cost a request.
-        self.assertIn('this.moduleCtx !== this.lastCtx', script)
+        self.assertIn('JSON.stringify(where) !== JSON.stringify(this.local.where)', script)
 
     def test_visible_template_text_is_translatable_not_a_js_expression(self):
         """Odoo extracts static template text/attributes for translation but
         not JS expressions inside t-att-*: a literal in one would stay English
         in Arabic."""
         import re
-        template = self._read('static/src/chat/chat_widget.xml')
+        template = self._read('static/src/assistant/assistant.xml')
         pattern = r't-att-(?:title|placeholder|aria-label)="([^"]*)"'
         for expression in re.findall(pattern, template):
             self.assertNotRegex(expression, r"['\"]",

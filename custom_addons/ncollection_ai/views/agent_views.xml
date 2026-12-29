@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_agent_list" model="ir.ui.view">
+        <field name="name">ncollection.ai.agent.list</field>
+        <field name="model">ncollection.ai.agent</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="skill_write"/>
+                <field name="group_ids" widget="many2many_tags" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ai_agent_form" model="ir.ui.view">
+        <field name="name">ncollection.ai.agent.form</field>
+        <field name="model">ncollection.ai.agent</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Sales helper"/></h1>
+                        <field name="description" placeholder="What it is good at, in one line"/></div>
+                    <group>
+                        <group string="May do">
+                            <field name="skill_search"/>
+                            <field name="skill_open"/>
+                            <field name="skill_report"/>
+                            <field name="skill_draft"/>
+                            <field name="skill_write"/>
+                        </group>
+                        <group string="Who and where">
+                            <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="model_id" options="{'no_create': True}"/>
+                            <field name="prompt" placeholder="e.g. Prepare a follow-up for this quotation"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">It always works with the rights of the person asking. Every new or changed record is shown on a card
+                        and saved only after that person confirms it.</p>
+                    <notebook>
+                        <page string="Instructions" name="instructions">
+                            <field name="instructions" placeholder="e.g. You help the sales team. Quote prices from the price list only. Answer in two sentences."/>
+                        </page>
+                        <page string="Sources" name="sources">
+                            <field name="source_ids" widget="many2many_binary"/>
+                            <p class="text-muted">PDF, Excel, CSV or text. Everyone who may use this agent is answered from these files.</p>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_ai_agents" model="ir.actions.act_window">
+        <field name="name">AI Agents</field>
+        <field name="res_model">ncollection.ai.agent</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create an agent for a team</p><p>Give it instructions, files to answer from, and what it may do.</p></field>
+    </record>
+    <menuitem id="menu_ai_agents" name="AI Agents" parent="ncollection_core.menu_ws_workspace" action="action_ai_agents" sequence="87"
+              groups="ncollection_core.group_tenant_admin,base.group_system"/>
+</odoo>

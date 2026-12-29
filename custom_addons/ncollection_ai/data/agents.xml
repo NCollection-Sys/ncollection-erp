@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate: what an administrator writes here is theirs. -->
+    <data noupdate="1">
+        <record id="agent_general" model="ncollection.ai.agent">
+            <field name="name">Assistant</field>
+            <field name="description">Finds, explains, opens screens and prepares records</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="agent_finance" model="ncollection.ai.agent">
+            <field name="name">Accountant</field>
+            <field name="description">Reads the reports and checks the books, changes nothing</field>
+            <field name="sequence">5</field>
+            <field name="skill_write" eval="False"/>
+            <field name="group_ids" eval="[(6, 0, [ref('ncollection_core.group_role_accountant'), ref('ncollection_core.group_role_ceo'), ref('ncollection_core.group_tenant_admin')])]"/>
+            <field name="instructions">You review the books like a careful accountant. Always name the period, compare with the previous one when it helps, and say which report a figure comes from. Point out what looks wrong and what to check, in order of importance.</field>
+        </record>
+    </data>
+</odoo>

@@ -59,7 +59,9 @@ services:
       NC_AI_GATEWAY_KEY: ${NC_AI_GATEWAY_KEY:-}
       NC_AI_PROVIDER: ${NC_AI_PROVIDER:-mock}
       NC_AI_API_KEY: ${NC_AI_API_KEY:-}
-      NC_AI_MODEL: ${NC_AI_MODEL:-claude-sonnet-4-5}
+      NC_AI_MODEL: ${NC_AI_MODEL:-claude-sonnet-5-6}
+      # Optional: a stronger model for "Think longer".
+      NC_AI_MODEL_DEEP: ${NC_AI_MODEL_DEEP:-}
       # Budgets are the spike's calibration starting points (§4), expected to be
       # tuned against real usage rather than guessed more precisely now.
       NC_AI_TOKEN_BUDGET: ${NC_AI_TOKEN_BUDGET:-100000}

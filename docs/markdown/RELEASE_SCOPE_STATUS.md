@@ -16,7 +16,7 @@ contains the Option A / Platform UX line). Target databases for the local upgrad
 | Dashboards: premium design system, KPI corrections, context band, PDF / Excel export, Sales and Invoicing analysis | `docs/markdown/DASHBOARD_ACCEPTANCE_MATRIX.md`; headless browser acceptance |
 | Overpaid settlement, filters, DB sorting, Owner document layout, Duplicate, chatter collapse | release commits; module tests; Arabic terms |
 | Option A tenant Owner least-privilege, Platform UX sprint | `docs/markdown/RELEASE_OPTION_A_AND_PLATFORM_UX.md` |
-| AI chat widget: curated prompts in five contexts, gate, private history, escape-first renderer, Arabic / RTL, XSS and isolation | `e2e/ai/acceptance_chat.js`, `acceptance_contexts.js`; module tests |
+| AI chat widget: curated prompts in five contexts, gate, private history, escape-first renderer, Arabic / RTL, XSS and isolation | `e2e/ai/acceptance_assistant.js`; module tests |
 | AI chat widget: **streaming** (gateway `/v1/stream`, Odoo route, incremental rendering, fallback to batch) | `e2e/ai/acceptance_stream.js`; gateway and module tests; see section 5 for what is NOT proven |
 | AI chat widget: no ORM forgery, server-side size caps, configurable transcript retention (cron), Arabic transcript and answer language | module tests (`test_chat_hardening.py`); browser checks |
 

@@ -79,7 +79,7 @@ serves no purpose.
 |---|---|---|
 | `NC_AI_PROVIDER` | `mock` | `mock` \| `anthropic`. Mock reaches nothing |
 | `NC_AI_API_KEY` | — | required for `anthropic`; fails at startup if empty |
-| `NC_AI_MODEL` | `claude-sonnet-4-5` | |
+| `NC_AI_MODEL` | `claude-sonnet-5-6` | |
 | `NC_AI_TOKEN_BUDGET` | `100000` | per tenant, per window |
 | `NC_AI_MAX_REQUESTS` | `60` | per tenant, per window |
 | `NC_AI_WINDOW_SECONDS` | `3600` | |
