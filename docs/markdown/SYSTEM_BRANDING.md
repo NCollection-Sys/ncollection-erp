@@ -227,7 +227,8 @@ company until somebody saves that page: the default is the dark navy bar and the
 * `res.company._nc_look_attributes()` turns them into attributes of `<html>` (`data-navbar-style`, `data-nc-*`) and the colour
   variables, on the web client only (`webclient_look`): the sign-in page, the portal, the public website and every PDF never get them.
 * `top_bar.scss` holds the looks: each one only sets `--nc-bar-*` tokens, and ONE set of rules draws the bar. The preview uses the
-  same rules, so it cannot differ from the real bar. `static/src/appearance/look.js` is the browser's twin of the Python method.
+  same rules, so it cannot differ from the real bar. `static/src/appearance/look.js` is the browser's twin of the Python method. `--nc-mark` (the small mark beside a name on a
+  coloured band) is decided there too: the second colour when the company has its own, else saffron.
 * Text on the bar, on a badge and on a button is white or dark by the luminance of what is behind it (measured from 4.1:1 up, over
   30 combinations of look and colour, white and black accents included).
 * Who may change it: the Appearance section of the settings policy, as before, enforced on write.

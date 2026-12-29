@@ -192,9 +192,23 @@ class ResCompany(models.Model):
             attributes['data-nc-page'] = '1'
         if self.nc_accent_surfaces:
             attributes['data-nc-surfaces'] = 'accent'
+        if self._nc_mark_color():
+            style.append('--nc-mark: %s;' % self._nc_mark_color())
         if style:
             attributes['style'] = ' '.join(style)
         return attributes
+
+    def _nc_mark_color(self):
+        """The small mark beside a name on a colour band (look.js: markOf): the company's own second colour; False (the
+        brand's saffron) when it chose none; the text's colour where saffron would sink into the accent."""
+        self.ensure_one()
+        accent, second = self._nc_bar_color(), self.nc_secondary_color
+        if second and _HEX_COLOR_RE.fullmatch(second) and second.upper() not in (accent.upper(), NC_DEFAULT_PRIMARY):
+            return second
+        red, green, blue = (int(accent[i:i + 2], 16) for i in (1, 3, 5))
+        top, low = max(red, green, blue), min(red, green, blue)
+        hue = 60 * (green - blue) / (top - low) if top == red and top > low else -1
+        return 'currentColor' if 15 <= hue <= 60 and top - low > 0.35 * top else False
 
     def _nc_document_color(self):
         """The brand colour printed documents use: the company's report colour, else its NCollection primary colour,

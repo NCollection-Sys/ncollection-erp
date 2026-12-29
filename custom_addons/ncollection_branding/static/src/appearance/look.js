@@ -27,6 +27,19 @@ export function accentOf(data) {
     return isColour(data.nc_system_accent) ? data.nc_system_accent : DEFAULT_ACCENT;
 }
 
+/** The small mark beside a name on a colour band: the company's own second colour; nothing (the brand's saffron) when it
+ *  chose none; the text's colour where saffron would sink into an accent of the same family. */
+export function markOf(data, accent) {
+    const second = data.nc_secondary_color;
+    if (isColour(second) && ![accent.toUpperCase(), DEFAULT_BUTTONS].includes(second.toUpperCase())) {
+        return second;
+    }
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16));
+    const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
+    const hue = max === r && max > min ? (60 * (g - b)) / (max - min) : -1;
+    return hue >= 15 && hue <= 60 && max - min > 0.35 * max ? "currentColor" : null;
+}
+
 /** {attributes, properties}: null = "take it away", so an element never keeps half of its earlier look. */
 export function lookOf(data) {
     const colour = (name) => (isColour(data[name]) ? data[name] : null);
@@ -47,6 +60,7 @@ export function lookOf(data) {
             "--nc-color-secondary": colour("nc_secondary_color") || accent,
             "--nc-bar-own": colour("nc_bar_background"),
             "--nc-page-own": colour("nc_page_color"),
+            "--nc-mark": markOf(data, accent),
         },
     };
 }

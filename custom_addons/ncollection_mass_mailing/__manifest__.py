@@ -2,7 +2,7 @@
 # (proprietary NCollection module — same exemption the other ncollection_* modules carry.)
 {
     'name': 'NCollection Email Marketing',
-    'version': '19.0.1.16.0',
+    'version': '19.0.1.17.0',
     'category': 'Marketing/Email Marketing',
     'summary': 'Campaign include / exclude, Import from Contacts, linked contact data, and the Email Marketing '
                'dashboard',
@@ -44,6 +44,10 @@
             'ncollection_mass_mailing/static/src/contact/one_history.js',
             'ncollection_mass_mailing/static/src/contact/one_history.xml',
             'ncollection_mass_mailing/static/src/sent/*',
+            'ncollection_mass_mailing/static/src/lists/list_band.scss',
+        ],
+        'web.assets_web_dark': [
+            'ncollection_mass_mailing/static/src/dashboard/dashboard.dark.scss',
         ],
     },
     'auto_install': True,

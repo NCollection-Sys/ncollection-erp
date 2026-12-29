@@ -1,13 +1,15 @@
 /** @odoo-module **/
 // Email Marketing dashboard (ncollection_mass_mailing). Every number comes from nc_dashboard_data (server-side
 // aggregation of the database's own records, bounded); a rate the data cannot support is shown as "n/a", never 0.
-import { Component, onMounted, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, onWillUpdateProps, useRef, useState } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
+import { cookie } from "@web/core/browser/cookie";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { loadBundle } from "@web/core/assets";
 import { _t } from "@web/core/l10n/translation";
 import { localization } from "@web/core/l10n/localization";
-import { formatDateTime, deserializeDateTime } from "@web/core/l10n/dates";
+import { formatDate, formatDateTime, deserializeDate, deserializeDateTime } from "@web/core/l10n/dates";
 import { formatInteger } from "@web/views/fields/formatters";
 import { NcInboxFeed } from "./inbox_feed";
 
@@ -22,14 +24,14 @@ const STATES = [["", _t("All Statuses")], ["draft", _t("Draft")], ["in_queue", _
 const EMAIL_SOURCES = [["all", _t("All Emails")], ["campaign", _t("Campaign Emails")], ["individual", _t("Individual Emails")]];
 const SOURCES = [["", _t("All Sources")], ["manual", _t("Added manually")], ["import", _t("Imported from a file")],
     ["contacts", _t("Linked from Contacts")], ["crm", _t("From CRM")], ["none", _t("Not recorded")]];
-// calm palette, readable in both themes (the same tones as the KPI cards, dashboard.scss)
-const C = { blue: "#2f5c9e", teal: "#1f8a7a", amber: "#b5832a", red: "#b04545", grey: "#8a94a6", violet: "#6b5aa6" };
+// the brand's petrol shades and saffron, readable in both themes (the same tones as the KPI cards, dashboard.scss)
+const C = { blue: "#0d7fa5", teal: "#2a93b6", amber: "#f4a62a", red: "#c8553d", grey: "#7f8f9c", violet: "#4fb6d6" };
 const LABELS = {
     sent: _t("Emails Sent"), delivered: _t("Delivered"), opened: _t("Opened"), clicked: _t("Clicked"),
     bounced: _t("Bounced"), unsubscribed: _t("Unsubscribed"),
     queued: _t("queued"), byRule: _t("not sent by rule"), deliveryRate: _t("delivery rate"),
     openRate: _t("open rate"), clickRate: _t("click rate"), bounceRate: _t("bounce rate"), failed: _t("failed"),
-    blacklisted: _t("blacklisted"), notTracked: _t("Not tracked"),
+    blacklisted: _t("blacklisted"), justNow: _t("Updated just now"), notTracked: _t("Not tracked"),
     campaignOnly: _t("campaign e-mails only"), openUnknown: _t("opening not known"),
     sentHint: _t("Every e-mail that left in the period: campaigns, individual e-mails and your Sent folder"),
     deliveredHint: _t("Sent, and no failure came back ÷ Sent"),
@@ -38,9 +40,47 @@ const LABELS = {
     unsubscribedHint: _t("List opt-outs recorded in the period ÷ delivered campaign e-mails"),
 };
 
+/** A figure that counts up when it appears or changes; at once where motion is unwanted or nobody is watching. */
+export class NcCountUp extends Component {
+    static template = "ncollection_mass_mailing.CountUp";
+    static props = { value: { optional: true }, fallback: { type: String, optional: true } };
+
+    setup() {
+        this.state = useState({ text: this.text(this.props.value) });
+        onMounted(() => this.run(0, this.props.value));
+        onWillUpdateProps((next) => {
+            if (next.value !== this.props.value) {
+                this.run(Number(this.props.value) || 0, next.value);
+            }
+        });
+        onWillUnmount(() => browser.cancelAnimationFrame(this.frame));
+    }
+    text(value) {
+        return value === null || value === undefined ? this.props.fallback || "—" : formatInteger(Number(value));
+    }
+    run(from, value) {
+        browser.cancelAnimationFrame(this.frame);
+        const to = Number(value);
+        const still = document.hidden || browser.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (value === null || value === undefined || !to || still) {
+            this.state.text = this.text(value);
+            return;
+        }
+        const start = performance.now();
+        const step = (now) => {
+            const part = Math.min(1, Math.max(0, (now - start) / 800));
+            this.state.text = this.text(Math.round(from + (to - from) * (1 - (1 - part) ** 3)));
+            if (part < 1) {
+                this.frame = browser.requestAnimationFrame(step);
+            }
+        };
+        step(start);
+    }
+}
+
 export class NcMarketingDashboard extends Component {
     static template = "ncollection_mass_mailing.Dashboard";
-    static components = { NcInboxFeed };
+    static components = { NcInboxFeed, NcCountUp };
     static props = ["*"];
 
     setup() {
@@ -63,19 +103,27 @@ export class NcMarketingDashboard extends Component {
         this.sources = SOURCES;
         this.emailSources = EMAIL_SOURCES;
         this.labels = LABELS;
+        const dark = cookie.get("color_scheme") === "dark" ? "#dark" : "";
+        this.heroIcon = `/ncollection_core/static/src/home/icons/email.svg${dark}`;
         this.state = useState({
             loading: true, error: "", data: null, options: { mailings: [], lists: [], users: [], tags: [] },
             filters: { period: "last_30", date_from: "", date_to: "", state: "", source: "", email_source: "all", mailing_ids: [],
                        list_ids: [], user_ids: [], tag_ids: [] },
-            more: false, sort: "sent_date", direction: "desc",
+            loadedAt: null, now: Date.now(), more: false, sort: "sent_date", direction: "desc",
         });
         onWillStart(async () => {
             await loadBundle("web.chartjs_lib");
             this.state.options = await this.orm.call("ncollection.marketing.dashboard", "nc_dashboard_options", []);
             await this.load(false);
         });
-        onMounted(() => this.renderCharts());
-        onWillUnmount(() => this.destroyCharts());
+        onMounted(() => {
+            this.renderCharts();
+            this.clock = browser.setInterval(() => (this.state.now = Date.now()), 60000);
+        });
+        onWillUnmount(() => {
+            browser.clearInterval(this.clock);
+            this.destroyCharts();
+        });
     }
 
     // ---------------------------------------------------------------- data
@@ -93,6 +141,7 @@ export class NcMarketingDashboard extends Component {
                 return; // an older answer arriving after a newer request is ignored
             }
             this.state.data = data;
+            this.state.loadedAt = this.state.now = Date.now();
         } catch (error) {
             if (ticket === this.ticket) {
                 this.state.error = error.data?.message || String(error);
@@ -178,16 +227,38 @@ export class NcMarketingDashboard extends Component {
     }
     /** Under Opened: how many delivered e-mails are left out of the rate because nobody can know if they were opened. */
     openedFoot(k) {
-        const base = `${this.rate(k.open_rate)} ${this.labels.openRate}`;
+        const base = this.labels.openRate;
         return k.open_unknown ? `${base} · ${this.num(k.open_unknown)} ${this.labels.openUnknown}` : base;
     }
     /** Under Clicked: only campaign e-mails have tracked links. */
     clickedFoot(k) {
-        const base = `${this.rate(k.click_rate)} ${this.labels.clickRate}`;
+        const base = this.labels.clickRate;
         return k.individual_sent ? `${base} · ${this.labels.campaignOnly}` : base;
     }
     rate(value) {
         return value === null || value === undefined ? _t("n/a") : `${value}%`;
+    }
+    /** The rate beside a KPI figure: always "82.5%"; "n/a" where the period has no denominator. */
+    ratePill(value) {
+        return value === null || value === undefined ? _t("n/a") : `${Number(value).toFixed(1)}%`;
+    }
+    day(value) {
+        return value ? formatDate(deserializeDate(value).reconfigure({ numberingSystem: "latn" })) : "";
+    }
+    /** How old the figures on the screen are. */
+    get updated() {
+        const minutes = Math.floor((this.state.now - (this.state.loadedAt || this.state.now)) / 60000);
+        return minutes < 1 ? this.labels.justNow : _t("Updated %s min ago", minutes);
+    }
+    /** The small trend line of a card: the period's own figures, drawn in a 96 x 28 box. */
+    spark(values) {
+        const v = values.length > 1 ? values.map(Number) : [Number(values[0] || 0), Number(values[0] || 0)];
+        const max = Math.max(...v);
+        const min = Math.min(...v);
+        return v.map((y, i) => {
+            const height = max === min ? (max ? 0.5 : 0) : (y - min) / (max - min);
+            return `${i ? "L" : "M"}${((i * 96) / (v.length - 1)).toFixed(1)} ${(25 - height * 21).toFixed(1)}`;
+        }).join("");
     }
     /** Width of a KPI card's rate meter (0-100), from the server's rate; no rate = an empty meter, never invented. */
     pct(value) {

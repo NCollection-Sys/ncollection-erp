@@ -22,6 +22,7 @@ nothing of another tenant is reachable; no result is cached across users or data
 from datetime import datetime, time, timedelta
 
 import pytz
+from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
@@ -155,6 +156,26 @@ class NcMarketingDashboard(models.AbstractModel):
                                SQL.identifier(alias), tuple(f['tag_ids'])))
         return SQL(" AND ").join(clauses)
 
+    @api.model
+    def _nc_trend(self, f, series, optouts):
+        """The small line of every KPI card: one figure per day / week / month of the period, 0 where nothing was."""
+        step = relativedelta(**{{'day': 'days', 'week': 'weeks', 'month': 'months'}[f['group']]: 1})
+        start = f['date_from']
+        if f['group'] == 'week':
+            start -= timedelta(days=start.weekday())
+        elif f['group'] == 'month':
+            start = start.replace(day=1)
+        days = []
+        while start <= f['date_to']:
+            days.append(start.isoformat())
+            start += step
+        rows = {r['d']: r for r in series}
+        gone = {r['d']: r['unsubscribed'] for r in optouts}
+        trend = {key: [rows.get(day, {}).get(key) or 0 for day in days]
+                 for key in ('sent', 'delivered', 'opened', 'clicked', 'bounced')}
+        trend['unsubscribed'] = [gone.get(day, 0) for day in days]
+        return trend
+
     def _q(self, query):
         self.env.cr.execute(query)
         return self.env.cr.dictfetchall()
@@ -246,6 +267,14 @@ class NcMarketingDashboard(models.AbstractModel):
               FROM mailing_subscription s WHERE s.create_date >= %s AND s.create_date < %s %s GROUP BY 1 ORDER BY 1""",
                            unit, f['tz'], f['ts_from'], f['ts_to'],
                            SQL("AND s.list_id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))
+        optouts = self._q(SQL("""
+            SELECT to_char(date_trunc(%s, timezone(%s, s.opt_out_datetime AT TIME ZONE 'UTC')), 'YYYY-MM-DD') AS d,
+                   count(*) AS unsubscribed
+              FROM mailing_subscription s
+             WHERE s.opt_out AND s.opt_out_datetime >= %s AND s.opt_out_datetime < %s %s GROUP BY 1""",
+                              unit, f['tz'], f['ts_from'], f['ts_to'],
+                              SQL("AND s.list_id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))
+        trend = self._nc_trend(f, series, [] if f['email_source'] == 'individual' else optouts)
         # ---- campaigns (performance table, bounded)
         campaigns = self._q(SQL("""
             SELECT m.id, m.subject AS name, m.state, m.schedule_date, m.sent_date,
@@ -323,7 +352,8 @@ class NcMarketingDashboard(models.AbstractModel):
         return {
             'filters': {k: (fields.Date.to_string(v) if k in ('date_from', 'date_to') else v) for k, v in f.items()
                         if k not in ('ts_from', 'ts_to', 'companies')},
-            'kpis': kpis, 'audience': aud, 'engagement': engagement, 'series': series, 'growth': growth,
+            'kpis': kpis, 'audience': aud, 'engagement': engagement, 'series': series, 'trend': trend,
+            'growth': growth,
             'subscriptions': subs, 'campaigns': campaigns, 'lists': lists, 'recent_people': recent_people,
             'recent_companies': recent_companies, 'engaged_people': engaged_people,
             'engaged_companies': engaged_companies, 'activity': activity,

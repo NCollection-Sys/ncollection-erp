@@ -45,6 +45,16 @@ class TestCompanyLook(TransactionCase):
         self.assertEqual(look['data-nc-buttons'], 'accent')
         self.assertEqual(look['style'], '--nc-color-secondary: #7A1F3D;')
 
+    def test_the_mark_beside_a_name(self):
+        """--nc-mark: the company's own second colour, nothing (saffron) by default, the text's colour on orange."""
+        cases = (('#0D7FA5', '#0D7FA5', None), ('#8A1538', False, None), ('#8A1538', '#8A1538', None),
+                 ('#1E7B4F', '#C0392B', '#C0392B'), ('#F2A03C', False, 'currentColor'))
+        for accent, second, mark in cases:
+            self.company.write({'nc_primary_color': accent, 'nc_secondary_color': second})
+            style = self.company._nc_look_attributes().get('style', '')
+            found = re.search(r'--nc-mark: ([^;]+);', style)
+            self.assertEqual(found and found.group(1), mark, (accent, second))
+
     def test_only_a_plain_colour_is_ever_stored(self):
         for name in ('nc_bar_background', 'nc_page_color'):
             for value in ('red', '#fff', '#12345', '#123456;}', 'url(x)'):

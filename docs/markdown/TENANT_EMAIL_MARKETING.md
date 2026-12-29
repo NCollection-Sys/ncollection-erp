@@ -181,6 +181,15 @@ optional columns (hidden by default); nothing about blacklisting, bounces or uns
 ## Sent e-mails, list figures and one contact form (2026-12-29)
 
 ### The Sent e-mails page (`/odoo/sent-emails`)
+The dashboard opens on **Campaign performance**: a header with the period, the number of campaigns and when the figures were
+read, then six cards on one line (three on a narrow page, two on a phone). Each card has its rate and a small line of the same
+period from the server (`trend`: one point per day, week or month, 0 where nothing happened), so a card's line always adds up
+to its figure. Numbers count up only where the reader's system allows motion.
+
+**Mailing Lists** shows each list's name on a band of the company's colour (`--brand`; the mark beside it is the company's second
+colour, or saffron). The text turns dark on a light colour by itself. The row is laid out from its own width, so an open
+sidebar or a phone never makes two columns overlap; Odoo's second "Contacts" number, a repeat of Total Contacts, is hidden.
+
 A dashboard card (and "E-mails Sent" on a mailing list) opens the e-mails themselves, not a status list: rows on one side,
 the chosen e-mail on the other with its content and, **under it, its status per recipient** (sent, opened, clicked, answered,
 not delivered + the server's reason, each with its time). Tabs by status, search by recipient or subject. Content is shown

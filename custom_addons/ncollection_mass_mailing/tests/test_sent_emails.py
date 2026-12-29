@@ -3,6 +3,8 @@
 opens, individual e-mails included, and each e-mail shows its content and its status."""
 from datetime import timedelta
 
+from lxml import etree
+
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
@@ -99,6 +101,30 @@ class TestSentEmails(MailCommon):
         k = self._kpis(**only)
         self.assertEqual((k['sent'], k['individual_sent'], self._list(filters=only)['total']), (3, 0, 3))
         self.assertEqual(self._kpis(email_source='individual', **only)['sent'], 0)
+
+    def test_the_line_of_every_card_adds_up_to_its_figure(self):
+        """One point per day / week / month of the period, 0 where nothing happened: never a gap closed up."""
+        self._campaign()
+        self._individual(self.contacts[0])
+        cases = (('last_30', 'day', 30), ('last_30', 'week', (5, 6)), ('this_year', 'month', None))
+        for period, group, points in cases:
+            data = self.Dashboard.nc_dashboard_data({'period': period, 'group': group})
+            trend = data['trend']
+            for key in ('sent', 'delivered', 'opened', 'clicked', 'bounced', 'unsubscribed'):
+                self.assertEqual(sum(trend[key]), data['kpis'][key] or 0, (period, group, key))
+                self.assertEqual(len(trend[key]), len(trend['sent']))
+            if points:
+                self.assertIn(len(trend['sent']), points if isinstance(points, tuple) else (points,))
+            else:
+                self.assertEqual(len(trend['sent']), int(data['filters']['date_to'][5:7]))
+
+    def test_the_mailing_lists_page_shows_the_contacts_once(self):
+        arch = self.env['mailing.list'].get_view(view_type='kanban')['arch']
+        card = etree.fromstring(arch).find('.//t[@t-name="card"]')
+        again = card.find('.//a[@name="action_view_contacts_email"]')
+        self.assertEqual(again.get('invisible'), '1')
+        self.assertTrue(card.findall('.//button[@name="action_view_contacts"]'))
+        self.assertIn('o_nc_list_band', card.find('div/div').get('class'))
 
     def test_an_email_to_two_people_is_one_email(self):
         partners = self.contacts[0]._nc_recipient_partner(self.contacts[0].email_normalized)

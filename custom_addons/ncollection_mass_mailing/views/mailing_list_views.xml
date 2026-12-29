@@ -7,9 +7,29 @@
         <field name="model">mailing.list</field>
         <field name="inherit_id" ref="mass_mailing.mailing_list_view_kanban"/>
         <field name="arch" type="xml">
-            <!-- six figures on one line: the box takes what the name and the buttons leave -->
-            <xpath expr="//div[hasclass('o_mailing_list_kanban_stats')]" position="attributes">
-                <attribute name="class" remove="col-lg-5" add="col-lg flex-lg-nowrap gap-lg-2" separator=" "/>
+            <!-- the parts of the row, placed by static/src/lists/list_band.scss from the room the row really has -->
+            <xpath expr="//t[@t-name='card']/div" position="attributes">
+                <attribute name="class" add="o_nc_list_row" separator=" "/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/div/div[2]" position="attributes">
+                <attribute name="class" add="o_nc_list_total" separator=" "/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/div/div[4]" position="attributes">
+                <attribute name="class" add="o_nc_list_buttons" separator=" "/>
+            </xpath>
+            <!-- the same number again, next to Total Contacts: hidden, so other modules can still place theirs around it -->
+            <xpath expr="//a[@name='action_view_contacts_email']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- the list's name on a band of the company's colour (static/src/lists/list_band.scss) -->
+            <xpath expr="//t[@t-name='card']/div/div[1]" position="attributes">
+                <attribute name="class" add="o_nc_list_band" separator=" "/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/div/div[1]/span" position="attributes">
+                <attribute name="dir">auto</attribute>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/div/div[1]/span" position="before">
+                <span class="o_nc_list_mark" aria-hidden="true"/>
             </xpath>
             <xpath expr="//a[@name='action_view_mailings']" position="before">
                 <a class="me-sm-0 me-3 fs-4 fw-light lh-1 text-truncate" tabindex="-1"

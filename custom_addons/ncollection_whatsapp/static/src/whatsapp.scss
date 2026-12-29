@@ -61,5 +61,6 @@
 // a phone number starts with its + in Arabic too, on the side where the other values start
 .nc_wa_number, .nc_wa_number input {
     unicode-bidi: plaintext;
-    text-align: left;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
 }

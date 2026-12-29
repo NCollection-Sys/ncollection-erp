@@ -1,0 +1,108 @@
+// Mailing Lists: the list's name on a full-width band, and columns that never run into each other: the row is laid out
+// from its OWN width (container query), so an open sidebar or a phone counts, not only the window.
+// Every shade is made from the company's own colour, --brand (Company > Appearance), so the band follows it at once,
+// in the live preview and after a save. The text is white, or near-black on a very light colour: the same rule as the
+// top bar's --nc-bar-ink (ncollection_branding, top_bar.scss).
+.o_kanban_mailing_list .o_kanban_record:has(.o_nc_list_band) {
+    container: nc-list / inline-size;
+    // the padding of the row itself (Odoo names the horizontal one again, with another value, inside the row)
+    --lb-pad-y: var(--KanbanRecord-padding-v, .5rem);
+    --lb-pad-x: var(--KanbanRecord-padding-h, .5rem);
+    padding: var(--lb-pad-y) var(--lb-pad-x);
+    --lb: var(--brand, var(--nc-color-primary, #0D7FA5));
+    --lb-ink: #fff;
+    --lb-far: #001018;
+    @supports (color: color(from red srgb-linear r g b)) {
+        --lb-ink: color(from var(--lb) srgb-linear clamp(0.003, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.005, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1) clamp(0.010, (0.19 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1));
+        --lb-far: color(from var(--lb) srgb-linear clamp(0.0003, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.005, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1) clamp(0.010, ((0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.19) * 9999, 1));
+    }
+    --lb-start: color-mix(in oklab, var(--lb) 72%, var(--lb-far));
+    --lb-mid: var(--lb);
+    --lb-stop: 70%;
+    --lb-end: color-mix(in oklab, var(--lb) 85%, #fff);
+    &:is(:hover, :focus-within) {
+        --lb-start: color-mix(in oklab, var(--lb) 55%, var(--lb-far));
+        --lb-mid: color-mix(in oklab, var(--lb) 72%, var(--lb-far));
+        --lb-stop: 55%;
+        --lb-end: var(--lb);
+    }
+
+    .o_nc_list_band {
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        min-inline-size: 0;
+        color: var(--lb-ink);
+        background: linear-gradient(90deg, var(--lb-start), var(--lb-mid) var(--lb-stop), var(--lb-end));
+        &:dir(rtl) { background: linear-gradient(270deg, var(--lb-start), var(--lb-mid) var(--lb-stop), var(--lb-end)); }
+
+        // as wide as the name, no wider: it stays beside the mark in both directions, and a long one is cut at its own end (dir="auto")
+        > .text-truncate { flex: 0 1 auto; min-inline-size: 0; font-weight: 700 !important; letter-spacing: -.01em; }
+        .o_field_widget, .o_field_widget span { color: inherit; }
+    }
+    .o_nc_list_mark {
+        flex: none;
+        inline-size: 6px;
+        block-size: 26px;
+        border-radius: 4px;
+        background: linear-gradient(180deg, color-mix(in oklab, var(--nc-mark, #F4A62A) 55%, #fff), var(--nc-mark, #F4A62A));
+        box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+        transition: inline-size .35s cubic-bezier(.2, .8, .2, 1);
+    }
+    &:hover .o_nc_list_mark { inline-size: 10px; }
+}
+
+// Phones first: the band is the card's header, then the total, then the figures in threes.
+.o_kanban_mailing_list .o_kanban_record .o_nc_list_row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem 1rem !important;
+    align-items: center;
+    > * { order: 0 !important; inline-size: auto; max-inline-size: none; padding-inline: 0; margin: 0 !important; }
+    > .o_nc_list_band {
+        grid-column: 1 / -1;
+        min-block-size: 54px;
+        margin: calc(var(--lb-pad-y) * -1) calc(var(--lb-pad-x) * -1) 0 !important;
+        padding-inline: 1.25rem 1.1rem;
+        > .text-truncate { font-size: 1.15rem !important; }
+    }
+    .o_nc_list_total {
+        white-space: nowrap;
+        > div { align-items: center; }
+        .o_mailing_list_kanban_button { line-height: 1.3 !important; }
+        .o_mailing_list_kanban_big_nb.o_mailing_list_kanban_big_nb { font-size: 2.5rem; line-height: 1; }
+    }
+    .o_mailing_list_kanban_stats.o_mailing_list_kanban_stats {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .75rem;
+        > hr { display: none !important; }
+        > a { inline-size: auto !important; min-inline-size: 0; margin: 0 !important; font-size: 1rem !important; line-height: 1.3 !important; }
+    }
+    .o_nc_list_buttons { justify-content: flex-end; }
+}
+@container nc-list (min-width: 720px) {
+    .o_kanban_mailing_list .o_kanban_record .o_nc_list_row {
+        grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+        // one line, equal columns, none narrower than its own words
+        .o_mailing_list_kanban_stats.o_mailing_list_kanban_stats {
+            grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: .5rem;
+        }
+        .o_nc_list_buttons { display: flex !important; flex-direction: column; align-items: stretch; }
+    }
+}
+@container nc-list (min-width: 1000px) {
+    .o_kanban_mailing_list .o_kanban_record .o_nc_list_row {
+        gap: .75rem 1rem !important;
+        grid-template-columns: minmax(12rem, 23%) 9.5rem minmax(0, 1fr) auto;
+        > .o_nc_list_band {
+            grid-column: auto;
+            min-block-size: 86px;
+            margin-block-end: calc(var(--lb-pad-y) * -1) !important;
+            margin-inline-end: 0 !important;
+            > .text-truncate { font-size: 1.3rem !important; }
+        }
+    }
+}
+@media (prefers-reduced-motion: reduce) { .o_kanban_mailing_list .o_nc_list_mark { transition: none !important; } }

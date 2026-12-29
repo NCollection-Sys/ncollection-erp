@@ -3297,12 +3297,6 @@ msgstr "رسالة"
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
-#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
-msgid "E-mail performance"
-msgstr "أداء البريد"
-
-#. module: ncollection_mass_mailing
-#. odoo-javascript
 #: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
 msgid "E-mail status"
 msgstr "حالة الرسالة"
@@ -3434,3 +3428,20 @@ msgstr "القراءة غير معروفة"
 msgid "Email"
 msgstr "البريد الإلكتروني"
 
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "Updated just now"
+msgstr "محدّث الآن"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "Updated %s min ago"
+msgstr "محدّث منذ %s دقيقة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Campaign details"
+msgstr "تفاصيل الحملات"
