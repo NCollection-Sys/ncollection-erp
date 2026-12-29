@@ -93,11 +93,12 @@ class MailingContactWorkflow(models.Model):
         return partner
 
     # ------------------------------------------------------------------ R09
-    # ONE source: the messages of this contact's own chatter (``mail.message`` on ``mailing.contact``), the same
-    # records the user reads in the form. The latest meaningful one wins: newest ``date``, then highest id (a
-    # deterministic tie-break). Recomputed - never "moved forward" - whenever a message of the contact is created,
-    # posted (recipients are linked AFTER the message row exists, which is why an e-mail used to count as a plain
-    # message), edited or deleted. Future scheduled activities are not messages; a completed one is.
+    # ONE source: the history the user reads in the contact's form: the messages of the mailing contact and of its
+    # Contact (mailing_contact_unified.py; not those of a Contact kept to one company, as this list is not). The
+    # latest meaningful one wins: newest ``date``, then highest id (a deterministic tie-break). Recomputed - never
+    # "moved forward" - whenever a message of the contact is created, posted (recipients are linked AFTER the message
+    # row exists, which is why an e-mail used to count as a plain message), edited or deleted. Future scheduled
+    # activities are not messages; a completed one is.
     _NC_MEANINGFUL = ('email', 'comment', 'email_outgoing')
 
     @api.model
@@ -145,14 +146,22 @@ class MailingContactWorkflow(models.Model):
         self.env['mail.message'].flush_model()
         contacts.flush_recordset()
         self.env.cr.execute("""
-            SELECT DISTINCT ON (res_id) res_id, id FROM mail_message
-             WHERE model = 'mailing.contact' AND res_id = ANY(%s)
-               AND (message_type = ANY(%s) OR mail_activity_type_id IS NOT NULL OR nc_trace_id IS NOT NULL)
-          ORDER BY res_id, date DESC, id DESC""", [contacts.ids, list(self._NC_MEANINGFUL)])
+            WITH thread AS (
+                SELECT id, 'mailing.contact' AS model, id AS res_id FROM mailing_contact WHERE id = ANY(%(ids)s)
+                UNION ALL
+                SELECT c.id, 'res.partner', p.id FROM mailing_contact c JOIN res_partner p ON p.id = c.partner_id
+                 WHERE c.id = ANY(%(ids)s)
+                   AND (p.company_id IS NULL OR (SELECT count(*) FROM res_company) = 1))
+            SELECT DISTINCT ON (t.id) t.id, m.id FROM thread t
+              JOIN mail_message m ON m.model = t.model AND m.res_id = t.res_id
+             WHERE m.message_type = ANY(%(types)s) OR m.mail_activity_type_id IS NOT NULL
+                OR m.nc_trace_id IS NOT NULL
+          ORDER BY t.id, m.date DESC, m.id DESC""", {'ids': contacts.ids, 'types': list(self._NC_MEANINGFUL)})
         latest = dict(self.env.cr.fetchall())
         # one recordset: the winners share one prefetch (no query per contact)
-        Message = self.env['mail.message'].sudo().browse(list(latest.values()))
-        winners = {message.res_id: message for message in Message}
+        Message = self.env['mail.message'].sudo().browse(list(set(latest.values())))
+        by_id = {message.id: message for message in Message}
+        winners = {contact_id: by_id[message_id] for contact_id, message_id in latest.items()}
         changed = 0
         for contact in contacts:
             message = winners.get(contact.id, Message.browse())
@@ -197,7 +206,9 @@ class MailingContactWorkflow(models.Model):
     def action_nc_open_last_activity(self):
         """Open the contact with its chatter scrolled to, and highlighting, the exact Last Activity message."""
         self.ensure_one()
-        url = '/odoo/mailing.contact/%d' % self.id
+        partner = self.partner_id
+        url = '/odoo/res.partner/%d' % partner.id if partner and partner.has_access('read') \
+            else '/odoo/mailing.contact/%d' % self.id
         if self.nc_last_message_id:
             url += '?highlight_message_id=%d' % self.nc_last_message_id.id
         return {'type': 'ir.actions.act_url', 'url': url, 'target': 'self'}
@@ -208,15 +219,21 @@ class MailMessageLastActivity(models.Model):
 
     @api.model
     def _nc_contacts_of(self, messages):
-        ids = {m.res_id for m in messages.sudo() if m.model == 'mailing.contact' and m.res_id}
-        return self.env['mailing.contact'].sudo().browse(sorted(ids))
+        ids, partner_ids = set(), set()
+        for m in messages.sudo():
+            if m.res_id and m.model in ('mailing.contact', 'res.partner'):
+                (ids if m.model == 'mailing.contact' else partner_ids).add(m.res_id)
+        contacts = self.env['mailing.contact'].sudo().browse(sorted(ids))
+        if partner_ids:
+            contacts |= contacts.search([('partner_id', 'in', sorted(partner_ids))])
+        return contacts
 
     @api.model_create_multi
     def create(self, vals_list):
         messages = super().create(vals_list)
         if self.env.context.get('nc_skip_last_activity'):   # the caller recomputes once for the whole batch
             return messages
-        if any(vals.get('model') == 'mailing.contact' for vals in vals_list):
+        if any(vals.get('model') in ('mailing.contact', 'res.partner') for vals in vals_list):
             self._nc_contacts_of(messages)._nc_recompute_last_activity()
         return messages
 

@@ -50,8 +50,8 @@ Clearing one needs a platform technical administrator, on the person's own reque
 - `mailing.contact.partner_id` links a mailing contact to one contact. The contact's data (company, phone, address,
   website, reference, tags, social profiles) is READ through it, live, with the user's own rights
   (`related_sudo=False`): never copied, so it cannot drift. Notes are not exposed (internal, possibly confidential).
-- Name and email stay the mailing contact's own: a later change of the contact's email does not silently re-target
-  mail (documented choice; re-link to follow it).
+- **One contact** (19.0.1.16.0): a mailing contact and its linked contact are shown and edited as ONE, in the Contacts
+  form (see "One contact, one form" below). Name, email, company, country and tags follow an edit made on either side.
 - **Import from Contacts** (Mailing List form): pick people (search, filters, select all; people already on the list
   are not offered), and confirm they agreed to receive marketing email (required: joining a list subscribes them). Each person is the existing LINKED mailing contact, else an unlinked one with the same email (now
   linked), else a new one. Only a NEW list membership is created; no subscription, opt-out or blacklist entry is
@@ -72,7 +72,8 @@ server is refused on the server (no spoofing). **Default Sending Configuration**
 preselected on new mailings. Send, Send to selected and the queue cron all pass `_action_send_mail`: a mailing whose
 configuration was archived or deleted is returned to draft with a chatter note and is never sent through another server.
 
-**Last Activity** on a mailing contact is the newest meaningful message of the contact's OWN chatter (e-mail sent,
+**Last Activity** on a mailing contact is the newest meaningful message of the contact, whether it was written on the
+Contact or on its mailing contact (e-mail sent,
 e-mail received, note, activity done, message; ties broken by the later id), shown as `Type: description` (the body,
 never the auto-subject that equals the contact's name). Planned activities do not count. It is recomputed on post,
 receive, edit and delete of a message, one SQL query per batch, and stored, so sorting and filtering stay server-side.
@@ -94,20 +95,28 @@ All numbers are server-side aggregations of the database's own records (`ncollec
 (top lists, 50 campaigns, 15 activity rows, a period of at most ten years), for Email Marketing users only (checked
 on the server). Test sends are excluded.
 
+**Every sent e-mail is counted, as the Sent folder shows it** (19.0.1.16.0): campaign e-mails, individual e-mails and the
+Sent rows of the user's own mailboxes (another member's mailbox is never counted or shown). One e-mail is one row: the
+same Message-ID is never counted twice. An e-mail with no recipient (Odoo's digest to a user who has no address) never
+left, so it is neither recorded, counted nor listed. One SQL set (`models/sent_emails.py`, `_nc_sent`) feeds the cards, the charts, the
+mailing-list figures and the *Sent e-mails* page, so a card's number is the number of rows it opens.
+
 | Metric | Definition |
 |---|---|
-| Sent | traces handed to the mail server (Sent, Delivered, Opened, Replied, Bounced) |
-| Delivered | Delivered + Opened + Replied (Odoo's "delivered"); rate = Delivered ÷ (all traces − cancelled), Odoo's own |
-| Opened | Opened + Replied: a tracking image was loaded, NOT a guaranteed read; rate = Opened ÷ (all − cancelled − bounced − failed), Odoo's own; "Not tracked" while nothing was ever recorded |
-| Clicked | a tracked link was clicked; rate as for Opened (Odoo's clicks ratio) |
-| Bounced / Failed | Bounced (rate = Bounced ÷ (all − cancelled − failed), Odoo's own) / Exception |
+| Sent | every e-mail that left: campaigns, individual e-mails, the user's Sent folder |
+| Delivered | sent, and no failure came back (not a proof of delivery); rate = Delivered ÷ Sent |
+| Opened | a tracking image was loaded, or it was answered: NOT a guaranteed read; rate = Opened ÷ the e-mails whose opening can be known (an individual e-mail sent before opening was tracked, or one copy shared by several addresses, is "Opening not known", never "Unread") |
+| Clicked | a tracked link was clicked; campaign e-mails only; rate = Clicked ÷ delivered campaign e-mails |
+| Bounced / Failed | a failure came back (rate = Bounced ÷ Sent) / the mail server refused it |
 | Not sent by rule | Cancelled: blacklisted, opted out, duplicate, invalid email |
-| Unsubscribed | list opt-outs recorded in the period; rate = Unsubscribed ÷ Delivered |
+| Unsubscribed | list opt-outs recorded in the period; rate = Unsubscribed ÷ delivered campaign e-mails |
 | Refused marketing | mailing contacts whose email unsubscribed from a mailing that reached them only by inclusion |
 | Contacted | an email a mailing was actually SENT to (being on a list is not being contacted); people = distinct emails, companies = distinct company of the linked contact or of the mailing contact |
 | Eligible | valid email, not blacklisted, subscribed to at least one list |
 
-A rate whose denominator is 0 is "n/a", never 0. So a campaign shows the same rates here and on its own form.
+A rate whose denominator is 0 is "n/a", never 0. A campaign's own form keeps Odoo's ratios. The list and tag filters mean
+"sent to a contact of that list / with that tag", whichever way it was sent; the campaign, status and owner filters are
+about campaigns, so they leave campaign e-mails only.
 Periods are the user's own days (their timezone), compared as plain time ranges so the timestamp indexes are used.
 Names and companies of linked contacts are shown only for contacts of the user's own companies. Filters: period presets and custom range, campaign, list, status,
 owner, contact source, tags; active filters are shown as chips; Reset. KPI cards, the campaign table and the lists
@@ -168,6 +177,32 @@ Last Activity timestamp (header "Open Activity" / "فتح النشاط"; sorting
 opens the exact message (`action_nc_open_last_activity`). Filters: Has a last activity / No recorded activity (a chatter
 message to open, or only the creation), plus the type and date filters. Email Blacklisted, Bounce and Opt Out remain
 optional columns (hidden by default); nothing about blacklisting, bounces or unsubscribing changed.
+
+## Sent e-mails, list figures and one contact form (2026-12-29)
+
+### The Sent e-mails page (`/odoo/sent-emails`)
+A dashboard card (and "E-mails Sent" on a mailing list) opens the e-mails themselves, not a status list: rows on one side,
+the chosen e-mail on the other with its content and, **under it, its status per recipient** (sent, opened, clicked, answered,
+not delivered + the server's reason, each with its time). Tabs by status, search by recipient or subject. Content is shown
+in the same sandboxed frame as the mail workspace, remote images blocked until asked for. A campaign e-mail's content is
+rebuilt for that recipient from the campaign (campaign rows keep no body); when the reader may not open the source record the
+content is withheld. The Sent folder of the mail workspace shows the same status block.
+
+### Mailing lists
+"E-mails Sent" counts every e-mail sent to the list's contacts, campaigns and individual e-mails; Odoo's "Mailings" is
+labelled "Campaigns". The bounce rate counts a contact whose last e-mail, of either kind, did not arrive.
+
+### One contact, one form
+`mailing.contact` stays Odoo's record (list memberships, opt-outs, campaign traces hang on it), but nobody works in it any more:
+* a row or card of Mailing List Contacts, and every link to a mailing contact, opens the Contacts form itself
+  (`base.view_partner_form`), with the arrows walking the same list; an unlinked row follows R03, except that a single
+  Contact with the same e-mail is shown (and still never linked on the e-mail alone);
+* the form's history shows the messages written on both records; nothing is moved or rewritten;
+* name, e-mail, company, country and tags follow an edit on either side, as the user, only where the link is one to one.
+  Contacts of users and companies are never changed from a mailing contact. Consent stays per e-mail address: an opt-out
+  or a refusal still protects the old address and is never lifted by an edit. Differences that existed before the upgrade
+  are left as they are until someone edits the contact;
+* subscriptions and opt-outs stay reachable from the form's **Email Marketing** button.
 
 ## Email Status column (2026-12-29)
 
@@ -326,8 +361,8 @@ would lose data). Instead:
   subject, recipients, within 10 minutes, exactly one match) matches a recorded row is noted on it (`nc_provider_copy`) and
   not listed twice; an unmatched copy is kept. Nothing crosses mailboxes; distinct messages are never merged.
 - **Statistics.** Source filter All (default) / Campaign / Individual. Individual e-mails count sent (accepted by the
-  server), bounced, failed and queued. Server acceptance is **not** delivery; opens and clicks of individual e-mails are
-  not tracked and show **Not tracked**, never 0. All = campaign + individual, each e-mail once; bounce rate over all sent.
+  server), bounced, failed and queued. All = campaign + individual, each e-mail once. The definitions in force are those of
+  section 4 (19.0.1.16.0): openings of individual e-mails are known since 19.0.1.15.0, clicks are not measured for them.
 - **Contact activity.** A sent e-mail is logged once on the recipient Contact and its mailing contacts (Last Activity
   type "Email sent"); company-sent mail is never classed as an incoming reply.
 - **Bounces.** Only a proven permanent failure counts: a delivery report from a mail system (MAILER-DAEMON / postmaster

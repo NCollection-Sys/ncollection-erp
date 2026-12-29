@@ -165,12 +165,12 @@
                                 </div>
                                 <span class="small text-muted text-nowrap" t-esc="longDate(m.date)"/>
                             </div>
-                            <div t-if="hasRemote(m.body) and !state.showRemote" class="alert alert-light small py-1">
+                            <div t-if="hasRemote(m) and !state.showRemote" class="alert alert-light small py-1">
                                 Remote images are blocked to protect your privacy.
                                 <a href="#" t-on-click.prevent="() => this.state.showRemote = true">Show images</a>
                             </div>
                             <iframe class="o_nc_mail_frame w-100 border-0" sandbox="allow-popups allow-popups-to-escape-sandbox"
-                                    t-att-srcdoc="frameDoc(m.body)"/>
+                                    t-att-srcdoc="frameDoc(m)"/>
                             <div t-if="m.attachments.length" class="d-flex flex-wrap gap-2 mt-2">
                                 <t t-foreach="m.attachments" t-as="a" t-key="a.id">
                                     <a class="btn btn-sm btn-light" t-att-href="attachmentUrl(a)" download="">
@@ -178,6 +178,7 @@
                                     </a>
                                 </t>
                             </div>
+                            <NcEmailRecipients t-if="m.recipients.length" recipients="m.recipients"/>
                         </article>
                     </t>
                 </t>

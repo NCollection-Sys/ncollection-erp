@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The figures of a mailing list cover every e-mail its contacts were sent (models/mailing_list.py). Odoo's own
+         "Mailings" counts campaigns, so it is called that, next to the e-mails. -->
+    <record id="view_mailing_list_kanban_nc_emails" model="ir.ui.view">
+        <field name="name">mailing.list.kanban.nc.emails</field>
+        <field name="model">mailing.list</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_list_view_kanban"/>
+        <field name="arch" type="xml">
+            <!-- six figures on one line: the box takes what the name and the buttons leave -->
+            <xpath expr="//div[hasclass('o_mailing_list_kanban_stats')]" position="attributes">
+                <attribute name="class" remove="col-lg-5" add="col-lg flex-lg-nowrap gap-lg-2" separator=" "/>
+            </xpath>
+            <xpath expr="//a[@name='action_view_mailings']" position="before">
+                <a class="me-sm-0 me-3 fs-4 fw-light lh-1 text-truncate" tabindex="-1"
+                   name="action_nc_view_emails" type="object" title="Campaigns and individual e-mails">
+                    <field name="nc_email_count" class="fw-normal"/>
+                    <br/>
+                    <span class="text-muted">E-mails Sent</span>
+                </a>
+            </xpath>
+            <xpath expr="//a[@name='action_view_mailings']/span" position="replace">
+                <span class="text-muted">Campaigns</span>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mailing_list_tree_nc_emails" model="ir.ui.view">
+        <field name="name">mailing.list.list.nc.emails</field>
+        <field name="model">mailing.list</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_list_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="mailing_count" position="before">
+                <field name="nc_email_count" string="E-mails Sent"/>
+            </field>
+            <field name="mailing_count" position="attributes">
+                <attribute name="string">Campaigns</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_mailing_list_form_nc_emails" model="ir.ui.view">
+        <field name="name">mailing.list.form.nc.emails</field>
+        <field name="model">mailing.list</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_list_view_form"/>
+        <field name="arch" type="xml">
+            <button name="action_view_mailings" position="before">
+                <button name="action_nc_view_emails" type="object" icon="fa-paper-plane-o" class="oe_stat_button">
+                    <field name="nc_email_count" string="E-mails Sent" widget="statinfo"/>
+                </button>
+            </button>
+            <xpath expr="//button[@name='action_view_mailings']/field" position="attributes">
+                <attribute name="string">Campaigns</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

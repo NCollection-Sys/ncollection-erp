@@ -82,8 +82,9 @@ class MailingContactCanonical(models.Model):
 
     def action_nc_open_contact(self):
         """Where a click on this mailing contact goes: its Contact's full form; a new, pre-filled (unsaved) Contact
-        form when no Contact has its e-mail; the mailing-contact form when the Contact cannot be chosen safely
-        (several Contacts share the e-mail, or the linked one is not readable by this user)."""
+        form when no Contact has its e-mail; the only Contact with its e-mail, shown without being linked; the
+        mailing-contact form when the Contact cannot be chosen safely (several Contacts share the e-mail, or the
+        linked one is not readable by this user)."""
         self.ensure_one()
         self.check_access('read')
         mailing_form = {'type': 'ir.actions.act_window', 'res_model': 'mailing.contact', 'res_id': self.id,
@@ -92,12 +93,13 @@ class MailingContactCanonical(models.Model):
         if partner:
             if not partner.has_access('read'):
                 return mailing_form
-            return {'type': 'ir.actions.act_window', 'res_model': 'res.partner', 'res_id': partner.id,
-                    'views': [(False, 'form')], 'target': 'current',
-                    'context': {'nc_from_mailing_contact_id': self.id}}
+            return self._nc_contact_form_action(partner)
         candidates = self._nc_partner_candidates()
-        if candidates or not self.email_normalized or not self.has_access('write'):
-            return mailing_form   # ambiguous / one existing Contact (linked only by an explicit choice) / no e-mail
+        if len(candidates) == 1:
+            return self._nc_contact_form_action(candidates)       # shown; linked only by an explicit choice
+        if candidates or not self.email_normalized or not self.has_access('write') \
+                or not self.env['res.partner'].has_access('create'):
+            return mailing_form                                   # several Contacts share the e-mail / no e-mail
         ctx = {
             'default_name': self.name or self.email, 'default_email': self.email,
             'default_company_name': self.company_name or False,
@@ -112,8 +114,14 @@ class MailingContactCanonical(models.Model):
         lists = self.subscription_ids.filtered(lambda s: not s.opt_out).list_id
         if lists:
             ctx['default_nc_mailing_list_ids'] = lists.ids
-        return {'type': 'ir.actions.act_window', 'res_model': 'res.partner', 'views': [(False, 'form')],
-                'target': 'current', 'context': ctx, 'name': self.env._('Contact')}
+        return dict(self._nc_contact_form_action(self.env['res.partner']), context=ctx,
+                    name=self.env._('Contact'))
+
+    def _nc_contact_form_action(self, partner):
+        """The very form of the Contacts application (contacts.action_contacts)."""
+        return {'type': 'ir.actions.act_window', 'res_model': 'res.partner', 'res_id': partner.id,
+                'views': [(self.env.ref('base.view_partner_form').id, 'form')], 'target': 'current',
+                'context': {'nc_from_mailing_contact_id': self.id}}
 
     def action_nc_import_full_contacts(self):
         list_id = self._nc_current_list_id()

@@ -71,4 +71,23 @@
             </xpath>
         </field>
     </record>
+
+    <!-- The cards (the phone's view of the same contacts): the same click and the same two buttons as the list. -->
+    <record id="view_mailing_contact_kanban_nc_full_contact" model="ir.ui.view">
+        <field name="name">mailing.contact.kanban.nc.full.contact</field>
+        <field name="model">mailing.contact</field>
+        <field name="inherit_id" ref="mass_mailing.mailing_contact_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="js_class">nc_mailing_contact_kanban</attribute>
+            </xpath>
+            <xpath expr="//kanban/header/button[@name='action_import']" position="replace">
+                <button name="action_nc_new_full_contact" type="object" string="New" display="always"
+                        class="btn-primary o_nc_mc_new"/>
+                <button name="action_nc_import_full_contacts" type="object" string="Import" display="always"
+                        class="btn-secondary o_nc_mc_import"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

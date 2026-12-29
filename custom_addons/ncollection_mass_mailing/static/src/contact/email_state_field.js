@@ -18,6 +18,11 @@ const PILLS = {
     failed: () => [{ text: _t("Not delivered"), tone: "error" }],
 };
 
+export function emailStatePills(state) {
+    const make = PILLS[state];
+    return make ? make() : [];
+}
+
 function hint(data) {
     const lines = [];
     if (data.nc_email_sent_on) {
@@ -36,8 +41,7 @@ export class NcEmailStateField extends Component {
     static template = "ncollection_mass_mailing.NcEmailStateField";
     static props = { ...standardFieldProps };
     get pills() {
-        const make = PILLS[this.props.record.data[this.props.name]];
-        return make ? make() : [];
+        return emailStatePills(this.props.record.data[this.props.name]);
     }
     get hint() {
         return hint(this.props.record.data);

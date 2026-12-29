@@ -101,6 +101,47 @@ class NcMailMessageOutgoing(models.Model):
         self.env['mailing.trace']._nc_mark_replied(message_ids, sender, date)
         self.env['nc.email.track']._nc_mark_replied(message_ids, sender, date)
 
+    # ------------------------------------------------------------------ the status shown under a sent e-mail
+    def _nc_is_sent(self):
+        self.ensure_one()
+        return (self.direction == 'out' and self.state in ('sent', 'failed')
+                or self.direction == 'in' and self.folder_kind == 'sent')
+
+    def _nc_sent_recipients(self):
+        """Status per recipient of an e-mail of the Sent folder. The caller checked that the user may read it."""
+        self.ensure_one()
+        Dashboard = self.env['ncollection.marketing.dashboard']
+        if self.nc_origin == 'campaign' and self.message_id:
+            traces = self.env['mailing.trace'].sudo().search([('message_id', '=', self.message_id)])
+            if traces:
+                return Dashboard._nc_trace_recipients(traces)
+        emails = Dashboard._nc_addresses(self.email_to, self.email_cc, self.email_bcc)
+        failed = {}
+        if self.state == 'failed':
+            failed = dict.fromkeys(emails, self.failure_reason or '')
+        elif self.nc_bounced and len(emails) == 1:
+            failed = {emails[0]: self.sudo().nc_bounce_message_id.subject or ''}
+        return Dashboard._nc_recipient_states(emails, self.message_id, self.date, failed=failed)
+
+    def _nc_sent_body(self):
+        """A campaign's row keeps no copy of the body: what this recipient got is rebuilt from the campaign."""
+        self.ensure_one()
+        if not self.body_html and self.nc_origin == 'campaign':
+            trace = self.message_id and self.env['mailing.trace'].sudo().search(
+                [('message_id', '=', self.message_id)], limit=1)
+            if trace:
+                return self.env['ncollection.marketing.dashboard']._nc_campaign_body(trace)
+            return self.sudo().mailing_id.body_html or ''
+        return self.body_html or ''
+
+    def _nc_sent_values(self):
+        self.ensure_one()
+        return {
+            'subject': self.subject or '', 'from': self.email_from or '', 'to': self.email_to or '',
+            'cc': self.email_cc or '', 'date': fields.Datetime.to_string(self.date), 'body': self._nc_sent_body(),
+            'attachments': self.env['ncollection.marketing.dashboard']._nc_sent_files(self.attachment_ids),
+            'campaign': False, 'recipients': self._nc_sent_recipients()}
+
     # ------------------------------------------------------------------ 05-B: bounce evidence
     def _nc_apply_delivery_failure(self, report, parsed, refs):
         """``self`` = the mailbox's outgoing rows named by the report. Only a PROVEN permanent failure counts."""
@@ -227,6 +268,8 @@ class MailMailOutgoingIndex(models.Model):
             box = self.env['nc.mail.mailbox'].sudo().browse(box_id)
             campaign = 'mailing_id' in mail._fields and mail.mailing_id
             to = _nc_bare(mail.email_to) or _nc_bare(', '.join(p.email for p in mail.recipient_ids if p.email))
+            if not to and not _nc_bare(mail.email_cc) and not failure_type:
+                continue       # nobody to send to (a digest to a user with no e-mail): Odoo sends nothing, no error
             partner = mail.recipient_ids[:1]
             if not partner and mail.model == 'res.partner' and mail.res_id:
                 partner = self.env['res.partner'].sudo().browse(mail.res_id).exists()

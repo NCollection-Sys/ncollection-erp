@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_mass_mailing.OneHistory" t-inherit="mail.Message.notification" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='message.thread?.eq(props.thread) and message.notification_ids.length > 0']" position="attributes">
+            <attribute name="t-if">ncIsOwnMessage and message.notification_ids.length > 0</attribute>
+        </xpath>
+    </t>
+</templates>

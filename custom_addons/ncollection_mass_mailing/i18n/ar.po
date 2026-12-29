@@ -3217,3 +3217,209 @@ msgstr "آخر إيميل أُرسل إلى جهة الاتصال، من حمل�
 #: model:ir.model.fields,help:ncollection_mass_mailing.field_res_company__nc_email_show_logo
 msgid "The logo of this company (Edit Company). No other logo is ever used."
 msgstr "شعار هذه الشركة (تعديل الشركة). لا يُستخدم أي شعار آخر أبدًا."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/sent_emails.py:0
+msgid "(no access)"
+msgstr "(لا توجد صلاحية)"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.js:0
+msgid "(no recipient)"
+msgstr "(بدون مستلم)"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "(no subject)"
+msgstr "(بدون موضوع)"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_list_kanban_nc_emails
+msgid ""
+"<br/>\n"
+"                    <span class=\"text-muted\">E-mails Sent</span>"
+msgstr "<br/>\n                    <span class=\"text-muted\">الرسائل المرسلة</span>"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_list_kanban_nc_emails
+msgid "<span class=\"text-muted\">Campaigns</span>"
+msgstr "<span class=\"text-muted\">الحملات</span>"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "A tracked link was clicked ÷ delivered campaign e-mails"
+msgstr "تم النقر على رابط متتبَّع ÷ رسائل الحملات التي وصلت"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.js:0
+msgid "All sent"
+msgstr "كل المرسل"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_list_kanban_nc_emails
+msgid "Campaigns and individual e-mails"
+msgstr "الحملات والرسائل الفردية"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "Cc"
+msgstr "نسخة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Distinct addresses an e-mail was actually sent to"
+msgstr "عناوين مختلفة أُرسل إليها بريد فعلاً"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "E-mail"
+msgstr "رسالة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "E-mail performance"
+msgstr "أداء البريد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "E-mail status"
+msgstr "حالة الرسالة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,field_description:ncollection_mass_mailing.field_mailing_list__nc_email_count
+msgid "E-mails"
+msgstr "الرسائل"
+
+#. module: ncollection_mass_mailing
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_list_form_nc_emails
+#: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_list_tree_nc_emails
+msgid "E-mails Sent"
+msgstr "الرسائل المرسلة"
+
+#. module: ncollection_mass_mailing
+#: model:ir.model.fields,help:ncollection_mass_mailing.field_mailing_list__nc_email_count
+msgid ""
+"Every e-mail sent to the contacts of this list: campaigns and individual "
+"e-mails."
+msgstr "كل رسالة أُرسلت إلى جهات اتصال هذه القائمة: الحملات والرسائل الفردية."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid ""
+"Every e-mail that left in the period: campaigns, individual e-mails and your"
+" Sent folder"
+msgstr "كل رسالة خرجت خلال الفترة: الحملات والرسائل الفردية وصندوق المُرسَل لديك"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "List opt-outs recorded in the period ÷ delivered campaign e-mails"
+msgstr "إلغاءات الاشتراك المسجَّلة خلال الفترة ÷ رسائل الحملات التي وصلت"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "Load more"
+msgstr "عرض المزيد"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "No e-mail here."
+msgstr "لا توجد رسائل هنا."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.js:0
+msgid "Opening not known"
+msgstr "القراءة غير معروفة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "Remote images are blocked to protect your privacy."
+msgstr "تم حظر الصور الخارجية لحماية خصوصيتك."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid "Replies matched to the e-mail they answer"
+msgstr "ردود رُبطت بالرسالة التي تردّ عليها"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "Search by recipient or subject"
+msgstr "ابحث بالمستلم أو الموضوع"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "Select an e-mail to read it."
+msgstr "اختر رسالة لقراءتها."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+#: model:ir.actions.client,name:ncollection_mass_mailing.action_nc_sent_emails
+msgid "Sent e-mails"
+msgstr "الرسائل المرسلة"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "Sent, and no failure came back ÷ Sent"
+msgstr "أُرسلت ولم يرجع إخطار فشل ÷ المُرسَل"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/sent/sent_emails.xml:0
+msgid "Show images"
+msgstr "عرض الصور"
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+msgid ""
+"The figures cover every e-mail of your Sent folder: campaigns, individual e-mails and e-mails sent from outside. Delivered = sent, and no failure came back.\n"
+"                    Open rate = opened ÷ e-mails whose opening can be known (a tracking image was loaded: not a guaranteed read). Clicks are measured on campaign e-mails only.\n"
+"                    Bounce rate = Bounced ÷ Sent. \"n/a\" = no denominator in the period. Test sends are excluded."
+msgstr "الأرقام تشمل كل رسالة في صندوق المُرسَل: الحملات والرسائل الفردية والرسائل المرسلة من خارج النظام. وصلت = أُرسلت ولم يرجع إخطار فشل.\n                    معدل الفتح = المفتوحة ÷ الرسائل التي يمكن معرفة قراءتها (تم تحميل صورة التتبع: ليس قراءة مؤكدة). النقرات تُقاس في رسائل الحملات فقط.\n                    معدل الارتداد = المرتدة ÷ المُرسَل. «غير متاح» = لا يوجد مقام في الفترة. الرسائل التجريبية مستبعدة."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/sent_emails.py:0
+msgid "This e-mail is no longer available."
+msgstr "هذه الرسالة لم تعد متاحة."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid ""
+"Tracking image loaded ÷ e-mails whose opening can be known. Not a guaranteed"
+" read: blocked images are never counted."
+msgstr "تم تحميل صورة التتبع ÷ الرسائل التي يمكن معرفة قراءتها. ليس قراءة مؤكدة: الصور المحظورة لا تُحتسب."
+
+#. module: ncollection_mass_mailing
+#. odoo-javascript
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.js:0
+msgid "opening not known"
+msgstr "القراءة غير معروفة"
+

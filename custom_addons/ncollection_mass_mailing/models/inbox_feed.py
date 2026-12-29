@@ -149,6 +149,8 @@ class MarketingDashboardInbox(models.AbstractModel):
         self._nc_check()
         message = self.env['mail.message'].browse(int(message_id)).exists()
         message.check_access('read')
+        if message.model == 'mailing.contact' and message.res_id:
+            return self.env['mailing.contact'].browse(message.res_id).get_formview_action()     # its Contact
         if message.model and message.res_id and message.model in self.env:
             return {'type': 'ir.actions.act_window', 'res_model': message.model, 'res_id': message.res_id,
                     'views': [(False, 'form')], 'target': 'current'}

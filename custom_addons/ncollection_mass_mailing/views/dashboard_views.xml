@@ -8,6 +8,13 @@
         <field name="path">email-marketing-dashboard</field>
     </record>
 
+    <!-- the e-mails behind a card of the dashboard: their content, and their status under it -->
+    <record id="action_nc_sent_emails" model="ir.actions.client">
+        <field name="name">Sent e-mails</field>
+        <field name="tag">ncollection_mass_mailing.sent_emails</field>
+        <field name="path">sent-emails</field>
+    </record>
+
     <menuitem id="menu_nc_marketing_dashboard" name="Dashboard" parent="mass_mailing.mass_mailing_menu_root"
               action="action_nc_marketing_dashboard" sequence="-1" groups="mass_mailing.group_mass_mailing_user"/>
 </odoo>

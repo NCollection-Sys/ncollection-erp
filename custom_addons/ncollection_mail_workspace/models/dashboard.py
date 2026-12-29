@@ -13,7 +13,7 @@ is why both looked fixed in tests of the base feed and were not in production. N
   labelled as such (``nc_kind``), and "Replies" means a correspondent's reply.
 """
 from odoo import api, fields, models
-from odoo.tools import email_normalize
+from odoo.tools import SQL, email_normalize
 from odoo.tools.mail import email_split_tuples
 
 from odoo.addons.ncollection_mass_mailing.models.inbox_feed import FILTER_KEYS, PAGE
@@ -109,23 +109,49 @@ class MarketingDashboardWorkspaceStats(models.AbstractModel):
     _inherit = 'ncollection.marketing.dashboard'
 
     @api.model
-    def _nc_individual_stats(self, f):
-        """REQ-05: e-mails written in the workspace composer are individual e-mails too (they create no
-        ``mail.notification``, so nothing is counted twice). Read AS THE USER: the mailbox record rules decide which
-        mailboxes count. One per recipient, like Odoo's notifications; a proven bounce counts as bounced."""
-        stats = super()._nc_individual_stats(f)
-        if f['mailing_ids'] or f['list_ids'] or f['state'] or f['user_ids'] or f['tag_ids']:
-            return stats
-        rows = self.env['nc.mail.message'].search([
-            ('direction', '=', 'out'), ('nc_origin', '=', 'workspace'), ('state', 'in', ('sent', 'failed')),
-            ('date', '>=', f['ts_from']), ('date', '<', f['ts_to']),
-            ('company_id', 'in', list(f['companies']) + [False])])
-        for msg in rows:
-            n = len(msg._nc_recipients()) or 1
-            if msg.state == 'failed':
-                stats['failed'] += n
-            else:
-                stats['sent'] += n
-                if msg.nc_bounced:
-                    stats['bounced'] += 1
-        return stats
+    def _nc_sent_individual(self, f):
+        """The rest of the user's own Sent folders: the composer's e-mails, those of other applications, and e-mails
+        written outside (the provider's Sent folder). Only the mailboxes this user is a member of. An e-mail already
+        counted as a campaign's or a Contact's (the same Message-ID) is left to that row; campaign rows without a trace
+        are test sends, which are never counted."""
+        parts = super()._nc_sent_individual(f)
+        boxes = self.env['nc.mail.mailbox']._nc_my_mailboxes()
+        if boxes:
+            parts.append(SQL("""
+                SELECT 'w:' || w.id, 'individual', w.date, w.date, w.subject::text, a.emails, NULL::int, w.partner_id,
+                       w.state != 'failed', w.state != 'failed' AND NOT x.bounced, w.state != 'failed' AND x.bounced,
+                       w.state = 'failed', FALSE, FALSE,
+                       k.known, cardinality(k.openers) > 0, cardinality(k.repliers) > 0, FALSE, k.openers, k.repliers
+                  FROM nc_mail_message w
+                  CROSS JOIN LATERAL (SELECT coalesce(array_agg(DISTINCT lower(r[1])), '{}') AS emails
+                       FROM regexp_matches(concat_ws(',', w.email_to, w.email_cc, w.email_bcc),
+                                           '[^[:space:]<>,;"()]+@[^[:space:]<>,;"()]+', 'g') r) a
+                  CROSS JOIN LATERAL %s k
+                  CROSS JOIN LATERAL (SELECT coalesce(w.nc_bounced, FALSE) OR k.failed AS bounced) x
+                 WHERE w.mailbox_id IN %s AND w.date >= %s AND w.date < %s AND w.nc_duplicate IS NOT TRUE
+                   AND (w.direction = 'out' AND w.state IN ('sent', 'failed')
+                         AND w.nc_origin IS DISTINCT FROM 'campaign'
+                        OR w.direction = 'in' AND w.folder_kind = 'sent')
+                   AND (w.direction = 'in' OR w.state = 'failed' OR cardinality(a.emails) > 0)
+                   AND NOT EXISTS (SELECT 1 FROM mailing_trace t WHERE t.message_id = w.message_id)
+                   AND NOT EXISTS (SELECT 1 FROM mail_message mm WHERE mm.message_id = w.message_id AND %s)""",
+                             self._nc_sent_track(SQL('w.message_id')), tuple(boxes.ids), f['ts_from'], f['ts_to'],
+                             self._nc_sent_contact_where()))
+        return parts
+
+    @api.model
+    def _nc_sent_read(self, kind, res_id):
+        Message = self.env['nc.mail.message']
+        if kind == 'w':
+            row = Message.browse(res_id).exists()
+            row.check_access('read')
+            return row._nc_sent_values() if row and row._nc_is_sent() else None
+        data = super()._nc_sent_read(kind, res_id)
+        if data and kind == 'm':
+            # the Sent folder keeps the e-mail as it left (with its letterhead); the contact's history only its text
+            message_id = self.env['mail.message'].browse(res_id).message_id
+            row = message_id and Message.search([
+                ('message_id', '=', message_id), ('direction', '=', 'out'), ('body_html', '!=', False)], limit=1)
+            if row:
+                data['body'] = row.body_html
+        return data

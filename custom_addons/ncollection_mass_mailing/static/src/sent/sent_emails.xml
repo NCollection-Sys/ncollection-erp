@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_mass_mailing.EmailRecipients">
+        <section class="nc-sent-status" aria-label="E-mail status">
+            <h3>E-mail status</h3>
+            <ul>
+                <li t-foreach="props.recipients" t-as="r" t-key="r_index">
+                    <div class="nc-sent-status-who">
+                        <bdi t-esc="r.email"/>
+                        <span class="nc-sent-pills">
+                            <span t-foreach="pills(r)" t-as="pill" t-key="pill.tone" t-attf-class="nc-badge nc-badge--{{pill.tone}}" t-esc="pill.text"/>
+                        </span>
+                    </div>
+                    <div class="nc-sent-steps">
+                        <span t-foreach="steps(r)" t-as="step" t-key="step.icon"><i t-attf-class="fa {{step.icon}}" aria-hidden="true"/> <t t-esc="step.label"/> <bdi t-esc="step.at"/></span>
+                    </div>
+                    <div t-if="r.state === 'sent'" class="nc-sent-note">Opening is not known for this e-mail</div>
+                    <div t-if="r.reason" class="nc-sent-note" t-esc="r.reason"/>
+                </li>
+            </ul>
+        </section>
+    </t>
+
+    <t t-name="ncollection_mass_mailing.SentEmails">
+        <div class="nc-sent o_action" t-attf-class="is-{{state.pane}}">
+            <header class="nc-sent-head">
+                <h1>Sent e-mails<t t-if="title"> · <bdi t-esc="title"/></t></h1>
+                <span class="nc-sent-total"><b t-esc="num(state.total)"/>
+                    <bdi t-if="state.period" dir="ltr"><t t-esc="state.period.date_from"/> – <t t-esc="state.period.date_to"/></bdi></span>
+                <input type="search" class="form-control form-control-sm" placeholder="Search by recipient or subject"
+                       aria-label="Search by recipient or subject" t-att-value="state.search" t-on-change="onSearch"/>
+                <div class="nc-sent-tabs" role="group" aria-label="Status">
+                    <button t-foreach="statuses" t-as="s" t-key="s[0]" type="button" t-att-class="{'is-active': state.status === s[0]}"
+                            t-att-data-status="s[0]" t-att-aria-pressed="state.status === s[0] ? 'true' : 'false'" t-on-click="() => this.setStatus(s[0])" t-esc="s[1]"/>
+                </div>
+            </header>
+            <div class="nc-sent-body">
+                <section class="nc-sent-list" aria-label="Sent e-mails" t-att-aria-busy="state.loading ? 'true' : 'false'">
+                    <div t-if="state.error" class="nc-sent-empty" role="alert" t-esc="state.error"/>
+                    <div t-elif="!state.rows.length and !state.loading" class="nc-sent-empty">No e-mail here.</div>
+                    <button t-foreach="state.rows" t-as="row" t-key="row.key" type="button" class="nc-sent-row"
+                            t-att-class="{'is-active': row.key === state.openKey}" t-on-click="() => this.open(row.key)">
+                        <span class="nc-sent-line"><bdi class="nc-sent-to" t-esc="to(row)"/><small t-esc="when(row.sent_on)"/></span>
+                        <bdi class="nc-sent-subject"><t t-if="row.subject" t-esc="row.subject"/><t t-else="">(no subject)</t></bdi>
+                        <span class="nc-sent-pills">
+                            <span t-foreach="pills(row)" t-as="pill" t-key="pill.tone" t-attf-class="nc-badge nc-badge--{{pill.tone}}" t-esc="pill.text"/>
+                            <small t-if="row.source === 'campaign'"><i class="fa fa-bullhorn" aria-hidden="true"/> Campaign</small>
+                        </span>
+                    </button>
+                    <button t-if="state.rows.length and state.rows.length &lt; state.total" class="btn btn-link w-100"
+                            t-att-disabled="state.loading" t-on-click="() => this.load(true)">Load more</button>
+                </section>
+                <section class="nc-sent-read" aria-label="E-mail">
+                    <div t-if="!state.email" class="nc-sent-empty"><i t-if="state.openKey" class="fa fa-circle-o-notch fa-spin" role="img" aria-label="Loading"/><t t-else="">Select an e-mail to read it.</t></div>
+                    <t t-else="">
+                        <button class="btn btn-sm btn-light nc-sent-back" t-on-click="back"><i class="oi oi-chevron-left oi-rtl-flip" aria-hidden="true"/> Sent e-mails</button>
+                        <div t-if="state.email.error" class="nc-sent-empty" role="alert" t-esc="state.email.error"/>
+                        <article t-else="">
+                            <h2><t t-if="state.email.subject" t-esc="state.email.subject"/><t t-else="">(no subject)</t></h2>
+                            <dl>
+                                <dt>From</dt><dd><bdi t-esc="state.email.from"/></dd>
+                                <dt>To</dt><dd><bdi t-esc="state.email.to"/></dd>
+                                <t t-if="state.email.cc"><dt>Cc</dt><dd><bdi t-esc="state.email.cc"/></dd></t>
+                                <dt>Date</dt><dd t-esc="when(state.email.date)"/>
+                                <t t-if="state.email.campaign"><dt>Campaign</dt><dd><a href="#" t-on-click.prevent="() => this.openCampaign(state.email.campaign)" t-esc="state.email.campaign.name"/></dd></t>
+                            </dl>
+                            <div t-if="hasRemote" class="nc-sent-note">Remote images are blocked to protect your privacy.
+                                <a href="#" t-on-click.prevent="() => { this.state.showRemote = true; }">Show images</a></div>
+                            <iframe class="nc-sent-frame" title="E-mail" sandbox="allow-popups allow-popups-to-escape-sandbox" t-att-srcdoc="frameDoc(state.email.body)"/>
+                            <div t-if="state.email.attachments.length" class="nc-sent-files">
+                                <a t-foreach="state.email.attachments" t-as="file" t-key="file.id" class="btn btn-sm btn-light" t-att-href="fileUrl(file)" download=""><i class="fa fa-paperclip" aria-hidden="true"/> <t t-esc="file.name"/></a>
+                            </div>
+                            <NcEmailRecipients recipients="state.email.recipients"/>
+                        </article>
+                    </t>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>

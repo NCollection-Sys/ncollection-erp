@@ -1,0 +1,68 @@
+// The sent e-mails behind a dashboard card (sent_emails.js) and the status block under a sent e-mail, also used by the
+// mail workspace. Theme variables only, logical properties only: dark mode and Arabic need no override.
+.nc-sent-pills { display: inline-flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.nc-sent-note { font-size: .82rem; color: var(--nc-text-muted); }
+.nc-sent-status {
+    margin-block-start: 1rem; padding-block-start: .9rem; border-block-start: 1px solid var(--nc-surface-border);
+    h3 { font-size: .95rem; font-weight: 650; margin: 0 0 .5rem; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { padding-block: .45rem; }
+    li + li { border-block-start: 1px solid var(--nc-surface-border); }
+    .nc-sent-status-who { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; font-weight: 600; overflow-wrap: anywhere; }
+    .nc-sent-steps { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-block-start: .25rem; font-size: .85rem; color: var(--nc-text-muted); }
+}
+.nc-sent {
+    display: flex; flex-direction: column; height: 100%; min-block-size: 0; background: var(--nc-surface-raised); color: var(--nc-text);
+    .nc-sent-head {
+        display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; padding: .8rem 1rem;
+        border-block-end: 1px solid var(--nc-surface-border);
+        h1 { font-size: 1.15rem; font-weight: 650; margin: 0; }
+        input { inline-size: 17rem; max-inline-size: 100%; margin-inline-start: auto; }
+    }
+    .nc-sent-total { color: var(--nc-text-muted); font-size: .88rem; b { color: var(--nc-text); margin-inline-end: .35rem; } }
+    .nc-sent-tabs {
+        display: flex; flex-wrap: wrap; gap: .25rem; flex-basis: 100%;
+        button { border: 0; background: transparent; color: var(--nc-text-muted); font-size: .84rem; padding: .3rem .75rem; border-radius: 8px;
+            transition: background-color .15s ease;
+            &:hover { background: var(--nc-surface-hover); }
+            &.is-active { background: var(--nc-surface-hover); color: var(--nc-text); font-weight: 600; }
+            &:focus-visible { outline: 2px solid var(--nc-color-primary); outline-offset: 1px; } }
+    }
+    .nc-sent-body { display: grid; grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr); flex: 1; min-block-size: 0; }
+    .nc-sent-list { overflow-y: auto; border-inline-end: 1px solid var(--nc-surface-border); }
+    .nc-sent-read { overflow-y: auto; padding: 1.1rem 1.4rem 2rem; min-inline-size: 0; }
+    .nc-sent-row {
+        display: flex; flex-direction: column; gap: .2rem; inline-size: 100%; text-align: start; padding: .65rem 1rem;
+        border: 0; border-block-end: 1px solid var(--nc-surface-border); background: transparent; color: inherit;
+        transition: background-color .15s ease;
+        small { color: var(--nc-text-muted); white-space: nowrap; }
+        &:hover, &.is-active { background: var(--nc-surface-hover); }
+        &:focus-visible { outline: 2px solid var(--nc-color-primary); outline-offset: -2px; }
+    }
+    .nc-sent-line { display: flex; gap: .6rem; align-items: baseline; justify-content: space-between; }
+    .nc-sent-to, .nc-sent-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; }
+    .nc-sent-to { font-weight: 600; }
+    .nc-sent-empty { padding: 2.5rem 1rem; text-align: center; color: var(--nc-text-muted); }
+    article {
+        h2 { font-size: 1.2rem; font-weight: 650; margin: 0 0 .6rem; overflow-wrap: anywhere; }
+        dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .9rem; margin: 0 0 .8rem; font-size: .88rem; }
+        dt { color: var(--nc-text-muted); font-weight: 500; }
+        dd { margin: 0; overflow-wrap: anywhere; }
+    }
+    // an e-mail is written for white paper, in dark mode too
+    .nc-sent-frame { display: block; inline-size: 100%; block-size: clamp(16rem, 46vh, 40rem); margin-block-start: .4rem; background: #fff;
+                     border: 1px solid var(--nc-surface-border); border-radius: 10px; }
+    .nc-sent-files { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-start: .7rem; }
+    .nc-sent-back { display: none; }
+}
+@include media-breakpoint-down(md) {
+    .nc-sent {
+        .nc-sent-body { grid-template-columns: minmax(0, 1fr); }
+        .nc-sent-list { border-inline-end: 0; }
+        .nc-sent-head input { inline-size: 100%; }
+        .nc-sent-tabs { flex-wrap: nowrap; overflow-x: auto; button { flex: none; } }
+        .nc-sent-read { padding: .8rem; }
+        .nc-sent-back { display: inline-block; margin-block-end: .7rem; }
+        &.is-list .nc-sent-read, &.is-read .nc-sent-list, &.is-read .nc-sent-head { display: none; }
+    }
+}

@@ -11,7 +11,7 @@
     --nc-mkt-surface: var(--nc-surface-raised);
     --nc-mkt-canvas: #{$o-webclient-background-color};
     --nc-mkt-line: #{rgba($border-color, .9)};
-    --nc-mkt-muted: #{$text-muted};
+    --nc-mkt-muted: var(--nc-text-muted);
     --nc-mkt-ink: #{$body-color};
     --nc-mkt-radius: 12px;
     --nc-mkt-shadow: 0 1px 2px rgba(16, 24, 40, .04);
@@ -32,7 +32,6 @@
         display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between;
         padding: 1.1rem 1.25rem; margin-bottom: 1rem;
         background: var(--nc-mkt-surface); border: 1px solid var(--nc-mkt-line); border-radius: var(--nc-mkt-radius);
-        border-block-start: 3px solid var(--nc-mkt-accent);
         box-shadow: var(--nc-mkt-shadow);
     }
     .nc-mkt-eyebrow { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
@@ -73,10 +72,6 @@
         background: var(--nc-mkt-surface); border: 1px solid var(--nc-mkt-line); border-radius: var(--nc-mkt-radius);
         box-shadow: var(--nc-mkt-shadow);
         transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-        &::before { // a thin tone line along the top edge: identity without a heavy fill
-            content: ""; position: absolute; inset-block-start: -1px; inset-inline: 14px; block-size: 2px;
-            border-radius: 0 0 2px 2px; background: var(--tone); opacity: .85;
-        }
         &:is(button) { cursor: pointer; }
         &:is(button):hover {
             transform: translateY(-1px); box-shadow: var(--nc-mkt-shadow-hover);

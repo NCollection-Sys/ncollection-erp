@@ -1,17 +1,19 @@
 # -*- coding: utf-8 -*-
 """Email Marketing dashboard: every number from the database's own records, aggregated server-side, bounded.
 
-Definitions (also on the page, TENANT_EMAIL_MARKETING.md):
-  * Sent       = traces Odoo handed to the mail server (status Sent, Delivered, Opened, Replied or Bounced).
-  * Delivered  = Delivered + Opened + Replied (Odoo's own "delivered").  Delivery rate = Delivered / Sent.
-  * Opened     = Opened + Replied (a tracking pixel was loaded: an image load, NOT a guaranteed human read; blocked
-                 images are never counted).  Open rate = Opened / Delivered.
-  * Clicked    = traces with a recorded link click.  Click rate = Clicked / Delivered.
-  * Bounced    = Bounced.  Bounce rate = Bounced / Sent.   Failed = Exception.   Cancelled = not sent by rule
+Definitions (also on the page, TENANT_EMAIL_MARKETING.md). The delivery figures, their charts and the people reached
+cover EVERY e-mail of the Sent folder, one per e-mail: campaigns, e-mails written to one person and e-mails
+written outside (sent_emails.py, which also lists the e-mails behind each card):
+  * Sent       = handed to a mail server.
+  * Delivered  = sent, and no failure came back.  Delivery rate = Delivered / Sent.
+  * Opened     = a tracking picture was loaded, or the recipient answered: an image load, NOT a guaranteed human read;
+                 blocked images are never counted.  Open rate = Opened / delivered e-mails whose opening can be known.
+  * Clicked    = campaign e-mails with a recorded link click.  Click rate = Clicked / delivered campaign e-mails.
+  * Bounced    = returned.  Bounce rate = Bounced / Sent.   Failed = never left.   Cancelled = not sent by rule
                  (blacklisted, opted out, duplicate, invalid email).
-  * Unsubscribed = list opt-outs recorded in the period.   Unsubscribe rate = Unsubscribed / Delivered.
-  * Contacted  = a trace that was actually SENT to that email (being on a list is not being contacted). People =
-                 distinct emails; companies = distinct company of the mailing contact (linked contact's company first).
+  * Unsubscribed = list opt-outs recorded in the period.  Unsubscribe rate = Unsubscribed / delivered campaign e-mails.
+  * Contacted  = an e-mail was actually SENT to that address (being on a list is not being contacted). People =
+                 distinct addresses; companies = distinct company of the contact (linked contact's company first).
 A rate whose denominator is 0 is returned as null ("not available"), never as 0.
 
 Access: only an Email Marketing user (the menu's own group, checked here again). One tenant = one database, so
@@ -82,6 +84,8 @@ class NcMarketingDashboard(models.AbstractModel):
         elif preset == 'last_month':
             last = today.replace(day=1) - timedelta(days=1)
             date_from, date_to = last.replace(day=1), last
+        elif preset == 'all':                                # the Sent page of a mailing list
+            date_from, date_to = today - timedelta(days=3660), today
         elif preset == 'this_year':
             date_from, date_to = today.replace(month=1, day=1), today
         else:
@@ -131,6 +135,7 @@ class NcMarketingDashboard(models.AbstractModel):
 
     @api.model
     def _nc_trace_where(self, f):
+        f = dict(f, list_ids=[])                             # a list filters e-mails by recipient (_nc_sent)
         return SQL("t.is_test_trace IS NOT TRUE AND t.create_date >= %s AND t.create_date < %s AND %s",
                    f['ts_from'], f['ts_to'], self._nc_mailing_where(f))
 
@@ -155,104 +160,41 @@ class NcMarketingDashboard(models.AbstractModel):
         return self.env.cr.dictfetchall()
 
     # ------------------------------------------------------------------ the page
-    # ------------------------------------------------------------------ REQ-05: one figure for every e-mail
-    @api.model
-    def _nc_individual_stats(self, f):
-        """Individual e-mails of the period: one per recipient of an e-mail written on a Contact or a mailing
-        contact (Odoo's composer: ``mail.notification`` of type email). Odoo records only the hand-off to the mail
-        server and a bounce it learns of - never a delivery, an open or a click - so those stay "not tracked".
-        Campaign-only filters (campaign, list, status, owner, tags) leave no individual e-mail in scope."""
-        empty = dict(sent=0, bounced=0, failed=0, queued=0)
-        if f['mailing_ids'] or f['list_ids'] or f['state'] or f['user_ids'] or f['tag_ids']:
-            return empty
-        row = self._q(SQL("""
-            SELECT count(*) FILTER (WHERE n.notification_status IN ('sent', 'bounce')) AS sent,
-                   count(*) FILTER (WHERE n.notification_status = 'bounce') AS bounced,
-                   count(*) FILTER (WHERE n.notification_status = 'exception') AS failed,
-                   count(*) FILTER (WHERE n.notification_status IN ('ready', 'process', 'pending')) AS queued
-              FROM mail_notification n JOIN mail_message mm ON mm.id = n.mail_message_id
-             WHERE n.notification_type = 'email' AND mm.message_type IN ('comment', 'email_outgoing')
-               AND mm.model IN ('res.partner', 'mailing.contact')
-               AND (mm.record_company_id IS NULL OR mm.record_company_id IN %s)
-               AND mm.date >= %s AND mm.date < %s""", f['companies'], f['ts_from'], f['ts_to']))[0]
-        return {k: row[k] or 0 for k in empty}
-
-    @api.model
-    def _nc_merge_sources(self, f, kpis):
-        """All / Campaign / Individual. Campaign figures are the traces' (unchanged); individual ones are added to
-        Sent / Bounced / Failed only, never to Delivered / Opened / Clicked (no evidence exists). Every rate keeps the
-        denominator its numerator is measured on: delivery / open / click over CAMPAIGN e-mails, bounce rate over all
-        sent e-mails of the selection."""
-        ind = self._nc_individual_stats(f) if f['email_source'] != 'campaign' else dict(
-            sent=0, bounced=0, failed=0, queued=0)
-        kpis['campaign_sent'] = kpis['sent'] if f['email_source'] != 'individual' else 0
-        kpis['individual'] = ind
-        kpis['email_source'] = f['email_source']
-        if f['email_source'] == 'individual':
-            for key in ('sent', 'delivered', 'opened', 'clicked', 'replied', 'bounced', 'failed', 'cancelled',
-                        'queued', 'expected', 'people', 'unsubscribed'):
-                kpis[key] = 0
-            for key in ('delivered', 'opened', 'clicked', 'unsubscribed'):
-                kpis[key] = None                      # not tracked for individual e-mails: never shown as 0
-            for key in ('delivery_rate', 'open_rate', 'click_rate', 'unsubscribe_rate'):
-                kpis[key] = None
-        kpis['sent'] += ind['sent']
-        kpis['bounced'] += ind['bounced']
-        kpis['failed'] += ind['failed']
-        kpis['queued'] += ind['queued']
-        if ind['sent'] or f['email_source'] == 'individual':
-            kpis['bounce_rate'] = _rate(kpis['bounced'], kpis['sent'])
-        return kpis
-
     @api.model
     def nc_dashboard_data(self, filters=None):
         self._nc_check()
         self.env.flush_all()
         f = self._nc_filters(filters)
-        tw = self._nc_trace_where(f)
-        contact_join = SQL("JOIN mailing_mailing m ON m.id = t.mass_mailing_id")
-        # ---- delivery & engagement (one pass over the period's traces)
-        row = self._q(SQL("""
-            SELECT count(*) FILTER (WHERE t.trace_status IN %s) AS sent,
-                   count(*) FILTER (WHERE t.trace_status IN %s) AS delivered,
-                   count(*) FILTER (WHERE t.trace_status IN %s) AS opened,
-                   count(*) FILTER (WHERE t.trace_status = 'reply') AS replied,
-                   count(*) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicked,
-                   count(*) FILTER (WHERE t.trace_status = 'bounce') AS bounced,
-                   count(*) FILTER (WHERE t.trace_status = 'error') AS failed,
-                   count(*) FILTER (WHERE t.trace_status = 'cancel') AS cancelled,
-                   count(*) AS expected,
-                   count(*) FILTER (WHERE t.trace_status IN ('outgoing', 'process')) AS queued,
-                   count(DISTINCT t.email) FILTER (WHERE t.trace_status IN %s) AS people
-              FROM mailing_trace t %s WHERE %s""", SENT, DELIVERED, OPENED, SENT, contact_join, tw))[0]
+        sent = self._nc_sent(f)
+        # ---- delivery & engagement
+        kpis = self._nc_sent_kpis(f)
         unsub = self._q(SQL("""
             SELECT count(*) AS n FROM mailing_subscription s
              WHERE s.opt_out AND s.opt_out_datetime >= %s AND s.opt_out_datetime < %s %s""",
                             f['ts_from'], f['ts_to'],
                             SQL("AND s.list_id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))[0]['n']
         blacklisted = self._q(SQL("SELECT count(*) AS n FROM mail_blacklist WHERE active"))[0]['n']
-        open_tracked = bool(row['opened']) or bool(self._q(SQL(
-            "SELECT 1 AS x FROM mailing_trace WHERE open_datetime IS NOT NULL LIMIT 1")))
-        kpis = dict(row, unsubscribed=unsub, blacklisted=blacklisted,
-                    **_odoo_rates(row),
-                    unsubscribe_rate=_rate(unsub, row['delivered']),
-                    open_tracking=open_tracked)
+        kpis.update(
+            blacklisted=blacklisted,
+            unsubscribed=None if f['email_source'] == 'individual' else unsub,
+            unsubscribe_rate=None if f['email_source'] == 'individual' else _rate(unsub, kpis['campaign_delivered']),
+            open_tracking=bool(kpis['opened']) or bool(self._q(SQL(
+                "SELECT 1 AS x WHERE EXISTS (SELECT 1 FROM mailing_trace WHERE open_datetime IS NOT NULL)"
+                " OR EXISTS (SELECT 1 FROM nc_email_track WHERE tracked)"))))
         # ---- campaigns by status (campaign filters, created any time)
         status = {r['state']: r['n'] for r in self._q(SQL(
             "SELECT m.state, count(*) AS n FROM mailing_mailing m WHERE %s GROUP BY m.state",
             self._nc_mailing_where(f)))}
         kpis.update(campaigns=sum(status.values()), draft=status.get('draft', 0),
                     in_queue=status.get('in_queue', 0), sending=status.get('sending', 0), done=status.get('done', 0))
-        self._nc_merge_sources(f, kpis)
         # ---- companies contacted
         company_expr = SQL("COALESCE(NULLIF(p.commercial_company_name, ''), NULLIF(c.company_name, ''))")
-        contact_from = SQL("""mailing_trace t JOIN mailing_mailing m ON m.id = t.mass_mailing_id
-            LEFT JOIN mailing_contact c ON t.model = 'mailing.contact' AND c.id = t.res_id
-            LEFT JOIN res_partner p ON p.id = COALESCE(c.partner_id, CASE WHEN t.model = 'res.partner'
-                                                                        THEN t.res_id END)
-                                   AND (p.company_id IS NULL OR p.company_id IN %s)""", f['companies'])
-        kpis['companies'] = self._q(SQL("SELECT count(DISTINCT %s) AS n FROM %s WHERE %s AND t.trace_status IN %s",
-                                        company_expr, contact_from, tw, SENT))[0]['n']
+        contact_from = SQL("""%s s
+            LEFT JOIN mailing_contact c ON c.id = s.contact_id
+            LEFT JOIN res_partner p ON p.id = COALESCE(c.partner_id, s.partner_id)
+                                   AND (p.company_id IS NULL OR p.company_id IN %s)""", sent, f['companies'])
+        kpis['companies'] = self._q(SQL("SELECT count(DISTINCT %s) AS n FROM %s WHERE s.sent",
+                                        company_expr, contact_from))[0]['n']
         # ---- audience
         cw = self._nc_contact_where(f)
         aud = self._q(SQL("""
@@ -288,15 +230,11 @@ class NcMarketingDashboard(models.AbstractModel):
         # ---- time series (bounded by the period, grouped by day / week / month)
         unit = GROUPS[f['group']]
         series = self._q(SQL("""
-            SELECT to_char(date_trunc(%s, timezone(%s, t.create_date AT TIME ZONE 'UTC')), 'YYYY-MM-DD') AS d,
-                   count(*) FILTER (WHERE t.trace_status IN %s) AS sent,
-                   count(*) FILTER (WHERE t.trace_status IN %s) AS delivered,
-                   count(*) FILTER (WHERE t.trace_status = 'bounce') AS bounced,
-                   count(*) FILTER (WHERE t.trace_status = 'error') AS failed,
-                   count(*) FILTER (WHERE t.trace_status IN %s) AS opened,
-                   count(*) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicked
-              FROM mailing_trace t %s WHERE %s GROUP BY 1 ORDER BY 1""",
-                             unit, f['tz'], SENT, DELIVERED, OPENED, contact_join, tw))
+            SELECT to_char(date_trunc(%s, timezone(%s, s.at AT TIME ZONE 'UTC')), 'YYYY-MM-DD') AS d,
+                   count(*) FILTER (WHERE s.sent) AS sent, count(*) FILTER (WHERE s.delivered) AS delivered,
+                   count(*) FILTER (WHERE s.bounced) AS bounced, count(*) FILTER (WHERE s.failed) AS failed,
+                   count(*) FILTER (WHERE s.opened) AS opened, count(*) FILTER (WHERE s.clicked) AS clicked
+              FROM %s s GROUP BY 1 ORDER BY 1""", unit, f['tz'], sent))
         growth = self._q(SQL("""
             SELECT to_char(date_trunc(%s, timezone(%s, c.create_date AT TIME ZONE 'UTC')), 'YYYY-MM-DD') AS d,
                    count(*) AS new_contacts
@@ -333,62 +271,53 @@ class NcMarketingDashboard(models.AbstractModel):
             c.update(**_odoo_rates(c),
                      schedule_date=fields.Datetime.to_string(c['schedule_date']) if c['schedule_date'] else False,
                      sent_date=fields.Datetime.to_string(c['sent_date']) if c['sent_date'] else False)
+        # ---- mailing lists: every e-mail their contacts were sent (the figures of the Mailing Lists page)
         lists = self._q(SQL("""
-            SELECT l.id, l.name,
-                   (SELECT count(*) FROM mailing_subscription s WHERE s.list_id = l.id AND NOT s.opt_out) AS members,
-                   count(t.id) FILTER (WHERE t.trace_status IN %s) AS sent,
-                   count(t.id) FILTER (WHERE t.trace_status IN %s) AS delivered,
-                   count(t.id) FILTER (WHERE t.trace_status IN %s) AS opened,
-                   count(t.id) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicked,
-                   count(t.id) AS expected,
-                   count(t.id) FILTER (WHERE t.trace_status = 'cancel') AS cancelled,
-                   count(t.id) FILTER (WHERE t.trace_status = 'bounce') AS bounced,
-                   count(t.id) FILTER (WHERE t.trace_status = 'error') AS failed
-              FROM mailing_list l
-              LEFT JOIN mail_mass_mailing_list_rel r ON r.mailing_list_id = l.id
-              LEFT JOIN mailing_mailing m ON m.id = r.mailing_mailing_id
-              LEFT JOIN mailing_trace t ON t.mass_mailing_id = m.id AND t.is_test_trace IS NOT TRUE
-                                       AND t.create_date >= %s AND t.create_date < %s
-             WHERE l.active %s GROUP BY l.id ORDER BY 4 DESC, l.name LIMIT 20""",
-                            SENT, DELIVERED, OPENED, f['ts_from'], f['ts_to'],
+            SELECT l.id, l.name, (SELECT count(*) FROM mailing_subscription s
+                                   WHERE s.list_id = l.id AND NOT s.opt_out) AS members
+              FROM mailing_list l WHERE l.active %s""",
                             SQL("AND l.id IN %s", tuple(f['list_ids'])) if f['list_ids'] else SQL("")))
+        by_list = self._nc_sent_by_list(f, [lst['id'] for lst in lists])
         for lst in lists:
-            lst.update(**_odoo_rates(lst))                  # the same formulas as the campaigns and Odoo's form
-        # ---- contacted people and companies (sent only)
-        name_expr = SQL("COALESCE(NULLIF(c.name, ''), NULLIF(p.name, ''), t.email)")
+            lst.update(by_list[lst['id']])
+        lists = sorted(lists, key=lambda lst: (-lst['sent'], lst['name'] or ''))[:20]
+        # ---- contacted people and companies (sent only). A name belongs to an address only when the e-mail had one.
+        one = SQL("cardinality(s.emails) = 1")
+        name_expr = SQL("COALESCE(NULLIF(c.name, ''), NULLIF(p.name, ''))")
         recent_people = self._q(SQL("""
-            SELECT t.email, max(%s) AS name, max(%s) AS company, max(t.sent_datetime) AS last
-              FROM %s WHERE %s AND t.trace_status IN %s AND t.email IS NOT NULL
-             GROUP BY t.email ORDER BY 4 DESC NULLS LAST LIMIT %s""", name_expr, company_expr, contact_from, tw,
-                                    SENT, TOP))
+            SELECT e.email, max(CASE WHEN %s THEN %s END) AS name, max(CASE WHEN %s THEN %s END) AS company,
+                   max(s.sent_on) AS last
+              FROM %s CROSS JOIN LATERAL unnest(s.emails) AS e(email) WHERE s.sent
+             GROUP BY 1 ORDER BY 4 DESC LIMIT %s""", one, name_expr, one, company_expr, contact_from, TOP))
         recent_companies = self._q(SQL("""
-            SELECT %s AS company, count(DISTINCT t.email) AS people, max(t.sent_datetime) AS last
-              FROM %s WHERE %s AND t.trace_status IN %s GROUP BY 1 HAVING %s IS NOT NULL
-             ORDER BY 3 DESC NULLS LAST LIMIT %s""", company_expr, contact_from, tw, SENT, company_expr, TOP))
+            SELECT %s AS company, count(DISTINCT e.email) AS people, max(s.sent_on) AS last
+              FROM %s CROSS JOIN LATERAL unnest(s.emails) AS e(email) WHERE s.sent GROUP BY 1 HAVING %s IS NOT NULL
+             ORDER BY 3 DESC LIMIT %s""", company_expr, contact_from, company_expr, TOP))
         engaged_people = self._q(SQL("""
-            SELECT t.email, max(%s) AS name, max(%s) AS company,
-                   count(*) FILTER (WHERE t.trace_status IN %s) AS opens,
-                   count(*) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicks
-              FROM %s WHERE %s AND t.trace_status IN %s AND t.email IS NOT NULL
-             GROUP BY t.email
-            HAVING count(*) FILTER (WHERE t.trace_status IN %s OR t.links_click_datetime IS NOT NULL) > 0
-             ORDER BY 5 DESC, 4 DESC LIMIT %s""",
-                                     name_expr, company_expr, OPENED, contact_from, tw, SENT, OPENED, TOP))
+            SELECT e.email, max(CASE WHEN %s THEN %s END) AS name, max(CASE WHEN %s THEN %s END) AS company,
+                   count(*) FILTER (WHERE e.email = ANY(s.openers)) AS opens,
+                   count(*) FILTER (WHERE s.clicked) AS clicks
+              FROM %s CROSS JOIN LATERAL unnest(s.emails) AS e(email)
+             WHERE s.sent AND (e.email = ANY(s.openers) OR s.clicked)
+             GROUP BY 1 ORDER BY 5 DESC, 4 DESC LIMIT %s""",
+                                     one, name_expr, one, company_expr, contact_from, TOP))
         engaged_companies = self._q(SQL("""
-            SELECT %s AS company, count(DISTINCT t.email) AS people,
-                   count(*) FILTER (WHERE t.trace_status IN %s) AS opens,
-                   count(*) FILTER (WHERE t.links_click_datetime IS NOT NULL) AS clicks
-              FROM %s WHERE %s AND t.trace_status IN %s GROUP BY 1 HAVING %s IS NOT NULL
-                AND count(*) FILTER (WHERE t.trace_status IN %s OR t.links_click_datetime IS NOT NULL) > 0
-             ORDER BY 4 DESC, 3 DESC LIMIT %s""", company_expr, OPENED, contact_from, tw, SENT, company_expr, OPENED,
-                                        TOP))
+            SELECT %s AS company, count(DISTINCT e.email) AS people,
+                   count(*) FILTER (WHERE e.email = ANY(s.openers)) AS opens,
+                   count(*) FILTER (WHERE s.clicked) AS clicks
+              FROM %s CROSS JOIN LATERAL unnest(s.emails) AS e(email)
+             WHERE s.sent AND (e.email = ANY(s.openers) OR s.clicked)
+             GROUP BY 1 HAVING %s IS NOT NULL ORDER BY 4 DESC, 3 DESC LIMIT %s""",
+                                        company_expr, contact_from, company_expr, TOP))
+        names = self._nc_sent_names([r['email'] for r in recent_people + engaged_people if not r['name']])
+        for r in recent_people + engaged_people:
+            r['name'] = r['name'] or names.get(r['email']) or r['email']
         for r in recent_people + recent_companies:
             r['last'] = fields.Datetime.to_string(r['last']) if r.get('last') else False
-        people = SQL("SELECT count(DISTINCT t.email) AS n FROM mailing_trace t %s WHERE %s AND ", contact_join, tw)
-        engagement = dict(
-            opened_people=self._q(SQL("%s t.trace_status IN %s", people, OPENED))[0]['n'],
-            clicked_people=self._q(SQL("%s t.links_click_datetime IS NOT NULL", people))[0]['n'],
-            replied_people=self._q(SQL("%s t.trace_status = 'reply'", people))[0]['n'])
+        engagement = self._q(SQL("""
+            SELECT (SELECT count(DISTINCT e) FROM %(set)s s, unnest(s.openers) e) AS opened_people,
+                   (SELECT count(DISTINCT e) FROM %(set)s s, unnest(s.emails) e WHERE s.clicked) AS clicked_people,
+                   (SELECT count(DISTINCT e) FROM %(set)s s, unnest(s.repliers) e) AS replied_people""", set=sent))[0]
         # ---- recent activity (recorded events only)
         activity = self._nc_activity(f)
         return {

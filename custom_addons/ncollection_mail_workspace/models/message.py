@@ -14,6 +14,8 @@ from odoo.tools import SQL, email_normalize, email_split, html_sanitize
 from odoo.tools.mail import html_to_inner_content
 from odoo.tools.mail import formataddr
 
+from odoo.addons.ncollection_mass_mailing.models.sent_emails import block_remote_images
+
 from .mailbox import FOLDER_KINDS
 
 _logger = logging.getLogger(__name__)
@@ -24,12 +26,6 @@ SERVER_FIELDS = ('uid', 'in_reply_to', 'references', 'thread_key', 'message_id',
                  'replied', 'mail_mail_id', 'failure_reason', 'pending_imap', 'date', 'quote_html')
 # a quoted reply never re-loads the sender's remote images (tracking beacons)
 REMOTE_IMG = re.compile(r'<img\b[^>]*\bsrc=["\']?(?:https?:)?//[^>]*>', re.I)
-REMOTE_SRC = re.compile(r'(<img\b[^>]*?\s)src=("|\')(https?:)?//', re.I)
-
-
-def block_remote_images(html):
-    """Remote images are tracking beacons: shown only on demand."""
-    return REMOTE_SRC.sub(r'\1data-nc-remote-src=\2\3//', html or '')
 
 
 class NcMailFolder(models.Model):
@@ -592,7 +588,8 @@ class NcMailMessage(models.Model):
         return {'thread': [{
             'id': m.id, 'subject': m.subject or '', 'from': m.email_from or '', 'to': m.email_to or '',
             'cc': m.email_cc or '', 'date': fields.Datetime.to_string(m.date), 'state': m.state,
-            'direction': m.direction, 'body': block_remote_images(str(m.body_html or '')),
+            'direction': m.direction, 'body': block_remote_images(str(m._nc_sent_body())),
+            'recipients': m._nc_sent_recipients() if m._nc_is_sent() else [],
             'attachments': [{'id': a.id, 'name': a.name, 'size': a.file_size, 'mimetype': a.mimetype}
                             for a in m.attachment_ids],
             'partner': m.partner_id and {'id': m.partner_id.id, 'name': m.partner_id.display_name} or False,
@@ -623,7 +620,10 @@ class NcMailMessage(models.Model):
 
     @api.model
     def nc_list(self, mailbox_id=False, kind='inbox', folder_id=False, search='', flt='', offset=0, limit=50):
-        domain = [('mailbox_id.user_ids', 'in', self.env.uid), ('nc_duplicate', '=', False)]
+        domain = [('mailbox_id.user_ids', 'in', self.env.uid), ('nc_duplicate', '=', False),
+                  # recorded as sent before 19.0.1.6.0 although it had no recipient, so it never left (outgoing.py)
+                  '|', '|', '|', '|', ('direction', '=', 'in'), ('state', '!=', 'sent'), ('email_to', '!=', False),
+                  ('email_cc', '!=', False), ('email_bcc', '!=', False)]
         if mailbox_id:
             domain.append(('mailbox_id', '=', int(mailbox_id)))
         if folder_id:

@@ -21,7 +21,7 @@
             <header class="nc-mkt-hero">
                 <div class="nc-mkt-hero-text">
                     <span class="nc-mkt-eyebrow">Email Marketing</span>
-                    <h1 class="nc-mkt-title">Campaign performance</h1>
+                    <h1 class="nc-mkt-title">E-mail performance</h1>
                     <div class="nc-mkt-sub" t-if="state.data">
                         <i class="fa fa-calendar-o" aria-hidden="true"/>
                         <span dir="ltr"><t t-esc="state.data.filters.date_from"/> – <t t-esc="state.data.filters.date_to"/></span>
@@ -113,31 +113,31 @@
                         <t t-set="label" t-value="labels.sent"/><t t-set="value" t-value="num(k.sent)"/>
                         <t t-set="foot" t-value="num(k.queued) + ' ' + labels.queued + ' · ' + num(k.cancelled) + ' ' + labels.byRule"/>
                         <t t-set="hint" t-value="labels.sentHint"/>
-                        <t t-set="onClick" t-value="() => this.openTraces(['pending', 'sent', 'open', 'reply', 'bounce'])"/>
+                        <t t-set="onClick" t-value="() => this.openSent('sent')"/>
                     </t>
                     <t t-call="ncollection_mass_mailing.KpiCard">
                         <t t-set="tone" t-value="'teal'"/><t t-set="icon" t-value="'fa-check-circle-o'"/>
                         <t t-set="label" t-value="labels.delivered"/><t t-set="value" t-value="tracked(k.delivered)"/>
                         <t t-set="meter" t-value="pct(k.delivery_rate)"/>
-                        <t t-set="foot" t-value="trackedFoot(rate(k.delivery_rate) + ' ' + labels.deliveryRate)"/>
+                        <t t-set="foot" t-value="rate(k.delivery_rate) + ' ' + labels.deliveryRate"/>
                         <t t-set="hint" t-value="labels.deliveredHint"/>
-                        <t t-set="onClick" t-value="() => this.openTraces(['sent', 'open', 'reply'])"/>
+                        <t t-set="onClick" t-value="() => this.openSent('delivered')"/>
                     </t>
                     <t t-call="ncollection_mass_mailing.KpiCard">
                         <t t-set="tone" t-value="'violet'"/><t t-set="icon" t-value="'fa-envelope-open-o'"/>
                         <t t-set="label" t-value="labels.opened"/><t t-set="value" t-value="k.open_tracking ? tracked(k.opened) : labels.notTracked"/>
                         <t t-set="meter" t-value="pct(k.open_rate)"/>
-                        <t t-set="foot" t-value="trackedFoot(rate(k.open_rate) + ' ' + labels.openRate)"/>
+                        <t t-set="foot" t-value="openedFoot(k)"/>
                         <t t-set="hint" t-value="labels.openedHint"/>
-                        <t t-set="onClick" t-value="() => this.openTraces(['open', 'reply'])"/>
+                        <t t-set="onClick" t-value="() => this.openSent('opened')"/>
                     </t>
                     <t t-call="ncollection_mass_mailing.KpiCard">
                         <t t-set="tone" t-value="'amber'"/><t t-set="icon" t-value="'fa-mouse-pointer'"/>
                         <t t-set="label" t-value="labels.clicked"/><t t-set="value" t-value="tracked(k.clicked)"/>
                         <t t-set="meter" t-value="pct(k.click_rate)"/>
-                        <t t-set="foot" t-value="trackedFoot(rate(k.click_rate) + ' ' + labels.clickRate)"/>
+                        <t t-set="foot" t-value="clickedFoot(k)"/>
                         <t t-set="hint" t-value="labels.clickedHint"/>
-                        <t t-set="onClick" t-value="() => this.openTraces(false, [['links_click_datetime', '!=', false]])"/>
+                        <t t-set="onClick" t-value="() => this.openSent('clicked')"/>
                     </t>
                     <t t-call="ncollection_mass_mailing.KpiCard">
                         <t t-set="tone" t-value="'red'"/><t t-set="icon" t-value="'fa-reply'"/>
@@ -145,7 +145,7 @@
                         <t t-set="meter" t-value="pct(k.bounce_rate)"/>
                         <t t-set="foot" t-value="rate(k.bounce_rate) + ' ' + labels.bounceRate + ' · ' + num(k.failed) + ' ' + labels.failed"/>
                         <t t-set="hint" t-value="labels.bouncedHint"/>
-                        <t t-set="onClick" t-value="() => this.openTraces(['bounce'])"/>
+                        <t t-set="onClick" t-value="() => this.openSent('bounced')"/>
                     </t>
                     <t t-call="ncollection_mass_mailing.KpiCard">
                         <t t-set="tone" t-value="'slate'"/><t t-set="icon" t-value="'fa-user-times'"/>
@@ -208,11 +208,11 @@
 
                 <h2 class="nc-mkt-section">Contacted people and companies</h2>
                 <section class="nc-mkt-kpis nc-mkt-kpis-sm" aria-label="Contacted">
-                    <div class="nc-mkt-kpi" data-tone="blue" title="Distinct emails a mailing was actually sent to"><span class="nc-mkt-kpi-label">People Contacted</span><span class="nc-mkt-kpi-value" t-esc="num(k.people)"/></div>
+                    <div class="nc-mkt-kpi" data-tone="blue" title="Distinct addresses an e-mail was actually sent to"><span class="nc-mkt-kpi-label">People Contacted</span><span class="nc-mkt-kpi-value" t-esc="num(k.people)"/></div>
                     <div class="nc-mkt-kpi" data-tone="blue"><span class="nc-mkt-kpi-label">Companies Contacted</span><span class="nc-mkt-kpi-value" t-esc="num(k.companies)"/></div>
                     <div class="nc-mkt-kpi" data-tone="violet"><span class="nc-mkt-kpi-label">With Recorded Opens</span><span class="nc-mkt-kpi-value" t-esc="num(state.data.engagement.opened_people)"/></div>
                     <div class="nc-mkt-kpi" data-tone="amber"><span class="nc-mkt-kpi-label">With Recorded Clicks</span><span class="nc-mkt-kpi-value" t-esc="num(state.data.engagement.clicked_people)"/></div>
-                    <div class="nc-mkt-kpi" data-tone="teal" title="Replies Odoo matched to a mailing"><span class="nc-mkt-kpi-label">With Replies</span><span class="nc-mkt-kpi-value" t-esc="num(state.data.engagement.replied_people)"/></div>
+                    <div class="nc-mkt-kpi" data-tone="teal" title="Replies matched to the e-mail they answer"><span class="nc-mkt-kpi-label">With Replies</span><span class="nc-mkt-kpi-value" t-esc="num(state.data.engagement.replied_people)"/></div>
                 </section>
                 <section class="nc-mkt-grid nc-mkt-grid-4">
                     <article class="nc-mkt-card"><header><h2>Recently contacted people</h2></header>
@@ -271,9 +271,9 @@
                             <small class="text-muted" t-esc="when(ev.at)"/></li></ul></article>
                 </section>
                 <p class="nc-mkt-defs">
-                    Sent = handed to the mail server. Delivered = accepted (not bounced). Delivery rate = Delivered ÷ Sent. Open rate = Opened ÷ Delivered
-                    (a tracking image was loaded: not a guaranteed read). Click rate = Clicked ÷ Delivered. Bounce rate = Bounced ÷ Sent.
-                    "n/a" = no denominator in the period. Contacted = a mailing was actually sent to that email. Test sends are excluded.
+                    The figures cover every e-mail of your Sent folder: campaigns, individual e-mails and e-mails sent from outside. Delivered = sent, and no failure came back.
+                    Open rate = opened ÷ e-mails whose opening can be known (a tracking image was loaded: not a guaranteed read). Clicks are measured on campaign e-mails only.
+                    Bounce rate = Bounced ÷ Sent. "n/a" = no denominator in the period. Test sends are excluded.
                 </p>
             </t>
         </div>

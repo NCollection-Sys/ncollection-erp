@@ -3,6 +3,7 @@ never invent a delivery / open / click, and proven bounces only. Non-relaying: O
 from unittest.mock import patch
 
 from odoo import Command
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.addons.mail.tests.common import MailCommon
 
@@ -233,21 +234,106 @@ class TestReq05Outgoing(MailCommon):
                 'body_html': '<p>x</p>'})
             draft.action_send()
         D = self.env['ncollection.marketing.dashboard']
-        ind = D.with_user(self.member).nc_dashboard_data({'period': 'today', 'email_source': 'individual'})['kpis']
-        self.assertEqual(ind['individual']['sent'], 3)                  # 1 Contact e-mail + 2 composer recipients
-        for key in ('delivered', 'opened', 'clicked', 'delivery_rate', 'open_rate', 'click_rate'):
-            self.assertIsNone(ind[key], key)                             # not tracked: never 0
-        camp = D.with_user(self.member).nc_dashboard_data({'period': 'today', 'email_source': 'campaign'})['kpis']
-        allk = D.with_user(self.member).nc_dashboard_data({'period': 'today'})['kpis']
-        self.assertEqual(allk['sent'], camp['sent'] + ind['individual']['sent'])
-        self.assertEqual(allk['campaign_sent'], camp['sent'])
+
+        def kpis(user, **kw):
+            return D.with_user(user).nc_dashboard_data(dict({'period': 'today'}, **kw))['kpis']
+
+        ind = kpis(self.member, email_source='individual')
+        self.assertEqual(ind['sent'], 2)                                 # 1 Contact e-mail + 1 composer e-mail
+        self.assertEqual((ind['delivered'], ind['opened'], ind['open_unknown']), (2, 0, 1))
+        for key in ('clicked', 'click_rate'):
+            self.assertIsNone(ind[key], key)                             # nothing can be recorded: never 0
+        camp, allk = kpis(self.member, email_source='campaign'), kpis(self.member)
+        self.assertEqual(allk['sent'], camp['sent'] + ind['sent'])
+        self.assertEqual((allk['campaign_sent'], allk['individual_sent']), (camp['sent'], ind['sent']))
         # mailbox permission: a user who is not a member does not count the composer e-mails
-        other = D.with_user(self.stranger).nc_dashboard_data({'period': 'today', 'email_source': 'individual'})['kpis']
         # (the Contact e-mail is the company's record, not a mailbox's: every marketing user counts it)
-        self.assertEqual(other['individual']['sent'], 1)
+        self.assertEqual(kpis(self.stranger, email_source='individual')['sent'], 1)
         # a campaign-only filter leaves no individual e-mail in scope
-        f = D.with_user(self.member).nc_dashboard_data({'period': 'today', 'state': 'done'})['kpis']
-        self.assertEqual(f['individual']['sent'], 0)
+        self.assertEqual(kpis(self.member, state='done')['individual_sent'], 0)
+
+    def test_the_figures_are_the_sent_folder(self):
+        """Contact e-mail, composer e-mail, another application's e-mail and one written in an outside program: each is
+        counted once, listed once, and opens with its content and its status."""
+        with self.mock_mail_gateway():
+            self._post('SF contact')
+            draft = self.Msg.with_user(self.member).create({
+                'mailbox_id': self.box.id, 'email_to': 'Aa <a5@example.com>', 'subject': 'SF composer',
+                'body_html': '<p>From the composer</p>'})
+            draft.action_send()
+            self.env['mail.mail'].create({
+                'subject': 'SF invoice', 'body_html': '<p>Invoice</p>', 'email_from': 'Sales <sales@nc5.test>',
+                'email_to': 'client5@example.com', 'model': 'res.users', 'res_id': self.env.uid}).send()
+        sent = self.box._nc_folder('sent')
+        outside, copy = self.Msg.sudo().create([{
+            'mailbox_id': self.box.id, 'direction': 'in', 'state': 'received', 'folder_id': sent.id,
+            'subject': subject,
+            'email_from': 'sales@nc5.test', 'email_to': 'C5 <client5@example.com>', 'body_html': '<p>Outside</p>',
+            'message_id': msgid} for subject, msgid in (('SF outside', '<sf-out@x>'), ('SF copy', draft.message_id))])
+        copy.nc_duplicate = True
+        D = self.env['ncollection.marketing.dashboard']
+        rows = D.with_user(self.member).nc_sent_emails({'period': 'today'}, search='SF ')
+        found = {r['subject']: r for r in rows['rows']}
+        self.assertEqual((rows['total'], set(found)), (4, {'SF contact', 'SF composer', 'SF invoice', 'SF outside'}))
+        folder = self.Msg.with_user(self.member).nc_list(kind='sent', search='SF ')
+        self.assertEqual({r['subject'] for r in folder['rows']}, set(found))
+        self.assertEqual({k: v['state'] for k, v in found.items()},
+                         {'SF contact': 'unread', 'SF composer': 'unread', 'SF invoice': 'sent', 'SF outside': 'sent'})
+        for subject, text in (('SF contact', 'SF contact'), ('SF composer', 'From the composer'),
+                              ('SF invoice', 'Invoice'), ('SF outside', 'Outside')):
+            email = D.with_user(self.member).nc_sent_email(found[subject]['key'])
+            self.assertIn(text, email['body'])
+            self.assertEqual(email['recipients'][0]['state'], found[subject]['state'])
+        # someone else's mailbox: neither listed nor opened by its key
+        other = D.with_user(self.stranger)
+        self.assertEqual({r['subject'] for r in other.nc_sent_emails({'period': 'today'}, search='SF ')['rows']},
+                         {'SF contact'})
+        with self.assertRaises(AccessError):
+            other.nc_sent_email('w:%d' % outside.id)
+
+    def test_an_email_without_a_recipient_was_never_sent(self):
+        """Odoo's digest to a user with no e-mail address: nothing leaves, so nothing is recorded or counted."""
+        with self.mock_mail_gateway():
+            self.env['mail.mail'].create({'subject': 'NR digest', 'body_html': '<p>x</p>', 'email_to': '',
+                                          'email_from': 'Sales <sales@nc5.test>'}).send()
+        self.assertFalse(self._rows(subject='NR digest'))
+        old = self.Msg.sudo().create({
+            'mailbox_id': self.box.id, 'direction': 'out', 'state': 'sent',
+            'folder_id': self.box._nc_folder('sent').id, 'subject': 'NR recorded before',
+            'email_from': 'sales@nc5.test', 'message_id': '<nr-old@x>'})
+        Msg, D = self.Msg.with_user(self.member), self.env['ncollection.marketing.dashboard'].with_user(self.member)
+        for total in (0, 1):
+            self.assertEqual(len(Msg.nc_list(kind='sent', search='NR ')['rows']), total)
+            self.assertEqual(D.nc_sent_emails({'period': 'today'}, search='NR ')['total'], total)
+            old.email_to = 'someone5@example.com'
+
+    def test_the_sent_folder_shows_the_status_under_the_email(self):
+        with self.mock_mail_gateway():
+            self._post('SF status')
+        row = self._rows(subject='SF status')
+        read = row.with_user(self.member).nc_read_message
+        self.assertEqual([r['state'] for r in read()['thread'][0]['recipients']], ['unread'])
+        self.env['nc.email.track'].search([('message_id', '=', row.message_id)])._nc_set_opened()
+        self.assertEqual([r['state'] for r in read()['thread'][0]['recipients']], ['read'])
+        inbound = self.Msg.sudo().create({
+            'mailbox_id': self.box.id, 'direction': 'in', 'state': 'received', 'message_id': '<sf-in@x>',
+            'folder_id': self.box._nc_folder('inbox').id, 'subject': 'SF in', 'email_from': 'client5@example.com'})
+        self.assertEqual(inbound.with_user(self.member).nc_read_message()['thread'][0]['recipients'], [])
+
+    def test_a_campaign_email_of_the_sent_folder_has_its_content(self):
+        contact = self.env['mailing.contact'].create({'name': 'Sf Camp', 'email': 'sfcamp@example.com'})
+        mailing = self.env['mailing.mailing'].create({
+            'subject': 'SF campaign', 'email_from': 'sales@nc5.test',
+            'body_html': '<p>Dear <t t-out="object.name"/></p>',
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
+            'mailing_domain': repr([('id', '=', contact.id)])})
+        with self.mock_mail_gateway():
+            mailing.action_send_mail()
+        row = self._rows(subject='SF campaign')
+        self.assertFalse(row.body_html)
+        shown = row.with_user(self.member).nc_read_message()['thread'][0]
+        self.assertIn('Dear Sf Camp', shown['body'])
+        self.assertEqual([r['state'] for r in shown['recipients']], ['unread'])
 
     def test_a_display_name_with_a_comma_is_indexed_and_backfilled(self):
         # measured on the Fresh Origin copy: "SAINI S.R.L., Arcore" <x@y> stopped the whole backfill run

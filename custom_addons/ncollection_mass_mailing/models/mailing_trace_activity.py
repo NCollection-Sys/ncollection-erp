@@ -156,8 +156,10 @@ class MailingTrace(models.Model):
                         raise
                     failed[trace.id] = str(error)[:250]
                     break
-        if 'mailing.contact' in touched:
-            self.env['mailing.contact'].browse(sorted(touched['mailing.contact']))._nc_recompute_last_activity()
+        contacts = self.env['mailing.contact'].sudo().browse(sorted(touched.get('mailing.contact', ())))
+        if 'res.partner' in touched:
+            contacts |= contacts.search([('partner_id', 'in', sorted(touched['res.partner']))])
+        contacts._nc_recompute_last_activity()
         return created
 
     @api.model

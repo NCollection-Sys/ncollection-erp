@@ -56,11 +56,13 @@ class TestEmailMarketingFour(TransactionCase):
     def test_r03_never_linked_on_email_alone(self):
         self.env['res.partner'].create([{'name': 'Twin %s' % i, 'email': 'four-twin@example.com'} for i in range(2)])
         one = self.env['res.partner'].create({'name': 'Single', 'email': 'four-one@example.com'})
-        for address, n in (('four-twin@example.com', 2), ('four-one@example.com', 1)):
+        for address, n, opened in (('four-twin@example.com', 2, 'mailing.contact'),
+                                   ('four-one@example.com', 1, 'res.partner')):
             contact = self.MC.create({'name': 'Legacy', 'email': address})
             self.assertFalse(contact.partner_id)
             self.assertEqual(len(contact.nc_partner_candidate_ids), n)
-            self.assertEqual(contact.action_nc_open_contact()['res_model'], 'mailing.contact')
+            self.assertEqual(contact.action_nc_open_contact()['res_model'], opened)
+            self.assertFalse(contact.partner_id, 'shown, not linked')
         # the user's explicit choice links it, and from then on it opens the Contact
         contact.partner_id = one
         self.assertEqual(contact.action_nc_open_contact()['res_id'], one.id)

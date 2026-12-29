@@ -30,12 +30,12 @@ const LABELS = {
     queued: _t("queued"), byRule: _t("not sent by rule"), deliveryRate: _t("delivery rate"),
     openRate: _t("open rate"), clickRate: _t("click rate"), bounceRate: _t("bounce rate"), failed: _t("failed"),
     blacklisted: _t("blacklisted"), notTracked: _t("Not tracked"),
-    individualNotTracked: _t("individual e-mails: delivery not tracked"),
-    campaignOnly: _t("campaign e-mails only"),
-    sentHint: _t("Handed to the mail server in the period"), deliveredHint: _t("Delivered ÷ Sent"),
-    openedHint: _t("Tracking image loaded ÷ Delivered. Not a guaranteed read: blocked images are never counted."),
-    clickedHint: _t("A tracked link was clicked ÷ Delivered"), bouncedHint: _t("Bounced ÷ Sent"),
-    unsubscribedHint: _t("List opt-outs recorded in the period ÷ Delivered"),
+    campaignOnly: _t("campaign e-mails only"), openUnknown: _t("opening not known"),
+    sentHint: _t("Every e-mail that left in the period: campaigns, individual e-mails and your Sent folder"),
+    deliveredHint: _t("Sent, and no failure came back ÷ Sent"),
+    openedHint: _t("Tracking image loaded ÷ e-mails whose opening can be known. Not a guaranteed read: blocked images are never counted."),
+    clickedHint: _t("A tracked link was clicked ÷ delivered campaign e-mails"), bouncedHint: _t("Bounced ÷ Sent"),
+    unsubscribedHint: _t("List opt-outs recorded in the period ÷ delivered campaign e-mails"),
 };
 
 export class NcMarketingDashboard extends Component {
@@ -176,13 +176,15 @@ export class NcMarketingDashboard extends Component {
     tracked(value) {
         return value === null || value === undefined ? this.labels.notTracked : this.num(value);
     }
-    /** Footnote for Delivered / Opened / Clicked when individual e-mails are in the selection. */
-    trackedFoot(base) {
-        const k = this.state.data?.kpis;
-        if (!k || !k.individual || !k.individual.sent || k.email_source === "individual") {
-            return base;
-        }
-        return `${base} · ${this.labels.campaignOnly}`;
+    /** Under Opened: how many delivered e-mails are left out of the rate because nobody can know if they were opened. */
+    openedFoot(k) {
+        const base = `${this.rate(k.open_rate)} ${this.labels.openRate}`;
+        return k.open_unknown ? `${base} · ${this.num(k.open_unknown)} ${this.labels.openUnknown}` : base;
+    }
+    /** Under Clicked: only campaign e-mails have tracked links. */
+    clickedFoot(k) {
+        const base = `${this.rate(k.click_rate)} ${this.labels.clickRate}`;
+        return k.individual_sent ? `${base} · ${this.labels.campaignOnly}` : base;
     }
     rate(value) {
         return value === null || value === undefined ? _t("n/a") : `${value}%`;
@@ -264,15 +266,11 @@ export class NcMarketingDashboard extends Component {
         this.action.doAction({ type: "ir.actions.act_window", name: _t("Mailings"), res_model: "mailing.mailing",
                                views: [[false, "list"], [false, "form"]], domain });
     }
-    openTraces(statuses, extra = []) {
-        const f = this.state.data.filters;
-        const domain = [["is_test_trace", "=", false], ["create_date", ">=", `${f.date_from} 00:00:00`],
-                        ["create_date", "<=", `${f.date_to} 23:59:59`], ...extra];
-        if (statuses) {
-            domain.push(["trace_status", "in", statuses]);
-        }
-        this.action.doAction({ type: "ir.actions.act_window", name: _t("Mailing Traces"), res_model: "mailing.trace",
-                               views: [[false, "list"], [false, "form"]], domain });
+    /** The e-mails a card counts: their content, and their status under it. */
+    openSent(status) {
+        this.action.doAction("ncollection_mass_mailing.action_nc_sent_emails", {
+            additionalContext: { nc_sent: { status, filters: JSON.parse(JSON.stringify(this.state.filters)) } },
+        });
     }
     openContacts(extra = []) {
         this.action.doAction({ type: "ir.actions.act_window", name: _t("Mailing Contacts"),

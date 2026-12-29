@@ -6,6 +6,8 @@ import { Component, onWillStart, onWillUnmount, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { emailFrameDoc, hasRemoteImages } from "@ncollection_mass_mailing/sent/email_frame";
+import { NcEmailRecipients } from "@ncollection_mass_mailing/sent/email_recipients";
 
 const KIND_ICON = {
     inbox: "fa-inbox", drafts: "fa-pencil-square-o", scheduled: "fa-clock-o", sent: "fa-paper-plane-o",
@@ -15,6 +17,7 @@ const KIND_ORDER = ["inbox", "drafts", "scheduled", "sent", "spam", "trash", "ar
 
 export class NcMailWorkspace extends Component {
     static template = "ncollection_mail_workspace.Workspace";
+    static components = { NcEmailRecipients };
     static props = ["*"];
 
     setup() {
@@ -152,22 +155,13 @@ export class NcMailWorkspace extends Component {
         this.state.mobilePane = "list";
     }
 
-    frameDoc(body) {
-        let html = body || "";
-        if (this.state.showRemote) {
-            html = html.replace(/data-nc-remote-src=/g, "src=");
-        }
-        // a link opened from received mail never gets a handle on this window, nor learns where it came from
-        html = html.replace(/<a\b/gi, '<a rel="noopener noreferrer"');
-        const dir = document.documentElement.dir || "ltr";
-        return `<!DOCTYPE html><html dir="${dir}"><head><meta charset="utf-8">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: cid: ${this.state.showRemote ? "https: http:" : ""}; style-src 'unsafe-inline'">
-<base target="_blank"><style>body{font-family:system-ui,sans-serif;font-size:14px;margin:8px;word-wrap:break-word}
-img{max-width:100%;height:auto}</style></head><body>${html}</body></html>`;
+    // a sent e-mail carries the status of its recipients; its own pictures are not remote
+    frameDoc(m) {
+        return emailFrameDoc(m.body, { own: Boolean(m.recipients.length), showRemote: this.state.showRemote });
     }
 
-    hasRemote(body) {
-        return /data-nc-remote-src=/.test(body || "");
+    hasRemote(m) {
+        return hasRemoteImages(m.body, Boolean(m.recipients.length));
     }
 
     // ------------------------------------------------------------ selection
