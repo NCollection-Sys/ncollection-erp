@@ -35,6 +35,7 @@ class ConstructionReport(models.AbstractModel):
             'parties': (self.env._("Owner against subcontractors"), price),
             'subcontracts': (self.env._("Subcontract commitments"), price),
             'balances': (self.env._("Retention and advances"), price),
+            'advances': (self.env._("Advance recovery"), price),
             'overdue': (self.env._("Overdue payments"), price),
             'procurement': (self.env._("Material plan and purchasing"), reader),
             'consumption': (self.env._("Material movements"), reader),
@@ -68,7 +69,7 @@ class ConstructionReport(models.AbstractModel):
             raise AccessError(self.env._("Your Construction role does not allow this."))
         self.env['ncollection.construction.contract'].check_access('read')
         projects = self._projects({})
-        parties = projects.sudo().nc_contract_ids.partner_id
+        parties = self._seen(projects.sudo().nc_contract_ids).partner_id
         return {'reports': self.catalogue(), 'projects': [{'id': p.id, 'name': p.display_name} for p in projects],
                 'partners': [{'id': p.id, 'name': p.display_name} for p in parties.sorted('display_name')],
                 'export': self.env.user.has_group('base.group_allow_export')}
@@ -89,7 +90,7 @@ class ConstructionReport(models.AbstractModel):
         status = filters.get('status')
         return {'project_ids': ids('project_ids'), 'partner_ids': ids('partner_ids'), 'date_from': day('date_from'),
                 'date_to': day('date_to') or fields.Date.context_today(self),
-                'status': status if status in ('draft', 'submitted', 'approved', 'closed', 'rejected',
+                'status': status if status in ('draft', 'submitted', 'approved', 'completed', 'closed', 'rejected',
                                                'cancelled') else None}
 
     @api.model
@@ -152,9 +153,14 @@ class ConstructionReport(models.AbstractModel):
             return '%s%%' % shown if kind == P else shown
         return format_date(self.env, value) if kind == D else value
 
+    def _seen(self, contracts):
+        """The contracts this user may open: one that names its users is listed for them only. The totals of a project
+        still hold it."""
+        return self.env['ncollection.construction.contract'].search([('id', 'in', contracts.ids)]).sudo()
+
     def _contracts(self, projects, options, direction=None):
-        contracts = projects.nc_contract_ids.filtered(lambda c: c.state == options['status'] if options['status']
-                                                      else c._is_live())
+        contracts = self._seen(projects.nc_contract_ids).filtered(
+            lambda c: c.state == options['status'] if options['status'] else c._is_live())
         if direction:
             contracts = contracts.filtered(lambda c: c.direction == direction)
         if options['partner_ids']:
@@ -341,8 +347,8 @@ class ConstructionReport(models.AbstractModel):
         c = self._c
         rows = [self._row([x.name, x.partner_id.display_name, x.project_id.display_name, x.revised_amount,
                            x.certified_amount,
-                           x.remaining_amount if x.state != 'closed' else 0.0, x.invoiced_amount, x.paid_amount,
-                           x.due_amount],
+                           x.remaining_amount if x.state not in ('completed', 'closed') else 0.0,
+                           x.invoiced_amount, x.paid_amount, x.due_amount],
                           x.currency_id, x) for x in self._contracts(projects, options, 'subcontract')]
         return [c(self.env._("Subcontract")), c(self.env._("Subcontractor")), c(self.env._("Project")),
                 c(self.env._("Value"), M), c(self.env._("Certified"), M),
@@ -368,9 +374,28 @@ class ConstructionReport(models.AbstractModel):
                 c(self.env._("To recover"), M)], {'rows': rows, 'split': 1}, self.env._(
             "From approved certificates, in the contract's currency.")
 
+    def _report_advances(self, projects, options):
+        """Which certificate gave back which advance, the oldest advance first."""
+        c, rows = self._c, []
+        for contract in self._contracts(projects, options):
+            for row in contract._advance_ledger():
+                source, by = row['advance'], row['certificate']
+                if self._within(by.date, options):
+                    rows.append(self._row([
+                        contract.name, self._direction(contract.direction), contract.partner_id.display_name,
+                        source.name, source.claim_amount or source.opening_advance, by.name, by.date,
+                        row['amount'], row['left']],
+                        contract.currency_id, by))
+        return [c(self.env._("Contract")), c(self.env._("Type")), c(self.env._("Party")), c(self.env._("Advance")),
+                c(self.env._("Advance amount"), M, sum=False), c(self.env._("Recovered by")), c(self.env._("Date"), D),
+                c(self.env._("Recovered"), M), c(self.env._("Left after it"), M, sum=False)], {
+                    'rows': rows, 'split': 1}, self.env._(
+            "Approved certificates only. The oldest advance is recovered first, and a reversed certificate gives back "
+            "what it recovered.")
+
     def _report_overdue(self, projects, options):
         c, rows = self._c, []
-        moves = projects.nc_contract_ids.certificate_ids.move_id
+        moves = self._seen(projects.nc_contract_ids).certificate_ids.move_id
         if self.env['ncollection.construction.expense'].has_access('read'):     # a price role sees no site cost
             moves |= self.env['ncollection.construction.expense'].sudo().search(
                 [('project_id', 'in', projects.ids)]).filtered(lambda e: e.funding == 'vendor').move_id
@@ -499,11 +524,13 @@ class ConstructionReport(models.AbstractModel):
         c = self._c
         field = self.env['ncollection.construction.expense.line']._fields['kind']
         kinds = dict(field._description_selection(self.env))
+        hidden = projects.nc_contract_ids - self._seen(projects.nc_contract_ids)
         rows = [self._row([day, record.display_name, project.display_name, item.display_name if item else '',
                            kinds.get(kind, ''), amount],
                           project.company_id.currency_id, record)
                 for project, item, kind, amount, day,
-                record in sorted(self._cost_facts(projects, options), key=lambda f: (f[4], f[5].id))]
+                record in sorted(self._cost_facts(projects, options), key=lambda f: (f[4], f[5].id))
+                if 'contract_id' not in record._fields or record.contract_id not in hidden]
         return [c(self.env._("Date"), D), c(self.env._("Document")), c(self.env._("Project")),
                 c(self.env._("Work item")), c(self.env._("Cost type")),
                 c(self.env._("Amount"), M)], rows, self.env._(
@@ -568,7 +595,7 @@ class ConstructionReport(models.AbstractModel):
 
     def _report_variations(self, projects, options):
         c = self._c
-        variations = projects.nc_contract_ids.variation_ids.filtered(
+        variations = self._seen(projects.nc_contract_ids).variation_ids.filtered(
             lambda v: v.state == (options['status'] or 'approved') and self._within(v.date, options))
         rows = [self._row([x.name, x.title, x.contract_id.name, x.date, x.amount_delta, x.extension_days,
                            self._state(x)],
@@ -631,10 +658,11 @@ class ConstructionReport(models.AbstractModel):
             "Money still held is cash, not a cost. Only the settled part is a cost.")
 
     def _report_payments(self, projects, options):
-        c = self._c
+        c, hidden = self._c, projects.nc_contract_ids - self._seen(projects.nc_contract_ids)
         requests = self.env['ncollection.construction.payment.request'].sudo().search([
-            ('project_id', 'in', projects.ids), ('state', '=', options['status']) if options['status']
-            else ('state', 'in', ('submitted', 'approved'))], order='date, id')
+            ('project_id', 'in', projects.ids), ('contract_id', 'not in', hidden.ids),
+            ('state', '=', options['status']) if options['status'] else
+            ('state', 'in', ('submitted', 'approved'))], order='date, id')
         rows = [self._row([x.name, self._state(x, 'kind'), x.partner_id.display_name, x.project_id.display_name,
                            x.date, x.amount, x.paid_amount,
                            x.amount - x.paid_amount, self._state(x), x.next_approval or ''], x.currency_id, x)

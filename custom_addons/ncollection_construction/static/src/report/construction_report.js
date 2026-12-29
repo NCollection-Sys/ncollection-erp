@@ -55,10 +55,11 @@ export class ConstructionReport extends Component {
             await this.load();
         });
         this.statuses = [
-            ["", _t("Approved and closed")],
+            ["", _t("Approved, completed and closed")],
             ["draft", _t("Draft")],
             ["submitted", _t("In review")],
             ["approved", _t("Approved")],
+            ["completed", _t("Completed")],
             ["closed", _t("Closed")],
         ];
     }

@@ -84,3 +84,22 @@ Limits that stay:
 Nothing technical is open on this branch. What remains is not ours to decide: the accountant's approval, the owner's acceptance and the
 deployment (`HANDOVER.md`, "Before production"). Before a release the branch takes the newer commits of `develop`, and the checks above
 run again on the result: `verify-all` and the 5164 tests ran before the last fix and the merge, and only the 363 ran after them.
+
+## Second round, 19.0.1.2.0 (2026-12-29)
+
+Branch `feature/construction-phase-2`, from the payroll work. Local only: nothing pushed, merged or deployed. What was built and why:
+`DECISIONS.md`, D21 to D27.
+
+| Check | Result |
+|---|---|
+| The whole Construction suite, two databases | 209 tests, 0 failed, 0 errors; the 32 contract, certificate and report tests again after the last change to a print, 0 failed |
+| Access rights, roles, settings, licensing and plan-change tests of the platform | 88 tests, 0 failed, 0 errors |
+| Upgrade 19.0.1.1.0 to 19.0.1.2.0 on a database with approved work | states, accepted and certified quantities and the certificate amount unchanged; approved sheets got the figures they were signed with |
+| Prints in Arabic, system design and the boxed layout | looked at: contract, certificate, measurement, variation, one report; only the system's document font is embedded |
+| Dashboard, contract, measurement, certificate and portal in a browser, Arabic; the portal also at phone width | looked at; a measurement was sent from the portal and arrived for review |
+| flake8, invariants, doc counts, role matrix, architecture guard | clean |
+
+Found while testing and fixed: Odoo checks that a project and its customer share a company only when Sales is installed, so the module
+now checks it itself; the reason field of a portal variation request was not drawn; *1,800* typed on the portal was read as 1.8.
+
+Not run for this round: `verify-all`, the tests of the other modules, two simultaneous users, an independent review.

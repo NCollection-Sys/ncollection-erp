@@ -64,6 +64,8 @@
                     <field name="company_id" groups="base.group_multi_company"/>
                     <field name="segregation"/>
                     <field name="overrun"/>
+                    <field name="one_open"/>
+                    <field name="invoice_progress"/>
                 </group>
                 <footer>
                     <button name="action_save" type="object" string="Save" class="btn-primary"/>

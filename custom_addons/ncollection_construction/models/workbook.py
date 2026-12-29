@@ -65,9 +65,7 @@ class ConstructionWorkbook(models.AbstractModel):
             sheet.write_string(row, 0, label, formats['text', True])
             sheet.write_string(row, 1, str(value), formats['text', False])
             row += 1
-        sheet.write_string(row, 0, self.env._("Currency"), formats['text', True])
-        sheet.write_string(row, 1, payload['currency'].name)
-        row += 2
+        row += 1
         for section in payload['sections']:
             row = self._rows_of(book, sheet, row, section['columns'], section['rows'], formats,
                                 section.get('bold', ()))

@@ -1,0 +1,39 @@
+// Plain panels: no coloured edge on any of them (owner rule).
+.o_ncd {
+    .o_ncd_body { display: grid; gap: 1rem; padding: 0 1rem 1.5rem; }
+    .o_ncd_create { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .o_ncd_panel {
+        border: 1px solid $border-color; border-radius: .75rem; padding: 1rem 1.25rem; background: $o-view-background-color;
+        header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+        h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+        & + .o_ncd_panel { margin-top: 1rem; }
+    }
+    .o_ncd_body > .o_ncd_panel + .o_ncd_panel { margin-top: 0; }
+    .o_ncd_figures {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(7.75rem, 1fr)); gap: 1rem; margin: 0;
+        dt { font-weight: 400; color: $text-muted; font-size: .85rem; }
+        dd { margin: 0; font-size: 1.2rem; font-weight: 600; white-space: nowrap; }
+    }
+    .o_ncd_columns {
+        display: grid; grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr); gap: 1rem; align-items: start;
+        @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
+    }
+    .o_ncd_contract, .o_ncd_queue {
+        width: 100%; background: none; border: 0; border-top: 1px solid $border-color; padding: .7rem .25rem; text-align: start;
+        &:hover { background: rgba($black, .03); }
+    }
+    .o_ncd_contract {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: center;
+        @include media-breakpoint-down(md) { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+    }
+    .o_ncd_name > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    // one hue: the filled part is what is certified, the track the whole contract
+    .o_ncd_track {
+        display: block; height: .5rem; border-radius: .25rem; overflow: hidden;
+        background: color-mix(in srgb, var(--nc-primary, #{$primary}) 16%, transparent);
+        > span { display: block; height: 100%; border-radius: .25rem; background: var(--nc-primary, #{$primary}); }
+    }
+    .o_ncd_progress small { display: block; margin-top: .25rem; font-variant-numeric: tabular-nums; }
+    .o_ncd_queue { display: flex; justify-content: space-between; gap: 1rem; strong { font-variant-numeric: tabular-nums; } }
+    .o_ncd_none { padding: .5rem 0; margin: 0; }
+}

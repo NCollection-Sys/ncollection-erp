@@ -148,6 +148,14 @@ class ProjectProject(models.Model):
             self.filtered(lambda p: not p.account_id).sudo()._create_analytic_account()
         return result
 
+    @api.constrains('company_id', 'partner_id', 'is_construction')
+    def _check_nc_partner(self):
+        """Odoo checks it only where Sales is installed."""
+        for project in self.filtered('is_construction'):
+            owner = project.partner_id.sudo().company_id
+            if owner and owner != project.company_id:
+                raise ValidationError(self.env._("The project and its customer belong to the same company."))
+
     @api.constrains('company_id', 'is_construction')
     def _check_nc_company(self):
         for project in self.filtered('is_construction'):

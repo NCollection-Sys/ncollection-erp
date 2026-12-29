@@ -115,6 +115,8 @@ class ConstructionPaymentRequest(models.Model):
             self.partner_id = source.partner_id
             self.contract_id = self.certificate_id.contract_id or self.contract_id
             self.amount = max(self.residual_amount - self.promised_amount, 0.0)
+            if self.certificate_id:         # its own part of a bill it shares with others
+                self.amount = min(self.amount, max(self.certificate_id.sudo().due_amount, 0.0))
 
     @api.constrains('kind', 'project_id', 'partner_id', 'contract_id', 'certificate_id', 'expense_id', 'custody_id',
                     'move_id')
@@ -167,8 +169,13 @@ class ConstructionPaymentRequest(models.Model):
         source = self.certificate_id.contract_id | self.contract_id
         source._construction_lock()
         self.custody_id._construction_lock()
-        for certificate in (self.certificate_id | self.bill_id.nc_certificate_ids).filtered(
-                lambda c: c.reversed_by_id or c.reversal_of_id):
+        shared = self.bill_id.nc_certificate_ids
+        undone = (self.certificate_id | shared).filtered(lambda c: c.reversed_by_id or c.reversal_of_id)
+        if shared - undone and self.certificate_id not in undone:
+            # the rest of a shared bill is still owed, once the credit note of the undone part is matched with it
+            undone = undone.filtered(lambda c: c.reversed_by_id.move_id.state != 'posted'
+                                     or c.reversed_by_id.move_id.amount_residual)
+        for certificate in undone:
             raise UserError(self.env._("%s was reversed, so nothing is paid on it.", certificate.name))
         if self.bill_id:        # the debt itself: every request on one bill waits here
             if self.bill_id.move_type != 'in_invoice':

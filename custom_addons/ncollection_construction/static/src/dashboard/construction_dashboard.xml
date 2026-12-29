@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ncollection_construction.Dashboard">
+        <div class="o_nc_construction_report o_ncd">
+        <Layout display="{ controlPanel: {} }">
+            <div class="o_ncr_filters">
+                <label>Project
+                    <select class="form-select" name="project" t-on-change="(ev) => this.onFilter('project', ev)">
+                        <option value="0">All projects</option>
+                        <t t-if="state.data"><option t-foreach="state.data.projects" t-as="p" t-key="p.id" t-att-value="p.id" t-att-selected="same(p.id, state.project)" t-esc="p.name"/></t>
+                    </select>
+                </label>
+                <label>Contract
+                    <select class="form-select" name="contract" t-on-change="(ev) => this.onFilter('contract', ev)">
+                        <option value="0">All contracts</option>
+                        <t t-if="state.data"><option t-foreach="state.data.contracts" t-as="c" t-key="c.id" t-att-value="c.id" t-att-selected="same(c.id, state.contract)" t-esc="c.name"/></t>
+                    </select>
+                </label>
+                <label>Type
+                    <select class="form-select" name="side" t-on-change="(ev) => this.onFilter('side', ev)">
+                        <option value="" t-att-selected="!state.side">Owner contracts and subcontracts</option>
+                        <option value="owner" t-att-selected="state.side === 'owner'">Owner contracts</option>
+                        <option value="subcontract" t-att-selected="state.side === 'subcontract'">Subcontracts</option>
+                    </select>
+                </label>
+            </div>
+            <div t-if="state.data" class="o_ncd_body" t-att-class="{ 'o_ncr_busy': state.loading }" t-att-aria-busy="state.loading ? 'true' : 'false'">
+                <div t-if="state.data.create.length" class="o_ncd_create">
+                    <span class="text-muted">New</span>
+                    <button t-foreach="state.data.create" t-as="offer" t-key="offer.key" type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.create(offer)" t-esc="offer.label"/>
+                </div>
+                <section t-foreach="state.data.sides" t-as="side" t-key="side.key" class="o_ncd_panel">
+                    <header><h2 t-esc="side.label"/><span class="text-muted">Contracts: <bdi t-esc="side.count"/> · <bdi t-esc="side.currency"/></span></header>
+                    <dl class="o_ncd_figures">
+                        <div t-foreach="side.figures" t-as="figure" t-key="figure_index">
+                            <dt t-esc="figure.label"/><dd><bdi t-esc="money(figure.value, side.digits)"/></dd>
+                        </div>
+                    </dl>
+                </section>
+                <div class="o_ncd_columns">
+                    <section class="o_ncd_panel">
+                        <header><h2>Contracts in progress</h2>
+                            <span class="text-muted"><bdi t-esc="state.data.counts.running"/> in force · <bdi t-esc="state.data.counts.completed"/> completed · <bdi t-esc="state.data.counts.waiting"/> in preparation</span></header>
+                        <button t-foreach="state.data.rows" t-as="row" t-key="row.id" type="button" class="o_ncd_contract" t-on-click="() => this.openContract(row.id)">
+                            <span class="o_ncd_name"><strong><bdi t-esc="row.name"/> <bdi t-esc="row.title"/></strong>
+                                <small class="text-muted"><bdi t-esc="row.party"/> · <bdi t-esc="row.project"/></small></span>
+                            <span class="o_ncd_progress">
+                                <span class="o_ncd_track" role="img" t-att-aria-label="percent(row.percent)"><span t-att-style="width(row.percent)"/></span>
+                                <small><bdi t-esc="percent(row.percent)"/><t t-if="row.money"> · <bdi><t t-esc="money(row.money.certified, row.money.digits)"/> / <t t-esc="money(row.money.value, row.money.digits)"/> <t t-esc="row.money.currency"/></bdi></t></small>
+                            </span>
+                        </button>
+                        <p t-if="!state.data.rows.length" class="text-muted o_ncd_none">No contract in force for these filters.</p>
+                        <button t-if="state.data.more" type="button" class="btn btn-link" t-on-click="openContracts">All contracts in force</button>
+                    </section>
+                    <div>
+                        <section class="o_ncd_panel">
+                            <header><h2>Waiting</h2></header>
+                            <button t-foreach="state.data.pending" t-as="queue" t-key="queue.key" type="button" class="o_ncd_queue" t-on-click="() => this.openQueue(queue)">
+                                <span t-esc="queue.label"/><strong t-att-class="{ 'text-muted': !queue.count }"><bdi t-esc="queue.count"/></strong>
+                            </button>
+                        </section>
+                        <section t-if="state.data.alerts.length" class="o_ncd_panel">
+                            <header><h2>Needs attention</h2></header>
+                            <button t-foreach="state.data.alerts" t-as="alert" t-key="alert.key" type="button" class="o_ncd_queue" t-on-click="() => this.openContract(alert.id)">
+                                <span><i class="fa fa-exclamation-triangle text-warning" role="img" aria-label="Alert"/> <t t-esc="alert.text"/></span>
+                            </button>
+                        </section>
+                    </div>
+                </div>
+            </div>
+            <p t-elif="state.loading" class="o_ncr_empty">Loading...</p>
+        </Layout>
+        </div>
+    </t>
+</templates>

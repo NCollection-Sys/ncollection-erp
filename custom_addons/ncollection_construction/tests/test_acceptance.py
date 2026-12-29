@@ -304,7 +304,8 @@ class TestAcceptanceCertificates(Register, ConstructionCommon):
         self.assertEqual((meta['Contract value'], meta['Certified to date'], meta['Not certified yet']),
                          (shown(1000), shown(400), shown(600)))
         row = payload['sections'][0]['rows'][0]
-        self.assertEqual((row[3], row[5], row[7], row[9]), (100, 40, 60, 400))
+        # contract, before, this period, to date, to date %, left, price, value
+        self.assertEqual(tuple(row[3:]), (100, 0, 40, 40, 40, 60, 10, 400))
         report = doc._nc_print_report()
         html = report._render_qweb_html(report.report_name, doc.ids)[0].decode()
         sheet = openpyxl.load_workbook(io.BytesIO(self.env[M % 'workbook']._document(payload))).worksheets[0]

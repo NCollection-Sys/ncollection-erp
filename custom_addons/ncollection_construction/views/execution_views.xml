@@ -6,14 +6,43 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
+                <field name="date_from" optional="hide"/>
                 <field name="date"/>
                 <field name="contract_id"/>
                 <field name="project_id" optional="show"/>
                 <field name="subcontract_id" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_total" optional="show"/>
+                <field name="is_correction" optional="hide"/>
+                <field name="from_portal" optional="hide"/>
                 <field name="engineer_id" widget="many2one_avatar_user"/>
                 <field name="nc_attachment_count" widget="nc_attachment_count" optional="show"/>
-                <field name="state" widget="badge" decoration-success="state == 'approved'"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'submitted'" decoration-danger="state == 'rejected'"/>
             </list>
+        </field>
+    </record>
+    <record id="view_measurement_search" model="ir.ui.view">
+        <field name="name">ncollection.construction.measurement.search</field>
+        <field name="model">ncollection.construction.measurement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="contract_id"/>
+                <field name="subcontract_id"/>
+                <field name="project_id"/>
+                <field name="engineer_id"/>
+                <filter name="draft" string="In preparation" domain="[('state', 'in', ('draft', 'rejected'))]"/>
+                <filter name="review" string="In review" domain="[('state', '=', 'submitted')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="portal" string="Sent from the portal" domain="[('from_portal', '=', True)]"/>
+                <filter name="corrections" string="Corrections" domain="[('is_correction', '=', True)]"/>
+                <group>
+                    <filter name="by_contract" string="Contract" context="{'group_by': 'contract_id'}"/>
+                    <filter name="by_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
         </field>
     </record>
     <record id="view_measurement_form" model="ir.ui.view">
@@ -25,6 +54,8 @@
                     <button name="action_submit" type="object" string="Send for review" class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
                     <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
                     <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
+                    <button name="action_load_items" type="object" string="Bring in the BOQ items" invisible="state not in ('draft', 'rejected') or reversal_of_id or not id"/>
+                    <button name="action_create_certificate" type="object" string="Certificate of the accepted work" class="btn-primary" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant" invisible="state != 'approved' or reversal_of_id"/>
                     <button name="action_reverse" type="object" string="Reverse" invisible="state != 'approved' or reversal_of_id"/>
                     <button name="action_nc_view" type="object" string="View" invisible="not id"/>
                     <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
@@ -42,8 +73,12 @@
                             <field name="location" readonly="state not in ('draft', 'rejected')"/>
                         </group>
                         <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="date_from" readonly="state not in ('draft', 'rejected')"/>
                             <field name="date" readonly="state not in ('draft', 'rejected')"/>
                             <field name="engineer_id" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="is_correction" readonly="state not in ('draft', 'rejected') or reversal_of_id"/>
+                            <field name="from_portal" invisible="not from_portal"/>
                             <field name="reversal_of_id" invisible="not reversal_of_id"/>
                             <field name="is_opening" invisible="not is_opening"/>
                         </group>
@@ -51,8 +86,13 @@
                     <notebook>
                         <page string="Work" name="work">
                         <field name="line_ids" readonly="state in ('approved', 'cancelled')" options="{'create': [('state', 'in', ('draft', 'rejected'))], 'delete': [('state', 'in', ('draft', 'rejected'))]}">
-                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="item_id" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="uom_id"/><field name="percent" optional="hide" readonly="parent.state == 'submitted'"/><field name="quantity" readonly="parent.state == 'submitted'"/><field name="accepted_qty" readonly="parent.state != 'submitted'"/><field name="task_id" optional="hide" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="note" optional="show"/></list>
+                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="item_id" width="230px" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="uom_id" optional="hide"/><field name="contract_qty" optional="show"/><field name="before_qty" optional="show"/><field name="before_percent" optional="hide"/><field name="percent" optional="show" readonly="parent.state == 'submitted'"/><field name="quantity" readonly="parent.state == 'submitted'"/><field name="accepted_qty" column_invisible="parent.state in ('draft', 'rejected')" readonly="parent.state != 'submitted'"/><field name="cumulative_qty" optional="show"/><field name="cumulative_percent" optional="show"/><field name="remaining_qty" optional="hide"/><field name="allowed_qty" optional="hide"/><field name="unit_price" optional="hide"/><field name="amount" optional="hide"/><field name="task_id" optional="hide" readonly="parent.state == 'submitted'" options="{'no_create': True}"/><field name="note" optional="hide"/></list>
                         </field>
+                        <group class="oe_subtotal_footer" groups="ncollection_construction.group_price">
+                        <field name="before_amount"/>
+                        <field name="amount_total"/>
+                        <field name="cumulative_amount" class="oe_subtotal_footer_separator"/>
+                        </group>
                         </page>
                         <page string="Notes" name="notes">
                         <field name="note" readonly="state not in ('draft', 'rejected')"/>
@@ -74,6 +114,9 @@
         <field name="model">ncollection.construction.certificate</field>
         <field name="arch" type="xml">
             <list>
+                <header>
+                    <button name="action_create_joint_invoice" type="object" string="One invoice for the selected" groups="ncollection_construction.group_accountant"/>
+                </header>
                 <field name="name"/>
                 <field name="contract_id"/>
                 <field name="partner_id" optional="show"/>
@@ -99,8 +142,13 @@
                 <field name="contract_id"/>
                 <field name="partner_id"/>
                 <field name="project_id"/>
+                <filter name="draft" string="In preparation" domain="[('state', 'in', ('draft', 'rejected'))]"/>
                 <filter name="review" string="In review" domain="[('state', '=', 'submitted')]"/>
                 <filter name="to_invoice" string="To invoice" domain="[('state', '=', 'approved'), ('move_id', '=', False), ('is_opening', '=', False)]"/>
+                <separator/>
+                <filter name="progress" string="Progress" domain="[('kind', '=', 'progress')]"/>
+                <filter name="advances" string="Advances" domain="[('kind', '=', 'advance')]"/>
+                <filter name="releases" string="Retention releases" domain="[('kind', '=', 'retention')]"/>
                 <group>
                     <filter name="by_contract" string="Contract" context="{'group_by': 'contract_id'}"/>
                     <filter name="by_partner" string="Party" context="{'group_by': 'partner_id'}"/>
@@ -119,8 +167,10 @@
                     <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
                     <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
                     <button name="action_load_available" type="object" string="Bring in accepted work" invisible="state not in ('draft', 'rejected') or kind != 'progress' or not id"/>
-                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" groups="ncollection_construction.group_accountant" invisible="state != 'approved' or move_id or is_opening"/>
-                    <button name="action_reverse" type="object" string="Reverse" invisible="state != 'approved' or reversal_of_id or reversed_by_id or is_opening" confirm="Prepare the reversal of this certificate?"/>
+                    <button name="action_create_invoice" type="object" string="Create invoice" class="btn-primary" groups="ncollection_construction.group_accountant" invisible="state != 'approved' or move_id or is_opening or reversal_of_id or net_amount &lt; 0"/>
+                    <button name="action_create_invoice" type="object" string="Create credit note" class="btn-primary" groups="ncollection_construction.group_accountant" invisible="state != 'approved' or move_id or is_opening or (not reversal_of_id and net_amount &gt;= 0)"/>
+                    <button name="action_reverse" type="object" string="Reverse" invisible="state != 'approved' or reversal_of_id or reversed_by_id or is_opening or move_id" confirm="Prepare the reversal of this certificate?"/>
+                    <button name="action_reverse" type="object" string="Reverse with a credit note" invisible="state != 'approved' or reversal_of_id or reversed_by_id or is_opening or not move_id" confirm="Prepare the reversal of this certificate? Once it is approved, its credit note is made from it."/>
                     <button name="action_nc_view" type="object" string="View" invisible="not id"/>
                     <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
                     <button name="action_nc_xlsx" type="object" string="Excel" groups="base.group_allow_export" invisible="not id"/>
@@ -140,6 +190,9 @@
                             <field name="partner_id"/>
                             <field name="kind" readonly="state not in ('draft', 'rejected')"/>
                             <field name="is_final" readonly="state not in ('draft', 'rejected')" invisible="kind != 'progress'"/>
+                            <field name="is_correction" readonly="state not in ('draft', 'rejected') or reversal_of_id" invisible="kind != 'progress'"/>
+                            <field name="recovered_amount" invisible="kind != 'advance' or state != 'approved'"/>
+                            <field name="unrecovered_amount" invisible="kind != 'advance' or state != 'approved'"/>
                             <field name="claim_amount" readonly="state not in ('draft', 'rejected')" invisible="kind == 'progress'"/>
                             <field name="company_id" invisible="1"/>
                             <field name="currency_id" invisible="1"/>
@@ -163,7 +216,7 @@
                     <notebook>
                         <page string="Work" name="work">
                         <field name="line_ids" readonly="state not in ('draft', 'rejected')" invisible="kind != 'progress'">
-                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="item_id" options="{'no_create': True}"/><field name="uom_id"/><field name="contract_qty" optional="show"/><field name="before_qty"/><field name="available_qty" column_invisible="parent.state not in ('draft', 'rejected')" optional="show"/><field name="percent" column_invisible="parent.certify_by != 'percent'" readonly="is_adjustment"/><field name="quantity" readonly="is_adjustment"/><field name="cumulative_qty"/><field name="remaining_qty" optional="show"/><field name="unit_price" optional="show"/><field name="is_adjustment" optional="hide"/><field name="manual_amount" optional="hide" readonly="not is_adjustment"/><field name="note" optional="hide"/><field name="amount"/></list>
+                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="item_id" width="230px" options="{'no_create': True}"/><field name="uom_id" optional="hide"/><field name="contract_qty" optional="show"/><field name="before_qty"/><field name="before_percent" optional="hide"/><field name="available_qty" column_invisible="parent.state not in ('draft', 'rejected')" optional="show"/><field name="percent" optional="show" readonly="is_adjustment"/><field name="quantity" readonly="is_adjustment"/><field name="cumulative_qty"/><field name="cumulative_percent" optional="show"/><field name="remaining_qty" optional="hide"/><field name="unit_price" optional="show"/><field name="is_adjustment" optional="hide"/><field name="manual_amount" optional="hide" readonly="not is_adjustment"/><field name="note" optional="hide"/><field name="amount"/></list>
                         </field>
                         <group class="oe_subtotal_footer">
                         <field name="gross_amount"/>

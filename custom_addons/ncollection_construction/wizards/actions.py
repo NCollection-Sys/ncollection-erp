@@ -99,6 +99,14 @@ class ConstructionControls(models.TransientModel):
                            help="How far measured work may exceed the approved quantity "
                                 "before a variation is required.")
 
+    one_open = fields.Boolean(
+        string='One open document per contract', default=lambda self: self.env.company.nc_construction_one_open,
+        help="A contract has one measurement and one progress certificate in preparation or in review at a time.")
+    invoice_progress = fields.Boolean(
+        string='Progress on the invoice', default=lambda self: self.env.company.nc_construction_invoice_progress,
+        help="Each invoice line says how much of the item it certifies, how much is certified to date, and the last "
+             "invoice of the item.")
+
     def action_save(self):
         self.ensure_one()
         if not self.env.user.has_group('ncollection_construction.group_admin'):
@@ -106,7 +114,9 @@ class ConstructionControls(models.TransientModel):
         if not 0 <= self.overrun <= 100:
             raise UserError(self.env._("The overrun is between 0 and 100%."))
         self.env.company.sudo().write({'nc_construction_segregation': self.segregation,
-                                       'nc_construction_overrun': self.overrun})
+                                       'nc_construction_overrun': self.overrun,
+                                       'nc_construction_one_open': self.one_open,
+                                       'nc_construction_invoice_progress': self.invoice_progress})
         return {'type': 'ir.actions.act_window_close'}
 
 

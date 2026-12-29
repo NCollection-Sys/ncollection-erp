@@ -10,7 +10,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_round
 
-from .contract import qty_gt
+from .contract import qty_gt, qty_zero
 
 KINDS = [('main', 'Main title'), ('sub', 'Sub title'), ('item', 'Work item')]
 RESOURCES = [('material', 'Material'), ('labor', 'Labour'), ('equipment', 'Equipment'), ('subcontract', 'Subcontract'),
@@ -261,6 +261,36 @@ class ConstructionBoqItem(models.Model):
             record.certified_qty = done.get(item.id, 0.0)
             record.available_qty = record.accepted_qty - record.certified_qty
             record.remaining_qty = item.planned_qty - record.certified_qty
+
+    def _last_certified(self):
+        """(price, quantity) of the certified work that was certified last. Taking work back starts from there."""
+        self.ensure_one()
+        lots = []           # [line, price, quantity still certified]
+        lines = self.sudo().certificate_line_ids.filtered(
+            lambda x: x.certificate_id.state == 'approved' and not x.is_adjustment)
+        for line in lines.sorted(lambda x: (x.certificate_id.number, x.id)):
+            if line.quantity >= 0 and not line.reversal_line_id:
+                lots.append([line, line.unit_price, line.quantity])
+                continue
+            left = -line.quantity
+            if line.reversal_line_id:       # exactly the lot it reverses; a reversed correction gives its lot back
+                if left < 0:
+                    lots.append([line, line.unit_price, -left])
+                for lot in lots:
+                    if lot[0] == line.reversal_line_id:
+                        lot[2] -= left
+                continue
+            for lot in reversed(lots):
+                part = min(lot[2], left)
+                lot[2] -= part
+                left -= part
+        lots = [lot for lot in lots if not qty_zero(self.uom_id, lot[2])]
+        price, held = lots[-1][1] if lots else 0.0, 0.0
+        for _line, own, quantity in reversed(lots):
+            if own != price:
+                break
+            held += quantity
+        return price, held
 
     def _refresh_current(self):
         """Point at the row of the BOQ in force."""

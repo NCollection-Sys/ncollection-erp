@@ -39,8 +39,9 @@
         <field name="view_id" ref="view_milestone_construction_list"/>
         <field name="sequence">6</field>
     </record>
-    <menuitem id="menu_root" name="Construction" sequence="46" groups="group_reader" web_icon="ncollection_construction,static/description/icon.png" action="action_project"/>
-    <menuitem id="menu_overview" name="Overview" parent="menu_root" sequence="10" action="action_overview" groups="group_cost"/>
+    <menuitem id="menu_root" name="Construction" sequence="46" groups="group_reader" web_icon="ncollection_construction,static/description/icon.png" action="action_dashboard"/>
+    <menuitem id="menu_dashboard" name="Dashboard" parent="menu_root" sequence="5" action="action_dashboard"/>
+    <menuitem id="menu_overview" name="Costs and Forecast" parent="menu_root" sequence="10" action="action_overview" groups="group_cost"/>
     <menuitem id="menu_projects" name="Projects" parent="menu_root" sequence="20"/>
     <menuitem id="menu_projects_project" name="Projects" parent="menu_projects" action="action_project" sequence="10"/>
     <menuitem id="menu_projects_activity" name="Activities" parent="menu_projects" action="action_activity" sequence="20"/>

@@ -4,6 +4,7 @@
 A document describes itself ONCE, as data (:meth:`_construction_payload`). The PDF (through the shared print engine:
 letterhead, stamps, View = Print) and the Excel file are both drawn from that description, so they cannot disagree."""
 from odoo import api, models
+from odoo.exceptions import UserError
 from odoo.tools import format_date
 
 
@@ -38,6 +39,37 @@ class ConstructionPrintable(models.AbstractModel):
         return {'type': 'ir.actions.act_url', 'target': 'self',
                 'url': '/ncollection/construction/document/%s/%d/xlsx' % (self._name, self.id)}
 
+    # ------------------------------------------------------------------ the design it is printed in
+    def _nc_professional_layout(self):
+        # the layout is a view, which only administrators read: one technical key, nothing else
+        company = (self.company_id if self else False) or self.env.company
+        return company.sudo().external_report_layout_id.key == 'ncollection_branding.external_layout_nc'
+
+    def _nc_print_lang(self):
+        """The language Print Settings decide for this document, like every other document of the system."""
+        DocType = self.env['ncollection.document.type']
+        return DocType._nc_resolve_print_langs(self, DocType._nc_print_options(self, self.company_id),
+                                               self.company_id.sudo())[0]
+
+    def _nc_print_rtl(self):
+        """The same answer the letterhead gives: Print Settings first, then the language of the document."""
+        choice = self.env['ncollection.document.type']._nc_print_options(self, self.company_id)['direction']
+        return choice == 'rtl' if choice in ('ltr', 'rtl') else self._rtl()
+
+    def _priced(self):
+        """The portal of a contract may show quantities only. The key only ever hides; what a user may see is decided
+        by the groups of the fields."""
+        return not self.env.context.get('nc_hide_prices')
+
+    def _words(self, amount):
+        if amount <= 0 or not self._priced():
+            return ''
+        try:
+            return self.env['ncollection.amount.words'].convert(
+                amount, self.currency_id, lang='ar' if (self.env.lang or '').startswith('ar') else 'en')
+        except UserError:           # a currency without a wording: the figure is enough
+            return ''
+
     def _construction_payload(self):
         """{title, number, state, meta, sections, totals, note, signatures}. Read as the user: a figure the user may
         not see raises Odoo's own access error instead of printing blank."""
@@ -51,6 +83,10 @@ class ConstructionPrintable(models.AbstractModel):
         payload['meta'] = [(label, value) for label, value in payload['meta'] if value]
         if 'state' in self._fields:
             payload['state'] = dict(self._fields['state']._description_selection(self.env)).get(self.state)
+            payload['meta'].append((self.env._("Status"), payload['state']))
+        if any(column['type'] == 'money' for section in payload['sections'] for column in section['columns']) \
+                or payload['totals']:
+            payload['meta'].append((self.env._("Currency"), payload['currency'].name))
         if 'approval_log_ids' in self._fields:
             payload['approvals'] = [(log.step
                                      or dict(log._fields['decision']._description_selection(self.env))[log.decision],
@@ -94,14 +130,17 @@ class ConstructionPrintable(models.AbstractModel):
                 (self.env._("Party reference"), self.reference), (self.env._("Signed on"), self._day(self.date)),
                 (self.env._("Start"), self._day(self.date_start)), (self.env._("End"), self._day(self.date_end)),
                 (self.env._("Retention"), '%s%%' % self.retention_percent if self.retention_percent else ''),
+                # not among the totals: it is part of the value, not added to it
+                (self.env._("Agreed advance"),
+                 self.currency_id.format(self.advance_amount) if self.advance_amount else ''),
                 (self.env._("Advance recovery"),
                  '%s%%' % self.advance_recovery_percent if self.advance_recovery_percent else ''),
                 (self.env._("Payment terms"), self.payment_term_id.name)],
             'sections': [boq._boq_section(price=True)] if boq else [],
             'totals': [(self.env._("Original value"), self.original_amount or boq.amount_total),
                        (self.env._("Approved variations"), self.variation_amount),
-                       (self.env._("Contract value"), self.revised_amount),
-                       (self.env._("Agreed advance"), self.advance_amount)],
+                       (self.env._("Contract value"), self.revised_amount)],
+            'words': self._words(self.revised_amount),
             'html_note': self.terms, 'signatures': [self.env._("First party"), self.env._("Second party")]}
 
     def _boq_section(self, price):
@@ -153,8 +192,10 @@ class ConstructionPrintable(models.AbstractModel):
 
     def _payload_variation(self):
         contract = self.contract_id
-        approved = self.state == 'approved'
-        others = contract.variation_amount - (self.amount_delta if approved else 0.0)
+        priced = self._priced()
+        mine = self.amount_delta if self.state == 'approved' else 0.0
+        others = contract.variation_amount - mine if priced else 0.0
+        kinds = dict(self.line_ids._fields['change_type']._description_selection(self.env))
         return {'number': self.name, 'meta': [
             (self.env._("Subject"), self.title), (self.env._("Contract"), contract.display_name),
             (self.env._("Party"), contract.partner_id.display_name),
@@ -164,18 +205,19 @@ class ConstructionPrintable(models.AbstractModel):
             (self.env._("Effective date"), self._day(self.effective_date)),
             (self.env._("Days added"), str(self.extension_days) if self.extension_days else '')],
             'sections': [{'title': '', 'columns': [text(self.env._("Code")), text(self.env._("Description")),
-                                                   text(self.env._("Unit")),
-                                                   qty(self.env._("Quantity change")), money(self.env._("Price")),
-                                                   money(self.env._("Value"))],
-                          'rows': [[x.item_id.code or x.code, x.item_id.name or x.name,
-                                    (x.item_id.uom_id or x.uom_id).name,
-                                    x.quantity_delta,
-                                    x.unit_price if x.kind == 'new' or x.change_price else x.item_id.unit_price,
-                                    x.amount_delta] for x in self.line_ids]}],
-            'totals': [(self.env._("Original value"), contract.original_amount),
-                       (self.env._("Other approved variations"), others),
-                       (self.env._("This variation"), self.amount_delta),
-                       (self.env._("Value after it"), contract.original_amount + others + self.amount_delta)],
+                                                   text(self.env._("Type of change")), text(self.env._("Unit")),
+                                                   qty(self.env._("Before")), qty(self.env._("Change")),
+                                                   qty(self.env._("After"))]
+                          + ([money(self.env._("Price")), money(self.env._("Value"))] if priced else []),
+                          'rows': [[x.item_id.code or x.code, x.item_id.name or x.name, kinds.get(x.change_type, ''),
+                                    (x.item_id.uom_id or x.uom_id).name, x.before_qty, x.quantity_delta, x.after_qty]
+                                   + ([x.unit_price if x.kind == 'new' or x.change_price else x.item_id.unit_price,
+                                       x.amount_delta] if priced else []) for x in self.line_ids]}],
+            'totals': [] if not priced else [
+                (self.env._("Original value"), contract.original_amount),
+                (self.env._("Other approved variations"), others),
+                (self.env._("This variation"), self.amount_delta),
+                (self.env._("Value after it"), contract.original_amount + others + self.amount_delta)],
             'note': self.reason,
             'signatures': [self.env._("Contractor"), self.env._("Consultant"), self.env._("Owner")]}
 
@@ -183,32 +225,37 @@ class ConstructionPrintable(models.AbstractModel):
         return {'number': self.name, 'meta': [
             (self.env._("Contract"), self.contract_id.display_name),
             (self.env._("Project"), self.project_id.display_name),
-            (self.env._("Done by subcontract"), self.subcontract_id.display_name),
-            (self.env._("Date"), self._day(self.date)),
-            (self.env._("Measured by"), self.engineer_id.name), (self.env._("Place on site"), self.location)],
+            (self.env._("Done by subcontract"),
+             '' if self.env.context.get('nc_portal') else self.subcontract_id.display_name),
+            (self.env._("Period from"), self._day(self.date_from)), (self.env._("Period to"), self._day(self.date)),
+            (self.env._("Measured by"), self.engineer_id.name), (self.env._("Place on site"), self.location),
+            (self.env._("Correction"), self.env._("Yes") if self.is_correction else '')],
             'sections': [{'title': '',
                           'columns': [text(self.env._("Code")), text(self.env._("Description")),
-                                      text(self.env._("Unit")), qty(self.env._("Executed")),
-                                      qty(self.env._("Accepted")), text(self.env._("Note"))],
-                          'rows': [[x.item_id.code, x.item_id.name, x.uom_id.name, x.quantity, x.accepted_qty, x.note]
-                                   for x in self.line_ids]}], 'note': self.note,
+                                      text(self.env._("Unit")), qty(self.env._("Contract")),
+                                      qty(self.env._("Previous")), qty(self.env._("Executed")),
+                                      qty(self.env._("Accepted")), qty(self.env._("To date")),
+                                      percent(self.env._("To date %"))],
+                          'rows': [[x.item_id.code, x.item_id.name + (' (%s)' % x.note if x.note else ''),
+                                    x.uom_id.name, x.contract_qty, x.before_qty, x.quantity, x.accepted_qty,
+                                    x.cumulative_qty, x.cumulative_percent] for x in self.line_ids]}],
+            'note': self.note,
             'signatures': [self.env._("Site engineer"), self.env._("Quantity surveyor"), self.env._("Consultant")]}
 
     def _payload_certificate(self):
-        owner = self.direction == 'owner'
+        owner, priced = self.direction == 'owner', self._priced()
         sections = [{'title': '', 'columns': [
             text(self.env._("Code")), text(self.env._("Description")), text(self.env._("Unit")),
-            qty(self.env._("Contract")), qty(self.env._("Previous")),
-            qty(self.env._("Current")),
-            qty(self.env._("Cumulative")), qty(self.env._("Remaining")), money(self.env._("Price")),
-            money(self.env._("Value"))],
+            qty(self.env._("Contract")), qty(self.env._("Previous")), qty(self.env._("Current")),
+            qty(self.env._("Cumulative")), percent(self.env._("Cumulative %")), qty(self.env._("Remaining"))]
+            + ([money(self.env._("Price")), money(self.env._("Value"))] if priced else []),
             'rows': [[x.item_id.code, x.item_id.name + (' (%s)' % x.note if x.note else ''), x.uom_id.name,
-                      x.contract_qty,
-                      x.before_qty, None if x.is_adjustment else x.quantity, x.cumulative_qty, x.remaining_qty,
-                      None if x.is_adjustment else x.unit_price,
-                      x.amount] for x in self.line_ids]}] if self.line_ids else []
+                      x.contract_qty, x.before_qty, None if x.is_adjustment else x.quantity, x.cumulative_qty,
+                      x.cumulative_percent, x.remaining_qty]
+                     + ([None if x.is_adjustment else x.unit_price, x.amount] if priced else [])
+                     for x in self.line_ids]}] if self.line_ids else []
         position = []
-        if self.kind == 'progress':
+        if self.kind == 'progress' and priced:
             signed = self.state == 'approved'
             value = self.signed_contract_amount if signed else self.contract_id.revised_amount
             done = self.gross_amount + (self.signed_before_amount if signed else self.contract_id.certified_amount)
@@ -226,7 +273,7 @@ class ConstructionPrintable(models.AbstractModel):
         if self.tax_amount:
             totals.append((self.env._("Tax"), self.tax_amount))
         totals.append((self.env._("Net due"), self.net_amount))
-        return {'number': self.name, 'meta': [
+        return {'words': self._words(self.net_amount), 'number': self.name, 'meta': [
             (self.env._("Contract"), self.contract_id.display_name),
             (self.env._("Party"), self.partner_id.display_name),
             (self.env._("Project"), self.project_id.display_name), (self.env._("Certificate no."), str(self.number)),
@@ -234,7 +281,8 @@ class ConstructionPrintable(models.AbstractModel):
             (self.env._("Period from"), self._day(self.date_from)),
             (self.env._("Period to"), self._day(self.date)),
             (self.env._("Final account"), self.env._("Yes") if self.is_final else ''),
-            *position], 'sections': sections, 'totals': totals, 'note': self.note,
+            (self.env._("Correction"), self.env._("Yes") if self.is_correction else ''),
+            *position], 'sections': sections, 'totals': totals if priced else [], 'note': self.note,
             'signatures': [self.env._("Contractor"), self.env._("Consultant"), self.env._("Owner")] if owner
             else [self.env._("Subcontractor"), self.env._("Project manager"), self.env._("Accounts")]}
 
@@ -365,7 +413,7 @@ class ConstructionPrintable(models.AbstractModel):
             (self.env._("Date"), self._day(self.date)),
             (self.env._("Due"), self._day(self.due_date)), (self.env._("Contract"), self.contract_id.display_name),
             (self.env._("Source document"), source.display_name), (self.env._("Bill"), self.bill_id.sudo().name)],
-            'totals': [(self.env._("Still owed"), self.residual_amount), (self.env._("Requested"), self.amount),
-                       (self.env._("Paid"), self.paid_amount)],
+            'totals': [(self.env._("Still owed"), self.residual_amount), (self.env._("Paid"), self.paid_amount),
+                       (self.env._("Requested"), self.amount)], 'words': self._words(self.amount),
             'signatures': [self.env._("Site"), self.env._("Project"), self.env._("Finance"),
                            self.env._("Senior management")]}

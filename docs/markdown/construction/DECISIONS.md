@@ -78,10 +78,34 @@ open points, and the contract does not close until a certificate says the same.
 **D12. Reference sites.** Only the public pages were read. They describe features and show no screens or rules, so equality with
 that product is NOT YET VERIFIED and is not claimed.
 
+**D21. Second round, version 19.0.1.2.0.** The functions of a public marketplace page for construction contracts were compared with
+this module, and the missing ones were built here. Its code, texts and images were not used.
+
+**D22. Corrections.** Accepted or certified work is taken back on a document marked as a correction, with a reason on it, never by a
+silent negative line. A measurement never goes below what is certified, and a certificate gives back at the price it was certified at.
+A certificate that ends below zero becomes a credit note.
+
+**D23. End of the work.** Approving the final account, or *Work completed*, moves a contract to *Completed*: nothing more is measured,
+varied or certified, while retention, invoices and payments go on. A manager may reopen it. *Closed* still needs every balance at zero.
+
+**D24. One invoice for several certificates.** Only certificates of one contract, not yet invoiced, and only when the invoice total
+equals their sum; a tax rounding difference refuses it instead of hiding it. Paid and due are shared by the net amount of each one.
+
+**D25. Portal.** A person sees a contract only when it names them, through controllers that check it on every request: portal users get
+no right on any Construction model. A subcontractor sees their own quantities, never the owner contract they were measured on. What they
+send waits for the normal review. *Show amounts* off removes money from the pages and from the PDFs.
+
+**D26. Named users.** A contract may name the only people who see it. The project manager and *All projects* still do. The totals of a
+project keep counting it.
+
+**D27. Advances.** The recovery by advance is read, oldest first, from the approved certificates. It is a view, not a new posting.
+
 ## Open, for a person
 
 1. Accounting policy accounts and recognition method per company (accountant).
 2. Tax on advances and retention, withholding and stamp duties per country (accountant or tax adviser). Today the full tax of the
    work is due with its certificate, and a retention release carries none; if a country taxes retention on release, that is a new rule.
 3. Commercial: price, plans, trial (owner).
-4. Business acceptance of each row of `matrix.csv` (owner).
+4. Not built, each needs a decision first: release of retention by a journal entry instead of an invoice, delay penalties,
+   price escalation, bank guarantees and insurance, tenders, the site diary.
+5. Business acceptance of each row of `matrix.csv` (owner).

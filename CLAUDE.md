@@ -155,7 +155,8 @@ adding a module fails CI until someone updates this list.
   subcontracts, BOQ with revisions and variations, budget, material requests on native Purchase / Inventory, inspections and NCRs, measurements, cumulative payment
   certificates (retention, advances, deductions) invoiced as REAL Odoo invoices / bills, site custodies and expenses, payment requests, cost reports, staged Excel import.
   Every quantity and balance is derived from approved documents under a row lock; approved documents are frozen and undone by a linked reversal. Accounts and the revenue
-  method come from an APPROVED accounting policy, nothing is suggested. Purchase / Inventory are used only when installed. Sold on its own: `NATIVE_SOLD_APPS`
+  method come from an APPROVED accounting policy, nothing is suggested. Since 19.0.1.2.0 also a dashboard, corrections, *Completed* contracts, one invoice for several certificates, and a portal where a
+  named customer / subcontractor follows the contract and sends measurements (controllers only: portal users hold no right on any Construction model). Purchase / Inventory are used only when installed. Sold on its own: `NATIVE_SOLD_APPS`
   (`ncollection_core`) hides and refuses it when the plan leaves it out. Docs: `docs/markdown/CONSTRUCTION.md`.
 - `ncollection_contacts` — LinkedIn / Facebook / Instagram / X profiles on contacts (people and companies): validated
   server-side (http(s) link or handle; never a script URL or a spreadsheet formula), safe links, searchable; Odoo's contacts

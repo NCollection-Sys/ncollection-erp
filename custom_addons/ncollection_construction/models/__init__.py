@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from . import workflow
+from . import progress
 from . import printing
 from . import res_company
 from . import policy
@@ -18,4 +19,5 @@ from . import expense
 from . import payment_request
 from . import cost
 from . import reporting
+from . import dashboard
 from . import workbook
