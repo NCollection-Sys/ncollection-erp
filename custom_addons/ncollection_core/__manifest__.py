@@ -142,7 +142,6 @@
             'ncollection_core/static/src/home/icon_family.js',
             'ncollection_core/static/src/home/home_looks.js',
             'ncollection_core/static/src/home/app_icons.js',
-            'ncollection_core/static/src/home/app_icons.xml',
             'ncollection_core/static/src/home/tenant_home.js',
             'ncollection_core/static/src/home/tenant_home.xml',
             # Platform administrator mode: the strip (company, mode, way back) shown while a platform admin is inside.

@@ -90,7 +90,7 @@ class TestHomeUi(TransactionCase):
     def test_the_tile_template_has_one_card_design_and_a_letter_only_for_icon_less_menus(self):
         xml = self._read('static/src/home/tenant_home.xml')
         self.assertEqual(xml.count('o_nc_home__card '), 1)
-        self.assertIn('t-if="app.look.src"', xml)
+        self.assertIn('t-elif="app.look.src"', xml)
         self.assertIn('o_nc_home__lettermark', xml)
 
     def _looks(self):
