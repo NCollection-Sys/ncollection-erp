@@ -58,8 +58,6 @@ class TestDocumentLayoutPreview(TransactionCase):
     def test_a_label_that_stands_alone_is_never_hidden(self):
         """An invoice printed in Arabic lost its date and reference labels and its product names: the rule that hides
         the second language of a bilingual document also hid the only one."""
-        arch = self.env.ref('ncollection_branding.external_layout_nc_css', raise_if_not_found=False)
-        arch = arch.arch_db if arch else ''.join(self.env['ir.ui.view'].search(
-            [('key', '=like', 'ncollection_branding.%'), ('type', '=', 'qweb')]).mapped('arch_db'))
-        self.assertIn('span[dir="rtl"]:not(:last-of-type)', arch)
-        self.assertIn('#informations > div > strong:first-child:not(:last-of-type)', arch)
+        css = self.env.ref('ncollection_branding.nc_document_css').arch_db.replace('&gt;', '>')
+        self.assertIn('span[dir="rtl"]:not(:last-of-type)', css)
+        self.assertIn('#informations > div > strong:first-child:not(:last-of-type)', css)

@@ -77,7 +77,7 @@
                         <p t-if="model.toScheduleCount gt model.toSchedule.length" class="o_nc_gantt__empty"><t t-esc="model.toScheduleCount - model.toSchedule.length"/> more not shown.</p>
                     </aside>
                 </div>
-                <div t-if="state.drag" class="o_nc_gantt__ghost" t-attf-style="--nc-x:{{state.drag.x}}px;--nc-y:{{state.drag.y}}px">
+                <div t-if="state.drag" class="o_nc_gantt__ghost" t-attf-style="--nc-x:{{ghostStart}}px;--nc-y:{{state.drag.y}}px">
                     <b t-esc="state.drag.name"/><small t-esc="state.drag.when"/>
                 </div>
             </Layout>

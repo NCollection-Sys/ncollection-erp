@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="ncollection_account_reports.ReportViewer">
-        <div class="o_nc_rep" t-att-class="{'is-loading': state.loading and state.data}">
+        <div t-att-class="{'is-loading': state.loading and state.data}" class="o_nc_rep">
             <t t-if="state.data">
                 <header class="o_nc_rep__head">
                     <div class="o_nc_rep__pop-box" data-pop="report">

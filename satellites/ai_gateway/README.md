@@ -63,6 +63,8 @@ serves no purpose.
 |---|---|---|
 | `GET` | `/healthz` | satellite contract (§10) — status, active provider, circuit state |
 | `POST` | `/v1/complete` | the choke point. `{"tenant": "...", "prompt": "...", "max_tokens": 1024}` |
+| `POST` | `/v1/stream` | the same, answered as a stream |
+| `POST` | `/v1/chat` | the assistant: a conversation (`messages`), the tools the workspace offers and an optional `deep`; answers text or tool calls. The workspace runs the tools as the signed-in user, never the gateway. `external_ok: true` is the workspace's statement that its administrator allowed an external provider; without it only the built-in demonstration answers |
 
 ### Errors are friendly by contract
 
@@ -80,7 +82,7 @@ serves no purpose.
 | `NC_AI_PROVIDER` | `mock` | `mock` \| `anthropic`. Mock reaches nothing |
 | `NC_AI_API_KEY` | — | required for `anthropic`; fails at startup if empty |
 | `NC_AI_MODEL` | `claude-sonnet-5-6` | |
-| `NC_AI_TOKEN_BUDGET` | `100000` | per tenant, per window |
+| `NC_AI_TOKEN_BUDGET` | `100000` (compose: `400000`) | per tenant, per window |
 | `NC_AI_MAX_REQUESTS` | `60` | per tenant, per window |
 | `NC_AI_WINDOW_SECONDS` | `3600` | |
 | `NC_AI_BREAKER_THRESHOLD` | `5` | consecutive failures before the circuit opens |

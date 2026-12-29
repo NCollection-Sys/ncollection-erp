@@ -182,6 +182,12 @@ export class GanttController extends Component {
         return localization.direction !== "rtl";
     }
 
+    /** Where the dragged card is drawn, counted from the side the page starts on. */
+    get ghostStart() {
+        const { x } = this.state.drag;
+        return this.ltr ? x : document.documentElement.clientWidth - x;
+    }
+
     /** The moment under a horizontal position on the screen. */
     dateAt(x) {
         const box = this.grid.el.querySelector(".o_nc_gantt__head-cells").getBoundingClientRect();

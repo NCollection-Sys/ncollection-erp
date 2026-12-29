@@ -134,8 +134,7 @@
     &__ghost {
         position: fixed;
         z-index: 1080;
-        /*rtl:ignore*/
-        left: calc(var(--nc-x) + 12px);
+        inset-inline-start: calc(var(--nc-x) + 12px);
         inset-block-start: calc(var(--nc-y) + 12px);
         padding: 0.4rem 0.7rem;
         border-radius: 8px;
