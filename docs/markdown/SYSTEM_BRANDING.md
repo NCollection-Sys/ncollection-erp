@@ -237,3 +237,11 @@ company until somebody saves that page: the default is the dark navy bar and the
   in the system's own (`_nc_document_color`).
 * Upgrade: a company with NO buttons colour used to show the system's; `19.0.1.35.0` writes that colour down, because empty now means
   "from the accent".
+
+## Light and dark (2026-12-29)
+
+The moon / sun changes the page's stylesheet in place, without loading the page again (`static/src/color_scheme`). The other
+stylesheet is fetched in the background with `media="not all"`: when the pointer reaches the button, or while the browser is idle
+for a person who has used the button before. Charts take their colours when they are drawn, and Odoo's own when their code is
+loaded, so a screen with a chart changes at once and then loads itself again; after a change on another screen, the first Odoo
+chart opened loads the page once. The first use of a scheme after a release still waits for the server to build its stylesheet.

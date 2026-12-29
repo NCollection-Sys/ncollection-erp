@@ -6933,3 +6933,12 @@ msgstr "مستوى الفواتير الإلكترونية"
 msgid "This workspace's colours, login page and Summary page."
 msgstr "ألوان مساحة العمل وصفحة تسجيل الدخول وصفحة الملخّص."
 
+#. module: ncollection_core
+#. odoo-python
+#: code:addons/ncollection_core/models/res_users.py:0
+msgid ""
+"The account '%s' belongs to the system and keeps this workspace connected to "
+"its subscription. It cannot be deactivated, renamed or deleted here."
+msgstr ""
+"الحساب «%s» حساب داخلي للنظام، وهو الذي يربط مساحة العمل باشتراكها. لا يمكن "
+"تعطيله أو إعادة تسميته أو حذفه من هنا."

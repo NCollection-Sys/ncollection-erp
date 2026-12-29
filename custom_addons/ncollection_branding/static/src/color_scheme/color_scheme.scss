@@ -13,3 +13,6 @@
     &:hover, &:focus-visible { background: var(--nc-bar-hover); color: var(--nc-bar-hover-ink); outline: none; }
     &:focus-visible { box-shadow: 0 0 0 2px var(--nc-bar-glow); }
 }
+
+// While the stylesheets change places (color_scheme.js): every colour at once, none fading in on its own.
+.nc-scheme-switching, .nc-scheme-switching * { transition: none !important; }

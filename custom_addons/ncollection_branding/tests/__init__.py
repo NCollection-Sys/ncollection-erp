@@ -28,4 +28,5 @@ from . import test_system_app_icon
 from . import test_login_content
 from . import test_top_bar_and_fonts
 from . import test_company_look
+from . import test_color_scheme
 from . import test_company_logo
