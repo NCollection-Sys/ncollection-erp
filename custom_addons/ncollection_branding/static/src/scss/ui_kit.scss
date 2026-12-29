@@ -50,6 +50,17 @@
         &.text-bg-primary { --nc-pill: var(--brand, var(--nc-color-primary)); }
     }
 
+    // ---- Notices: tinted from the surface, so they stay quiet in the dark ----
+    .alert-info, .alert-warning, .alert-danger, .alert-success {
+        --nc-note: #2F9BC6;
+        background: color-mix(in oklab, var(--nc-note) 12%, var(--nc-surface-raised));
+        border: 1px solid color-mix(in oklab, var(--nc-note) 30%, var(--nc-surface-border));
+        color: var(--nc-text);
+    }
+    .alert-warning { --nc-note: #D99520; }
+    .alert-danger { --nc-note: #D0563D; }
+    .alert-success { --nc-note: #1C9C6B; }
+
     // ---- Forms ----
     .o_form_sheet { border-radius: var(--nc-radius-panel); border: 1px solid var(--nc-surface-border); }
     .o_form_view .o_notebook .nav-link { font-weight: 600; color: var(--nc-text-muted); }

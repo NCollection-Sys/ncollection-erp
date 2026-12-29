@@ -106,3 +106,14 @@ class TestNcProject(TransactionCase):
         for name in ('menu_project_margins', 'menu_project_forecast_margins'):
             menu = self.env.ref('ncollection_project.' + name)
             self.assertEqual(menu.group_ids, self.env.ref('project.group_project_manager'))
+
+    def test_the_analysis_report_can_filter_on_validation(self):
+        """The timesheet search is the parent of the report's own search: a filter there needs its field here."""
+        report = self.env['timesheets.analysis.report']
+        self.assertIn('nc_validated', report._fields)
+        views = self.env['ir.ui.view'].search([('model', '=', report._name), ('type', '=', 'search')])
+        self.assertTrue(views)
+        for view in views.filtered(lambda v: v.mode == 'primary'):
+            arch = report.get_view(view.id, 'search')['arch']
+            self.assertIn('nc_to_validate', arch, view.display_name)
+        report.search_count([('nc_validated', '=', False)])
