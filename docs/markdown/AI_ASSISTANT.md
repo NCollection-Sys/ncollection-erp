@@ -1,6 +1,6 @@
 # The AI assistant
 
-A button in the top bar (Alt+Shift+I) opens a panel beside the page. The person asks or says what to do; the assistant looks things up, opens and
+A button in the top bar (Alt+Shift+I) or the round button opens a floating chat window (or a full page). The person asks or says what to do; the assistant looks things up, opens and
 filters screens, reads the financial reports, drafts e-mails and prepares records. Module `ncollection_ai` (tenant) + `satellites/ai_gateway` (the only
 process that talks to a model provider).
 
@@ -25,6 +25,7 @@ most 12 steps (24 with "Think longer"). Each step is its own short request, so t
 worker is held for a whole conversation. A writing tool returns a proposal, the loop waits, and `resolve()` continues it.
 
 Tools: `find_models`, `describe_model`, `search_records`, `group_records`, `read_documents`, `read_discussion`, `open_view`, `open_record`,
+`find_screens`, `open_screen`, `describe_screen` (where things are and how they are done, from the person's own menus and forms),
 `business_overview`, `accounting_report`, `accounting_checks`, `create_record`, `update_records`, `draft_email`.
 
 ## Agents (Settings > Workspace > AI Agents)

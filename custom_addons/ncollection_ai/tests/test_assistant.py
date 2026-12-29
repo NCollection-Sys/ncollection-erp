@@ -26,6 +26,26 @@ class TestAssistant(TransactionCase):
         cls.partner = cls.env['res.partner'].create({'name': 'Al Barari Trading', 'email': 'pay@albarari.example',
                                                      'phone': '+971 50 123 4567'})
 
+    def test_it_knows_the_screens_of_the_person_asking(self):
+        tools = self.env['ncollection.ai.tools'].with_user(self.reader)
+        apps = tools._run('find_screens', {})['result']
+        mine = self.env['ir.ui.menu'].with_user(self.reader).load_menus(False)
+        self.assertTrue(apps)
+        self.assertEqual({row['menu'] for row in apps} - set(mine['root']['children']), set())
+        self.assertGreater(len(tools._screens()), len(apps), 'the screens inside the applications too')
+        first = next(m for m in tools._screens() if self.env['ir.ui.menu'].browse(m).action)
+        self.assertIn('type', tools._run('open_screen', {'menu': first})['action'])
+        word = tools._screens()[first][0].split(' > ')[-1].split()[0]
+        self.assertIn(first, [row['menu'] for row in tools._run('find_screens', {'text': word})['result']])
+        hidden = self.env.ref('base.menu_action_res_users').id
+        self.assertNotIn(hidden, tools._screens())
+        with self.assertRaises(UserError):
+            tools._run('open_screen', {'menu': hidden})
+        screen = tools._run('describe_screen', {'model': 'res.partner'})['result']
+        self.assertTrue(screen['tabs'])
+        with self.assertRaises(UserError):
+            tools._run('describe_screen', {'model': 'ir.config_parameter'})
+
     def _ai(self, user=None):
         return self.env['ncollection.ai.assistant'].with_user(user or self.user)
 

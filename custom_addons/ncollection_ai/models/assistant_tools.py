@@ -9,6 +9,8 @@ import ast
 import json
 import logging
 
+from lxml import etree
+
 from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
@@ -67,6 +69,14 @@ TOOLS = {
                           ['model', 'title', 'view'])),
     'open_record': ('open', "Open one record on the person's screen.",
                     _schema({'model': _MODEL, 'id': {'type': 'integer'}}, ['model', 'id'])),
+    'find_screens': ('open', "Find screens in this person's own menus, with the path to reach each. Use it for "
+                             "'where is' and 'how do I' questions. Empty text lists the applications.",
+                     _schema({'text': {'type': 'string', 'description': "One or two words, in the person's language "
+                                                                        "or English"}}, ['text'])),
+    'open_screen': ('open', "Open a screen that find_screens returned.",
+                    _schema({'menu': {'type': 'integer'}}, ['menu'])),
+    'describe_screen': ('open', "The buttons, tabs and required fields of a record's form as this person sees them. "
+                                "Read it before explaining how to do something.", _schema({'model': _MODEL}, ['model'])),
     'read_documents': ('search', "Read the files attached to a record (PDF, Excel, text).",
                        _schema({'model': _MODEL, 'id': {'type': 'integer'}}, ['model', 'id'])),
     'read_discussion': ('search', "Read the latest messages and notes in the history of a record.",
@@ -425,6 +435,63 @@ class AiTools(models.AbstractModel):
                            'context': {'default_model': model, 'default_res_ids': record.ids,
                                        'default_composition_mode': 'comment', 'default_subject': str(subject)[:200],
                                        'default_body': html, 'default_partner_ids': partner.ids}}}
+
+    # ------------------------------------------------------------ the system itself
+    def _screens(self):
+        """{menu id: (path, English path)} of the screens this person has in the menus, applications first."""
+        Menu, out = self.env['ir.ui.menu'], {}
+        for lang in (self.env.lang, 'en_US'):
+            tree = Menu.with_context(lang=lang).load_menus(False)
+
+            def walk(node, trail):
+                for child in node['children']:
+                    menu = tree[child]
+                    path = trail + [menu['name']]
+                    if menu['action_id'] or not trail:
+                        out.setdefault(child, []).append(' > '.join(path))
+                    walk(menu, path)
+            walk(tree['root'], [])
+        return out
+
+    def _tool_find_screens(self, text=''):
+        def plain(word):
+            # one spelling for the Arabic letters people write either way, and no article
+            word = word.lower().translate(str.maketrans('أإآىة', 'ااايه'))
+            return word[2:] if word.startswith('ال') and len(word) > 4 else word
+        words = [plain(w) for w in str(text)[:80].split() if len(w) > 1][:5]
+        found = []
+        for menu, paths in self._screens().items():
+            shown, paths = paths[0], [' '.join(map(plain, path.split(' '))) for path in paths]
+            score = sum(any(w in path.lower() for path in paths) for w in words)
+            last = sum(any(w in path.lower().split(' > ')[-1] for path in paths) for w in words)
+            if score or not words and ' > ' not in shown:
+                found.append((-score, -last, len(shown), menu, shown))
+        return {'result': [{'menu': row[3], 'path': row[4]} for row in sorted(found)[:30]],
+                'label': self.env._("Looked for the right screen")}
+
+    def _tool_open_screen(self, menu):
+        paths = self._screens().get(int(menu or 0))
+        action = paths and self.env['ir.ui.menu'].browse(int(menu)).sudo().action
+        if not action:
+            raise UserError(self.env._("There is no such screen in this person's menus."))
+        return {'result': {'opened': paths[0]}, 'label': self.env._("Opened: %s", paths[0]),
+                'action': action._get_action_dict()}
+
+    def _tool_describe_screen(self, model):
+        Model = self._kind(model)
+        arch = etree.fromstring(Model.get_view(view_type='form')['arch'])
+        known = self._readable(Model)
+
+        def shown(node):
+            return node.get('invisible') not in ('1', 'True')
+        buttons = [{'button': node.get('string'), 'only_when_not': node.get('invisible') or None}
+                   for node in arch.iter('button') if node.get('string') and shown(node)]
+        return {'result': {
+            'screen': self._label(Model), 'buttons': buttons[:40],
+            'tabs': [node.get('string') for node in arch.iter('page') if node.get('string') and shown(node)],
+            'required_fields': [info['string'] for info in known.values()
+                                if info.get('required') and not info.get('readonly')][:20]},
+            'label': self.env._("Read the screen of %s", self._label(Model))}
 
     # ------------------------------------------------------------ figures
     def _tool_business_overview(self, question=''):

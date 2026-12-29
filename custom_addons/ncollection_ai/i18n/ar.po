@@ -1735,3 +1735,22 @@ msgid ""
 "This card was made in another company. Switch back to it, or ask again."
 msgstr "أُنشئت هذه البطاقة في شركة أخرى. ارجع إليها أو اطلب من جديد."
 
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Looked for the right screen"
+msgstr "بحث عن الشاشة المناسبة"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "Read the screen of %s"
+msgstr "قرأ شاشة %s"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant_tools.py:0
+msgid "There is no such screen in this person's menus."
+msgstr "لا توجد هذه الشاشة في قوائم هذا المستخدم."
+
