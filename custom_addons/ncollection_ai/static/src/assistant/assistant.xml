@@ -163,6 +163,7 @@
 
     <!-- The application's own page: the conversations at the side, the chat in the middle. -->
     <t t-name="ncollection_ai.Page">
+        <div class="o_nc_ai_page">
         <div class="nc-ai is-page" t-att-class="{ 'is-list': local.list }">
             <div t-if="local.ready and !state.enabled" class="nc-ai__hello">
                 <span class="nc-ai__mark"><t t-call="ncollection_ai.Spark"/></span>
@@ -186,6 +187,7 @@
                     <t t-call="ncollection_ai.Talk"/>
                 </section>
             </t>
+        </div>
         </div>
     </t>
 

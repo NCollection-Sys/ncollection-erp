@@ -26,7 +26,8 @@ html .o_web_client > .o_action_manager > .o_action:is(
     .nc-mkt,
     .o_nc_mail_shell,
     .o_nc_construction_report,
-    .nc-pay
+    .nc-pay,
+    .o_nc_ai_page
 ),
 .o_action_manager > :is(
     .o_nc_home,
@@ -41,7 +42,8 @@ html .o_web_client > .o_action_manager > .o_action:is(
     .nc-mkt,
     .o_nc_mail_shell,
     .o_nc_construction_report,
-    .nc-pay
+    .nc-pay,
+    .o_nc_ai_page
 ) {
     display: block;
     block-size: 100%;

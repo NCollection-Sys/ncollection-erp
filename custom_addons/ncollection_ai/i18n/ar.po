@@ -1754,3 +1754,14 @@ msgstr "قرأ شاشة %s"
 msgid "There is no such screen in this person's menus."
 msgstr "لا توجد هذه الشاشة في قوائم هذا المستخدم."
 
+
+#. module: ncollection_ai
+#: model:ir.actions.client,name:ncollection_ai.action_ai_home
+msgid "AI"
+msgstr "AI"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__company_id
+msgid "Company"
+msgstr "الشركة"
+
