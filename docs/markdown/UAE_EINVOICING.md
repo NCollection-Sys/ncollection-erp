@@ -587,6 +587,19 @@ source, the name it showed, and an explanation when the name differs; a certific
 one number under one name: another number or another contact name is *Not checked* again. The state is computed from the checks at every
 read, never stored, so it cannot be written or imported. It blocks nothing: the e-invoice shows a notice before it is sent.
 
+### 9a.5 Settings > E-Invoicing and automatic sending (2026-12-29)
+
+One page (`models/settings_page.py`, `static/src/settings`) in both settings forms: on / off, the providers with their connection
+check and last send, the company's identifiers, sending options, the printed copy, the recent sends, and links to the mapping lists.
+It writes the records that always held these values, only the fields it lists, only for the current company, and every call checks
+the section level (`einvoicing` in the settings policy) and the e-invoicing manager group. Putting a provider to use, confirming
+production and credentials stay with the activation steps of the connection.
+
+**Send automatically after posting** (`models/auto_send.py`, off by default): one job per posted customer invoice or credit note
+runs the four guarded steps a person takes. A refusal stops it, is written on the invoice and becomes ONE to-do for the person who
+receives the alerts; with no validator it waits and never sends. **E-mail the PDF** sends the printed copy once, when the provider
+reported the document for a buyer who cannot receive it electronically, never for a test document.
+
 ## 9b. The tenant runner (runner_scope.py, docker-compose.einvoice-runner.yml)
 
 **Decision (2026-10-29): ONE shared runner, not one per tenant.** OCA's jobrunner already serves several databases and elects

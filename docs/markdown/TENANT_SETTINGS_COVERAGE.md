@@ -243,3 +243,10 @@ Document Stamps) lands on that page when they open Settings; before, current Odo
 
 Every installed application's settings are compared with the form by `test_settings_coverage.py`; the entry, the old link
 and the six company functions by the tests of `settings_unified.py`.
+
+## E-Invoicing (2026-12-29)
+
+A section of its own (`einvoicing`), offered only where `ncollection_uae_einvoicing` is installed and to its manager group. The
+level is pushed by the platform like every other section; a tenant that received its policy before this release sees the section
+after the next config sync. Accounting > UAE E-Invoicing > Configuration > Settings opens the same page. See
+`UAE_EINVOICING.md` 9a.5.

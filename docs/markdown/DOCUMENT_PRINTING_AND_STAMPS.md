@@ -39,6 +39,24 @@ The letterhead's logo is the **company's** logo, or its name when it has none. T
 company logo, and the NCollection mark this module seeded until 19.0.1.15.0) are removed on install and on every upgrade, exact bytes
 only (`res.company._nc_clear_vendor_logos`): printed on an invoice they read as the company's own. An uploaded logo is never touched.
 
+### The Modern layout (2026-12-29)
+
+A second NCollection layout in **Configure Document Layout**, beside Professional and Odoo's own; no company is moved to it.
+`external_layout_nc_modern` (branding) dresses every document: a rule in the company colour that ends in the accent, the logo in
+a frame, the tax number, a footer of details. A customer invoice also gets its own body
+(`ncollection_account_invoice_layout/report/invoice_modern.xml`, rows from `models/print_modern.py`): the BOOKED lines, taxes and
+totals, the same Print Settings (hidden columns, title, language, paper), nothing computed that Odoo did not book.
+
+An Arabic invoice had lost its date and reference labels and its product names: the rule that hides the second language of a
+bilingual document also hid the only one. It now hides a label only when another follows it.
+
+### The printed copy of an e-invoice
+
+`ncollection_uae_einvoicing/report/einvoice_document.xml`, chosen in **Settings > E-Invoicing > Printed Copy** (default). It prints
+only from the prepared document that became the XML, only while the officially validated e-invoice still matches the invoice and
+nobody refused it; otherwise the invoice prints as the company's regular one. The optional QR is a check code on paper with the
+invoice's own facts: the official e-invoice has none.
+
 ### The Payment Receipt under the other layouts (Light, Boxed, Bold, Striped, Bubble, Wave, Folder)
 
 The receipt (`ncollection_account_core/report/payment_receipt.xml`) is our own page, and its `o_nc_*` classes are styled by

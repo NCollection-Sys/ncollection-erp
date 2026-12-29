@@ -243,6 +243,8 @@ adding a module fails CI until someone updates this list.
   lives in `ncollection_account_localization_uae`. **Polling-first**: webhooks are off (unsigned, account-wide), real documents need an activation
   administrator's confirmation per company, and Monitoring raises self-closing alerts; the platform gets numbers only (`ncollection_saas`, E-Invoicing
   Health). Docs: `docs/markdown/UAE_EINVOICING.md`, `UAE_EINVOICING_PRODUCTION_ONBOARDING.md`, `UAE_EINVOICING_RELEASE_CANDIDATE.md`.
+  **Settings > E-Invoicing** (19.0.2.1.0) is the one page of a company's e-invoicing choices, with automatic sending after posting (off by
+  default, the same guarded steps) and the e-invoice's own printed copy.
 - `ncollection_uae_einvoicing_acube` — the first ASP adapter (A-Cube, MoF accreditation 188961), behind the engine's
   provider-neutral contract. Run against A-Cube's real sandbox since 2026-12-22; production is NOT approved. One operator account serves
   every tenant: its login and the tenant-to-legal-entity assignment are server files, never tenant data. A-Cube webhooks are unsigned and

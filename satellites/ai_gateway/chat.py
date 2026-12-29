@@ -194,7 +194,7 @@ def from_openai(payload, model) -> ChatReply:
 
 
 # ------------------------------------------------------------------ the built-in demonstration
-_DIRECTIVE_RE = re.compile(r"^/tool ([a-z_]{1,64}) (\{.*\})$", re.DOTALL)
+_DIRECTIVE_RE = re.compile(r"/tool ([a-z_]{1,64}) (\{.*\})", re.DOTALL)
 
 
 def mock_chat(messages, tools, arabic, summarise) -> ChatReply:
@@ -204,7 +204,7 @@ def mock_chat(messages, tools, arabic, summarise) -> ChatReply:
     last = messages[-1]["content"]
     results = [b for b in last if b["type"] == "tool_result"]
     text = next((b["text"] for b in reversed(last) if b["type"] == "text"), "")
-    directive = _DIRECTIVE_RE.match(text.strip())
+    directive = _DIRECTIVE_RE.fullmatch(text.strip())
     call = None
     if directive and directive.group(1) in names:
         try:

@@ -62,7 +62,8 @@ class TestSettingsPage(EInvoiceCase):
             self.assertEqual(data['details']['nc_legal_reg_authority'], 'DED')
             self.assertEqual(self.config.print_template, 'regular')
             self.assertEqual(self.company.partner_id.nc_legal_reg_authority, 'DED')
-            for vals in ({'company_id': self.env.ref('base.main_company').id}, {'name': 'x'}, {'nc_link_state': 'active'}):
+            for vals in ({'company_id': self.env.ref('base.main_company').id}, {'name': 'x'},
+                         {'nc_link_state': 'active'}):
                 with self.assertRaises(UserError):
                     page.nc_page_save(vals)
 
@@ -92,7 +93,8 @@ class TestSettingsPage(EInvoiceCase):
         self.env['ncollection.einvoice.provider'].sudo().create({'name': 'ASP', 'company_id': self.company.id})
         with self._level('edit'):
             card, = self._page(self.manager).nc_page_data()['providers']
-        self.assertFalse([key for key in card if any(w in key for w in ('secret', 'token', 'password', 'key', 'login'))])
+        self.assertFalse([key for key in card
+                          if any(word in key for word in ('secret', 'token', 'password', 'key', 'login'))])
 
 
 @tagged('post_install', '-at_install')
@@ -128,7 +130,8 @@ class TestAutoSend(EInvoiceCase):
         move, trap = self._posted()
         self.assertEqual([j.recordset for j in trap.enqueued_jobs if j.method_name == '_nc_job_auto_send'], [move])
         with trap_jobs() as trap:
-            self._invoice(move_type='in_invoice', lines=[{'name': 'Bill', 'price_unit': 5.0, 'tax_ids': [Command.clear()]}])
+            self._invoice(move_type='in_invoice', lines=[
+                {'name': 'Bill', 'price_unit': 5.0, 'tax_ids': [Command.clear()]}])
         self.assertFalse([j for j in trap.enqueued_jobs if j.method_name == '_nc_job_auto_send'])
 
     def test_the_whole_way(self):
