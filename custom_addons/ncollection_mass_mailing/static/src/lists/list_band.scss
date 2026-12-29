@@ -38,7 +38,7 @@
         &:dir(rtl) { background: linear-gradient(270deg, var(--lb-start), var(--lb-mid) var(--lb-stop), var(--lb-end)); }
 
         // as wide as the name, no wider: it stays beside the mark in both directions, and a long one is cut at its own end (dir="auto")
-        > .text-truncate { flex: 0 1 auto; min-inline-size: 0; font-weight: 700 !important; letter-spacing: -.01em; }
+        > .text-truncate { flex: 0 1 auto; inline-size: auto !important; min-inline-size: 0; font-weight: 700 !important; letter-spacing: -.01em; }
         .o_field_widget, .o_field_widget span { color: inherit; }
     }
     .o_nc_list_mark {

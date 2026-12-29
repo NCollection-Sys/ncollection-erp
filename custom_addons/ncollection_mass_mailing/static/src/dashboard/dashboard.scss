@@ -179,8 +179,8 @@
                     margin-inline-end: .4rem; vertical-align: middle; background: var(--nc-mkt-accent); }
         &[data-state="draft"]::before { background: #7f8f9c; }
         &[data-state="in_queue"]::before { background: #f4a62a; }
-        &[data-state="sending"]::before { background: #0d7fa5; }
-        &[data-state="done"]::before { background: #2a93b6; }
+        &[data-state="sending"]::before { background: #7ccbe7; }
+        &[data-state="done"]::before { background: #0d7fa5; }
         &:hover { border-color: color-mix(in srgb, var(--nc-mkt-accent) 45%, var(--nc-mkt-line)); color: var(--nc-mkt-ink); }
         &:focus-visible { outline: 2px solid var(--nc-mkt-accent); outline-offset: 2px; }
     }

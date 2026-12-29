@@ -418,7 +418,7 @@ export class NcMarketingDashboard extends Component {
         this.chart("status", { type: "doughnut", data: {
             labels: [_t("Draft"), _t("In Queue"), _t("Sending"), _t("Sent")],
             datasets: [{ data: [k.draft, k.in_queue, k.sending, k.done],
-                         backgroundColor: [C.grey, C.amber, C.blue, C.teal], borderWidth: 0, spacing: 2 }] },
+                         backgroundColor: [C.grey, C.amber, "#7ccbe7", C.blue], borderWidth: 0, spacing: 2 }] },
             options: { cutout: "70%" } });
         const glabels = [...new Set([...d.growth.map((r) => r.d), ...d.subscriptions.map((r) => r.d)])].sort();
         const pick = (rows, key) => glabels.map((l) => (rows.find((r) => r.d === l) || {})[key] || 0);
