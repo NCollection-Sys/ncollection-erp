@@ -28,7 +28,7 @@
     .o_form_view .o_list_table > tbody > .o_data_row > td { vertical-align: top; }
 
     // ---- Status pills: a quiet tint and a dot, one size everywhere ----
-    .o_field_badge .badge, .o_field_label_selection .badge {
+    .o_field_badge .badge, .o_field_label_selection .badge, .o_data_row .badge[class*="text-bg-"] {
         --nc-pill: #83989F;
         display: inline-flex;
         align-items: center;
