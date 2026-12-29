@@ -51,31 +51,36 @@
 // Discuss writes at the bottom of the page, and its bubbles and windows live in this corner.
 body:has(.o-mail-Discuss, .o-mail-ChatWindow, .modal.show, .o_technical_modal) .nc-ai-float { display: none; }
 body:has(.o-mail-ChatHub-bubbles .o-mail-ChatBubble) .nc-ai-float { margin-inline-end: 64px; }
+body:has(.o-mail-ChatWindow) aside.nc-ai { @media (min-width: 1200px) { inset-inline-end: 420px; } }
 // The last figures of a form can always be scrolled out from under the button.
 body:has(.nc-ai-float) .o_form_view .o_form_renderer { padding-block-end: 72px; }
 
-body.nc-ai-open .o_action_manager { @media (min-width: 1200px) { margin-inline-end: 400px; } }
-
+// The talk is a chat window floating over the page, in the corner of the round button; it never pushes the page.
 .nc-ai {
     position: fixed;
-    inset-block: var(--nc-bar-h, 50px) 0;
-    inset-inline-end: 0;
+    inset-block-end: 20px;
+    inset-inline-end: 20px;
     z-index: 1040; // over the page, under Odoo's dialogs
+    overflow: hidden;
+    block-size: 620px;
+    max-block-size: calc(100vh - var(--nc-bar-h, 50px) - 36px);
     display: flex;
     flex-direction: column;
     inline-size: 400px;
-    max-inline-size: 100vw;
+    max-inline-size: calc(100vw - 40px);
     background: var(--nc-surface-raised, #fff);
     color: var(--nc-text, #10262E);
-    border-inline-start: 1px solid var(--nc-surface-border, #dbe3ec);
+    border: 1px solid var(--nc-surface-border, #dbe3ec);
+    border-radius: 18px;
+    box-shadow: 0 18px 48px rgba(8, 48, 66, .28);
     font-size: .9rem;
-    @media (max-width: 1199px) { box-shadow: var(--nc-shadow-lg, 0 12px 32px rgba(15, 23, 42, .3)); }
-    @media (max-width: 767px) { inset-block-start: 0; inline-size: 100vw; border: 0; z-index: 1049; }
+    @media (max-width: 767px) { inset: 0; inline-size: 100vw; max-inline-size: none; block-size: 100%; max-block-size: none; border: 0; border-radius: 0; z-index: 1049; }
     @media (prefers-reduced-motion: no-preference) { animation: nc-ai-in .16s ease-out; }
 
     button:focus-visible, textarea:focus-visible, input:focus-visible { outline: none; box-shadow: var(--nc-ring); }
 
     &__head { display: flex; align-items: center; gap: 2px; padding: 8px 10px; border-block-end: 1px solid var(--nc-surface-border, #dbe3ec); }
+    @at-root aside#{&} &__head { background: var(--nc-color-primary, #0D7FA5); color: #fff; border: 0; .nc-ai__icon { color: inherit; &:hover { background: rgba(255, 255, 255, .18); color: inherit; } } }
     &__title { flex: 1; min-inline-size: 0; padding-inline: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     &__icon {
         display: inline-flex; align-items: center; justify-content: center; flex: none;
@@ -147,7 +152,7 @@ body.nc-ai-open .o_action_manager { @media (min-width: 1200px) { margin-inline-e
 }
 // The application's page: conversations at the side, the chat in the middle.
 .nc-ai.is-page {
-    position: static; flex-flow: row nowrap; overflow: hidden; inline-size: 100%; block-size: 100%; border: 0; box-shadow: none; animation: none; z-index: auto;
+    position: static; flex-flow: row nowrap; border-radius: 0; max-inline-size: none; max-block-size: none; inline-size: 100%; block-size: 100%; border: 0; box-shadow: none; animation: none; z-index: auto;
     > .nc-ai__hello { margin: auto; padding: 24px; }
     .nc-ai__side { display: flex; flex-direction: column; flex: none; inline-size: 280px; border-inline-end: 1px solid var(--nc-surface-border, #dbe3ec); > .btn { margin: 12px 10px 2px; } }
     .nc-ai__chat { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
@@ -168,6 +173,6 @@ body.nc-ai-open .o_action_manager { @media (min-width: 1200px) { margin-inline-e
         .nc-ai__row .nc-ai__icon { visibility: visible !important; }
     }
 }
-@keyframes nc-ai-in { from { opacity: 0; } }
+@keyframes nc-ai-in { from { opacity: 0; transform: translateY(12px); } }
 @keyframes nc-ai-dot { 50% { opacity: .25; } }
-@media print { .nc-ai, .nc-ai-float { display: none; } body.nc-ai-open .o_action_manager { margin: 0; } }
+@media print { .nc-ai, .nc-ai-float { display: none; } }
