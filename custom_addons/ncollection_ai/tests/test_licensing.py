@@ -13,7 +13,7 @@ class TestAssistantLicensing(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.user = new_test_user(cls.env, 'ai_licence', groups='base.group_user,ncollection_core.group_role_accountant')
+        cls.user = new_test_user(cls.env, 'ai_plan', groups='base.group_user,ncollection_core.group_role_accountant')
 
     def plan(self, allowed):
         Config = self.env['ncollection.workspace.config']

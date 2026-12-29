@@ -268,7 +268,7 @@ class AiGatewayClient(models.AbstractModel):
             'external_ok': self._external_ok(),
         }).encode('utf-8')
 
-        # Signed as THIS database, and refused where the plan leaves the assistant out: the same door as every other call.
+        # Signed as THIS database, and refused where the plan leaves the assistant out: the one door of every call.
         request = self._signed('/v1/complete', body)
 
         try:

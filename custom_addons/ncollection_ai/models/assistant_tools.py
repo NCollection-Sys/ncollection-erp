@@ -76,7 +76,8 @@ TOOLS = {
     'open_screen': ('open', "Open a screen that find_screens returned.",
                     _schema({'menu': {'type': 'integer'}}, ['menu'])),
     'describe_screen': ('open', "The buttons, tabs and required fields of a record's form as this person sees them. "
-                                "Read it before explaining how to do something.", _schema({'model': _MODEL}, ['model'])),
+                                "Read it before explaining how to do something.",
+                        _schema({'model': _MODEL}, ['model'])),
     'read_documents': ('search', "Read the files attached to a record (PDF, Excel, text).",
                        _schema({'model': _MODEL, 'id': {'type': 'integer'}}, ['model', 'id'])),
     'read_discussion': ('search', "Read the latest messages and notes in the history of a record.",
@@ -486,12 +487,12 @@ class AiTools(models.AbstractModel):
             return node.get('invisible') not in ('1', 'True')
         buttons = [{'button': node.get('string'), 'only_when_not': node.get('invisible') or None}
                    for node in arch.iter('button') if node.get('string') and shown(node)]
-        return {'result': {
+        screen = {
             'screen': self._label(Model), 'buttons': buttons[:40],
             'tabs': [node.get('string') for node in arch.iter('page') if node.get('string') and shown(node)],
             'required_fields': [info['string'] for info in known.values()
-                                if info.get('required') and not info.get('readonly')][:20]},
-            'label': self.env._("Read the screen of %s", self._label(Model))}
+                                if info.get('required') and not info.get('readonly')][:20]}
+        return {'result': screen, 'label': self.env._("Read the screen of %s", self._label(Model))}
 
     # ------------------------------------------------------------ figures
     def _tool_business_overview(self, question=''):
