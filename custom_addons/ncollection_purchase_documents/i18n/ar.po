@@ -120,8 +120,12 @@ msgid "Total incl. Tax"
 msgstr "الإجمالي شامل الضريبة"
 
 #. module: ncollection_purchase_documents
+#: model:ir.model.fields,help:ncollection_purchase_documents.field_ncollection_purchase_print_setting__stamp_mode
 #: model:ir.model.fields,help:ncollection_purchase_documents.field_purchase_order__nc_stamp_mode
-msgid "Default follows the Print Settings of this kind of document. On or Off applies to this document only. On draws the stamp chosen for this kind of document; with no stamp configured, nothing is drawn."
+msgid ""
+"Default follows the Print Settings of this kind of document. On or Off "
+"applies to this document only. On draws the stamp chosen for this kind of "
+"document; with no stamp configured, nothing is drawn."
 msgstr "الافتراضي يتبع إعدادات الطباعة لهذا النوع من المستندات. التشغيل أو الإيقاف ينطبق على هذا المستند فقط. التشغيل يضع الختم المختار لهذا النوع من المستندات؛ وإن لم يُعدّ ختم فلا يُوضع شيء."
 
 #. module: ncollection_purchase_documents
@@ -143,6 +147,7 @@ msgid "Stamped by default"
 msgstr "مختوم افتراضيًا"
 
 #. module: ncollection_purchase_documents
+#: model:ir.model.fields,help:ncollection_purchase_documents.field_ncollection_purchase_print_setting__stamp_default_on
 #: model:ir.model.fields,help:ncollection_purchase_documents.field_purchase_order__nc_stamp_default_on
 msgid "What Default means for this document: its kind's Print Setting."
 msgstr "معنى «الافتراضي» لهذا المستند: إعداد الطباعة لنوعه."
@@ -425,6 +430,7 @@ msgstr "إجمالي الخصم"
 
 #. module: ncollection_purchase_documents
 #: model:ir.model.fields,field_description:ncollection_purchase_documents.field_purchase_order_line__nc_amount
+#: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.order_line_accrual_list
 #: model_terms:ir.ui.view,arch_db:ncollection_purchase_documents.purchase_order_form_nc_line_pricing
 msgid "Amount"
 msgstr "المبلغ"
@@ -686,4 +692,3 @@ msgstr "المُستلَم"
 #: model:ir.model.fields.selection,name:ncollection_purchase_documents.selection__purchase_order_line__nc_accrual__to_invoice
 msgid "Received, not billed"
 msgstr "مُستلَم وغير مفوتر"
-

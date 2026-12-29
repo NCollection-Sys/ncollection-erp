@@ -242,7 +242,7 @@ msgid "Changed Since Review"
 msgstr "تغيّر بعد المراجعة"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return_check__code
 msgid "Check"
 msgstr "الفحص"
 
@@ -525,7 +525,7 @@ msgid ""
 msgstr "أدخل المبلغ والفائدة وعدد الأشهر، وتُجهَّز لك الأقساط وقيودها."
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__move_state
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__move_id
 msgid "Entry"
 msgstr "القيد"
 
@@ -1285,6 +1285,7 @@ msgid "Start Date"
 msgstr "تاريخ البداية"
 
 #. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan_line__move_state
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file_line__status
 msgid "Status"
 msgstr "الحالة"
@@ -2142,3 +2143,29 @@ msgstr "سجل التواصل على الموقع الإلكتروني"
 msgid "object._nc_report_title()"
 msgstr "object._nc_report_title()"
 
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_lock_dates__hard_changed
+msgid "Hard Changed"
+msgstr "تغيّر الإقفال النهائي"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_loan__move_count
+msgid "Move Count"
+msgstr "عدد القيود"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_bank_statement_line__nc_deferral_count
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__nc_deferral_count
+msgid "Nc Deferral Count"
+msgstr "عدد التأجيلات"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_bank_statement_line__nc_deferral_first
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__nc_deferral_first
+msgid "Nc Deferral First"
+msgstr "أول تأجيل"
+
+#. module: ncollection_account_closing
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__previous_lock
+msgid "Previous Lock"
+msgstr "الإقفال السابق"

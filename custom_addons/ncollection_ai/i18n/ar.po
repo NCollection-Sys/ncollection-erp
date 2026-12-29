@@ -102,12 +102,18 @@ msgid "Body"
 msgstr "المحتوى"
 
 #. module: ncollection_ai
-#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__create_uid model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__create_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__create_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__create_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__create_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_ai
-#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__create_date model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__create_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__create_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__create_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__create_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__create_date
 msgid "Created on"
 msgstr "أنشئ في"
 
@@ -129,7 +135,18 @@ msgid "Demo mode: a summary of your data, not an AI model"
 msgstr "وضع تجريبي: ملخص لبياناتك وليس نموذج ذكاء اصطناعي"
 
 #. module: ncollection_ai
-#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat__display_name model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__display_name model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_context__display_name model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_domain_mapper__display_name model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_gateway__display_name model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_pii__display_name model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_question__display_name model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_assistant__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_context__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_domain_mapper__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_gateway__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_pii__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_question__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_tools__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -140,7 +157,18 @@ msgid "Free-typed questions are switched off on this workspace. The suggestions 
 msgstr "الأسئلة المكتوبة يدويًا معطّلة في مساحة العمل هذه. الاقتراحات أعلاه متاحة دائمًا."
 
 #. module: ncollection_ai
-#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat__id model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__id model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_context__id model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_domain_mapper__id model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_gateway__id model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_pii__id model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_question__id model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_assistant__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_context__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_domain_mapper__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_gateway__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_pii__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_question__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_tools__id
 msgid "ID"
 msgstr "المعرّف"
 
@@ -151,12 +179,18 @@ msgid "Invoicing trend"
 msgstr "اتجاه الفوترة"
 
 #. module: ncollection_ai
-#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__write_uid model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__write_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__write_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__write_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__write_uid
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_ai
-#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__write_date model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__write_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_agent__write_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_chat_message__write_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_conversation__write_date
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
@@ -1619,4 +1653,3 @@ msgstr "«%(value)s» يطابق %(count)s من سجلات %(kind)s. ابحث و
 #: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
 msgid "View"
 msgstr "عرض"
-

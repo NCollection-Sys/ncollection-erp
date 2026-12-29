@@ -3184,3 +3184,20 @@ msgid ""
 "                                spread automatically: see Configuration &gt; Deferrals."
 msgstr "هذه هي الحسابات واليومية التي يستخدمها إجراء «تغيير الفترة» اليدوي على عناصر اليومية لتوزيع القيد على الفترات. أما بنود الفواتير التي لها تاريخ بداية ونهاية فتوزَّع تلقائيًا: راجع التهيئة &gt; المؤجلات."
 
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/move_statusbar/move_statusbar.js:0
+msgid "It gets its number and enters the accounts."
+msgstr "يأخذ المستند رقمه ويدخل في الحسابات."
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/move_statusbar/move_statusbar.js:0
+msgid "Post"
+msgstr "ترحيل"
+
+#. module: ncollection_account_core
+#. odoo-javascript
+#: code:addons/ncollection_account_core/static/src/move_statusbar/move_statusbar.js:0
+msgid "Post this document?"
+msgstr "ترحيل هذا المستند؟"

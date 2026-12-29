@@ -270,8 +270,12 @@ msgid "Reseller"
 msgstr "الموزّع"
 
 #. module: ncollection_reseller
-# The Home card only: reads "Customers" in Arabic; every other "Reseller" keeps its own wording above.
+#: model:ir.model.fields,field_description:ncollection_reseller.field_ncollection_reseller_provision_wizard__reseller_id
+#: model:ir.model.fields,field_description:ncollection_reseller.field_ncollection_reseller_revenue_share__reseller_id
+#: model:ir.model.fields,field_description:ncollection_reseller.field_ncollection_tenant__reseller_id
 #: model:ir.ui.menu,name:ncollection_reseller.menu_reseller_root
+#: model:res.groups,name:ncollection_reseller.group_reseller
+#: model_terms:ir.ui.view,arch_db:ncollection_reseller.view_reseller_form
 msgid "Reseller"
 msgstr "العملاء"
 
@@ -419,3 +423,18 @@ msgstr "سنوي"
 #: code:addons/ncollection_reseller/models/reseller.py:0
 msgid "You may only provision sub-tenants under your own reseller account."
 msgstr "لا يمكنك تهيئة مستأجرين فرعيين إلا تحت حساب الموزّع الخاص بك."
+
+#. module: ncollection_reseller
+#. odoo-python
+#: code:addons/ncollection_reseller/models/reseller.py:0
+msgid ""
+"%(value)r is not a valid colour for '%(field)s'. Use a 6-digit hex colour "
+"such as #0D7FA5."
+msgstr "القيمة %(value)r ليست لونًا صالحًا للحقل '%(field)s'. استخدم لونًا من ستة رموز مثل ‎#0D7FA5."
+
+#. module: ncollection_reseller
+#: model:ir.model.fields,help:ncollection_reseller.field_ncollection_reseller__brand_primary_color
+msgid ""
+"Reseller primary brand colour cascaded onto each sub-tenant (overrides the "
+"system default). 6-digit hex, e.g. #0D7FA5."
+msgstr "اللون الأساسي للعلامة التجارية للموزّع، ينتقل إلى كل مستأجر فرعي (ويتجاوز الافتراضي لدى النظام). لون سداسي من 6 خانات، مثل #0D7FA5."

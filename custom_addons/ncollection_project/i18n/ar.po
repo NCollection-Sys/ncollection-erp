@@ -322,3 +322,38 @@ msgstr "أخرى غير معروضة. استخدم التصفية أو اختر 
 msgid "“%s” is planned to start after its deadline."
 msgstr "البداية المخططة للمهمة «%s» بعد موعدها النهائي."
 
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window__display_name
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window_view__display_name
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_ui_view__display_name
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__display_name
+#: model:ir.model.fields,field_description:ncollection_project.field_project_task__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window__id
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window_view__id
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:ncollection_project.field_project_project__id
+#: model:ir.model.fields,field_description:ncollection_project.field_project_task__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: ncollection_project
+#: model:ir.ui.menu,name:ncollection_project.menu_project_forecast_margins
+msgid "Project Forecast Margins"
+msgstr "هوامش المشروع المتوقعة"
+
+#. module: ncollection_project
+#: model:ir.ui.menu,name:ncollection_project.menu_project_margins
+msgid "Project Margins"
+msgstr "هوامش المشروع"
+
+#. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window_view__view_mode
+#: model:ir.model.fields,field_description:ncollection_project.field_ir_ui_view__type
+msgid "View Type"
+msgstr "نوع العرض"

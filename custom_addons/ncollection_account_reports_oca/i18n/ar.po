@@ -159,3 +159,7 @@ msgstr "غير مسموح لك بإعداد التقارير لهذه الشرك
 msgid "object._nc_report_title()"
 msgstr "object._nc_report_title()"
 
+#. module: ncollection_account_reports_oca
+#: model:ir.model.fields,field_description:ncollection_account_reports_oca.field_ncollection_account_report_tb_oca__amount_unit
+msgid "Amounts"
+msgstr "المبالغ"

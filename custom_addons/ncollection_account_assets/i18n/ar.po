@@ -74,6 +74,7 @@ msgstr "ملفات الأصول"
 #: code:addons/ncollection_account_assets/wizard/asset_register.py:0
 #: model:ir.actions.act_window,name:ncollection_account_assets.action_report_asset_register_wizard
 #: model:ir.actions.report,name:ncollection_account_assets.action_report_asset_register
+#: model:ir.model,name:ncollection_account_assets.model_ncollection_account_report_asset_register
 #: model_terms:ir.ui.view,arch_db:ncollection_account_assets.view_report_asset_register_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_assets.view_report_line_asset_register_list
 msgid "Asset Register"
@@ -361,3 +362,8 @@ msgstr "تاريخ التحويل"
 #: model_terms:ir.ui.view,arch_db:ncollection_account_assets.view_report_asset_register_form
 msgid "View"
 msgstr "عرض"
+
+#. module: ncollection_account_assets
+#: model:ir.model.fields,field_description:ncollection_account_assets.field_ncollection_account_report_asset_register__amount_unit
+msgid "Amounts"
+msgstr "المبالغ"

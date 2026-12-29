@@ -7459,3 +7459,12 @@ msgstr "· رقم الرسالة:"
 msgid "Sending Options"
 msgstr "خيارات الإرسال"
 
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "<span class=\"ei_pint\">PINT AE</span>"
+msgstr "<span class=\"ei_pint\">PINT AE</span>"
+
+#. module: ncollection_uae_einvoicing
+#: model_terms:ir.ui.view,arch_db:ncollection_uae_einvoicing.report_einvoice_document
+msgid "Logo"
+msgstr "الشعار"

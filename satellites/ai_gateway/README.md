@@ -64,7 +64,7 @@ serves no purpose.
 | `GET` | `/healthz` | satellite contract (§10) — status, active provider, circuit state |
 | `POST` | `/v1/complete` | the choke point. `{"tenant": "...", "prompt": "...", "max_tokens": 1024}` |
 | `POST` | `/v1/stream` | the same, answered as a stream |
-| `POST` | `/v1/chat` | the assistant: a conversation (`messages`), the tools the workspace offers and an optional `deep`; answers text or tool calls. The workspace runs the tools as the signed-in user, never the gateway. `external_ok: true` is the workspace's statement that its administrator allowed an external provider; without it only the built-in demonstration answers |
+| `POST` | `/v1/chat` | the assistant: a conversation (`messages`), the tools the workspace offers and an optional `deep`; answers text or tool calls. The workspace runs the tools as the signed-in user, never the gateway. `external_ok: true` is the workspace's statement that the platform allowed its data to reach an external provider; without it such a provider refuses (403) and nothing is sent |
 
 ### Errors are friendly by contract
 

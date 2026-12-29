@@ -187,10 +187,14 @@ msgstr "أعمار الذمم المدينة / الدائنة"
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_budget_actual__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__target_move__all
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_base__target_move__all
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_expense__target_move__all
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_revenue__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__target_move__all
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_journal_audit__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__target_move__all
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__target_move__all
@@ -507,6 +511,7 @@ msgstr "نسبة التحصيل"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_tax_analysis__company_id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_trial_balance__company_id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_uae_vat__company_id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__company_id
 msgid "Company"
 msgstr "الشركة"
 
@@ -682,6 +687,7 @@ msgstr "جرد المخزون الفعلي وتطبيق تسويات المخز�
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_tax_analysis__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_trial_balance__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_uae_vat__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__create_uid
 msgid "Created by"
 msgstr "أنشئ بواسطة"
@@ -710,6 +716,7 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_tax_analysis__create_date
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_trial_balance__create_date
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_uae_vat__create_date
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__create_date
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__create_date
 msgid "Created on"
 msgstr "تاريخ الإنشاء"
@@ -938,6 +945,8 @@ msgstr "تحليل الأبعاد"
 
 #. module: ncollection_account_reports
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_account_account__display_name
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_move__display_name
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_open_items__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report__display_name
@@ -945,6 +954,7 @@ msgstr "تحليل الأبعاد"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_aged_partner__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_analysis_base__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_balance_sheet__display_name
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_basis__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cash_flow__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_comparison__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cost_center__display_name
@@ -973,11 +983,10 @@ msgstr "تحليل الأبعاد"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_zero__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_premium_dashboard__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_premium_dashboard_export__display_name
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_service__display_name
-#: model:ir.model.fields,field_description:ncollection_account_reports.field_res_partner__display_name
-#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_move__display_name
-#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__display_name
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__display_name
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_res_partner__display_name
 msgid "Display Name"
 msgstr "اسم العرض"
 
@@ -1349,6 +1358,8 @@ msgstr "كيفية تفصيل الضريبة. تقرأ جميع العروض ن�
 
 #. module: ncollection_account_reports
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_account_account__id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_move__id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_open_items__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report__id
@@ -1356,6 +1367,7 @@ msgstr "كيفية تفصيل الضريبة. تقرأ جميع العروض ن�
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_aged_partner__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_analysis_base__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_balance_sheet__id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_basis__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cash_flow__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_comparison__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_cost_center__id
@@ -1384,11 +1396,10 @@ msgstr "كيفية تفصيل الضريبة. تقرأ جميع العروض ن�
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_zero__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_premium_dashboard__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_premium_dashboard_export__id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_service__id
-#: model:ir.model.fields,field_description:ncollection_account_reports.field_res_partner__id
-#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_move__id
-#: model:ir.model.fields,field_description:ncollection_account_reports.field_account_payment__id
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__id
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_res_partner__id
 msgid "ID"
 msgstr "المُعرف"
 
@@ -1615,6 +1626,7 @@ msgstr "البيان"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_tax_analysis__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_trial_balance__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_uae_vat__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
@@ -1643,6 +1655,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_tax_analysis__write_date
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_trial_balance__write_date
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_uae_vat__write_date
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__write_date
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_tax_drill_line__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
@@ -1888,12 +1901,14 @@ msgid "Financial Summary"
 msgstr "الملخّص المالي"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
 #. odoo-python
-#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_general_ledger
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
 #: code:addons/ncollection_account_reports/wizard/general_ledger.py:0
 #: model:ir.actions.act_window,name:ncollection_account_reports.action_report_general_ledger_wizard
 #: model:ir.actions.client,name:ncollection_account_reports.action_nc_view_general_ledger
 #: model:ir.actions.report,name:ncollection_account_reports.action_report_general_ledger
+#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_general_ledger
 #: model:ir.ui.menu,name:ncollection_account_reports.menu_report_general_ledger
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_general_ledger_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_gl_line_list
@@ -2508,15 +2523,17 @@ msgid "Partner"
 msgstr "الشريك"
 
 #. module: ncollection_account_reports
+#. odoo-javascript
 #. odoo-python
+#: code:addons/ncollection_account_reports/static/src/report/report_viewer.js:0
 #: code:addons/ncollection_account_reports/wizard/partner_ledger.py:0
 #: model:ir.actions.act_window,name:ncollection_account_reports.action_report_partner_ledger_wizard
 #: model:ir.actions.client,name:ncollection_account_reports.action_nc_view_partner_ledger
 #: model:ir.actions.report,name:ncollection_account_reports.action_report_partner_ledger
+#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_partner_ledger
 #: model:ir.ui.menu,name:ncollection_account_reports.menu_report_partner_ledger
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_partner_ledger_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_reports.view_report_partner_line_list
-#: model:ir.model,name:ncollection_account_reports.model_ncollection_account_report_partner_ledger
 msgid "Partner Ledger"
 msgstr "دفتر الأستاذ للشركاء"
 
@@ -2662,10 +2679,14 @@ msgstr "المركز المالي"
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_budget_actual__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__target_move__posted
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_base__target_move__posted
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_expense__target_move__posted
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_revenue__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__target_move__posted
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_journal_audit__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__target_move__posted
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__target_move__posted
@@ -2974,6 +2995,7 @@ msgstr "التقرير"
 
 #. module: ncollection_account_reports
 #: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_account_report_line__report_model
+#: model:ir.model.fields,field_description:ncollection_account_reports.field_ncollection_report_note__report_model
 msgid "Report Model"
 msgstr "نموذج التقرير"
 
@@ -4756,13 +4778,19 @@ msgstr "إذا اختلف هذا الكشف مع سجلاتكم، يرجى إب�
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_asset_register__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_budget_actual__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_base__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_expense__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_revenue__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_journal_audit__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__millions
@@ -4772,6 +4800,7 @@ msgstr "إذا اختلف هذا الكشف مع سجلاتكم، يرجى إب�
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__millions
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tb_oca__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__millions
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__millions
 msgid "In millions"
@@ -4780,13 +4809,19 @@ msgstr "بالملايين"
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_asset_register__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_budget_actual__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_base__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_expense__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_revenue__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_journal_audit__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__thousands
@@ -4796,6 +4831,7 @@ msgstr "بالملايين"
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__thousands
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tb_oca__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__thousands
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__thousands
 msgid "In thousands"
@@ -5018,13 +5054,19 @@ msgstr "القيود غير المرحّلة"
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_asset_register__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_budget_actual__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_base__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_expense__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_revenue__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_journal_audit__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__units
@@ -5034,6 +5076,7 @@ msgstr "القيود غير المرحّلة"
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__units
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tb_oca__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__units
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__units
 msgid "Whole amounts"
@@ -5048,13 +5091,19 @@ msgstr "وسّع الفترة أو امسح أحد الفلاتر."
 #. module: ncollection_account_reports
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_aged_partner__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_asset_register__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_balance_sheet__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_budget_actual__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cash_flow__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_cost_center__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_base__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_expense__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_deferred_revenue__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_department__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_equity_changes__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_expense__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_general_ledger__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_journal_audit__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_partner_ledger__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_center__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_profit_loss__amount_unit__decimals
@@ -5064,6 +5113,7 @@ msgstr "وسّع الفترة أو امسح أحد الفلاتر."
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_statement__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_summary__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tax_analysis__amount_unit__decimals
+#: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_tb_oca__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_trial_balance__amount_unit__decimals
 #: model:ir.model.fields.selection,name:ncollection_account_reports.selection__ncollection_account_report_uae_vat__amount_unit__decimals
 msgid "With decimals"
@@ -5099,4 +5149,3 @@ msgstr "قيود كل دفتر وإجمالياته وضريبته والأرق�
 #: code:addons/ncollection_account_reports/models/report_service.py:0
 msgid "Invoices spread over several months: recognised and still to come."
 msgstr "فواتير عملاء موزعة على عدة أشهر: ما أُثبت وما تبقى."
-

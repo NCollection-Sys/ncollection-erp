@@ -134,6 +134,7 @@ msgstr "عدد المرفقات"
 #. module: ncollection_account_budget
 #. odoo-python
 #: code:addons/ncollection_account_budget/wizard/budget_report.py:0
+#: model:ir.model,name:ncollection_account_budget.model_ncollection_account_budget
 #: model:ir.model.fields,field_description:ncollection_account_budget.field_ncollection_account_budget_line__budget_id
 #: model_terms:ir.ui.view,arch_db:ncollection_account_budget.view_budget_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_budget.view_report_line_budget_list
@@ -151,6 +152,7 @@ msgstr "بنود الميزانية"
 #: model:ir.actions.act_window,name:ncollection_account_budget.action_report_budget_actual_wizard
 #: model:ir.actions.client,name:ncollection_account_budget.action_nc_view_budget_actual
 #: model:ir.actions.report,name:ncollection_account_budget.action_report_budget_actual
+#: model:ir.model,name:ncollection_account_budget.model_ncollection_account_report_budget_actual
 #: model:ir.ui.menu,name:ncollection_account_budget.menu_report_budget_actual
 #: model_terms:ir.ui.view,arch_db:ncollection_account_budget.view_report_budget_actual_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_budget.view_report_line_budget_list
@@ -551,3 +553,13 @@ msgstr "رسائل الموقع الإلكتروني"
 #: model:ir.model.fields,help:ncollection_account_budget.field_ncollection_account_budget__website_message_ids
 msgid "Website communication history"
 msgstr "سجل التواصل على الموقع الإلكتروني"
+
+#. module: ncollection_account_budget
+#: model:ir.model.fields,field_description:ncollection_account_budget.field_ncollection_account_report_budget_actual__amount_unit
+msgid "Amounts"
+msgstr "المبالغ"
+
+#. module: ncollection_account_budget
+#: model:ir.model.fields,field_description:ncollection_account_budget.field_ncollection_account_report_budget_actual__comparison_count
+msgid "Number of Periods"
+msgstr "عدد الفترات"

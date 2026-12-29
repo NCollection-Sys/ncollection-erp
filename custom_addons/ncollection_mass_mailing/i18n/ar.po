@@ -262,6 +262,7 @@ msgid "Close"
 msgstr "إغلاق"
 
 #. module: ncollection_mass_mailing
+#: model:ir.model,name:ncollection_mass_mailing.model_res_company
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_search_nc
 msgid "Companies"
 msgstr "الشركات"
@@ -478,10 +479,10 @@ msgid "Eligible"
 msgstr "المؤهلون"
 
 #. module: ncollection_mass_mailing
-#. odoo-python
 #. odoo-javascript
-#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
+#. odoo-python
 #: code:addons/ncollection_mass_mailing/models/mailing_contact_canonical.py:0
+#: code:addons/ncollection_mass_mailing/static/src/dashboard/dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_partner_form_nc_mailing_lists
 msgid "Email Marketing"
 msgstr "التسويق عبر البريد الإلكتروني"
@@ -2008,9 +2009,9 @@ msgstr ""
 "السوداء أولًا."
 
 #. module: ncollection_mass_mailing
-#. odoo-python
 #. odoo-javascript
-#: code:addons/ncollection_mass_mailing/models/mailing_contact_workflow.py:0
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/individual_email.py:0
 #: code:addons/ncollection_mass_mailing/static/src/contact/send_email.xml:0
 msgid "Send Email"
 msgstr "إرسال بريد إلكتروني"
@@ -2029,6 +2030,8 @@ msgstr "رد"
 
 #. module: ncollection_mass_mailing
 #. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/mailing_contact_canonical.py:0
 #: code:addons/ncollection_mass_mailing/static/src/dashboard/inbox_feed.js:0
 #: model_terms:ir.ui.view,arch_db:ncollection_mass_mailing.view_mailing_contact_list_nc_full_contact
 msgid "New"
@@ -3026,3 +3029,9 @@ msgstr "يجب أن يبدأ الموقع الظاهر في الرسائل بـ 
 #: code:addons/ncollection_mass_mailing/models/individual_email.py:0
 msgid "A colour is a 6-digit hex value such as #1F5F8F."
 msgstr "اللون قيمة سداسية عشرية من 6 خانات مثل #1F5F8F."
+
+#. module: ncollection_mass_mailing
+#. odoo-python
+#: code:addons/ncollection_mass_mailing/models/individual_email.py:0
+msgid "A colour is a 6-digit hex value such as #0D7FA5."
+msgstr "اللون قيمة من ستة رموز مثل ‎#0D7FA5."
