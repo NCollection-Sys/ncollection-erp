@@ -275,6 +275,7 @@ msgid "Validate"
 msgstr "اعتماد"
 
 #. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_timesheets_analysis_report__nc_validated
 #: model:ir.model.fields,field_description:ncollection_project.field_account_analytic_line__nc_validated
 #: model_terms:ir.ui.view,arch_db:ncollection_project.timesheet_search_validation
 msgid "Validated"
@@ -323,6 +324,7 @@ msgid "“%s” is planned to start after its deadline."
 msgstr "البداية المخططة للمهمة «%s» بعد موعدها النهائي."
 
 #. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_timesheets_analysis_report__display_name
 #: model:ir.model.fields,field_description:ncollection_project.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window__display_name
 #: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window_view__display_name
@@ -333,6 +335,7 @@ msgid "Display Name"
 msgstr "اسم العرض"
 
 #. module: ncollection_project
+#: model:ir.model.fields,field_description:ncollection_project.field_timesheets_analysis_report__id
 #: model:ir.model.fields,field_description:ncollection_project.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:ncollection_project.field_ir_actions_act_window_view__id
