@@ -121,7 +121,8 @@ adding a module fails CI until someone updates this list.
   the persisted names stay `ncollection.product.branding` — docs: `docs/markdown/SYSTEM_BRANDING.md`), theme, logo, colors, and the document layer: the NCollection print layout (default), document types,
   and **Document Stamp templates** (mm geometry, document types, paper, priority; PDF overlay; OWL designer with a real-PDF
   preview; the stamp image is group-restricted to **Document Stamp Manager**, also reachable from Accounting > Configuration > Document Stamps). Docs: `docs/markdown/DOCUMENT_PRINTING_AND_STAMPS.md`.
-- `ncollection_ai` — the **AI assistant** (top bar button + side panel): agents, tools that run with the asking person's own rights, and every create / change
+- `ncollection_ai` — the **AI assistant**, **an application sold on its own** (`NATIVE_SOLD_APPS`: offered in the plan and tenant pickers, refused at the ORM and at the
+  gateway where the plan leaves it out, on purpose without a Home tile). A chat: top bar icon, draggable round button, side panel, full page (`/odoo/assistant`): agents, tools that run with the asking person's own rights, and every create / change
   shown on a card and saved only on their click; pseudonymised requests to the gateway satellite (`/v1/chat`), Odoo's paid text service replaced in the
   editor. Typed questions are off until an administrator switches them on; an external provider also needs the platform's permission. Docs: `docs/markdown/AI_ASSISTANT.md`.
 - `ncollection_approvals` — configurable approval workflows.
