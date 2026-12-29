@@ -94,7 +94,8 @@ class TestFormLayout(AccountTestInvoicingCommon):
 
     def test_product_image_and_duplicate_are_on_the_invoice_lines(self):
         arch = self._arch()
-        self.assertTrue(arch.xpath("//field[@name='invoice_line_ids']/list/field[@name='nc_product_image']"))
+        image = arch.xpath("//field[@name='invoice_line_ids']/list/field[@name='nc_product_image']")
+        self.assertEqual([node.get('optional') for node in image], ['hide'])  # off by default, one tick away
         self.assertTrue(arch.xpath("//field[@name='invoice_line_ids']/list/widget[@name='nc_duplicate_line']"))
 
     def test_payment_layout(self):

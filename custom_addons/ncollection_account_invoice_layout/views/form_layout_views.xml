@@ -77,7 +77,7 @@ action = env["ir.actions.act_window"]._for_xml_id("ncollection_account_invoice_l
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="before">
-                <field name="nc_product_image" widget="nc_line_image" string="Image" optional="show" readonly="1"/>
+                <field name="nc_product_image" widget="nc_line_image" string="Image" optional="hide" readonly="1"/>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list" position="inside">
                 <widget name="nc_duplicate_line" column_invisible="parent.state != 'draft'"/>
