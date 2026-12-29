@@ -143,9 +143,9 @@ msgid "Accounting: payment reminders"
 msgstr "المحاسبة: تذكيرات السداد"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__account_ids
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__account_ids
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__account_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__account_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__account_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__account_ids
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__account_ids
 #: model_terms:ir.ui.view,arch_db:ncollection_account_closing.loan_form
 #: model_terms:ir.ui.view,arch_db:ncollection_account_closing.working_file_line_list
@@ -164,9 +164,9 @@ msgid "Amount Due"
 msgstr "المبلغ المستحق"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__amount_unit
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__amount_unit
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__amount_unit
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__amount_unit
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__amount_unit
 msgid "Amounts"
 msgstr "المبالغ"
@@ -285,9 +285,9 @@ msgid "Code"
 msgstr "الرمز"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__company_id
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__company_id
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__company_id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__company_id
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__company_id
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__company_id
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__company_id
@@ -424,9 +424,9 @@ msgstr "حساب المصروفات المؤجلة"
 #. odoo-python
 #: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
 #: model:ir.actions.client,name:ncollection_account_closing.action_nc_view_deferred_expense
-#: model:ir.actions.report,name:ncollection_account_closing.action_report_deferred_expense
-#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_deferred_expense
-#: model:ir.ui.menu,name:ncollection_account_closing.menu_report_deferred_expense
+#: model:ir.actions.report,name:ncollection_account_closing.action_report_def_expense
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_def_expense
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_report_def_expense
 msgid "Deferred Expenses"
 msgstr "المصروفات المؤجلة"
 
@@ -434,9 +434,9 @@ msgstr "المصروفات المؤجلة"
 #. odoo-python
 #: code:addons/ncollection_account_closing/wizard/deferred_report.py:0
 #: model:ir.actions.client,name:ncollection_account_closing.action_nc_view_deferred_revenue
-#: model:ir.actions.report,name:ncollection_account_closing.action_report_deferred_revenue
-#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_deferred_revenue
-#: model:ir.ui.menu,name:ncollection_account_closing.menu_report_deferred_revenue
+#: model:ir.actions.report,name:ncollection_account_closing.action_report_def_revenue
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_def_revenue
+#: model:ir.ui.menu,name:ncollection_account_closing.menu_report_def_revenue
 msgid "Deferred Revenue"
 msgstr "الإيرادات المؤجلة"
 
@@ -446,7 +446,7 @@ msgid "Deferred Revenue Account"
 msgstr "حساب الإيرادات المؤجلة"
 
 #. module: ncollection_account_closing
-#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_deferred_base
+#: model:ir.model,name:ncollection_account_closing.model_ncollection_account_report_def_base
 msgid "Deferred report"
 msgstr "تقرير المؤجلات"
 
@@ -617,9 +617,9 @@ msgid "Found"
 msgstr "العدد"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__date_from
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__date_from
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__date_from
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__date_from
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__date_from
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__date_from
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__date_from
@@ -1505,9 +1505,9 @@ msgid "This file is closed. Reopen it to refresh the balances."
 msgstr "هذا الملف مغلق. أعد فتحه لتحديث الأرصدة."
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__date_to
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__date_to
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__date_to
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__date_to
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__date_to
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_tax_return__date_to
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_working_file__date_to
@@ -1765,8 +1765,8 @@ msgid "Contact"
 msgstr "جهة الاتصال"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__create_uid
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__create_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__create_uid
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__create_uid
@@ -1781,8 +1781,8 @@ msgid "Created by"
 msgstr "أنشئ بواسطة"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__create_date
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__create_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__create_date
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__create_date
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__create_date
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__create_date
@@ -1799,9 +1799,9 @@ msgstr "أنشئ في"
 #. module: ncollection_account_closing
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__display_name
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move_line__display_name
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__display_name
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__display_name
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__display_name
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__display_name
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__display_name
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__display_name
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__display_name
@@ -1846,9 +1846,9 @@ msgid "Has Message"
 msgstr "يحتوي على رسالة"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_deferred_base__amount_unit
-#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_deferred_expense__amount_unit
-#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__amount_unit
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_def_base__amount_unit
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_def_expense__amount_unit
+#: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_def_revenue__amount_unit
 #: model:ir.model.fields,help:ncollection_account_closing.field_ncollection_account_report_journal_audit__amount_unit
 msgid ""
 "How amounts are written on the screen and on paper. The figures themselves "
@@ -1858,9 +1858,9 @@ msgstr "طريقة كتابة المبالغ على الشاشة وعلى الو
 #. module: ncollection_account_closing
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move__id
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_account_move_line__id
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__id
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__id
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__id
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__id
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__id
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__id
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__id
@@ -1925,16 +1925,16 @@ msgid "Journal Item"
 msgstr "بند اليومية"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__journal_ids
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__journal_ids
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__journal_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__journal_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__journal_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__journal_ids
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__journal_ids
 msgid "Journals"
 msgstr "دفاتر اليومية"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__write_uid
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__write_uid
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__write_uid
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__write_uid
@@ -1949,8 +1949,8 @@ msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__write_date
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__write_date
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__write_date
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__write_date
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_fiscal_year__write_date
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_followup_level__write_date
@@ -2056,9 +2056,9 @@ msgid "Number of messages with delivery error"
 msgstr "عدد الرسائل التي بها خطأ في التسليم"
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__partner_ids
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__partner_ids
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__partner_ids
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__partner_ids
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__partner_ids
 msgid "Partners"
 msgstr "الشركاء"
@@ -2108,9 +2108,9 @@ msgid ""
 msgstr "الحالة بناءً على الأنشطة\nمتأخر: تاريخ الاستحقاق قد مضى\nاليوم: تاريخ النشاط هو اليوم\nمخطط: أنشطة مستقبلية."
 
 #. module: ncollection_account_closing
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_base__target_move
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_expense__target_move
-#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_deferred_revenue__target_move
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_base__target_move
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_expense__target_move
+#: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_def_revenue__target_move
 #: model:ir.model.fields,field_description:ncollection_account_closing.field_ncollection_account_report_journal_audit__target_move
 msgid "Target Moves"
 msgstr "الحركات المستهدفة"
@@ -2137,8 +2137,8 @@ msgid "Website communication history"
 msgstr "سجل التواصل على الموقع الإلكتروني"
 
 #. module: ncollection_account_closing
-#: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_deferred_expense
-#: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_deferred_revenue
+#: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_def_expense
+#: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_def_revenue
 #: model:ir.actions.report,print_report_name:ncollection_account_closing.action_report_journal_audit
 msgid "object._nc_report_title()"
 msgstr "object._nc_report_title()"

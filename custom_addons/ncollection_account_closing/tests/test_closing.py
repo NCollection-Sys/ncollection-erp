@@ -99,7 +99,7 @@ class TestClosing(AccountTestInvoicingCommon):
     @freeze_time('2026-04-15')
     def test_the_deferred_report_agrees_with_the_ledger(self):
         self._doc('in_invoice', 1200.0, date(2026, 1, 1), date(2026, 12, 31))
-        report = self.env['ncollection.account.report.deferred.expense'].with_user(self.accountant).create(
+        report = self.env['ncollection.account.report.def.expense'].with_user(self.accountant).create(
             {'date_from': date(2026, 2, 1), 'date_to': date(2026, 3, 31)})
         total = report._nc_compute_lines()[-1]
         self.assertAlmostEqual(total['debit'], 1200.0)

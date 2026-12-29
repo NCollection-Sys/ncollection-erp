@@ -31,39 +31,39 @@
     </record>
 
     <!-- A report_name of its own around the shared body (see ncollection_account_assets). -->
-    <record id="action_report_deferred_expense" model="ir.actions.report">
+    <record id="action_report_def_expense" model="ir.actions.report">
         <field name="name">Deferred Expenses</field>
-        <field name="model">ncollection.account.report.deferred.expense</field>
+        <field name="model">ncollection.account.report.def.expense</field>
         <field name="report_type">qweb-pdf</field>
-        <field name="report_name">ncollection_account_closing.report_deferred_expense</field>
-        <field name="report_file">ncollection_account_closing.report_deferred_expense</field>
+        <field name="report_name">ncollection_account_closing.report_def_expense</field>
+        <field name="report_file">ncollection_account_closing.report_def_expense</field>
         <field name="print_report_name">object._nc_report_title()</field>
     </record>
-    <template id="report_deferred_expense"><t t-call="ncollection_account_reports.report_financial"/></template>
+    <template id="report_def_expense"><t t-call="ncollection_account_reports.report_financial"/></template>
     <record id="action_nc_view_deferred_expense" model="ir.actions.client">
         <field name="name">Deferred Expenses</field>
         <field name="tag">ncollection_account_reports.report_viewer</field>
-        <field name="context">{"nc_report_model": "ncollection.account.report.deferred.expense"}</field>
+        <field name="context">{"nc_report_model": "ncollection.account.report.def.expense"}</field>
     </record>
-    <menuitem id="menu_report_deferred_expense" name="Deferred Expenses" parent="ncollection_account_reports.menu_ncollection_account_reports"
+    <menuitem id="menu_report_def_expense" name="Deferred Expenses" parent="ncollection_account_reports.menu_ncollection_account_reports"
               action="action_nc_view_deferred_expense" sequence="70"/>
 
     <!-- A report_name of its own around the shared body (see ncollection_account_assets). -->
-    <record id="action_report_deferred_revenue" model="ir.actions.report">
+    <record id="action_report_def_revenue" model="ir.actions.report">
         <field name="name">Deferred Revenue</field>
-        <field name="model">ncollection.account.report.deferred.revenue</field>
+        <field name="model">ncollection.account.report.def.revenue</field>
         <field name="report_type">qweb-pdf</field>
-        <field name="report_name">ncollection_account_closing.report_deferred_revenue</field>
-        <field name="report_file">ncollection_account_closing.report_deferred_revenue</field>
+        <field name="report_name">ncollection_account_closing.report_def_revenue</field>
+        <field name="report_file">ncollection_account_closing.report_def_revenue</field>
         <field name="print_report_name">object._nc_report_title()</field>
     </record>
-    <template id="report_deferred_revenue"><t t-call="ncollection_account_reports.report_financial"/></template>
+    <template id="report_def_revenue"><t t-call="ncollection_account_reports.report_financial"/></template>
     <record id="action_nc_view_deferred_revenue" model="ir.actions.client">
         <field name="name">Deferred Revenue</field>
         <field name="tag">ncollection_account_reports.report_viewer</field>
-        <field name="context">{"nc_report_model": "ncollection.account.report.deferred.revenue"}</field>
+        <field name="context">{"nc_report_model": "ncollection.account.report.def.revenue"}</field>
     </record>
-    <menuitem id="menu_report_deferred_revenue" name="Deferred Revenue" parent="ncollection_account_reports.menu_ncollection_account_reports"
+    <menuitem id="menu_report_def_revenue" name="Deferred Revenue" parent="ncollection_account_reports.menu_ncollection_account_reports"
               action="action_nc_view_deferred_revenue" sequence="71"/>
 
     <!-- A report_name of its own around the shared body (see ncollection_account_assets). -->

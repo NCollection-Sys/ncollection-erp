@@ -263,7 +263,8 @@ class TestReq007InstallVerification(TransactionCase):
         self.assertEqual(len(jobs), 1)
         fake = FakeTenantDb()
         self.assertTrue(self._run(fake))
-        self.assertEqual(fake.states, dict.fromkeys(('crm', 'calendar', 'project', 'fleet'), 'installed'))
+        self.assertEqual(fake.states, dict.fromkeys(
+            ('crm', 'calendar', 'project', 'ncollection_project', 'fleet'), 'installed'))
 
     # 12. deactivation and reactivation
     def test_deactivate_then_reactivate_a_module(self):

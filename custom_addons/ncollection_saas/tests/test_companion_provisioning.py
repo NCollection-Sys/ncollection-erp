@@ -18,7 +18,8 @@ from odoo.tests import TransactionCase, tagged
 
 CHEQUE = 'ncollection_cheque_print'
 ACCOUNT_COMPANIONS = [CHEQUE, 'ncollection_bank_reconciliation', 'ncollection_journal_operations',
-                      'ncollection_account_invoice_layout', 'ncollection_account_audit']
+                      'ncollection_account_invoice_layout', 'ncollection_account_audit',
+                      'ncollection_account_closing']
 TENANT_INSTALL = 'odoo.addons.ncollection_saas.models.module_install.TenantModuleInstall'
 MIGRATION = os.path.join(os.path.dirname(__file__), '..', 'migrations', '19.0.6.16.0', 'post-migrate.py')
 

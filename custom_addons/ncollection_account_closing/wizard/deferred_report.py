@@ -10,7 +10,7 @@ from odoo import models
 
 
 class NcDeferredBase(models.AbstractModel):
-    _name = 'ncollection.account.report.deferred.base'
+    _name = 'ncollection.account.report.def.base'
     _inherit = ['ncollection.account.report']
     _description = 'Deferred report'
 
@@ -31,8 +31,8 @@ class NcDeferredBase(models.AbstractModel):
         return 'ncollection_account_closing.view_report_line_deferred_list'
 
     def _nc_report_action_ref(self):
-        return 'ncollection_account_closing.action_report_deferred_revenue' if self._nc_sale \
-            else 'ncollection_account_closing.action_report_deferred_expense'
+        return 'ncollection_account_closing.action_report_def_revenue' if self._nc_sale \
+            else 'ncollection_account_closing.action_report_def_expense'
 
     def _nc_compute_lines(self):
         self.ensure_one()
@@ -67,8 +67,8 @@ class NcDeferredBase(models.AbstractModel):
 
 
 class NcDeferredExpense(models.TransientModel):
-    _name = 'ncollection.account.report.deferred.expense'
-    _inherit = ['ncollection.account.report.deferred.base']
+    _name = 'ncollection.account.report.def.expense'
+    _inherit = ['ncollection.account.report.def.base']
     _description = 'Deferred Expenses'
 
     def _nc_report_title(self):
@@ -76,8 +76,8 @@ class NcDeferredExpense(models.TransientModel):
 
 
 class NcDeferredRevenue(models.TransientModel):
-    _name = 'ncollection.account.report.deferred.revenue'
-    _inherit = ['ncollection.account.report.deferred.base']
+    _name = 'ncollection.account.report.def.revenue'
+    _inherit = ['ncollection.account.report.def.base']
     _description = 'Deferred Revenue'
 
     _nc_sale = True

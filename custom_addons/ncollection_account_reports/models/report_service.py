@@ -288,8 +288,8 @@ class NcReportService(models.AbstractModel):
                 ('ncollection_account_reports.menu_report_financial_summary', None),
                 ('account_financial_report.menu_journal_ledger_wizard', None),
                 ('ncollection_account_assets.menu_report_asset_register', 'Fixed Asset Register'),
-                ('ncollection_account_closing.menu_report_deferred_expense', None),
-                ('ncollection_account_closing.menu_report_deferred_revenue', None),
+                ('ncollection_account_closing.menu_report_def_expense', None),
+                ('ncollection_account_closing.menu_report_def_revenue', None),
                 ('ncollection_account_closing.menu_loan_analysis', None),
                 ('ncollection_account_closing.menu_report_journal_audit', None),
             ]),
@@ -562,9 +562,9 @@ class NcReportService(models.AbstractModel):
             p + 'financial_summary': _("The key financial figures on one page."),
             'ncollection_account_assets.menu_report_asset_register':
                 _("Fixed assets with depreciation and net book value."),
-            'ncollection_account_closing.menu_report_deferred_expense':
+            'ncollection_account_closing.menu_report_def_expense':
                 _("Bills spread over several months: recognised and still to come."),
-            'ncollection_account_closing.menu_report_deferred_revenue':
+            'ncollection_account_closing.menu_report_def_revenue':
                 _("Invoices spread over several months: recognised and still to come."),
             'ncollection_account_closing.menu_report_journal_audit':
                 _("Entries, totals, tax and missing numbers of each journal."),
