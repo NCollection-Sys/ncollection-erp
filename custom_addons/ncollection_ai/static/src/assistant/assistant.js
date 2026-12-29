@@ -4,6 +4,7 @@ import { browser } from "@web/core/browser/browser";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -28,6 +29,78 @@ export class NcAiButton extends Component {
     }
     get title() {
         return this.state.open ? _t("Close the assistant") : _t("Ask the assistant (Alt+Shift+I)");
+    }
+}
+
+const FLOAT_KEY = "nc_ai_float";
+const FLOAT_EDGE = 8;
+
+/** The round button at the bottom of the page. It can be dragged out of the way; this browser remembers where. */
+export class NcAiFloat extends Component {
+    static template = "ncollection_ai.Float";
+    static props = {};
+
+    setup() {
+        this.ai = useService("nc_ai");
+        this.state = useState(this.ai.state);
+        this.place = useState({ end: null, bottom: null });
+        this.drag = null;
+        this.moved = false;
+        try {
+            const saved = JSON.parse(browser.localStorage.getItem(FLOAT_KEY));
+            if (saved && Number.isFinite(saved.end) && Number.isFinite(saved.bottom)) {
+                Object.assign(this.place, saved);
+            }
+        } catch {
+            // an unreadable place is no place: the button stays in its corner
+        }
+        useExternalListener(browser, "resize", () => this.place.end !== null && this.moveTo(this.place.end, this.place.bottom));
+    }
+    get title() {
+        return _t("Ask the assistant (Alt+Shift+I)");
+    }
+    get style() {
+        return this.place.end === null ? "" : `inset-inline-end: ${this.place.end}px; inset-block-end: ${this.place.bottom}px;`;
+    }
+    moveTo(end, bottom, size = 52) {
+        const clamp = (value, max) => Math.round(Math.min(Math.max(value, FLOAT_EDGE), Math.max(max - size - FLOAT_EDGE, FLOAT_EDGE)));
+        this.place.end = clamp(end, browser.innerWidth);
+        this.place.bottom = clamp(bottom, browser.innerHeight);
+    }
+    onPointerDown(ev) {
+        if (ev.button) {
+            return;
+        }
+        const box = ev.currentTarget.getBoundingClientRect();
+        const rtl = localization.direction === "rtl";
+        this.moved = false;
+        this.drag = { x: ev.clientX, y: ev.clientY, rtl, size: box.width,
+                      end: rtl ? box.left : browser.innerWidth - box.right, bottom: browser.innerHeight - box.bottom };
+        ev.currentTarget.setPointerCapture(ev.pointerId);
+    }
+    onPointerMove(ev) {
+        if (!this.drag) {
+            return;
+        }
+        const dx = ev.clientX - this.drag.x;
+        const dy = ev.clientY - this.drag.y;
+        if (this.moved || Math.hypot(dx, dy) > 6) {
+            this.moved = true;
+            this.moveTo(this.drag.end + (this.drag.rtl ? dx : -dx), this.drag.bottom - dy, this.drag.size);
+        }
+    }
+    onPointerUp() {
+        if (this.drag && this.moved) {
+            browser.localStorage.setItem(FLOAT_KEY, JSON.stringify({ end: this.place.end, bottom: this.place.bottom }));
+        }
+        this.drag = null;
+    }
+    onClick() {
+        // the click that ends a drag is not a question
+        if (!this.moved) {
+            this.ai.toggle();
+        }
+        this.moved = false;
     }
 }
 
@@ -242,4 +315,5 @@ export class NcAiPanel extends Component {
 }
 
 registry.category("systray").add("ncollection_ai.button", { Component: NcAiButton }, { sequence: 21 });
+registry.category("main_components").add("NcAiFloat", { Component: NcAiFloat });
 registry.category("main_components").add("NcAiPanel", { Component: NcAiPanel });

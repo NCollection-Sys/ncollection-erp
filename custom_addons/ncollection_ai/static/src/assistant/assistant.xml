@@ -18,6 +18,15 @@
         </div>
     </t>
 
+    <t t-name="ncollection_ai.Float">
+        <button t-if="state.enabled and !state.open" class="nc-ai-float" t-att-style="style" t-att-title="title" t-att-aria-label="title"
+                t-on-pointerdown="onPointerDown" t-on-pointermove="onPointerMove" t-on-pointerup="onPointerUp"
+                t-on-pointercancel="onPointerUp" t-on-click="onClick">
+            <t t-call="ncollection_ai.Spark"/>
+            <span t-if="state.unread" class="nc-ai-button__dot" aria-label="New answer"/>
+        </button>
+    </t>
+
     <t t-name="ncollection_ai.Panel">
         <aside t-if="state.enabled and state.open" class="nc-ai" role="complementary" aria-label="Assistant" t-on-keydown="onPanelKeydown">
             <header class="nc-ai__head">

@@ -175,6 +175,8 @@ is still refused. Browser-measured: a 10 % global discount moved from 23.00 to 9
 * Storage: one row per (company, user, list) holding column NAMES only (validated against `account.move.line`). A user reads their own row and the company default and
   writes only their own; the company default is writable by Accounting Managers only (record rules AND a server check). Changes to a company default are tracked in the chatter
   of the record (Accounting > Configuration > Invoice Layout & Calculations > Invoice Column Defaults), as are changes to the charge / discount definitions (`mail.thread` tracking).
+* **Off until somebody ticks them:** Image (since 19.0.1.13.0) and the two deferral dates. A saved arrangement lists hidden columns, so
+  the upgrade adds the three to each older one, once.
 * Phones: Odoo shows the invoice lines as cards there (no table, so no column menu); the arrangement applies to the table layouts (desktop, tablet). The charges block and the discount
   summary were checked at 375 px, English and Arabic: no horizontal overflow.
 

@@ -231,5 +231,9 @@ company until somebody saves that page: the default is the dark navy bar and the
 * Text on the bar, on a badge and on a button is white or dark by the luminance of what is behind it (measured from 4.1:1 up, over
   30 combinations of look and colour, white and black accents included).
 * Who may change it: the Appearance section of the settings policy, as before, enforced on write.
+* **Key figures on the Summary page** can be switched off per company (`nc_show_key_figures`, on by default; also under Settings >
+  General > Appearance). Off means the server does not compute or send them, not only that the page hides them.
+* Black / black (`#000000`) is what Odoo stores when nobody chose document colours, so it counts as "no colour": documents then print
+  in the system's own (`_nc_document_color`).
 * Upgrade: a company with NO buttons colour used to show the system's; `19.0.1.35.0` writes that colour down, because empty now means
   "from the accent".

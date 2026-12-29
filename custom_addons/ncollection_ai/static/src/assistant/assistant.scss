@@ -19,6 +19,41 @@
 }
 .nc-ai-spark__dot { fill: #F4A62A; }
 
+// The same assistant within reach at the bottom of the page; draggable, never over a dialog, a chat or a print.
+.nc-ai-float {
+    position: fixed;
+    z-index: 1030;
+    inset-inline-end: 20px;
+    inset-block-end: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 52px;
+    block-size: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--nc-color-primary, #0D7FA5);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(8, 48, 66, .28);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+    svg { inline-size: 26px; block-size: 26px; }
+    .nc-ai-button__dot { inset-block-start: 3px; inset-inline-end: 3px; inline-size: 11px; block-size: 11px; box-shadow: 0 0 0 2px var(--nc-surface-raised, #fff); }
+    &:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(8, 48, 66, .34); }
+    &:active { transform: none; }
+    &:focus-visible { outline: 3px solid var(--nc-surface-raised, #fff); box-shadow: 0 0 0 5px var(--nc-color-primary, #0D7FA5); }
+    @media (max-width: 767px) { inset-inline-end: 14px; inset-block-end: 14px; inline-size: 46px; block-size: 46px; }
+    @media (prefers-reduced-motion: reduce) { transition: none; &:hover { transform: none; } }
+}
+// Discuss writes at the bottom of the page, and its bubbles and windows live in this corner.
+body:has(.o-mail-Discuss, .o-mail-ChatWindow, .modal.show, .o_technical_modal) .nc-ai-float { display: none; }
+body:has(.o-mail-ChatHub-bubbles .o-mail-ChatBubble) .nc-ai-float { margin-inline-end: 64px; }
+// The last figures of a form can always be scrolled out from under the button.
+body:has(.nc-ai-float) .o_form_view .o_form_renderer { padding-block-end: 72px; }
+
 body.nc-ai-open .o_action_manager { @media (min-width: 1200px) { margin-inline-end: 400px; } }
 
 .nc-ai {
@@ -108,4 +143,4 @@ body.nc-ai-open .o_action_manager { @media (min-width: 1200px) { margin-inline-e
 }
 @keyframes nc-ai-in { from { opacity: 0; } }
 @keyframes nc-ai-dot { 50% { opacity: .25; } }
-@media print { .nc-ai { display: none; } body.nc-ai-open .o_action_manager { margin: 0; } }
+@media print { .nc-ai, .nc-ai-float { display: none; } body.nc-ai-open .o_action_manager { margin: 0; } }

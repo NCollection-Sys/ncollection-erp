@@ -47,6 +47,9 @@ a frame, the tax number, a footer of details. A customer invoice also gets its o
 (`ncollection_account_invoice_layout/report/invoice_modern.xml`, rows from `models/print_modern.py`): the BOOKED lines, taxes and
 totals, the same Print Settings (hidden columns, title, language, paper), nothing computed that Odoo did not book.
 
+The totals box is the one of the e-invoice copy: a thin outline, the total on a light band, the amount due on the document colour, no
+coloured edge. The company's three footer zones print here as in every other layout.
+
 An Arabic invoice had lost its date and reference labels and its product names: the rule that hides the second language of a
 bilingual document also hid the only one. It now hides a label only when another follows it.
 

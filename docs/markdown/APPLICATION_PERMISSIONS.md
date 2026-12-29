@@ -47,6 +47,8 @@ Odoo keeps outside its level list; the roles Accountant and Reports Viewer give 
 | Purchase | Administrator | Administrator | by role |
 | Inventory | Administrator | Administrator | by role |
 | Payroll | Officer: opens Payroll for the employees assigned to them (new in this release: REQ-007) | Manager | none |
+| Project, Timesheets | **none**, given on the screen of section 4 | Administrator (from Odoo) | by role |
+| Closing (loans, tax returns, working files) | with full bookkeeping (`account.group_account_user`); lock dates, fiscal years and reminder levels need the Accounting Administrator | all | read with accounting read-only |
 | Export, product creation | yes (new in this release: REQ-001) | yes | by role |
 | Any other application | none, unless the Owner role says so (`docs/ROLE_MATRIX.md`) | usually Administrator (from Odoo) | none |
 
