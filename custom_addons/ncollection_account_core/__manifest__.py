@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'NCollection Account Core',
-    'version': '19.0.1.31.0',
+    'version': '19.0.1.32.0',
     'category': 'Accounting/Accounting',
     'summary': 'Shared financial base: SaaS config surface, subscription '
                'restriction hooks, common mixins and the accounting engine '
@@ -62,6 +62,7 @@
         'report/payment_receipt.xml',
         'report/document_filenames.xml',
         'views/vendor_portal_digest.xml',
+        'views/qr_code_templates.xml',
     ],
     'post_init_hook': 'post_init_hook',
     # Document lines of invoices, bills, sales and purchase orders: column separators and the product image preview.

@@ -23,6 +23,7 @@ msgstr "\"%s\" ليس من الاختيارات المتاحة."
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__percent
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__percent
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_progress_line__percent
 msgid "% of the item"
 msgstr "% من البند"
 
@@ -31,6 +32,12 @@ msgstr "% من البند"
 #: code:addons/ncollection_construction/models/variation.py:0
 msgid "%(boq)s, after %(variation)s"
 msgstr "%(boq)s، بعد %(variation)s"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "%(contract)s: %(days)s days past its end date, %(percent)s%% certified"
+msgstr "%(contract)s: تجاوز تاريخ انتهائه بـ %(days)s يوم، والمعتمد %(percent)s%%"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -49,6 +56,18 @@ msgstr "%(item)s: تم اعتماد %(done)s بالفعل، فلا يمكن خف
 #: code:addons/ncollection_construction/models/measurement.py:0
 msgid "%(item)s: %(done)s would be accepted of %(planned)s. More work needs an approved variation."
 msgstr "%(item)s: سيصبح المقبول %(done)s من %(planned)s. الأعمال الإضافية تحتاج أمر تغيير معتمدًا."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "%(item)s: %(held)s was certified at its last price, so %(asked)s cannot be taken back at once."
+msgstr "%(item)s: المعتمد بآخر سعر %(held)s، فلا يمكن استرداد %(asked)s دفعة واحدة."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "%(item)s: %(left)g accepted and not certified"
+msgstr "%(item)s: %(left)g مقبولة ولم تُعتمد في مستخلص"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -109,6 +128,7 @@ msgstr "%s (قالب)"
 #: code:addons/ncollection_construction/models/certificate.py:0
 #: code:addons/ncollection_construction/models/cost.py:0
 #: code:addons/ncollection_construction/models/expense.py:0
+#: code:addons/ncollection_construction/models/guarantee.py:0
 #: code:addons/ncollection_construction/models/material.py:0
 #: code:addons/ncollection_construction/models/payment_request.py:0
 #: code:addons/ncollection_construction/models/quality.py:0
@@ -123,6 +143,12 @@ msgstr "تعذر حجز %s بالكامل. التشغيلات والأرقام �
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "%s goes on a document of its own."
+msgstr "%s يصدر له مستند مستقل."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/policy.py:0
 msgid "%s has no approved construction accounting policy for this date. An accountant prepares it under Construction > Configuration."
 msgstr "لا توجد سياسة محاسبية معتمدة للمقاولات لـ %s في هذا التاريخ. يُعدّها المحاسب من المقاولات > الإعدادات."
@@ -132,6 +158,18 @@ msgstr "لا توجد سياسة محاسبية معتمدة للمقاولات 
 #: code:addons/ncollection_construction/models/cost.py:0
 msgid "%s has no cost centre."
 msgstr "لا يوجد مركز تكلفة لـ %s."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/guarantee.py:0
+msgid "%s is already finished."
+msgstr "%s منتهٍ بالفعل."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "%s is already on an invoice."
+msgstr "%s مُفوتر بالفعل."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -196,6 +234,12 @@ msgstr "%s يحتاج وحدة وكمية."
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/certificate.py:0
+msgid "%s recovers an advance from an earlier account: invoice it alone."
+msgstr "%s يستهلك دفعة مقدمة مسجلة على حساب سابق: أصدر فاتورته منفردة."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
 msgid "%s was already posted."
 msgstr "تم ترحيل %s من قبل."
 
@@ -226,14 +270,26 @@ msgstr "تم عكس %s، لذلك لا يُدفع عنه شيء."
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/certificate.py:0
-msgid "%s: certified work is reduced by reversing its certificate."
-msgstr "%s: تُخفَّض الأعمال المعتمدة بعكس مستخلصها."
+msgid "%s: certified work is reduced by reversing its certificate, or on a certificate marked as a correction."
+msgstr "%s: تُخفَّض الأعمال المعتمدة بعكس مستخلصها، أو في مستخلص معلَّم كتصحيح."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "%s: certify or take back, not both on one certificate."
+msgstr "%s: إما اعتماد أو استرداد، وليس الاثنين في مستخلص واحد."
 
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/variation.py:0
 msgid "%s: change the subcontracts first, they hold more than that."
 msgstr "%s: عدّل عقود الباطن أولًا، فكمياتها أكبر من ذلك."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "%s: enter a positive number."
+msgstr "%s: أدخل رقمًا موجبًا."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -246,6 +302,12 @@ msgstr "%s: أكثر من كمية العقد."
 #: code:addons/ncollection_construction/models/measurement.py:0
 msgid "%s: more than the subcontractor's share."
 msgstr "%s: أكثر من حصة مقاول الباطن."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "%s: more than what is left of the contract."
+msgstr "%s: أكثر من المتبقي في العقد."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -273,14 +335,14 @@ msgid "%s: this work was already certified."
 msgstr "%s: تم اعتماد هذه الأعمال من قبل."
 
 #. module: ncollection_construction
-#: model_terms:ir.ui.view,arch_db:ncollection_construction.print_document
-msgid "- <span>Currency</span>:"
-msgstr "- <span>العملة</span>:"
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+msgid "<option value=\"\">All</option>"
+msgstr "<option value=\"\">الكل</option>"
 
 #. module: ncollection_construction
-#: model_terms:ir.ui.view,arch_db:ncollection_construction.print_document
-msgid "<span>Status</span>:"
-msgstr "<span>الحالة</span>:"
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+msgid "<option value=\"date\">Date</option>"
+msgstr "<option value=\"date\">التاريخ</option>"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -299,6 +361,12 @@ msgstr "مشروع المقاولات يخص شركة واحدة."
 #: code:addons/ncollection_construction/models/project.py:0
 msgid "A construction project needs a cost centre of its own."
 msgstr "يحتاج مشروع المقاولات إلى مركز تكلفة خاص به."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_controls__one_open
+#: model:ir.model.fields,help:ncollection_construction.field_res_company__nc_construction_one_open
+msgid "A contract has one measurement and one progress certificate in preparation or in review at a time."
+msgstr "لا يكون للعقد أكثر من محضر حصر واحد ومستخلص أعمال واحد قيد الإعداد أو المراجعة في الوقت نفسه."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -350,8 +418,8 @@ msgstr "يجب أن يقل هامش الربح عن 100%."
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/measurement.py:0
-msgid "A measured quantity cannot be negative."
-msgstr "لا يمكن أن تكون الكمية المقاسة سالبة."
+msgid "A measured quantity cannot be negative. Mark the measurement as a correction to take work back."
+msgstr "لا يمكن أن تكون الكمية المحصورة سالبة. علّم المحضر كتصحيح لاسترداد أعمال."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -475,6 +543,7 @@ msgstr "معايير القبول"
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__accepted_qty
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__accepted_qty
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Accepted"
 msgstr "المقبول"
 
@@ -497,6 +566,16 @@ msgid "Accepted and not certified yet."
 msgstr "مقبول ولم يُعتمد بعد."
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__before_amount
+msgid "Accepted before"
+msgstr "المقبول سابقًا"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__previous_qty
+msgid "Accepted before (approved)"
+msgstr "المقبول سابقًا (عند الاعتماد)"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_controls__overrun
 #: model:ir.model.fields,field_description:ncollection_construction.field_res_company__nc_construction_overrun
 msgid "Accepted quantity overrun %"
@@ -507,6 +586,11 @@ msgstr "نسبة تجاوز الكمية المقبولة %"
 #: code:addons/ncollection_construction/models/measurement.py:0
 msgid "Accepted work is corrected with a reversal."
 msgstr "تُصحَّح الأعمال المقبولة بمستند عكسي."
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Access"
+msgstr "صلاحية الاطلاع"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_deduction__account_id
@@ -555,6 +639,7 @@ msgstr "الإجراء"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_needaction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_needaction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_needaction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_needaction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_needaction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_needaction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_needaction
@@ -612,6 +697,7 @@ msgstr "حدث نشط"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_ids
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_ids
@@ -624,6 +710,7 @@ msgstr "حدث نشط"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation__activity_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workflow__activity_ids
 #: model:ir.ui.menu,name:ncollection_construction.menu_projects_activity
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_list
 msgid "Activities"
 msgstr "الأنشطة"
 
@@ -648,6 +735,7 @@ msgstr "النشاط"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_exception_decoration
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_exception_decoration
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_exception_decoration
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_exception_decoration
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_exception_decoration
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_exception_decoration
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_exception_decoration
@@ -671,6 +759,7 @@ msgstr "زخرفة استثناء النشاط"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_state
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_state
@@ -694,6 +783,7 @@ msgstr "حالة النشاط"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_type_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_type_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_type_icon
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_type_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_type_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_type_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_type_icon
@@ -809,14 +899,27 @@ msgstr "دفعة مقدمة"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/reporting.py:0
+msgid "Advance amount"
+msgstr "قيمة الدفعة المقدمة"
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
 msgid "Advance not recovered: %s"
 msgstr "دفعة مقدمة لم تُسترد: %s"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_certificate__kind__advance
 msgid "Advance payment"
 msgstr "دفعة مقدمة"
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__advance
+msgid "Advance payment guarantee"
+msgstr "ضمان دفعة مقدمة"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -835,6 +938,7 @@ msgstr "المسترد من الدفعة المقدمة"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
+#: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Advance recovery"
 msgstr "استرداد الدفعة المقدمة"
 
@@ -857,14 +961,28 @@ msgid "Advance still to recover"
 msgstr "المتبقي من الدفعة المقدمة"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__advance_balance
 msgid "Advance to recover"
-msgstr "المتبقي للاسترداد من الدفعة المقدمة"
+msgstr "المتبقي من المقدم"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__opening_advance
 msgid "Advance to recover from before"
 msgstr "رصيد دفعة مقدمة سابق"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__advance_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_search
+msgid "Advances"
+msgstr "الدفعات المقدمة"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Advances and retention"
+msgstr "الدفعات المقدمة والمحتجز"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__advance_received_account_id
@@ -877,6 +995,17 @@ msgid "Advances to subcontractors"
 msgstr "دفعات مقدمة لمقاولي الباطن"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Advances, the oldest is recovered first"
+msgstr "الدفعات المقدمة، والأقدم تُستهلك أولًا"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
+msgid "After"
+msgstr "بعد"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__advance_amount
@@ -885,9 +1014,22 @@ msgstr "الدفعة المقدمة المتفق عليها"
 
 #. module: ncollection_construction
 #. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
 msgid "Alert"
 msgstr "تنبيه"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "All contracts"
+msgstr "كل العقود"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "All contracts in force"
+msgstr "كل العقود السارية"
 
 #. module: ncollection_construction
 #. odoo-javascript
@@ -897,6 +1039,7 @@ msgstr "كل الأطراف"
 
 #. module: ncollection_construction
 #. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
 #: model:res.groups,name:ncollection_construction.group_all_projects
 msgid "All projects"
@@ -937,6 +1080,7 @@ msgstr "موجود في دفتر الأستاذ: تتم متابعته هنا و
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__amount
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__amount
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__amount
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__amount
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_pay_wizard__amount
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_payment_request__amount
 msgid "Amount"
@@ -959,8 +1103,14 @@ msgid "Amount claimed"
 msgstr "المبلغ المطالب به"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.print_document
+msgid "Amount in words"
+msgstr "المبلغ كتابةً"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/certificate.py:0
+#: model:ir.model.constraint,message:ncollection_construction.constraint_ncollection_construction_guarantee_amount_positive
 msgid "Amounts are entered as positive figures."
 msgstr "تُدخل المبالغ بأرقام موجبة."
 
@@ -1135,6 +1285,12 @@ msgstr "اعتمد إصدارًا آخر قبل إلغاء الموازنة ال
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/recognition.py:0
+msgid "Approve or cancel the opening balance %s first."
+msgstr "اعتمد الرصيد الافتتاحي %s أو ألغه أولًا."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/certificate.py:0
 msgid "Approve the certificate first."
 msgstr "اعتمد المستخلص أولًا."
@@ -1173,15 +1329,10 @@ msgstr "اعتمد الطلب أولًا."
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_recognition__state__approved
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation__state__approved
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_workflow__state__approved
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_payment_request_search
 msgid "Approved"
 msgstr "معتمد"
-
-#. module: ncollection_construction
-#. odoo-javascript
-#: code:addons/ncollection_construction/static/src/report/construction_report.js:0
-msgid "Approved and closed"
-msgstr "معتمد ومغلق"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -1193,6 +1344,12 @@ msgstr "اعتمده"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_approval_rule__group_id
 msgid "Approved by role"
 msgstr "اعتُمد بصفة"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/reporting.py:0
+msgid "Approved certificates only. The oldest advance is recovered first, and a reversed certificate gives back what it recovered."
+msgstr "المستخلصات المعتمدة فقط. تُستهلك الدفعة الأقدم أولًا، والمستخلص المعكوس يعيد ما استهلكه."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__extension_days
@@ -1224,6 +1381,12 @@ msgid "Approved with notes"
 msgstr "معتمد بملاحظات"
 
 #. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/report/construction_report.js:0
+msgid "Approved, completed and closed"
+msgstr "معتمد ومكتمل ومغلق"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/workflow.py:0
 #: model:res.groups,name:ncollection_construction.group_approver
@@ -1234,6 +1397,11 @@ msgstr "المعتمِد"
 #: model:res.groups,comment:ncollection_construction.group_approver
 msgid "Approves documents within the approval steps."
 msgstr "يعتمد المستندات ضمن خطوات الاعتماد."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_certificate__is_final
+msgid "Approving it completes the contract: no more work is measured, varied or certified on it."
+msgstr "باعتماده تكتمل أعمال العقد: لا حصر ولا تغيير ولا مستخلصات أعمال بعده."
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_approval_rule_search
@@ -1247,6 +1415,11 @@ msgid "As of"
 msgstr "حتى تاريخ"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Ask for a variation"
+msgstr "طلب أمر تغيير"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_budget__message_attachment_count
@@ -1256,6 +1429,7 @@ msgstr "حتى تاريخ"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_attachment_count
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_attachment_count
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_attachment_count
@@ -1339,6 +1513,12 @@ msgid "Balances"
 msgstr "الأرصدة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__issuer_id
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
+msgid "Bank or insurer"
+msgstr "البنك أو شركة التأمين"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_project_project__nc_baseline_end
 msgid "Baseline end"
 msgstr "النهاية المرجعية"
@@ -1361,9 +1541,20 @@ msgstr "الأساس والتقييم"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
+msgid "Before"
+msgstr "قبل"
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
 msgid "Before closing"
 msgstr "قبل الإغلاق"
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__bid
+msgid "Bid bond"
+msgstr "ضمان ابتدائي"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -1423,6 +1614,11 @@ msgid "Bring in accepted work"
 msgstr "جلب الأعمال المقبولة"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_form
+msgid "Bring in the BOQ items"
+msgstr "إدراج بنود المقايسة"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_inspection_form
 msgid "Bring in the checks"
 msgstr "جلب نقاط الفحص"
@@ -1464,6 +1660,16 @@ msgid "By"
 msgstr "بواسطة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__state__called
+msgid "Called"
+msgstr "مُسيَّل"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
+msgid "Called by the beneficiary"
+msgstr "سيّله المستفيد"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_allocation_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_boq_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_budget_form
@@ -1473,6 +1679,7 @@ msgstr "بواسطة"
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_custody_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_expense_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_forecast_form
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_inspection_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_itp_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_material_move_form
@@ -1487,6 +1694,12 @@ msgstr "بواسطة"
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_variation_form
 msgid "Cancel"
 msgstr "إلغاء"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/guarantee.py:0
+msgid "Cancel it first."
+msgstr "ألغِه أولًا."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -1521,6 +1734,11 @@ msgid "Cancel this document?"
 msgstr "هل تريد إلغاء هذا المستند؟"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
+msgid "Cancel this record?"
+msgstr "هل تريد إلغاء هذا السجل؟"
+
+#. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_allocation__state__cancelled
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_approval_log__decision__cancelled
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_boq__state__cancelled
@@ -1530,6 +1748,7 @@ msgstr "هل تريد إلغاء هذا المستند؟"
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_custody__state__cancelled
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_expense__state__cancelled
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_forecast__state__cancelled
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__state__cancelled
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_inspection__state__cancelled
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_itp__state__cancelled
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_material_move__state__cancelled
@@ -1590,6 +1809,11 @@ msgid "Certificate no."
 msgstr "رقم المستخلص"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_form
+msgid "Certificate of the accepted work"
+msgstr "مستخلص بالأعمال المقبولة"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
 msgid "Certificates"
@@ -1597,8 +1821,29 @@ msgstr "المستخلصات"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "Certificates in preparation"
+msgstr "مستخلصات قيد الإعداد"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "Certificates to invoice"
+msgstr "مستخلصات للفوترة"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "Certificates to review"
+msgstr "مستخلصات للمراجعة"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__certified_qty
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Certified"
 msgstr "المعتمد"
 
@@ -1748,6 +1993,7 @@ msgstr "اختر دفتر بنك أو نقدية يخص %s."
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
+#: code:addons/ncollection_construction/models/guarantee.py:0
 msgid "Choose a construction project."
 msgstr "اختر مشروع مقاولات."
 
@@ -1830,6 +2076,11 @@ msgstr "حدد معنى هذه الأعمدة أو اختر تجاهلها: %s"
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Claim the advance"
+msgstr "مطالبة بالدفعة المقدمة"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_custody_form
 msgid "Close"
 msgstr "إغلاق"
@@ -1851,6 +2102,8 @@ msgstr "هل تريد إغلاق هذا العقد؟ يجب أن تكون كل �
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_custody__state__closed
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_ncr__state__closed
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__project_project__nc_stage__closed
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_search
 msgid "Closed"
 msgstr "مغلق"
 
@@ -1957,6 +2210,7 @@ msgstr "الشركات"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__company_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__company_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__company_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__company_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__company_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__company_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection_check__company_id
@@ -2012,6 +2266,20 @@ msgid "Company currency. The total equals the posted cost of the project's cost 
 msgstr "بعملة الشركة. الإجمالي يساوي التكلفة المرحّلة على مركز تكلفة المشروع."
 
 #. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/report/construction_report.js:0
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_contract__state__completed
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_search
+msgid "Completed"
+msgstr "مكتمل"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__completed_on
+msgid "Completed On"
+msgstr "اكتمل في"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_recognition_form
 msgid "Compute"
 msgstr "حساب"
@@ -2027,6 +2295,7 @@ msgid "Confirm"
 msgstr "تأكيد"
 
 #. module: ncollection_construction
+#: model:ir.actions.client,name:ncollection_construction.action_dashboard
 #: model:ir.module.category,name:ncollection_construction.module_category_construction
 #: model:ir.ui.menu,name:ncollection_construction.menu_root
 #: model:res.groups.privilege,name:ncollection_construction.privilege_construction
@@ -2094,9 +2363,21 @@ msgid "Construction contract"
 msgstr "عقد مقاولات"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_breadcrumbs_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_my_home_construction
+msgid "Construction contracts"
+msgstr "عقود المقاولات"
+
+#. module: ncollection_construction
 #: model:ir.model,name:ncollection_construction.model_ncollection_construction_controls
 msgid "Construction controls"
 msgstr "ضوابط المقاولات"
+
+#. module: ncollection_construction
+#: model:ir.model,name:ncollection_construction.model_ncollection_construction_dashboard
+msgid "Construction dashboard"
+msgstr "لوحة متابعة المقاولات"
 
 #. module: ncollection_construction
 #: model:res.groups.privilege,name:ncollection_construction.privilege_construction_details
@@ -2154,6 +2435,11 @@ msgid "Construction reports"
 msgstr "تقارير المقاولات"
 
 #. module: ncollection_construction
+#: model:ir.actions.server,name:ncollection_construction.cron_guarantees_ir_actions_server
+msgid "Construction: guarantees that are about to end"
+msgstr "المقاولات: ضمانات قاربت على الانتهاء"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__consultant_id
@@ -2185,12 +2471,15 @@ msgid "Consumption location"
 msgstr "موقع الاستهلاك"
 
 #. module: ncollection_construction
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 #: model:ir.actions.report,name:ncollection_construction.report_contract
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_approval_log__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_line__contract_id
@@ -2200,6 +2489,7 @@ msgstr "موقع الاستهلاك"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_deduction__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__contract_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__contract_id
@@ -2207,8 +2497,10 @@ msgstr "موقع الاستهلاك"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation__contract_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__contract_id
 #: model:ncollection.document.type,name:ncollection_construction.doc_type_contract
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_boq_item_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
 msgid "Contract"
 msgstr "العقد"
 
@@ -2257,13 +2549,22 @@ msgstr "التزام العقد"
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__planned_qty
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__contract_qty
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__contract_qty
 msgid "Contract quantity"
 msgstr "كمية العقد"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__approved_qty
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__approved_qty
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_progress_line__approved_qty
 msgid "Contract quantity when approved"
 msgstr "كمية العقد عند الاعتماد"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "Contract reopened."
+msgstr "أُعيد فتح العقد."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__revenue_account_id
@@ -2278,8 +2579,11 @@ msgstr "ملخص العقد"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__contract_amount
 msgid "Contract value"
 msgstr "قيمة العقد"
 
@@ -2296,6 +2600,11 @@ msgid "Contractor"
 msgstr "المقاول"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__insurance_works
+msgid "Contractor all risks insurance"
+msgstr "تأمين جميع أخطار المقاولين"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/project.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
@@ -2306,10 +2615,22 @@ msgid "Contracts"
 msgstr "العقود"
 
 #. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "Contracts in progress"
+msgstr "العقود الجارية"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Contracts, revised"
 msgstr "العقود بعد التعديل"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "Contracts:"
+msgstr "العقود:"
 
 #. module: ncollection_construction
 #: model:ir.actions.act_window,name:ncollection_construction.action_controls
@@ -2343,6 +2664,19 @@ msgstr "صحّح هذه الصفوف في الملف أو الأعمدة أدن�
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__corrective_done
 msgid "Corrected on"
 msgstr "تاريخ التصحيح"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__is_correction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__is_correction
+msgid "Correction"
+msgstr "تصحيح"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
+msgid "Corrections"
+msgstr "التصحيحات"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -2443,9 +2777,19 @@ msgid "Costs"
 msgstr "التكاليف"
 
 #. module: ncollection_construction
+#: model:ir.ui.menu,name:ncollection_construction.menu_overview
+msgid "Costs and Forecast"
+msgstr "نظرة عامة"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_material_request_form
 msgid "Create RFQs"
 msgstr "إنشاء طلبات عروض الأسعار"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_form
+msgid "Create credit note"
+msgstr "إنشاء إشعار دائن"
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_form
@@ -2473,6 +2817,7 @@ msgstr "إنشاء الفاتورة"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__create_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__create_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__create_uid
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__create_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__create_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_column__create_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_error__create_uid
@@ -2524,6 +2869,7 @@ msgstr "أنشأه"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__create_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__create_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__create_date
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__create_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__create_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_column__create_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_error__create_date
@@ -2573,8 +2919,16 @@ msgid "Cumulative"
 msgstr "التراكمي"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__cumulative_percent
+msgid "Cumulative %"
+msgstr "التراكمي %"
+
+#. module: ncollection_construction
 #. odoo-javascript
 #. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/workbook.py:0
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
@@ -2593,7 +2947,10 @@ msgstr "التراكمي"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__currency_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__currency_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__currency_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__currency_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move_line__currency_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__currency_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__currency_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_pay_wizard__currency_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_payment_request__currency_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__currency_id
@@ -2661,6 +3018,11 @@ msgid "Custody settlement"
 msgstr "تسوية العهدة"
 
 #. module: ncollection_construction
+#: model:ir.ui.menu,name:ncollection_construction.menu_dashboard
+msgid "Dashboard"
+msgstr "لوحة المتابعة"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
@@ -2676,12 +3038,11 @@ msgstr "تسوية العهدة"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move_line__date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_request__date
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__date
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_pay_wizard__date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_payment_request__date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__date
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Date"
 msgstr "التاريخ"
 
@@ -2719,6 +3080,11 @@ msgstr "القرار"
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Decisions"
 msgstr "القرارات"
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation_line__change_type__decrease
+msgid "Decrease"
+msgstr "نقص"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__deduction_ids
@@ -2781,6 +3147,11 @@ msgid "Details"
 msgstr "التفاصيل"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Details and reason"
+msgstr "التفاصيل والسبب"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Difference"
@@ -2797,6 +3168,7 @@ msgstr "الاتجاه"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_account_move__display_name
+#: model:ir.model.fields,field_description:ncollection_construction.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation_line__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_approval_log__display_name
@@ -2813,11 +3185,13 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_controls__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_cost__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__display_name
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dashboard__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__display_name
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guard__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_column__display_name
@@ -2842,6 +3216,7 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_posting__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_printable__display_name
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_progress_line__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_project_type__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_reject_wizard__display_name
@@ -2854,6 +3229,7 @@ msgstr "الاتجاه"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workbook__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workflow__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_project_project__display_name
+#: model:ir.model.fields,field_description:ncollection_construction.field_project_update__display_name
 #: model:ir.model.fields,field_description:ncollection_construction.field_res_company__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
@@ -2966,6 +3342,12 @@ msgid "Each construction balance needs an account of its own."
 msgstr "كل رصيد من أرصدة المقاولات يحتاج حسابًا مستقلًا."
 
 #. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_controls__invoice_progress
+#: model:ir.model.fields,help:ncollection_construction.field_res_company__nc_construction_invoice_progress
+msgid "Each invoice line says how much of the item it certifies, how much is certified to date, and the last invoice of the item."
+msgstr "يوضح كل سطر في الفاتورة نسبة البند في هذا المستخلص، والنسبة المعتمدة حتى تاريخه، وآخر فاتورة للبند."
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__earned
 msgid "Earned to date"
 msgstr "المكتسب حتى تاريخه"
@@ -3007,6 +3389,11 @@ msgid "Employee"
 msgstr "الموظف"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__contract_id
+msgid "Empty for a bid bond, or a policy that covers the whole project."
+msgstr "يُترك فارغًا للضمان الابتدائي أو للوثيقة التي تغطي المشروع كله."
+
+#. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_approval_rule__user_ids
 msgid "Empty: anyone with the role."
 msgstr "فارغ: أي شخص له هذا الدور."
@@ -3032,12 +3419,22 @@ msgid "Empty: the site cost account of the accounting policy."
 msgstr "فارغ: حساب تكلفة الموقع في السياسة المحاسبية."
 
 #. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_contract__only_user_ids
+msgid "Empty: the whole project team. Otherwise only the people named here, the project manager and whoever holds All projects see this contract and its documents."
+msgstr "إذا تُرك فارغًا يراه فريق المشروع كله. وإلا فلا يرى العقد ومستنداته إلا المذكورون هنا ومدير المشروع ومن له صلاحية كل المشاريع."
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 msgid "End"
 msgstr "النهاية"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
+msgid "Ends within 30 days"
+msgstr "ينتهي خلال 30 يومًا"
 
 #. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_custody__holder_type__engineer
@@ -3060,6 +3457,12 @@ msgstr "أدخل تاريخًا صحيحًا."
 #: code:addons/ncollection_construction/models/certificate.py:0
 msgid "Enter the amount claimed."
 msgstr "أدخل المبلغ المطالب به."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "Enter the quantity of at least one item."
+msgstr "أدخل كمية بند واحد على الأقل."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_line__manual_cost
@@ -3146,6 +3549,12 @@ msgstr "كل ما سبق، بالإضافة إلى السياسة المحاسب
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/measurement.py:0
+msgid "Everything accepted on this contract is already certified."
+msgstr "كل الأعمال المقبولة في هذا العقد معتمدة بالفعل في مستخلصات."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/material.py:0
 msgid "Everything on this request is already ordered."
 msgstr "تم طلب كل ما في هذا الطلب بالفعل."
@@ -3217,6 +3626,12 @@ msgid "Expenses already in the books are brought in with the import."
 msgstr "المصروفات الموجودة في الدفاتر بالفعل تُدخل عن طريق الاستيراد."
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__state__expired
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
+msgid "Expired"
+msgstr "منتهي الصلاحية"
+
+#. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_inspection_check__result__fail
 msgid "Fail"
 msgstr "راسب"
@@ -3268,11 +3683,6 @@ msgid "Fill from the plan"
 msgstr "ملء من الخطة"
 
 #. module: ncollection_construction
-#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_measurement_line__percent
-msgid "Fills the quantity from the item's contract quantity."
-msgstr "تُحسب الكمية من كمية البند في العقد."
-
-#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_report_print__filters
 msgid "Filters"
 msgstr "المرشحات"
@@ -3283,6 +3693,18 @@ msgstr "المرشحات"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__is_final
 msgid "Final account"
 msgstr "الحساب الختامي"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Final account %s approved."
+msgstr "اعتُمد الحساب الختامي %s."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Final account %s reversed."
+msgstr "أُلغي بالعكس الحساب الختامي %s."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -3301,6 +3723,18 @@ msgstr "المالية"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Finish %s first: a contract has one open certificate at a time."
+msgstr "أنهِ %s أولًا: للعقد مستخلص مفتوح واحد في الوقت نفسه."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/measurement.py:0
+msgid "Finish %s first: a contract has one open measurement at a time."
+msgstr "أنهِ %s أولًا: للعقد محضر حصر مفتوح واحد في الوقت نفسه."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 msgid "First party"
 msgstr "الطرف الأول"
@@ -3314,6 +3748,11 @@ msgstr "الموقف الضريبي"
 #: model:ncollection.construction.project.type,name:ncollection_construction.type_fit_out
 msgid "Fit-out"
 msgstr "تشطيبات"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_my_home_construction
+msgid "Follow the progress, certificates and variations of your contracts"
+msgstr "تابع تقدم الأعمال والمستخلصات وأوامر التغيير في عقودك"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_policy__advance_taxable
@@ -3330,6 +3769,7 @@ msgstr "اتبع قاعدة الضريبة في دولة الشركة بعد ت�
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_follower_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_follower_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_follower_ids
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_follower_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_follower_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_follower_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_follower_ids
@@ -3354,6 +3794,7 @@ msgstr "المتابعون"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_partner_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_partner_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_partner_ids
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_partner_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_partner_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_partner_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_partner_ids
@@ -3377,6 +3818,7 @@ msgstr "المتابعون (الشركاء)"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_custody__activity_type_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__activity_type_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__activity_type_icon
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__activity_type_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__activity_type_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__activity_type_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__activity_type_icon
@@ -3443,10 +3885,45 @@ msgid "Gap"
 msgstr "الفجوة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__side__given
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
+msgid "Given by us"
+msgstr "صادر منا"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Gross"
 msgstr "الإجمالي"
+
+#. module: ncollection_construction
+#: model:ir.model,name:ncollection_construction.model_ncollection_construction_guarantee
+msgid "Guarantee or insurance"
+msgstr "ضمان أو تأمين"
+
+#. module: ncollection_construction
+#: model:mail.activity.type,name:ncollection_construction.activity_guarantee
+msgid "Guarantee to renew or release"
+msgstr "ضمان للتجديد أو الاسترداد"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
+msgid "Guarantees"
+msgstr "الضمانات"
+
+#. module: ncollection_construction
+#: model:ir.actions.act_window,name:ncollection_construction.action_guarantee
+#: model:ir.ui.menu,name:ncollection_construction.menu_contracts_guarantee
+msgid "Guarantees and Insurance"
+msgstr "الضمانات والتأمين"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/guarantee.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__guarantee_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Guarantees and insurance"
+msgstr "الضمانات والتأمين"
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
@@ -3468,6 +3945,7 @@ msgstr "التسليم"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__has_message
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__has_message
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__has_message
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__has_message
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__has_message
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__has_message
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__has_message
@@ -3529,6 +4007,7 @@ msgstr "كيف حُددت الحصص، مثل ساعات العمل."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_account_move__id
+#: model:ir.model.fields,field_description:ncollection_construction.field_account_move_line__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation_line__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_approval_log__id
@@ -3545,11 +4024,13 @@ msgstr "كيف حُددت الحصص، مثل ساعات العمل."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_controls__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_cost__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dashboard__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guard__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_column__id
@@ -3574,6 +4055,7 @@ msgstr "كيف حُددت الحصص، مثل ساعات العمل."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_posting__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_printable__id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_progress_line__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_project_type__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_reject_wizard__id
@@ -3586,6 +4068,7 @@ msgstr "كيف حُددت الحصص، مثل ساعات العمل."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workbook__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workflow__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_project_project__id
+#: model:ir.model.fields,field_description:ncollection_construction.field_project_update__id
 #: model:ir.model.fields,field_description:ncollection_construction.field_res_company__id
 msgid "ID"
 msgstr "المعرّف"
@@ -3599,6 +4082,7 @@ msgstr "المعرّف"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_exception_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_exception_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_exception_icon
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_exception_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_exception_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_exception_icon
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_exception_icon
@@ -3622,6 +4106,7 @@ msgstr "الأيقونة"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_custody__activity_exception_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__activity_exception_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__activity_exception_icon
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__activity_exception_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__activity_exception_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__activity_exception_icon
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__activity_exception_icon
@@ -3646,6 +4131,7 @@ msgstr "أيقونة تدل على نشاط استثنائي."
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_dispute__message_needaction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__message_needaction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__message_needaction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__message_needaction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__message_needaction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__message_needaction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__message_needaction
@@ -3679,6 +4165,8 @@ msgstr "إذا كان محددًا فهناك رسائل جديدة تحتاج �
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__message_has_sms_error
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__message_has_error
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__message_has_sms_error
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__message_has_error
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__message_has_sms_error
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__message_has_error
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__message_has_sms_error
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__message_has_error
@@ -3751,6 +4239,7 @@ msgid "In company currency. 0: always."
 msgstr "بعملة الشركة. 0: دائمًا."
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_search
 msgid "In force"
 msgstr "ساري"
@@ -3760,6 +4249,12 @@ msgstr "ساري"
 #: code:addons/ncollection_construction/models/printing.py:0
 msgid "In force from"
 msgstr "ساري من"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
+msgid "In preparation"
+msgstr "قيد الإعداد"
 
 #. module: ncollection_construction
 #. odoo-javascript
@@ -3785,6 +4280,7 @@ msgstr "ساري من"
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_expense_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_payment_request_search
 msgid "In review"
 msgstr "قيد المراجعة"
@@ -3793,6 +4289,11 @@ msgstr "قيد المراجعة"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_allocation__quantity
 msgid "In the unit of the request."
 msgstr "بوحدة الطلب."
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation_line__change_type__increase
+msgid "Increase"
+msgstr "زيادة"
 
 #. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_budget_line__kind__indirect
@@ -3816,6 +4317,11 @@ msgstr "للعلم فقط. الساعات ليست تكلفة هنا."
 #: model:ncollection.construction.project.type,name:ncollection_construction.type_infrastructure
 msgid "Infrastructure"
 msgstr "بنية تحتية"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Inside the company"
+msgstr "داخل الشركة"
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_inspection_form
@@ -3913,6 +4419,13 @@ msgid "Invoice status"
 msgstr "حالة الفاتورة"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "Invoiced"
+msgstr "المفوتر"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__invoiced_amount
 msgid "Invoiced Amount"
 msgstr "المبلغ المفوتر"
@@ -3937,6 +4450,7 @@ msgstr "يكون"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_is_follower
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_is_follower
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_is_follower
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_is_follower
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_is_follower
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_is_follower
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_is_follower
@@ -3977,6 +4491,7 @@ msgstr "صُرف لمقاول الباطن"
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_line__item_id
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Item"
 msgstr "البند"
 
@@ -4001,6 +4516,7 @@ msgstr "كود البند"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__item_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_boq_form
 msgid "Items"
 msgstr "البنود"
@@ -4011,6 +4527,16 @@ msgid "Itp"
 msgstr "خطة الفحص"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_measurement__is_correction
+msgid "Its quantities may be negative: part of what was accepted before is taken back."
+msgstr "يمكن أن تكون كمياته سالبة: استرداد جزء مما قُبل سابقًا."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_certificate__is_correction
+msgid "Its quantities may be negative: part of what was certified before is taken back."
+msgstr "يمكن أن تكون كمياته سالبة: استرداد جزء مما اعتُمد سابقًا."
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_pay_wizard__journal_id
 msgid "Journal"
 msgstr "دفتر اليومية"
@@ -4019,6 +4545,11 @@ msgstr "دفتر اليومية"
 #: model:ir.model,name:ncollection_construction.model_account_move
 msgid "Journal Entry"
 msgstr "قيد اليومية"
+
+#. module: ncollection_construction
+#: model:ir.model,name:ncollection_construction.model_account_move_line
+msgid "Journal Item"
+msgstr "عنصر اليومية"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -4072,6 +4603,7 @@ msgstr "العمالة"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__write_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__write_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__write_uid
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__write_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__write_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_column__write_uid
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_error__write_uid
@@ -4123,6 +4655,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__write_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__write_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__write_date
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__write_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__write_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_column__write_date
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_error__write_date
@@ -4155,6 +4688,12 @@ msgstr "آخر تحديث في"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Last invoiced on %s."
+msgstr "آخر فاتورة للبند: %s."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Late"
 msgstr "متأخر"
@@ -4164,6 +4703,12 @@ msgstr "متأخر"
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Left"
 msgstr "المتبقي"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/reporting.py:0
+msgid "Left after it"
+msgstr "المتبقي بعده"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -4193,6 +4738,7 @@ msgstr "السطور"
 
 #. module: ncollection_construction
 #. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
 msgid "Loading..."
 msgstr "جارٍ التحميل..."
@@ -4235,6 +4781,11 @@ msgstr "عنوان رئيسي"
 #: model:ncollection.construction.project.type,name:ncollection_construction.type_maintenance
 msgid "Maintenance"
 msgstr "صيانة"
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__maintenance
+msgid "Maintenance guarantee"
+msgstr "ضمان صيانة"
 
 #. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_ncr__severity__major
@@ -4290,6 +4841,16 @@ msgstr "الهامش عند الإنجاز"
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_boq_line__pricing__margin
 msgid "Margin of the price"
 msgstr "هامش من السعر"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
+msgid "Mark as released"
+msgstr "تسجيل الاسترداد"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Mark the work of this contract as complete? No more work is measured, varied or certified on it."
+msgstr "هل تريد إنهاء أعمال هذا العقد؟ لن يُقبل بعدها حصر أو تغيير أو مستخلص أعمال."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_line__pricing_percent
@@ -4418,6 +4979,11 @@ msgid "Materials we supplied"
 msgstr "مواد وردناها"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__portal_requests
+msgid "May send measurements and variation requests"
+msgstr "يمكنهم إرسال الحصر وطلبات التغيير"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 msgid "Measured"
@@ -4446,14 +5012,39 @@ msgid "Measurement"
 msgstr "الحصر"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "Measurement %s is not final"
+msgstr "محضر الحصر %s لم ينتهِ"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__measurement_line_ids
 msgid "Measurement Line"
 msgstr "سطر الحصر"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "Measurement sent from the portal"
+msgstr "محضر حصر مُرسل من البوابة"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
 msgid "Measurements"
 msgstr "الحصر"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "Measurements in preparation"
+msgstr "محاضر حصر قيد الإعداد"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "Measurements to review"
+msgstr "محاضر حصر للمراجعة"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_error__message
@@ -4470,6 +5061,7 @@ msgstr "الرسالة"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_has_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_has_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_has_error
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_has_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_has_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_has_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_has_error
@@ -4494,6 +5086,7 @@ msgstr "خطأ في تسليم الرسالة"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_ids
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_ids
@@ -4574,6 +5167,7 @@ msgstr "ينقل المواد إلى الموقع ويسجل ما استُخدم
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__my_activity_date_deadline
@@ -4653,6 +5247,11 @@ msgid "Nc Expense Count"
 msgstr "عدد المصروفات"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_project_project__nc_guarantee_count
+msgid "Nc Guarantee Count"
+msgstr "عدد الضمانات"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_project_project__nc_inspection_count
 msgid "Nc Inspection Count"
 msgstr "عدد الفحوصات"
@@ -4696,6 +5295,11 @@ msgid "Nc Subcertificate Count"
 msgstr "عدد مستخلصات الباطن"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_project_project__nc_update_count
+msgid "Nc Update Count"
+msgstr "عدد تحديثات الموقع"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_project_project__nc_variation_count
 msgid "Nc Variation Count"
 msgstr "عدد أوامر التغيير"
@@ -4709,6 +5313,7 @@ msgstr "مطلوب في الموقع بتاريخ"
 
 #. module: ncollection_construction
 #. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
 msgid "Needs attention"
 msgstr "يحتاج انتباهًا"
@@ -4734,13 +5339,21 @@ msgstr "صافي النقد"
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__net_amount
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Net due"
 msgstr "صافي المستحق"
 
 #. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__new_count
 msgid "New"
 msgstr "جديد"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "New certificate"
+msgstr "مستخلص جديد"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__code
@@ -4748,12 +5361,19 @@ msgid "New code"
 msgstr "الكود الجديد"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation_line__change_type__new
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation_line__kind__new
 msgid "New item"
 msgstr "بند جديد"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "New measurement"
+msgstr "حصر جديد"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__change_price
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation_line__change_type__rate
 msgid "New price"
 msgstr "السعر الجديد"
 
@@ -4763,10 +5383,39 @@ msgid "New prices apply to certificates from this date on."
 msgstr "تسري الأسعار الجديدة على المستخلصات من هذا التاريخ."
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "New variation"
+msgstr "أمر تغيير جديد"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_budget_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_itp_form
 msgid "New version"
 msgstr "إصدار جديد"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_budget__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_request__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_payment_request__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workflow__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث التقويم للنشاط التالي"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation__activity_date_deadline
@@ -4777,6 +5426,7 @@ msgstr "إصدار جديد"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_date_deadline
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_date_deadline
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_date_deadline
@@ -4800,6 +5450,7 @@ msgstr "الموعد النهائي للنشاط التالي"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_summary
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_summary
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_summary
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_summary
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_summary
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_summary
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_summary
@@ -4823,6 +5474,7 @@ msgstr "ملخص النشاط التالي"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_type_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_type_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_type_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_type_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_type_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_type_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_type_id
@@ -4836,6 +5488,17 @@ msgstr "ملخص النشاط التالي"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workflow__activity_type_id
 msgid "Next Activity Type"
 msgstr "نوع النشاط التالي"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "No contract in force for these filters."
+msgstr "لا توجد عقود سارية بهذه الاختيارات."
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+msgid "No contract is shared with you here."
+msgstr "لا توجد عقود مشتركة معك هنا."
 
 #. module: ncollection_construction
 #: model:ir.actions.report,name:ncollection_construction.report_ncr
@@ -4906,6 +5569,8 @@ msgid "Note"
 msgstr "ملاحظة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__note
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_boq_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_inspection_form
@@ -4944,6 +5609,7 @@ msgstr "لا يوجد ما يُعرض بهذه المرشحات."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__name
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_request__name
@@ -4951,6 +5617,8 @@ msgstr "لا يوجد ما يُعرض بهذه المرشحات."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__number
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_payment_request__name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation__name
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
 msgid "Number"
 msgstr "الرقم"
 
@@ -4964,6 +5632,7 @@ msgstr "الرقم"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_needaction_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_needaction_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_needaction_counter
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_needaction_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_needaction_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_needaction_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_needaction_counter
@@ -4988,6 +5657,7 @@ msgstr "عدد الإجراءات"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_has_error_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_has_error_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_has_error_counter
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_has_error_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_has_error_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_has_error_counter
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_has_error_counter
@@ -5030,6 +5700,7 @@ msgstr "عدد الملفات المرفقة بهذا المستند (وليس �
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_dispute__message_needaction_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__message_needaction_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__message_needaction_counter
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__message_needaction_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__message_needaction_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__message_needaction_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__message_needaction_counter
@@ -5054,6 +5725,7 @@ msgstr "عدد الرسائل التي تحتاج إجراء"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_dispute__message_has_error_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__message_has_error_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__message_has_error_counter
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__message_has_error_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__message_has_error_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__message_has_error_counter
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__message_has_error_counter
@@ -5067,6 +5739,21 @@ msgstr "عدد الرسائل التي تحتاج إجراء"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_workflow__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "عدد الرسائل التي بها خطأ في التسليم"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
+msgid "Number of the guarantee or policy"
+msgstr "رقم الضمان أو الوثيقة"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_contract__portal_prices
+msgid "Off: the portal shows quantities and percentages only."
+msgstr "عند الإيقاف تعرض البوابة الكميات والنسب فقط."
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation_line__change_type__omission
+msgid "Omission"
+msgstr "إلغاء بند"
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_allocation_form
@@ -5094,10 +5781,43 @@ msgid "On other requests"
 msgstr "في طلبات أخرى"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "On the portal"
+msgstr "على البوابة"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "On the way"
 msgstr "في الطريق"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_list
+msgid "One invoice for the selected"
+msgstr "فاتورة واحدة للمحدد"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "One invoice takes the certificates of one contract."
+msgstr "الفاتورة الواحدة تجمع مستخلصات عقد واحد."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "One invoice would be %(invoice)s and the certificates add up to %(certificate)s, because the tax is rounded over the whole invoice. Invoice them one by one."
+msgstr "الفاتورة الواحدة ستكون %(invoice)s ومجموع المستخلصات %(certificate)s، لأن الضريبة تُقرَّب على الفاتورة كلها. أصدر فاتورة لكل مستخلص."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_controls__one_open
+#: model:ir.model.fields,field_description:ncollection_construction.field_res_company__nc_construction_one_open
+msgid "One open document per contract"
+msgstr "مستند مفتوح واحد لكل عقد"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__reminded
+msgid "One reminder for each end date, even once it is marked as done."
+msgstr "تذكير واحد لكل تاريخ انتهاء، حتى بعد تعليمه كمكتمل."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -5155,6 +5875,18 @@ msgstr "مهندس الجودة فقط هو من يصدر قرار الفحص."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "Only a completed contract can be reopened."
+msgstr "لا يُعاد فتح إلا العقد المكتمل."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "Only a contract in force can be completed."
+msgstr "لا يُنهى إلا العقد الساري."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/workflow.py:0
 msgid "Only a draft that was never submitted can be deleted. Cancel it instead."
 msgstr "يمكن حذف المسودة التي لم تُرسل قط فقط. ألغِ المستند بدلًا من ذلك."
@@ -5208,6 +5940,7 @@ msgstr "يرى المشروع ومستنداته مدير المشروع وهذ�
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_approval_rule__user_ids
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__only_user_ids
 msgid "Only these users"
 msgstr "هؤلاء المستخدمون فقط"
 
@@ -5233,6 +5966,9 @@ msgid "Open"
 msgstr "مفتوح"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__due_amount
 msgid "Open balance"
 msgstr "الرصيد المفتوح"
@@ -5342,6 +6078,7 @@ msgstr "القيمة الأصلية"
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_certificate_deduction__kind__other
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_expense_line__kind__other
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_forecast_line__kind__other
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__other
 msgid "Other"
 msgstr "أخرى"
 
@@ -5409,11 +6146,6 @@ msgid "Overhead"
 msgstr "مصروفات عامة"
 
 #. module: ncollection_construction
-#: model:ir.ui.menu,name:ncollection_construction.menu_overview
-msgid "Overview"
-msgstr "نظرة عامة"
-
-#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Owed"
@@ -5463,15 +6195,27 @@ msgid "Owner certificates"
 msgstr "مستخلصات المالك"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_request__contract_id
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_contract__direction__owner
 msgid "Owner contract"
 msgstr "عقد مالك"
 
 #. module: ncollection_construction
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_policy_form
 msgid "Owner contracts"
 msgstr "عقود المالك"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "Owner contracts and subcontracts"
+msgstr "عقود المالك وعقود الباطن"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__source_item_id
@@ -5505,15 +6249,19 @@ msgstr "قيمة المالك"
 #. module: ncollection_construction
 #. odoo-javascript
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "PDF"
 msgstr "PDF"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_payment_request__status__paid
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Paid"
 msgstr "المدفوع"
 
@@ -5579,6 +6327,12 @@ msgstr "مسار الأصل"
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 msgid "Parent code"
 msgstr "كود العنوان الأعلى"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Part of the retention of this work was already released."
+msgstr "صُرف بالفعل جزء من محتجز هذه الأعمال."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -5702,13 +6456,17 @@ msgstr "شرط الدفع"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/certificate.py:0
+#: code:addons/ncollection_construction/models/contract.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: model:ir.model,name:ncollection_construction.model_ncollection_construction_certificate
+#: model:ir.model.fields,field_description:ncollection_construction.field_account_move_line__nc_certificate_id
 msgid "Payment certificate"
 msgstr "مستخلص"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_account_bank_statement_line__nc_certificate_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_account_move__nc_certificate_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Payment certificates"
 msgstr "المستخلصات"
 
@@ -5760,6 +6518,11 @@ msgid "Penalty"
 msgstr "غرامة"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "People named for the portal sign in at the address of this system and find the contract under My account. They see this contract only, and nothing else of the company."
+msgstr "يدخل المذكورون للبوابة من عنوان هذا النظام ويجدون العقد في صفحة حسابي. يرون هذا العقد فقط ولا يرون أي شيء آخر يخص الشركة."
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_resource__factor
@@ -5778,9 +6541,15 @@ msgid "Percentage"
 msgstr "النسبة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__performance
+msgid "Performance guarantee"
+msgstr "ضمان حسن تنفيذ"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__date_from
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__date_from
 msgid "Period from"
 msgstr "الفترة من"
 
@@ -5788,6 +6557,8 @@ msgstr "الفترة من"
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__date
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__date
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__date
 msgid "Period to"
 msgstr "الفترة إلى"
 
@@ -5881,6 +6652,11 @@ msgid "Point"
 msgstr "النقطة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__portal_partner_ids
+msgid "Portal users"
+msgstr "مستخدمو البوابة"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
 msgid "Portfolio overview"
@@ -5925,6 +6701,11 @@ msgid "Prepare the reversal of this certificate?"
 msgstr "هل تريد تجهيز المستند العكسي لهذا المستخلص؟"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_form
+msgid "Prepare the reversal of this certificate? Once it is approved, its credit note is made from it."
+msgstr "هل تريد إعداد عكس هذا المستخلص؟ بعد اعتماده يصدر منه الإشعار الدائن."
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 msgid "Prepared by"
@@ -5952,8 +6733,15 @@ msgstr "الإجراء الوقائي"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_budget__previous_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__before_qty
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__previous_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__before_qty
 msgid "Previous"
 msgstr "السابق"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__before_percent
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__before_percent
+msgid "Previous %"
+msgstr "السابق %"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__previous_qty
@@ -5971,6 +6759,7 @@ msgstr "الإصدار السابق"
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__unit_price
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__unit_price
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_boq_form
 msgid "Price"
@@ -6054,7 +6843,10 @@ msgstr "الربحية"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
-#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_certificate__kind__progress
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_progress
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_search
 msgid "Progress"
 msgstr "التقدم"
 
@@ -6075,10 +6867,22 @@ msgid "Progress is between 0 and 100%."
 msgstr "نسبة التقدم بين 0 و100%."
 
 #. module: ncollection_construction
+#: model:ir.model,name:ncollection_construction.model_ncollection_construction_progress_line
+msgid "Progress of a work item"
+msgstr "تقدم بند أعمال"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_controls__invoice_progress
+#: model:ir.model.fields,field_description:ncollection_construction.field_res_company__nc_construction_invoice_progress
+msgid "Progress on the invoice"
+msgstr "نسبة الإنجاز على الفاتورة"
+
+#. module: ncollection_construction
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 #: model:ir.model,name:ncollection_construction.model_project_project
@@ -6100,6 +6904,7 @@ msgstr "نسبة التقدم بين 0 و100%."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__project_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__project_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast_line__project_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__project_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__project_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__project_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection_check__project_id
@@ -6123,9 +6928,13 @@ msgstr "نسبة التقدم بين 0 و100%."
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_custody_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_expense_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_inspection_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_payment_request_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_update_form_site
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_update_list_site
 msgid "Project"
 msgstr "المشروع"
 
@@ -6144,6 +6953,11 @@ msgstr "مدير المشروع"
 #: model:ir.ui.menu,name:ncollection_construction.menu_config_project_type
 msgid "Project Types"
 msgstr "أنواع المشاريع"
+
+#. module: ncollection_construction
+#: model:ir.model,name:ncollection_construction.model_project_update
+msgid "Project Update"
+msgstr "تحديث المشروع"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_project_project__nc_code
@@ -6289,6 +7103,7 @@ msgstr "كميات المقايسة السارية."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_allocation__quantity
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move_line__quantity
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_request_line__quantity
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_progress_line__quantity
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_contract__certify_by__quantity
 msgid "Quantity"
 msgstr "الكمية"
@@ -6299,8 +7114,16 @@ msgid "Quantity Surveyor"
 msgstr "مهندس الحصر"
 
 #. module: ncollection_construction
-#. odoo-python
-#: code:addons/ncollection_construction/models/printing.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__after_qty
+msgid "Quantity after"
+msgstr "الكمية بعد"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__before_qty
+msgid "Quantity before"
+msgstr "الكمية قبل"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__quantity_delta
 msgid "Quantity change"
 msgstr "تغيير الكمية"
@@ -6342,6 +7165,7 @@ msgstr "سطر تحليل السعر"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__rating_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__rating_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__rating_ids
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__rating_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__rating_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__rating_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__rating_ids
@@ -6406,6 +7230,12 @@ msgid "Received by"
 msgstr "استلمها"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__side__received
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
+msgid "Received by us"
+msgstr "وارد إلينا"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__previous
 msgid "Recognised before"
 msgstr "المعترف به سابقًا"
@@ -6433,6 +7263,16 @@ msgid "Recognition Method"
 msgstr "طريقة الاعتراف"
 
 #. module: ncollection_construction
+#: model_terms:ir.actions.act_window,help:ncollection_construction.action_guarantee
+msgid "Record a bank guarantee or an insurance policy"
+msgstr "سجّل ضمانًا بنكيًا أو وثيقة تأمين"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
+msgid "Record that the beneficiary called this guarantee?"
+msgstr "هل تريد تسجيل أن المستفيد سيّل هذا الضمان؟"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/quality.py:0
 msgid "Record the corrective and the preventive action, and when each was done."
@@ -6452,8 +7292,15 @@ msgstr "يسجل أعمال الموقع ويطلب المواد والفحوص�
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__recovered_amount
 msgid "Recovered"
 msgstr "المسترد"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/reporting.py:0
+msgid "Recovered by"
+msgstr "استُهلكت في"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_deduction__reduces_tax
@@ -6535,8 +7382,14 @@ msgid "Rejected: %s"
 msgstr "تم الرفض: %s"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Release retention"
+msgstr "صرف المحتجز"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/reporting.py:0
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__state__released
 msgid "Released"
 msgstr "المفرج عنه"
 
@@ -6546,6 +7399,7 @@ msgstr "المفرج عنه"
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq_item__remaining_qty
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__remaining_qty
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__remaining_qty
 msgid "Remaining"
 msgstr "المتبقي"
 
@@ -6566,15 +7420,32 @@ msgid "Remaining cost line"
 msgstr "سطر التكلفة المتبقية"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__alert_days
+msgid "Remind before (days)"
+msgstr "التذكير قبل (أيام)"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__reminded
+msgid "Reminded"
+msgstr "تم التذكير"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/workflow.py:0
 msgid "Remove the lines first: they belong to the other project or contract."
 msgstr "احذف البنود أولًا: فهي تخص المشروع أو العقد الآخر."
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
 msgid "Reopen"
 msgstr "إعادة فتح"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Reopen this contract for more work?"
+msgstr "هل تريد إعادة فتح العقد لأعمال أخرى؟"
 
 #. module: ncollection_construction
 #. odoo-javascript
@@ -6677,6 +7548,7 @@ msgstr "الحل"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__user_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__responsible_id
 msgid "Responsible"
 msgstr "المسؤول"
@@ -6690,6 +7562,7 @@ msgstr "المسؤول"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_user_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_user_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_user_id
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__activity_user_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_user_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_user_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_user_id
@@ -6745,6 +7618,14 @@ msgid "Retention and advances"
 msgstr "المحتجزات والدفعات المقدمة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__retention
+msgid "Retention guarantee"
+msgstr "ضمان محتجز"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__retention_balance
 msgid "Retention held"
 msgstr "المحتجز القائم"
@@ -6782,6 +7663,8 @@ msgid "Retention not released: %s"
 msgstr "محتجز لم يُفرج عنه: %s"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_certificate__kind__retention
 msgid "Retention release"
 msgstr "الإفراج عن المحتجز"
@@ -6791,6 +7674,13 @@ msgstr "الإفراج عن المحتجز"
 #: code:addons/ncollection_construction/models/certificate.py:0
 msgid "Retention released, contract %s"
 msgstr "الإفراج عن المحتجز، العقد %s"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__release_ids
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Retention releases"
+msgstr "صرف المحتجزات"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -6854,6 +7744,12 @@ msgstr "الاعتراف بالإيراد"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/recognition.py:0
+msgid "Revenue was already recognised by %s. Cancel it, bring in the history, then recognise again."
+msgstr "سبق إثبات الإيراد في %s. ألغِه، ثم أدخل البيانات السابقة، ثم أثبت الإيراد من جديد."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/recognition.py:0
 msgid "Revenue was already recognised up to %s."
 msgstr "تم الاعتراف بالإيراد بالفعل حتى %s."
 
@@ -6874,6 +7770,11 @@ msgstr "عكس %s"
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_form
 msgid "Reverse"
 msgstr "عكس"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_form
+msgid "Reverse with a credit note"
+msgstr "عكس بإشعار دائن"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__reversed_by_id
@@ -6980,6 +7881,16 @@ msgid "Rows"
 msgstr "الصفوف"
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__state__running
+msgid "Running"
+msgstr "ساري"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
+msgid "Running or expired"
+msgstr "ساري أو منتهي الصلاحية"
+
+#. module: ncollection_construction
 #: model:res.groups,comment:ncollection_construction.group_project_manager
 msgid "Runs the projects they are a member of."
 msgstr "يدير المشاريع التي هو عضو فيها."
@@ -6994,6 +7905,7 @@ msgstr "يدير المشاريع التي هو عضو فيها."
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__message_has_sms_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__message_has_sms_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__message_has_sms_error
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__message_has_sms_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__message_has_sms_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__message_has_sms_error
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__message_has_sms_error
@@ -7082,11 +7994,28 @@ msgid "Send for review"
 msgstr "إرسال للمراجعة"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Send the measurement for review"
+msgstr "إرسال الحصر للمراجعة"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Send the request"
+msgstr "إرسال الطلب"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ncollection.construction.approval.rule,name:ncollection_construction.approval_payment_request_4
 msgid "Senior management"
 msgstr "الإدارة العليا"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__from_portal
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation__from_portal
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
+msgid "Sent from the portal"
+msgstr "مُرسل من البوابة"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_controls__segregation
@@ -7124,12 +8053,8 @@ msgstr "التسوية قبل"
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
 #: code:addons/ncollection_construction/models/project.py:0
-msgid ""
-"Settle these before closing:\n"
-"%s"
-msgstr ""
-"قم بتسوية ما يلي قبل الإغلاق:\n"
-"%s"
+msgid "Settle these before closing:\n%s"
+msgstr "قم بتسوية ما يلي قبل الإغلاق:\n%s"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7184,6 +8109,21 @@ msgid "Shortage"
 msgstr "النقص"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+msgid "Show"
+msgstr "عرض"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__portal_prices
+msgid "Show amounts"
+msgstr "إظهار المبالغ"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__side
+msgid "Side"
+msgstr "الجهة"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_posting__signature
 msgid "Signature"
 msgstr "بصمة المستند"
@@ -7210,7 +8150,7 @@ msgstr "الموقع"
 
 #. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/material.py:0
+#: code:addons/ncollection_construction/models/project.py:0
 msgid "Site %s"
 msgstr "موقع %s"
 
@@ -7248,6 +8188,12 @@ msgstr "محضر حصر"
 #: model:ir.ui.menu,name:ncollection_construction.menu_execution_measurement
 msgid "Site Measurements"
 msgstr "محاضر الحصر"
+
+#. module: ncollection_construction
+#: model:ir.actions.act_window,name:ncollection_construction.action_site_update
+#: model:ir.ui.menu,name:ncollection_construction.menu_execution_site_update
+msgid "Site Updates"
+msgstr "يوميات الموقع"
 
 #. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_variation__origin__site
@@ -7302,6 +8248,8 @@ msgstr "موقع المشروع"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: code:addons/ncollection_construction/models/measurement.py:0
 #: model:ir.model,name:ncollection_construction.model_ncollection_construction_measurement
 msgid "Site measurement"
@@ -7309,7 +8257,9 @@ msgstr "محضر حصر"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
 #: code:addons/ncollection_construction/models/project.py:0
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Site measurements"
 msgstr "محاضر الحصر"
 
@@ -7325,15 +8275,25 @@ msgstr "اسم مخزن الموقع"
 
 #. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/material.py:0
+#: code:addons/ncollection_construction/models/res_company.py:0
 msgid "Site transfer"
 msgstr "تحويل إلى الموقع"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
+msgid "Site updates"
+msgstr "يوميات الموقع"
+
+#. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/material.py:0
+#: code:addons/ncollection_construction/models/res_company.py:0
 msgid "Site use"
 msgstr "استخدام في الموقع"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
+msgid "Sort by"
+msgstr "ترتيب حسب"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_deduction__source_claimed
@@ -7395,6 +8355,7 @@ msgstr "مختوم افتراضيًا"
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__date_start
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__date_start
 msgid "Start"
 msgstr "البداية"
 
@@ -7416,6 +8377,7 @@ msgstr "بدء العمل"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense_line__state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__state
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import__state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__state
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__state
@@ -7436,12 +8398,18 @@ msgstr "الحالة"
 #. module: ncollection_construction
 #. odoo-javascript
 #. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/static/src/report/construction_report.xml:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_import_column__status
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contracts
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_certificate_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_inspection_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_measurement_search
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_update_form_site
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_update_list_site
 msgid "Status"
 msgstr "الحالة"
 
@@ -7454,6 +8422,7 @@ msgstr "الحالة"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_custody__activity_state
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__activity_state
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__activity_state
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__activity_state
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__activity_state
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__activity_state
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__activity_state
@@ -7465,16 +8434,13 @@ msgstr "الحالة"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_recognition__activity_state
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_variation__activity_state
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_workflow__activity_state
-msgid ""
-"Status based on activities\n"
-"Overdue: Due date is already passed\n"
-"Today: Activity date is today\n"
-"Planned: Future activities."
-msgstr ""
-"الحالة حسب الأنشطة\n"
-"متأخر: فات تاريخ الاستحقاق\n"
-"اليوم: تاريخ النشاط هو اليوم\n"
-"مخطط: أنشطة مستقبلية."
+msgid "Status based on activities\nOverdue: Due date is already passed\nToday: Activity date is today\nPlanned: Future activities."
+msgstr "الحالة حسب الأنشطة\nمتأخر: فات تاريخ الاستحقاق\nاليوم: تاريخ النشاط هو اليوم\nمخطط: أنشطة مستقبلية."
+
+#. module: ncollection_construction
+#: model_terms:ir.actions.act_window,help:ncollection_construction.action_site_update
+msgid "Status, progress, notes and photos, day by day or week by week."
+msgstr "الحالة ونسبة الإنجاز والملاحظات والصور، يومًا بيوم أو أسبوعًا بأسبوع."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_approval_log__step
@@ -7486,6 +8452,11 @@ msgstr "الخطوة"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_approval_rule__project_id
 msgid "Steps of one project replace the company's as a whole."
 msgstr "خطوات المشروع تحل محل خطوات الشركة بالكامل."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__allowed_qty
+msgid "Still allowed"
+msgstr "المسموح به"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7504,6 +8475,11 @@ msgstr "ما زال مستحقًا"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__due_amount
 msgid "Still to pay"
 msgstr "المتبقي للدفع"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__unrecovered_amount
+msgid "Still to recover"
+msgstr "المتبقي للاستهلاك"
 
 #. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_forecast_form
@@ -7532,6 +8508,7 @@ msgstr "عنوان فرعي"
 #. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_payment_request__contract_id
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_budget_line__kind__subcontract
@@ -7606,8 +8583,11 @@ msgid "Subcontractor"
 msgstr "مقاول الباطن"
 
 #. module: ncollection_construction
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_construction/models/contract.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: model:ir.actions.act_window,name:ncollection_construction.action_contract_sub
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__subcontract_ids
 #: model:ir.ui.menu,name:ncollection_construction.menu_contracts_contract_sub
@@ -7635,6 +8615,7 @@ msgstr "عقود الباطن مع البنود"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__name
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__subject
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation__title
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_dispute_form
 msgid "Subject"
 msgstr "الموضوع"
@@ -7732,6 +8713,11 @@ msgstr "القالب"
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
 msgid "Terms"
 msgstr "الشروط"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_form
+msgid "Terms, conditions to release it, where the original is kept"
+msgstr "الشروط، ومتى يُسترد، ومكان حفظ الأصل"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -7851,9 +8837,7 @@ msgstr "ينتهي العقد قبل أن يبدأ."
 
 #. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/certificate.py:0
-#: code:addons/ncollection_construction/models/measurement.py:0
-#: code:addons/ncollection_construction/models/variation.py:0
+#: code:addons/ncollection_construction/models/contract.py:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 msgid "The contract is not in force."
 msgstr "العقد غير ساري."
@@ -7901,6 +8885,11 @@ msgid "The deductions are more than the work."
 msgstr "الخصومات أكبر من قيمة الأعمال."
 
 #. module: ncollection_construction
+#: model:ir.model.constraint,message:ncollection_construction.constraint_ncollection_construction_guarantee_dates
+msgid "The end is before the start."
+msgstr "تاريخ النهاية قبل تاريخ البداية."
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/quality.py:0
 msgid "The failed work has not passed a new inspection yet."
@@ -7929,6 +8918,11 @@ msgstr "البند يخص عقد مالك آخر."
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 msgid "The ledger shows %(ledger)s for this holder, and %(followed)s is already followed here."
 msgstr "رصيد دفتر الأستاذ لصاحب العهدة %(ledger)s، والمتابع هنا بالفعل %(followed)s."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_certificate__recovered_amount
+msgid "The oldest advance is recovered first."
+msgstr "الدفعة الأقدم تُستهلك أولًا."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_contract__origin_ref
@@ -7967,6 +8961,12 @@ msgstr "لا توجد نقاط فحص في الخطة."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/project.py:0
+msgid "The project and its customer belong to the same company."
+msgstr "يجب أن يتبع المشروع وعميله الشركة نفسها."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/cost.py:0
 #: code:addons/ncollection_construction/models/workflow.py:0
 msgid "The project belongs to another company."
@@ -7991,10 +8991,20 @@ msgid "The quantity must be positive."
 msgstr "يجب أن تكون الكمية موجبة."
 
 #. module: ncollection_construction
+#: model:ir.model.constraint,message:ncollection_construction.constraint_ncollection_construction_guarantee_alert_range
+msgid "The reminder is a number of days before the end."
+msgstr "التذكير عدد أيام قبل تاريخ الانتهاء."
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/payment_request.py:0
 msgid "The request allows %s more."
 msgstr "يسمح الطلب بـ %s إضافية."
+
+#. module: ncollection_construction
+#: model_terms:ir.actions.act_window,help:ncollection_construction.action_guarantee
+msgid "The responsible person is reminded before it ends."
+msgstr "يصل تذكير للمسؤول قبل انتهائه."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -8077,9 +9087,20 @@ msgstr "بند العمل يخص عقدًا آخر."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "The work of %s is complete. Reopen the contract first."
+msgstr "اكتملت أعمال %s. أعد فتح العقد أولًا."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/wizards/data_import.py:0
 msgid "These columns are required: %s"
 msgstr "هذه الأعمدة مطلوبة: %s"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_contract__portal_partner_ids
+msgid "These people see this contract, its measurements, certificates and variations on the web portal."
+msgstr "يرى هؤلاء هذا العقد ومحاضر حصره ومستخلصاته وأوامر تغييره على البوابة."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -8092,6 +9113,11 @@ msgstr "تُقبل هذه الكميات مع %s: اعتمد ذلك المستن
 #: code:addons/ncollection_construction/models/workflow.py:0
 msgid "These steps are shared by every company. Add your own company's steps."
 msgstr "هذه الخطوات مشتركة بين كل الشركات. أضف خطوات شركتك."
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__insurance_liability
+msgid "Third party insurance"
+msgstr "تأمين المسؤولية تجاه الغير"
 
 #. module: ncollection_construction
 #: model:ir.model.constraint,message:ncollection_construction.constraint_ncollection_construction_boq_revision_unique
@@ -8119,6 +9145,12 @@ msgstr "رقم المستخلص هذا موجود بالفعل."
 #: code:addons/ncollection_construction/models/certificate.py:0
 msgid "This certificate was reversed before it was invoiced."
 msgstr "عُكس هذا المستخلص قبل فوترته."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This certificate: %(now)s%%. To date: %(total)s%%."
+msgstr "هذا المستخلص: %(now)s%%. حتى تاريخه: %(total)s%%."
 
 #. module: ncollection_construction
 #: model:ir.model.constraint,message:ncollection_construction.constraint_ncollection_construction_itp_check_code_unique
@@ -8173,6 +9205,18 @@ msgstr "هذا القيد يخص مستند مقاولات. ألغِه بدلً�
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This entry was cancelled with its construction document. It is not posted again."
+msgstr "أُلغي هذا القيد مع مستنده في المقاولات، فلا يُرحَّل مرة أخرى."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This entry was undone with its construction document, so it stays as it is."
+msgstr "أُلغي أثر هذا القيد مع مستنده في المقاولات، فيبقى كما هو."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/expense.py:0
 msgid "This expense explains an entry that is already in the books."
 msgstr "هذا المصروف يفسر قيدًا موجودًا في الدفاتر بالفعل."
@@ -8202,6 +9246,12 @@ msgid "This is not a readable Excel file."
 msgstr "هذا ليس ملف Excel يمكن قراءته."
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "This is the final account, and work is left:\n%s"
+msgstr "هذا هو الحساب الختامي، وما زالت هناك أعمال معلقة:\n%s"
+
+#. module: ncollection_construction
 #: model:ir.model.constraint,message:ncollection_construction.constraint_ncollection_construction_boq_item_code_unique
 msgid "This item code is already used in the contract."
 msgstr "كود البند هذا مستخدم في العقد."
@@ -8221,8 +9271,22 @@ msgstr "عدم المطابقة هذا غير مفتوح."
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate_line__quantity
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__amount_total
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "This period"
 msgstr "هذه الفترة"
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_certificate_line__percent
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_measurement_line__percent
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_progress_line__percent
+msgid "This period as a share of the contract quantity. Fill the share or the quantity: the other follows."
+msgstr "تُحسب الكمية من كمية البند في العقد."
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "This period: {{0}}"
+msgstr "هذه الفترة: {{0}}"
 
 #. module: ncollection_construction
 #: model:ir.model.constraint,message:ncollection_construction.constraint_project_project_nc_code_unique
@@ -8293,6 +9357,20 @@ msgid "To collect"
 msgstr "المطلوب تحصيله"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__cumulative_qty
+msgid "To date"
+msgstr "حتى تاريخه"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__cumulative_percent
+msgid "To date %"
+msgstr "حتى تاريخه %"
+
+#. module: ncollection_construction
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_inspection_search
 msgid "To decide"
 msgstr "بانتظار القرار"
@@ -8348,6 +9426,11 @@ msgid "Total cost"
 msgstr "إجمالي التكلفة"
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__cumulative_amount
+msgid "Total to date"
+msgstr "الإجمالي حتى تاريخه"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__picking_ref
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_material_move_form
 msgid "Transfer"
@@ -8369,14 +9452,26 @@ msgid "Two columns are matched to the same field."
 msgstr "عمودان مرتبطان بالحقل نفسه."
 
 #. module: ncollection_construction
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
 #: code:addons/ncollection_construction/wizards/data_import.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__kind
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_guarantee_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_payment_request_search
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_search
 msgid "Type"
 msgstr "النوع"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/printing.py:0
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__change_type
+msgid "Type of change"
+msgstr "نوع التغيير"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_allocation__activity_exception_decoration
@@ -8387,6 +9482,7 @@ msgstr "النوع"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_custody__activity_exception_decoration
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__activity_exception_decoration
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__activity_exception_decoration
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__activity_exception_decoration
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__activity_exception_decoration
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__activity_exception_decoration
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__activity_exception_decoration
@@ -8420,6 +9516,7 @@ msgstr "تحت"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__uom_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_resource__uom_id
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__uom_id
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 msgid "Unit"
 msgstr "الوحدة"
 
@@ -8496,7 +9593,7 @@ msgstr "يُستخدم للصفوف التي لا تذكر مشروعًا."
 
 #. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/material.py:0
+#: code:addons/ncollection_construction/models/res_company.py:0
 msgid "Used on construction sites"
 msgstr "يُستخدم في مواقع الإنشاء"
 
@@ -8506,12 +9603,19 @@ msgid "Used only by the approved-percentage method."
 msgstr "يُستخدم فقط مع طريقة النسبة المعتمدة."
 
 #. module: ncollection_construction
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__date_end
+msgid "Valid until"
+msgstr "ساري حتى"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq__amount_total
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move_line__value
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement_line__amount
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation_line__amount_delta
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
 msgid "Value"
 msgstr "القيمة"
@@ -8543,12 +9647,20 @@ msgid "Variation Order"
 msgstr "أمر تغيير"
 
 #. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "Variation asked for on the portal"
+msgstr "طلب أمر تغيير من البوابة"
+
+#. module: ncollection_construction
 #: model:ir.model,name:ncollection_construction.model_ncollection_construction_variation_line
 msgid "Variation line"
 msgstr "سطر أمر التغيير"
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: code:addons/ncollection_construction/models/variation.py:0
 #: model:ir.model,name:ncollection_construction.model_ncollection_construction_variation
 msgid "Variation order"
@@ -8561,10 +9673,17 @@ msgstr "أمر تغيير"
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: model:ir.actions.act_window,name:ncollection_construction.action_variation
 #: model:ir.ui.menu,name:ncollection_construction.menu_contracts_variation
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_construction_form
 msgid "Variations"
 msgstr "أوامر التغيير"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
+msgid "Variations waiting for a decision"
+msgstr "أوامر تغيير في انتظار القرار"
 
 #. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__verified_by_id
@@ -8605,6 +9724,12 @@ msgstr "الإصدار"
 #: model_terms:ir.ui.view,arch_db:ncollection_construction.view_variation_form
 msgid "View"
 msgstr "عرض"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "Waiting"
+msgstr "في الانتظار"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -8667,6 +9792,7 @@ msgstr "نسبة الهالك %"
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_dispute__website_message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__website_message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__website_message_ids
+#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_guarantee__website_message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__website_message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__website_message_ids
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__website_message_ids
@@ -8691,6 +9817,7 @@ msgstr "رسائل الموقع الإلكتروني"
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_dispute__website_message_ids
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_expense__website_message_ids
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_forecast__website_message_ids
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_guarantee__website_message_ids
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_inspection__website_message_ids
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_itp__website_message_ids
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_material_move__website_message_ids
@@ -8738,6 +9865,11 @@ msgid "What changed"
 msgstr "ما الذي تغير"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "What is asked for"
+msgstr "المطلوب"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__name
@@ -8759,6 +9891,11 @@ msgstr "ما يقوله المستند عن فاتورته، ويُقارن عن
 #: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_recognition__basis
 msgid "What the measure of progress rests on."
 msgstr "ما يستند إليه قياس التقدم."
+
+#. module: ncollection_construction
+#: model:ir.model.fields,help:ncollection_construction.field_ncollection_construction_measurement_line__allowed_qty
+msgid "What this sheet may still add without a variation, the accepted overrun included."
+msgstr "ما يمكن أن يضيفه هذا المحضر دون أمر تغيير، شاملًا التجاوز المسموح."
 
 #. module: ncollection_construction
 #: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_policy__recognition_method__invoice
@@ -8829,9 +9966,36 @@ msgid "Work certified at the price of its date while the contract already has an
 msgstr "أعمال معتمدة بسعر تاريخها بينما أصبح للعقد سعر آخر."
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_contract_form
+msgid "Work completed"
+msgstr "إنهاء الأعمال"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "Work completed."
+msgstr "اكتملت الأعمال."
+
+#. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_certificate__kind__progress
+msgid "Work done"
+msgstr "أعمال منفذة"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_update_form_site
+msgid "Work done, labour and equipment on site, weather, deliveries, delays and visitors"
+msgstr "الأعمال المنفذة، العمالة والمعدات في الموقع، الطقس، التوريدات، التأخيرات والزوار"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,help:ncollection_construction.field_project_project__nc_require_inspection
 msgid "Work is accepted only for items whose latest inspection passed."
 msgstr "تُقبل الأعمال فقط للبنود التي نجح آخر فحص لها."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/contract.py:0
+msgid "Work is left on this contract:\n%s"
+msgstr "ما زالت هناك أعمال معلقة في هذا العقد:\n%s"
 
 #. module: ncollection_construction
 #. odoo-python
@@ -8856,6 +10020,16 @@ msgid "Work item"
 msgstr "بند العمل"
 
 #. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Work items"
+msgstr "بنود الأعمال"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.view_project_update_form_site
+msgid "Work of the day"
+msgstr "أعمال اليوم"
+
+#. module: ncollection_construction
 #. odoo-python
 #: code:addons/ncollection_construction/models/printing.py:0
 msgid "Work of this certificate"
@@ -8873,6 +10047,11 @@ msgid "Work was already accepted or certified on this contract. Close it instead
 msgstr "قُبلت أو اعتُمدت أعمال على هذا العقد بالفعل. أغلقه بدلًا من ذلك."
 
 #. module: ncollection_construction
+#: model:ir.model.fields.selection,name:ncollection_construction.selection__ncollection_construction_guarantee__kind__insurance_workers
+msgid "Workers insurance"
+msgstr "تأمين العمال"
+
+#. module: ncollection_construction
 #: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__owner_contract_id
 msgid "Works for owner contract"
 msgstr "يعمل لصالح عقد المالك"
@@ -8885,9 +10064,32 @@ msgstr "اكتب أولًا كيف تمت تسوية النزاع."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/measurement.py:0
+msgid "Write in the notes what the correction is for."
+msgstr "اكتب سبب التصحيح في الملاحظات."
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/models/certificate.py:0
+msgid "Write on each corrected line what the correction is for."
+msgstr "اكتب سبب التصحيح في كل سطر مصحح."
+
+#. module: ncollection_construction
+#. odoo-python
 #: code:addons/ncollection_construction/models/quality.py:0
 msgid "Write what failed."
 msgstr "اكتب ما لم ينجح."
+
+#. module: ncollection_construction
+#: model_terms:ir.actions.act_window,help:ncollection_construction.action_site_update
+msgid "Write what happened on site"
+msgstr "اكتب ما تم في الموقع"
+
+#. module: ncollection_construction
+#. odoo-python
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "Write what is asked for and why."
+msgstr "اكتب المطلوب وسببه."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -8915,6 +10117,7 @@ msgstr "دورك في المقاولات لا يسمح بهذا التقرير."
 
 #. module: ncollection_construction
 #. odoo-python
+#: code:addons/ncollection_construction/models/dashboard.py:0
 #: code:addons/ncollection_construction/models/reporting.py:0
 #: code:addons/ncollection_construction/models/workflow.py:0
 #: code:addons/ncollection_construction/wizards/actions.py:0
@@ -8929,44 +10132,30 @@ msgstr "اختيارك مطلوب"
 
 #. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/recognition.py:0
-msgid "Approve or cancel the opening balance %s first."
-msgstr "اعتمد الرصيد الافتتاحي %s أو ألغه أولًا."
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "Your earlier requests are still waiting for an answer."
+msgstr "طلباتك السابقة ما زالت في انتظار الرد."
 
 #. module: ncollection_construction
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_allocation__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_boq__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_budget__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_certificate__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_contract__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_custody__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_expense__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_forecast__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_inspection__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_itp__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_move__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_material_request__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_measurement__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_ncr__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_payment_request__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_policy__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_recognition__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_variation__activity_calendar_event_id
-#: model:ir.model.fields,field_description:ncollection_construction.field_ncollection_construction_workflow__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
-msgstr "حدث التقويم للنشاط التالي"
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Your last measurement is in review. You can send the next one after it."
+msgstr "آخر حصر أرسلته قيد المراجعة. يمكنك إرسال التالي بعده."
 
 #. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/certificate.py:0
-msgid "This entry was cancelled with its construction document. It is not posted again."
-msgstr "أُلغي هذا القيد مع مستنده في المقاولات، فلا يُرحَّل مرة أخرى."
+#: code:addons/ncollection_construction/controllers/portal.py:0
+msgid "Your last measurement is still in review."
+msgstr "آخر حصر أرسلته ما زال قيد المراجعة."
 
 #. module: ncollection_construction
-#. odoo-python
-#: code:addons/ncollection_construction/models/certificate.py:0
-msgid "This entry was undone with its construction document, so it stays as it is."
-msgstr "أُلغي أثر هذا القيد مع مستنده في المقاولات، فيبقى كما هو."
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Your measurement was sent for review."
+msgstr "أُرسل الحصر للمراجعة."
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "Your request was sent."
+msgstr "أُرسل طلبك."
 
 #. module: ncollection_construction
 #. odoo-python
@@ -8975,7 +10164,35 @@ msgid "another company's document"
 msgstr "مستند شركة أخرى"
 
 #. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "completed ·"
+msgstr "مكتمل ·"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "in force ·"
+msgstr "ساري ·"
+
+#. module: ncollection_construction
+#. odoo-javascript
+#: code:addons/ncollection_construction/static/src/dashboard/construction_dashboard.xml:0
+msgid "in preparation"
+msgstr "قيد الإعداد"
+
+#. module: ncollection_construction
+#: model_terms:ir.ui.view,arch_db:ncollection_construction.portal_contract
+msgid "· Ends on"
+msgstr "· ينتهي في"
+
+#. module: ncollection_construction
 #. odoo-python
-#: code:addons/ncollection_construction/models/recognition.py:0
-msgid "Revenue was already recognised by %s. Cancel it, bring in the history, then recognise again."
-msgstr "سبق إثبات الإيراد في %s. ألغِه، ثم أدخل البيانات السابقة، ثم أثبت الإيراد من جديد."
+#: code:addons/ncollection_construction/models/measurement.py:0
+msgid "A measured quantity cannot be negative."
+msgstr "لا يمكن أن تكون الكمية المقاسة سالبة."
+
+#. module: ncollection_construction
+#: model:ir.ui.menu,name:ncollection_construction.menu_overview
+msgid "Overview"
+msgstr "نظرة عامة"

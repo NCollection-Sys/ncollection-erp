@@ -26,6 +26,36 @@
             <field name="date_from">2026-01-01</field>
             <field name="source">Social Insurance and Pensions Law No. 148 of 2019 and the NOSI annual limits for 2026 (secondary source; confirm with NOSI).</field>
         </record>
+        <!-- From 1 January 2027 (NOSI announcement); shipped UNVERIFIED like every value. -->
+        <record id="p_eg_si_min_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_MIN</field>
+            <field name="name">Social insurance: minimum monthly insurable wage</field><field name="value">3200</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019.</field>
+        </record>
+        <record id="p_eg_si_max_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_MAX</field>
+            <field name="name">Social insurance: maximum monthly insurable wage</field><field name="value">19300</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019.</field>
+        </record>
+        <record id="p_eg_si_ee_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_EE</field>
+            <field name="name">Social insurance: employee share</field><field name="value">0.115</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019: old-age share 9 % to 9.5 %; the other branches are taken as unchanged. Confirm the total with NOSI.</field>
+        </record>
+        <record id="p_eg_si_er_2027" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SI_ER</field>
+            <field name="name">Social insurance: employer share</field><field name="value">0.1925</field>
+            <field name="date_from">2027-01-01</field>
+            <field name="source">National Organization for Social Insurance (NOSI), announcement of 22 December 2026, Law No. 148 of 2019: old-age share 12 % to 12.5 %; the other branches are taken as unchanged. Confirm the total with NOSI.</field>
+        </record>
+        <record id="scheme_eg_si" model="ncollection.payroll.insurance.scheme">
+            <field name="name">Egypt social insurance (NOSI)</field>
+            <field name="country_code">EG</field><field name="code">EG_SI</field>
+            <field name="applies_to">all</field><field name="wage_basis">paid</field>
+        </record>
         <record id="p_eg_tax_exempt" model="ncollection.payroll.parameter">
             <field name="country_code">EG</field><field name="code">EG_TAX_EXEMPT</field>
             <field name="name">Salary tax: annual personal exemption</field><field name="value">20000</field>
@@ -151,6 +181,68 @@
             <field name="name">Salary tax: phase-out threshold 5 (annual)</field><field name="value">1200000</field>
             <field name="date_from">2024-03-01</field>
             <field name="source">Income Tax Law No. 91 of 2005 as amended by Law No. 7 of 2024, Art. 8 (secondary source; confirm with the Egyptian Tax Authority).</field>
+        </record>
+
+        <!-- Overtime and sick leave (payroll phase 1); shipped UNVERIFIED, used only when a payslip needs them. -->
+        <record id="p_eg_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_OT_DAY</field>
+            <field name="name">Overtime: normal hours multiplier</field><field name="value">1.35</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Labour Law No. 14 of 2025, overtime provisions (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_eg_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_OT_NIGHT</field>
+            <field name="name">Overtime: night hours multiplier</field><field name="value">1.7</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Labour Law No. 14 of 2025, overtime provisions (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_eg_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_OT_REST</field>
+            <field name="name">Overtime: rest day multiplier</field><field name="value">2</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Labour Law No. 14 of 2025, overtime provisions (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_eg_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: night starts at (hour)</field><field name="value">19</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Labour Law No. 14 of 2025, overtime provisions (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_eg_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_OT_NIGHT_TO</field>
+            <field name="name">Overtime: night ends at (hour)</field><field name="value">7</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Labour Law No. 14 of 2025, overtime provisions (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_eg_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SICK_TIERS</field>
+            <field name="name">Sick leave: number of tiers</field><field name="value">2</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Working value from a secondary source (Labour Law No. 14 of 2025 and Social Insurance Law No. 148 of 2019). The share the insurance fund pays depends on the establishment: confirm before verifying.</field>
+        </record>
+        <record id="p_eg_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of tier 1</field><field name="value">30</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Working value from a secondary source (Labour Law No. 14 of 2025 and Social Insurance Law No. 148 of 2019). The share the insurance fund pays depends on the establishment: confirm before verifying.</field>
+        </record>
+        <record id="p_eg_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of pay in tier 1</field><field name="value">1</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Working value from a secondary source (Labour Law No. 14 of 2025 and Social Insurance Law No. 148 of 2019). The share the insurance fund pays depends on the establishment: confirm before verifying.</field>
+        </record>
+        <record id="p_eg_sick_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SICK_T2_DAYS</field>
+            <field name="name">Sick leave: calendar days of tier 2</field><field name="value">60</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Working value from a secondary source (Labour Law No. 14 of 2025 and Social Insurance Law No. 148 of 2019). The share the insurance fund pays depends on the establishment: confirm before verifying.</field>
+        </record>
+        <record id="p_eg_sick_t2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">EG</field><field name="code">EG_SICK_T2_RATE</field>
+            <field name="name">Sick leave: share of pay in tier 2</field><field name="value">0.75</field>
+            <field name="date_from">2025-09-01</field>
+            <field name="source">Working value from a secondary source (Labour Law No. 14 of 2025 and Social Insurance Law No. 148 of 2019). The share the insurance fund pays depends on the establishment: confirm before verifying.</field>
         </record>
 
         <record id="rule_si_ee" model="hr.salary.rule">

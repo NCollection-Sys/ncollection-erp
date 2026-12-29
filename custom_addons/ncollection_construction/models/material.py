@@ -489,7 +489,7 @@ class ConstructionMaterialPlan(models.AbstractModel):
             entry['inbound'] = entry['ordered'] - entry['received']
             cover = entry['used'] + entry['available'] + entry['inbound']
             # a closed contract keeps its plan on the report, and nothing more is bought for it
-            closed = entry['item'].contract_id.state == 'closed'
+            closed = entry['item'].contract_id.state in ('completed', 'closed')
             entry['to_request'] = 0.0 if closed else max(entry['planned'] - cover - entry['asked'], 0.0)
             entry['surplus'] = max(cover - entry['planned'], 0.0)
             entry['shortage'] = max(entry['planned'] - cover, 0.0)

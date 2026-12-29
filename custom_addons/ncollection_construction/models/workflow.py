@@ -181,6 +181,9 @@ class ConstructionWorkflow(models.AbstractModel):
     def _approval_project(self):
         return self.project_id if 'project_id' in self._fields else self.env['project.project']
 
+    def _approval_contract(self):
+        return self.contract_id if 'contract_id' in self._fields else self.env['ncollection.construction.contract']
+
     def _approval_company(self):
         return self.company_id
 
@@ -274,7 +277,8 @@ class ConstructionWorkflow(models.AbstractModel):
             'res_model': self._name, 'res_id': record.id, 'round': record.approval_round, 'decision': decision,
             'step': step.name if step else False, 'user_id': self.env.user.id, 'note': note or False,
             'amount': record._approval_amount(), 'company_id': record._approval_company().id,
-            'project_id': record._approval_project().id} for record in self])
+            'project_id': record._approval_project().id, 'contract_id': record._approval_contract().id}
+            for record in self])
 
     def action_submit(self):
         for record in self:
@@ -469,6 +473,8 @@ class ConstructionApprovalLog(models.Model):
     amount = fields.Float(readonly=True, groups='ncollection_construction.group_price')
     company_id = fields.Many2one('res.company', readonly=True)
     project_id = fields.Many2one('project.project', readonly=True, ondelete='set null')
+    contract_id = fields.Many2one('ncollection.construction.contract', readonly=True, index='btree_not_null',
+                                  ondelete='set null')
 
     def write(self, vals):  # pylint: disable=method-required-super
         raise UserError(self.env._("The approval history cannot be changed."))

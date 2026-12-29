@@ -64,7 +64,9 @@ Inputs filled automatically on every Compute:
 | Input | Source |
 |---|---|
 | `LOAN` / `ADVANCE` | unpaid installments of approved loans / advances due by the period end |
-| `OVERTIME_HOURS` | `validated_overtime_hours` of the employee's attendances in the period |
+| `OVERTIME_HOURS` / `OVERTIME_NIGHT_HOURS` / `OVERTIME_REST_HOURS` | `validated_overtime_hours` of the employee's attendances in the period, split (§3a) |
+| `BONUS` / `DEDUCTION` | running bonuses and deductions due by the period end (§3b) |
+| `SICK_DAYS` | validated time off of a type marked "Sick leave paid by tiers", calendar days inside the period (§3c) |
 | `UNPAID_DAYS` | validated time off of an unpaid leave type, pro rata to the part inside the period |
 
 Base rules: `BASIC` (wage) · `HOUSING` / `TRANSPORT` / `OTHER_ALW` · `OVERTIME` (hours × wage / month
@@ -74,6 +76,125 @@ days / day hours × company multiplier, default 1.25) · `GROSS` · `UNPAID` (da
 **Loans:** draft → submitted → approved (manager, not the submitter; installments planned) → repaid.
 An installment is reserved by the payslip that computes it, marked paid on confirmation, released if
 that payslip is cancelled; it is never deducted twice. An approved loan cannot be edited or cancelled.
+
+## 3a. Overtime kinds (phase 1, 2026-12-28)
+
+Payroll > Configuration > Payroll Settings (payroll managers; it writes a fixed list of payroll fields of the current
+company, because a tenant cannot open Odoo's own company form): rates set there (day, night, rest day, night window), or "The country's legal parameters"
+(`<CC>_OT_DAY / _NIGHT / _REST / _NIGHT_FROM / _NIGHT_TO`, unverified like every other parameter, so they block approval).
+Night and rest rates of 0 mean "as the normal rate": an upgraded database pays exactly what it paid before.
+**Assumption:** Odoo records how many overtime hours an attendance has, not when they were; they are taken as the LAST hours
+before the check-out. A rest day is a day the employee's calendar does not work, or a public holiday. A structure without the
+night / rest rules pays all hours through `OVERTIME`.
+
+## 3b. Bonuses and deductions
+
+`ncollection.payroll.adjustment`: one time, every month, or until a total is reached; for one employee or several at once.
+A payslip reserves the amount when computed, applies it when confirmed, gives it back when cancelled; a period takes a record
+once. A structure without the `BONUS` / `DEDUCTION` rule is refused, never silently skipped.
+
+## 3c. Sick leave by tiers
+
+`<CC>_SICK_TIERS`, `<CC>_SICK_T<n>_DAYS` / `_RATE`: calendar days counted from 1 January, over all payslips of the year. The
+rule `SICK` takes off the unpaid share of a day = (basic + allowances) / month days. A country without tiers pays the days in
+full. `UNPAID` (unpaid leave) is unchanged: basic wage only.
+
+## 3d. Payment
+
+A confirmed payslip is *Not paid*, *Partly paid* or *Paid*, read from the reconciliation of its payable line, so undoing a
+payment undoes the state. **Pay** opens Odoo's own payment window. When NET credits an account payments cannot settle, a
+manager may mark it paid by hand (recorded; it must be removed before cancelling). **Bank file**: CSV, or the UAE **WPS** file
+(`ncollection_payroll_uae`, SIF: EDR + EVP + SCR). Managers only; made from confirmed payslips; an employee without a trusted
+bank account stops the file with a list of everything to correct; the batch logs the file (no figures per person).
+The SIF layout follows the published guides of Emirates Islamic and Dubai Islamic Bank. **It has not been accepted by a real
+bank yet**: try it with the customer's own bank before relying on it.
+
+## 3e. Dashboard
+
+Payroll > Dashboard: totals, what stops the next pay run (no contract, no bank account, untrusted account, missing rule
+accounts, unverified parameters, expiring contracts and permits, unpaid batches ...), six months of net salaries, last
+batches. An officer sees only the employees in their scope and no batch totals.
+
+A batch with a payslip that has no figures cannot be submitted. The usual cause is a second company: OCA gives structures and
+rules to ONE company, and another company does not see them.
+
+## 3f. End of service (phase 2, 2026-12-28)
+
+On the contract (Employee > Payroll): *By the law of the company's country* (default), *Company benefit* (days of basic
+salary per year of service) or *Not entitled*. It is paid by the payslip that contains the contract end date.
+**A country is data, not code.** `<CC>_EOS_TIERS`, `<CC>_EOS_T<n>_YEARS` (the last tier is open), `<CC>_EOS_T<n>_DAYS`;
+optional: `_EOS_MIN_YEARS`, `_EOS_CAP_MONTHS`, `_EOS_FULL_WAGE` (1 = basic salary and allowances), and shares for a
+resignation `_EOS_RESIGN_TIERS`, `_EOS_R<n>_YEARS`, `_EOS_R<n>_SHARE` (used when the departure reason is Resigned). No
+parameters = no benefit by law. The UAE keeps its own formula and rule (`AE_GRATUITY`). Validated unpaid leave is not service.
+
+## 3g. Annual leave paid out
+
+With an *Annual leave type* in Payroll Settings, the last payslip pays the days left of it (`LEAVE_PAY`): days x wage / *leave
+days in a month* (30 for calendar days, the working days of a month otherwise), on the basic salary or on salary and allowances.
+
+## 3h. Provisions
+
+Off by default. End of service: the growth of the benefit during the month, also before the minimum service; the first month
+of a raise catches up the earlier years; the last month closes the account to what is really due. Leave: one twelfth of the
+yearly days. Both are a cost of the company, never part of the net, and not printed. Payroll Settings sets the accounts: while
+a provision is on, the benefit is paid out of its liability account, so it is not expensed twice.
+**Employees who already work there:** book one opening entry for the amounts of *Reporting > End of Service and Leave* before
+turning it on. That report shows, per employee and date, what is due, what was earned, what the payslips booked, the leave
+and the loans still owed. Its "booked" column reads payslips only, not manual entries. Managers only.
+
+## 3i. Social insurance of any country
+
+A scheme (*Configuration > Social Insurance Schemes*) + its parameters `<code>_EE`, `_ER`, `_MIN`, `_MAX`, `_SUPPORT`,
+`_SUPPORT_BELOW`. It applies to everybody, to citizens, to foreign employees, or only when chosen on the contract. The contract
+may carry the registered insured wage, another scheme, or *Not insured*. Rules `INS_EE` / `INS_ER`; the structure *Monthly with
+social insurance* (`NC_INS`) carries them for a country without a localization module.
+**To add a country:** its scheme, its parameters with their legal source, a second manager verifies them. A second
+branch of the same scheme adds 2 to its codes (`_EE2`, `_ER2`, `_MIN2`, `_MAX2`); `_FROM_YEARS` / `_TO_YEARS` limit a branch to
+years of service.
+
+## 3j. Screens
+
+Menu order: Dashboard, Employees, Time Off, Payslips (payslips, batches, bonuses and deductions, loans), Reporting, Configuration.
+The dashboard opens with this month's days, today and the closing day.
+## 3k. Work times, part months, late leave (phase 3, 2026-12-28)
+
+* **Register:** each payslip reads the work entries of its days (Odoo's own `hr.work.entry`), grouped by time type; a time type may
+  carry a rate or a premium per hour / day (Configuration > Time Types; rules `EXTRA`, `PREMIUM`).
+* **Part of a month** (a contract that starts, ends or changes its salary inside it; rule `PRORATA`), chosen in Payroll Settings: one
+  thirtieth per day, calendar days (default), working days, or the whole month always (what a company that already paid salaries
+  keeps after the upgrade).
+* **Late leave** (off by default; rule `LATE_LEAVE`): unpaid or sick leave validated or refused after its month was confirmed is taken
+  from, or given back on, the next payslip; a person can be told.
+* Reports: Cost and Headcount, Working Days, Audit Trail (who changed what on contracts, payslips and parameters; managers only).
+
+## 3l. Payslip and payroll journal, printed
+
+Both print like every other document: `web.external_layout`, so the company's Configure Document Layout (letterhead, colours, tables,
+the bundled Arabic / Latin font) and a row each in **Print Settings** (Payroll > Configuration, or Settings): title, logo, colours,
+font, margins, language, stamp (off until somebody turns it on). *Payslip Layout* chooses the sections (days, leave balance, year to
+date, employer's contributions, bank account, signatures, a closing text) with a live preview. A payslip prints in the language fixed
+in Print Settings, else that of its employee. The net is written in words when the accounting service is installed.
+**E-mail:** never (default), on confirmation or on payment, to the work or the private address; one PDF per employee, sent by a cron.
+**Merged entry** (off by default): one entry per batch without employee names; it is paid and cancelled per batch.
+
+## 3m. Controls and salary increase
+
+*Configuration > Controls* (`ncollection.payroll.warning`): the checks shown on the dashboard, on the payslip and on the batch. The ones
+that come with the system can be turned off or given another level, not rewritten; a manager adds their own with a filter. A payslip
+changed after it was computed says so. *Employees > Salary Increase*: a percentage or an amount for several employees from a date; each
+gets a new contract version, confirmed payslips do not change.
+
+## 3n. Income tax of any country
+
+Rule `INCOME_TAX` (structure *Monthly with social insurance and tax*) reads `<CC>_TAX_*`: yearly bands, exempt amount, more for a
+spouse and children, professional expenses, a second levy, a part of the tax given back. The contract may exempt an employee or add a
+yearly amount not taxed. Egypt keeps its own rule. **Shipped figures** (`data/country_data.xml`: Saudi Arabia, Kuwait, Qatar, Bahrain,
+Oman, Jordan, Iraq, Lebanon, Libya, Morocco, Tunisia, Algeria) come from secondary sources, each with its source text, and are all
+**unverified**: no batch using one can be approved before a second manager verifies it.
+Known limits: no yearly settlement; a joiner in the middle of a month is taxed as twelve equal months; exempt allowances are not
+modelled; no Lebanon income tax and no Tunisia overtime rates (sources missing or in conflict); no overtime, sick or end-of-service
+figures for Iraq, Lebanon, Libya, Tunisia, Algeria; nothing for Sudan and Yemen; Morocco's seniority pay, Libya's Jihad tax and
+Qatar's housing cap are not there; Bahrain's monthly wage basis from January 2027 must be reviewed.
 
 ## 4. Legal parameters — never hard-coded, never silently trusted
 
@@ -90,13 +211,20 @@ their actions only: a direct write of those fields is refused at the ORM, and on
 Service < 1 year → 0; 21 days of basic wage per year for the first 5 years, 30 days per year after;
 fractions pro rata (days / 365); capped at 2 years of basic wage; daily wage = basic / 30 (some
 calculators use basic × 12 / 365 — to confirm). Paid on the payslip whose period contains the
-contract end date (structure `NC_AE`). **Not covered:** unpaid absence excluded from service,
-deductions owed by the employee, GPSSA pension for UAE / GCC nationals, DEWS.
+contract end date (structure `NC_AE`). Validated unpaid leave is not service. **Not covered:** deductions owed by the
+employee, pensions of other GCC nationals, DEWS.
+
+**Pension of UAE citizens (GPSSA), no gratuity.** Default scheme `AE_GPSSA` (Decree-Law 57/2023: 11 % / 15 %, of which the state
+pays 2.5 % below 20 000; insured wage 3 000 to 70 000). `AE_GPSSA99` (Law 7/1999: 5 % / 15 %, of which 2.5 % state) is chosen on
+the contract of a citizen insured before 31 October 2023; published sources disagree on its limits. The nationality on the
+employee decides, so the dashboard lists employees without one.
 
 ### Egypt
 
-Insurable wage = BASIC + ALW clamped to [2 700, 16 700] (2026); employee 11 %, employer 18.75 %
-(company contribution, not in net). Annual taxable = 12 × (gross − employee insurance) − 20 000.
+Insurable wage = the wage registered on the contract, or BASIC + ALW, clamped to [2 700, 16 700] (2026); employee 11 %,
+employer 18.75 % (company contribution, not in net). **From 1 January 2027** (NOSI announcement of 22 December 2026): [3 200,
+19 300], employee 11.5 %, employer 19.25 %; the totals add the announced half points to the 2026 totals, to be confirmed.
+Leave paid out is not insured and is taxed once, on top of the year. Egypt has no general end-of-service benefit. Annual taxable = 12 × (gross − employee insurance) − 20 000.
 Bands 0 % to 40 000, 10 % to 55 000, 15 % to 70 000, 20 % to 200 000, 22.5 % to 400 000, 25 % to
 1 200 000, 27.5 % above. Phase-out: above 600 000 / 700 000 / 800 000 / 900 000 / 1 200 000 the
 lowest 2 / 3 / 4 / 5 / 6 bands are taxed at the rate of the highest of them. Monthly tax = annual / 12
@@ -125,8 +253,9 @@ Cabinet resolutions; Egyptian Tax Authority; NOSI) and mark it verified.
   (`Payroll officers`, set by a manager), their own, or their department's. OCA's rule also opened every employee
   WITHOUT a department to every officer; it is rewritten on every upgrade. OCA made every officer an HR
   **administrator** (all contracts); `ncollection_payroll` removes that implication and gives it to the Payroll
-  Manager directly. Consequence: an officer prepares inputs and loans, a MANAGER computes (contract data), submits,
-  and a SECOND manager approves. Allowances: payroll manager / HR manager only. Residual (Odoo core design): the
+  Manager directly. An officer prepares inputs and loans and computes the payslips of the employees in their
+  scope (the engine reads the contract dates with elevated rights after checking the officer may write the payslip; it
+  refuses a contract of another employee); a MANAGER submits, and a SECOND manager approves. Allowances: payroll manager / HR manager only. Residual (Odoo core design): the
   contract `wage` stays readable by HR officers.
 - **An officer cannot widen that scope** (`models/payroll_scope.py`). An officer is also an HR officer, who edits
   departments, employees, their versions and their users. An edit that would open the payroll of
@@ -160,12 +289,16 @@ parameter is read); unticking it could not be saved. `ncollection_payroll` sets 
 deduction, advance, cancel releases + reverses, batch four-eyes and balanced posting, parameter gate,
 confidentiality, company isolation) · `ncollection_payroll_uae` AE1–AE5 · `ncollection_payroll_egypt`
 EG1–EG5. Result on a fresh database: `0 failed, 0 error(s) of 20 tests`.
+Phase 1 adds F1–F18 (`test_payroll_phase1.py`) and WPS W1–W6: `0 failed, 0 error(s) of 64 tests` for the three modules, on a
+copy upgraded from 19.0.1.8.0.
+Phases 2 and 3 add benefits (`test_payroll_benefits.py`), work times W01-W10, documents D01-D12, controls K01-K07 and countries
+N01-N08: `0 failed, 0 error(s)` of 128 tests for the three modules (2026-12-28, two runs of 67 and 61 on upgraded databases).
 
 ## 7. Not built (honest list)
 
-Payslip e-mail is OCA's; no bank salary transfer file (WPS SIF for the UAE) yet; no leave-encashment
-or air-ticket rules; no payroll dashboard beyond the register pivot; Arabic payslip report layout is
-OCA's report translated, not redesigned.
+No air-ticket rule; WPS pays one account per employee, in AED, and no real bank has accepted the file yet; bank files of
+other countries (Saudi Mudad, Qatar, Kuwait ...) are the CSV list only; no yearly tax settlement and no tax or insurance
+declarations; the limits of the country figures are in §3n.
 
 ## 8. Arabic level names (owner directive five, §13, 2026-12-13)
 OCA's Arabic for the two levels was "موظف" (= employee) and "المدير". `models/ir_module.py` (the existing

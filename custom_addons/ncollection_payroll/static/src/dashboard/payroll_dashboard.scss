@@ -1,0 +1,75 @@
+// Payroll dashboard: its own scroll container (the action area clips), theme colour, logical properties for RTL.
+.nc-pay {
+    padding: 1.25rem 1.5rem 3rem; background: $o-webclient-background-color;
+    h1 { font-size: 1.4rem; margin: 0; }
+    h2 { font-size: 1rem; margin: 0 0 .75rem; }
+
+    .nc-pay-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-block-end: 1rem; }
+    .nc-pay-card {
+        background: $o-view-background-color; border-radius: 16px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px -12px rgba(16, 24, 40, .12);
+        padding: 1.1rem 1.25rem; margin-block-end: 1rem;
+    }
+    // one calm panel for all the figures, parted by hairlines: no coloured edges, no card left alone on a second row
+    .nc-pay-tiles {
+        display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-block-end: 1rem;
+        padding: .5rem; background: $o-view-background-color; border-radius: 16px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px -12px rgba(16, 24, 40, .12);
+    }
+    .nc-pay-tile {
+        position: relative; display: flex; align-items: flex-start; gap: .75rem; padding: .85rem .9rem; text-align: start; min-inline-size: 0;
+        color: inherit; background: none; border: 0; border-radius: 12px; transition: background-color .15s ease;
+        strong { font-size: 1.15rem; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        &:hover { background: rgba($gray-500, .07); }
+        + .nc-pay-tile::before {
+            content: ""; position: absolute; inset-inline-start: 0; inset-block: 1.1rem; inline-size: 1px;
+            background: $border-color;
+        }
+    }
+    .nc-pay-icon {
+        flex: none; display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%;
+        color: var(--nc-color-primary, #{$primary});
+        background: color-mix(in srgb, var(--nc-color-primary, #{$primary}) 10%, transparent);
+    }
+    .nc-pay-period-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-block-end: .9rem;
+        h2 { margin: 0; } }
+    .nc-pay-days {
+        display: flex; list-style: none; margin: 0; padding: 0; font-size: .8rem; font-variant-numeric: tabular-nums;
+        li { flex: 1 1 0; min-inline-size: 1.75rem; display: flex; flex-direction: column; align-items: center; gap: .15rem; white-space: nowrap; }
+        span { display: grid; place-items: center; inline-size: 1.7rem; block-size: 1.7rem; border-radius: 50%; }
+        .past { color: $text-muted; }
+        .today span { color: #fff; background: var(--nc-color-primary, #{$primary}); }
+        .closing:not(.today) span { color: var(--nc-color-primary, #{$primary}); background: color-mix(in srgb, var(--nc-color-primary, #{$primary}) 14%, transparent); }
+        small { color: $text-muted; font-size: .7rem; }
+    }
+    .nc-pay-figure { display: flex; flex-direction: column; min-inline-size: 0; }
+    .nc-pay-label { color: $text-muted; font-size: .85rem; }
+    .nc-pay-cols { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; align-items: start; }
+    .nc-pay-warning {
+        display: flex; align-items: center; gap: .75rem; inline-size: 100%; text-align: start; color: inherit;
+        background: none; border: 0; border-block-start: 1px solid $border-color; padding: .6rem .25rem;
+        &:hover { background: rgba($gray-500, .08); }
+        .badge { min-inline-size: 2rem; }
+    }
+    .nc-pay-warning-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+    .nc-pay-month { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding-block: .3rem; font-size: .9rem; }
+    .nc-pay-bar { block-size: .6rem; border-radius: 99px; background: rgba($gray-500, .15); overflow: hidden;
+        > span { display: block; block-size: 100%; border-radius: inherit; background: var(--nc-color-primary, #{$primary}); } }
+    .nc-pay-amount { font-variant-numeric: tabular-nums; }
+    button:focus-visible { outline: 2px solid var(--nc-color-primary, #{$primary}); outline-offset: 2px; }
+
+    // five figures side by side on a laptop: the icon sits above, so a long amount has the whole width
+    @include media-breakpoint-between(lg, xxl) { .nc-pay-tile { flex-direction: column; gap: .5rem; } }
+    @include media-breakpoint-down(lg) { padding-inline: 1rem; .nc-pay-days { overflow-x: auto; } .nc-pay-cols { grid-template-columns: minmax(0, 1fr); }
+        .nc-pay-tiles { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+        .nc-pay-tile { align-items: center; padding-block: .7rem; }
+        .nc-pay-tile + .nc-pay-tile::before { inset-inline: 3.9rem .9rem; inset-block: 0 auto; inline-size: auto; block-size: 1px; } }
+    [dir="rtl"] & .oi-chevron-right, .o_rtl & .oi-chevron-right { transform: scaleX(-1); }
+}
+
+// Notes above a payslip or a batch: a soft panel, no coloured edge.
+.o_form_view .nc-pay-note {
+    border: 0; border-radius: 12px; margin: .5rem .75rem 0; padding: .7rem 1rem;
+    .o_field_widget { margin: 0; }
+}
+.o_form_view .nc-pay-note-actions { display: flex; gap: .5rem; margin: .5rem .75rem; }

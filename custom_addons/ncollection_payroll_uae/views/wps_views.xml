@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_wps" model="ir.ui.view">
+        <field name="name">res.company.form.nc.wps</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="ncollection_payroll.view_company_form_payroll"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='nc_payroll_overtime']" position="after">
+                <group name="nc_payroll_wps" string="Wages Protection System (UAE)" invisible="country_code != 'AE'">
+                    <field name="nc_wps_employer_id"/>
+                    <field name="nc_wps_bank_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_payroll_settings_form_wps" model="ir.ui.view">
+        <field name="name">ncollection.payroll.settings.form.wps</field>
+        <field name="model">ncollection.payroll.settings</field>
+        <field name="inherit_id" ref="ncollection_payroll.view_payroll_settings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='nc_payroll_accounting']" position="inside">
+                <field name="company_country_code" invisible="1"/>
+                <field name="company_partner_id" invisible="1"/>
+                <setting string="Wages Protection System (UAE)" invisible="company_country_code != 'AE'"
+                         help="Needed for the salary file sent to the bank.">
+                    <field name="nc_wps_employer_id" placeholder="MOHRE establishment number"/>
+                    <field name="nc_wps_bank_id" placeholder="Salaries bank account"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_employee_form_wps" model="ir.ui.view">
+        <field name="name">hr.employee.form.nc.wps</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='identification_id']" position="after">
+                <field name="nc_mohre_person_id" invisible="company_country_code != 'AE'"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_bank_form_wps" model="ir.ui.view">
+        <field name="name">res.bank.form.nc.wps</field>
+        <field name="model">res.bank</field>
+        <field name="inherit_id" ref="base.view_res_bank_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bic']" position="after">
+                <field name="nc_routing_code"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

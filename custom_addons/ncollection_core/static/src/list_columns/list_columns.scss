@@ -39,7 +39,7 @@
     thead .o_nc_frozen { z-index: 3; }
     th[data-nc-drag] { cursor: grab; }
     th.o_nc_dragging { opacity: .5; }
-    th.o_nc_drop_target { box-shadow: inset 3px 0 0 var(--primary, #714B67); }
+    th.o_nc_drop_target { box-shadow: inset 3px 0 0 var(--nc-color-primary, #0D7FA5); }
     &.o_nc_text_wrap td.o_data_cell {
         white-space: normal !important;
         overflow-wrap: anywhere;
@@ -52,5 +52,5 @@
         text-overflow: ellipsis;
     }
 }
-[dir="rtl"] .o_list_renderer .o_list_table th.o_nc_drop_target { box-shadow: inset -3px 0 0 var(--primary, #714B67); }
+[dir="rtl"] .o_list_renderer .o_list_table th.o_nc_drop_target { box-shadow: inset -3px 0 0 var(--nc-color-primary, #0D7FA5); }
 .nc-cols-pin { flex: none; min-inline-size: 5.5rem; }

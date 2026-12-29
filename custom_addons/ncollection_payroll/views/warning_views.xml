@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payroll_warning_list" model="ir.ui.view">
+        <field name="name">ncollection.payroll.warning.list</field>
+        <field name="model">ncollection.payroll.warning</field>
+        <field name="arch" type="xml">
+            <list string="Controls" decoration-muted="not active">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/><field name="description" optional="show"/>
+                <field name="level" width="130px" widget="badge" decoration-danger="level == 'danger'"
+                       decoration-warning="level == 'warning'" decoration-info="level == 'info'"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="key" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_payroll_warning_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.warning.form</field>
+        <field name="model">ncollection.payroll.warning</field>
+        <field name="arch" type="xml">
+            <form string="Control">
+                <sheet>
+                    <field name="key" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="For example: no housing allowance"/></h1></div>
+                    <group>
+                        <group><field name="level" widget="radio"/></group>
+                        <group><field name="active" widget="boolean_toggle"/></group>
+                    </group>
+                    <field name="description" placeholder="What to do about it"/>
+                    <group string="What it checks" invisible="key">
+                        <field name="target" required="not key"/>
+                        <field name="domain" widget="domain" options="{'model': 'target'}" invisible="not target"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_payroll_warning_search" model="ir.ui.view">
+        <field name="name">ncollection.payroll.warning.search</field>
+        <field name="model">ncollection.payroll.warning</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="own" string="Added by the company" domain="[('key', '=', False)]"/>
+                <filter name="off" string="Turned off" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_payroll_warning" model="ir.actions.act_window">
+        <field name="name">Controls</field>
+        <field name="res_model">ncollection.payroll.warning</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <menuitem id="menu_payroll_warning" name="Controls" parent="payroll.payroll_menu_configuration" sequence="60"
+              action="action_payroll_warning" groups="payroll.group_payroll_manager"/>
+
+    <record id="view_payslip_form_warnings" model="ir.ui.view">
+        <field name="name">hr.payslip.form.nc.warnings</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="nc_fix_employee" invisible="1"/><field name="nc_fix_parameters" invisible="1"/>
+                <div class="alert alert-danger nc-pay-note" role="alert" invisible="not nc_warning_danger">
+                    <field name="nc_warning_danger" nolabel="1" readonly="1"/>
+                </div>
+                <div class="alert alert-warning nc-pay-note" role="alert" invisible="not nc_warning_check">
+                    <field name="nc_warning_check" nolabel="1" readonly="1"/>
+                </div>
+                <div class="nc-pay-note-actions" invisible="not nc_fix_employee and not nc_fix_parameters">
+                    <button name="action_nc_open_employee" type="object" string="Open the employee" class="btn-secondary btn-sm"
+                            invisible="not nc_fix_employee"/>
+                    <button name="action_nc_open_parameters" type="object" string="Review the parameters" class="btn-secondary btn-sm"
+                            invisible="not nc_fix_parameters"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_payslip_run_form_warnings" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.nc.warnings</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_run_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger nc-pay-note" role="alert" invisible="state != 'draft' or not nc_blocked_count">
+                    <field name="nc_blocked_count" class="fw-bold"/> payslips must be corrected.
+                    <button name="action_nc_warnings" type="object" string="Show them" class="btn-link p-0 align-baseline"/>
+                </div>
+                <div class="alert alert-warning nc-pay-note" role="alert"
+                     invisible="state != 'draft' or nc_blocked_count or not nc_warning_count">
+                    <field name="nc_warning_count" class="fw-bold"/> payslips to check.
+                    <button name="action_nc_warnings" type="object" string="Show them" class="btn-link p-0 align-baseline"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='slip_ids']" position="inside">
+                <list decoration-danger="nc_warning_danger" decoration-muted="state == 'cancel'">
+                    <field name="company_id" column_invisible="1"/><field name="nc_warning_danger" column_invisible="1"/>
+                    <field name="number" optional="show"/><field name="employee_id"/>
+                    <field name="nc_worked_days" optional="show"/>
+                    <field name="nc_gross_amount" sum="Total" optional="show"/>
+                    <field name="nc_net_amount" sum="Total"/>
+                    <field name="nc_company_cost" sum="Total" optional="hide"/>
+                    <field name="nc_warning_count" optional="show"/>
+                    <field name="nc_send_state" optional="hide"/><field name="nc_payment_state" optional="hide"/>
+                    <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                </list>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Salary increase -->
+    <record id="view_payroll_raise_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.raise.form</field>
+        <field name="model">ncollection.payroll.raise</field>
+        <field name="arch" type="xml">
+            <form string="Salary Increase">
+                <field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="date"/><field name="method" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                    <group>
+                        <field name="percent" invisible="method != 'percent'"/>
+                        <field name="amount" invisible="method != 'amount'"/>
+                        <field name="with_allowances"/>
+                    </group>
+                </group>
+                <field name="employee_ids" widget="many2many_tags" placeholder="Choose the employees"
+                       options="{'no_create': True}"/>
+                <field name="line_ids" nolabel="1" invisible="not employee_ids">
+                    <list editable="bottom" create="0">
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="employee_id" force_save="1"/><field name="wage" force_save="1" sum="Total"/>
+                        <field name="new_wage" sum="Total"/><field name="difference" sum="Total"/>
+                        <field name="note" force_save="1"/>
+                    </list>
+                </field>
+                <p class="text-muted">Each employee gets a new version of their contract from this day. Payslips already
+                    confirmed do not change.</p>
+                <footer>
+                    <button name="action_apply" type="object" string="Change the salaries" class="btn-primary"
+                            confirm="Change the salaries of these employees?"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_payroll_raise" model="ir.actions.act_window">
+        <field name="name">Salary Increase</field>
+        <field name="res_model">ncollection.payroll.raise</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+    </record>
+    <menuitem id="menu_payroll_raise" name="Salary Increase" parent="menu_payroll_payslips" sequence="6"
+              action="action_payroll_raise" groups="payroll.group_payroll_manager"/>
+    <!-- one way to send payslips: ours knows the address the company chose -->
+    <record id="payroll.action_partner_mass_mail" model="ir.actions.act_window">
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    <record id="action_payslip_send" model="ir.actions.server">
+        <field name="name">Send by e-mail</field>
+        <field name="model_id" ref="payroll.model_hr_payslip"/>
+        <field name="binding_model_id" ref="payroll.model_hr_payslip"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_nc_send()</field>
+        <field name="group_ids" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+    </record>
+</odoo>

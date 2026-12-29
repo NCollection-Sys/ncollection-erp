@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="rule_balance_own" model="ir.rule">
+        <field name="name">End of service and leave: figures the user asked for, allowed companies</field>
+        <field name="model_id" ref="model_ncollection_payroll_balance"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('create_uid', '=', user.id), ('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="rule_loan_company" model="ir.rule">
         <field name="name">Payroll loans: allowed companies</field>
         <field name="model_id" ref="model_ncollection_payroll_loan"/>
@@ -55,6 +61,60 @@
     <record id="rule_loan_line_manager" model="ir.rule">
         <field name="name">Payroll loan installments: all (manager)</field>
         <field name="model_id" ref="model_ncollection_payroll_loan_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_adjustment_company" model="ir.rule">
+        <field name="name">Bonuses and deductions: allowed companies</field>
+        <field name="model_id" ref="model_ncollection_payroll_adjustment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_adjustment_officer" model="ir.rule">
+        <field name="name">Bonuses and deductions: officer scope</field>
+        <field name="model_id" ref="model_ncollection_payroll_adjustment"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.nc_payroll_officer_ids', 'in', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_adjustment_manager" model="ir.rule">
+        <field name="name">Bonuses and deductions: all (manager)</field>
+        <field name="model_id" ref="model_ncollection_payroll_adjustment"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_adjustment_line_company" model="ir.rule">
+        <field name="name">Bonuses and deductions on payslips: allowed companies</field>
+        <field name="model_id" ref="model_ncollection_payroll_adjustment_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_adjustment_line_officer" model="ir.rule">
+        <field name="name">Bonuses and deductions on payslips: officer scope</field>
+        <field name="model_id" ref="model_ncollection_payroll_adjustment_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.nc_payroll_officer_ids', 'in', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_adjustment_line_manager" model="ir.rule">
+        <field name="name">Bonuses and deductions on payslips: all (manager)</field>
+        <field name="model_id" ref="model_ncollection_payroll_adjustment_line"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_late_leave_company" model="ir.rule">
+        <field name="name">Leave of earlier months: allowed companies</field>
+        <field name="model_id" ref="model_ncollection_payroll_late_leave"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_late_leave_officer" model="ir.rule">
+        <field name="name">Leave of earlier months: officer scope</field>
+        <field name="model_id" ref="model_ncollection_payroll_late_leave"/>
+        <field name="groups" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id), ('employee_id.nc_payroll_officer_ids', 'in', user.id), ('employee_id.department_id.manager_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_late_leave_manager" model="ir.rule">
+        <field name="name">Leave of earlier months: all (manager)</field>
+        <field name="model_id" ref="model_ncollection_payroll_late_leave"/>
         <field name="groups" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>

@@ -11,6 +11,13 @@ class ResCompany(models.Model):
     nc_construction_overrun = fields.Float(
         string='Accepted quantity overrun %', default=0.0,
         help="How far measured work may exceed the approved quantity before a variation is required.")
+    nc_construction_one_open = fields.Boolean(
+        string='One open document per contract',
+        help="A contract has one measurement and one progress certificate in preparation or in review at a time.")
+    nc_construction_invoice_progress = fields.Boolean(
+        string='Progress on the invoice', default=True,
+        help="Each invoice line says how much of the item it certifies, how much is certified to date, and the last "
+             "invoice of the item.")
     # an id and not a Many2one: Inventory is an optional application
     nc_construction_consumption_ref = fields.Integer(string='Consumption location', readonly=True, copy=False)
 

@@ -9,6 +9,53 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 
 #. module: ncollection_payroll_egypt
+#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_ncollection_payroll_settings__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.insurance.scheme,name:ncollection_payroll_egypt.scheme_eg_si
+msgid "Egypt social insurance (NOSI)"
+msgstr "التأمينات الاجتماعية في مصر"
+
+#. module: ncollection_payroll_egypt
+#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_hr_payslip__id
+#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_ncollection_payroll_settings__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_ot_night_to
+msgid "Overtime: night ends at (hour)"
+msgstr "الإضافي: نهاية الليل (الساعة)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_ot_night
+msgid "Overtime: night hours multiplier"
+msgstr "الإضافي: معامل ساعات الليل"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_ot_night_from
+msgid "Overtime: night starts at (hour)"
+msgstr "الإضافي: بداية الليل (الساعة)"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_ot_day
+msgid "Overtime: normal hours multiplier"
+msgstr "الإضافي: معامل الساعات العادية"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_ot_rest
+msgid "Overtime: rest day multiplier"
+msgstr "الإضافي: معامل أيام الراحة"
+
+#. module: ncollection_payroll_egypt
+#: model:ir.model,name:ncollection_payroll_egypt.model_ncollection_payroll_settings
+msgid "Payroll Settings"
+msgstr "إعدادات الرواتب"
+
+#. module: ncollection_payroll_egypt
 #: model:ir.model,name:ncollection_payroll_egypt.model_hr_payslip
 msgid "Payslip"
 msgstr "قسيمة الراتب"
@@ -124,6 +171,31 @@ msgid "Salary tax: phase-out threshold 5 (annual)"
 msgstr "ضريبة الرواتب: حد إلغاء الشرائح 5 (سنوي)"
 
 #. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_sick_t1_days
+msgid "Sick leave: calendar days of tier 1"
+msgstr "الإجازة المرضية: أيام الشريحة 1"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_sick_t2_days
+msgid "Sick leave: calendar days of tier 2"
+msgstr "الإجازة المرضية: أيام الشريحة 2"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_sick_tiers
+msgid "Sick leave: number of tiers"
+msgstr "الإجازة المرضية: عدد الشرائح"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_sick_t1_rate
+msgid "Sick leave: share of pay in tier 1"
+msgstr "الإجازة المرضية: نسبة الأجر في الشريحة 1"
+
+#. module: ncollection_payroll_egypt
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_sick_t2_rate
+msgid "Sick leave: share of pay in tier 2"
+msgstr "الإجازة المرضية: نسبة الأجر في الشريحة 2"
+
+#. module: ncollection_payroll_egypt
 #: model:hr.salary.rule,name:ncollection_payroll_egypt.rule_si_ee
 msgid "Social insurance (employee)"
 msgstr "التأمينات الاجتماعية (حصة الموظف)"
@@ -135,30 +207,24 @@ msgstr "التأمينات الاجتماعية (حصة صاحب العمل)"
 
 #. module: ncollection_payroll_egypt
 #: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_ee
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_ee_2027
 msgid "Social insurance: employee share"
 msgstr "التأمينات الاجتماعية: حصة الموظف"
 
 #. module: ncollection_payroll_egypt
 #: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_er
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_er_2027
 msgid "Social insurance: employer share"
 msgstr "التأمينات الاجتماعية: حصة صاحب العمل"
 
 #. module: ncollection_payroll_egypt
 #: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_max
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_max_2027
 msgid "Social insurance: maximum monthly insurable wage"
 msgstr "التأمينات الاجتماعية: الحد الأقصى للأجر التأميني الشهري"
 
 #. module: ncollection_payroll_egypt
 #: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_min
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_egypt.p_eg_si_min_2027
 msgid "Social insurance: minimum monthly insurable wage"
 msgstr "التأمينات الاجتماعية: الحد الأدنى للأجر التأميني الشهري"
-
-#. module: ncollection_payroll_egypt
-#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_hr_payslip__display_name
-msgid "Display Name"
-msgstr "اسم العرض"
-
-#. module: ncollection_payroll_egypt
-#: model:ir.model.fields,field_description:ncollection_payroll_egypt.field_hr_payslip__id
-msgid "ID"
-msgstr "المعرف"

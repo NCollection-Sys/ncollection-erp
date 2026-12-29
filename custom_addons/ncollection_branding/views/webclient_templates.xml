@@ -44,11 +44,24 @@
         </xpath>
     </template>
 
+    <!-- The public page of a Discuss meeting: its own <head>, with the vendor's name and favicon as fallbacks. -->
+    <template id="discuss_public_branded" inherit_id="mail.discuss_public_channel_template">
+        <xpath expr="//title" position="attributes">
+            <attribute name="t-esc">title or nc_product_brand()['title']</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or nc_product_brand()['favicon_url']</attribute>
+        </xpath>
+    </template>
+
     <!-- Offline (PWA) page: Odoo icon + "Odoo will load..." copy. -->
     <template id="webclient_offline_branded" inherit_id="web.webclient_offline"
               name="NCollection Offline Page">
         <xpath expr="//div[hasclass('card')]/img" position="replace">
             <img src="/ncollection/brand/logo" alt="" style="max-height:60px; width:auto;"/>
+        </xpath>
+        <xpath expr="//div[hasclass('card')]/button" position="attributes">
+            <attribute name="t-attf-style">background-color: #{nc_product_brand()['primary_color']}; border-color: #{nc_product_brand()['primary_color']};</attribute>
         </xpath>
         <xpath expr="//div[hasclass('card')]/p" position="replace">
             <p>Check your network connection and come back here. <t t-out="nc_product_brand()['name']"/> will load as soon as you're back online.</p>

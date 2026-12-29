@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_payroll_adjustment_multi" model="ir.actions.act_window">
+        <field name="name">Several Employees</field>
+        <field name="res_model">ncollection.payroll.adjustment.multi</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="view_payroll_adjustment_list" model="ir.ui.view">
+        <field name="name">ncollection.payroll.adjustment.list</field>
+        <field name="model">ncollection.payroll.adjustment</field>
+        <field name="arch" type="xml">
+            <list string="Bonuses and deductions" decoration-muted="state != 'running'">
+                <header>
+                    <button name="%(ncollection_payroll.action_payroll_adjustment_multi)d" type="action"
+                            string="Several employees" display="always"/>
+                </header>
+                <field name="employee_id"/><field name="name"/>
+                <field name="kind" widget="badge" decoration-success="kind == 'bonus'"
+                       decoration-danger="kind == 'deduction'"/>
+                <field name="amount"/><field name="duration"/><field name="date_start"/>
+                <field name="date_end" optional="hide"/>
+                <field name="applied_amount" optional="show"/><field name="remaining_amount" optional="show"
+                                                                     invisible="duration == 'unlimited'"/>
+                <field name="state" widget="badge" decoration-info="state == 'running'"
+                       decoration-success="state == 'done'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_payroll_adjustment_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.adjustment.form</field>
+        <field name="model">ncollection.payroll.adjustment</field>
+        <field name="arch" type="xml">
+            <form string="Bonus or deduction">
+                <header>
+                    <button name="action_complete" type="object" string="Mark as completed" invisible="state != 'running'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'running'"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state == 'running'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="running,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Performance bonus"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="state != 'running' or line_ids"/>
+                            <field name="kind" readonly="state != 'running' or line_ids"/>
+                            <field name="amount" readonly="state != 'running'"/>
+                            <field name="duration" readonly="state != 'running' or line_ids"/>
+                            <field name="total_amount" invisible="duration != 'limited'"
+                                   required="duration == 'limited'" readonly="state != 'running'"/>
+                        </group>
+                        <group>
+                            <field name="date_start" readonly="state != 'running'"/>
+                            <field name="date_end" invisible="duration == 'once'" readonly="state != 'running'"/>
+                            <field name="applied_amount"/>
+                            <field name="remaining_amount" invisible="duration == 'unlimited'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="line_ids"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Note"/>
+                    <field name="line_ids" invisible="not line_ids">
+                        <list><field name="payslip_id"/><field name="amount" sum="Total"/><field name="applied"/>
+                            <field name="currency_id" column_invisible="1"/></list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_payroll_adjustment_search" model="ir.ui.view">
+        <field name="name">ncollection.payroll.adjustment.search</field>
+        <field name="model">ncollection.payroll.adjustment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/><field name="name"/>
+                <filter name="running" string="Running" domain="[('state', '=', 'running')]"/>
+                <separator/>
+                <filter name="bonus" string="Bonuses" domain="[('kind', '=', 'bonus')]"/>
+                <filter name="deduction" string="Deductions" domain="[('kind', '=', 'deduction')]"/>
+                <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_payroll_adjustment" model="ir.actions.act_window">
+        <field name="name">Bonuses and Deductions</field>
+        <field name="res_model">ncollection.payroll.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_running': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a bonus or a deduction</p>
+            <p>Once, every month, or until a total is reached. The next payslip takes it by itself.</p>
+        </field>
+    </record>
+    <menuitem id="menu_payroll_adjustment" name="Bonuses and Deductions" parent="payroll.payroll_menu_root"
+              action="action_payroll_adjustment" sequence="42" groups="payroll.group_payroll_user"/>
+
+    <record id="view_payroll_adjustment_multi" model="ir.ui.view">
+        <field name="name">ncollection.payroll.adjustment.multi.form</field>
+        <field name="model">ncollection.payroll.adjustment.multi</field>
+        <field name="arch" type="xml">
+            <form string="Bonus or deduction for several employees">
+                <group>
+                    <field name="name" placeholder="e.g. Performance bonus"/>
+                    <field name="employee_ids" widget="many2many_tags"/>
+                </group>
+                <group>
+                    <group>
+                        <field name="kind"/><field name="amount"/><field name="duration"/>
+                        <field name="total_amount" invisible="duration != 'limited'" required="duration == 'limited'"/>
+                    </group>
+                    <group>
+                        <field name="date_start"/><field name="date_end" invisible="duration == 'once'"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create_records" type="object" string="Create" class="btn-primary"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_leave_type_form_sick" model="ir.ui.view">
+        <field name="name">hr.leave.type.form.nc.sick</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form"/>
+        <field name="arch" type="xml">
+            <!-- Odoo Community has the unpaid flag but no field for it on this form; payroll reads both -->
+            <xpath expr="//group[@name='configuration']" position="after">
+                <group name="nc_payroll" string="Payroll" invisible="time_type != 'leave'">
+                    <field name="unpaid" invisible="nc_sick_leave"/>
+                    <field name="nc_sick_leave" invisible="unpaid"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

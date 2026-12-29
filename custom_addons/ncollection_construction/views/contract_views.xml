@@ -17,7 +17,7 @@
                 <field name="revised_amount" sum="Total"/>
                 <field name="certified_percent" widget="progressbar"/>
                 <field name="nc_attachment_count" widget="nc_attachment_count" optional="show"/>
-                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'submitted'" decoration-danger="state == 'rejected'"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'completed'" decoration-warning="state == 'submitted'" decoration-danger="state == 'rejected'"/>
             </list>
         </field>
     </record>
@@ -30,6 +30,8 @@
                 <field name="partner_id"/>
                 <field name="project_id"/>
                 <filter name="live" string="In force" domain="[('state', '=', 'approved')]"/>
+                <filter name="completed" string="Completed" domain="[('state', '=', 'completed')]"/>
+                <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]"/>
                 <filter name="review" string="In review" domain="[('state', '=', 'submitted')]"/>
                 <group>
                     <filter name="by_project" string="Project" context="{'group_by': 'project_id'}"/>
@@ -49,19 +51,27 @@
                     <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'"/>
                     <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'"/>
                     <button name="action_open_boq" type="object" string="BOQ" class="btn-secondary" invisible="not id"/>
-                    <button name="action_open_points" type="object" string="Check before closing" invisible="state != 'approved'"/>
-                    <button name="action_close" type="object" string="Close" invisible="state != 'approved'" confirm="Close this contract? Every balance must be zero."/>
+                    <button name="action_new_measurement" type="object" string="New measurement" groups="ncollection_construction.group_site_engineer,ncollection_construction.group_surveyor" invisible="state != 'approved'"/>
+                    <button name="action_new_certificate" type="object" string="New certificate" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant" invisible="state != 'approved'"/>
+                    <button name="action_new_variation" type="object" string="New variation" groups="ncollection_construction.group_surveyor" invisible="state != 'approved'"/>
+                    <button name="action_claim_advance" type="object" string="Claim the advance" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant" invisible="state != 'approved' or not advance_amount or advance_ids"/>
+                    <button name="action_release_retention" type="object" string="Release retention" groups="ncollection_construction.group_surveyor,ncollection_construction.group_accountant" invisible="state not in ('approved', 'completed') or not retention_balance"/>
+                    <button name="action_complete" type="object" string="Work completed" groups="ncollection_construction.group_manager" invisible="state != 'approved'" confirm="Mark the work of this contract as complete? No more work is measured, varied or certified on it."/>
+                    <button name="action_reopen" type="object" string="Reopen" groups="ncollection_construction.group_manager" invisible="state != 'completed'" confirm="Reopen this contract for more work?"/>
+                    <button name="action_open_points" type="object" string="Check before closing" invisible="state != 'completed'"/>
+                    <button name="action_close" type="object" string="Close" invisible="state != 'completed'" confirm="Close this contract? Every balance must be zero."/>
                     <button name="action_nc_view" type="object" string="View" invisible="not id"/>
                     <button name="action_nc_print" type="object" string="Print" invisible="not id"/>
                     <button name="action_nc_xlsx" type="object" string="Excel" groups="base.group_allow_export" invisible="not id"/>
-                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancelled', 'closed')" confirm="Cancel this document?"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,closed"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancelled', 'completed', 'closed')" confirm="Cancel this document?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,completed,closed"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_certificates" type="object" class="oe_stat_button" icon="fa-certificate" invisible="state not in ('approved', 'closed')"><field name="certified_percent" widget="statinfo" string="Certified %"/></button>
-                        <button name="action_open_items" type="object" class="oe_stat_button" icon="fa-list-ol" string="Item balances" invisible="state not in ('approved', 'closed')"/>
-                        <button name="action_open_variations" type="object" class="oe_stat_button" icon="fa-random" string="Variations" invisible="state not in ('approved', 'closed')"/>
+                        <button name="action_open_certificates" type="object" class="oe_stat_button" icon="fa-certificate" invisible="state not in ('approved', 'completed', 'closed')"><field name="certified_percent" widget="statinfo" string="Certified %"/></button>
+                        <button name="action_open_measurements" type="object" class="oe_stat_button" icon="fa-check-square-o" string="Measurements" invisible="state not in ('approved', 'completed', 'closed')"/>
+                        <button name="action_open_items" type="object" class="oe_stat_button" icon="fa-list-ol" string="Item balances" invisible="state not in ('approved', 'completed', 'closed')"/>
+                        <button name="action_open_variations" type="object" class="oe_stat_button" icon="fa-random" string="Variations" invisible="state not in ('approved', 'completed', 'closed')"/>
                         <button name="action_open_subcontracts" type="object" class="oe_stat_button" icon="fa-users" string="Subcontracts" invisible="direction != 'owner' or not id"/>
                     </div>
                     <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
@@ -82,6 +92,7 @@
                             <field name="date_start" readonly="state not in ('draft', 'rejected')"/>
                             <field name="date_end" readonly="state not in ('draft', 'rejected')"/>
                             <field name="extension_days" invisible="not extension_days"/>
+                            <field name="completed_on" invisible="not completed_on"/>
                             <field name="certify_by" readonly="state not in ('draft', 'rejected')"/>
                             <field name="retention_percent" readonly="state not in ('draft', 'rejected')"/>
                             <field name="advance_amount" readonly="state not in ('draft', 'rejected')"/>
@@ -110,9 +121,37 @@
                         </group>
                         </group>
                         </page>
+                        <page string="Advances and retention" name="advances" invisible="state not in ('approved', 'completed', 'closed')" groups="ncollection_construction.group_price">
+                        <separator string="Advances, the oldest is recovered first"/>
+                        <field name="advance_ids" readonly="1">
+                        <list><field name="name"/><field name="date"/><field name="currency_id" column_invisible="1"/><field name="claim_amount"/><field name="recovered_amount"/><field name="unrecovered_amount"/><field name="move_id"/><field name="state" widget="badge" decoration-success="state == 'approved'"/></list>
+                        </field>
+                        <separator string="Retention releases"/>
+                        <field name="release_ids" readonly="1">
+                        <list><field name="name"/><field name="date"/><field name="currency_id" column_invisible="1"/><field name="claim_amount"/><field name="move_id"/><field name="due_amount"/><field name="state" widget="badge" decoration-success="state == 'approved'"/></list>
+                        </field>
+                        </page>
+                        <page string="Access" name="access" groups="ncollection_construction.group_project_manager">
+                        <group>
+                        <group string="Inside the company">
+                        <field name="only_user_ids" widget="many2many_avatar_user" options="{'no_create': True}"/>
+                        </group>
+                        <group string="On the portal">
+                        <field name="portal_partner_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="portal_prices"/>
+                        <field name="portal_requests"/>
+                        </group>
+                        </group>
+                        <p class="text-muted">People named for the portal sign in at the address of this system and find the contract under My account. They see this contract only, and nothing else of the company.</p>
+                        </page>
                         <page string="BOQ revisions" name="boqs">
                         <field name="boq_ids" readonly="1">
                         <list><field name="revision"/><field name="name"/><field name="effective_date"/><field name="currency_id" column_invisible="1"/><field name="amount_total"/><field name="in_force" widget="boolean"/><field name="state" widget="badge"/></list>
+                        </field>
+                        </page>
+                        <page string="Guarantees and insurance" name="guarantees">
+                        <field name="guarantee_ids" context="{'default_contract_id': id, 'default_project_id': project_id, 'default_currency_id': currency_id}">
+                        <list><field name="name"/><field name="kind"/><field name="issuer_id"/><field name="currency_id" column_invisible="1"/><field name="amount"/><field name="date_end"/><field name="user_id" widget="many2one_avatar_user"/><field name="state" widget="badge" decoration-success="state == 'running'" decoration-danger="state == 'expired'"/></list>
                         </field>
                         </page>
                         <page string="Disputes" name="disputes">
@@ -477,12 +516,13 @@
                             <field name="effective_date" readonly="state not in ('draft', 'rejected')"/>
                             <field name="extension_days" readonly="state not in ('draft', 'rejected')"/>
                             <field name="boq_id" invisible="not boq_id"/>
+                            <field name="from_portal" invisible="not from_portal"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Changes" name="changes">
                         <field name="line_ids" readonly="state not in ('draft', 'rejected')">
-                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="kind"/><field name="item_id" readonly="kind == 'new'" options="{'no_create': True}"/><field name="code" readonly="kind == 'change'"/><field name="name" readonly="kind == 'change'"/><field name="uom_id" readonly="kind == 'change'" options="{'no_create': True}"/><field name="source_item_id" optional="hide"/><field name="quantity_delta"/><field name="change_price"/><field name="unit_price" readonly="kind == 'change' and not change_price"/><field name="unit_cost" optional="show"/><field name="amount_delta"/><field name="cost_delta" optional="show"/></list>
+                        <list editable="bottom"><field name="contract_id" column_invisible="1"/><field name="project_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="kind"/><field name="item_id" readonly="kind == 'new'" options="{'no_create': True}"/><field name="code" readonly="kind == 'change'"/><field name="name" readonly="kind == 'change'"/><field name="uom_id" readonly="kind == 'change'" options="{'no_create': True}"/><field name="source_item_id" optional="hide"/><field name="before_qty" optional="show"/><field name="quantity_delta"/><field name="after_qty" optional="show"/><field name="change_type" widget="badge" decoration-success="change_type in ('new', 'increase')" decoration-warning="change_type in ('decrease', 'omission')" decoration-info="change_type == 'rate'"/><field name="change_price"/><field name="unit_price" readonly="kind == 'change' and not change_price"/><field name="unit_cost" optional="show"/><field name="amount_delta"/><field name="cost_delta" optional="show"/></list>
                         </field>
                         <group class="oe_subtotal_footer">
                         <field name="amount_delta"/>

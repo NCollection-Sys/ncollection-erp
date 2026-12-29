@@ -22,7 +22,7 @@ class ConstructionRecognition(models.Model):
 
     name = fields.Char(compute='_compute_name', store=True)
     contract_id = fields.Many2one('ncollection.construction.contract', required=True, index=True, ondelete='restrict',
-                                  domain=[('direction', '=', 'owner'), ('state', '=', 'approved')])
+                                  domain=[('direction', '=', 'owner'), ('state', 'in', ('approved', 'completed'))])
     project_id = fields.Many2one(related='contract_id.project_id', store=True, index=True)
     company_id = fields.Many2one(related='contract_id.company_id', store=True)
     currency_id = fields.Many2one(related='company_id.currency_id')

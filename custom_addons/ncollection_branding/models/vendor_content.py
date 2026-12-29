@@ -55,6 +55,17 @@ HELP_RULES = (
 )
 
 
+# the vendor's purples in the e-mails it ships: (what they paint, the system colour that replaces them)
+VENDOR_COLORS = {'#714B67': 'primary_color', '#875A7B': 'primary_color', '#9E588B': 'primary_color',
+                 '#8a6381': 'secondary_color', '#9b77a3': 'secondary_color', '#bfa8c2': 'secondary_color'}
+_VENDOR_COLOR_RE = re.compile('|'.join(VENDOR_COLORS), re.I)
+
+
+def _recolor(text, brand):
+    colors = {code.lower(): brand[key] for code, key in VENDOR_COLORS.items()}
+    return _VENDOR_COLOR_RE.sub(lambda match: colors[match.group().lower()], text)
+
+
 def _apply(rules, text):
     for pattern, replacement, flags in rules:
         text = re.sub(pattern, replacement, text, flags=flags)
@@ -156,7 +167,8 @@ class NcVendorContent(models.AbstractModel):
     @api.model
     def _nc_unbrand(self):
         changed = self._nc_sync_bot()
-        brand = self.env['ncollection.product.branding'].nc_brand()['name']
+        colors = self.env['ncollection.product.branding'].nc_brand()
+        brand = colors['name']
         for model in ('res.groups', 'digest.digest'):
             if model not in self.env:
                 continue
@@ -187,8 +199,8 @@ class NcVendorContent(models.AbstractModel):
         for template in self._nc_module_records('mail.template'):
             vals = {}
             body = template.body_html or ''
-            if body and re.search(r'odoo|\bNCollection\b', body, re.I):
-                new = _apply(MAIL_RULES, body)
+            if body and (re.search(r'odoo|\bNCollection\b', body, re.I) or _VENDOR_COLOR_RE.search(body)):
+                new = _recolor(_apply(MAIL_RULES, body), colors)
                 if new != body:
                     vals['body_html'] = new
             subject = template.subject or ''

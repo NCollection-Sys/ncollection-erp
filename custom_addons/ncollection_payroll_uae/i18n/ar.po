@@ -9,9 +9,111 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 
 #. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "%(name)s and %(other)s have the same MOHRE person number."
+msgstr "%(name)s و%(other)s لهما نفس الرقم الشخصي في وزارة الموارد البشرية."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "%s: WPS pays a salary to one account; the employee splits it."
+msgstr "%s: نظام حماية الأجور يدفع الراتب إلى حساب واحد، والموظف يقسمه على أكثر من حساب."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "%s: no MOHRE person number."
+msgstr "%s: لا يوجد رقم شخصي لوزارة الموارد البشرية."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "%s: the bank account is not a UAE IBAN."
+msgstr "%s: الحساب البنكي ليس رقم آيبان إماراتيًا."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "%s: the bank of the account has no UAE routing code."
+msgstr "%s: بنك الحساب ليس له رمز توجيه إماراتي."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "%s: the payslip period must stay inside one month."
+msgstr "%s: يجب أن تكون فترة القسيمة داخل شهر واحد."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "%s: two payslips in the same file."
+msgstr "%s: قسيمتان في نفس الملف."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "A UAE routing code has exactly 9 digits."
+msgstr "رمز التوجيه الإماراتي 9 أرقام بالضبط."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "A WPS file is for one salary month only."
+msgstr "ملف حماية الأجور لشهر راتب واحد فقط."
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_res_bank
+msgid "Bank"
+msgstr "البنك"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__company_country_code
+msgid "Country Code"
+msgstr "رمز البلد"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_balance_wizard__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_payment_file__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_bank__display_name
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_company__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_hr_employee
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: model:ncollection.payroll.warning,name:ncollection_payroll_uae.warning_wps_person
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "Employees without a MOHRE person number (WPS)"
+msgstr "موظفون بدون رقم شخصي لوزارة الموارد البشرية (حماية الأجور)"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_ncollection_payroll_balance_wizard
+msgid "End of service and leave balances"
+msgstr "أرصدة نهاية الخدمة والإجازات"
+
+#. module: ncollection_payroll_uae
 #: model:hr.salary.rule,name:ncollection_payroll_uae.rule_gratuity
 msgid "End-of-service gratuity"
 msgstr "مكافأة نهاية الخدمة"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_payment_file__file_format
+msgid "Format"
+msgstr "الصيغة"
 
 #. module: ncollection_payroll_uae
 #: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_cap
@@ -44,16 +146,277 @@ msgid "Gratuity: years at the first rate"
 msgstr "المكافأة: عدد السنوات بالمعدل الأول"
 
 #. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_employee__id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_balance_wizard__id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_payment_file__id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_bank__id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_company__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__nc_wps_employer_id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_company__nc_wps_employer_id
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
+msgid "MOHRE establishment number"
+msgstr "رقم المنشأة في وزارة الموارد البشرية"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_employee__nc_mohre_person_id
+msgid "MOHRE person number"
+msgstr "الرقم الشخصي في وزارة الموارد البشرية"
+
+#. module: ncollection_payroll_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
+msgid "Needed for the salary file sent to the bank."
+msgstr "مطلوبة لملف الرواتب المرسل إلى البنك."
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_ot_night_to
+msgid "Overtime: night ends at (hour)"
+msgstr "الإضافي: نهاية الليل (الساعة)"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_ot_night
+msgid "Overtime: night hours multiplier"
+msgstr "الإضافي: معامل ساعات الليل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_ot_night_from
+msgid "Overtime: night starts at (hour)"
+msgstr "الإضافي: بداية الليل (الساعة)"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_ot_day
+msgid "Overtime: normal hours multiplier"
+msgstr "الإضافي: معامل الساعات العادية"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_ot_rest
+msgid "Overtime: rest day multiplier"
+msgstr "الإضافي: معامل أيام الراحة"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__company_partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_ncollection_payroll_settings
+msgid "Payroll Settings"
+msgstr "إعدادات الرواتب"
+
+#. module: ncollection_payroll_uae
 #: model:ir.model,name:ncollection_payroll_uae.model_hr_payslip
 msgid "Payslip"
 msgstr "قسيمة الراتب"
 
 #. module: ncollection_payroll_uae
-#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__display_name
-msgid "Display Name"
-msgstr "اسم العرض"
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_ee
+msgid "Pension (1999 law): employee share"
+msgstr "المعاش (قانون 1999): حصة الموظف"
 
 #. module: ncollection_payroll_uae
-#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_hr_payslip__id
-msgid "ID"
-msgstr "المعرف"
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_er
+msgid "Pension (1999 law): employer share"
+msgstr "المعاش (قانون 1999): حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_max
+msgid "Pension (1999 law): maximum insured wage"
+msgstr "المعاش (قانون 1999): الحد الأقصى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_min
+msgid "Pension (1999 law): minimum insured wage"
+msgstr "المعاش (قانون 1999): الحد الأدنى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa99_sup
+msgid "Pension (1999 law): part of the employer share the government pays"
+msgstr "المعاش (قانون 1999): الجزء الذي تدفعه الحكومة من حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_ee
+msgid "Pension (2023 law): employee share"
+msgstr "المعاش (قانون 2023): حصة الموظف"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_er
+msgid "Pension (2023 law): employer share"
+msgstr "المعاش (قانون 2023): حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_max
+msgid "Pension (2023 law): maximum insured wage"
+msgstr "المعاش (قانون 2023): الحد الأقصى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_min
+msgid "Pension (2023 law): minimum insured wage"
+msgstr "المعاش (قانون 2023): الحد الأدنى للأجر التأميني"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_sup
+msgid "Pension (2023 law): part of the employer share the government pays"
+msgstr "المعاش (قانون 2023): الجزء الذي تدفعه الحكومة من حصة صاحب العمل"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_gpssa_below
+msgid "Pension (2023 law): the government pays it for an insured wage below"
+msgstr "المعاش (قانون 2023): تدفعه الحكومة إذا كان الأجر التأميني أقل من"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_ncollection_payroll_settings__nc_wps_bank_id
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_company__nc_wps_bank_id
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
+msgid "Salaries bank account"
+msgstr "حساب دفع الرواتب"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model,name:ncollection_payroll_uae.model_ncollection_payroll_payment_file
+msgid "Salary payment file for the bank"
+msgstr "ملف دفع الرواتب للبنك"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_sick_t1_days
+msgid "Sick leave: calendar days of tier 1"
+msgstr "الإجازة المرضية: أيام الشريحة 1"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_sick_t2_days
+msgid "Sick leave: calendar days of tier 2"
+msgstr "الإجازة المرضية: أيام الشريحة 2"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_sick_t3_days
+msgid "Sick leave: calendar days of tier 3"
+msgstr "الإجازة المرضية: أيام الشريحة 3"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_sick_tiers
+msgid "Sick leave: number of tiers"
+msgstr "الإجازة المرضية: عدد الشرائح"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_sick_t1_rate
+msgid "Sick leave: share of pay in tier 1"
+msgstr "الإجازة المرضية: نسبة الأجر في الشريحة 1"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_sick_t2_rate
+msgid "Sick leave: share of pay in tier 2"
+msgstr "الإجازة المرضية: نسبة الأجر في الشريحة 2"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.parameter,name:ncollection_payroll_uae.p_ae_sick_t3_rate
+msgid "Sick leave: share of pay in tier 3"
+msgstr "الإجازة المرضية: نسبة الأجر في الشريحة 3"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,help:ncollection_payroll_uae.field_hr_employee__nc_mohre_person_id
+msgid "The 14 digit personal number on the labour card (not the Emirates ID)."
+msgstr "الرقم الشخصي المكوّن من 14 رقمًا على بطاقة العمل (وليس الهوية الإماراتية)."
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,help:ncollection_payroll_uae.field_res_bank__nc_routing_code
+msgid "The 9 digit code the Central Bank of the UAE gave the bank or exchange house (WPS files)."
+msgstr "الرمز المكوّن من 9 أرقام الذي خصصه المصرف المركزي للبنك أو شركة الصرافة (ملفات حماية الأجور)."
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,help:ncollection_payroll_uae.field_ncollection_payroll_settings__nc_wps_employer_id
+#: model:ir.model.fields,help:ncollection_payroll_uae.field_res_company__nc_wps_employer_id
+msgid "The Employer Unique ID of the WPS file."
+msgstr "معرّف صاحب العمل في ملف حماية الأجور."
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,help:ncollection_payroll_uae.field_ncollection_payroll_settings__company_country_code
+msgid "The ISO country code in two chars. \nYou can use this field for quick search."
+msgstr "رمز البلد من حرفين، ويمكن استخدامه للبحث السريع."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "The MOHRE establishment number is a number of up to 13 digits."
+msgstr "رقم المنشأة أرقام فقط بحد أقصى 13 رقمًا."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "The MOHRE person number is a number of up to 14 digits."
+msgstr "الرقم الشخصي أرقام فقط بحد أقصى 14 رقمًا."
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.warning,description:ncollection_payroll_uae.warning_wps_person
+msgid "The bank refuses a salary file without it."
+msgstr "يرفض البنك ملف الرواتب بدونه."
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,help:ncollection_payroll_uae.field_ncollection_payroll_settings__nc_wps_bank_id
+#: model:ir.model.fields,help:ncollection_payroll_uae.field_res_company__nc_wps_bank_id
+msgid "The company account the salaries are paid from; its bank needs a UAE routing code."
+msgstr "حساب الشركة الذي تُدفع منه الرواتب، ويجب أن يكون لبنكه رمز توجيه إماراتي."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: model:ncollection.payroll.warning,name:ncollection_payroll_uae.warning_wps_company
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "The company data for the WPS file is not complete"
+msgstr "بيانات الشركة لملف حماية الأجور غير مكتملة"
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "The company has no MOHRE establishment number (Payroll Settings)."
+msgstr "الشركة ليس لها رقم منشأة (إعدادات الرواتب)."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "The company has no salaries bank account with a UAE routing code (Payroll Settings)."
+msgstr "الشركة ليس لها حساب رواتب برمز توجيه إماراتي (إعدادات الرواتب)."
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.warning,description:ncollection_payroll_uae.warning_wps_company
+msgid "The establishment number and the bank are in Payroll Settings."
+msgstr "رقم المنشأة والبنك في إعدادات الرواتب."
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "The salaries bank account must be the company's own account."
+msgstr "حساب دفع الرواتب يجب أن يكون حساب الشركة نفسها."
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields.selection,name:ncollection_payroll_uae.selection__ncollection_payroll_payment_file__file_format__wps
+msgid "UAE WPS (SIF)"
+msgstr "حماية الأجور الإماراتي (SIF)"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.insurance.scheme,name:ncollection_payroll_uae.scheme_gpssa99
+msgid "UAE pension, citizens insured before 31 October 2023 (GPSSA)"
+msgstr "معاشات الإمارات، المواطنون المؤمَّن عليهم قبل 31 أكتوبر 2023"
+
+#. module: ncollection_payroll_uae
+#: model:ncollection.payroll.insurance.scheme,name:ncollection_payroll_uae.scheme_gpssa
+msgid "UAE pension, citizens insured from 31 October 2023 (GPSSA)"
+msgstr "معاشات الإمارات، المواطنون المؤمَّن عليهم من 31 أكتوبر 2023"
+
+#. module: ncollection_payroll_uae
+#: model:ir.model.fields,field_description:ncollection_payroll_uae.field_res_bank__nc_routing_code
+msgid "UAE routing code"
+msgstr "رمز التوجيه الإماراتي"
+
+#. module: ncollection_payroll_uae
+#. odoo-python
+#: code:addons/ncollection_payroll_uae/models/wps.py:0
+msgid "WPS pays in AED only; the company currency is %s."
+msgstr "نظام حماية الأجور يدفع بالدرهم فقط، وعملة الشركة %s."
+
+#. module: ncollection_payroll_uae
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_company_form_wps
+#: model_terms:ir.ui.view,arch_db:ncollection_payroll_uae.view_payroll_settings_form_wps
+msgid "Wages Protection System (UAE)"
+msgstr "نظام حماية الأجور (الإمارات)"

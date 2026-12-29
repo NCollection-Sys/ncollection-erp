@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payroll_settings_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.settings.form</field>
+        <field name="model">ncollection.payroll.settings</field>
+        <field name="arch" type="xml">
+            <form string="Payroll Settings">
+                <field name="company_id" invisible="1"/>
+                <h2>Payroll</h2>
+                <div class="row mt-3 o_settings_container" name="nc_payroll_calendar">
+                        <setting string="Pay schedule" help="The dashboard counts the days left until the closing day.">
+                            <div class="d-flex align-items-center gap-2"><label for="nc_payroll_closing_day" string="Closing day" class="o_light_label"/><field name="nc_payroll_closing_day" class="oe_inline"/></div>
+                            <div class="d-flex align-items-center gap-2"><label for="nc_payroll_first_month" string="First month" class="o_light_label"/><field name="nc_payroll_first_month" class="oe_inline"/></div>
+                        </setting>
+                        <setting string="Days and hours" help="Used for the value of a day and of an hour.">
+                            <div class="d-flex align-items-center gap-2"><label for="nc_payroll_month_days" string="Days in a month" class="o_light_label"/><field name="nc_payroll_month_days" class="oe_inline"/></div>
+                            <div class="d-flex align-items-center gap-2"><label for="nc_payroll_day_hours" string="Hours in a day" class="o_light_label"/><field name="nc_payroll_day_hours" class="oe_inline"/></div>
+                        </setting>
+                        <setting string="Send payslips to employees" help="Each employee receives their own payslip as a PDF.">
+                            <field name="nc_payslip_send"/>
+                            <field name="nc_payslip_send_to" invisible="nc_payslip_send == 'never'"/>
+                        </setting>
+                        <setting string="Part of a month" help="When a contract starts, ends or changes its salary inside a month.">
+                            <field name="nc_part_month"/>
+                        </setting>
+                        <setting string="Contract expiry notice" help="Days before the end of a contract.">
+                            <field name="nc_contract_notice_days"/>
+                        </setting>
+                        <setting string="Work permit and visa notice" help="Days before the expiry of the papers.">
+                            <field name="nc_papers_notice_days"/>
+                        </setting>
+                </div>
+                <h2>Overtime</h2>
+                <div class="row mt-3 o_settings_container" name="nc_payroll_overtime">
+                        <setting string="Overtime rates">
+                            <field name="nc_overtime_source"/>
+                        </setting>
+                        <setting string="Multipliers" help="0 for night or rest days = the normal multiplier." invisible="nc_overtime_source == 'law'">
+                            <div class="d-flex align-items-center gap-2"><label for="nc_overtime_rate" string="Normal" class="o_light_label"/><field name="nc_overtime_rate" class="oe_inline"/></div>
+                            <div class="d-flex align-items-center gap-2"><label for="nc_overtime_night_rate" string="Night" class="o_light_label"/><field name="nc_overtime_night_rate" class="oe_inline"/></div>
+                            <div class="d-flex align-items-center gap-2"><label for="nc_overtime_rest_rate" string="Rest days and holidays" class="o_light_label"/><field name="nc_overtime_rest_rate" class="oe_inline"/></div>
+                        </setting>
+                        <setting string="Night hours" invisible="nc_overtime_source == 'law'">
+                            <div class="d-flex align-items-center gap-2"><label for="nc_night_from" string="From" class="o_light_label"/><field name="nc_night_from" class="oe_inline" widget="float_time"/></div>
+                            <div class="d-flex align-items-center gap-2"><label for="nc_night_to" string="To" class="o_light_label"/><field name="nc_night_to" class="oe_inline" widget="float_time"/></div>
+                        </setting>
+                </div>
+                <h2>Time Off</h2>
+                <div class="row mt-3 o_settings_container" name="nc_payroll_leave">
+                        <setting string="Annual leave" help="The days left of this type are paid on the last payslip.">
+                            <field name="nc_annual_leave_type_id" options="{'no_create': True}" placeholder="Not paid by the payroll"/>
+                            <div class="d-flex align-items-center gap-2"><label for="nc_annual_leave_days" string="Days per year" class="o_light_label"/><field name="nc_annual_leave_days" class="oe_inline"/></div>
+                        </setting>
+                        <setting string="Value of a leave day" help="Divide by 30 when leave is counted in calendar days, by the working days of a month otherwise.">
+                            <field name="nc_leave_pay_basis"/>
+                            <div class="d-flex align-items-center gap-2"><label for="nc_leave_month_days" string="Divided by" class="o_light_label"/><field name="nc_leave_month_days" class="oe_inline"/></div>
+                        </setting>
+                        <setting string="Late leave" help="Leave validated after its month was confirmed is settled on the next payslip.">
+                            <field name="nc_late_leave"/>
+                            <field name="nc_late_leave_user_id" options="{'no_create': True}" placeholder="Person to tell"/>
+                        </setting>
+                        <setting string="Leave balance on the payslip" help="Print the days left on the payslip.">
+                            <field name="nc_payslip_leave_balance"/>
+                        </setting>
+                </div>
+                <h2>Accounting</h2>
+                <div class="row mt-3 o_settings_container" name="nc_payroll_accounting">
+                        <setting string="Salary journal" help="The entries of the confirmed payslips are posted here.">
+                            <field name="nc_payroll_journal_id" options="{'no_create': True}"/>
+                        </setting>
+                        <setting string="One entry per batch, without names" help="The salaries of a batch are booked together, with no employee on the entry, and paid from the batch only.">
+                            <field name="nc_merged_entry"/>
+                        </setting>
+                        <setting string="Social insurance" help="The employer's share is an expense; both shares are owed to the authority.">
+                            <field name="insurance_expense_id" options="{'no_create': True}" placeholder="Account"/>
+                            <field name="insurance_liability_id" options="{'no_create': True}" placeholder="Account"/>
+                        </setting>
+                        <setting string="Income tax" help="Held back from the salary by the parameters of the country, and owed to the tax authority.">
+                            <field name="tax_liability_id" options="{'no_create': True}" placeholder="Account"/>
+                        </setting>
+                        <setting string="End of service provision" help="Book every month what the employees earned. For employees who already work here, book the amount of the End of Service and Leave report first.">
+                            <field name="nc_provision_eos"/>
+                            <field name="eos_expense_id" options="{'no_create': True}" placeholder="Account"/>
+                            <field name="eos_liability_id" options="{'no_create': True}" placeholder="Account"/>
+                        </setting>
+                        <setting string="Annual leave provision" help="Book one twelfth of the yearly leave every month.">
+                            <field name="nc_provision_leave"/>
+                            <field name="leave_expense_id" options="{'no_create': True}" placeholder="Account"/>
+                            <field name="leave_liability_id" options="{'no_create': True}" placeholder="Account"/>
+                        </setting>
+                </div>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_payroll_settings" model="ir.actions.act_window">
+        <field name="name">Payroll Settings</field>
+        <field name="res_model">ncollection.payroll.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+    <menuitem id="menu_payroll_settings" name="Payroll Settings" parent="payroll.payroll_menu_configuration"
+              action="action_payroll_settings" sequence="1" groups="payroll.group_payroll_manager"/>
+</odoo>

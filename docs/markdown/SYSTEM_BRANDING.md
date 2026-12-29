@@ -154,7 +154,7 @@ Classification of the occurrences (repository scan + a real-browser audit of log
 | The `(?)` documentation links of Settings | not rendered (JS template extension) |
 | Web-client strings that NAME the product (`Install Odoo` in Discuss, the notification-permission messages, the session-expired dialog, `Odoo needs your authorization first.`) | `ir.http._get_translations_for_webclient` (`models/ir_http.py`, `WEB_IDENTITY_TERMS`): Odoo's own translation channel answers them in the System Branding name, in every language (the Arabic "أودو" too); an explicit list, never every string that mentions Odoo |
 | Preferences > Notification "In Odoo" (and its help) | `res.users.notification_type` keeps its values (`email` / `inbox`); its labels come from a selection METHOD resolved on every read: "In %(system)s" / "في %(system)s", so a renamed system shows at once |
-| The company's logo on its documents | the vendor marks (Odoo's default company logo, the NCollection mark seeded until 19.0.1.15.0) are removed, exact bytes only; the letterhead shows the company's own logo or its name |
+| The company's logo on its documents | the vendor marks (Odoo's default company logo, the NCollection mark seeded until 19.0.1.15.0) are removed, exact bytes only; the letterhead shows the company's own logo, else the system's (see *A company without a logo*) |
 
 `web.base.title` and `database.show_name` are system parameters that hold the default product name as DATA. Nothing in the product or in the Odoo
 core of this version reads either (verified by search; `database.show_name` only belongs to the dev database manager, `list_db = False` in production), so
@@ -192,6 +192,22 @@ error envelope (`"message": "Odoo Server Error"` in a JSON response, not shown a
   navbar / body resize and window resize), so the bar never covers the Home button or the navigation, with or
   without the platform strip, expanded or collapsed, LTR and RTL, at any width or zoom. Verified in the browser at
   1440 / 1024 / 800 px, EN and AR.
+
+## A company without a logo shows the platform's (owner decision, 2026-12-29)
+
+The framework vendor's logo and colours are never shown. One rule, `res.company._nc_letterhead_logo()` (`models/company_logo.py`):
+the company's own logo, else the system logo of System Branding, which the platform pushes to its workspaces.
+
+* **Where:** `/logo.png`, `/logo`, `/web/binary/company_logo` (portal header, calendar invitations, e-mails), `/web/image/res.company/<id>/logo`,
+  every document layout, the layout wizard's preview. On a printed document the company's NAME stays beside the platform's logo.
+* **Nothing is copied** into `res.company.logo`: it stays empty until the company uploads one, and that one then shows at once.
+  A new company is created without the vendor's "Your logo" picture.
+* A PDF prints the system logo only when one was really uploaded, as PNG or JPEG; otherwise the company's name alone.
+* **Exception:** individual marketing e-mails keep the sending company's own identity only (REQ-004).
+* **Vendor purple:** the SCSS accent is compiled from the system colour (`brand_colors.variables.scss`) and follows the workspace's
+  tokens at run time (`theme_colors.scss`); shipped mail templates are recoloured on every registry load.
+* The QR code on invoices loses the vendor's mark (`ncollection_account_core`). Point of Sale and the attendance kiosk have template
+  overrides (`static/src/vendor`), not yet looked at on a screen.
 
 ## Company > Appearance: the workspace's look (2026-12-26)
 

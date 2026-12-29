@@ -35,7 +35,7 @@
     # 19.0.1.21.0: Workspace Administration Center (users, roles = real groups, password reset with forced change,
     # audit) and the platform's user-administration service (ncollection.admin.service). New models, data and
     # menus, so `-u` is what applies it to an existing tenant.
-    'version': '19.0.1.61.0',
+    'version': '19.0.1.62.0',
     'category': 'Hidden',
     'summary': 'Core access rights and security for NCollection ERP',
     'author': 'NCollection',
@@ -141,6 +141,8 @@
             'ncollection_core/static/src/home/tenant_home.scss',
             'ncollection_core/static/src/home/icon_family.js',
             'ncollection_core/static/src/home/home_looks.js',
+            'ncollection_core/static/src/home/app_icons.js',
+            'ncollection_core/static/src/home/app_icons.xml',
             'ncollection_core/static/src/home/tenant_home.js',
             'ncollection_core/static/src/home/tenant_home.xml',
             # Platform administrator mode: the strip (company, mode, way back) shown while a platform admin is inside.

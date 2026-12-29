@@ -45,6 +45,7 @@ Applies NCollection corporate identity across the Odoo backend:
         'views/print_settings_views.xml',
         'views/report_layout_templates.xml',
         'views/report_layout_modern.xml',
+        'views/company_logo_templates.xml',
         'views/footer_zones_templates.xml',
         'data/dashboard_pdf.xml',
         'data/res_company_data.xml',
@@ -116,6 +117,16 @@ Applies NCollection corporate identity across the Odoo backend:
         'web.assets_backend_lazy_dark': [
             ('before', 'ncollection_branding/static/src/scss/brand.variables.scss',
              'ncollection_branding/static/src/scss/brand.variables.dark.scss'),
+        ],
+        # Applications that are not a dependency: these bundles exist only where the application is installed.
+        'point_of_sale._assets_pos': [
+            'ncollection_branding/static/src/vendor/pos.xml',
+        ],
+        'point_of_sale.customer_display_assets': [
+            'ncollection_branding/static/src/vendor/pos_logo.xml',
+        ],
+        'hr_attendance.assets_public_attendance': [
+            'ncollection_branding/static/src/vendor/kiosk.xml',
         ],
         'web.assets_frontend': [
             'ncollection_branding/static/src/scss/tokens.scss',

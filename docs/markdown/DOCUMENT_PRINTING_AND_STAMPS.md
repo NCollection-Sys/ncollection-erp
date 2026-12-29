@@ -100,7 +100,7 @@ Settings** (the accounting kinds). Both open the list **Print Templates**; a row
 | Language | bilingual labels (where the template provides Arabic and English) or the document language only; direction automatic / LTR / RTL |
 
 **Supported documents:** every document type shipped as data: customer invoice, customer credit note, vendor bill, vendor
-credit note, payment receipt, quotation, sales order, RFQ, purchase order and the financial reports. A new printable document
+credit note, payment receipt, quotation, sales order, RFQ, purchase order, payslip, payroll journal and the financial reports. A new printable document
 plugs in by shipping a document type record for its report: no new screen, no new code path.
 
 **One renderer.** `external_layout_nc` asks `_nc_print_options(record)` for the template of the document it prints; validated

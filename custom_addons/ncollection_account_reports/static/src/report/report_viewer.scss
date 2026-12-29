@@ -399,7 +399,7 @@
         border: 1px solid var(--nc-border, #e2e8f0);
         border-radius: var(--nc-radius-md, 0.625rem);
         background: var(--nc-surface-raised, #fff);
-        &:focus-visible { outline: 2px solid var(--nc-color-secondary, #2d7ab7); outline-offset: 1px; }
+        &:focus-visible { outline: 2px solid var(--nc-color-secondary, #0D7FA5); outline-offset: 1px; }
     }
 
     &__grid {
@@ -421,7 +421,7 @@
         transition: box-shadow 0.15s ease, border-color 0.15s ease;
 
         &:hover, &:focus-within {
-            border-color: var(--nc-color-secondary, #2d7ab7);
+            border-color: var(--nc-color-secondary, #0D7FA5);
             box-shadow: var(--nc-shadow-lg, 0 8px 24px rgba(15, 23, 42, 0.12));
         }
     }
@@ -488,7 +488,7 @@
         font-size: var(--nc-font-size-sm, 0.8125rem);
 
         &:hover, &:focus-visible { background: var(--nc-surface-hover, #f1f5f9); color: var(--nc-color-primary, #0D7FA5); }
-        &:focus-visible { outline: 2px solid var(--nc-color-secondary, #2d7ab7); outline-offset: -2px; }
+        &:focus-visible { outline: 2px solid var(--nc-color-secondary, #0D7FA5); outline-offset: -2px; }
 
         .fa { opacity: 0.4; }
         [dir="rtl"] & .fa-angle-right { transform: scaleX(-1); }

@@ -237,12 +237,12 @@ class NcDocumentPrintTemplate(models.Model):
         logo = False
         source = kind.nc_logo_source if kind else 'company'
         if source == 'company':
-            logo = layout.logo if layout else company.logo
+            logo = (layout or company)._nc_letterhead_logo()
         elif source == 'custom':
-            logo = kind.nc_logo or company.logo
+            logo = kind.nc_logo or company._nc_letterhead_logo()
         elif source == 'system':
             brand = self.env['ncollection.product.branding'].sudo()._nc_record()
-            logo = brand.logo if brand and 'logo' in brand._fields else company.logo
+            logo = brand.logo if brand and 'logo' in brand._fields else company._nc_letterhead_logo()
         hidden = []
         if kind:
             for flag, names in COLUMNS.items():

@@ -5,6 +5,8 @@ Approval is refused while any payslip of the batch used an unverified payroll pa
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .hr_payslip import NC_INTERNAL
+
 
 class HrPayslipRun(models.Model):
     _inherit = 'hr.payslip.run'
@@ -18,6 +20,14 @@ class HrPayslipRun(models.Model):
     nc_approved_by = fields.Many2one('res.users', string='Approved By', readonly=True, copy=False, tracking=True)
     nc_total_net = fields.Float(compute='_compute_nc_totals', string='Total net')
     nc_total_gross = fields.Float(compute='_compute_nc_totals', string='Total gross')
+
+    @api.model
+    def default_get(self, fields_list):
+        """The company's salary journal, as on the payslips, not the first general journal found."""
+        values = super().default_get(fields_list)
+        if 'journal_id' in fields_list and self.env.company.nc_payroll_journal_id:
+            values['journal_id'] = self.env.company.nc_payroll_journal_id.id
+        return values
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -39,12 +49,20 @@ class HrPayslipRun(models.Model):
             run.nc_total_net = sum(lines.filtered(lambda ln: ln.code == 'NET').mapped('total'))
             run.nc_total_gross = sum(lines.filtered(lambda ln: ln.code == 'GROSS').mapped('total'))
 
+    def action_nc_work_entries(self):
+        return self.slip_ids.filtered(lambda s: s.state != 'cancel').action_nc_work_entries()
+
     def action_nc_submit(self):
         for run in self:
             if not run.slip_ids:
                 raise UserError(self.env._("Generate the payslips first."))
             # EVERY open slip is recomputed: the approver sees what the rules give, never a figure typed before submit
             run.slip_ids.filtered(lambda s: s.state in ('draft', 'verify')).compute_sheet()
+            empty = run.slip_ids.filtered(lambda s: s.state != 'cancel' and not s.line_ids)
+            if empty:       # e.g. the structure or its rules belong to another company: never a silent salary of zero
+                raise UserError(self.env._(
+                    "These payslips have no salary figures: %s. Check the contract dates, and that the salary "
+                    "structure and its rules belong to this company.", ', '.join(empty.mapped('employee_id.name'))))
             run.sudo().write({'nc_approval_state': 'submitted', 'nc_submitted_by': self.env.uid})
 
     def action_nc_approve(self):
@@ -67,23 +85,14 @@ class HrPayslipRun(models.Model):
             if run.nc_approval_state != 'approved':
                 raise UserError(self.env._("Approve the batch first."))
             # one by one: OCA action_payslip_done is not multi-record safe
-            for slip in run.slip_ids.filtered(lambda s: s.state in ('draft', 'verify')):
-                slip.with_context(without_compute_sheet=True).action_payslip_done()   # the approved figures
+            slips = run.slip_ids.filtered(lambda s: s.state in ('draft', 'verify'))
+            merged = run.company_id.nc_merged_entry
+            context = {'nc_payroll_merge': NC_INTERNAL} if merged else {}
+            for slip in slips:
+                slip.with_context(without_compute_sheet=True, **context).action_payslip_done()   # the approved figures
+            if merged:
+                slips._nc_merge_entries(run.name)
         return self.close_payslip_run()
-
-    def action_nc_register_payment(self):
-        """Pay the confirmed batch with Odoo's own Register Payment on the open net-salary lines (reconciled by
-        Odoo's reconcile()). Needs the NET rule's credit account to be a reconcilable Payable account."""
-        self.ensure_one()
-        if not self.env.user.has_group('payroll.group_payroll_manager'):
-            raise AccessError(self.env._('Only a payroll manager pays a payroll batch.'))
-        lines = self.slip_ids.filtered(lambda s: s.state == 'done')._nc_salary_payable_lines().filtered(
-            lambda ln: not ln.reconciled)
-        if not lines:
-            raise UserError(self.env._(
-                'Nothing to pay: no confirmed payslip has an open net salary on a Payable account. '
-                'Set the NET rule credit account to a reconcilable Payable account (e.g. Salaries payable).'))
-        return lines.action_register_payment()
 
     def unlink(self):
         """A batch that was submitted, or holds confirmed / cancelled payslips, is part of the payroll record: deleting

@@ -23,9 +23,10 @@ class PayrollCase(TransactionCase):
         cls.journal = cls.env['account.journal'].create({'name': 'Salaries (test)', 'code': 'TSAL', 'type': 'general'})
         cls.company.nc_payroll_journal_id = cls.journal
         ref = cls.env.ref
-        for code in ('rule_basic', 'rule_housing', 'rule_transport', 'rule_other_alw', 'rule_overtime'):
+        for code in ('rule_basic', 'rule_housing', 'rule_transport', 'rule_other_alw', 'rule_overtime',
+                     'rule_overtime_night', 'rule_overtime_rest', 'rule_bonus'):
             ref('ncollection_payroll.' + code).write({'account_debit': cls.acc_expense.id})
-        for code in ('rule_unpaid',):
+        for code in ('rule_unpaid', 'rule_sick', 'rule_deduction'):
             ref('ncollection_payroll.' + code).write({'account_debit': cls.acc_expense.id})
         for code in ('rule_loan', 'rule_advance'):
             ref('ncollection_payroll.' + code).write({'account_debit': cls.acc_loan.id})

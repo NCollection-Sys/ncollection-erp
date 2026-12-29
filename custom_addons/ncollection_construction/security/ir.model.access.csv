@@ -133,3 +133,8 @@ access_account_account_cost,account.account cost,account.model_account_account,g
 access_account_tax_reader,account.tax reader,account.model_account_tax,group_reader,1,0,0,0
 access_account_payment_term_reader,account.payment.term reader,account.model_account_payment_term,group_reader,1,0,0,0
 access_account_fiscal_position_reader,account.fiscal.position reader,account.model_account_fiscal_position,group_reader,1,0,0,0
+access_guarantee_reader,ncollection.construction.guarantee reader,model_ncollection_construction_guarantee,group_reader,1,0,0,0
+access_guarantee_surveyor,ncollection.construction.guarantee surveyor,model_ncollection_construction_guarantee,group_surveyor,1,1,1,1
+access_guarantee_accountant,ncollection.construction.guarantee accountant,model_ncollection_construction_guarantee,group_accountant,1,1,1,1
+access_project_update_reader,project.update reader,project.model_project_update,group_reader,1,0,0,0
+access_project_update_site_engineer,project.update site_engineer,project.model_project_update,group_site_engineer,1,1,1,0

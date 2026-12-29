@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 from . import res_company
+from . import company_logo
+from . import email_colors
 from . import product_branding
 from . import ir_http
 from . import ir_qweb

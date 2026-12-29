@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo's own letterheads print the company's logo, else the system's (models/company_logo.py): the same rule as the
+         NCollection letterhead, whatever layout a company chose. -->
+    <template id="external_layout_striped_logo" inherit_id="web.external_layout_striped">
+        <xpath expr="//img[@t-if='company.logo']" position="attributes">
+            <attribute name="t-if">company._nc_letterhead_logo()</attribute>
+            <attribute name="t-att-src">image_data_uri(company._nc_letterhead_logo())</attribute>
+        </xpath>
+    </template>
+    <template id="external_layout_boxed_logo" inherit_id="web.external_layout_boxed">
+        <xpath expr="//img[@t-if='company.logo']" position="attributes">
+            <attribute name="t-if">company._nc_letterhead_logo()</attribute>
+            <attribute name="t-att-src">image_data_uri(company._nc_letterhead_logo())</attribute>
+        </xpath>
+    </template>
+    <template id="external_layout_bold_logo" inherit_id="web.external_layout_bold">
+        <xpath expr="//img[@t-if='company.logo']" position="attributes">
+            <attribute name="t-if">company._nc_letterhead_logo()</attribute>
+            <attribute name="t-att-src">image_data_uri(company._nc_letterhead_logo())</attribute>
+        </xpath>
+    </template>
+    <template id="external_layout_standard_logo" inherit_id="web.external_layout_standard">
+        <xpath expr="//img[@t-if='company.logo']" position="attributes">
+            <attribute name="t-if">company._nc_letterhead_logo()</attribute>
+            <attribute name="t-att-src">image_data_uri(company._nc_letterhead_logo())</attribute>
+        </xpath>
+    </template>
+    <template id="external_layout_folder_logo" inherit_id="web.external_layout_folder">
+        <xpath expr="//img[@t-if='company.logo']" position="attributes">
+            <attribute name="t-if">company._nc_letterhead_logo()</attribute>
+            <attribute name="t-att-src">image_data_uri(company._nc_letterhead_logo())</attribute>
+        </xpath>
+    </template>
+    <template id="external_layout_wave_logo" inherit_id="web.external_layout_wave">
+        <xpath expr="//img[@t-if='company.logo']" position="attributes">
+            <attribute name="t-if">company._nc_letterhead_logo()</attribute>
+            <attribute name="t-att-src">image_data_uri(company._nc_letterhead_logo())</attribute>
+        </xpath>
+    </template>
+    <template id="external_layout_bubble_logo" inherit_id="web.external_layout_bubble">
+        <xpath expr="//img[@t-if='company.logo']" position="attributes">
+            <attribute name="t-if">company._nc_letterhead_logo()</attribute>
+            <attribute name="t-att-src">image_data_uri(company._nc_letterhead_logo())</attribute>
+        </xpath>
+    </template>
+</odoo>

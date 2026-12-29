@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- "Powered by" on the customer's screen: the system's logo (System Branding) -->
+    <t t-name="ncollection_branding.PosLogo" t-inherit="point_of_sale.OdooLogo" t-inherit-mode="extension">
+        <xpath expr="//svg" position="replace">
+            <img src="/ncollection/brand/logo" alt="" class="ms-1 rounded-2 bg-white p-1" style="height: 1.75rem; width: auto; max-width: 8rem; object-fit: contain;"/>
+        </xpath>
+        <xpath expr="//div" position="attributes">
+            <attribute name="t-attf-style"/>
+        </xpath>
+    </t>
+</templates>

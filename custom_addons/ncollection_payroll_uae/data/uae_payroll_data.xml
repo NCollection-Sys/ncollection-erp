@@ -39,9 +39,161 @@
             <field name="source">Daily wage basis per the Executive Regulations (Cabinet Resolution 1/2022) - to confirm; some calculators use basic x 12 / 365.</field>
         </record>
 
+        <!-- Overtime and sick leave (payroll phase 1); shipped UNVERIFIED, used only when a payslip needs them. -->
+        <record id="p_ae_ot_day" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_OT_DAY</field>
+            <field name="name">Overtime: normal hours multiplier</field><field name="value">1.25</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 19 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_ot_night" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_OT_NIGHT</field>
+            <field name="name">Overtime: night hours multiplier</field><field name="value">1.5</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 19 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_ot_rest" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_OT_REST</field>
+            <field name="name">Overtime: rest day multiplier</field><field name="value">1.5</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 19 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_ot_night_from" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_OT_NIGHT_FROM</field>
+            <field name="name">Overtime: night starts at (hour)</field><field name="value">22</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 19 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_ot_night_to" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_OT_NIGHT_TO</field>
+            <field name="name">Overtime: night ends at (hour)</field><field name="value">4</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 19 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_sick_tiers" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_SICK_TIERS</field>
+            <field name="name">Sick leave: number of tiers</field><field name="value">3</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 31 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_sick_t1_days" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_SICK_T1_DAYS</field>
+            <field name="name">Sick leave: calendar days of tier 1</field><field name="value">15</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 31 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_sick_t1_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_SICK_T1_RATE</field>
+            <field name="name">Sick leave: share of pay in tier 1</field><field name="value">1</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 31 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_sick_t2_days" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_SICK_T2_DAYS</field>
+            <field name="name">Sick leave: calendar days of tier 2</field><field name="value">30</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 31 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_sick_t2_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_SICK_T2_RATE</field>
+            <field name="name">Sick leave: share of pay in tier 2</field><field name="value">0.5</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 31 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_sick_t3_days" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_SICK_T3_DAYS</field>
+            <field name="name">Sick leave: calendar days of tier 3</field><field name="value">45</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 31 (secondary source). Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_sick_t3_rate" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_SICK_T3_RATE</field>
+            <field name="name">Sick leave: share of pay in tier 3</field><field name="value">0</field>
+            <field name="date_from">2022-02-02</field>
+            <field name="source">Federal Decree-Law No. 33 of 2021, Art. 31 (secondary source). Check against the official text before verifying.</field>
+        </record>
+
+        <!-- Pension of UAE citizens (GPSSA); shipped UNVERIFIED. -->
+        <record id="p_ae_gpssa_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA_EE</field>
+            <field name="name">Pension (2023 law): employee share</field><field name="value">0.11</field>
+            <field name="date_from">2023-10-31</field>
+            <field name="source">Federal Decree-Law No. 57 of 2023 (citizens first insured from 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa_er" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA_ER</field>
+            <field name="name">Pension (2023 law): employer share</field><field name="value">0.15</field>
+            <field name="date_from">2023-10-31</field>
+            <field name="source">Federal Decree-Law No. 57 of 2023 (citizens first insured from 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa_min" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA_MIN</field>
+            <field name="name">Pension (2023 law): minimum insured wage</field><field name="value">3000</field>
+            <field name="date_from">2023-10-31</field>
+            <field name="source">Federal Decree-Law No. 57 of 2023 (citizens first insured from 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa_max" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA_MAX</field>
+            <field name="name">Pension (2023 law): maximum insured wage</field><field name="value">70000</field>
+            <field name="date_from">2023-10-31</field>
+            <field name="source">Federal Decree-Law No. 57 of 2023 (citizens first insured from 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa_sup" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA_SUPPORT</field>
+            <field name="name">Pension (2023 law): part of the employer share the government pays</field><field name="value">0.025</field>
+            <field name="date_from">2023-10-31</field>
+            <field name="source">Federal Decree-Law No. 57 of 2023 (citizens first insured from 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa_below" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA_SUPPORT_BELOW</field>
+            <field name="name">Pension (2023 law): the government pays it for an insured wage below</field><field name="value">20000</field>
+            <field name="date_from">2023-10-31</field>
+            <field name="source">Federal Decree-Law No. 57 of 2023 (citizens first insured from 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa99_ee" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA99_EE</field>
+            <field name="name">Pension (1999 law): employee share</field><field name="value">0.05</field>
+            <field name="date_from">2007-01-01</field>
+            <field name="source">Federal Law No. 7 of 1999 and its amendments (citizens insured before 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa99_er" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA99_ER</field>
+            <field name="name">Pension (1999 law): employer share</field><field name="value">0.15</field>
+            <field name="date_from">2007-01-01</field>
+            <field name="source">Federal Law No. 7 of 1999 and its amendments (citizens insured before 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa99_min" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA99_MIN</field>
+            <field name="name">Pension (1999 law): minimum insured wage</field><field name="value">1000</field>
+            <field name="date_from">2007-01-01</field>
+            <field name="source">The published sources do not agree on this limit: confirm it with GPSSA before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa99_max" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA99_MAX</field>
+            <field name="name">Pension (1999 law): maximum insured wage</field><field name="value">50000</field>
+            <field name="date_from">2007-01-01</field>
+            <field name="source">The published sources do not agree on this limit (50,000 or 70,000): confirm it with GPSSA before verifying.</field>
+        </record>
+        <record id="p_ae_gpssa99_sup" model="ncollection.payroll.parameter">
+            <field name="country_code">AE</field><field name="code">AE_GPSSA99_SUPPORT</field>
+            <field name="name">Pension (1999 law): part of the employer share the government pays</field><field name="value">0.025</field>
+            <field name="date_from">2007-01-01</field>
+            <field name="source">Federal Law No. 7 of 1999 and its amendments (citizens insured before 31 October 2023), as announced by GPSSA. Check against the official text before verifying.</field>
+        </record>
+        <record id="scheme_gpssa" model="ncollection.payroll.insurance.scheme">
+            <field name="name">UAE pension, citizens insured from 31 October 2023 (GPSSA)</field>
+            <field name="country_code">AE</field><field name="code">AE_GPSSA</field>
+            <field name="applies_to">nationals</field><field name="wage_basis">contract</field>
+        </record>
+        <record id="scheme_gpssa99" model="ncollection.payroll.insurance.scheme">
+            <field name="name">UAE pension, citizens insured before 31 October 2023 (GPSSA)</field>
+            <field name="country_code">AE</field><field name="code">AE_GPSSA99</field><field name="sequence">20</field>
+            <field name="applies_to">manual</field><field name="wage_basis">contract</field>
+        </record>
+
         <record id="rule_gratuity" model="hr.salary.rule">
             <field name="name">End-of-service gratuity</field><field name="code">AE_GRATUITY</field><field name="sequence">90</field>
-            <field name="category_id" ref="ncollection_payroll.cat_alw"/>
+            <field name="category_id" ref="ncollection_payroll.cat_eos"/>
             <field name="condition_select">python</field>
             <field name="condition_python">result = bool(contract.contract_date_end) and payslip.date_from &lt;= contract.contract_date_end &lt;= payslip.date_to</field>
             <field name="amount_select">code</field>
@@ -52,7 +204,8 @@
             <field name="code">NC_AE</field>
             <field name="company_id" ref="base.main_company"/>
             <field name="parent_id" ref="ncollection_payroll.structure_base"/>
-            <field name="rule_ids" eval="[(6, 0, [ref('rule_gratuity')])]"/>
+            <field name="rule_ids" eval="[(6, 0, [ref('rule_gratuity'), ref('ncollection_payroll.rule_insurance_employee'),
+                ref('ncollection_payroll.rule_insurance_employer')])]"/>
         </record>
     </data>
 </odoo>

@@ -31,6 +31,8 @@
 | Variation: quantities, prices and days | Contracts > Variations | Surveyor; two approvals |
 | Custody: *Pay out*, expenses against it, *Return the rest* | Finance | Engineer asks; Accountant pays |
 | Payment request: four signatures, then *Pay* | Finance > Payment Requests | Engineer; Accountant pays |
+| Site updates: status, progress, notes and photos | Execution > Site Updates | Site Engineer |
+| Bank guarantees and insurance; the responsible person is reminded before the end | Contracts > Guarantees and Insurance | Surveyor or Accountant |
 | Retention release certificate, *Check before closing*, *Close* | contract, project | Manager |
 
 ## Worth knowing
@@ -43,3 +45,16 @@
 - **View** shows the very PDF that *Print* gives. *Excel* gives the same document as a sheet.
 - **Reports** show only what the role may see. The filters apply to the PDF and the Excel file too.
 - **Without Purchase or Inventory** requests are still approved and followed, and no order or stock move is made.
+
+## New in 19.0.1.2.0
+
+- **Dashboard:** the first page: figures of owner contracts and subcontracts, contracts in progress, what waits, what is late.
+- **Measurement:** enter a quantity or a percentage; the other is worked out, with previous, to date and remaining. *Bring in the BOQ
+  items* fills the sheet.
+- **From measurement to certificate:** *Certificate of the accepted work* on an approved measurement.
+- **One invoice for several certificates:** select certificates of one contract in the list, then *One invoice for the selected*.
+- **Correction:** tick *Correction*, write why, and enter what is taken back as a negative quantity.
+- **Work completed:** stops measuring, varying and certifying; retention and collection go on. A manager may reopen the contract.
+- **Advances and retention:** a page of the contract with what is recovered and left of each advance.
+- **Access:** who sees the contract inside the company, who sees it on the portal, and whether amounts are shown there.
+- **Portal:** the other party follows the contract, prints its documents, and sends measurements and variation requests for review.

@@ -5,13 +5,13 @@ Roles are separate and additive. No Odoo administrator, no workspace Owner and n
 | Role | Prepares | Approves by default | Sees |
 |---|---|---|---|
 | Reader | - | - | own projects, no prices |
-| Site Engineer | measurements, material requests, inspections, site expenses, payment requests | - | own projects, no prices |
+| Site Engineer | measurements, material requests, inspections, site expenses, payment requests, their own site updates | - | own projects, no prices |
 | Quality Engineer | inspection plans, inspections, non-conformances | inspection decisions, inspection plans | own projects, no prices |
 | Storekeeper | material movements | - | own projects, no prices |
 | Procurement Officer | material requests, their draft RFQs | - | own projects, resources, no selling prices |
-| Quantity Surveyor | BOQ, contracts, variations, certificates | - | prices, estimates |
+| Quantity Surveyor | BOQ, contracts, variations, certificates, guarantees and insurance | - | prices, estimates |
 | Cost Controller | budgets, remaining cost estimates | - | prices, costs |
-| Project Accountant | accounting policy, invoices, custodies, payments, allocations, recognition | - | prices, costs |
+| Project Accountant | accounting policy, invoices, custodies, payments, allocations, recognition, guarantees and insurance | - | prices, costs |
 | Approver | - | second signature of contracts, variations, certificates; accounting policy | prices |
 | Project Manager | everything of a site | first signature of contracts, BOQs, variations, measurements, certificates | own projects, prices, costs |
 | Construction Manager | opens projects and contracts | budgets, recognition, everything an Approver may | every project of their companies |

@@ -8,7 +8,7 @@ work already certified keeps its price, and a retroactive difference is an adjus
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from .contract import qty_gt
+from .contract import qty_gt, qty_zero
 
 
 class ConstructionVariation(models.Model):
@@ -32,6 +32,7 @@ class ConstructionVariation(models.Model):
                                ('site', 'Site condition')], string='Requested by', default='owner', required=True)
     consultant_reference = fields.Char(string='Consultant decision')
     reason = fields.Text()
+    from_portal = fields.Boolean(string='Sent from the portal', readonly=True, copy=False)
     extension_days = fields.Integer(string='Days added')
     line_ids = fields.One2many('ncollection.construction.variation.line', 'variation_id', copy=True)
     amount_delta = fields.Monetary(string='Effect on value', compute='_compute_effect', store=True,
@@ -66,8 +67,7 @@ class ConstructionVariation(models.Model):
                                          self.date)
 
     def _check_ready(self):
-        if self.contract_id.state != 'approved':
-            raise UserError(self.env._("The contract is not in force."))
+        self.contract_id._require_open()
         if not self.line_ids and not self.extension_days:
             raise UserError(self.env._("The variation changes nothing."))
 
@@ -132,6 +132,11 @@ class ConstructionVariationLine(models.Model):
     unit_price = fields.Float(string='Price', digits='Product Price', groups='ncollection_construction.group_price')
     unit_cost = fields.Float(string='Cost', digits='Product Price', groups='ncollection_construction.group_estimate',
                              help="Empty: the item's current cost.")
+    before_qty = fields.Float(string='Quantity before', compute='_compute_change', digits='Product Unit')
+    after_qty = fields.Float(string='Quantity after', compute='_compute_change', digits='Product Unit')
+    change_type = fields.Selection([('new', 'New item'), ('increase', 'Increase'), ('decrease', 'Decrease'),
+                                    ('omission', 'Omission'), ('rate', 'New price')], string='Type of change',
+                                   compute='_compute_change')
     amount_delta = fields.Monetary(string='Value', compute='_compute_effect', store=True,
                                    groups='ncollection_construction.group_price')
     cost_delta = fields.Monetary(string='Cost effect', compute='_compute_effect', store=True,
@@ -150,6 +155,29 @@ class ConstructionVariationLine(models.Model):
                 + rounding.round(open_qty * (price - now.unit_price))
             line.cost_delta = rounding.round((now.quantity + line.quantity_delta) * cost
                                              - now.quantity * now.unit_cost)
+
+    @api.depends('kind', 'item_id', 'quantity_delta', 'change_price', 'variation_id.state', 'variation_id.boq_id')
+    def _compute_change(self):
+        for line in self:
+            boq = line.variation_id.sudo().boq_id       # once applied, the BOQ it made says what came out
+            if line.kind == 'new':
+                line.before_qty, line.after_qty = 0.0, line.quantity_delta
+            elif boq:
+                same = boq.line_ids.filtered(lambda x, i=line.item_id: x.item_id == i)
+                line.after_qty = sum(same.mapped('quantity'))
+                line.before_qty = line.after_qty - line.quantity_delta
+            else:
+                line.before_qty = line.item_id.planned_qty
+                line.after_qty = line.before_qty + line.quantity_delta
+            unit = line.item_id.uom_id
+            if line.kind == 'new':
+                line.change_type = 'new'
+            elif not line.item_id or qty_zero(unit, line.quantity_delta):
+                line.change_type = 'rate' if line.change_price else False
+            elif line.quantity_delta > 0:
+                line.change_type = 'increase'
+            else:
+                line.change_type = 'decrease' if qty_gt(unit, line.after_qty, 0.0) else 'omission'
 
     @api.constrains('kind', 'item_id', 'code', 'uom_id', 'quantity_delta', 'variation_id')
     def _check_line(self):

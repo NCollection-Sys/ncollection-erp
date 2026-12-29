@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Social insurance schemes: a country is a record and its dated parameters -->
+    <record id="view_insurance_scheme_list" model="ir.ui.view">
+        <field name="name">ncollection.payroll.insurance.scheme.list</field>
+        <field name="model">ncollection.payroll.insurance.scheme</field>
+        <field name="arch" type="xml">
+            <list string="Social insurance schemes">
+                <field name="sequence" widget="handle"/><field name="country_code"/><field name="name"/>
+                <field name="code"/><field name="applies_to"/><field name="wage_basis"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_insurance_scheme_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.insurance.scheme.form</field>
+        <field name="model">ncollection.payroll.insurance.scheme</field>
+        <field name="arch" type="xml">
+            <form string="Social insurance scheme">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Name of the scheme"/></h1></div>
+                    <group>
+                        <group><field name="country_code"/><field name="code"/><field name="active" widget="boolean_toggle"/></group>
+                        <group><field name="applies_to"/><field name="wage_basis"/></group>
+                    </group>
+                    <p class="text-muted">
+                        The shares and the limits of the insured wage are Payroll Parameters whose codes begin with the
+                        code of the scheme: _EE (employee), _ER (employer), _MIN, _MAX. A second branch adds 2: _EE2, _ER2, _MAX2.
+                    </p>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_insurance_scheme_search" model="ir.ui.view">
+        <field name="name">ncollection.payroll.insurance.scheme.search</field>
+        <field name="model">ncollection.payroll.insurance.scheme</field>
+        <field name="arch" type="xml"><search><field name="country_code"/><field name="name"/><field name="code"/></search></field>
+    </record>
+    <record id="action_insurance_scheme" model="ir.actions.act_window">
+        <field name="name">Social Insurance Schemes</field>
+        <field name="res_model">ncollection.payroll.insurance.scheme</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Contract: the same sections on the employee and on the contract template -->
+    <record id="view_employee_form_payroll_benefits" model="ir.ui.view">
+        <field name="name">hr.employee.form.nc.payroll.benefits</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='payroll_information']/group[@name='payroll_group']" position="inside">
+                <group name="nc_payroll_benefits">
+                    <separator string="Allowances"/>
+                    <field name="nc_housing_allowance"/><field name="nc_transport_allowance"/>
+                    <field name="nc_other_allowance"/>
+                    <separator string="Annual Leave"/>
+                    <field name="nc_annual_leave_days" string="Days per year"/>
+                    <separator string="Social Insurance"/>
+                    <field name="nc_insurance_exempt"/>
+                    <field name="nc_insurance_scheme_id" invisible="nc_insurance_exempt" options="{'no_create': True}"
+                           placeholder="By the country and the nationality"/>
+                    <field name="nc_insurance_wage" invisible="nc_insurance_exempt"/>
+                    <separator string="Income Tax"/>
+                    <field name="nc_tax_exempt"/>
+                    <field name="nc_tax_allowance" invisible="nc_tax_exempt"/>
+                    <separator string="End of Service"/>
+                    <field name="nc_eos_scheme"/>
+                    <field name="nc_eos_days" invisible="nc_eos_scheme != 'company'"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- End of service and leave: what the company owes on a date -->
+    <record id="view_payroll_balance_wizard" model="ir.ui.view">
+        <field name="name">ncollection.payroll.balance.wizard.form</field>
+        <field name="model">ncollection.payroll.balance.wizard</field>
+        <field name="arch" type="xml">
+            <form string="End of Service and Leave">
+                <group>
+                    <field name="date"/>
+                    <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"
+                           placeholder="Every employee with a contract"/>
+                    <field name="company_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_show" type="object" string="Show" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_payroll_balance_wizard" model="ir.actions.act_window">
+        <field name="name">End of Service and Leave</field>
+        <field name="res_model">ncollection.payroll.balance.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+    </record>
+    <record id="view_payroll_balance_list" model="ir.ui.view">
+        <field name="name">ncollection.payroll.balance.list</field>
+        <field name="model">ncollection.payroll.balance</field>
+        <field name="arch" type="xml">
+            <list string="End of Service and Leave" create="0" edit="0" delete="0">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="employee_id"/><field name="department_id" optional="hide"/>
+                <field name="date_start" optional="hide"/><field name="date_end" optional="hide"/>
+                <field name="service_years" optional="show"/><field name="wage" optional="hide"/>
+                <field name="eos_due" sum="Total" string="End of service"/>
+                <field name="eos_earned" sum="Total" string="Earned" optional="hide"/>
+                <field name="eos_booked" sum="Total" string="Booked" optional="show"/>
+                <field name="leave_days" string="Leave days"/><field name="leave_due" sum="Total" string="Leave value"/>
+                <field name="leave_booked" sum="Total" optional="hide"/>
+                <field name="loans" sum="Total" string="Loans"/><field name="total_due" sum="Total" string="Total"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_payroll_balance_form" model="ir.ui.view">
+        <field name="name">ncollection.payroll.balance.form</field>
+        <field name="model">ncollection.payroll.balance</field>
+        <field name="arch" type="xml">
+            <form string="End of Service and Leave" create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="employee_id"/></h1></div>
+                    <group>
+                        <group string="Contract">
+                            <field name="date"/><field name="date_start"/><field name="date_end"/>
+                            <field name="service_years"/><field name="wage"/>
+                        </group>
+                        <group string="If leaving on this date">
+                            <field name="eos_due"/><field name="leave_days"/><field name="leave_due"/>
+                            <field name="loans"/><field name="total_due" class="fw-bold"/>
+                        </group>
+                        <group string="In the books">
+                            <field name="eos_earned"/><field name="eos_booked"/><field name="leave_booked"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_payroll_balance" model="ir.actions.act_window">
+        <field name="name">End of Service and Leave</field>
+        <field name="res_model">ncollection.payroll.balance</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('create_uid', '=', uid)]</field>
+    </record>
+</odoo>

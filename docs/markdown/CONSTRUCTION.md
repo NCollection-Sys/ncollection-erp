@@ -15,7 +15,7 @@ goods are Odoo's `stock.move`, costs are Odoo's analytic lines.
 
 ## What it depends on
 
-Declared: `project_account`, `account`, `mail`, `ncollection_core`, `ncollection_branding`, `ncollection_account_core`.
+Declared: `project_account`, `account`, `mail`, `portal`, `ncollection_core`, `ncollection_branding`, `ncollection_account_core`.
 **Entitlement impact:** installing Construction installs Project and Invoicing. The platform's existing rule licenses the
 dependency closure of a sold module, so a plan that names only Construction also opens the Project and Invoicing screens.
 Nothing else is opened.
@@ -25,6 +25,18 @@ Used only while installed, never installed by it: Purchase + Inventory (material
 through their analytic distribution). Each is looked up in the registry; the application was tested without them.
 
 No OCA module and no third-party code was added.
+
+## Screens added in 19.0.1.2.0
+
+Dashboard (the first page), measurement by quantity or percentage with previous / to date / remaining, a certificate from a
+measurement, one invoice for several certificates, corrections, *Completed* contracts, the recovery of each advance, the kind of each
+change on a variation, named users of a contract, the portal (`/my/construction`), and prints in the system's own document design and
+Arabic font. Two switches in Construction settings: one open document per contract (off), progress on the invoice lines (on).
+
+## Added in 19.0.1.3.0
+
+* **Contracts > Guarantees and Insurance** (also on the contract and the project): bank guarantees and policies, with a reminder before the end (D28).
+* **Execution > Site Updates**: the site diary, on Odoo's project updates (D29).
 
 ## Rules the server keeps
 

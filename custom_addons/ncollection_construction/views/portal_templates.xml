@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The pages get plain values from controllers/portal.py, never a record. -->
+    <template id="portal_my_home_construction" name="Construction on My account" inherit_id="portal.portal_my_home" customize_show="True" priority="45">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/project/static/src/img/tasks.svg'"/>
+                <t t-set="title">Construction contracts</t>
+                <t t-set="text">Follow the progress, certificates and variations of your contracts</t>
+                <t t-set="url" t-value="'/my/construction'"/>
+                <t t-set="placeholder_count" t-value="'construction_count'"/>
+            </t>
+        </div>
+    </template>
+    <template id="portal_breadcrumbs_construction" inherit_id="portal.portal_breadcrumbs" priority="45">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'construction'" class="breadcrumb-item active">Construction contracts</li>
+            <t t-if="page_name == 'construction_contract'">
+                <li class="breadcrumb-item"><a href="/my/construction">Construction contracts</a></li>
+                <li class="breadcrumb-item active"><span t-out="contract['name']"/></li>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_progress">
+        <div class="progress" style="height: .5rem;" role="progressbar" t-att-aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100" aria-label="Progress">
+            <div class="progress-bar" t-attf-style="width: #{percent}%; background-color: var(--nc-color-primary, #0D7FA5);"/>
+        </div>
+        <small class="text-muted"><bdi><t t-out="percent"/>%</bdi></small>
+    </template>
+
+    <template id="portal_contracts">
+        <t t-call="portal.portal_layout">
+            <h3 class="my-3">Construction contracts</h3>
+            <form method="get" action="/my/construction" class="row g-2 align-items-end mb-3">
+                <div class="col-sm-4 col-lg-3"><label class="form-label" for="ncc_state">Status</label>
+                    <select id="ncc_state" name="state" class="form-select">
+                        <option value="">All</option>
+                        <option value="approved" t-att-selected="chosen_state == 'approved' or None">In force</option>
+                        <option value="completed" t-att-selected="chosen_state == 'completed' or None">Completed</option>
+                        <option value="closed" t-att-selected="chosen_state == 'closed' or None">Closed</option>
+                    </select></div>
+                <div class="col-sm-4 col-lg-3"><label class="form-label" for="ncc_sort">Sort by</label>
+                    <select id="ncc_sort" name="sortby" class="form-select">
+                        <option value="date">Date</option>
+                        <option value="name" t-att-selected="chosen_sort == 'name' or None">Number</option>
+                        <option value="progress" t-att-selected="chosen_sort == 'progress' or None">Progress</option>
+                    </select></div>
+                <div class="col-auto"><button type="submit" class="btn btn-secondary">Show</button></div>
+            </form>
+            <div t-if="not contracts" class="alert alert-light border" role="status">No contract is shared with you here.</div>
+            <a t-foreach="contracts" t-as="row" t-attf-href="/my/construction/#{row['id']}" class="d-block border rounded-3 p-3 mb-2 text-decoration-none text-reset">
+                <div class="row align-items-center g-2">
+                    <div class="col-md-6"><strong><bdi t-out="row['name']"/> <bdi t-out="row['title']"/></strong>
+                        <div class="text-muted small"><bdi t-out="row['project']"/> · <t t-out="row['state']"/></div></div>
+                    <div class="col-md-3"><bdi t-out="row['value']"/></div>
+                    <div class="col-md-3"><t t-call="ncollection_construction.portal_progress"><t t-set="percent" t-value="row['percent']"/></t></div>
+                </div>
+            </a>
+        </t>
+    </template>
+
+    <template id="portal_contract">
+        <t t-call="portal.portal_layout">
+            <div t-if="error" class="alert alert-danger mt-3" role="alert" t-out="error"/>
+            <div t-if="sent == 'measurement'" class="alert alert-success mt-3" role="status">Your measurement was sent for review.</div>
+            <div t-if="sent == 'variation'" class="alert alert-success mt-3" role="status">Your request was sent.</div>
+            <h3 class="mt-3 mb-1"><bdi t-out="contract['name']"/> <bdi t-out="contract['title']"/></h3>
+            <p class="text-muted"><bdi t-out="contract['project']"/> · <bdi t-out="contract['company']"/> · <t t-out="contract['state']"/>
+                <t t-if="contract['end']"> · Ends on <bdi t-out="contract['end']"/></t></p>
+            <div class="mb-4"><t t-call="ncollection_construction.portal_progress"><t t-set="percent" t-value="contract['percent']"/></t></div>
+            <dl t-if="figures" class="row g-3 border rounded-3 mx-0 pb-3 mb-4">
+                <div t-foreach="figures" t-as="figure" class="col-6 col-md-3">
+                    <dt class="fw-normal text-muted small" t-out="figure[0]"/>
+                    <dd class="mb-0 fs-5 text-nowrap"><bdi t-out="figure[1]"/> <small class="text-muted" t-out="currency"/></dd>
+                </div>
+            </dl>
+
+            <h4>Work items</h4>
+            <form method="post" t-attf-action="/my/construction/#{contract['id']}/measurement">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <t t-set="sending" t-value="may_send and not waiting"/>
+                <div class="table-responsive"><table class="table table-sm align-middle">
+                    <thead><tr><th>Item</th><th>Unit</th><th class="text-end">Contract</th><th class="text-end">Accepted</th>
+                        <th class="text-end">Certified</th><th style="min-width: 7rem">Progress</th><th t-if="sending">This period</th></tr></thead>
+                    <tbody><tr t-foreach="items" t-as="item">
+                        <td><bdi t-out="item['code']"/> <bdi t-out="item['name']"/></td><td t-out="item['unit']"/>
+                        <td class="text-end"><bdi t-out="item['planned']"/></td><td class="text-end"><bdi t-out="item['accepted']"/></td>
+                        <td class="text-end"><bdi t-out="item['certified']"/></td>
+                        <td><t t-call="ncollection_construction.portal_progress"><t t-set="percent" t-value="item['percent']"/></t></td>
+                        <td t-if="sending"><input type="text" inputmode="decimal" class="form-control form-control-sm" style="width: 7rem" t-attf-name="qty_#{item['id']}" t-attf-aria-label="This period: #{item['code']}" t-att-value="entered.get(str(item['id']))"/></td>
+                    </tr></tbody>
+                </table></div>
+                <div t-if="sending" class="mb-4">
+                    <label class="form-label" for="ncc_note">Notes</label>
+                    <textarea id="ncc_note" name="note" class="form-control mb-2" rows="2" maxlength="1000"/>
+                    <button type="submit" class="btn btn-primary">Send the measurement for review</button>
+                </div>
+                <p t-if="may_send and waiting" class="text-muted">Your last measurement is in review. You can send the next one after it.</p>
+            </form>
+
+            <t t-if="measurements"><h4>Site measurements</h4>
+                <div class="table-responsive"><table class="table table-sm">
+                    <thead><tr><th>Number</th><th>Date</th><th>Items</th><th>Status</th><th/></tr></thead>
+                    <tbody><tr t-foreach="measurements" t-as="row"><td t-out="row['name']"/><td t-out="row['date']"/><td t-out="row['count']"/><td t-out="row['state']"/>
+                        <td class="text-end"><a t-if="row['pdf']" t-attf-href="/my/construction/#{contract['id']}/measurement/#{row['id']}/pdf">PDF</a></td></tr></tbody>
+                </table></div></t>
+            <t t-if="certificates"><h4>Payment certificates</h4>
+                <div class="table-responsive"><table class="table table-sm">
+                    <thead><tr><th>Number</th><th>Type</th><th>Date</th><t t-if="figures"><th class="text-end">Net due</th><th class="text-end">Paid</th></t><th/></tr></thead>
+                    <tbody><tr t-foreach="certificates" t-as="row"><td t-out="row['name']"/><td t-out="row['kind']"/><td t-out="row['date']"/>
+                        <t t-if="figures"><td class="text-end"><bdi t-out="row['amount']"/></td><td class="text-end"><bdi t-out="row['paid']"/></td></t>
+                        <td class="text-end"><a t-attf-href="/my/construction/#{contract['id']}/certificate/#{row['id']}/pdf">PDF</a></td></tr></tbody>
+                </table></div></t>
+            <t t-if="variations"><h4>Variations</h4>
+                <div class="table-responsive"><table class="table table-sm">
+                    <thead><tr><th>Number</th><th>Subject</th><th>Date</th><th>Status</th><th t-if="figures" class="text-end">Value</th><th/></tr></thead>
+                    <tbody><tr t-foreach="variations" t-as="row"><td t-out="row['name']"/><td t-out="row['title']"/><td t-out="row['date']"/><td t-out="row['state']"/>
+                        <td t-if="figures" class="text-end"><bdi t-out="row['amount']"/></td>
+                        <td class="text-end"><a t-if="row['pdf']" t-attf-href="/my/construction/#{contract['id']}/variation/#{row['id']}/pdf">PDF</a></td></tr></tbody>
+                </table></div></t>
+            <t t-if="may_send"><h4>Ask for a variation</h4>
+                <form method="post" t-attf-action="/my/construction/#{contract['id']}/variation" class="mb-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="form-label" for="ncc_title">What is asked for</label>
+                    <input id="ncc_title" name="title" class="form-control mb-2" maxlength="200" required="required" t-att-value="entered.get('title')"/>
+                    <label class="form-label" for="ncc_reason">Details and reason</label>
+                    <textarea id="ncc_reason" name="reason" class="form-control mb-2" rows="3" maxlength="4000" required="required"><t t-out="entered.get('reason')"/></textarea>
+                    <button type="submit" class="btn btn-primary">Send the request</button>
+                </form></t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The payment QR codes of an invoice carry no vendor mark in the middle. -->
+    <template id="report_invoice_qr_no_vendor_mark" inherit_id="account.report_invoice_document">
+        <xpath expr="(//img[@id='qrcode_odoo_logo'])[1]" position="replace"/>
+        <xpath expr="//img[@id='qrcode_odoo_logo']" position="replace"/>
+    </template>
+    <template id="report_invoice_qr_preview_no_vendor_mark" inherit_id="account.report_invoice_qr_code_preview">
+        <xpath expr="//img[@id='qrcode_odoo_logo']" position="replace"/>
+    </template>
+</odoo>

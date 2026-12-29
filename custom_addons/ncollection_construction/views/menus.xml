@@ -39,8 +39,9 @@
         <field name="view_id" ref="view_milestone_construction_list"/>
         <field name="sequence">6</field>
     </record>
-    <menuitem id="menu_root" name="Construction" sequence="46" groups="group_reader" web_icon="ncollection_construction,static/description/icon.png" action="action_project"/>
-    <menuitem id="menu_overview" name="Overview" parent="menu_root" sequence="10" action="action_overview" groups="group_cost"/>
+    <menuitem id="menu_root" name="Construction" sequence="46" groups="group_reader" web_icon="ncollection_construction,static/description/icon.png" action="action_dashboard"/>
+    <menuitem id="menu_dashboard" name="Dashboard" parent="menu_root" sequence="5" action="action_dashboard"/>
+    <menuitem id="menu_overview" name="Costs and Forecast" parent="menu_root" sequence="10" action="action_overview" groups="group_cost"/>
     <menuitem id="menu_projects" name="Projects" parent="menu_root" sequence="20"/>
     <menuitem id="menu_projects_project" name="Projects" parent="menu_projects" action="action_project" sequence="10"/>
     <menuitem id="menu_projects_activity" name="Activities" parent="menu_projects" action="action_activity" sequence="20"/>
@@ -53,11 +54,13 @@
     <menuitem id="menu_contracts_variation" name="Variations" parent="menu_contracts" action="action_variation" sequence="50"/>
     <menuitem id="menu_contracts_budget" name="Budgets" parent="menu_contracts" action="action_budget" sequence="60" groups="group_cost"/>
     <menuitem id="menu_contracts_dispute" name="Disputes" parent="menu_contracts" action="action_dispute" sequence="70"/>
+    <menuitem id="menu_contracts_guarantee" name="Guarantees and Insurance" parent="menu_contracts" action="action_guarantee" sequence="75"/>
     <menuitem id="menu_contracts_boq_template" name="BOQ Templates" parent="menu_contracts" action="action_boq_template" sequence="80" groups="group_surveyor"/>
     <menuitem id="menu_execution" name="Execution" parent="menu_root" sequence="40"/>
     <menuitem id="menu_execution_measurement" name="Site Measurements" parent="menu_execution" action="action_measurement" sequence="10"/>
     <menuitem id="menu_execution_certificate_owner" name="Owner Certificates" parent="menu_execution" action="action_certificate_owner" sequence="20"/>
     <menuitem id="menu_execution_certificate_sub" name="Subcontract Certificates" parent="menu_execution" action="action_certificate_sub" sequence="30"/>
+    <menuitem id="menu_execution_site_update" name="Site Updates" parent="menu_execution" action="action_site_update" sequence="35"/>
     <menuitem id="menu_execution_recognition" name="Revenue Recognition" parent="menu_execution" action="action_recognition" sequence="40" groups="group_accountant"/>
     <menuitem id="menu_materials" name="Materials" parent="menu_root" sequence="50"/>
     <menuitem id="menu_materials_procurement" name="Material Plan" parent="menu_materials" action="action_procurement" sequence="10"/>
