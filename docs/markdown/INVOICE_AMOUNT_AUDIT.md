@@ -56,7 +56,7 @@ nothing, journal entries are not audited, posting + payment + credit note behave
 ## 5. Install, rollback, upgrade impact
 
 * Depends on `account` and `ncollection_core`; no OCA dependency, no change to `repos.yml`, no new group.
-* Install on a database: `-i ncollection_account_audit` (it creates one table and one menu: Accounting > Invoice Amount Audit). Rollback: uninstall the module (drops the table; the rows go with it),
+* Install on a database: `-i ncollection_account_audit` (it creates one table; no page and no menu since 19.0.1.3.0). Rollback: uninstall the module (drops the table; the rows go with it),
   or restore the database backup.
 * Because it wraps every invoice and line write, install it on a database only after the owner approves; it adds two small reads of the invoice's amounts per outermost write.
 
@@ -83,4 +83,7 @@ discount / tax edits on posted lines). Until then the audit keeps recording the 
 
 ## 8. Who can read the trail (owner decision, 2026-11-07)
 Accountants (Odoo's `account.group_account_user` and the NCollection `group_role_accountant`) have READ-ONLY access, in addition to Billing / Accounting Manager, Owner and CEO. Company isolation is the same record rule;
-nobody can create, modify or delete an entry (the model refuses write / unlink, the ACL grants no create), and `nc_verify()` is unaffected. Three tests cover it (read, refusal, digest, company, menu).
+nobody can create, modify or delete an entry (the model refuses write / unlink, the ACL grants no create), and `nc_verify()` is unaffected. Tests cover it (read, refusal, digest, company).
+
+**No page (owner, 2026-12-29, 19.0.1.3.0).** The menu Accounting > Invoice Amount Audit, its action and its views were removed: the owner does not need the page. Nothing else changed: every net change of an
+invoice's amounts is still recorded, existing entries are kept, and the same people may still read them (export / API).

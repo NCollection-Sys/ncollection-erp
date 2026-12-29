@@ -257,11 +257,14 @@ class TestInvoiceAmountAudit(AccountTestInvoicingCommon):
             seen = self.Audit.with_user(accountant).with_company(other).search([('res_id', '=', invoice.id)])
             self.assertFalse(seen, accountant.login)
 
-    def test_the_menu_is_offered_to_accountants_and_not_to_a_plain_user(self):
-        menu = self.env.ref('ncollection_account_audit.menu_nc_invoice_audit')
-        for accountant in self._accountants():
-            self.assertIn(menu.id, self.env['ir.ui.menu'].with_user(accountant)._visible_menu_ids(), accountant.login)
-        self.assertNotIn(menu.id, self.env['ir.ui.menu'].with_user(self.plain)._visible_menu_ids())
+    def test_no_page_and_no_menu_while_the_trail_goes_on(self):
+        """The page was removed (owner, 2026-12-29); recording was not."""
+        actions = self.env['ir.actions.act_window'].search([('res_model', '=', 'ncollection.invoice.audit')])
+        self.assertFalse(actions)
+        self.assertFalse(self.env.ref('ncollection_account_audit.menu_nc_invoice_audit', raise_if_not_found=False))
+        invoice = self._invoice((100.0,))
+        invoice.invoice_line_ids[0].price_unit = 150.0
+        self.assertEqual(len(self._entries(invoice)), 2)
 
     def test_another_company_cannot_see_the_entries(self):
         invoice = self._invoice((100.0,))

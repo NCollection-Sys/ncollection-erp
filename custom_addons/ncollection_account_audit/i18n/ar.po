@@ -18,7 +18,6 @@ msgstr "الحدث"
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__move_id
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__move_id
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_search
 msgid "Invoice"
 msgstr "الفاتورة"
 
@@ -63,7 +62,6 @@ msgstr "العملة"
 #. module: ncollection_account_audit
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_audit__user_id
 #: model:ir.model.fields,field_description:ncollection_account_audit.field_ncollection_invoice_header_audit__user_id
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_search
 msgid "User"
 msgstr "المستخدم"
 
@@ -138,19 +136,16 @@ msgstr "البصمة"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields.selection,name:ncollection_account_audit.selection__ncollection_invoice_audit__event__created
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_search
 msgid "Created"
 msgstr "أُنشئت"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields.selection,name:ncollection_account_audit.selection__ncollection_invoice_audit__event__amount_changed
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_search
 msgid "Amount changed"
 msgstr "تغيّر المبلغ"
 
 #. module: ncollection_account_audit
 #: model:ir.model.fields.selection,name:ncollection_account_audit.selection__ncollection_invoice_audit__event__deleted
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_search
 msgid "Deleted"
 msgstr "حُذفت"
 
@@ -158,32 +153,6 @@ msgstr "حُذفت"
 #: model:ir.model,name:ncollection_account_audit.model_ncollection_invoice_audit
 msgid "Invoice amount audit entry"
 msgstr "سجل تدقيق مبلغ الفاتورة"
-
-#. module: ncollection_account_audit
-#: model:ir.actions.act_window,name:ncollection_account_audit.action_nc_invoice_audit
-#: model:ir.ui.menu,name:ncollection_account_audit.menu_nc_invoice_audit
-msgid "Invoice Amount Audit"
-msgstr "تدقيق مبالغ الفواتير"
-
-#. module: ncollection_account_audit
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_list
-msgid "Old"
-msgstr "قبل"
-
-#. module: ncollection_account_audit
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_list
-msgid "New"
-msgstr "بعد"
-
-#. module: ncollection_account_audit
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_form
-msgid "Before"
-msgstr "قبل"
-
-#. module: ncollection_account_audit
-#: model_terms:ir.ui.view,arch_db:ncollection_account_audit.view_nc_invoice_audit_form
-msgid "After"
-msgstr "بعد"
 
 #. module: ncollection_account_audit
 #. odoo-python
