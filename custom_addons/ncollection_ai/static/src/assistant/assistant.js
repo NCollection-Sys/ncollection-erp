@@ -1,14 +1,16 @@
 /** @odoo-module **/
-import { Component, onWillUnmount, useEffect, useExternalListener, useRef, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, useEffect, useExternalListener, useRef, useState } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { localization } from "@web/core/l10n/localization";
+import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { useBus, useService } from "@web/core/utils/hooks";
+import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { renderMarkdownSubset } from "./markdown";
 
 const MAX_FILE = 8 * 1024 * 1024;
@@ -132,13 +134,13 @@ export class NcAiPanel extends Component {
         );
         useEffect(
             (open) => {
-                document.body.classList.toggle("nc-ai-open", Boolean(open));
+                document.body.classList.toggle("nc-ai-open", Boolean(open && !this.state.page));
                 if (open) {
                     this.local.where = this.ai.lookingAt();
                     this.input.el?.focus({ preventScroll: true });
                 }
             },
-            () => [this.state.open && this.state.enabled]
+            () => [this.isShown && this.state.enabled]
         );
         useEffect(
             () => {
@@ -152,6 +154,12 @@ export class NcAiPanel extends Component {
         onWillUnmount(() => document.body.classList.remove("nc-ai-open"));
     }
 
+    get isShown() {
+        return this.state.open && !this.state.page;
+    }
+    hour(message) {
+        return deserializeDateTime(message.create_date).toLocaleString({ hour: "numeric", minute: "2-digit" });
+    }
     // Tool results are the workspace's own traffic, not part of the talk.
     get shown() {
         return this.state.messages.filter(
@@ -278,6 +286,9 @@ export class NcAiPanel extends Component {
             await this.ai.search("");
         }
     }
+    fullPage() {
+        this.action.doAction("ncollection_ai.action_ai_home");
+    }
     async openConversation(id) {
         await this.ai.load(id);
         this.local.list = false;
@@ -306,6 +317,7 @@ export class NcAiPanel extends Component {
         browser.setTimeout(() => (this.local.copied = false), 1500);
     }
     openCard(card) {
+        this.state.open = !this.env.isSmall;
         this.action.doAction({
             type: "ir.actions.act_window", res_model: card.model, target: "current", name: card.title,
             ...(card.ids.length === 1 ? { res_id: card.ids[0], views: [[false, "form"]] }
@@ -314,6 +326,35 @@ export class NcAiPanel extends Component {
     }
 }
 
+/** The application: the same talk as the panel, on a page of its own. */
+export class NcAiPage extends NcAiPanel {
+    static template = "ncollection_ai.Page";
+    static props = { ...standardActionServiceProps };
+
+    setup() {
+        super.setup();
+        this.local.ready = false;
+        this.state.page = true;
+        this.state.open = false;
+        onWillStart(() => {
+            this.env.config.setDisplayName("AI");
+            // Not awaited: the page opens at once, and says so when the service does not answer.
+            this.ai.refresh().catch(() => {}).then(() => { this.local.ready = true; });
+        });
+        onWillUnmount(() => { this.state.page = false; });
+    }
+    get isShown() {
+        return this.local.ready;
+    }
+    onPanelKeydown() {}
+    startNew() {
+        this.ai.fresh();
+        this.local.list = false;
+        this.input.el?.focus();
+    }
+}
+
+registry.category("actions").add("ncollection_ai.home", NcAiPage);
 registry.category("systray").add("ncollection_ai.button", { Component: NcAiButton }, { sequence: 21 });
 registry.category("main_components").add("NcAiFloat", { Component: NcAiFloat });
 registry.category("main_components").add("NcAiPanel", { Component: NcAiPanel });

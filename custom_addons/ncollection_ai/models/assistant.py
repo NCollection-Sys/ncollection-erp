@@ -160,11 +160,19 @@ class Assistant(models.AbstractModel):
     def _finance(self):
         return any(self.env.user.has_group(g) for g in _ALLOWED_GROUPS)
 
+    @api.model
+    def _licensed(self):
+        """The application is sold on its own: installed is not enough, the workspace's plan must carry it. The rows of
+        its models are refused by the licence ring; this answers for the abstract services, which have no rows."""
+        return 'ncollection_ai' not in self.env['ir.ui.menu']._ncollection_unlicensed_natives()
+
     def _free_text(self):
         return self.env['ncollection.ai.question']._free_text_enabled()
 
     def _require(self):
         """Internal users only; without free text, only the people the ready questions are for."""
+        if not self._licensed():
+            raise AccessError(self.env._("The AI assistant is not part of this workspace's plan."))
         if not self.env.user._is_internal() or not (self._free_text() or self._finance()):
             raise AccessError(self.env._("The AI assistant is not switched on for you on this workspace."))
 
@@ -179,6 +187,8 @@ class Assistant(models.AbstractModel):
     @api.model
     def get_state(self, looking_at=None):
         """What the panel needs to draw itself. Never raises: it is asked on every page load."""
+        if not self._licensed():
+            return {'enabled': False}
         free, finance = self._free_text(), self._finance()
         if not self.env.user._is_internal() or not (free or finance):
             return {'enabled': False}

@@ -1653,3 +1653,60 @@ msgstr "«%(value)s» يطابق %(count)s من سجلات %(kind)s. ابحث و
 #: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
 msgid "View"
 msgstr "عرض"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/app/assistant_app.xml:0
+#: model:ir.ui.menu,name:ncollection_ai.menu_agents
+msgid "Agents"
+msgstr "الوكلاء"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/app/assistant_app.xml:0
+msgid "An administrator can switch it on under Service and Options."
+msgstr "يمكن للمسؤول تفعيله من «الخدمة والخيارات»."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/app/assistant_app.js:0
+msgid "Hello %s, how can I help?"
+msgstr "أهلًا %s، كيف أساعدك؟"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/app/assistant_app.xml:0
+msgid "Recent conversations"
+msgstr "آخر المحادثات"
+
+#. module: ncollection_ai
+#: model:ir.ui.menu,name:ncollection_ai.menu_readiness
+msgid "Service and Options"
+msgstr "الخدمة والخيارات"
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/assistant.py:0
+#: code:addons/ncollection_ai/models/gateway_client.py:0
+msgid "The AI assistant is not part of this workspace's plan."
+msgstr "المساعد الذكي ليس ضمن باقة مساحة العمل هذه."
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/app/assistant_app.xml:0
+msgid "The assistant is not switched on for you"
+msgstr "المساعد غير مفعّل لك"
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/app/assistant_app.xml:0
+msgid "Your conversations will show here. Only you can see them."
+msgstr "ستظهر محادثاتك هنا، ولا يراها أحد غيرك."
+
+
+#. module: ncollection_ai
+#. odoo-javascript
+#: code:addons/ncollection_ai/static/src/assistant/assistant.xml:0
+msgid "Full page"
+msgstr "صفحة كاملة"
+

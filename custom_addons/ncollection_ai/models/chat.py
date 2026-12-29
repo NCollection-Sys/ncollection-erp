@@ -171,7 +171,8 @@ class AiChat(models.AbstractModel):
         rows on every route change to throw them away is the small version of
         the dashboard-goes-slow pattern _HISTORY_LIMIT's comment warns about.
         """
-        if not any(self.env.user.has_group(g) for g in _ALLOWED_GROUPS):
+        if not self.env['ncollection.ai.assistant']._licensed() \
+                or not any(self.env.user.has_group(g) for g in _ALLOWED_GROUPS):
             return {'enabled': False}
 
         catalog = _prompt_catalog()

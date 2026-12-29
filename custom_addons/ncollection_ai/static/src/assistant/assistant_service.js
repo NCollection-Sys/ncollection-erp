@@ -15,7 +15,7 @@ export const ncAiService = {
     dependencies: ["orm", "action", "notification", "ui"],
     start(env, { orm, action, notification, ui }) {
         const state = reactive({
-            enabled: false, open: false, freeText: false, external: false,
+            enabled: false, open: false, page: false, freeText: false, external: false,
             suggestions: [], agents: [], agentId: false, conversations: [],
             id: false, name: "", messages: [], deep: false,
             showSteps: browser.localStorage.getItem("nc_ai_steps") !== "0",
@@ -60,9 +60,8 @@ export const ncAiService = {
                     state.messages.push(...got.messages);
                     more = got.more;
                     for (const wanted of got.actions.slice(-1)) {
-                        if (ui.isSmall) {
-                            state.open = false;
-                        }
+                        // Leaving the chat page for a screen it opened: the talk goes on beside that screen.
+                        state.open = !ui.isSmall;
                         await action.doAction(wanted);
                     }
                     changed = true;
@@ -74,7 +73,7 @@ export const ncAiService = {
             } finally {
                 if (mine === run) {
                     state.busy = false;
-                    state.unread = changed && !state.open;
+                    state.unread = changed && !state.open && !state.page;
                 }
             }
         }
@@ -83,6 +82,9 @@ export const ncAiService = {
             state,
             lookingAt,
             async toggle(open = !state.open) {
+                if (state.page) {
+                    return; // the whole page is the assistant already
+                }
                 state.open = open;
                 state.unread = false;
                 browser.localStorage.setItem(KEY, open && !ui.isSmall ? "1" : "0");

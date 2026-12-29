@@ -78,6 +78,7 @@ const LOOKS = {
     project: ["srv", "project"],
     calendar: ["pro", "calendar"],
     mail: ["pro", "discuss"],
+    ncollection_ai: ["pro", "ai"],
     ncollection_approvals: ["pro", "approvals"],
     ncollection_audit: ["pro", "auditlog"],
     ncollection_core: ["pro", "summary"],

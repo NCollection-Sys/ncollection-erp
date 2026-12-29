@@ -9,3 +9,4 @@ from . import test_chat_hardening
 from . import test_ai_topics
 from . import test_ai_origin
 from . import test_assistant
+from . import test_licensing

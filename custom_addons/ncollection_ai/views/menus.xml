@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No menu on purpose (owner, 2026-12-29): the assistant is reached from the top bar and the round button, and its
+         administration stays under Settings. This is the full-page chat the panel's "Full page" button opens. -->
+    <record id="action_ai_home" model="ir.actions.client">
+        <field name="name">AI</field>
+        <field name="tag">ncollection_ai.home</field>
+        <field name="path">assistant</field>
+    </record>
+</odoo>

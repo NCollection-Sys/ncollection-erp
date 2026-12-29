@@ -157,6 +157,9 @@ class AiGatewayClient(models.AbstractModel):
         return self._signed(path, body)
 
     def _signed(self, path, body):
+        # Every call to the model passes here, whichever screen or old endpoint asked.
+        if not self.env['ncollection.ai.assistant']._licensed():
+            raise UserError(self.env._("The AI assistant is not part of this workspace's plan."))
         """The POST for ``path``, signed as THIS database."""
         master = os.environ.get(_GATEWAY_KEY_ENV, '')
         if not master:

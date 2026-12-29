@@ -19,7 +19,7 @@
     </t>
 
     <t t-name="ncollection_ai.Float">
-        <button t-if="state.enabled and !state.open" class="nc-ai-float" t-att-style="style" t-att-title="title" t-att-aria-label="title"
+        <button t-if="state.enabled and !state.open and !state.page" class="nc-ai-float" t-att-style="style" t-att-title="title" t-att-aria-label="title"
                 t-on-pointerdown="onPointerDown" t-on-pointermove="onPointerMove" t-on-pointerup="onPointerUp"
                 t-on-pointercancel="onPointerUp" t-on-click="onClick">
             <t t-call="ncollection_ai.Spark"/>
@@ -28,126 +28,165 @@
     </t>
 
     <t t-name="ncollection_ai.Panel">
-        <aside t-if="state.enabled and state.open" class="nc-ai" role="complementary" aria-label="Assistant" t-on-keydown="onPanelKeydown">
+        <aside t-if="state.enabled and state.open and !state.page" class="nc-ai" role="complementary" aria-label="Assistant" t-on-keydown="onPanelKeydown">
             <header class="nc-ai__head">
                 <button class="nc-ai__icon" t-on-click="showList" title="Conversations" aria-label="Conversations"
                         t-att-aria-pressed="local.list ? 'true' : 'false'"><i class="fa fa-bars"/></button>
                 <strong class="nc-ai__title" t-esc="local.list ? titleList : (state.name or titleNew)"/>
                 <button class="nc-ai__icon" t-on-click="() => { this.ai.fresh(); this.local.list = false; }" title="New conversation"
                         aria-label="New conversation"><i class="fa fa-pencil-square-o"/></button>
+                <button class="nc-ai__icon" t-on-click="fullPage" title="Full page" aria-label="Full page"><i class="fa fa-expand"/></button>
                 <button class="nc-ai__icon" t-on-click="() => this.ai.toggle(false)" title="Close" aria-label="Close"><i class="fa fa-times"/></button>
             </header>
 
-            <div t-if="local.list" class="nc-ai__list">
-                <input type="search" class="nc-ai__search" placeholder="Search conversations" aria-label="Search conversations"
-                       t-on-input="(ev) => this.ai.search(ev.target.value)"/>
-                <p t-if="!state.conversations.length" class="nc-ai__quiet">No conversations yet.</p>
-                <div t-foreach="state.conversations" t-as="item" t-key="item.id" class="nc-ai__row" t-att-class="{ 'is-current': item.id === state.id }">
-                    <input t-if="local.renaming === item.id" class="nc-ai__search" t-att-value="item.name" aria-label="Name"
-                           t-on-keydown.stop="(ev) => ev.key === 'Enter' and ev.target.blur()" t-on-blur="(ev) => this.rename(item, ev)"/>
-                    <button t-else="" class="nc-ai__open" t-on-click="() => this.openConversation(item.id)"><t t-esc="item.name"/></button>
-                    <button class="nc-ai__icon" t-att-class="{ 'is-on': item.favourite }" t-on-click="() => this.ai.favourite(item)" title="Favourite"
-                            aria-label="Favourite"><i t-att-class="item.favourite ? 'fa fa-star' : 'fa fa-star-o'"/></button>
-                    <button class="nc-ai__icon" t-on-click="() => this.local.renaming = item.id" title="Rename" aria-label="Rename"><i class="fa fa-pencil"/></button>
-                    <button class="nc-ai__icon" t-on-click="() => this.askRemove(item)" title="Delete" aria-label="Delete"><i class="fa fa-trash-o"/></button>
-                </div>
-            </div>
-
-            <t t-else="">
-                <div class="nc-ai__talk" t-ref="messages">
-                    <div t-if="!state.messages.length" class="nc-ai__hello">
-                        <span class="nc-ai__mark"><t t-call="ncollection_ai.Spark"/></span>
-                        <h2>How can I help?</h2>
-                        <p>I look things up, open screens, read reports and prepare records. I save nothing until you confirm it.</p>
-                    </div>
-                    <t t-foreach="shown" t-as="msg" t-key="msg.id">
-                        <div t-if="msg.role === 'user'" class="nc-ai__me">
-                            <span t-foreach="msg.files" t-as="file" t-key="file_index" class="nc-ai__file"><i class="fa fa-paperclip"/> <bdi t-esc="file"/></span>
-                            <span dir="auto" t-esc="msg.body"/>
-                        </div>
-                        <div t-else="" class="nc-ai__answer">
-                            <ul t-if="state.showSteps and msg.steps.length" class="nc-ai__steps">
-                                <li t-foreach="msg.steps" t-as="step" t-key="step_index" t-att-class="{ 'is-failed': !step.ok }">
-                                    <i t-att-class="step.ok ? 'fa fa-check' : 'fa fa-exclamation-circle'"/><span t-esc="step.label"/>
-                                </li>
-                            </ul>
-                            <div t-if="msg.body !== '-'" class="nc-ai__text" t-out="render_(msg)"/>
-                            <section t-foreach="msg.cards" t-as="card" t-key="card.key" class="nc-ai__card" t-attf-class="is-{{card.state}}">
-                                <h3 t-esc="cardTitle(card)"/>
-                                <p t-if="card.reason" class="nc-ai__quiet" t-esc="card.reason"/>
-                                <p t-if="card.records" class="nc-ai__names"><t t-esc="card.records.join(' · ')"/><t t-if="card.count > card.records.length"> …</t></p>
-                                <dl>
-                                    <t t-foreach="card.lines" t-as="line" t-key="line_index">
-                                        <dt t-esc="line.label"/>
-                                        <dd><t t-if="line.old"><del t-esc="line.old"/> <i class="nc-ai__arrow"/> </t><span dir="auto" t-esc="line.new or '—'"/></dd>
-                                    </t>
-                                </dl>
-                                <footer t-if="card.state === 'pending'">
-                                    <button class="btn btn-primary btn-sm" t-att-disabled="state.busy" t-on-click="() => this.ai.resolve(msg, card, true)">
-                                        <t t-if="card.kind === 'create'">Create</t><t t-else="">Save the change</t></button>
-                                    <button class="btn btn-secondary btn-sm" t-att-disabled="state.busy" t-on-click="() => this.ai.resolve(msg, card, false)">Cancel</button>
-                                </footer>
-                                <footer t-elif="card.state === 'done'"><i class="fa fa-check-circle text-success"/> Saved
-                                    <button class="btn btn-link btn-sm" t-on-click="() => this.openCard(card)">View</button></footer>
-                                <footer t-elif="card.state === 'declined'" class="nc-ai__quiet">Cancelled, nothing was saved</footer>
-                                <footer t-else="" class="text-danger">Not saved: <t t-esc="card.message"/></footer>
-                            </section>
-                            <div t-if="msg.body !== '-'" class="nc-ai__tools">
-                                <button class="nc-ai__icon" t-on-click="() => this.copy(msg)" title="Copy" aria-label="Copy"><i t-att-class="local.copied === msg.id ? 'fa fa-check' : 'fa fa-clone'"/></button>
-                                <button t-if="local.where and local.where.id" class="nc-ai__icon" t-on-click="() => this.ai.logNote(msg)" title="Add to the record as a note"
-                                        aria-label="Add to the record as a note"><i class="fa fa-sticky-note-o"/></button>
-                                <span t-if="msg.origin === 'demo'" class="nc-ai__origin">Demo mode: a summary of your data, not an AI model</span>
-                                <span t-elif="msg.model_name" class="nc-ai__origin">AI can be wrong. Check important figures.</span>
-                            </div>
-                        </div>
-                    </t>
-                    <div t-if="state.busy" class="nc-ai__working" role="status"><span/><span/><span/><em>Working…</em></div>
-                    <div t-if="state.error" class="nc-ai__error" role="alert"><span t-esc="state.error"/>
-                        <button t-if="state.id" class="btn btn-link btn-sm" t-on-click="() => this.ai.retry()">Try again</button></div>
-                </div>
-
-                <div t-if="!state.busy and !state.messages.length and state.suggestions.length" class="nc-ai__ideas">
-                    <button t-foreach="state.suggestions" t-as="idea" t-key="idea_index" t-on-click="() => this.suggest(idea)" t-esc="idea.label"/>
-                </div>
-
-                <form t-if="state.freeText" class="nc-ai__form" t-on-submit.prevent="submit" t-on-dragover.prevent="() => {}"
-                      t-on-drop.prevent="(ev) => this.addFiles(ev.dataTransfer.files)">
-                    <div t-if="local.files.length" class="nc-ai__files">
-                        <span t-foreach="local.files" t-as="file" t-key="file_index" class="nc-ai__file"><i class="fa fa-paperclip"/> <bdi t-esc="file.name"/>
-                            <button type="button" class="nc-ai__icon" t-on-click="() => this.local.files.splice(file_index, 1)" title="Remove" aria-label="Remove"><i class="fa fa-times"/></button></span>
-                        <small t-if="state.external and local.files.some((f) => f.raw)" class="nc-ai__quiet">A picture is sent to the AI provider as it is, with the names in it.</small>
-                    </div>
-                    <p t-if="local.notice" class="nc-ai__quiet text-danger" t-esc="local.notice"/>
-                    <textarea t-ref="input" rows="1" dir="auto" t-model="local.text" t-on-input="grow" t-on-keydown="onKeydown" t-on-paste="onPaste"
-                              maxlength="2000" placeholder="Ask, or say what to do…" aria-label="Ask, or say what to do"/>
-                    <div class="nc-ai__bar">
-                        <input type="file" multiple="1" class="d-none" t-ref="file" accept="image/*,.pdf,.xlsx,.csv,.txt,.md,.json,.xml"
-                               t-on-change="(ev) => this.addFiles(ev.target.files)"/>
-                        <button type="button" class="nc-ai__icon" t-on-click="() => this.file.el.click()" title="Attach files" aria-label="Attach files"><i class="fa fa-paperclip"/></button>
-                        <button t-if="canListen" type="button" class="nc-ai__icon" t-att-class="{ 'is-on': local.listening }" t-on-click="listen"
-                                title="Speak (your browser's own speech recognition)" aria-label="Speak"><i class="fa fa-microphone"/></button>
-                        <Dropdown position="'top-start'">
-                            <button type="button" class="nc-ai__icon" title="Options" aria-label="Options"><i class="fa fa-sliders"/></button>
-                            <t t-set-slot="content">
-                                <DropdownItem closingMode="'none'" onSelected="() => this.ai.toggleSteps()"><i t-att-class="state.showSteps ? 'fa fa-fw fa-check' : 'fa fa-fw'"/> Show steps</DropdownItem>
-                                <DropdownItem closingMode="'none'" onSelected="() => { this.state.deep = !this.state.deep; }"><i t-att-class="state.deep ? 'fa fa-fw fa-check' : 'fa fa-fw'"/> Think longer</DropdownItem>
-                            </t>
-                        </Dropdown>
-                        <Dropdown t-if="state.agents.length > 1" position="'top-start'">
-                            <button type="button" class="nc-ai__agent" t-att-disabled="!!state.id" title="Agent"><t t-esc="(agent or state.agents[0]).name"/> <i class="fa fa-angle-up"/></button>
-                            <t t-set-slot="content">
-                                <DropdownItem t-foreach="state.agents" t-as="item" t-key="item.id" onSelected="() => { this.state.agentId = item.id; }">
-                                    <div t-esc="item.name"/><small class="text-muted" t-esc="item.description"/></DropdownItem>
-                            </t>
-                        </Dropdown>
-                        <span class="flex-grow-1"/>
-                        <button t-if="state.busy" type="button" class="nc-ai__send" t-on-click="() => this.ai.stop()" title="Stop" aria-label="Stop"><i class="fa fa-stop"/></button>
-                        <button t-else="" type="submit" class="nc-ai__send" t-att-disabled="!local.text.trim()" title="Send" aria-label="Send"><i class="fa fa-arrow-up"/></button>
-                    </div>
-                </form>
-                <p t-else="" class="nc-ai__quiet nc-ai__closed">Only the ready questions above are switched on for this workspace.</p>
-            </t>
+            <t t-if="local.list" t-call="ncollection_ai.List"/>
+            <t t-else="" t-call="ncollection_ai.Talk"/>
         </aside>
+    </t>
+
+    <t t-name="ncollection_ai.List">
+            <div class="nc-ai__list">
+            <input type="search" class="nc-ai__search" placeholder="Search conversations" aria-label="Search conversations"
+                   t-on-input="(ev) => this.ai.search(ev.target.value)"/>
+            <p t-if="!state.conversations.length" class="nc-ai__quiet">No conversations yet.</p>
+            <div t-foreach="state.conversations" t-as="item" t-key="item.id" class="nc-ai__row" t-att-class="{ 'is-current': item.id === state.id }">
+                <input t-if="local.renaming === item.id" class="nc-ai__search" t-att-value="item.name" aria-label="Name"
+                       t-on-keydown.stop="(ev) => ev.key === 'Enter' and ev.target.blur()" t-on-blur="(ev) => this.rename(item, ev)"/>
+                <button t-else="" class="nc-ai__open" t-on-click="() => this.openConversation(item.id)"><t t-esc="item.name"/></button>
+                <button class="nc-ai__icon" t-att-class="{ 'is-on': item.favourite }" t-on-click="() => this.ai.favourite(item)" title="Favourite"
+                        aria-label="Favourite"><i t-att-class="item.favourite ? 'fa fa-star' : 'fa fa-star-o'"/></button>
+                <button class="nc-ai__icon" t-on-click="() => this.local.renaming = item.id" title="Rename" aria-label="Rename"><i class="fa fa-pencil"/></button>
+                <button class="nc-ai__icon" t-on-click="() => this.askRemove(item)" title="Delete" aria-label="Delete"><i class="fa fa-trash-o"/></button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ncollection_ai.Talk">
+                <div class="nc-ai__talk" t-ref="messages">
+            <div t-if="!state.messages.length" class="nc-ai__hello">
+                <span class="nc-ai__mark"><t t-call="ncollection_ai.Spark"/></span>
+                <h2>How can I help?</h2>
+                <p>I look things up, open screens, read reports and prepare records. I save nothing until you confirm it.</p>
+            </div>
+            <t t-foreach="shown" t-as="msg" t-key="msg.id">
+                <div t-if="msg.role === 'user'" class="nc-ai__me">
+                    <span t-foreach="msg.files" t-as="file" t-key="file_index" class="nc-ai__file"><i class="fa fa-paperclip"/> <bdi t-esc="file"/></span>
+                    <span dir="auto" t-esc="msg.body"/>
+                    <time class="nc-ai__at" t-if="msg.create_date" t-esc="hour(msg)"/>
+                </div>
+                <div t-else="" class="nc-ai__answer" t-att-class="{ 'is-steps': msg.body === '-' and !msg.cards.length }">
+                    <span class="nc-ai__face" aria-hidden="true"><t t-call="ncollection_ai.Spark"/></span>
+                    <div class="nc-ai__said">
+                    <ul t-if="state.showSteps and msg.steps.length" class="nc-ai__steps">
+                        <li t-foreach="msg.steps" t-as="step" t-key="step_index" t-att-class="{ 'is-failed': !step.ok }">
+                            <i t-att-class="step.ok ? 'fa fa-check' : 'fa fa-exclamation-circle'"/><span t-esc="step.label"/>
+                        </li>
+                    </ul>
+                    <div t-if="msg.body !== '-'" class="nc-ai__text"><div dir="auto" t-out="render_(msg)"/><time class="nc-ai__at" t-if="msg.create_date" t-esc="hour(msg)"/></div>
+                    <section t-foreach="msg.cards" t-as="card" t-key="card.key" class="nc-ai__card" t-attf-class="is-{{card.state}}">
+                        <h3 t-esc="cardTitle(card)"/>
+                        <p t-if="card.reason" class="nc-ai__quiet" t-esc="card.reason"/>
+                        <p t-if="card.records" class="nc-ai__names"><t t-esc="card.records.join(' · ')"/><t t-if="card.count > card.records.length"> …</t></p>
+                        <dl>
+                            <t t-foreach="card.lines" t-as="line" t-key="line_index">
+                                <dt t-esc="line.label"/>
+                                <dd><t t-if="line.old"><del t-esc="line.old"/> <i class="nc-ai__arrow"/> </t><span dir="auto" t-esc="line.new or '—'"/></dd>
+                            </t>
+                        </dl>
+                        <footer t-if="card.state === 'pending'">
+                            <button class="btn btn-primary btn-sm" t-att-disabled="state.busy" t-on-click="() => this.ai.resolve(msg, card, true)">
+                                <t t-if="card.kind === 'create'">Create</t><t t-else="">Save the change</t></button>
+                            <button class="btn btn-secondary btn-sm" t-att-disabled="state.busy" t-on-click="() => this.ai.resolve(msg, card, false)">Cancel</button>
+                        </footer>
+                        <footer t-elif="card.state === 'done'"><i class="fa fa-check-circle text-success"/> Saved
+                            <button class="btn btn-link btn-sm" t-on-click="() => this.openCard(card)">View</button></footer>
+                        <footer t-elif="card.state === 'declined'" class="nc-ai__quiet">Cancelled, nothing was saved</footer>
+                        <footer t-else="" class="text-danger">Not saved: <t t-esc="card.message"/></footer>
+                    </section>
+                    <div t-if="msg.body !== '-'" class="nc-ai__tools">
+                        <button class="nc-ai__icon" t-on-click="() => this.copy(msg)" title="Copy" aria-label="Copy"><i t-att-class="local.copied === msg.id ? 'fa fa-check' : 'fa fa-clone'"/></button>
+                        <button t-if="local.where and local.where.id" class="nc-ai__icon" t-on-click="() => this.ai.logNote(msg)" title="Add to the record as a note"
+                                aria-label="Add to the record as a note"><i class="fa fa-sticky-note-o"/></button>
+                        <span t-if="msg.origin === 'demo'" class="nc-ai__origin">Demo mode: a summary of your data, not an AI model</span>
+                        <span t-elif="msg.model_name" class="nc-ai__origin">AI can be wrong. Check important figures.</span>
+                    </div>
+                    </div>
+                </div>
+            </t>
+            <div t-if="state.busy" class="nc-ai__answer" role="status"><span class="nc-ai__face" aria-hidden="true"><t t-call="ncollection_ai.Spark"/></span>
+                <div class="nc-ai__working"><span/><span/><span/><em>Working…</em></div></div>
+            <div t-if="state.error" class="nc-ai__error" role="alert"><span t-esc="state.error"/>
+                <button t-if="state.id" class="btn btn-link btn-sm" t-on-click="() => this.ai.retry()">Try again</button></div>
+        </div>
+
+        <div t-if="!state.busy and !state.messages.length and state.suggestions.length" class="nc-ai__ideas">
+            <button t-foreach="state.suggestions" t-as="idea" t-key="idea_index" t-on-click="() => this.suggest(idea)" t-esc="idea.label"/>
+        </div>
+
+        <form t-if="state.freeText" class="nc-ai__form" t-on-submit.prevent="submit" t-on-dragover.prevent="() => {}"
+              t-on-drop.prevent="(ev) => this.addFiles(ev.dataTransfer.files)">
+            <div t-if="local.files.length" class="nc-ai__files">
+                <span t-foreach="local.files" t-as="file" t-key="file_index" class="nc-ai__file"><i class="fa fa-paperclip"/> <bdi t-esc="file.name"/>
+                    <button type="button" class="nc-ai__icon" t-on-click="() => this.local.files.splice(file_index, 1)" title="Remove" aria-label="Remove"><i class="fa fa-times"/></button></span>
+                <small t-if="state.external and local.files.some((f) => f.raw)" class="nc-ai__quiet">A picture is sent to the AI provider as it is, with the names in it.</small>
+            </div>
+            <p t-if="local.notice" class="nc-ai__quiet text-danger" t-esc="local.notice"/>
+            <textarea t-ref="input" rows="1" dir="auto" t-model="local.text" t-on-input="grow" t-on-keydown="onKeydown" t-on-paste="onPaste"
+                      maxlength="2000" placeholder="Ask, or say what to do…" aria-label="Ask, or say what to do"/>
+            <div class="nc-ai__bar">
+                <input type="file" multiple="1" class="d-none" t-ref="file" accept="image/*,.pdf,.xlsx,.csv,.txt,.md,.json,.xml"
+                       t-on-change="(ev) => this.addFiles(ev.target.files)"/>
+                <button type="button" class="nc-ai__icon" t-on-click="() => this.file.el.click()" title="Attach files" aria-label="Attach files"><i class="fa fa-paperclip"/></button>
+                <button t-if="canListen" type="button" class="nc-ai__icon" t-att-class="{ 'is-on': local.listening }" t-on-click="listen"
+                        title="Speak (your browser's own speech recognition)" aria-label="Speak"><i class="fa fa-microphone"/></button>
+                <Dropdown position="'top-start'">
+                    <button type="button" class="nc-ai__icon" title="Options" aria-label="Options"><i class="fa fa-sliders"/></button>
+                    <t t-set-slot="content">
+                        <DropdownItem closingMode="'none'" onSelected="() => this.ai.toggleSteps()"><i t-att-class="state.showSteps ? 'fa fa-fw fa-check' : 'fa fa-fw'"/> Show steps</DropdownItem>
+                        <DropdownItem closingMode="'none'" onSelected="() => { this.state.deep = !this.state.deep; }"><i t-att-class="state.deep ? 'fa fa-fw fa-check' : 'fa fa-fw'"/> Think longer</DropdownItem>
+                    </t>
+                </Dropdown>
+                <Dropdown t-if="state.agents.length > 1" position="'top-start'">
+                    <button type="button" class="nc-ai__agent" t-att-disabled="!!state.id" title="Agent"><t t-esc="(agent or state.agents[0]).name"/> <i class="fa fa-angle-up"/></button>
+                    <t t-set-slot="content">
+                        <DropdownItem t-foreach="state.agents" t-as="item" t-key="item.id" onSelected="() => { this.state.agentId = item.id; }">
+                            <div t-esc="item.name"/><small class="text-muted" t-esc="item.description"/></DropdownItem>
+                    </t>
+                </Dropdown>
+                <span class="flex-grow-1"/>
+                <button t-if="state.busy" type="button" class="nc-ai__send" t-on-click="() => this.ai.stop()" title="Stop" aria-label="Stop"><i class="fa fa-stop"/></button>
+                <button t-else="" type="submit" class="nc-ai__send" t-att-disabled="!local.text.trim()" title="Send" aria-label="Send"><i class="fa fa-arrow-up"/></button>
+            </div>
+        </form>
+        <p t-else="" class="nc-ai__quiet nc-ai__closed">Only the ready questions above are switched on for this workspace.</p>
+    </t>
+
+    <!-- The application's own page: the conversations at the side, the chat in the middle. -->
+    <t t-name="ncollection_ai.Page">
+        <div class="nc-ai is-page" t-att-class="{ 'is-list': local.list }">
+            <div t-if="local.ready and !state.enabled" class="nc-ai__hello">
+                <span class="nc-ai__mark"><t t-call="ncollection_ai.Spark"/></span>
+                <h2>The assistant is not switched on for you</h2>
+                <p>An administrator can switch it on under Service and Options.</p>
+            </div>
+            <t t-elif="local.ready">
+                <nav class="nc-ai__side" aria-label="Conversations">
+                    <button class="btn btn-primary" t-on-click="startNew"><i class="fa fa-plus"/> New conversation</button>
+                    <t t-call="ncollection_ai.List"/>
+                </nav>
+                <section class="nc-ai__chat">
+                    <header class="nc-ai__head">
+                        <button class="nc-ai__icon nc-ai__burger" t-on-click="showList" title="Conversations" aria-label="Conversations"
+                                t-att-aria-pressed="local.list ? 'true' : 'false'"><i class="fa fa-bars"/></button>
+                        <span class="nc-ai__face" aria-hidden="true"><t t-call="ncollection_ai.Spark"/></span>
+                        <div class="nc-ai__title"><strong t-esc="state.name or (agent or state.agents[0] or {}).name or titleNew"/>
+                            <small t-if="(agent or state.agents[0])" t-esc="(agent or state.agents[0]).description"/></div>
+                        <button class="nc-ai__icon nc-ai__burger" t-on-click="startNew" title="New conversation" aria-label="New conversation"><i class="fa fa-pencil-square-o"/></button>
+                    </header>
+                    <t t-call="ncollection_ai.Talk"/>
+                </section>
+            </t>
+        </div>
     </t>
 
 </templates>
