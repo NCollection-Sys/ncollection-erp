@@ -60,11 +60,11 @@ test.describe('Tenant Administration (platform)', () => {
       { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.o_form_view .o_notebook', { timeout: 60_000 });
     const tabs = (await page.locator('.o_notebook .nav-link').allInnerTexts()).map((t) => t.trim());
-    // 'Domains' and the two access pages are inserted by separate inherited views, so their relative order follows
+    // 'Domains', 'AI Assistant' and the two access pages are inserted by separate inherited views, so their relative order follows
     // the database's install / upgrade history. The set of sections and where the form starts and ends do not.
     expect(tabs.slice(0, 2)).toEqual(['Overview', 'Subscription']);
-    expect([...tabs.slice(2, 5)].sort()).toEqual(['Domains', 'Settings Policy', 'Users & Access']);
-    expect(tabs.slice(5)).toEqual(['Platform Access', 'System', 'Modules', 'Configuration Sync']);
+    expect([...tabs.slice(2, 6)].sort()).toEqual(['AI Assistant', 'Domains', 'Settings Policy', 'Users & Access']);
+    expect(tabs.slice(6)).toEqual(['Platform Access', 'System', 'Modules', 'Configuration Sync']);
     await page.locator('.o_notebook .nav-link', { hasText: 'Users & Access' }).click();
     await expect(page.locator('.o_notebook')).toContainText(`e2eadm${STAMP}`);
     await expect(page.locator('.o_notebook')).toContainText('once its workspace has been provisioned');
