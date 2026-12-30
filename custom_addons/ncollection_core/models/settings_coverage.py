@@ -278,7 +278,11 @@ class SettingsCoverage(models.AbstractModel):
                             vals[companion] = first.id       # e.g. the rounding method cash rounding needs
                     elif fill_all and cfield.type == 'char':
                         vals[companion] = 'bmM='             # e.g. the key and secret (base64) a map switch follows
-                form.write(vals)
+                if fill_all:
+                    # the page saves a NEW record; Events' own write() of its map secret fails on an existing one
+                    form = form.create(vals)
+                else:
+                    form.write(vals)
                 keep = {s: form[s].id for s in selectors if form[s]}
                 form.execute()
                 self.env.invalidate_all()
