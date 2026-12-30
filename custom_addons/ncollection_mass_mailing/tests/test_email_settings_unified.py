@@ -28,7 +28,9 @@ class TestEmailSettingsUnified(TransactionCase):
     def test_general_settings_keeps_one_link_and_no_second_server_buttons(self):
         arch = self._arch()
         emails = arch.xpath("//block[@id='emails']")[0]
-        self.assertFalse(emails.xpath('.//field'), 'General Settings > Emails still edits a value')
+        # Odoo's Events puts its Google Maps key into this block: not an e-mail setting
+        edits = [f.get('name') for f in emails.xpath('.//field') if 'google_maps' not in f.get('name')]
+        self.assertFalse(edits, 'General Settings > Emails still edits a value')
         self.assertTrue(emails.xpath(".//setting[@id='nc_email_settings_moved']//button"))
         outgoing = "//button[@name='%d']" % self.env.ref('base.action_ir_mail_server_list').id
         self.assertEqual(len(arch.xpath(outgoing)), 1, 'more than one Outgoing Mail Servers entry point')
