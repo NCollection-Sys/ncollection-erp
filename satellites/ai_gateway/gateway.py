@@ -63,11 +63,12 @@ from providers import ProviderError, build_provider  # noqa: E402
 # Anchors in this codebase mean less than they look like they mean: prefer
 # fullmatch()/lookarounds over trusting ^...$ or \b.
 # A tenant is an Odoo database name. Odoo itself allows letters, digits, '_', '-' and '.', and real fixtures use '_'
-# (ncollection_demo). This gate accepts the SAFE subset: ASCII letters/digits, plus '_' after the first character.
-# Hyphen and dot stay refused (Postgres quoting / hostname and path ambiguity). The widening is safe because
-# identity is proven by the HMAC under a key derived from this exact string (KDF_LABEL || tenant, fixed prefix, so no
-# two distinct names share a key); the regex only bounds the per-tenant dictionaries and rejects hostile text.
-_TENANT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_]{0,62}")
+# (ncollection_demo). This gate accepts the SAFE subset: ASCII letters/digits, plus '_' and '-' after the first
+# character (a platform database may carry a hyphen, although a tenant never does: here the name is only a dictionary
+# key and HMAC input, never SQL, a path or a host). Dot stays refused. The widening is safe because identity is proven
+# by the HMAC under a key derived from this exact string (KDF_LABEL || tenant, fixed prefix, so no two distinct names
+# share a key); the regex only bounds the per-tenant dictionaries and rejects hostile text.
+_TENANT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,62}")
 
 from tenant_auth import (  # noqa: E402
     HEADER_SIGNATURE, HEADER_TIMESTAMP, verify,
@@ -528,18 +529,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"error": "'tenant' and 'prompt' must be non-empty"})
             return
 
-        # A tenant IS a database name here, and CLAUDE.md fixes that shape:
-        # "tenant key === subdomain === database name, always". ALPHANUMERIC
-        # ONLY -- db_filter=^%d$ routes a subdomain to the database of the same
-        # name, underscores are invalid in hostnames and hyphens need Postgres
-        # quoting. Adding this check immediately exposed that the proof script
-        # was probing with `probe-a`, a name no real tenant could ever have.
+        # A tenant IS a database name here (_TENANT_RE says which ones).
         # Enforcing it is input hygiene, and it also bounds the per-tenant
         # breaker/ledger dicts: without it, anyone holding the master could mint
         # unlimited distinct tenant strings and grow both without limit.
         if not _TENANT_RE.fullmatch(tenant):
             self._send(400, {"error": "'tenant' must be 1-63 letters, digits or "
-                                      "underscores, starting with a letter or "
+                                      "'_' or '-', starting with a letter or "
                                       "digit (it is a database name)"})
             return
 

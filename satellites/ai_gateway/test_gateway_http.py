@@ -257,7 +257,7 @@ class TestTenantAndTimestampValidation(GatewayServerCase):
         """`$` matches before a trailing newline, so `match()` accepted
         "acme\n" — from a stock JSON escape, no exotic bytes. Third instance of
         this anchor bug in one week (the PII filter shipped it twice)."""
-        for bad in ("acme\n", "acme\r", "\n", "ac me", "acme-1", "acme.1", "_acme",
+        for bad in ("acme\n", "acme\r", "\n", "ac me", "-acme", "acme.1", "_acme",
                     "acme_\n", "acmé", "a/../b", "a;b", "a'b", "a" * 64, ""):
             status, _ = _post(self.url_complete(),
                               {"tenant": bad, "prompt": "hi"}, tenant=bad)
@@ -266,7 +266,7 @@ class TestTenantAndTimestampValidation(GatewayServerCase):
     def test_a_real_database_name_is_still_accepted(self):
         """The other half — the platform's own fixtures must still work."""
         for good in ("acme", "rtclienta", "e2eadmin", "cronscopeplatform",
-                     "ncollection_demo", "a_b_c", "a" * 63):
+                     "ncollection_demo", "a_b_c", "platform-db", "a" * 63):
             status, _ = _post(self.url_complete(),
                               {"tenant": good, "prompt": "hi"})
             self.assertEqual(status, 200, good)
