@@ -5760,3 +5760,9 @@ msgstr "الطلبات"
 #: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
 msgid "Read On"
 msgstr "آخر قراءة"
+
+#. module: ncollection_saas
+#. odoo-python
+#: code:addons/ncollection_saas/models/ai_allowance.py:0
+msgid "Only a platform administrator can change the AI limit."
+msgstr "مدير المنصة فقط يمكنه تغيير حد الذكاء الاصطناعي."

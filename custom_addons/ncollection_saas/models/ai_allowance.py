@@ -9,7 +9,7 @@ code said it accepts the key. What the company used comes back on the answer of 
 question, answer or record of the tenant is read. The provider's key is not here: it is on the server, with the
 gateway (docs/markdown/AI_ASSISTANT.md)."""
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from .tenant_admin import _PLATFORM_GROUP
 
@@ -168,6 +168,10 @@ class ResConfigSettings(models.TransientModel):
     def set_values(self):
         tenants = self.env['ncollection.tenant']
         before = tenants._nc_ai_default_limit()
+        # Rule 4: hidden on the page for everybody else, and refused here
+        if not self.env.su and not self.env.user.has_group(_PLATFORM_GROUP) \
+                and any(abs(record.nc_ai_default_limit_usd - before) > 0.001 for record in self):
+            raise AccessError(self.env._("Only a platform administrator can change the AI limit."))
         result = super().set_values()
         if tenants._nc_ai_default_limit() != before:
             tenants.sudo().search([('database_status', '=', 'ready'), ('nc_ai_own_limit', '=', False)])._nc_ai_resync()

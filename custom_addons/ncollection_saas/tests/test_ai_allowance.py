@@ -108,3 +108,9 @@ class TestAiAllowance(TransactionCase):
             self.tenant.with_user(person).read(['nc_ai_used_usd'])
         with self.assertRaises(AccessError):
             self.tenant.with_user(person).action_nc_ai_read()
+        # the settings page is open to a workspace's own administrator as well: not this figure
+        owner = new_test_user(self.env, 'aiallowowner', groups='ncollection_core.group_role_owner')
+        Settings = self.env['res.config.settings'].with_user(owner)
+        with self.assertRaisesRegex(AccessError, 'platform administrator'):
+            Settings.create({'nc_ai_default_limit_usd': 900}).set_values()
+        self.assertEqual(self.Tenant._nc_ai_default_limit(), 5)
