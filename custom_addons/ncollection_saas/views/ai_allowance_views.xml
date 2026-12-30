@@ -78,7 +78,7 @@
         <field name="inherit_id" ref="ncollection_saas.view_ncollection_saas_config_settings"/>
         <field name="arch" type="xml">
             <xpath expr="//app[@name='ncollection_saas']" position="inside">
-                <block title="AI Assistant" groups="ncollection_subscription.group_platform_admin">
+                <block title="AI Assistant" groups="base.group_system,ncollection_subscription.group_platform_admin">
                     <setting id="nc_ai_default_limit" string="Limit per company"
                              help="What a company may spend on the AI provider in a month, in US dollars. One company may have more or less: open it under Tenants, AI Assistant tab.">
                         <field name="nc_ai_default_limit_usd"/>

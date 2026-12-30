@@ -150,6 +150,7 @@ msgstr "وضع تجريبي: ملخص لبياناتك وليس نموذج ذك�
 #: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__display_name
 #: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_tools__display_name
 #: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_usage__display_name
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_workspace_config__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
 
@@ -173,6 +174,7 @@ msgstr "الأسئلة المكتوبة يدويًا معطّلة في مساح�
 #: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__id
 #: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_tools__id
 #: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_usage__id
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_workspace_config__id
 msgid "ID"
 msgstr "المعرّف"
 
