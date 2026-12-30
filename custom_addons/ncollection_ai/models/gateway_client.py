@@ -39,6 +39,8 @@ import urllib.request
 from odoo import api, models
 from odoo.exceptions import UserError
 
+from .. import usage_ledger
+
 # Mirrors the satellite's own bounds (satellites/ai_gateway/providers.py), which
 # in turn mirror config_sync.py. Three copies of one number would drift; the
 # comment is the link until there is a shared config surface worth building.
@@ -124,16 +126,15 @@ class AiGatewayClient(models.AbstractModel):
     @api.model
     def _chat(self, system, messages, tools, max_tokens=4096, deep=False):
         """One turn of a conversation with tools. ``system``, ``messages`` and ``tools`` are already SANITISED."""
-        body = json.dumps({
-            'tenant': self.env.cr.dbname, 'system': system, 'messages': messages, 'tools': tools,
-            'max_tokens': max_tokens * (3 if deep else 1), 'deep': bool(deep), 'external_ok': self._external_ok(),
-        }, default=str).encode('utf-8')
-        request = self._signed('/v1/chat', body)
+        request = self._signed('/v1/chat', {
+            'system': system, 'messages': messages, 'tools': tools, 'max_tokens': max_tokens * (3 if deep else 1),
+            'deep': bool(deep)})
         try:
             with urllib.request.urlopen(request, timeout=_CHAT_TIMEOUT) as response:
                 reply = json.loads(response.read(_MAX_CHAT_BYTES).decode('utf-8'))
                 if not isinstance(reply.get('content'), list):
                     raise ValueError
+                self._book(reply)
                 return reply
         except urllib.error.HTTPError as exc:
             raise UserError(self._http_error_message(exc)) from None
@@ -148,17 +149,16 @@ class AiGatewayClient(models.AbstractModel):
         # The tenant name identifies the budget bucket. env.cr.dbname IS the
         # tenant on this platform (db-per-tenant), so there is nothing to look
         # up and nothing a caller could spoof by passing the wrong value.
-        body = json.dumps({
-            'tenant': self.env.cr.dbname,
-            'prompt': prompt,
-            'max_tokens': max_tokens,
-            'external_ok': self._external_ok(),
-        }).encode('utf-8')
-        return self._signed(path, body)
+        return self._signed(path, {'prompt': prompt, 'max_tokens': max_tokens})
 
-    def _signed(self, path, body):
+    def _book(self, answer):
+        """Count what the gateway says a call cost."""
+        usage_ledger.add(self.env.registry, answer.get('usage') if isinstance(answer, dict) else None)
+
+    def _signed(self, path, payload):
         """The POST for ``path``, signed as THIS database. Every call to the model passes here, whichever screen or
-        old endpoint asked, so this is where a workspace without the application is refused."""
+        old endpoint asked, so this is where a workspace without the application, or without anything left of its
+        monthly allowance, is refused."""
         if not self.env['ncollection.ai.assistant']._licensed():
             raise UserError(self.env._("The AI assistant is not part of this workspace's plan."))
         master = os.environ.get(_GATEWAY_KEY_ENV, '')
@@ -168,6 +168,9 @@ class AiGatewayClient(models.AbstractModel):
             raise UserError(self.env._(
                 "The AI assistant is not available on this workspace yet. Nothing was sent. "
                 "A Workspace Administrator can see why under Settings > AI Assistant."))
+        body = json.dumps(dict(
+            payload, tenant=self.env.cr.dbname, external_ok=self._external_ok(),
+            allowance_usd=round(self.env['ncollection.ai.usage']._left(), 6)), default=str).encode('utf-8')
         timestamp = '%d' % int(time.time())
         return urllib.request.Request(
             '%s%s' % (self._base_url(), path), data=body, method='POST',
@@ -182,8 +185,12 @@ class AiGatewayClient(models.AbstractModel):
         """The gateway's own friendly error text (it carries no tenant content)."""
         try:
             detail = json.loads(exc.read().decode('utf-8'))
+            if detail.get('usage', {}).get('cost_usd'):
+                self._book(detail)   # no answer, but the provider may have done the work
+            if detail.get('error') == 'ai_allowance_exhausted':
+                return self.env['ncollection.ai.usage']._used_up()
             return detail.get('message') or detail.get('error')
-        except (ValueError, OSError):
+        except (ValueError, OSError, AttributeError):
             return 'HTTP %s' % exc.code
 
     @api.model
@@ -220,12 +227,15 @@ class AiGatewayClient(models.AbstractModel):
             'cut_off': self.env._(
                 "The AI answer was cut off before it finished. Nothing was saved."),
         }
-        return self._stream_events(response, messages)
+        registry = self.env.registry   # booked when the answer ends, after the request's cursor is closed
+        return self._stream_events(response, messages, lambda usage: usage_ledger.add(registry, usage))
 
     @staticmethod
-    def _stream_events(response, messages):
+    def _stream_events(response, messages, book=None):
         total = 0
         finished = False
+        # An answer that is cut never says what it cost: the most it could have cost is booked instead.
+        usage = {}
         try:
             with response:
                 while True:
@@ -241,11 +251,18 @@ class AiGatewayClient(models.AbstractModel):
                         raise UserError(messages['unreadable']) from None
                     if event.get('error'):
                         raise UserError(event.get('message') or messages['provider'])
+                    if event.get('start'):
+                        usage = {'cost_usd': event.get('reserve_usd')}
+                        continue
                     if event.get('done'):
                         finished = True
+                        usage = event.get('usage')
                     yield event
         except OSError:
             raise UserError(messages['unreadable']) from None
+        finally:
+            if book:
+                book(usage)
         if not finished:
             raise UserError(messages['cut_off'])
 
@@ -261,30 +278,21 @@ class AiGatewayClient(models.AbstractModel):
         # The tenant name identifies the budget bucket. env.cr.dbname IS the
         # tenant on this platform (db-per-tenant), so there is nothing to look
         # up and nothing a caller could spoof by passing the wrong value.
-        body = json.dumps({
-            'tenant': self.env.cr.dbname,
-            'prompt': prompt,
-            'max_tokens': max_tokens,
-            'external_ok': self._external_ok(),
-        }).encode('utf-8')
-
         # Signed as THIS database, and refused where the plan leaves the assistant out: the one door of every call.
-        request = self._signed('/v1/complete', body)
+        request = self._signed('/v1/complete', {'prompt': prompt, 'max_tokens': max_tokens})
 
         try:
             with urllib.request.urlopen(request, timeout=_TIMEOUT) as response:
-                return json.loads(
+                reply = json.loads(
                     response.read(_MAX_RESPONSE_BYTES).decode('utf-8'))
+            self._book(reply)
+            return reply
         except urllib.error.HTTPError as exc:
             # The gateway's error bodies are deliberately friendly and carry no
             # tenant content (P5-T02), so surfacing the message is safe and
             # useful — a user hitting their AI allowance should be told that,
             # not shown a stack trace.
-            try:
-                detail = json.loads(exc.read().decode('utf-8'))
-                message = detail.get('message') or detail.get('error')
-            except (ValueError, OSError):
-                message = 'HTTP %s' % exc.code
+            message = self._http_error_message(exc)
             # NOT wrapped in self.env._(): `message` is the gateway's own
             # error text, so there is no msgid for it in any catalogue and
             # the call was a no-op that read as though it did something.

@@ -39,3 +39,5 @@ from . import einvoice_health
 # UAE e-invoicing: the per-tenant switch on the tenant form (the gated override behind two buttons).
 from . import einvoicing_switch
 from . import einvoicing_sandbox
+# The AI assistant: how much each company may use in a month, and what it used.
+from . import ai_allowance

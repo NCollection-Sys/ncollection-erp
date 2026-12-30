@@ -23,10 +23,9 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from . import ai_topics
+from .usage import EXTERNAL_PARAM, FREE_TEXT_PARAM
 from .gateway_client import _GATEWAY_KEY_ENV, _HEADER_SIGNATURE, _HEADER_TIMESTAMP, _sign
 
-FREE_TEXT_PARAM = 'ncollection_ai.enable_free_text_questions'
-EXTERNAL_PARAM = 'ncollection_ai.external_provider_authorized'
 _TIMEOUT = 5
 
 
@@ -48,6 +47,9 @@ class AiReadiness(models.TransientModel):  # pylint: disable=no-wizard-in-models
     mode = fields.Selection([('unavailable', 'Unavailable'), ('demo', 'Demo (mock provider, no real model)'),
                              ('live', 'Live model')], readonly=True)
     notes = fields.Text(readonly=True)
+    limit_usd = fields.Float(string='Allowance per month (USD)', digits=(16, 2), readonly=True)
+    used_usd = fields.Float(string='Used this month (USD)', digits=(16, 4), readonly=True)
+    requests = fields.Integer(string='Calls to the model this month', readonly=True)
 
     @api.model
     def _nc_check_admin(self):
@@ -109,6 +111,12 @@ class AiReadiness(models.TransientModel):  # pylint: disable=no-wizard-in-models
         live = state['reachable'] and state['authenticated'] and state['tools_ready']
         state['mode'] = 'unavailable' if not live else ('live' if state['real_provider'] and
                                                         state['external_authorized'] else 'demo')
+        usage = self.env['ncollection.ai.usage']
+        month = usage._summary()
+        state.update(limit_usd=usage._limit(), used_usd=month['cost_usd'], requests=month['requests'])
+        if state['used_usd'] >= state['limit_usd']:
+            notes.append(usage._used_up() if state['limit_usd'] else self.env._(
+                "The AI assistant is stopped for this company."))
         state['notes'] = '\n'.join(notes)
         return state
 

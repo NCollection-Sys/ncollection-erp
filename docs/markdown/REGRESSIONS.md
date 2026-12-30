@@ -1369,3 +1369,19 @@ parts and rolled back.
 **Rule of thumb.** An upgrade that changes no data can still break behaviour: a rehearsal must use the application, not only
 compare its tables. Test on the Odoo build production runs: `odoo:19` is a moving tag, and a local image four months older
 hid two template and access differences.
+
+## R-046 — An Owner switched off the licence sync account, and a licensed application never appeared ✅ GUARDED
+
+**Symptom.** Production, 2026-12-29: the platform added an application to a tenant, the install job succeeded, the Owner held
+the right, and the application was not shown. The sync job said *done*.
+
+**Root cause.** The user picker of another form (an employee's user, "Search More") opens the workspace's user list without the
+filter that hides platform accounts, and that list has a Deactivate button. The Owner archived "Config Sync (platform)" there.
+From then on every push answered 401 (*Invalid apikey*), so the tenant kept its old licence list; a suspension would not have
+arrived either.
+
+**Guard.** `res.users` refuses to archive, reactivate, rename or delete a platform account for everybody but the real superuser
+(`_nc_refuse_platform_account_change`). `ncollection_core/tests/test_platform_accounts.py`.
+
+**Rule of thumb.** Hiding a record from one action's list protects nothing: the same model opens from every relation to it. When
+an application is licensed but not shown, read the tenant's *Config Sync* state before the job's.

@@ -32,6 +32,11 @@
                             <field name="free_text"/>
                             <field name="external_authorized"/>
                         </group>
+                        <group string="Monthly allowance">
+                            <field name="used_usd"/>
+                            <field name="limit_usd"/>
+                            <field name="requests"/>
+                        </group>
                     </group>
                     <field name="notes" invisible="not notes" nolabel="1"/>
                     <p class="text-muted">Each state is checked separately; the identity check never calls the model and

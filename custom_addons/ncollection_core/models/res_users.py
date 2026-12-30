@@ -158,8 +158,35 @@ class ResUsers(models.Model):
     def _nc_proxy_keys(vals):
         return {'nc_platform_proxy', 'nc_platform_ref'} & set(vals)
 
+    def _nc_platform_accounts(self):
+        """The accounts of this database that belong to the platform, not to the workspace: the service accounts
+        (licence sync, scheduler, e-invoicing) and the platform administrators' entry proxies."""
+        return self.sudo().filtered(lambda user: user.nc_platform_proxy or user.login == '__system__'
+                                    or (user.login or '').endswith(_SERVICE_LOGIN_SUFFIX))
+
+    def _nc_refuse_platform_account_change(self, vals=None):
+        """Nobody in the workspace archives, reactivates, renames or deletes a platform account (no ``vals``: delete).
+
+        An Owner once archived the licence sync account from a user picker: every later sync answered 401, so an
+        application the platform had just licensed stayed hidden, and a suspension would not have arrived either.
+        Only the REAL superuser may (provisioning, the platform's own shell): ``sudo()`` keeps the acting user.
+        """
+        if self.env.uid == SUPERUSER_ID or (vals is not None and not {'active', 'login'} & set(vals)):
+            return
+        for user in self._nc_platform_accounts():
+            if vals is None or ('active' in vals and bool(vals['active']) != user.active) \
+                    or ('login' in vals and vals['login'] != user.login):
+                raise AccessError(self.env._(
+                    "The account '%s' belongs to the system and keeps this workspace connected to its subscription. "
+                    "It cannot be deactivated, renamed or deleted here.", user.name))
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_platform_account(self):
+        self._nc_refuse_platform_account_change()
+
     def write(self, vals):
         self._nc_refuse_credentials_from_proxy([vals])
+        self._nc_refuse_platform_account_change(vals)
         # `readonly=True` is only a UI hint: a tenant admin must not be able to mark a real user as a proxy (it would
         # leave the seat count) or create/alter a proxy by hand. Only the entry flow (the REAL superuser: env.su is
         # not enough, workspace code runs sudo() for tenant users and sudo() keeps the acting user) may.

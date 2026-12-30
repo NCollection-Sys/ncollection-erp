@@ -290,6 +290,12 @@ Superuser, Website placeholder); `ncollection_saas/scripts/provisioning/verify_t
 tenant, real HTTP, 30 checks including "the temporary password signs in, is then forced to change, and no table of either database holds it");
 Playwright specs under `e2e/tests/`.
 
+## Platform accounts are out of the workspace's reach
+
+The accounts under `@ncollection.internal` (licence sync, scheduler, e-invoicing service) and the platform administrators'
+entry proxies belong to the platform. `res.users.write` / `unlink` refuse to deactivate, reactivate, rename or delete one for
+everybody but the real superuser, `sudo()` included, whichever screen the call comes from (REGRESSIONS.md R-046).
+
 ## Known limits
 
 * A typed password is held in a transient row between the form save and the button; it is cleared first thing in the action.

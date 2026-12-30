@@ -9,3 +9,5 @@ access_nc_ai_agent_admin,nc.ai.agent admin,model_ncollection_ai_agent,ncollectio
 access_nc_ai_agent_system,nc.ai.agent system,model_ncollection_ai_agent,base.group_system,1,1,1,1
 access_ai_readiness_admin,ncollection.ai.readiness.admin,model_ncollection_ai_readiness,ncollection_core.group_tenant_admin,1,1,1,0
 access_ai_readiness_system,ncollection.ai.readiness.system,model_ncollection_ai_readiness,base.group_system,1,1,1,0
+access_nc_ai_usage_admin,nc.ai.usage admin,model_ncollection_ai_usage,ncollection_core.group_tenant_admin,1,0,0,0
+access_nc_ai_usage_system,nc.ai.usage system,model_ncollection_ai_usage,base.group_system,1,0,0,0

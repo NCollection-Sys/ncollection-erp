@@ -8,7 +8,7 @@
     'name': 'AI',
     'summary': 'The assistant: agents and tools that work with the rights of '
                'the person asking, changes only after a confirmation card',
-    'version': '19.0.2.2.0',
+    'version': '19.0.2.3.0',
     'category': 'Productivity',
     'author': 'NCollection',
     'license': 'LGPL-3',

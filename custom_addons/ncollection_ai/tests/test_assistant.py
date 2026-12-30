@@ -83,6 +83,16 @@ class TestAssistant(TransactionCase):
     def _results(self, sent):
         return [b for m in sent[-1]['messages'] for b in m['content'] if b['type'] == 'tool_result']
 
+    def test_what_was_already_sent_is_sent_again_unchanged(self):
+        """A name first seen in a result must not renumber the company and the person in the instructions."""
+        self.env['res.partner'].create([{'name': 'Zeta Client %s' % i} for i in range(3)])
+        sent = self._script([('search_records', {'model': 'res.partner', 'fields': ['name'],
+                                                 'domain': [['name', 'like', 'Zeta Client']]})], 'Three.')
+        self._talk('who are they?')
+        self.assertIn('PARTNER_', self._results(sent)[0]['content'])
+        self.assertEqual(sent[1]['system'], sent[0]['system'])
+        self.assertEqual(sent[1]['messages'][:1], sent[0]['messages'])
+
     # ------------------------------------------------------------ saving
     def test_nothing_is_saved_before_the_person_confirms(self):
         self._script([('create_record', {'model': 'res.partner', 'values': {'name': 'New Client'}})], 'Done.')

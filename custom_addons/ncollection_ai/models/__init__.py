@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from . import pii
 from . import context_builder
+from . import usage
 from . import gateway_client
 from . import ai_question
 # P5-T05. domain_schema declares no model — it is pure stdlib, and that is the

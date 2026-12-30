@@ -45,11 +45,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import credentials  # noqa: E402
 from chat import BadChat, check_chat, estimate_tokens  # noqa: E402
 from limits import (  # noqa: E402
     BudgetExceeded, BudgetLedger, CircuitBreaker, CircuitOpen, RateLimited,
     TenantLimits,
 )
+from pricing import Pricing, UnknownPrice  # noqa: E402
 from providers import ProviderError, build_provider  # noqa: E402
 # A database name under db_filter=^%d$ — see the check in do_POST.
 # fullmatch(), NOT match(). Python's `$` matches end-of-string OR immediately
@@ -95,13 +97,31 @@ def _limits_from_env(env: dict) -> TenantLimits:
     )
 
 
+class AllowanceExhausted(RuntimeError):
+    """What is left of the workspace's monthly allowance does not cover this call."""
+
+
+def _may_be_billed(exc: ProviderError) -> bool:
+    """Did the provider possibly do the work although no answer came? A refusal (HTTP status) and a connection that
+    was never made cost nothing; a deadline or an answer cut in the middle may be on the bill."""
+    text = str(exc)
+    return "returned HTTP" not in text and ("unreachable" not in text or "timed out" in text or "Timeout" in text)
+
+
 class Gateway:
     """Provider + controls. Separated from the HTTP layer so it is testable
     without binding a socket."""
 
     def __init__(self, env: dict | None = None) -> None:
         env = os.environ if env is None else env
-        self.provider = build_provider(env)
+        self._breakers: dict[str, CircuitBreaker] = {}
+        self._breakers_lock = threading.Lock()
+        self._env = dict(env)
+        self._credentials = credentials.path_of(env)
+        self._stamp = None
+        self._reload_lock = threading.Lock()
+        self._use(self._env)
+        self.reload()
         self.ledger = BudgetLedger(_limits_from_env(env))
 
         # The platform master from which every tenant's key is DERIVED (#373).
@@ -117,8 +137,6 @@ class Gateway:
             "failure_threshold": int(env.get("NC_AI_BREAKER_THRESHOLD", 5)),
             "reset_seconds": float(env.get("NC_AI_BREAKER_RESET", 60)),
         }
-        self._breakers: dict[str, CircuitBreaker] = {}
-        self._breakers_lock = threading.Lock()
 
         # A budget smaller than one default request's WORST CASE refuses every
         # caller that does not set max_tokens explicitly — with "budget
@@ -141,6 +159,58 @@ class Gateway:
                            "exhausted on its first call"
                            % (budget, DEFAULT_MAX_TOKENS)),
             }))
+
+    def _use(self, env: dict) -> None:
+        provider = build_provider(env)
+        model, deep = getattr(provider, "_model", ""), provider.deep_model
+        pricing = Pricing([model, deep], env) if provider.name in EXTERNAL_PROVIDERS else None
+        # one assignment: a request that is being served keeps the pair it started with
+        self.active = (provider, pricing)
+
+    @property
+    def provider(self):
+        return self.active[0]
+
+    @provider.setter
+    def provider(self, provider):
+        self.active = (provider, self.active[1])
+
+    def reload(self) -> None:
+        """Take up a credentials file that appeared, changed or went away. What is in it is never logged."""
+        found = credentials.stamp(self._credentials)
+        if found == self._stamp:
+            return
+        with self._reload_lock:
+            if found == self._stamp:
+                return
+            self._stamp = found
+            try:
+                self._use(credentials.merged(self._env, self._credentials) if found else self._env)
+            except (OSError, ValueError, ProviderError) as exc:
+                # a JSON error quotes what it read: its kind is enough
+                reason = str(exc) if type(exc) in (UnknownPrice, ProviderError) else type(exc).__name__
+                _log.error(json.dumps({"event": "credentials_refused", "detail": reason}))
+                return
+            with self._breakers_lock:
+                self._breakers.clear()   # failures of the previous key say nothing about this one
+            _log.info(json.dumps({"event": "credentials", "provider": self.provider.name,
+                                  "model": getattr(self.provider, "_model", "")}))
+
+    @staticmethod
+    def cost(active, input_tokens: int, output_tokens: int, deep: bool = False) -> float:
+        """Dollars. The demonstration costs nothing."""
+        provider, pricing = active
+        if pricing is None:
+            return 0.0
+        return pricing.cost(provider.deep_model if deep and provider.deep_model else provider._model,
+                            input_tokens, output_tokens)
+
+    def reserve(self, active, allowance, input_tokens: int, max_tokens: int, deep: bool = False) -> float:
+        """The most this call can cost. Refused when the workspace has less than that left for the month."""
+        most = self.cost(active, input_tokens, max_tokens, deep)
+        if active[1] is not None and most > allowance:
+            raise AllowanceExhausted("the call may cost more than what is left")
+        return most
 
     def breaker_for(self, tenant: str) -> CircuitBreaker:
         """This tenant's breaker, created on first use (#373).
@@ -177,13 +247,14 @@ class Gateway:
             return False
         return verify(self.auth_master, tenant, timestamp, body, signature)
 
-    def complete(self, tenant: str, prompt: str, max_tokens: int) -> dict:
+    def complete(self, tenant: str, prompt: str, max_tokens: int, allowance: float = 0.0) -> dict:
         """The one path to a provider. Returns a JSON-able dict.
 
         Order matters. The breaker is consulted before the budget so a provider
         outage does not silently burn a tenant's allowance on calls that cannot
         succeed.
         """
+        active = self.active
         breaker = self.breaker_for(tenant)
         breaker.before_call()
 
@@ -192,12 +263,14 @@ class Gateway:
         # very large request blow straight through it.
         estimated = max(1, len(prompt) // 4) + max_tokens
         self.ledger.check(tenant, estimated)
+        most = self.reserve(active, allowance, max(1, len(prompt) // 4), max_tokens)
 
         started = time.monotonic()
         try:
-            completion = self.provider.complete(prompt, max_tokens)
-        except ProviderError:
+            completion = active[0].complete(prompt, max_tokens)
+        except ProviderError as exc:
             breaker.record_failure()
+            exc.cost_usd = most if _may_be_billed(exc) else 0.0
             raise
         breaker.record_success()
 
@@ -221,22 +294,26 @@ class Gateway:
                 "input_tokens": completion.input_tokens,
                 "output_tokens": completion.output_tokens,
                 "total_tokens": completion.total_tokens,
+                "cost_usd": self.cost(active, completion.input_tokens, completion.output_tokens),
             },
             "provider": completion.provider,
             "model": completion.model,
         }
 
-    def chat(self, tenant: str, payload: dict, max_tokens: int) -> dict:
+    def chat(self, tenant: str, payload: dict, max_tokens: int, allowance: float = 0.0) -> dict:
         """One turn of a conversation with tools: the same admission, order and accounting as `complete`."""
         system, messages, tools = check_chat(payload)
         breaker = self.breaker_for(tenant)
         breaker.before_call()
-        self.ledger.check(tenant, estimate_tokens(system, messages, tools) + max_tokens)
+        size, deep, active = estimate_tokens(system, messages, tools), bool(payload.get("deep")), self.active
+        self.ledger.check(tenant, size + max_tokens)
+        most = self.reserve(active, allowance, size, max_tokens, deep)
         started = time.monotonic()
         try:
-            reply = self.provider.chat(system, messages, tools, max_tokens, bool(payload.get("deep")))
-        except ProviderError:
+            reply = active[0].chat(system, messages, tools, max_tokens, deep)
+        except ProviderError as exc:
             breaker.record_failure()
+            exc.cost_usd = most if _may_be_billed(exc) else 0.0
             raise
         breaker.record_success()
         self.ledger.record(tenant, reply.total_tokens)
@@ -247,9 +324,11 @@ class Gateway:
         return {"content": reply.content, "stop_reason": reply.stop_reason, "provider": reply.provider,
                 "model": reply.model, "usage": {"input_tokens": reply.input_tokens,
                                                 "output_tokens": reply.output_tokens,
-                                                "total_tokens": reply.total_tokens}}
+                                                "total_tokens": reply.total_tokens,
+                                                "cost_usd": self.cost(active, reply.input_tokens,
+                                                                      reply.output_tokens, deep)}}
 
-    def begin_stream(self, tenant: str, prompt: str, max_tokens: int):
+    def begin_stream(self, tenant: str, prompt: str, max_tokens: int, allowance: float = 0.0):
         """Admit a streamed completion and return its event generator.
 
         ALL admission happens HERE, before the caller sends a single header: the
@@ -261,10 +340,15 @@ class Gateway:
         breaker.before_call()
         estimated = max(1, len(prompt) // 4) + max_tokens
         self.ledger.check(tenant, estimated)
-        return self._stream_events(tenant, breaker, prompt, max_tokens)
+        active = self.active
+        most = self.reserve(active, allowance, max(1, len(prompt) // 4), max_tokens)
+        return self._stream_events(tenant, breaker, prompt, max_tokens, active, most)
 
-    def _stream_events(self, tenant, breaker, prompt, max_tokens):
-        """Yield `{"delta": text}` items, then one `{"done": True, ...}`.
+    def _stream_events(self, tenant, breaker, prompt, max_tokens, active, most):
+        """Yield `{"start": True, "reserve_usd": n}`, `{"delta": text}` items, then one `{"done": True, ...}`.
+
+        The first line says the most the answer can cost: a workspace whose stream is cut before `done` books that,
+        since it never learns the real figure.
 
         Usage is charged once, at the end, from the provider's own final count. A
         stream that ends early (the caller closed it, or the provider failed
@@ -275,7 +359,8 @@ class Gateway:
         completion = None
         produced = 0
         try:
-            for item in self.provider.stream(prompt, max_tokens):
+            yield {"start": True, "reserve_usd": most}
+            for item in active[0].stream(prompt, max_tokens):
                 if isinstance(item, str):
                     produced += len(item)
                     yield {"delta": item}
@@ -310,6 +395,7 @@ class Gateway:
                 "input_tokens": completion.input_tokens,
                 "output_tokens": completion.output_tokens,
                 "total_tokens": completion.total_tokens,
+                "cost_usd": self.cost(active, completion.input_tokens, completion.output_tokens),
             },
             "provider": completion.provider,
             "model": completion.model,
@@ -379,6 +465,7 @@ class Handler(BaseHTTPRequestHandler):
         return
 
     def do_GET(self):  # noqa: N802
+        self.gateway.reload()
         if self.path == "/healthz":
             self._send(200, {
                 "status": "ok",
@@ -429,6 +516,10 @@ class Handler(BaseHTTPRequestHandler):
             tenant = str(payload["tenant"])
             prompt = str(payload.get("prompt") or "") if auth_check or chatting else str(payload["prompt"])
             max_tokens = int(payload.get("max_tokens", DEFAULT_MAX_TOKENS))
+            # What the workspace has left for the month, in dollars, inside the signed body. Missing: nothing.
+            allowance = float(payload.get("allowance_usd") or 0.0)
+            if not 0.0 <= allowance < 1e9:   # also refuses NaN
+                raise ValueError
         except (ValueError, KeyError, TypeError):
             # No echo of what was sent — the body is tenant content.
             self._send(400, {"error": "body must be JSON with 'tenant' and 'prompt'"})
@@ -473,6 +564,7 @@ class Handler(BaseHTTPRequestHandler):
             # "bad signature" is being handed an oracle.
             self._send(401, {"error": "unauthenticated"})
             return
+        self.gateway.reload()
         if auth_check:
             provider = self.gateway.provider
             self._send(200, {"authenticated": True, "provider": provider.name,
@@ -490,14 +582,17 @@ class Handler(BaseHTTPRequestHandler):
 
         try:
             if chatting:
-                self._send(200, self.gateway.chat(tenant, payload, min(max(max_tokens, 1), 16_000)))
+                self._send(200, self.gateway.chat(tenant, payload, min(max(max_tokens, 1), 16_000), allowance))
             elif streaming:
-                events = self.gateway.begin_stream(tenant, prompt, max_tokens)
+                events = self.gateway.begin_stream(tenant, prompt, max_tokens, allowance)
                 self._send_stream(tenant, events)
             else:
-                self._send(200, self.gateway.complete(tenant, prompt, max_tokens))
+                self._send(200, self.gateway.complete(tenant, prompt, max_tokens, allowance))
         except BadChat as exc:
             self._send(400, {"error": "bad_chat", "message": str(exc)})
+        except AllowanceExhausted:
+            self._send(429, {"error": "ai_allowance_exhausted",
+                             "message": "This workspace has used its monthly allowance for the AI assistant."})
         except BudgetExceeded as exc:
             # THE ACCEPTANCE CRITERION: "budget exhaustion returns a friendly
             # error". 429 with an explanation and a retry hint — never a 500,
@@ -531,6 +626,7 @@ class Handler(BaseHTTPRequestHandler):
                                      "tenant": tenant, "detail": str(exc)}))
             self._send(502, {"error": "ai_provider_error",
                              "message": "The AI provider returned an error.",
+                             "usage": {"cost_usd": getattr(exc, "cost_usd", 0.0)},
                              "detail": str(exc)})
 
 

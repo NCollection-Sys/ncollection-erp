@@ -104,6 +104,7 @@ jobs:
           python satellites/ai_gateway/test_gateway_http.py
           python satellites/ai_gateway/test_openai_provider.py
           python satellites/ai_gateway/test_grounded_mock.py
+          python satellites/ai_gateway/test_allowance.py
 
       # The UAE e-invoice validator worker (pure stdlib, no SaxonC): request decoding limits, DOCTYPE/entity refusal, rule-set
       # integrity and the answer contract. The run against the OFFICIAL rules is satellites/einvoice_validator/e2e_check.py, which
