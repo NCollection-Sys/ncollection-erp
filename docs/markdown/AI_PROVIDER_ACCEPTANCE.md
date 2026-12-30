@@ -13,7 +13,7 @@ sent anywhere yet. Until a key is entered on the server, every workspace runs in
 | 3 | Business-data tools | read-only topics whose models are installed and readable by this user | install the apps |
 | 4 | Real provider | gateway reports a provider other than `mock` | the key file of the gateway (AI_ASSISTANT.md, "The provider's key") |
 | 5 | Free-typed questions | `ncollection_ai.enable_free_text_questions` | opened once with 6; after that the Workspace Administrator decides (button on the screen) |
-| 6 | External use authorised | `ncollection_ai.external_provider_authorized = True` | the platform: on for a company with the application, off with "Demo answers only" on its form |
+| 6 | External use authorised | `ncollection_ai.external_provider_authorized = True` | the platform: on for a company with the application |
 
 Mode: **Unavailable** (1 to 3 not all green), **Demo** (mock provider or 6 not given), **Live** (real provider AND 6).
 An ordinary user only ever sees "The AI assistant is not available on this workspace yet. Nothing was sent."

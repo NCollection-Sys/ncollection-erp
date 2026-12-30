@@ -56,13 +56,14 @@ Dollars per company and calendar month (UTC), decided on the platform, never ins
 | Where | What |
 |---|---|
 | Platform > Settings > AI Assistant | the default for every company with the assistant (5 dollars until changed) |
-| Tenants > a company > AI Assistant | its own limit, more or less than the default; 0 stops it. "Demo answers only": its data never goes to a real provider |
+| Tenants > a company > AI Assistant | its own limit, more or less than the default; 0 stops it. |
 | Platform > AI Usage | every company with the assistant: used, limit, share, calls. Read every hour, or with "Read Now" |
 | Company > Settings > AI Assistant | the same figures for its administrator, read-only |
 
 * **Pushed** by config-sync (`nc_ai_policy`) at once after a change, only to a company that has the application and said it accepts the key. The figures
   come back on the answer of that call: numbers only.
-* **A real provider is allowed for a company as soon as it has the application**, unless "Demo answers only" is set. Until a key is entered on the server
+* **A real provider is allowed for a company as soon as it has the application**: a company whose data must stay
+  here does not get the application, or gets a limit of 0. Until a key is entered on the server
   everybody gets the demonstration. When the permission first arrives, free typing is opened with it; the workspace administrator may close it again.
 * **Counted** in the company's own database (`ncollection.ai.usage`, written by `usage_ledger.py` with its own cursor: a rolled-back question was still
   paid). The gateway prices each answer (`pricing.py`; a model without a known price is refused). A failure that may be on the bill, or a stream that was

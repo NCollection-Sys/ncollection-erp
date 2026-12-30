@@ -3861,6 +3861,8 @@ msgstr "الخطة %s"
 
 #. module: ncollection_saas
 #: model:ir.model.fields.selection,name:ncollection_saas.selection__ncollection_settings_policy_line__section__ai
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_saas_config_settings_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_form_ai_allowance
 msgid "AI Assistant"
 msgstr "المساعد الذكي"
 
@@ -5571,12 +5573,6 @@ msgid "%.2f USD per month"
 msgstr "%.2f دولار شهريًا"
 
 #. module: ncollection_saas
-#. odoo-python
-#: code:addons/ncollection_saas/models/ai_allowance.py:0
-msgid "%s, demo answers only"
-msgstr "%s، إجابات تجريبية فقط"
-
-#. module: ncollection_saas
 #: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant__nc_ai_limit_usd
 msgid "0 stops the assistant for this company."
 msgstr "الصفر يوقف المساعد لهذه الشركة."
@@ -5617,7 +5613,7 @@ msgstr "المستهلك هذا الشهر (دولار)"
 #. odoo-python
 #: code:addons/ncollection_saas/models/ai_allowance.py:0
 msgid "AI assistant: %(old)s -> %(new)s"
-msgstr "مساعد الذكاء الاصطناعي: %(old)s -> %(new)s"
+msgstr "المساعد الذكي: %(old)s -> %(new)s"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__config_sync_accepts_ai_policy
@@ -5637,14 +5633,9 @@ msgid "Calls to the Model"
 msgstr "عدد الطلبات للنموذج"
 
 #. module: ncollection_saas
-#: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_ai_demo_only
-msgid "Demo Answers Only"
-msgstr "إجابات تجريبية فقط"
-
-#. module: ncollection_saas
 #: model:ir.model.fields,help:ncollection_saas.field_res_config_settings__nc_ai_default_limit_usd
 msgid "For every company with the AI assistant that has no limit of its own."
-msgstr "لكل شركة لديها مساعد الذكاء الاصطناعي وليس لها حد خاص بها."
+msgstr "لكل شركة لديها المساعد الذكي وليس لها حد خاص بها."
 
 #. module: ncollection_saas
 #: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant__nc_ai_own_limit
@@ -5654,7 +5645,7 @@ msgstr "امنح هذه الشركة أكثر أو أقل من الحد العا
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_ai_entitled
 msgid "Has the AI Assistant"
-msgstr "لديها مساعد الذكاء الاصطناعي"
+msgstr "لديها المساعد الذكي"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_ai_own_limit
@@ -5679,19 +5670,12 @@ msgstr "NCollection: قراءة استهلاك الشركات للذكاء ال�
 #. module: ncollection_saas
 #: model_terms:ir.actions.act_window,help:ncollection_saas.action_tenant_ai_usage
 msgid "No company has the AI assistant yet"
-msgstr "لا توجد شركة لديها مساعد الذكاء الاصطناعي بعد"
+msgstr "لا توجد شركة لديها المساعد الذكي بعد"
 
 #. module: ncollection_saas
 #: model:ir.model.fields,field_description:ncollection_saas.field_ncollection_tenant__nc_ai_limit_usd
 msgid "Own AI Limit per Month (USD)"
 msgstr "الحد الخاص شهريًا (دولار)"
-
-#. module: ncollection_saas
-#: model:ir.model.fields,help:ncollection_saas.field_ncollection_tenant__nc_ai_demo_only
-msgid ""
-"Questions of this company, and the figures needed to answer them, are never "
-"sent to a real AI provider."
-msgstr "أسئلة هذه الشركة، والأرقام اللازمة للإجابة عنها، لا تُرسل أبدًا إلى مزود ذكاء اصطناعي حقيقي."
 
 #. module: ncollection_saas
 #: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
@@ -5723,7 +5707,7 @@ msgstr "الحد العام للذكاء الاصطناعي بين 0 و%s دول
 msgid ""
 "This company does not have the AI assistant. Add the application \"AI\" on the Modules tab; the limit\n"
 "                        below applies from then on."
-msgstr "ليس لدى هذه الشركة مساعد الذكاء الاصطناعي. أضف تطبيق \"AI\" من تبويب الوحدات، ويُطبق الحد أدناه من وقتها."
+msgstr "ليس لدى هذه الشركة المساعد الذكي. أضف تطبيق \"AI\" من تبويب الوحدات، ويُطبق الحد أدناه من وقتها."
 
 #. module: ncollection_saas
 #: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
@@ -5745,4 +5729,34 @@ msgstr "استهلاك هذا الشهر"
 msgid ""
 "What a company may spend on the AI provider in a month, in US dollars. One "
 "company may have more or less: open it under Tenants, AI Assistant tab."
-msgstr "أقصى مبلغ تنفقه الشركة على مزود الذكاء الاصطناعي في الشهر، بالدولار الأمريكي. يمكن أن يكون لشركة واحدة أكثر أو أقل: افتحها من المستأجرين، تبويب مساعد الذكاء الاصطناعي."
+msgstr "أقصى مبلغ تنفقه الشركة على مزود الذكاء الاصطناعي في الشهر، بالدولار الأمريكي. يمكن أن يكون لشركة واحدة أكثر أو أقل: افتحها من المستأجرين، تبويب المساعد الذكي."
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
+msgid "Month"
+msgstr "الشهر"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
+msgid "Used (USD)"
+msgstr "المستهلك (دولار)"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
+msgid "Limit (USD)"
+msgstr "الحد (دولار)"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
+msgid "Own Limit"
+msgstr "حد خاص"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
+msgid "Calls"
+msgstr "الطلبات"
+
+#. module: ncollection_saas
+#: model_terms:ir.ui.view,arch_db:ncollection_saas.view_tenant_ai_usage_list
+msgid "Read On"
+msgstr "آخر قراءة"

@@ -18,7 +18,6 @@
                             <field name="nc_ai_own_limit"/>
                             <field name="nc_ai_limit_usd" invisible="not nc_ai_own_limit"/>
                             <field name="nc_ai_effective_limit_usd"/>
-                            <field name="nc_ai_demo_only"/>
                         </group>
                         <group string="Used this month" invisible="not nc_ai_entitled">
                             <field name="nc_ai_used_usd"/>
@@ -43,14 +42,13 @@
             <list string="AI Usage" create="false" delete="false"
                   decoration-danger="nc_ai_used_percent &gt;= 100" decoration-warning="nc_ai_used_percent &gt;= 80">
                 <field name="company_name"/>
-                <field name="nc_ai_month"/>
-                <field name="nc_ai_used_usd" sum="Total"/>
-                <field name="nc_ai_effective_limit_usd" sum="Total"/>
+                <field name="nc_ai_month" string="Month"/>
+                <field name="nc_ai_used_usd" string="Used (USD)" sum="Total"/>
+                <field name="nc_ai_effective_limit_usd" string="Limit (USD)" sum="Total"/>
                 <field name="nc_ai_used_percent" widget="progressbar"/>
-                <field name="nc_ai_own_limit"/>
-                <field name="nc_ai_demo_only"/>
-                <field name="nc_ai_requests"/>
-                <field name="nc_ai_read_at"/>
+                <field name="nc_ai_own_limit" string="Own Limit"/>
+                <field name="nc_ai_requests" string="Calls"/>
+                <field name="nc_ai_read_at" string="Read On"/>
                 <button name="action_nc_ai_read" type="object" string="Read Now"/>
             </list>
         </field>
