@@ -113,7 +113,10 @@ def to_anthropic(system, messages, tools, model, max_tokens, deep):
         if content:
             out.append({"role": message["role"], "content": content})
     body = {"model": model, "max_tokens": max_tokens, "messages": out,
-            "output_config": {"effort": "high" if deep else "low"}}
+            "output_config": {"effort": "high" if deep else "low"},
+            # Hiding a name that a later search revealed edits an earlier message on purpose. Claude ties its thinking
+            # to the exact history: drop that thinking then, instead of refusing the question (400).
+            "thinking": {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}}
     if system:
         body["system"] = system
     if tools:

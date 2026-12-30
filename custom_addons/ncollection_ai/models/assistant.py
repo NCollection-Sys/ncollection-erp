@@ -552,17 +552,20 @@ class Assistant(models.AbstractModel):
     # ------------------------------------------------------------ the request
     def _send(self, conversation, rows):
         tools = self.env['ncollection.ai.tools']._definitions(self._skills(conversation))
-        payload, frame = self._history(rows)
+        parts, frame = self._history(rows)
         where = conversation.looking_at or {}
-        payload['about'] = {
+        # What never changes in a conversation comes first: names are numbered in reading order, so a name found by a
+        # later search must not renumber the ones already sent (Claude refuses a history that changed).
+        payload = {'about': {
             'today': str(fields.Date.context_today(self)), 'company': self.env.company.name,
             'currency': self.env.company.currency_id.name, 'person': {'partner_name': self.env.user.name},
             'user_id': self.env.uid,
             'on_screen': {'model': where.get('model'), 'kind': where.get('label'), 'id': where.get('id'),
-                          'record': where.get('name')} if where else None}
+                          'record': where.get('name')} if where else None}}
         agent = self._agent(conversation)
         payload['agent'] = {'instructions': agent.instructions or '',
                             'sources': agent._sources_text()} if agent else {}
+        payload.update(parts)
         question = self.env['ncollection.ai.question']
         clean, mapping = self.env['ncollection.ai.pii']._sanitise(
             payload, known_identities=question._known_identities() + (conversation.identities or [])

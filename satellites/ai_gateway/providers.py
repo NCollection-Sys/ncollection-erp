@@ -375,7 +375,8 @@ class AnthropicProvider(Provider):
 
     def chat(self, system, messages, tools, max_tokens, deep=False) -> ChatReply:
         model = self.deep_model if deep and self.deep_model else self._model
-        payload = post_json(self._URL, {"anthropic-version": self._VERSION, "x-api-key": self._api_key},
+        payload = post_json(self._URL, {"anthropic-version": self._VERSION, "x-api-key": self._api_key,
+                                        "anthropic-beta": "thinking-binding-controls-2026-08-01"},
                             to_anthropic(system, messages, tools, model, max_tokens, deep), deadline=CHAT_DEADLINE)
         try:
             return from_anthropic(payload, model)

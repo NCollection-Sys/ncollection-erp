@@ -14,6 +14,7 @@ is only exercised in production is not a control.
 import json
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -299,10 +300,22 @@ class TestChat(unittest.TestCase):
         self.assertEqual([b["type"] for b in body["messages"][2]["content"]], ["tool_result", "text"])
         self.assertEqual(body["messages"][1]["content"][0], self.TALK[1]["content"][0]["block"])
         self.assertEqual(body["messages"][0]["content"][1]["source"]["media_type"], "image/png")
+        self.assertEqual(body["thinking"]["block_binding"], {"prefix_mismatch_behavior": "drop_block"})
         reply = chat.from_anthropic({"content": [{"type": "thinking", "thinking": "", "signature": "z"},
                                                  {"type": "tool_use", "id": "a", "name": "n", "input": {}}],
                                      "stop_reason": "tool_use", "usage": {"input_tokens": 3, "output_tokens": 4}}, "m")
         self.assertEqual((reply.stop_reason, reply.total_tokens, reply.content[0]["type"]), ("tools", 7, "opaque"))
+
+    def test_claude_is_asked_with_the_header_its_thinking_field_needs(self):
+        seen = {}
+
+        def post(url, headers, payload, **kwargs):
+            seen.update(headers)
+            return {"content": [{"type": "text", "text": "ok"}]}
+
+        with unittest.mock.patch.object(providers, "post_json", post):
+            providers.AnthropicProvider("k", "m").chat("sys", self.TALK, self.TOOLS, 100)
+        self.assertEqual(seen["anthropic-beta"], "thinking-binding-controls-2026-08-01")
 
     def test_openai_translation(self):
         body = chat.to_openai("sys", self.TALK, self.TOOLS, "m", 100, True)

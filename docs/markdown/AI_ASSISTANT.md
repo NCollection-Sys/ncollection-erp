@@ -45,6 +45,17 @@ built-in demonstration (`mock`): no model, no cost, nothing leaves; it repeats t
 it calls that tool, which is how the chain is tested without a provider. A question with tools costs several requests: size `NC_AI_TOKEN_BUDGET`
 (tokens per workspace per window) accordingly.
 
+What was already sent is sent again unchanged: Claude ties its thinking to the exact history and refuses an edited one. So the parts that never change
+come first (names are numbered in reading order), and where a later search reveals a name that must now be hidden in an earlier message, the gateway
+asks Claude to drop the affected thinking (`block_binding`) instead of failing the question.
+
+## Choosing a model: the exam
+
+`scripts/dev/ai_exam/`: 40 questions in everyday Egyptian Arabic on an invented company (figures, several steps, opening screens, how-to, cards, limits),
+asked through the real assistant and marked against what the database says. `seed.py` and `run.py` run in `odoo shell` on a scratch database only;
+`report.py` makes the comparison page. `EXAM_REFERENCE=1` plays the known answers: all 40 must pass, or the exam itself is wrong. The marking looks for
+facts, not wording: read the answers before deciding. Each question is rolled back.
+
 ## Left out on purpose
 
 Web search and image generation (paid services), automatic approval of changes, agents answering e-mail and AI fields or automations that write without a
