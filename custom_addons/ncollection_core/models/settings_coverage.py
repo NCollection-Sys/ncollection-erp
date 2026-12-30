@@ -32,6 +32,8 @@ JUSTIFIED = {
     'base.group_no_one': 'developer mode only (technical, hidden by Odoo from every non-debug user)',
     'base.group_system': 'platform administrator (system-wide, not one workspace)',
     'base.group_multi_company': 'multi-company is off (platform-protected)',
+    'ncollection_subscription.group_platform_admin': 'platform administrator: what companies may use and spend is '
+                                                     'decided on the platform',
     'mail.group_mail_template_editor': 'dynamic template code (QWeb / inline expressions) is withheld from workspace '
                                        'administrators by security design (role_groups.xml; ARCHITECTURE_SECURITY)',
     'base.group_erp_manager': "Odoo's Access Rights group, withheld from the Owner by Option A (least privilege; "
