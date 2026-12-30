@@ -37,6 +37,7 @@ class TestAbandonedStream(unittest.TestCase):
         gateway = Gateway({"NC_AI_PROVIDER": "mock", "NC_AI_GATEWAY_KEY": "k"})
         self.assertEqual(gateway.ledger.usage("t1")["tokens_used"], 0)
         events = gateway.begin_stream("t1", "a reasonably long prompt " * 4, 256)
+        next(events)            # what it may cost, then ...
         next(events)            # the first chunk is produced ...
         events.close()          # ... and the caller goes away
         self.assertGreater(gateway.ledger.usage("t1")["tokens_used"], 0)

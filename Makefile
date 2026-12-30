@@ -359,6 +359,7 @@ ai-logs: ## Follow the AI gateway logs (structured JSON, metadata only)
 ai-test: ## Run the satellite's own unit + HTTP tests (no Docker, no network)
 	python3 satellites/ai_gateway/test_ai_gateway.py
 	python3 satellites/ai_gateway/test_gateway_http.py
+	python3 satellites/ai_gateway/test_allowance.py
 
 ai-verify: ## Prove the gateway is a choke point and cannot reach a database (#59)
 	./scripts/ai/verify_ai_gateway.sh

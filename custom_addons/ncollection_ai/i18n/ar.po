@@ -1765,3 +1765,96 @@ msgstr "AI"
 msgid "Company"
 msgstr "الشركة"
 
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_workspace_config__ai_monthly_limit_usd
+msgid "AI allowance per month (USD)"
+msgstr "حد الذكاء الاصطناعي الشهري (دولار)"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_workspace_config__ai_policy_received
+msgid "AI allowance set by the platform"
+msgstr "حد الذكاء الاصطناعي محدد من المنصة"
+
+#. module: ncollection_ai
+#: model:ir.model,name:ncollection_ai.model_ncollection_ai_usage
+msgid "AI assistant usage per month"
+msgstr "استهلاك مساعد الذكاء الاصطناعي شهريًا"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__limit_usd
+msgid "Allowance per month (USD)"
+msgstr "الحد الشهري (دولار)"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_usage__requests
+msgid "Calls to the model"
+msgstr "عدد الطلبات للنموذج"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__requests
+msgid "Calls to the model this month"
+msgstr "عدد الطلبات للنموذج هذا الشهر"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_usage__cost_usd
+msgid "Cost (USD)"
+msgstr "التكلفة (دولار)"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_usage__month
+msgid "Month"
+msgstr "الشهر"
+
+#. module: ncollection_ai
+#: model_terms:ir.ui.view,arch_db:ncollection_ai.view_ai_readiness_form
+msgid "Monthly allowance"
+msgstr "الحد الشهري"
+
+#. module: ncollection_ai
+#: model:ir.model.constraint,message:ncollection_ai.constraint_ncollection_ai_usage_one_per_month
+msgid "One line per month."
+msgstr "سطر واحد لكل شهر."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/usage.py:0
+msgid ""
+"The AI allowance is set by the platform, not from inside your workspace."
+msgstr "حد الذكاء الاصطناعي تحدده المنصة، وليس من داخل مساحة العمل."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/usage.py:0
+msgid "The AI allowance pushed by the platform is not valid."
+msgstr "حد الذكاء الاصطناعي المرسل من المنصة غير صالح."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/readiness.py:0
+#: code:addons/ncollection_ai/models/usage.py:0
+msgid "The AI assistant is stopped for this company."
+msgstr "مساعد الذكاء الاصطناعي متوقف لهذه الشركة."
+
+#. module: ncollection_ai
+#. odoo-python
+#: code:addons/ncollection_ai/models/usage.py:0
+msgid ""
+"This company has used its AI allowance for this month. The assistant answers"
+" again on the first day of next month, or as soon as the allowance is "
+"raised."
+msgstr "استهلكت هذه الشركة حد الذكاء الاصطناعي لهذا الشهر. يعود المساعد للإجابة في أول يوم من الشهر القادم، أو فور زيادة الحد."
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_usage__input_tokens
+msgid "Tokens read"
+msgstr "الوحدات المقروءة"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_usage__output_tokens
+msgid "Tokens written"
+msgstr "الوحدات المكتوبة"
+
+#. module: ncollection_ai
+#: model:ir.model.fields,field_description:ncollection_ai.field_ncollection_ai_readiness__used_usd
+msgid "Used this month (USD)"
+msgstr "المستهلك هذا الشهر (دولار)"

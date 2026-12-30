@@ -42,3 +42,4 @@ from . import test_einvoice_health
 from . import test_req007_install_verification
 from . import test_einvoicing_switch
 from . import test_einvoicing_sandbox
+from . import test_ai_allowance

@@ -370,7 +370,8 @@ class TestStreaming(GatewayServerCase):
         self.assertTrue(events[-1].get("done"))
         self.assertEqual(events[-1]["provider"], "mock")
         self.assertGreater(events[-1]["usage"]["total_tokens"], 0)
-        self.assertEqual([e for e in events[:-1] if "delta" not in e], [])
+        self.assertEqual([e for e in events[:-1] if "delta" not in e], [{"start": True, "reserve_usd": 0.0}])
+        self.assertEqual(events[-1]["usage"]["cost_usd"], 0, "the demonstration costs nothing")
 
     def test_the_stream_is_authenticated_exactly_like_complete(self):
         status, _, _ = _post_stream(f"{self.base}/v1/stream",

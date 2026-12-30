@@ -70,7 +70,7 @@ pre-upgrade copy of `awtar` FAILs with `ncollection_core(19.0.1.33.0->19.0.1.34.
 | Difference | Why |
 |---|---|
 | Configuration values (`config/odoo.conf` dev vs `/etc/balancecloud/odoo.server.conf` / `odoo.runner.conf`) | environment-specific: workers, hosts, credentials. Only behaviour (addons_path) is compared. Secrets never enter git (`.env`, `/etc/balancecloud`). |
-| Local AI Gateway (`ncollection-ai-gateway`, mock mode) | development-only; production has no gateway. |
+| AI gateway | each platform has its own container and its own `NC_AI_GATEWAY_KEY`; the provider's key exists only in `/etc/nc-ai` on the server. Locally it is always the demonstration. |
 | Installed-module sets | platform databases carry `ncollection_saas` (+ `mass_mailing` on the platform), tenants carry their plan's modules and country package; every database is compared with the code, not with each other. |
 | Maintenance administrator | exists in tenant databases only (`awtar` locally); platform databases have none by design. |
 | Business data, subscriptions, filestores, passwords, API keys | never synchronized between environments. A production copy is only ever restored into the isolated rehearsal stack. |

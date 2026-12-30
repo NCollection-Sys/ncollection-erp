@@ -39,7 +39,7 @@ class TestAssistantLicensing(TransactionCase):
         with self.assertRaises(AccessError):
             self.env['ncollection.ai.agent'].with_user(self.user).search([])
         with self.assertRaises(UserError):
-            self.env['ncollection.ai.gateway']._signed('/v1/chat', b'{}')
+            self.env['ncollection.ai.gateway']._signed('/v1/chat', {})
         with self.assertRaisesRegex(UserError, 'plan'):
             self.env['ncollection.ai.gateway']._complete('anything')
 

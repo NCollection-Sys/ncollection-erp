@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- models/ai_allowance.py: the assistant's monthly allowance, per company and by default. -->
+    <record id="view_tenant_form_ai_allowance" model="ir.ui.view">
+        <field name="name">ncollection.tenant.form.ai.allowance</field>
+        <field name="model">ncollection.tenant</field>
+        <field name="inherit_id" ref="ncollection_subscription.view_ncollection_tenant_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='platform_access']" position="before">
+                <page string="AI Assistant" name="ai_assistant" groups="ncollection_subscription.group_platform_admin">
+                    <field name="nc_ai_entitled" invisible="1"/>
+                    <div class="alert alert-info" role="status" invisible="nc_ai_entitled">
+                        This company does not have the AI assistant. Add the application "AI" on the Modules tab; the limit
+                        below applies from then on.
+                    </div>
+                    <group>
+                        <group string="Limit">
+                            <field name="nc_ai_own_limit"/>
+                            <field name="nc_ai_limit_usd" invisible="not nc_ai_own_limit"/>
+                            <field name="nc_ai_effective_limit_usd"/>
+                            <field name="nc_ai_demo_only"/>
+                        </group>
+                        <group string="Used this month" invisible="not nc_ai_entitled">
+                            <field name="nc_ai_used_usd"/>
+                            <field name="nc_ai_used_percent" widget="progressbar"/>
+                            <field name="nc_ai_requests"/>
+                            <field name="nc_ai_month"/>
+                            <field name="nc_ai_read_at"/>
+                            <button name="action_nc_ai_read" type="object" string="Read Now" class="btn-secondary"
+                                    colspan="2"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_tenant_ai_usage_list" model="ir.ui.view">
+        <field name="name">ncollection.tenant.ai.usage.list</field>
+        <field name="model">ncollection.tenant</field>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <list string="AI Usage" create="false" delete="false"
+                  decoration-danger="nc_ai_used_percent &gt;= 100" decoration-warning="nc_ai_used_percent &gt;= 80">
+                <field name="company_name"/>
+                <field name="nc_ai_month"/>
+                <field name="nc_ai_used_usd" sum="Total"/>
+                <field name="nc_ai_effective_limit_usd" sum="Total"/>
+                <field name="nc_ai_used_percent" widget="progressbar"/>
+                <field name="nc_ai_own_limit"/>
+                <field name="nc_ai_demo_only"/>
+                <field name="nc_ai_requests"/>
+                <field name="nc_ai_read_at"/>
+                <button name="action_nc_ai_read" type="object" string="Read Now"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tenant_ai_usage" model="ir.actions.act_window">
+        <field name="name">AI Usage</field>
+        <field name="res_model">ncollection.tenant</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_tenant_ai_usage_list')}),
+                                      (0, 0, {'view_mode': 'form', 'view_id': ref('ncollection_subscription.view_ncollection_tenant_form')})]"/>
+        <field name="domain">[('config_sync_accepts_ai_policy', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No company has the AI assistant yet</p>
+            <p>Add the application "AI" to a company on its Modules tab. It appears here once the application is
+                installed, with what it used this month.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ncollection_saas_ai_usage" name="AI Usage" sequence="79"
+              parent="ncollection_subscription.menu_ncollection_saas_root"
+              groups="ncollection_subscription.group_platform_admin" action="action_tenant_ai_usage"/>
+
+    <record id="view_saas_config_settings_ai" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ncollection.saas.ai</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="ncollection_saas.view_ncollection_saas_config_settings"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='ncollection_saas']" position="inside">
+                <block title="AI Assistant" groups="ncollection_subscription.group_platform_admin">
+                    <setting id="nc_ai_default_limit" string="Limit per company"
+                             help="What a company may spend on the AI provider in a month, in US dollars. One company may have more or less: open it under Tenants, AI Assistant tab.">
+                        <field name="nc_ai_default_limit_usd"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="cron_ai_usage" model="ir.cron">
+        <field name="name">NCollection: read AI usage of tenants</field>
+        <field name="model_id" ref="model_ncollection_tenant"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_ai_usage()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

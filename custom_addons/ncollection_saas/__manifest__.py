@@ -39,7 +39,7 @@
     # ncollection.admin.service) and the reorganised tenant form. New transient models and views: `-u` applies it.
     # 19.0.6.41.0: the UAE E-Invoicing switch per tenant (Modules tab); 'Apply Country Localization' runs --no-http.
     # 19.0.6.42.0: link a tenant to a test company of the operator's A-Cube Sandbox account from the same tab.
-    'version': '19.0.6.44.0',
+    'version': '19.0.6.45.0',
     'category': 'Services/SaaS',
     'summary': 'SaaS provisioning + auto-provisioning + config sync + fleet migration '
                '(P2-T01/T02/T03, P3-T14)',
@@ -85,6 +85,7 @@
         'views/einvoicing_switch_views.xml',
         'views/einvoicing_sandbox_views.xml',
         'views/settings_policy_views.xml',
+        'views/ai_allowance_views.xml',
         'views/tenant_deletion_views.xml',
         'data/platform_workspace_admin.xml',
     ],

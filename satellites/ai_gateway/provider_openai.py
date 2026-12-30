@@ -22,7 +22,7 @@ class OpenAIProvider(Provider):
     name = "openai"
     host = "api.openai.com"
     _URL = "https://api.openai.com/v1/chat/completions"
-    DEFAULT_MODEL = "gpt-4.1-mini"
+    DEFAULT_MODEL = "gpt-6-luna"
 
     def __init__(self, api_key: str, model: str = DEFAULT_MODEL) -> None:
         if not api_key:

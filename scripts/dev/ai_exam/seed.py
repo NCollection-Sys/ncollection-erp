@@ -146,5 +146,7 @@ param = env['ir.config_parameter'].sudo()
 for key, value in [('external_provider_authorized', 'True'), ('enable_free_text_questions', 'True'),
                    ('max_concurrent_requests', '4'), ('max_concurrent_global', '4'), ('slot_wait_ms', '20000')]:
     param.set_param('ncollection_ai.%s' % key, value)
+# the exam itself must not be cut short by the monthly allowance; the provider's own spend limit still holds
+env['ncollection.workspace.config'].sudo().get_config().write({'ai_policy_received': True, 'ai_monthly_limit_usd': 100})
 env.cr.commit()
 print('SEEDED company', company.id, 'invoices', Move.search_count([('company_id', '=', company.id)]))
