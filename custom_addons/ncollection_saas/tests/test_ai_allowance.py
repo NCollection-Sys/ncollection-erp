@@ -49,8 +49,6 @@ class TestAiAllowance(TransactionCase):
         self.assertIn('5.00 USD per month -&gt; 40.00 USD per month', self.tenant.message_ids[0].body)
         self.tenant.nc_ai_limit_usd = 0
         self.assertEqual(self.tenant._config_sync_vals()['nc_ai_policy']['limit_usd'], 0, 'stopped, not the default')
-        self.tenant.nc_ai_demo_only = True
-        self.assertFalse(self.tenant._config_sync_vals()['nc_ai_policy']['external'])
 
     def test_the_default_reaches_every_company_without_its_own(self):
         self.tenant.write({'nc_ai_own_limit': True, 'nc_ai_limit_usd': 40})
@@ -103,7 +101,7 @@ class TestAiAllowance(TransactionCase):
 
     def test_only_a_platform_administrator_decides(self):
         person = new_test_user(self.env, 'aiallowplain', groups='base.group_user')
-        for vals in ({'nc_ai_own_limit': True}, {'nc_ai_limit_usd': 99}, {'nc_ai_demo_only': False}):
+        for vals in ({'nc_ai_own_limit': True}, {'nc_ai_limit_usd': 99}, {'nc_ai_own_limit': False}):
             with self.assertRaises(AccessError):
                 self.tenant.with_user(person).write(vals)
         with self.assertRaises(AccessError):

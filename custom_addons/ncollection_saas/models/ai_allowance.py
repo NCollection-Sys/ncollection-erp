@@ -3,7 +3,6 @@
 
   platform default   Settings > AI Assistant: dollars per month, for every company with the assistant
   own limit          on the tenant form: more or less than the default for this one company (0 stops it)
-  demo answers only  on the tenant form: this company's data never goes to a real provider
 
 Pushed over config-sync under ``nc_ai_policy`` to a tenant whose plan or own modules carry the assistant and whose
 code said it accepts the key. What the company used comes back on the answer of the same call, as numbers: no
@@ -18,7 +17,7 @@ MODULE = 'ncollection_ai'
 DEFAULT_PARAM = 'ncollection_saas.ai_default_limit_usd'
 DEFAULT_LIMIT_USD = 5.0
 MAX_LIMIT_USD = 10000.0      # a slip of the keyboard, not a budget
-_POLICY_FIELDS = {'nc_ai_own_limit', 'nc_ai_limit_usd', 'nc_ai_demo_only'}
+_POLICY_FIELDS = {'nc_ai_own_limit', 'nc_ai_limit_usd'}
 
 
 def _figure(value, most):
@@ -40,9 +39,6 @@ class Tenant(models.Model):
     nc_ai_limit_usd = fields.Float(
         string='Own AI Limit per Month (USD)', digits=(16, 2), copy=False, groups=_PLATFORM_GROUP,
         help="0 stops the assistant for this company.")
-    nc_ai_demo_only = fields.Boolean(
-        string='Demo Answers Only', copy=False, groups=_PLATFORM_GROUP,
-        help="Questions of this company, and the figures needed to answer them, are never sent to a real AI provider.")
     nc_ai_effective_limit_usd = fields.Float(
         string='AI Limit per Month (USD)', digits=(16, 2), compute='_compute_nc_ai', groups=_PLATFORM_GROUP)
     nc_ai_entitled = fields.Boolean(
@@ -82,8 +78,7 @@ class Tenant(models.Model):
 
     def _nc_ai_text(self):
         self.ensure_one()
-        limit = self.env._("%.2f USD per month", self.nc_ai_effective_limit_usd)
-        return self.env._("%s, demo answers only", limit) if self.nc_ai_demo_only else limit
+        return self.env._("%.2f USD per month", self.nc_ai_effective_limit_usd)
 
     def write(self, vals):
         if not _POLICY_FIELDS & set(vals):
@@ -108,8 +103,7 @@ class Tenant(models.Model):
         vals = super()._config_sync_vals()
         tenant = self.sudo()
         if tenant.config_sync_accepts_ai_policy and MODULE in tenant._nc_effective_module_list():
-            vals['nc_ai_policy'] = {'limit_usd': tenant.nc_ai_effective_limit_usd,
-                                    'external': not tenant.nc_ai_demo_only}
+            vals['nc_ai_policy'] = {'limit_usd': tenant.nc_ai_effective_limit_usd, 'external': True}
         return vals
 
     def _record_sync_capabilities(self, payload):
